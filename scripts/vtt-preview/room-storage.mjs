@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {open, readFile, realpath, rename, rm} from 'node:fs/promises';
 import {basename, dirname, isAbsolute, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {serialiseRoom} from './room-model.mjs';
 
 // One room service owns the file. Keep it outside the editor and player asset roots.
 export async function roomStorage(path) {
@@ -52,8 +53,4 @@ export async function roomStorage(path) {
         throw error;
       }
   }
-}
-
-function serialiseRoom(room) {
-  return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
 }

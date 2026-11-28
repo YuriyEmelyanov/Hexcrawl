@@ -1,0 +1,128 @@
+import {applyAction, directions, mapCells, viewOf, visibleAt} from './room.mjs';
+import {readRoutes, routesAt, readMarks, marksAt, readMasterLines} from './routes.mjs';
+
+const key = ({q, r}) => `${q},${r}`;
+
+export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
+  const mapMode = readMapMode(save);
+  const viewStep = save?.map?.physicalGrid?.viewStep ?? 6;
+  if (!mapMode || viewStep !== 6 || !Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)) {
+    throw new TypeError('Select a 5–6 mile map and starting hex');
+  }
+  const cells = mapCells(save);
+  const state = {
+    position: {q: position.q, r: position.r},
+    proposal: null,
+    revision: 0,
+    mapMode,
+    rotated: save.ui.isMapRotated === true
+  };
+  return {
+    cells, state, routes: readRoutes(routes), marks: readMarks(marks), pois: readPois(pois, cells, poiPaths),
+    masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
+    crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
+  };
+}
+
+export function hasStartingHex({cells, state}) {
+  return cells.has(key(state.position));
+}
+
+export function reopenedRoom(room, candidate, legacyMatch) {
+  const {rotated} = candidate.state;
+  const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;
+  const upgradeMasterLines = room.masterLines === undefined && candidate.masterLines !== undefined;
+  if (!upgradeArtwork && !upgradeMasterLines && room.state.rotated === rotated) return room;
+
+  const state = {...room.state, rotated, revision: room.state.revision + 1};
+  const artwork = upgradeArtwork ? {
+    cells: candidate.cells, routes: candidate.routes, marks: candidate.marks, pois: candidate.pois,
+    mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion
+  } : {};
+  return {...room, ...artwork, state, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
+}
+
+export function roomView(room, master, linkOrigin) {
+  const {state, cells, pois, history, playerPath} = room;
+  const points = master ? [...pois.values()].flat()
+    : (pois.get(key(state.position)) ?? []).filter(point => point.discovery === 'passage');
+  const drawings = points.map(({q, r, icon, fill}) => ({q, r, icon, fill}));
+  const marks = master ? room.marks : marksAt(room.marks, state.position);
+  const routes = master ? room.routes : routesAt(room.routes, state.position, marks);
+  const view = {...viewOf(cells, state, master), routes, marks, pois: drawings};
+  const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
+  return master ? {...view, playerPath, playerUrl, history, masterLines: room.masterLines ?? []} : view;
+}
+
+export function serialiseRoom(room) {
+  return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
+}
+
+export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
+  if (action.kind === 'close-player-access' || action.kind === 'rotate-player-link') {
+    if (!master || action.expectedPlayerPath !== room.playerPath) return null;
+    const playerPath = action.kind === 'rotate-player-link' ? newPlayerPath() : null;
+    const retiredPlayerKeys = room.playerPath === null ? room.retiredPlayerKeys : [...room.retiredPlayerKeys, await digestMap(room.playerPath)];
+    return {...room, playerPath, retiredPlayerKeys, state: {...room.state, revision: room.state.revision + 1}};
+  }
+  const state = applyAction(room.cells, room.state, action, master);
+  if (!state) return null;
+  const history = action.kind === 'confirm'
+    ? [...new Set([...room.history, ...visibleAt(room.cells, state.position).map(key)])]
+    : room.history;
+  return {...room, state, history};
+}
+
+export function restoreRoom(snapshot, poiPaths) {
+  const {state, history, masterKey, playerPath, mapDigest, retiredPlayerKeys = []} = snapshot;
+  const cells = new Map(snapshot.cells.map(({q, r, biome, height, water}) => {
+    if (!Number.isSafeInteger(q) || !Number.isSafeInteger(r) ||
+        (biome !== null && typeof biome !== 'string') || ![1, 2, 3].includes(height) ||
+        ![null, 'sea', 'lake'].includes(water)) throw new Error('Invalid saved VTT cell');
+    return [key({q, r}), {q, r, biome, height, water}];
+  }));
+  if (!/^[\w-]{32}$/.test(masterKey) || (playerPath !== null && !/^\/play\/[\w-]{22}$/.test(playerPath)) ||
+      !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.has(key(state.position)) ||
+      !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
+      !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
+      !Number.isSafeInteger(state.revision) || state.revision < 0 ||
+      (state.proposal !== null && (!Number.isInteger(state.proposal) || !directions[state.proposal])) ||
+      !Array.isArray(history) || !history.every(coord => cells.has(coord))) {
+    throw new Error('Invalid saved VTT room');
+  }
+  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys,
+    masterLines: readMasterLines(snapshot.masterLines),
+    crossingArtworkVersion: readCrossingArtworkVersion(snapshot.crossingArtworkVersion),
+    routes: readRoutes(snapshot.routes), marks: readMarks(snapshot.marks),
+    pois: readPois(snapshot.pois, cells, poiPaths)};
+}
+
+function readCrossingArtworkVersion(value) {
+  return value === 1 || value === 2 || value === 3 ? value : 0;
+}
+
+function readPois(supplied, cells, paths) {
+  const points = new Map();
+  if (!Array.isArray(supplied)) return points;
+  for (const point of supplied) {
+    if (!point || !Number.isSafeInteger(point.q) || !Number.isSafeInteger(point.r)) continue;
+    const {q, r, icon, fill, discovery} = point;
+    const key = `${q},${r}`;
+    if (!cells.has(key) || typeof icon !== 'string' || !paths.has(icon) ||
+        typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
+    const atHex = points.get(key) ?? [];
+    atHex.push({q, r, icon, fill, discovery: discovery === 'passage' ? 'passage' : null});
+    points.set(key, atHex);
+  }
+  return points;
+}
+
+function readMapMode(save) {
+  if (save?.schema !== 'hexcrawl-map') return null;
+  if (save.ui?.generationMode === 'mythic') return 'mythic';
+  if (save.ui?.generationMode !== 'classic') return null;
+  if (save.ui.crowsEnabled === true) return 'crows';
+  if (save.ui.knaveEnabled === true) return 'knave';
+  return 'classic';
+}
+

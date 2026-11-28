@@ -6,7 +6,9 @@ const vttPreviewUrl = process.env.HEXCRAWL_VTT_PREVIEW_URL;
 export default defineConfig({
   base: '/',
   define: {
-    __HEXCRAWL_VTT_PREVIEW_URL__: JSON.stringify(vttPreviewUrl ?? null)
+    __HEXCRAWL_VTT_PREVIEW_URL__: vttPreviewUrl === '/'
+      ? 'window.location.origin'
+      : JSON.stringify(vttPreviewUrl ?? null)
   },
   plugins: [react()]
 });

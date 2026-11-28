@@ -1,0 +1,54 @@
+import {copyFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
+import {stripTypeScriptTypes} from 'node:module';
+import {build} from 'vite';
+
+const base = new URL('../../', import.meta.url);
+const poiPaths = ['/poi/v2/unknown.svg'];
+for (const layer of ['land', 'water']) {
+  const path = '/poi/v2/' + layer + '/';
+  const assets = await readdir(new URL('public' + path, base), {withFileTypes: true});
+  for (const asset of assets) {
+    if (asset.isFile() && asset.name.endsWith('.svg')) poiPaths.push(path + asset.name);
+  }
+}
+
+process.env.HEXCRAWL_VTT_PREVIEW_URL = '/';
+await build({build: {outDir: 'dist/client', emptyOutDir: true}});
+const client = new URL('dist/client/', base);
+await mkdir(client, {recursive: true});
+for (const [from, to] of [
+  ['scripts/vtt-preview/index.html', 'vtt-room.page'],
+  ['scripts/vtt-preview/ui.mjs', 'ui.mjs'],
+  ['scripts/vtt-preview/style.css', 'style.css'],
+  ['src/rendering/engravingCatalog.json', 'engraving-catalog.json']
+]) {
+  await copyFile(new URL(from, base), new URL(to, client));
+}
+for (const [from, to] of [
+  ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],
+  ['src/rendering/baseHexArtwork.ts', 'base-hex-artwork.mjs'],
+  ['src/rendering/terrainBlend.ts', 'terrain-blend.mjs']
+]) {
+  const source = await readFile(new URL(from, base), 'utf8');
+  await writeFile(new URL(to, client), stripTypeScriptTypes(source));
+}
+
+await build({
+  configFile: false,
+  plugins: [{
+    name: 'vtt-sites-artwork',
+    resolveId(id) {
+      if (id === 'vtt-sites-artwork') return '\0' + id;
+    },
+    load(id) {
+      if (id === '\0vtt-sites-artwork') return 'export const poiPaths = new Set(' + JSON.stringify(poiPaths) + ')';
+    }
+  }],
+  build: {
+    ssr: 'scripts/vtt-sites/worker.mjs',
+    outDir: 'dist/server',
+    emptyOutDir: true,
+    copyPublicDir: false,
+    rollupOptions: {output: {entryFileNames: 'index.js'}}
+  }
+});

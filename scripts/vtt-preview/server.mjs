@@ -3,11 +3,9 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyAction, directions, mapCells, viewOf, visibleAt} from './room.mjs';
-import {readRoutes, routesAt, readMarks, marksAt, readMasterLines} from './routes.mjs';
+import {candidateRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
-const key = ({q, r}) => `${q},${r}`;
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
 
 function roomAccess(rooms, headers, playerOnly) {
@@ -63,10 +61,6 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     body: await readFile(new URL('../../public/waterfall-color.svg', import.meta.url))});
   const page = await readFile(new URL('./index.html', import.meta.url));
   const rooms = new Map();
-  function localAt(next) {
-    const marks = marksAt(next.marks, next.state.position);
-    return {routes: routesAt(next.routes, next.state.position, marks), marks};
-  }
   const snapshot = await storage?.load();
   if (snapshot) {
     const savedRooms = snapshot.version === 2 ? snapshot.rooms : [snapshot];
@@ -124,25 +118,15 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       try {
         const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines} = await readJson(req, 16 * 1024 * 1024);
         reopening = resume === true;
-        const mapMode = readMapMode(save);
-        const viewStep = save?.map?.physicalGrid?.viewStep ?? 6;
-        if (!mapMode || viewStep !== 6 ||
-            !Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)) {
-          return json(res, 400, {error: 'Select a 5–6 mile map and starting hex'});
-        }
-        const rotated = save.ui.isMapRotated === true;
-        editorMap = save.map;
-        const mapDigest = digestMap([mapMode, editorMap]);
-        const cells = mapCells(save);
-        const state = {position: {q: position.q, r: position.r}, proposal: null, revision: 0, mapMode, rotated};
-        candidate = {cells, state, mapDigest, routes: readRoutes(routes), marks: readMarks(marks),
-          pois: readPois(pois, cells, poiPaths), masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
-          crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)};
-      } catch {
-        return json(res, 400, {error: 'Invalid map'});
+        editorMap = save?.map;
+        candidate = candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths);
+        candidate.mapDigest = digestMap([candidate.state.mapMode, editorMap]);
+      } catch (error) {
+        const message = error.message === 'Select a 5–6 mile map and starting hex' ? error.message : 'Invalid map';
+        return json(res, 400, {error: message});
       }
       return mutate(async () => {
-        const {mapMode, rotated} = candidate.state;
+        const {mapMode} = candidate.state;
         let room;
         let legacyMatch = false;
         if (reopening) {
@@ -156,20 +140,18 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
             return json(res, 409, {error: 'The room belongs to another map'});
           }
         }
-        const upgradeArtwork = room && (legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion);
-        const upgradeMasterLines = room && room.masterLines === undefined && candidate.masterLines !== undefined;
         try {
           if (!room) {
-            if (!candidate.cells.has(key(candidate.state.position))) return json(res, 400, {error: 'Select an existing hex'});
+            if (!hasStartingHex(candidate)) return json(res, 400, {error: 'Select an existing hex'});
             if (rooms.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
             room = {...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: []};
             await saveRoom(room);
-          } else if (upgradeArtwork || upgradeMasterLines || room.state.rotated !== rotated) {
-            const state = {...room.state, rotated, revision: room.state.revision + 1};
-            const artwork = upgradeArtwork ? {cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
-              pois: candidate.pois, mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion} : {};
-            room = {...room, ...artwork, state, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
-            await saveRoom(room);
+          } else {
+            const updated = reopenedRoom(room, candidate, legacyMatch);
+            if (updated !== room) {
+              await saveRoom(updated);
+              room = updated;
+            }
           }
         } catch {
           return json(res, 503, {error: 'Room could not be saved'});
@@ -199,15 +181,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (!access) return denyRoom(req, res);
     const {room, role} = access;
     if (req.method === 'GET') {
-      const master = role === 'master';
-      const {state, cells, pois, history, playerPath} = room;
-      const points = master ? [...pois.values()].flat()
-        : (pois.get(key(state.position)) ?? []).filter(point => point.discovery === 'passage');
-      const drawings = points.map(({q, r, icon, fill}) => ({q, r, icon, fill}));
-      const {routes, marks} = master ? room : localAt(room);
-      const view = {...viewOf(cells, state, master), routes, marks, pois: drawings};
-      const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
-      return json(res, 200, master ? {...view, playerPath, playerUrl, history, masterLines: room.masterLines ?? []} : view);
+      return json(res, 200, roomView(room, role === 'master', linkOrigin));
     }
     if (req.method !== 'POST') return json(res, 405, {error: 'Method unavailable'});
     let action;
@@ -221,7 +195,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       // The link may have been revoked while this request was waiting to write.
       const current = roomAccess(rooms, req.headers, playerOnly);
       if (!current || current.room.masterKey !== room.masterKey) return denyRoom(req, res);
-      const next = nextRoom(current.room, action, current.role === 'master');
+      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath, digestMap});
       if (!next) return json(res, 409, {error: 'Action not applied'});
       try {
         await saveRoom(next);
@@ -264,74 +238,6 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
 
 function digestMap(identity) {
   return createHash('sha256').update(JSON.stringify(identity)).digest('hex');
-}
-
-function nextRoom(room, action, master) {
-  if (action.kind === 'close-player-access' || action.kind === 'rotate-player-link') {
-    if (!master || action.expectedPlayerPath !== room.playerPath) return null;
-    const playerPath = action.kind === 'rotate-player-link' ? newPlayerPath() : null;
-    const retiredPlayerKeys = room.playerPath === null ? room.retiredPlayerKeys : [...room.retiredPlayerKeys, digestMap(room.playerPath)];
-    return {...room, playerPath, retiredPlayerKeys, state: {...room.state, revision: room.state.revision + 1}};
-  }
-  const state = applyAction(room.cells, room.state, action, master);
-  if (!state) return null;
-  const history = action.kind === 'confirm'
-    ? [...new Set([...room.history, ...visibleAt(room.cells, state.position).map(key)])]
-    : room.history;
-  return {...room, state, history};
-}
-
-function restoreRoom(snapshot, poiPaths) {
-  const {state, history, masterKey, playerPath, mapDigest, retiredPlayerKeys = []} = snapshot;
-  const cells = new Map(snapshot.cells.map(({q, r, biome, height, water}) => {
-    if (!Number.isSafeInteger(q) || !Number.isSafeInteger(r) ||
-        (biome !== null && typeof biome !== 'string') || ![1, 2, 3].includes(height) ||
-        ![null, 'sea', 'lake'].includes(water)) throw new Error('Invalid saved VTT cell');
-    return [key({q, r}), {q, r, biome, height, water}];
-  }));
-  if (!/^[\w-]{32}$/.test(masterKey) || (playerPath !== null && !/^\/play\/[\w-]{22}$/.test(playerPath)) ||
-      !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.has(key(state.position)) ||
-      !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
-      !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
-      !Number.isSafeInteger(state.revision) || state.revision < 0 ||
-      (state.proposal !== null && (!Number.isInteger(state.proposal) || !directions[state.proposal])) ||
-      !Array.isArray(history) || !history.every(coord => cells.has(coord))) {
-    throw new Error('Invalid saved VTT room');
-  }
-  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys,
-    masterLines: readMasterLines(snapshot.masterLines),
-    crossingArtworkVersion: readCrossingArtworkVersion(snapshot.crossingArtworkVersion),
-    routes: readRoutes(snapshot.routes), marks: readMarks(snapshot.marks),
-    pois: readPois(snapshot.pois, cells, poiPaths)};
-}
-
-function readCrossingArtworkVersion(value) {
-  return value === 1 || value === 2 || value === 3 ? value : 0;
-}
-
-function readPois(supplied, cells, paths) {
-  const points = new Map();
-  if (!Array.isArray(supplied)) return points;
-  for (const point of supplied) {
-    if (!point || !Number.isSafeInteger(point.q) || !Number.isSafeInteger(point.r)) continue;
-    const {q, r, icon, fill, discovery} = point;
-    const key = `${q},${r}`;
-    if (!cells.has(key) || typeof icon !== 'string' || !paths.has(icon) ||
-        typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
-    const atHex = points.get(key) ?? [];
-    atHex.push({q, r, icon, fill, discovery: discovery === 'passage' ? 'passage' : null});
-    points.set(key, atHex);
-  }
-  return points;
-}
-
-function readMapMode(save) {
-  if (save?.schema !== 'hexcrawl-map') return null;
-  if (save.ui?.generationMode === 'mythic') return 'mythic';
-  if (save.ui?.generationMode !== 'classic') return null;
-  if (save.ui.crowsEnabled === true) return 'crows';
-  if (save.ui.knaveEnabled === true) return 'knave';
-  return 'classic';
 }
 
 async function readJson(req, maxBytes) {

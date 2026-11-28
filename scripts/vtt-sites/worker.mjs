@@ -1,0 +1,170 @@
+import {candidateRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView, serialiseRoom}
+  from '../vtt-preview/room-model.mjs';
+import {poiPaths} from 'vtt-sites-artwork';
+
+const maxRooms = 64;
+const maxMapBytes = 4 * 1024 * 1024;
+const maxSnapshotBytes = 1024 * 1024;
+const encoder = new TextEncoder();
+const playerPathPattern = /^\/play\/[\w-]{22}$/;
+
+const token = size => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(size))))
+  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const newPlayerPath = () => '/play/' + token(16);
+
+async function digestMap(value) {
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(JSON.stringify(value)));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function readJson(request, limit) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new TypeError('Missing body');
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) return JSON.parse(text + decoder.decode());
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        throw new TypeError('Request too large');
+      }
+      text += decoder.decode(value, {stream: true});
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function snapshotOf(room) {
+  const contents = JSON.stringify(serialiseRoom(room));
+  if (encoder.encode(contents).byteLength > maxSnapshotBytes) throw new Error('Room exceeds pilot capacity');
+  return contents;
+}
+
+function json(status, data) {
+  return Response.json(data, {status, headers: {'cache-control': 'no-store'}});
+}
+
+function creatorAllowed(request, env, origin) {
+  if (request.headers.get('origin') !== origin) return false;
+  return env.VTT_LOCAL_PILOT === '1' && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname);
+}
+
+async function access(request, db, masterOnly = false) {
+  const masterKey = request.headers.get('authorization')?.match(/^Bearer ([\w-]{32})$/)?.[1];
+  if (masterKey) {
+    const master = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE master_key = ?').bind(masterKey).first();
+    if (master) return {room: restoreRoom(JSON.parse(master.snapshot), poiPaths), master: true};
+  }
+  const path = request.headers.get('x-preview-room');
+  if (masterOnly || !playerPathPattern.test(path ?? '')) return null;
+  const player = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE player_path = ?').bind(path).first();
+  return player ? {room: restoreRoom(JSON.parse(player.snapshot), poiPaths), master: false} : null;
+}
+
+async function roomUnavailable(request, db) {
+  const path = request.headers.get('x-preview-room');
+  if (!playerPathPattern.test(path ?? '')) return json(404, {error: 'Room unavailable'});
+  const revoked = await db.prepare(
+    "SELECT 1 FROM vtt_rooms, json_each(vtt_rooms.snapshot, '$.retiredPlayerKeys') WHERE json_each.value = ? LIMIT 1"
+  ).bind(await digestMap(path)).first();
+  return json(404, {error: 'Room unavailable', ...(revoked ? {revoked: true} : {})});
+}
+
+async function updateRoom(db, previous, next) {
+  // A database revision prevents duplicate writes across Worker instances.
+  const result = await db.prepare(
+    'UPDATE vtt_rooms SET player_path = ?, revision = ?, snapshot = ? WHERE master_key = ? AND revision = ?'
+  ).bind(next.playerPath, next.state.revision, snapshotOf(next), previous.masterKey, previous.state.revision).run();
+  return result.meta.changes === 1;
+}
+
+async function openRoom(request, env, origin) {
+  if (request.method !== 'POST' || !creatorAllowed(request, env, origin)) return json(404, {error: 'Unavailable'});
+  let input, candidate;
+  try {
+    input = await readJson(request, maxMapBytes);
+    candidate = candidateRoom(input, poiPaths);
+    candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
+  } catch {
+    return json(400, {error: 'Invalid map'});
+  }
+
+  const db = env.DB;
+  if (input.resume === true) {
+    const current = await access(request, db, true);
+    if (!current) return json(404, {error: 'Room unavailable'});
+    const {room} = current;
+    const legacyMatch = room.mapDigest !== candidate.mapDigest &&
+      room.mapDigest === await digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
+    if (room.mapDigest !== candidate.mapDigest && !legacyMatch) return json(409, {error: 'The room belongs to another map'});
+    const updated = reopenedRoom(room, candidate, legacyMatch);
+    if (updated !== room && !await updateRoom(db, room, updated)) return json(409, {error: 'Room changed'});
+    return json(200, {masterPath: '/master#' + room.masterKey});
+  }
+
+  if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
+  const room = {...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []};
+  const result = await db.prepare(
+    'INSERT INTO vtt_rooms (master_key, player_path, revision, snapshot) SELECT ?, ?, 0, ? WHERE (SELECT count(*) FROM vtt_rooms) < ?'
+  ).bind(room.masterKey, room.playerPath, snapshotOf(room), maxRooms).run();
+  if (result.meta.changes !== 1) return json(503, {error: 'Room capacity reached'});
+  return json(200, {masterPath: '/master#' + room.masterKey});
+}
+
+async function roomState(request, db, origin) {
+  if (request.method === 'GET') {
+    const current = await access(request, db);
+    return current ? json(200, roomView(current.room, current.master, origin)) : roomUnavailable(request, db);
+  }
+  if (request.method !== 'POST') return json(405, {error: 'Method unavailable'});
+  let action;
+  try {
+    action = await readJson(request, 2048);
+    if (!action || typeof action !== 'object') return json(400, {error: 'Invalid action'});
+  } catch {
+    return json(400, {error: 'Invalid action'});
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = await access(request, db);
+    if (!current) return roomUnavailable(request, db);
+    const {room, master} = current;
+    const next = await nextRoom(room, action, master, {newPlayerPath, digestMap});
+    if (!next) return json(409, {error: 'Action not applied'});
+    if (await updateRoom(db, room, next)) return json(200, {ok: true});
+  }
+  return json(409, {error: 'Room changed'});
+}
+
+async function roomPage(env, url) {
+  if (!env.ASSETS) return json(503, {error: 'Room assets unavailable'});
+  const room = await env.ASSETS.fetch(new URL('/vtt-room.page', url));
+  if (!room.ok) return json(503, {error: 'Room assets unavailable'});
+  const headers = new Headers(room.headers);
+  headers.set('cache-control', 'no-store');
+  headers.set('content-type', 'text/html; charset=utf-8');
+  headers.set('referrer-policy', 'no-referrer');
+  const active = url.pathname === '/master' || playerPathPattern.test(url.pathname) &&
+    await env.DB.prepare('SELECT 1 FROM vtt_rooms WHERE player_path = ?').bind(url.pathname).first();
+  return new Response(room.body, {headers, status: active ? 200 : 404});
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname === '/open') return await openRoom(request, env, url.origin);
+      if (url.pathname === '/state') return await roomState(request, env.DB, url.origin);
+      if (request.method === 'GET' && (url.pathname === '/master' || url.pathname.startsWith('/play/'))) {
+        return await roomPage(env, url);
+      }
+      return env.ASSETS ? await env.ASSETS.fetch(request) : json(404, {error: 'Unavailable'});
+    } catch {
+      return json(503, {error: 'Room storage unavailable'});
+    }
+  }
+};
