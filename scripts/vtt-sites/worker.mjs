@@ -3,6 +3,7 @@ import {candidateRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, room
 import {poiPaths} from 'vtt-sites-artwork';
 
 const maxRooms = 64;
+const maxWriteAttempts = 3;
 const maxMapBytes = 4 * 1024 * 1024;
 const maxSnapshotBytes = 1024 * 1024;
 const encoder = new TextEncoder();
@@ -96,15 +97,23 @@ async function openRoom(request, env, origin) {
 
   const db = env.DB;
   if (input.resume === true) {
-    const current = await access(request, db, true);
-    if (!current) return json(404, {error: 'Room unavailable'});
-    const {room} = current;
-    const legacyMatch = room.mapDigest !== candidate.mapDigest &&
-      room.mapDigest === await digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
-    if (room.mapDigest !== candidate.mapDigest && !legacyMatch) return json(409, {error: 'The room belongs to another map'});
-    const updated = reopenedRoom(room, candidate, legacyMatch);
-    if (updated !== room && !await updateRoom(db, room, updated)) return json(409, {error: 'Room changed'});
-    return json(200, {masterPath: '/master#' + room.masterKey});
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const current = await access(request, db, true);
+      if (!current) return json(404, {error: 'Room unavailable'});
+      const {room} = current;
+      const legacyMatch = room.mapDigest !== candidate.mapDigest &&
+        room.mapDigest === await digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
+      if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
+        return json(409, {code: 'different-map', error: 'The room belongs to another map'});
+      }
+      // An intervening proposal may have changed the revision. Rebuild the
+      // artwork update from the latest room so the pending move survives.
+      const updated = reopenedRoom(room, candidate, legacyMatch);
+      if (updated === room || await updateRoom(db, room, updated)) {
+        return json(200, {masterPath: '/master#' + room.masterKey});
+      }
+    }
+    return json(409, {code: 'room-changed', error: 'Room changed'});
   }
 
   if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
@@ -129,7 +138,7 @@ async function roomState(request, db, origin) {
   } catch {
     return json(400, {error: 'Invalid action'});
   }
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
     const current = await access(request, db);
     if (!current) return roomUnavailable(request, db);
     const {room, master} = current;

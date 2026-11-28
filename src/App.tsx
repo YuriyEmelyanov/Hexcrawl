@@ -15933,7 +15933,7 @@ export function App() {
     }
   });
 
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
   const vttNativeSave = (save: ReturnType<typeof createSaveData>): ReturnType<typeof createSaveData> => {
@@ -16037,7 +16037,14 @@ export function App() {
       });
       if (response.status === 409) {
         roomTab.close();
-        setVttLaunchStatus('different-map');
+        const conflict = await response.json().catch(() => null);
+        if (conflict?.code === 'room-changed') {
+          setVttLaunchStatus('room-changed');
+        } else if (conflict?.code === 'different-map' || conflict?.error === 'The room belongs to another map') {
+          setVttLaunchStatus('different-map');
+        } else {
+          setVttLaunchStatus('error');
+        }
         return;
       }
       if (masterKey && response.status === 404) {
@@ -18541,6 +18548,9 @@ export function App() {
               ? 'Разрешите открытие новой вкладки.' : 'Allow the browser to open a new tab.'}</p>}
             {vttLaunchStatus === 'different-map' && <p role="alert">{language === 'ru'
               ? 'В тестовой комнате уже открыта другая версия карты.' : 'The preview room already contains a different version of the map.'}</p>}
+            {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
+              ? 'Комната обновляется. Нажмите «Гекскроул» ещё раз.'
+              : 'The room is updating. Click Hexcrawl again.'}</p>}
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
             <button type="button" disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
