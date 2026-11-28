@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-28-programmer-HX078-worker-d1-pilot-1600",
+  "role": "programmer",
+  "stage_id": "VTT-FIRST",
+  "implementation_slice_id": "VTT-RELEASE-1",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+  "head_tree_sha": "f93825d4d2e42beac438a958853a24c540ad21e6",
+  "draft_integration_sha": "b955bff980fbd71ad6db21f8ad62148655660409",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "claim_ref": "agent-work/claims/2026-11-28-programmer-HX078-worker-d1-pilot-1600.json",
+  "generation": 1018,
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/worker-d1-smoke.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-worker-d1-pilot-1600-review.json",
+  "prior_review_ref": "agent-work/results/2026-11-28-reviewer-HX078-ferry-1512a15-1400.json",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "guest_audience_authorized": false,
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46148461809",
+  "browser_evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/browser-walkthrough.json",
+  "player_screenshot_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/player-after-step.jpg",
+  "status": "review_ready",
+  "recorded_at": "2026-11-28T13:27:13.266Z",
+  "review_ready": true,
+  "role_selection_reason": "PR 519 ferry fix was accepted, owner selected ChatGPT Sites, bounded pilot was handed to the programmer, and the registry and historical claims show the programmer slot and HX-BL-078 are free.",
+  "implementation": [
+    "Общие правила комнаты, отрисовка и запись снимка используются старым Node-сервисом и новым Worker.",
+    "D1 фиксирует ход и состояние комнаты атомарным обновлением по предыдущей ревизии. При одновременном подтверждении из двух экземпляров Worker прошёл ровно один запрос.",
+    "На карте Classic seed 42 мастер получил 52 гекса. Игроки получили 7 до хода и 6 после. Подтверждённая позиция 0,0 и прежнее приглашение сохранились после пересоздания Worker. Отзыв ссылки тоже пережил перезапуск.",
+    "Штатная сборка редактора осталась отдельной. Для пилота тот же редактор, карта и оформление собираются вместе с Worker.",
+    "В локальном браузере мастер открыл комнату из редактора. Две вкладки игрока видели 5 из 29 гексов на позиции 4,-2. Обновление страниц сохранило позицию и ссылку. Отзыв приглашения закрыл обе открытые вкладки."
+  ],
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-28T13:03:57.359Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-28T13:27:13.266Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "test_change_summary": {
+    "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+    "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "No changes in permanent product suites; disposable Worker/D1 and Node HTTP API diagnostics",
+    "scenario": "Independent worker instances confirm the same revision and restart against D1. Existing Node file snapshot still restores the previous link and position.",
+    "risk": "Duplicate confirmed movement and state loss after process replacement.",
+    "reuse_or_new_reason": "Use existing browser and Node regression suites. Store the dedicated Miniflare diagnostic in operational evidence to make the local topology repeatable.",
+    "count_source": "git diff --name-only 1512a150f058ec767fa761a5138351e9d41bac1d..27a2be17d8488b3cc28522453b8c223da4e7a5a3, no test paths; Miniflare script is temporary.",
+    "executed": {
+      "source": "GitHub Actions Check for exact draft merge plus separate local scenarios",
+      "run_id": 46148461809,
+      "ci_sha": "b955bff980fbd71ad6db21f8ad62148655660409",
+      "ci_node": {
+        "job_id": 140989556984,
+        "conclusion": "success",
+        "tests": 460,
+        "passed": 460,
+        "failed": 0,
+        "skipped": 0,
+        "checkout_verified": true,
+        "built": true
+      },
+      "ci_legacy_vtt_browser": {
+        "job_id": 140989556925,
+        "exact_merge_seen": true,
+        "checkout_matches": 1,
+        "local_https_count": 1,
+        "legacy_room_cases": [
+          "classic",
+          "knave",
+          "crows",
+          "mythic",
+          "classic-generated-editor-restore",
+          "lake-start-and-return",
+          "trail-ferry",
+          "trail-ferry-legacy-reversed-copy"
+        ],
+        "checks_status": "success"
+      },
+      "general_browser_suite": "success",
+      "world_rng_suite": "success",
+      "engraved_map_comparison": "skipped_by_workflow_condition",
+      "pilot_browser": {
+        "schema_version": 1,
+        "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+        "worker_sha256": "b976fa86561684cee125a0188b864dd183307cd63d67891b9014a6dab38940c1",
+        "medium": "Browser over the local managed preview",
+        "mode": "Classic",
+        "seed": 42,
+        "map_origin": "generated from the existing editor",
+        "from": "3,-2",
+        "to": "4,-2",
+        "views_after_step": {
+          "master": 29,
+          "player_tabs": [
+            5,
+            5
+          ]
+        },
+        "local_worker_d1": true,
+        "editor_started_room": true,
+        "two_player_tabs_same_invite": true,
+        "player_action_proposed_and_master_confirmed": true,
+        "all_three_tabs_updated": true,
+        "master_and_player_reloads_restored_position": true,
+        "master_reloaded_same_invite": true,
+        "revoked_open_player_tabs": 2,
+        "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/player-after-step.jpg",
+        "screenshot_scope": "Player after the confirmed move and reload, before link revocation",
+        "hosted_sites_validated": false,
+        "recorded_at": "2026-11-28T13:20:31.136Z"
+      },
+      "local_api": {
+        "worker_d1": {
+          "fixture": "classic-six-regions-seed42.json",
+          "masterCells": 52,
+          "playerCells": [
+            7,
+            6
+          ],
+          "twoIndependentPlayerRequests": true,
+          "from": "0,1",
+          "to": "0,0",
+          "confirmedExactlyOnce": true,
+          "twoWorkerInstances": true,
+          "confirmedStatuses": [
+            200,
+            409
+          ],
+          "workerRecreated": true,
+          "editorReopenedSameRoom": true,
+          "originalInviteSurvived": true,
+          "revocationSurvived": true,
+          "hostedModeCreationDisabled": true,
+          "roomAndEditorAssetsServed": true
+        },
+        "node_compat": {
+          "fileSnapshotCompatible": true,
+          "oldNodeServer": true,
+          "from": "0,1",
+          "to": "0,0",
+          "samePathAfterRestart": true,
+          "limitedPlayerProjection": true,
+          "revocation": true
+        }
+      },
+      "local_integrated_preflight": {
+        "tree": "fba3c41736aab904a8b5a38993113d127f0eaf2a",
+        "parent_reference": "627fa5a499ff33f73c6486034412c170232bc699",
+        "scope": "local merge preflight of the accepted PR519/main tree with the DR521 delta",
+        "build": true,
+        "checks": {
+          "fixture": "classic-six-regions-seed42.json",
+          "masterCells": 52,
+          "playerCells": [
+            7,
+            6
+          ],
+          "twoIndependentPlayerRequests": true,
+          "from": "0,1",
+          "to": "0,0",
+          "confirmedExactlyOnce": true,
+          "twoWorkerInstances": true,
+          "confirmedStatuses": [
+            200,
+            409
+          ],
+          "workerRecreated": true,
+          "editorReopenedSameRoom": true,
+          "originalInviteSurvived": true,
+          "revocationSurvived": true,
+          "hostedModeCreationDisabled": true,
+          "roomAndEditorAssetsServed": true
+        }
+      },
+      "local_type_check_and_stock_build": "success",
+      "worker_bundle": "success"
+    }
+  },
+  "checks": {
+    "source": "GitHub Actions Check for exact draft merge plus separate local scenarios",
+    "run_id": 46148461809,
+    "ci_sha": "b955bff980fbd71ad6db21f8ad62148655660409",
+    "ci_node": {
+      "job_id": 140989556984,
+      "conclusion": "success",
+      "tests": 460,
+      "passed": 460,
+      "failed": 0,
+      "skipped": 0,
+      "checkout_verified": true,
+      "built": true
+    },
+    "ci_legacy_vtt_browser": {
+      "job_id": 140989556925,
+      "exact_merge_seen": true,
+      "checkout_matches": 1,
+      "local_https_count": 1,
+      "legacy_room_cases": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy"
+      ],
+      "checks_status": "success"
+    },
+    "general_browser_suite": "success",
+    "world_rng_suite": "success",
+    "engraved_map_comparison": "skipped_by_workflow_condition",
+    "pilot_browser": {
+      "schema_version": 1,
+      "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+      "worker_sha256": "b976fa86561684cee125a0188b864dd183307cd63d67891b9014a6dab38940c1",
+      "medium": "Browser over the local managed preview",
+      "mode": "Classic",
+      "seed": 42,
+      "map_origin": "generated from the existing editor",
+      "from": "3,-2",
+      "to": "4,-2",
+      "views_after_step": {
+        "master": 29,
+        "player_tabs": [
+          5,
+          5
+        ]
+      },
+      "local_worker_d1": true,
+      "editor_started_room": true,
+      "two_player_tabs_same_invite": true,
+      "player_action_proposed_and_master_confirmed": true,
+      "all_three_tabs_updated": true,
+      "master_and_player_reloads_restored_position": true,
+      "master_reloaded_same_invite": true,
+      "revoked_open_player_tabs": 2,
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/player-after-step.jpg",
+      "screenshot_scope": "Player after the confirmed move and reload, before link revocation",
+      "hosted_sites_validated": false,
+      "recorded_at": "2026-11-28T13:20:31.136Z"
+    },
+    "local_api": {
+      "worker_d1": {
+        "fixture": "classic-six-regions-seed42.json",
+        "masterCells": 52,
+        "playerCells": [
+          7,
+          6
+        ],
+        "twoIndependentPlayerRequests": true,
+        "from": "0,1",
+        "to": "0,0",
+        "confirmedExactlyOnce": true,
+        "twoWorkerInstances": true,
+        "confirmedStatuses": [
+          200,
+          409
+        ],
+        "workerRecreated": true,
+        "editorReopenedSameRoom": true,
+        "originalInviteSurvived": true,
+        "revocationSurvived": true,
+        "hostedModeCreationDisabled": true,
+        "roomAndEditorAssetsServed": true
+      },
+      "node_compat": {
+        "fileSnapshotCompatible": true,
+        "oldNodeServer": true,
+        "from": "0,1",
+        "to": "0,0",
+        "samePathAfterRestart": true,
+        "limitedPlayerProjection": true,
+        "revocation": true
+      }
+    },
+    "local_integrated_preflight": {
+      "tree": "fba3c41736aab904a8b5a38993113d127f0eaf2a",
+      "parent_reference": "627fa5a499ff33f73c6486034412c170232bc699",
+      "scope": "local merge preflight of the accepted PR519/main tree with the DR521 delta",
+      "build": true,
+      "checks": {
+        "fixture": "classic-six-regions-seed42.json",
+        "masterCells": 52,
+        "playerCells": [
+          7,
+          6
+        ],
+        "twoIndependentPlayerRequests": true,
+        "from": "0,1",
+        "to": "0,0",
+        "confirmedExactlyOnce": true,
+        "twoWorkerInstances": true,
+        "confirmedStatuses": [
+          200,
+          409
+        ],
+        "workerRecreated": true,
+        "editorReopenedSameRoom": true,
+        "originalInviteSurvived": true,
+        "revocationSurvived": true,
+        "hostedModeCreationDisabled": true,
+        "roomAndEditorAssetsServed": true
+      }
+    },
+    "local_type_check_and_stock_build": "success",
+    "worker_bundle": "success"
+  },
+  "score_model_version": "1.3-rc8",
+  "score_criteria": [
+    {
+      "criterion_id": "S04-C03",
+      "level": "L2",
+      "status": "unknown_pending_hosted_and_independent_review"
+    }
+  ],
+  "score_update_status": "not_due_unpublished",
+  "result": "Локальный Worker/D1 сохраняет шаг и приглашение, подтверждение из двух экземпляров записывается один раз. По той же ссылке комната восстанавливается после перезапуска. Сохранён черновик PR №521.",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить локальный Worker/D1 на точном SHA черновика PR №521 и штатный сценарий PR №519. Повторить создание из редактора, ход двух игроков, повторное открытие с той же базой и отзыв приглашения. Отдельный следующий этап — подключение DB и ASSETS, вход мастера и гостевая проверка на ChatGPT Сайтах в пределах согласованной аудитории.",
+  "authority_status": "approved_HX-BL-078_local_pilot_independent_review",
+  "owner_decision_required_for_next_step": false,
+  "owner_sites_publication_and_audience_pending": true,
+  "limits": [
+    "Два локальных сценария проверены, включая браузерный. Привязки и вход на опубликованных ChatGPT Сайтах ещё не проверены.",
+    "В браузере одна Classic-карта и одна игра. Совместимость прежней реализации проверяется отдельным CI; гостевой доступ ждёт согласованной аудитории."
+  ],
+  "remaining_forecast": {
+    "runs": [
+      2,
+      4
+    ],
+    "confidence": "low",
+    "basis": "Независимая проверка пилота, настройка привязок и входа и проверка размещённой сборки при доступной инфраструктуре. Ожидание решения об аудитории и публикации отдельно."
+  }
+}
