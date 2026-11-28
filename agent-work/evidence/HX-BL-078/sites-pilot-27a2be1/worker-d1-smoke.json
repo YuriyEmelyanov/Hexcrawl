@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-28-programmer-HX078-worker-d1-pilot-1600",
+  "parent_pr": 519,
+  "pilot_pr": 521,
+  "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+  "tree_sha": "f93825d4d2e42beac438a958853a24c540ad21e6",
+  "worker_dist_sha256": "b976fa86561684cee125a0188b864dd183307cd63d67891b9014a6dab38940c1",
+  "checks": {
+    "worker_runtime": "Miniflare 4.20260730.0 (workerd + local D1)",
+    "node": "24.22.3",
+    "worker_d1": {
+      "fixture": "classic-six-regions-seed42.json",
+      "masterCells": 52,
+      "playerCells": [
+        7,
+        6
+      ],
+      "twoIndependentPlayerRequests": true,
+      "from": "0,1",
+      "to": "0,0",
+      "confirmedExactlyOnce": true,
+      "twoWorkerInstances": true,
+      "confirmedStatuses": [
+        200,
+        409
+      ],
+      "workerRecreated": true,
+      "editorReopenedSameRoom": true,
+      "originalInviteSurvived": true,
+      "revocationSurvived": true,
+      "roomAndEditorAssetsServed": true,
+      "creationWithoutLocalFlagRejected": true
+    },
+    "node_compat": {
+      "fileSnapshotCompatible": true,
+      "oldNodeServer": true,
+      "from": "0,1",
+      "to": "0,0",
+      "samePathAfterRestart": true,
+      "limitedPlayerProjection": true,
+      "revocation": true
+    }
+  },
+  "diagnostic": {
+    "file": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/miniflare-d1-diagnostic.mjs",
+    "origin": "local Miniflare loopback",
+    "run": "npm run build:vtt-sites; run the temporary script with Miniflare 4.20260730.0 installed alongside it and pass the absolute repository path",
+    "isolates": "Two named workers use the same DB for concurrent confirmations. Reopening after disposal uses the same local D1 persistence directory."
+  },
+  "requirements": [
+    "VTT-R02",
+    "VTT-R06",
+    "VTT-R08"
+  ],
+  "limits": [
+    "Local HTTP/API requests with an actual Classic map fixture. Browser UI and the hosted ChatGPT Sites configuration, account flow and anonymous guests are pending.",
+    "Request uses the editor protocol envelope with empty routes and marks. It verifies position, role visibility and durability; it does not re-accept all map art and modes.",
+    "The local flag permits room creation only on loopback. This package needs a hosted creator policy and reviewed bindings before actual deployment."
+  ],
+  "publication_authorized": false,
+  "recorded_at": "2026-11-28T13:15:12.589Z"
+}
