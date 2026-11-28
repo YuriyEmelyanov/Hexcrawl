@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-11-28-programmer-HX078-sites-preflight-2100",
+  "run_id": "2026-11-29-reviewer-HX078-sites-1f2e1a5-0200",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "review_ready",
@@ -60,7 +60,7 @@
   "schedule_start_at": "2026-11-27T18:00:00+03:00",
   "schedule_frequency": "every_two_hours",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
+  "current_role": "reviewer",
   "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-11-28T21:27:00.245Z",
+  "updated_at": "2026-11-28T22:59:31.315Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -8809,7 +8809,7 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
-  "role": "programmer",
+  "role": "reviewer",
   "latest_result_ref": "agent-work/results/2026-11-25T0900-reviewer-PR516-reset.json",
   "checks": {
     "local": {
@@ -9408,7 +9408,7 @@
   "current_role_result": "Подтверждены сохранение хода после успешного входа, прежняя ссылка и целые мост и брод. Воспроизведены отказ повторного входа после прерванной первой загрузки и невидимая разрешённая переправа на тропе.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/master-signin.jpg",
-  "execution_running": false,
+  "execution_running": true,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -16670,8 +16670,8 @@
   "result_commit_sha": "e093068cd6b1223c6682ae9f6d65bfa3b4f573c8",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
-  "execution_lock_generation": 1026,
-  "execution_lock_released": true,
+  "execution_lock_generation": 1028,
+  "execution_lock_released": false,
   "acceptance_trace_ref": "agent-work/evidence/HX-BL-021-F1/review-7b6f908/review.json",
   "accepted_sha": null,
   "release_approval_request_id": null,
@@ -18567,7 +18567,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": null,
+  "active_claim_run_id": "2026-11-29-reviewer-HX078-sites-1f2e1a5-0200",
   "implementation_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -21508,7 +21508,21 @@
       "errors": []
     }
   },
-  "active_claim": null,
+  "active_claim": {
+    "task_id": "HX-BL-078",
+    "role": "reviewer",
+    "run_id": "2026-11-29-reviewer-HX078-sites-1f2e1a5-0200",
+    "claim_ref": "agent-work/claims/2026-11-29-reviewer-HX078-sites-1f2e1a5-0200.json",
+    "branch": "agent/hx078-sites-pilot",
+    "base_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "acquired_at": "2026-11-28T22:59:31.315Z",
+    "heartbeat_at": "2026-11-28T22:59:31.315Z",
+    "generation": 1028,
+    "programmer_slot": false,
+    "status": "active",
+    "scope": "Independent locally bounded review of exact Sites preflight package; no release."
+  },
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
