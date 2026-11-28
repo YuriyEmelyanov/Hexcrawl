@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-28-reviewer-HX078-sites-27a2be1-1800",
+  "claim_ref": "agent-work/claims/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
+  "generation": 1020,
+  "stage_id": "VTT-FIRST",
+  "implementation_slice_id": "VTT-RELEASE-1",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+  "head_tree_sha": "f93825d4d2e42beac438a958853a24c540ad21e6",
+  "draft_integration_sha": "b955bff980fbd71ad6db21f8ad62148655660409",
+  "prior_accepted_main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "prior_accepted_integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46148461809",
+  "guest_audience_authorized": false,
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "previous_result_ref": "agent-work/results/2026-11-28-programmer-HX078-worker-d1-pilot-1600.json",
+  "recorded_at": "2026-11-28T15:10:08.373Z",
+  "status": "changes_requested",
+  "role_selection_reason": "The approved bounded pilot had review_ready on the exact SHA, completed CI, an accepted underlying PR519, and a free task claim after checking all open-labelled claim records.",
+  "local_review_completed": true,
+  "local_review_accepted": false,
+  "review_ready": false,
+  "result": "Независимая приёмка подтвердила однократный ход, восстановление и отзыв ссылки в локальном пилоте. При одновременном повторном открытии той же карты и предложении хода подтверждён ложный отказ «другая карта». PR №521 передан на исправление.",
+  "findings": [
+    {
+      "id": "F521-RESUME-REVISION-001",
+      "status": "confirmed",
+      "severity": "blocks_local_acceptance",
+      "requirements": [
+        "VTT-R06",
+        "VTT-R07"
+      ],
+      "acceptance_ids": [
+        "VTT-AC08"
+      ],
+      "actual": "При повторном открытии той же карты после поворота запрос мастера получает 409 Room changed, когда игрок успевает записать новое предложение хода. Редактор закрывает вкладку и показывает сообщение о другой карте. Повторное открытие после завершения записи возвращает 200 и тот же ключ комнаты с прежней ссылкой, позицией и предложением.",
+      "expected": "Сохранить выбранную комнату. Повторное открытие должно применить изменение ориентации к актуальному состоянию комнаты либо показать, что нужно повторить попытку, если параллельное обновление ещё продолжается. Сообщение о другой карте соответствует фактическому несовпадению карты.",
+      "sources": [
+        "scripts/vtt-sites/worker.mjs:98-107",
+        "src/App.tsx:16038-16042",
+        "src/App.tsx:18542"
+      ],
+      "diagnostic_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/resume-conflict.mjs",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/verification.json"
+    }
+  ],
+  "nonblocking_release_risks": [
+    {
+      "id": "F521-REVOKE-SNAPSHOT-CAPACITY",
+      "status": "source_only_risk_for_hosted_validation",
+      "classification": "outside_small_Classic_fixture",
+      "summary": "Перед более широким пилотом подтвердить, что приближение к пределу снимка не препятствует отзыву приглашения. Операция отзыва добавляет запись о ссылке и проходит через общий предел записи снимка.",
+      "sources": [
+        "scripts/vtt-sites/worker.mjs:42-45",
+        "scripts/vtt-sites/worker.mjs:78-83",
+        "scripts/vtt-preview/room-model.mjs:61-66"
+      ]
+    }
+  ],
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-28T15:03:56.946Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-28T15:10:08.373Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/score-assessment.json",
+  "score_model_version": "1.3-rc8",
+  "current_review_preliminary_score_delta": 0,
+  "score_update_status": "not_due_unpublished",
+  "test_change_summary": {
+    "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+    "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "CI Node, standard browser, VTT and separate reviewer diagnostics",
+    "scenario": "Check shared Node room compatibility and local D1 durability, concurrent master confirmation and concurrent editor resume.",
+    "risk": "Two stored moves, a reported success after rejected write, false rejection of same room, or loss of an active invite.",
+    "reuse_or_new_reason": "Existing GitHub suites cover the prior Node implementation. Targeted Miniflare scripts are disposable reviewer evidence scoped to the Worker pilot.",
+    "count_source": "git diff --name-status 1512a15..27a2be1, nine files and no test paths",
+    "executed": {
+      "node": {
+        "executed": 460,
+        "passed": 460,
+        "skipped": 0
+      },
+      "legacy_vtt_browser": {
+        "executed": 8,
+        "passed": 8,
+        "skipped": 0
+      },
+      "legacy_https_local_browser": {
+        "executed": 1,
+        "passed": 1,
+        "skipped": 0
+      },
+      "reviewer_browser": {
+        "executed": 1,
+        "passed": 1,
+        "skipped": 0
+      },
+      "reviewer_diagnostic": {
+        "executed": 2,
+        "passed": 1,
+        "failed_acceptance": 1,
+        "skipped": 0
+      }
+    }
+  },
+  "next_role": "programmer",
+  "next_step": "Исправить F521-RESUME-REVISION-001 в черновике №521. При одновременном повторном входе мастера и предложении игрока сохранять комнату, текущий ход и прежнюю ссылку. Отделить временный конфликт записи от реального несовпадения карты и передать новый SHA на независимую проверку.",
+  "handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-sites-27a2be1-1800-fix.json",
+  "authority_status": "approved_existing_HX-BL-078_bugfix_next",
+  "owner_decision_required_for_next_step": false,
+  "owner_sites_publication_and_audience_pending": true,
+  "remaining_forecast": {
+    "runs": [
+      3,
+      5
+    ],
+    "basis": "Исправление, повторная независимая приёмка и проверка площадки при готовых привязках. Ожидание решения об аудитории и выпуске отдельно.",
+    "confidence": "low"
+  },
+  "checks": {
+    "build_vtt_sites": {
+      "status": "success",
+      "worker_sha256": "b976fa86561684cee125a0188b864dd183307cd63d67891b9014a6dab38940c1"
+    },
+    "ci": {
+      "run_id": 46148461809,
+      "node": {
+        "job_id": 140989556984,
+        "name": "check",
+        "checkout": true,
+        "node": [
+          "ℹ tests 460",
+          "ℹ pass 460",
+          "ℹ fail 0",
+          "ℹ skipped 0"
+        ],
+        "browser": []
+      },
+      "browser": {
+        "job_id": 140989556925,
+        "name": "browser",
+        "checkout": true,
+        "node": [],
+        "browser": [
+          "6",
+          "coast",
+          "engraved",
+          "production-https",
+          "classic",
+          "knave",
+          "crows",
+          "mythic",
+          "classic-generated-editor-restore",
+          "lake-start-and-return",
+          "trail-ferry",
+          "trail-ferry-legacy-reversed-copy"
+        ]
+      },
+      "jobs": [
+        [
+          "world-random",
+          "success"
+        ],
+        [
+          "browser",
+          "success"
+        ],
+        [
+          "check",
+          "success"
+        ],
+        [
+          "engraved-map-comparison",
+          "skipped"
+        ]
+      ]
+    },
+    "independent_worker_d1": {
+      "fixture": "classic-six-regions-seed42.json",
+      "before": "0,1",
+      "after": "0,0",
+      "hiddenMasterFieldsExcluded": true,
+      "playerCells": [
+        7,
+        6
+      ],
+      "previousProposal409": true,
+      "pendingProposalPreservedOn503": true,
+      "concurrentConfirmation": [
+        200,
+        409
+      ],
+      "revisionIncrement": 1,
+      "sameInviteAndPositionAfterReplacement": true,
+      "rotatedLinkRestoredPosition": true,
+      "bothOldLinksStillRevokedAfterReplacement": true
+    },
+    "independent_resume_conflict": {
+      "sameMap": true,
+      "rotationChange": true,
+      "concurrentAction": "player proposes valid direction",
+      "recoveredStatus": 409,
+      "workerMessage": "Room changed",
+      "editorHandling": "closes popup and shows different-map",
+      "retryStatus": 200,
+      "previousRoomAndInvitePreserved": true,
+      "pendingProposalPreserved": true
+    },
+    "independent_browser": {
+      "classic_seed": 43,
+      "starting_position": "-1,0",
+      "confirmed_position": "0,0",
+      "master_cells": 16,
+      "player_cells": 7,
+      "editor_launched_room": true,
+      "two_player_tabs_updated": true,
+      "original_invite_stable_on_master_reload": true,
+      "old_tabs_revoked_after_rotation": 2,
+      "new_invite_current_position": "0,0",
+      "picture": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/player-new-invite.jpg"
+    },
+    "combined_tree_preflight": "fba3c41736aab904a8b5a38993113d127f0eaf2a"
+  },
+  "claim_inventory": {
+    "checked_snapshot": "72edf3565d6fee46ca91bddd92479e9def63900f",
+    "total_json_records": 1593,
+    "open_labelled_historical": 11,
+    "active_conflicting_product_claims": 0
+  },
+  "independent_read_only_source_review": {
+    "fresh_agent": true,
+    "verdict": "No blocker in the regular small-map path. Found the resume-status mismatch and a source-only revocation capacity concern.",
+    "additional_limitations": "Local API fault-injection used a temporary D1 SQL trigger and an existing normal editor resume with a controlled write order. Browser covered normal play and rotation, not deterministic concurrency.",
+    "refs": [
+      "scripts/vtt-sites/worker.mjs:78-83",
+      "scripts/vtt-sites/worker.mjs:98-107",
+      "scripts/vtt-sites/worker.mjs:119-140",
+      "scripts/vtt-preview/room.mjs:49-61",
+      "src/App.tsx:16038-16042"
+    ]
+  },
+  "reproduce": {
+    "commands": [
+      "npm run build:vtt-sites",
+      "Install Miniflare 4.20260730.0 alongside disposable review scripts. Run each script with the absolute pinned checkout path."
+    ],
+    "scripts": [
+      "agent-work/evidence/HX-BL-078/sites-review-27a2be1/review-d1.mjs",
+      "agent-work/evidence/HX-BL-078/sites-review-27a2be1/resume-conflict.mjs"
+    ]
+  },
+  "score_history_observed": {
+    "pr511_rc8_complete": true,
+    "pr520_rc8_complete": true,
+    "pr521_exact_release_verified": false
+  }
+}
