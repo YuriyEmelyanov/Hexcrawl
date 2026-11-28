@@ -50,9 +50,13 @@ function json(status, data) {
   return Response.json(data, {status, headers: {'cache-control': 'no-store'}});
 }
 
-function creatorAllowed(request, env, origin) {
-  if (request.headers.get('origin') !== origin) return false;
-  return env.VTT_LOCAL_PILOT === '1' && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname);
+function masterAccess(request, env, url) {
+  if (env.VTT_LOCAL_PILOT === '1' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) return 'allowed';
+  if (!env.VTT_SITES_MASTER_USER_ID) return 'unavailable';
+  // Sites supplies this identity after sign-in. The setting identifies the sole pilot master.
+  const userId = request.headers.get('oai-authenticated-user-id');
+  if (!userId) return 'sign-in-required';
+  return userId === env.VTT_SITES_MASTER_USER_ID ? 'allowed' : 'forbidden';
 }
 
 async function access(request, db, masterOnly = false) {
@@ -84,8 +88,12 @@ async function updateRoom(db, previous, next) {
   return result.meta.changes === 1;
 }
 
-async function openRoom(request, env, origin) {
-  if (request.method !== 'POST' || !creatorAllowed(request, env, origin)) return json(404, {error: 'Unavailable'});
+async function openRoom(request, env, url) {
+  if (request.method !== 'POST' || request.headers.get('origin') !== url.origin) return json(404, {error: 'Unavailable'});
+  const gate = masterAccess(request, env, url);
+  if (gate === 'unavailable') return json(404, {error: 'Unavailable'});
+  if (gate === 'sign-in-required') return json(401, {code: gate});
+  if (gate === 'forbidden') return json(403, {code: gate});
   let input, candidate;
   try {
     input = await readJson(request, maxMapBytes);
@@ -166,9 +174,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/open') return await openRoom(request, env, url.origin);
-      if (url.pathname === '/state') return await roomState(request, env.DB, url.origin);
+      if (url.pathname === '/open') return await openRoom(request, env, url);
+      if (url.pathname === '/state') {
+        if (request.headers.has('authorization') && masterAccess(request, env, url) !== 'allowed') {
+          return json(404, {error: 'Room unavailable'});
+        }
+        return await roomState(request, env.DB, url.origin);
+      }
       if (request.method === 'GET' && (url.pathname === '/master' || url.pathname.startsWith('/play/'))) {
+        if (url.pathname === '/master' && masterAccess(request, env, url) !== 'allowed') {
+          return json(404, {error: 'Room unavailable'});
+        }
         return await roomPage(env, url);
       }
       return env.ASSETS ? await env.ASSETS.fetch(request) : json(404, {error: 'Unavailable'});

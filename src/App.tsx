@@ -15933,7 +15933,7 @@ export function App() {
     }
   });
 
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'sign-in-required' | 'master-forbidden' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
   const vttNativeSave = (save: ReturnType<typeof createSaveData>): ReturnType<typeof createSaveData> => {
@@ -16035,6 +16035,14 @@ export function App() {
         body: JSON.stringify({save, position: vttStartHex, resume: Boolean(masterKey), crossingArtworkVersion: 3,
           routes: captureVttRoutes(), marks: captureVttMarks(), pois: captureVttPois(), masterLines: captureVttMasterLines()})
       });
+      if (vttPreview.url === window.location.origin && (response.status === 401 || response.status === 403)) {
+        const failure = await response.json().catch(() => null);
+        if (failure?.code === 'sign-in-required' || failure?.code === 'forbidden') {
+          roomTab.close();
+          setVttLaunchStatus(failure.code === 'sign-in-required' ? 'sign-in-required' : 'master-forbidden');
+          return;
+        }
+      }
       if (response.status === 409) {
         roomTab.close();
         const conflict = await response.json().catch(() => null);
@@ -18551,6 +18559,12 @@ export function App() {
             {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
               ? 'Комната обновляется. Нажмите «Гекскроул» ещё раз.'
               : 'The room is updating. Click Hexcrawl again.'}</p>}
+            {vttLaunchStatus === 'sign-in-required' && <p role="alert">
+              <a href="/signin-with-chatgpt?return_to=%2F" target="_top">{language === 'ru'
+                ? 'Войти через ChatGPT для запуска комнаты' : 'Sign in with ChatGPT to open the room'}</a>
+            </p>}
+            {vttLaunchStatus === 'master-forbidden' && <p role="alert">{language === 'ru'
+              ? 'Запуск комнаты доступен назначенному мастеру.' : 'Only the designated master can open a room.'}</p>}
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
             <button type="button" disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
