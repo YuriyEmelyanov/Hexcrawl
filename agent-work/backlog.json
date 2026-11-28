@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-28T19:05:22.932Z",
+  "updated_at": "2026-11-28T21:26:39.212Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3902,22 +3902,22 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Подготовить на принятом SHA сборку для закрытого предпросмотра на ChatGPT Сайтах. Проверить требования к привязкам D1 (DB) и статики (ASSETS), подготовить вход мастера и сохранить отдельный вход игрока. Передать точный пакет и шаги проверки сохранения позиции и приглашения после перезапуска.",
+      "next_step": "Независимо проверить коммит 1f2e1a5 PR №521. Локально перепроверить состав пакета, разделение прав мастера и игрока, восстановление и отзыв ссылки. Результат на ChatGPT Сайтах требует зарегистрированного закрытого проекта с подтверждёнными DB, ASSETS и входом мастера.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-28T19:05:22.932Z",
+      "updated_at": "2026-11-28T21:26:39.212Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "local_pilot_review_accepted_sites_preflight_pending",
+      "execution_state": "review_ready",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "result_ref": "agent-work/results/2026-11-28-programmer-HX078-resume-conflict-2000.json",
       "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-resume-conflict-2000-review.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -3993,7 +3993,7 @@
       "head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/519",
       "pr_number": 519,
-      "review_ready": false,
+      "review_ready": true,
       "evidence_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
@@ -4036,7 +4036,7 @@
       ],
       "reviewed_sha": "775cb6c9c78f3a763490d30ec394a1bb2edfea25",
       "previous_result_ref": "agent-work/results/2026-11-28-reviewer-HX078-integration-dry-run-1000.json",
-      "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-bf83c32/score-assessment.json",
+      "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-27-reviewer-HX078-bf83c32-2200.json",
       "addressed_findings_pending_review": [],
@@ -4048,8 +4048,8 @@
         "remote_review_completed": false,
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
-      "local_review_completed": true,
-      "review_completed": true,
+      "local_review_completed": false,
+      "review_completed": false,
       "verified_findings": [
         {
           "id": "F519-RESTORE-004",
@@ -4166,8 +4166,8 @@
           }
         }
       },
-      "review_status": "accepted_local_pilot",
-      "review_verdict": "accepted_local_pilot",
+      "review_status": "awaiting_independent_review",
+      "review_verdict": "pending",
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
       "score_assessment": null,
@@ -4178,10 +4178,10 @@
       "handoff_path": "agent-work/handoffs/2026-11-28-programmer-HX078-ferry-duplicates-1200-review.json",
       "accepted_sha": null,
       "implementation_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-      "review_ready_sha": null,
+      "review_ready_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
-      "local_review_accepted": true,
-      "local_accepted_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+      "local_review_accepted": false,
+      "local_accepted_sha": null,
       "release_ready": false,
       "prior_review_result_ref": "agent-work/results/2026-11-28-reviewer-HX078-integration-dry-run-1000.json",
       "delivery_pilot": {
@@ -4256,20 +4256,42 @@
       "pilot_pr_number": 521,
       "pilot_pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
       "pilot_branch": "agent/hx078-sites-pilot",
-      "pilot_head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
-      "pilot_tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
+      "pilot_head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+      "pilot_tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
       "publication_pending": false,
       "current_review_preliminary_score_delta": null,
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/score-assessment.json",
-      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-resume-8309bd7-2200-sites-preflight.json",
+      "current_score_assessment_ref": null,
+      "next_handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-sites-preflight-2100-review.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
         "evidence_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/verification.json",
         "score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json"
-      }
+      },
+      "previous_local_accepted_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+      "latest_sites_preflight": {
+        "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+        "head_tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+        "result_ref": "agent-work/results/2026-11-28-programmer-HX078-sites-preflight-2100.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/verification.json",
+        "score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/score-evidence.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-sites-preflight-2100-review.json",
+        "archive_sha256": "88dcd93e17e8e9066efaa766d77e23810342796e0f2b02d9db7ad6268dd2920d",
+        "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/master-signin.jpg"
+      },
+      "sites_review_submission": {
+        "status": "awaiting_independent_review",
+        "role": "reviewer",
+        "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+        "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+        "checkout_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46190345300",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/verification.json",
+        "scope": "Worker/D1 package, migration, designated master sign-in and recovery on local fixture"
+      },
+      "programmer_score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/score-evidence.json"
     }
   ],
   "retired_pr_packages": {
