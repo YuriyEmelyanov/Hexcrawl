@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-28T15:10:08.373Z",
+  "updated_at": "2026-11-28T17:24:30.759Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3902,7 +3902,7 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Исправить F521-RESUME-REVISION-001 в черновике №521. При одновременном повторном входе мастера и предложении игрока сохранять комнату, текущий ход и прежнюю ссылку. Отделить временный конфликт записи от реального несовпадения карты и передать новый SHA на независимую проверку.",
+      "next_step": "Независимо проверить F521-RESUME-REVISION-001 на новом SHA PR №521. При конкурирующих предложениях повторное открытие сохраняет ту же ссылку, позицию и ход. Отдельно проверить временный конфликт и настоящую смену карты. После приёмки подготовить проверку привязок и входа мастера на ChatGPT Сайтах.",
       "approved_at": "2026-11-26T10:33:08.573Z",
       "updated_at": "2026-11-28T09:21:59.853Z",
       "stage_id": "VTT-FIRST",
@@ -3911,15 +3911,15 @@
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "changes_requested",
+      "execution_state": "review_ready",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "programmer",
-      "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-sites-27a2be1-1800-fix.json",
+      "next_role": "reviewer",
+      "result_ref": "agent-work/results/2026-11-28-programmer-HX078-resume-conflict-2000.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-resume-conflict-2000-review.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -3983,18 +3983,18 @@
       ],
       "forecast": {
         "runs": [
-          3,
-          5
+          2,
+          4
         ],
-        "basis": "Исправление, повторная независимая приёмка и проверка площадки при готовых привязках. Ожидание решения об аудитории и выпуске отдельно.",
-        "confidence": "low"
+        "confidence": "low",
+        "basis": "Повторная приёмка и проверка площадки при доступных привязках. Время ожидания решения об аудитории и выпуске отдельно."
       },
       "branch": "agent/hx078-vtt-live-1",
       "head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/519",
       "pr_number": 519,
-      "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/verification.json",
+      "review_ready": true,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4021,29 +4021,46 @@
         ],
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46128734343"
       },
-      "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/score-assessment.json",
+      "score_assessment_ref": null,
       "review_result_ref": "agent-work/results/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
       "review_findings": [
         {
           "id": "F521-RESUME-REVISION-001",
-          "status": "confirmed",
-          "severity": "blocks_local_acceptance",
-          "requirements": [
-            "VTT-R06",
-            "VTT-R07"
-          ],
+          "status": "addressed_pending_independent_review",
           "acceptance_ids": [
             "VTT-AC08"
           ],
-          "actual": "При повторном открытии той же карты после поворота запрос мастера получает 409 Room changed, когда игрок успевает записать новое предложение хода. Редактор закрывает вкладку и показывает сообщение о другой карте. Повторное открытие после завершения записи возвращает 200 и тот же ключ комнаты с прежней ссылкой, позицией и предложением.",
-          "expected": "Сохранить выбранную комнату. Повторное открытие должно применить изменение ориентации к актуальному состоянию комнаты либо показать, что нужно повторить попытку, если параллельное обновление ещё продолжается. Сообщение о другой карте соответствует фактическому несовпадению карты.",
-          "sources": [
-            "scripts/vtt-sites/worker.mjs:98-107",
-            "src/App.tsx:16038-16042",
-            "src/App.tsx:18542"
-          ],
-          "diagnostic_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/resume-conflict.mjs",
-          "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/verification.json"
+          "before": {
+            "sameMap": true,
+            "rotationChange": true,
+            "concurrentAction": "player proposes valid direction",
+            "recoveredStatus": 409,
+            "workerMessage": "Room changed",
+            "editorHandling": "closes popup and shows different-map",
+            "retryStatus": 200,
+            "previousRoomAndInvitePreserved": true,
+            "pendingProposalPreserved": true
+          },
+          "after": {
+            "sameMap": true,
+            "rotationChange": true,
+            "simultaneousProposalPreserved": true,
+            "reopenedStatus": 200,
+            "sameMasterKey": true,
+            "samePlayerInvite": true,
+            "samePosition": true,
+            "sustainedContention": {
+              "status": 409,
+              "code": "room-changed",
+              "competingWrites": 3,
+              "retryStatus": 200
+            },
+            "realMapMismatch": {
+              "status": 409,
+              "code": "different-map"
+            }
+          },
+          "evidence_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/verification.json"
         }
       ],
       "reviewed_sha": "775cb6c9c78f3a763490d30ec394a1bb2edfea25",
@@ -4051,7 +4068,9 @@
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-bf83c32/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-27-reviewer-HX078-bf83c32-2200.json",
-      "addressed_findings_pending_review": [],
+      "addressed_findings_pending_review": [
+        "F521-RESUME-REVISION-001"
+      ],
       "publication_authorized": false,
       "external_dependency": {
         "status": "sites_deployment_validation_pending",
@@ -4060,7 +4079,7 @@
         "remote_review_completed": false,
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
-      "local_review_completed": true,
+      "local_review_completed": false,
       "review_completed": true,
       "verified_findings": [
         {
@@ -4129,20 +4148,26 @@
       "candidate_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
       "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46128734343",
       "test_change_summary": {
-        "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-        "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+        "base_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+        "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "added": 0,
         "removed": 0,
         "modified": 0,
-        "suite": "CI Node, standard browser, VTT and separate reviewer diagnostics",
-        "scenario": "Check shared Node room compatibility and local D1 durability, concurrent master confirmation and concurrent editor resume.",
-        "risk": "Two stored moves, a reported success after rejected write, false rejection of same room, or loss of an active invite.",
-        "reuse_or_new_reason": "Existing GitHub suites cover the prior Node implementation. Targeted Miniflare scripts are disposable reviewer evidence scoped to the Worker pilot.",
-        "count_source": "git diff --name-status 1512a15..27a2be1, nine files and no test paths",
+        "suite": "Existing GitHub Actions suites; separate temporary D1 and browser diagnostics",
+        "scenario": "Reopen the same rotated save while ordinary player proposals change the room revision. Verify that a persistent conflict and actual map mismatch have distinct outcomes.",
+        "risk": "False rejection of an existing room or lost position, invitation or proposal.",
+        "reuse_or_new_reason": "Reuse the independent review's D1 timing reproducer and existing legacy browser suites. Preserve the targeted timing harness only as run evidence.",
+        "count_source": "git diff --name-only 27a2be1..8309bd7, contents: src/App.tsx and scripts/vtt-sites/worker.mjs",
         "executed": {
           "node": {
             "executed": 460,
             "passed": 460,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node_file_legacy_direct": {
+            "executed": 1,
+            "passed": 1,
             "skipped": 0
           },
           "legacy_vtt_browser": {
@@ -4150,45 +4175,41 @@
             "passed": 8,
             "skipped": 0
           },
-          "legacy_https_local_browser": {
+          "legacy_local_https_browser": {
             "executed": 1,
             "passed": 1,
             "skipped": 0
           },
-          "reviewer_browser": {
-            "executed": 1,
-            "passed": 1,
-            "skipped": 0
-          },
-          "reviewer_diagnostic": {
+          "worker_d1_temporary_on_head": {
             "executed": 2,
+            "passed": 2,
+            "skipped": 0
+          },
+          "worker_d1_temporary_on_combined_tree": {
+            "executed": 2,
+            "passed": 2,
+            "skipped": 0
+          },
+          "worker_browser_temporary_on_head": {
+            "executed": 1,
             "passed": 1,
-            "failed_acceptance": 1,
             "skipped": 0
           }
         }
       },
-      "review_status": "changes_requested",
-      "review_verdict": "local_pilot_resume_defect",
+      "review_status": "awaiting_independent_resume_fix_review",
+      "review_verdict": "pending_independent_review",
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
-      "score_assessment": {
-        "ref": "agent-work/evidence/HX-BL-078/review-1512a15/score-assessment.json",
-        "model_version": "1.3-rc8",
-        "status": "insufficient_evidence_L2",
-        "confirmed_delta": 0,
-        "points_awarded": 0,
-        "head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-        "integration_tree_sha": "b939755c4085f934bca526308b5112ea499ebc3e"
-      },
-      "score_assessment_status": "insufficient_evidence_L2",
+      "score_assessment": null,
+      "score_assessment_status": "awaiting_independent_exact_sha_review",
       "tree_sha": "645bb5b2e034fe84602484b9d7272deeae2e9faa",
       "evidence_path": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
       "result_path": "agent-work/results/2026-11-28-programmer-HX078-ferry-duplicates-1200.json",
       "handoff_path": "agent-work/handoffs/2026-11-28-programmer-HX078-ferry-duplicates-1200-review.json",
       "accepted_sha": null,
       "implementation_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-      "review_ready_sha": null,
+      "review_ready_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
       "local_review_accepted": false,
       "local_accepted_sha": null,
@@ -4213,19 +4234,19 @@
           "status": "superseded_by_owner"
         },
         "next_after_exact_review": "Bounded ChatGPT Sites Worker and D1 pilot implementation readiness. Verify audience needed for anonymous players.",
-        "status": "local_pilot_fix_requested",
+        "status": "local_resume_fix_ready_for_review",
         "current_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-ferry-1512a15-1400-sites-pilot.json",
         "programmer_next_step": "Программист готовит ограниченный прототип комнаты PR №519 для ChatGPT Sites на одной тестовой карте. Worker принимает запросы комнаты, D1 сохраняет позицию и приглашение. Проверяем наблюдаемый проход: мастер создаёт комнату, два игрока открывают ссылку, мастер подтверждает один шаг, та же позиция и ссылка переживают перезапуск Worker, отозванная ссылка перестаёт действовать. Отдельно проверить вход гостя после согласования аудитории. Публикация конкретного пакета требует разрешения владельца.",
         "pilot_pr": 521,
-        "pilot_head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-27a2be1/worker-d1-smoke.json",
-        "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-worker-d1-pilot-1600-review.json",
+        "pilot_head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/verification.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-resume-conflict-2000-review.json",
         "latest_review_ref": "agent-work/results/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
         "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-sites-27a2be1-1800-fix.json",
-        "open_finding": "F521-RESUME-REVISION-001"
+        "open_finding": null
       },
       "delivery_proposal_ref": "agent-work/handoffs/2026-11-28-HX078-sites-room-pilot.md",
-      "delivery_proposal_status": "local_pilot_fix_requested",
+      "delivery_proposal_status": "local_resume_fix_ready_for_review",
       "strategy_result_ref": "agent-work/results/2026-11-28-strategist-HX078-https-pilot-0800.json",
       "owner_decision_required_for_next_step": false,
       "integrated_review_accepted": false,
@@ -4236,18 +4257,16 @@
       "integration_tree_sha": "b939755c4085f934bca526308b5112ea499ebc3e",
       "integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
-      "reviewed_head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+      "reviewed_head_sha": null,
       "published": false,
-      "open_review_findings": [
-        "F521-RESUME-REVISION-001"
-      ],
+      "open_review_findings": [],
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_unpublished",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "approved_existing_HX078_fix",
+      "next_step_authorization": "approved_existing_HX078_local_fix_review",
       "owner_sites_publication_and_audience_pending": true,
       "confirmed_publication_blocker": "Проверка на выбранных ChatGPT Сайтах и отдельное разрешение владельца на выпуск конкретного пакета.",
-      "visible_progress": "Независимая приёмка подтвердила однократный ход, восстановление и отзыв ссылки в локальном пилоте. При одновременном повторном открытии той же карты и предложении хода подтверждён ложный отказ «другая карта». PR №521 передан на исправление.",
+      "visible_progress": "После параллельного предложения хода мастер снова открывает ту же повёрнутую карту. При длительном обновлении редактор предлагает повторить вход. В браузере повторная попытка открыла прежнюю комнату с сохранённым предложением, позицией и ссылкой.",
       "reviewed_at": "2026-11-28T15:10:08.373Z",
       "parent_pr_acceptance": {
         "pr": 519,
@@ -4257,20 +4276,23 @@
       "current_review_package": {
         "pr": 521,
         "parent_pr": 519,
-        "head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
-        "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-        "tree_sha": "f93825d4d2e42beac438a958853a24c540ad21e6",
+        "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+        "base_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+        "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+        "tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
         "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
-        "mode": "local_Sites_pilot",
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46148461809"
+        "mode": "local_Sites_resume_fix",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46168681650"
       },
       "pilot_pr_number": 521,
       "pilot_pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
       "pilot_branch": "agent/hx078-sites-pilot",
-      "pilot_head_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
-      "pilot_tree_sha": "f93825d4d2e42beac438a958853a24c540ad21e6",
+      "pilot_head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+      "pilot_tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
       "publication_pending": false,
-      "current_review_preliminary_score_delta": 0
+      "current_review_preliminary_score_delta": null,
+      "availability_blocker": "Проверка размещённого Worker, D1 и входа",
+      "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/score-assessment.json"
     }
   ],
   "retired_pr_packages": {
