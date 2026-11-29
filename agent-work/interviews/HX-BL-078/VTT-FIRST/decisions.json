@@ -8,7 +8,8 @@
   "interview_completed": true,
   "round_refs": [
     "agent-work/interviews/HX-BL-078/VTT-FIRST/round-001.json",
-    "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.json"
+    "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.json",
+    "agent-work/interviews/HX-BL-078/VTT-FIRST/round-003-master-access.json"
   ],
   "confirmed_decisions": [
     {
@@ -37,6 +38,17 @@
       ],
       "source_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "basis": "Однозначное следствие последнего общего выбора и подтверждения мастером."
+    },
+    {
+      "decision": "Доступ мастера переносится вместе с приватным сохранением карты; при отсутствии экспорта возобновление опирается на карту и кэш в прежнем браузере. В обоих случаях без ChatGPT и отдельного ввода ключа.",
+      "requirements": [
+        "VTT-R01",
+        "VTT-R02",
+        "VTT-R07",
+        "VTT-R08",
+        "VTT-R10"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-11-30-HX078-resume-from-map-or-cache.json"
     }
   ],
   "open_question_ids": [],
@@ -247,6 +259,25 @@
         "channel": "existing_task_chat"
       },
       "requirement_refs": [
+        "VTT-R02",
+        "VTT-R07",
+        "VTT-R08",
+        "VTT-R10"
+      ]
+    },
+    {
+      "question_id": "VTT-AUTH-Q01",
+      "owner_answer": "Если мы в карту записываем информацию об игре. Просто загрузка карты должна решать проблему. А без сохранения - карта+ кэш браузера.",
+      "option_id": "C",
+      "interpretation": "Доступ мастера переносится вместе с приватным сохранением карты; при отсутствии экспорта возобновление опирается на карту и кэш в прежнем браузере. В обоих случаях без ChatGPT и отдельного ввода ключа.",
+      "answer_source": {
+        "kind": "owner_chat",
+        "date": "2026-11-30",
+        "channel": "existing_task_chat",
+        "decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-resume-from-map-or-cache.json"
+      },
+      "requirement_refs": [
+        "VTT-R01",
         "VTT-R02",
         "VTT-R07",
         "VTT-R08",
@@ -472,12 +503,13 @@
   "ready_for_development": false,
   "next_role": "business_analyst",
   "next_role_after_answers": "business_analyst",
-  "next_step": "Аналитик готовит чистовую спецификацию по VTT-Q01–Q12 и актуализирует критерии приёмки и макеты.",
+  "next_step": "Аналитик обновляет только контракт переноса и восстановления мастера в F1 и критерии AC05/AC06/AC08/AC12. После сверки с решением владельца передать программисту с учётом активного исполнения PR №521. Размещение и аудитория остаются отдельным решением.",
   "updated_at": "2026-11-26T11:31:51.296Z",
   "implementation_notes": [
     "Q06 заменяет в D1.2 утверждение о безусловной видимости текущего биома. Проверка должна показывать маркер без скрытого биома.",
     "Q04 и Q10 совмещаются через полный снимок подтверждённой игры. Временная стрелка переживает перезагрузку, но не переносится в JSON по явно выбранному варианту Q04 A.",
     "Q11 и Q12 закрыты. Подтверждение полномочий мастера на новом устройстве — условие доступа к той же комнате. Подбор механизма оставлен аналитику и разработчику в согласованных границах. Полный игровой JSON не должен автоматически выдавать право управления тому, кто получил его копию."
   ],
-  "closure_result_ref": "agent-work/results/2026-11-26-interviewer-HX078-close-113111.json"
+  "closure_result_ref": "agent-work/results/2026-11-26-interviewer-HX078-close-113111.json",
+  "last_reopened_round_completed_at": "2026-11-29T21:41:10.119Z"
 }
