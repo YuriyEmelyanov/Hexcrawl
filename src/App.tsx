@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {readVttMap, rememberVttMap, writeVttMap} from './vttMapCache';
+import {clearVttSignInDraft, readVttMap, readVttSignInDraft, rememberVttMap, writeVttMap, writeVttSignInDraft} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -15933,7 +15933,7 @@ export function App() {
     }
   });
 
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'sign-in-required' | 'master-forbidden' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'sign-in-required' | 'sign-in-saving' | 'master-forbidden' | 'master-not-configured' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
   const vttNativeSave = (save: ReturnType<typeof createSaveData>): ReturnType<typeof createSaveData> => {
@@ -16014,8 +16014,21 @@ export function App() {
     });
   };
 
+  const signInForVtt = async (href: string) => {
+    if (!vttPreview || !vttStartHex || documentBusy() || importInFlight.current || vttLaunchStatus !== 'sign-in-required') return;
+    setVttLaunchStatus('sign-in-saving');
+    try {
+      await writeVttSignInDraft(vttPreview.url, createSaveData());
+      setVttCacheStatus('idle');
+      window.open(href, '_top');
+    } catch {
+      setVttCacheStatus('write-error');
+      setVttLaunchStatus('sign-in-required');
+    }
+  };
+
   const openVttPreview = async () => {
-    if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || importInFlight.current || vttLaunchStatus === 'pending') return;
+    if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || importInFlight.current || vttLaunchStatus === 'pending' || vttLaunchStatus === 'sign-in-saving') return;
     const roomTab = window.open('about:blank', '_blank');
     if (!roomTab) {
       setVttLaunchStatus('popup');
@@ -16035,11 +16048,11 @@ export function App() {
         body: JSON.stringify({save, position: vttStartHex, resume: Boolean(masterKey), crossingArtworkVersion: 3,
           routes: captureVttRoutes(), marks: captureVttMarks(), pois: captureVttPois(), masterLines: captureVttMasterLines()})
       });
-      if (vttPreview.url === window.location.origin && (response.status === 401 || response.status === 403)) {
+      if (vttPreview.url === window.location.origin && [401, 403, 503].includes(response.status)) {
         const failure = await response.json().catch(() => null);
-        if (failure?.code === 'sign-in-required' || failure?.code === 'forbidden') {
+        if (failure?.code === 'sign-in-required' || failure?.code === 'forbidden' || failure?.code === 'master-not-configured') {
           roomTab.close();
-          setVttLaunchStatus(failure.code === 'sign-in-required' ? 'sign-in-required' : 'master-forbidden');
+          setVttLaunchStatus(failure.code === 'forbidden' ? 'master-forbidden' : failure.code);
           return;
         }
       }
@@ -16199,17 +16212,24 @@ export function App() {
     let cancelled = false;
     const restore = async () => {
       try {
-        const cached = await readVttMap(vttPreview.url);
-        if (cancelled || cached === undefined) return;
+        const [draft, cached] = await Promise.all([readVttSignInDraft(vttPreview.url), readVttMap(vttPreview.url)]);
+        if (cancelled || (draft === undefined && cached === undefined)) return;
         const record = cached && typeof cached === 'object' && 'save' in cached && 'masterKey' in cached ? cached : null;
-        const saved = record ? record.save : cached;
+        const saved = draft ?? (record ? record.save : cached);
         assertHexcrawlSaveData(saved);
         applySavedDocument(prepareSavedDocument(saved), false);
         if (typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
-          vttCachedRoom.current = {identity: vttMapIdentity(saved), masterKey: record.masterKey};
-          rememberVttMap(vttPreview.url, record.masterKey);
+          try {
+            const roomSave = record.save;
+            assertHexcrawlSaveData(roomSave);
+            vttCachedRoom.current = {identity: vttMapIdentity(roomSave), masterKey: record.masterKey};
+            rememberVttMap(vttPreview.url, record.masterKey);
+          } catch {
+            // A stale confirmed map must not prevent recovery of the current draft.
+          }
         }
         setVttCacheStatus('restored');
+        if (draft !== undefined) await clearVttSignInDraft(vttPreview.url).catch(() => {});
       } catch {
         if (!cancelled) setVttCacheStatus('restore-error');
       } finally {
@@ -18560,14 +18580,21 @@ export function App() {
               ? 'Комната обновляется. Нажмите «Гекскроул» ещё раз.'
               : 'The room is updating. Click Hexcrawl again.'}</p>}
             {vttLaunchStatus === 'sign-in-required' && <p role="alert">
-              <a href="/signin-with-chatgpt?return_to=%2F" target="_top">{language === 'ru'
+              <a href="/signin-with-chatgpt?return_to=%2F" target="_top" onClick={event => {
+                event.preventDefault();
+                void signInForVtt(event.currentTarget.href);
+              }}>{language === 'ru'
                 ? 'Войти через ChatGPT для запуска комнаты' : 'Sign in with ChatGPT to open the room'}</a>
             </p>}
+            {vttLaunchStatus === 'sign-in-saving' && <p role="status">{language === 'ru'
+              ? 'Сохраняем карту перед входом…' : 'Saving the map before sign-in…'}</p>}
+            {vttLaunchStatus === 'master-not-configured' && <p role="alert">{language === 'ru'
+              ? 'Мастер комнаты ещё не назначен.' : 'The room master has not been configured yet.'}</p>}
             {vttLaunchStatus === 'master-forbidden' && <p role="alert">{language === 'ru'
               ? 'Запуск комнаты доступен назначенному мастеру.' : 'Only the designated master can open a room.'}</p>}
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
-            <button type="button" disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+            <button type="button" disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending' || vttLaunchStatus === 'sign-in-saving'}
               title={!vttStartHex ? (language === 'ru' ? 'Выберите стартовый гекс' : 'Select a starting hex') : undefined}
               onClick={() => void openVttPreview()}>{language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}</button>
           </div>}

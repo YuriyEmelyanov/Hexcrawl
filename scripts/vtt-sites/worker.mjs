@@ -91,7 +91,7 @@ async function updateRoom(db, previous, next) {
 async function openRoom(request, env, url) {
   if (request.method !== 'POST' || request.headers.get('origin') !== url.origin) return json(404, {error: 'Unavailable'});
   const gate = masterAccess(request, env, url);
-  if (gate === 'unavailable') return json(404, {error: 'Unavailable'});
+  if (gate === 'unavailable') return json(503, {code: 'master-not-configured'});
   if (gate === 'sign-in-required') return json(401, {code: gate});
   if (gate === 'forbidden') return json(403, {code: gate});
   let input, candidate;

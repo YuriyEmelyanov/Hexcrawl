@@ -68,6 +68,35 @@ export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: 
   rememberVttMap(roomOrigin, masterKey);
 }
 
+const draftSlot = (roomOrigin: string) => `hexcrawl-vtt-sign-in-draft:${roomOrigin}`;
+
+function draftId(roomOrigin: string): string | null {
+  try {
+    return sessionStorage.getItem(draftSlot(roomOrigin));
+  } catch {
+    return null;
+  }
+}
+
+export async function writeVttSignInDraft(roomOrigin: string, save: unknown): Promise<void> {
+  const id = draftId(roomOrigin) ?? crypto.randomUUID();
+  // Keep the per-tab draft separate from confirmed maps.
+  sessionStorage.setItem(draftSlot(roomOrigin), id);
+  await cacheTransaction(mapStore, 'readwrite', store => store.put(save, [roomOrigin, 'sign-in', id]));
+}
+
+export async function readVttSignInDraft(roomOrigin: string): Promise<unknown> {
+  const id = draftId(roomOrigin);
+  if (id) return cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'sign-in', id]));
+}
+
+export async function clearVttSignInDraft(roomOrigin: string): Promise<void> {
+  const id = draftId(roomOrigin);
+  if (!id) return;
+  sessionStorage.removeItem(draftSlot(roomOrigin));
+  await cacheTransaction(mapStore, 'readwrite', store => store.delete([roomOrigin, 'sign-in', id]));
+}
+
 export function readVttRoom(cacheKey: string): Promise<unknown> {
   return cacheTransaction(roomStore, 'readonly', store => store.get(cacheKey));
 }
