@@ -22964,13 +22964,14 @@
     }
   },
   "hx078_publication_gate": {
-    "status": "held_pending_master_resume_spec_and_verification",
+    "status": "held_pending_F11_implementation_acceptance_and_owner_release",
     "candidate_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
     "release_authorized": false,
     "replaced_status": "Sites_pilot_validation_pending_then_owner_release_approval",
     "owner_decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-resume-from-map-or-cache.json",
     "affected_pilot_pr": 521,
-    "previous_owner_decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-no-chatgpt-master-login.json"
+    "previous_owner_decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-no-chatgpt-master-login.json",
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md"
   },
   "parent_pr_acceptance": {
     "pr": 519,
@@ -23114,20 +23115,24 @@
   },
   "latest_HX_BL_078_master_access_decision": {
     "task_id": "HX-BL-078",
-    "status": "interview_completed_ready_for_bounded_spec_update",
+    "status": "final_spec_ready_programmer_reconcile_active_claim",
     "decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-resume-from-map-or-cache.json",
     "interview_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-003-master-access.json",
     "open_question_ids": [],
-    "next_role": "business-analyst",
-    "next_step": "Аналитик обновляет только контракт переноса и восстановления мастера в F1 и критерии AC05/AC06/AC08/AC12. После сверки с решением владельца передать программисту с учётом активного исполнения PR №521. Размещение и аудитория остаются отдельным решением.",
+    "next_role": "programmer",
+    "next_step": "Программист сверяет текущую работу PR №521 с F1.1. После безопасной передачи владения адаптирует доступ без ChatGPT и демонстрирует одну комнату на реальной карте: мастер продолжает её из кэша и из JSON, двое игроков остаются по прежней ссылке. Новый SHA передаётся на независимую приёмку.",
     "scope": "master_access_and_hosted_acceptance_only",
     "chatgpt_signin_required_for_master": false,
     "existing_PR521_approval": false,
     "source_pr": 521,
     "source_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
-    "recorded_at": "2026-11-29T21:41:10.119Z",
-    "result_ref": "agent-work/results/2026-11-30-owner-HX078-resume-from-map-or-cache.json",
+    "recorded_at": "2026-11-29T22:07:23.197Z",
+    "result_ref": "agent-work/results/2026-11-30-analyst-HX078-master-resume-F11-0100.json",
     "previous_decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-no-chatgpt-master-login.json",
-    "answers_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json"
+    "answers_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json",
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+    "spec_version": "F1.1",
+    "handoff_ref": "agent-work/handoffs/2026-11-30-analyst-HX078-master-resume-F11-0100-programmer.json",
+    "preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1.1/master-save-export.svg"
   }
 }
