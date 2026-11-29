@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-11-29-programmer-HX078-sites-signin-0400",
+  "run_id": "2026-11-29-reviewer-HX078-sites-6fbec19-1400",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "review_ready",
+  "status": "review_in_progress",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -60,14 +60,14 @@
   "schedule_start_at": "2026-11-27T18:00:00+03:00",
   "schedule_frequency": "every_two_hours",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
+  "current_role": "reviewer",
   "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
   "spec_version": "F1",
   "result_path": "agent-work/results/2026-11-29-programmer-HX078-sites-signin-0400.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо проверить 6fbec19 в PR №521. Перепроверить сохранение новой и ранее открытой карты при входе, сообщение о неназначенном мастере, восстановление подтверждённого снимка и права комнаты. Реальный вход в ChatGPT Сайтах проверить на закрытом проекте отдельным этапом.",
+  "next_step": "Независимо проверить точный SHA 6fbec195: сохранение карты при входе, отдельное состояние мастера без настройки, восстановление снимка и права комнаты; записать предварительную оценку 1.3-rc8.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -160,7 +160,7 @@
   "score_update_task_id": "HX-BL-074",
   "score_update_release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
-  "role_selection_reason": "Утверждённый пилот HX-BL-078 со свежими замечаниями на SHA 1f2e1a5. Возобновлён собственный claim после сброса локальной среды, ветка и поколение проверены.",
+  "role_selection_reason": "Review-ready exact SHA 6fbec195 after programmer fixed both concrete Sites findings; no live conflicting owner in execution registry.",
   "score_update_result_ref": "agent-work/results/2026-11-27-reviewer-PR520-score-1446.json",
   "score_update_completed_at": "2026-11-27T11:48:51.340Z",
   "score_update_delta": 0.4938271604938272,
@@ -174,28 +174,17 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "at": "2026-11-29T01:02:39.360Z",
+      "at": "2026-11-29T11:06:40.392Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "at": "2026-11-29T09:14:35.997Z",
-      "status": "checked",
-      "is_enabled": true,
-      "method": "automations.peek"
+      "status": "pending",
+      "is_enabled": null
     },
-    "restoration_attempted": true,
-    "errors": [],
-    "disabled_observation": {
-      "at": "2026-11-29T09:14:10.655Z",
-      "status": "checked",
-      "is_enabled": false,
-      "method": "automations.peek"
-    },
-    "restoration_authority": "agent-work/decisions/owner-decision-2026-11-27-team-every-two-hours.json and owner standing resume instruction",
-    "cause_of_disabled_state": "unknown",
-    "restoration_performed": true
+    "restoration_attempted": false,
+    "errors": []
   },
   "open_findings": [],
   "current_review_score_assessment_status": "awaiting_independent_review",
@@ -12013,7 +12002,7 @@
     }
   },
   "updated_on": "2026-11-20",
-  "claim_ref": "agent-work/claims/2026-11-28-programmer-HX078-resume-conflict-2000.json",
+  "claim_ref": "agent-work/claims/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
   "latest_programmer_result_ref": "agent-work/results/2026-11-29-programmer-HX078-sites-signin-0400.json",
   "source_sha": "3c577a034125d2c3d117347a0fdebe1b2f212ae7",
   "source_pr": 519,
@@ -23014,5 +23003,6 @@
     "score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/score-evidence.json",
     "handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
-  }
+  },
+  "claim_generation": 1032
 }
