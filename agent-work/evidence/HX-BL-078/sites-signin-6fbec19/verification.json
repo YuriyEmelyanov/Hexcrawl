@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "pr": 521,
+  "pr_number": 521,
+  "parent_pr": 519,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "head_tree_sha": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
+  "draft_integration_sha": "9926a9471aad8e904fa0e70c7c77a2981d495efa",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "recorded_at": "2026-11-29T09:14:35.997Z",
+  "prior_handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-1f2e1a5-0200-fix.json",
+  "local_git_tree": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
+  "archive": {
+    "name": "HexCrawl-Sites-pilot-PR521-6fbec19.tar.gz",
+    "library_file_id": "libfile_fde3_f-f3bda07f8a308191a780108b29bbe66b_3c7ce53bef508191bc31de4d3dfa12cc",
+    "version": null,
+    "sha256": "fcfdd1d8dc424b029eb3833a2938f97267dbb551360ae270314820e4057b8fd7",
+    "bytes": 9697293,
+    "hosting_project_id_present": false,
+    "member_hashes": {
+      "dist/server/index.js": "5f780089e15e5fe9930781a5bd67d3ffbf4adb0f2263d8582b240a8a07f80f75",
+      "dist/client/index.html": "c7f1e32ad8aa6e401a735335abaf885058e0d846ccbf7911acbf87a822b0a4f4"
+    }
+  },
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46245281368",
+    "run_id": 46245281368,
+    "status": "in_progress",
+    "conclusion": null,
+    "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "checkout_sha": "9926a9471aad8e904fa0e70c7c77a2981d495efa",
+    "jobs": [
+      {
+        "name": "world-random",
+        "id": 141290922705,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "id": 141290922935,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser",
+        "id": 141290922938,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "id": 141290924362,
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "checks": {
+    "status": "passed",
+    "command": "npm run check",
+    "node": "24.22.3",
+    "typecheck": "passed",
+    "node_suite": {
+      "executed": 460,
+      "passed": 460,
+      "failed": 0,
+      "skipped": 0
+    },
+    "build": "passed",
+    "worker_build": "passed",
+    "combined_preflight": {
+      "status": "clean_dry_merge",
+      "tree_sha": "5c06e6c4a875b77474e99239690ef1aa971ae3d6",
+      "main": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "parent_head": "1512a150f058ec767fa761a5138351e9d41bac1d",
+      "parent_merge": "627fa5a499ff33f73c6486034412c170232bc699",
+      "parent_open": "open"
+    }
+  },
+  "runtime": {
+    "status": "passed",
+    "source_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verify-local-archive.mjs",
+    "fixture": "Classic seed 42",
+    "archiveWorker": true,
+    "archiveAssets": true,
+    "archiveD1Migration": true,
+    "unavailableUntilConfigured503": true,
+    "absentRoomReturns404": true,
+    "signedOut401": true,
+    "nonMaster403": true,
+    "masterPage200": true,
+    "twoPlayerViewsMatch": true,
+    "positionBefore": "0,1",
+    "positionAfter": "0,0",
+    "sameMasterAfterWorkerRestart": true,
+    "sameInviteAfterWorkerRestart": true,
+    "oldInviteRevoked": true,
+    "newInviteRetainsPosition": true
+  },
+  "browser": {
+    "kind": "локальная имитация перехода входа и возврата",
+    "new_map": {
+      "seed": 1521693971,
+      "selected_hex_before": "0,2",
+      "selected_hex_after": "0,2",
+      "rotation_before": true,
+      "rotation_after": true,
+      "launch_enabled": true,
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-new-after.jpg"
+    },
+    "existing_map": {
+      "seed": 44,
+      "rotation_before": true,
+      "rotation_after": true,
+      "selected_hex_after": "2,3",
+      "activation": "keyboard Enter in local preview",
+      "before_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-existing-before.jpg",
+      "after_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-existing-after.jpg"
+    },
+    "missing_configuration": {
+      "status": "passed",
+      "message": "The room master has not been configured yet.",
+      "remained_in_editor": true,
+      "new_master_tabs": 0,
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
+    },
+    "missing_room": {
+      "status": "passed",
+      "message": "Комната недоступна. Показано последнее сохранённое положение.",
+      "auth": "local fixture configured"
+    },
+    "real_platform_auth_verified": false
+  },
+  "findings": [
+    {
+      "id": "F521-SITES-SIGNIN-DRAFT-001",
+      "status": "addressed_pending_independent_review",
+      "acceptance_ids": [
+        "VTT-AC01",
+        "VTT-AC08"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json"
+    },
+    {
+      "id": "F521-SITES-MASTER-SETUP-002",
+      "status": "addressed_pending_independent_review",
+      "acceptance_ids": [
+        "VTT-AC08"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json"
+    }
+  ],
+  "limitations": [
+    "Местный браузер проверен с имитацией перехода и возврата со входа. Действительный вход, DB/ASSETS и права гостевого доступа требуют целевого закрытого проекта и согласованных условий. Проверка изоляции локального кэша между учётными записями одного профиля остаётся отдельным пунктом пилота."
+  ],
+  "test_change_summary": {
+    "base_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "Потеря карты и выбранного гекса при повторном входе, неверное восстановление при отсутствии настройки мастера.",
+    "reuse_or_new_reason": "Постоянный набор выполняется по действующему npm run check. Для двух различий использованы временные сценарии браузера и распакованный Worker/D1.",
+    "count_source": "git diff --name-status 1f2e1a5 6fbec19"
+  }
+}
