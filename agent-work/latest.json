@@ -7,10 +7,10 @@
   "strategy_branch": "main",
   "strategy_status": "approved",
   "execution_allowed": true,
-  "schedule_status": "enabled_every_two_hours",
+  "schedule_status": "enabled_hourly",
   "schedule_timezone": "Europe/Moscow",
-  "schedule_time": "00 minutes of even hours",
-  "schedule_start_date": "2026-11-27",
+  "schedule_time": "00 minutes of every hour",
+  "schedule_start_date": "2026-11-29",
   "strategy_version": "1.0",
   "strategy_sha": "f89530abe1e237493dddb533502bb772ae1ab4e5",
   "score_model_version": "1.3-rc8",
@@ -55,8 +55,8 @@
   "budget_status": "owner_waived_usage_gate",
   "plan_file_shas": null,
   "process_change_status": "dynamic_roles_approved_and_recorded",
-  "schedule_start_at": "2026-11-27T18:00:00+03:00",
-  "schedule_frequency": "every_two_hours",
+  "schedule_start_at": "2026-11-29T23:00:00+03:00",
+  "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
   "next_role": "programmer",
@@ -1926,19 +1926,31 @@
   },
   "schedule_hours": [
     0,
+    1,
     2,
+    3,
     4,
+    5,
     6,
+    7,
     8,
+    9,
     10,
+    11,
     12,
+    13,
     14,
+    15,
     16,
+    17,
     18,
+    19,
     20,
-    22
+    21,
+    22,
+    23
   ],
-  "schedule_decision_ref": "agent-work/decisions/owner-decision-2026-11-27-team-every-two-hours.json",
+  "schedule_decision_ref": "agent-work/decisions/owner-decision-2026-11-29-team-hourly.json",
   "accepted_release_pending": null,
   "next_product_proposal": {
     "task_id": "HX-BL-074",
@@ -2375,9 +2387,9 @@
     "is_enabled": true,
     "timing_mode": "exact_schedule",
     "timezone": "Europe/Moscow",
-    "ical": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
-    "checked_at": "2026-11-27T14:06:25.977Z",
-    "next_run_time": "2026-11-27T18:00:00+03:00"
+    "ical": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+    "checked_at": "2026-11-29T19:11:22.329Z",
+    "next_run_time": "2026-11-29T23:00:00+03:00"
   },
   "owner_resume": {
     "decision_ref": "owner-decision-2026-10-31-team-resume-hourly",
@@ -3015,30 +3027,32 @@
     "note": "Newest exact-SHA independent review supersedes older R1-pending/changes_requested queue pointers; original negative and developer results retained. Next approved analyst task010 can proceed while separate PR481 release permission remains pending. GitHub self-APPROVE422 prevented formal approval; substantive fresh-agent verdict persisted COMMENT."
   },
   "latest_owner_schedule_update": {
-    "decision_id": "owner-decision-2026-11-19-team-hourly",
-    "decision_ref": "agent-work/decisions/owner-decision-2026-11-19-team-hourly.json",
-    "recorded_at": "2026-11-19T15:39:09.810Z",
+    "decision_id": "owner-decision-2026-11-29-team-hourly",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-29-team-hourly.json",
+    "recorded_at": "2026-11-29T19:11:22.329Z",
     "status": "executed_and_verified",
-    "result_ref": "agent-work/results/2026-11-19-owner-team-hourly.json",
+    "result_ref": "agent-work/results/2026-11-29-owner-team-hourly.json",
     "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "frequency": "every_hour",
-    "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T190000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+    "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
     "is_enabled": true,
-    "verified_next_run_at": "2026-11-19T19:00:00+03:00",
+    "verified_next_run_at": "2026-11-29T23:00:00+03:00",
     "automation_health": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-11-19T15:38:29.406Z",
+        "checked_at": "2026-11-29T19:09:45.206Z",
         "status": "checked",
+        "method": "automations.peek",
         "is_enabled": true,
-        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T000000\nRRULE:FREQ=DAILY;BYHOUR=0,2,4,6,8,10,12,14,16,18,20,22;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
       },
       "end": {
-        "checked_at": "2026-11-19T15:39:09.810Z",
+        "checked_at": "2026-11-29T19:11:22.329Z",
         "status": "checked",
+        "method": "automations.peek",
         "is_enabled": true,
-        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T190000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
-        "next_run_time": "2026-11-19T19:00:00+03:00"
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "next_run_time": "2026-11-29T23:00:00+03:00"
       },
       "restoration_performed": false,
       "errors": []
@@ -11842,44 +11856,46 @@
     }
   },
   "schedule_interval_hours": 1,
-  "schedule_rrule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T190000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+  "schedule_rrule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
   "latest_schedule_change": {
-    "decision_id": "owner-decision-2026-11-19-team-hourly",
-    "decision_ref": "agent-work/decisions/owner-decision-2026-11-19-team-hourly.json",
-    "recorded_at": "2026-11-19T15:39:09.810Z",
+    "decision_id": "owner-decision-2026-11-29-team-hourly",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-29-team-hourly.json",
+    "recorded_at": "2026-11-29T19:11:22.329Z",
     "status": "executed_and_verified",
-    "result_ref": "agent-work/results/2026-11-19-owner-team-hourly.json",
+    "result_ref": "agent-work/results/2026-11-29-owner-team-hourly.json",
     "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "frequency": "every_hour",
-    "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T190000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+    "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
     "is_enabled": true,
-    "verified_next_run_at": "2026-11-19T19:00:00+03:00",
+    "verified_next_run_at": "2026-11-29T23:00:00+03:00",
     "automation_health": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-11-19T15:38:29.406Z",
+        "checked_at": "2026-11-29T19:09:45.206Z",
         "status": "checked",
+        "method": "automations.peek",
         "is_enabled": true,
-        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T000000\nRRULE:FREQ=DAILY;BYHOUR=0,2,4,6,8,10,12,14,16,18,20,22;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
       },
       "end": {
-        "checked_at": "2026-11-19T15:39:09.810Z",
+        "checked_at": "2026-11-29T19:11:22.329Z",
         "status": "checked",
+        "method": "automations.peek",
         "is_enabled": true,
-        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T190000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
-        "next_run_time": "2026-11-19T19:00:00+03:00"
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "next_run_time": "2026-11-29T23:00:00+03:00"
       },
       "restoration_performed": false,
       "errors": []
     }
   },
   "schedule_change_storage_verification": {
-    "data_commit_sha": "142feedc6634d40ad9e1ad9dbce2c77f70ac53d8",
+    "data_commit_sha": "e6a1937ef4f2843299b626f68c15483531f5d152",
     "latest_written_last": true,
     "primary_product_routing_preserved": true,
     "verified_files": [
-      "agent-work/decisions/owner-decision-2026-11-19-team-hourly.json",
-      "agent-work/results/2026-11-19-owner-team-hourly.json"
+      "agent-work/decisions/owner-decision-2026-11-29-team-hourly.json",
+      "agent-work/results/2026-11-29-owner-team-hourly.json"
     ]
   },
   "readiness_state_write": {
@@ -15952,47 +15968,80 @@
     ]
   },
   "latest_owner_schedule_decision": {
-    "date": "2026-11-19",
-    "owner_quote": "перейди на запуск каждый час",
-    "recorded_at": "2026-11-19T15:39:09.810Z",
-    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-    "interval_hours": 1,
-    "hours": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20,
-      21,
-      22,
-      23
+    "schema_version": 1,
+    "decision_id": "owner-decision-2026-11-29-team-hourly",
+    "status": "active",
+    "decided_at": "2026-11-29T19:11:22.329Z",
+    "effective_at": "2026-11-29T19:11:22.329Z",
+    "owner_quote": "Запускай команду раз в час",
+    "target": {
+      "title": "Команда HexCrawl",
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9"
+    },
+    "schedule": {
+      "timezone": "Europe/Moscow",
+      "cadence": "every_hour",
+      "minutes": [
+        0
+      ],
+      "hours": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "ical": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "next_run_time": "2026-11-29T23:00:00+03:00",
+      "timing_mode": "exact_schedule"
+    },
+    "automation_health": {
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "checked_at": "2026-11-29T19:09:45.206Z",
+        "status": "checked",
+        "method": "automations.peek",
+        "is_enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
+      },
+      "end": {
+        "checked_at": "2026-11-29T19:11:22.329Z",
+        "status": "checked",
+        "method": "automations.peek",
+        "is_enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "next_run_time": "2026-11-29T23:00:00+03:00"
+      },
+      "restoration_performed": false,
+      "errors": []
+    },
+    "supersedes": "agent-work/decisions/owner-decision-2026-11-27-team-every-two-hours.json",
+    "preserves": [
+      "Постоянная команда включена.",
+      "Остальные полномочия, единый исполнитель, интервью и отдельное согласование публикации сохраняются.",
+      "Расписание исследователя не меняется."
     ],
-    "minute": 0,
-    "timezone": "Europe/Moscow",
-    "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261119T190000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
-    "is_enabled": true,
-    "verified_next_run_at": "2026-11-19T19:00:00+03:00",
-    "supersedes": "agent-work/decisions/owner-decision-2026-11-19-team-every-two-hours.json",
-    "research_schedule_changed": false,
-    "claims_changed": false,
-    "decision_ref": "agent-work/decisions/owner-decision-2026-11-19-team-hourly.json",
-    "result_ref": "agent-work/results/2026-11-19-owner-team-hourly.json"
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-29-team-hourly.json",
+    "result_ref": "agent-work/results/2026-11-29-owner-team-hourly.json"
   },
   "latest_owner_base_hex_ui_intake": {
     "task_id": "HX-BL-058",
