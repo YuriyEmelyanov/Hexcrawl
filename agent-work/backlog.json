@@ -3902,24 +3902,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Независимо проверить 6fbec19 в PR №521. Перепроверить сохранение новой и ранее открытой карты при входе, сообщение о неназначенном мастере, восстановление подтверждённого снимка и права комнаты. Реальный вход в ChatGPT Сайтах проверить на закрытом проекте отдельным этапом.",
+      "next_step": "На ветке PR №521 удерживать черновик входа до успешного /open и записи подтверждённого снимка; передавать явное намерение resume/new-room, не восстанавливать старый masterKey после импорта той же карты. Расширить существующий VTT production browser test двумя регрессиями и передать новый точный SHA на независимую проверку.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-29T09:14:35.997Z",
+      "updated_at": "2026-11-29T11:13:23.385Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "review_ready",
+      "execution_state": "changes_requested",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "reviewer",
-      "result_ref": "agent-work/results/2026-11-28-programmer-HX078-resume-conflict-2000.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-resume-conflict-2000-review.json",
+      "next_role": "programmer",
+      "result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-6fbec19-1400-fix.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -3942,7 +3942,7 @@
             4,
             8
           ],
-          "state": "review_ready",
+          "state": "changes_requested",
           "acceptance": [
             "VTT-AC01",
             "VTT-AC02",
@@ -3993,8 +3993,8 @@
       "head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/519",
       "pr_number": 519,
-      "review_ready": true,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/verification.json",
+      "review_ready": false,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4021,36 +4021,45 @@
         ],
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46128734343"
       },
-      "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/score-assessment.json",
-      "review_result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-1f2e1a5-0200.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/score-assessment.json",
+      "review_result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
       "review_findings": [
         {
           "id": "F521-SITES-SIGNIN-DRAFT-001",
-          "status": "addressed_pending_independent_review",
+          "severity": "blocking",
+          "status": "partially_addressed_open",
           "acceptance_ids": [
             "VTT-AC01",
             "VTT-AC08"
           ],
-          "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json"
+          "evidence": "The first callback restored Classic seed42 selected 1,1 and rotated view, but F5 before any successful /open removed the one-shot draft. A fresh game reopened with no selected hex; an existing game reopened its old confirmed 0,1 state. App.tsx clears the draft immediately after applying it."
         },
         {
           "id": "F521-SITES-MASTER-SETUP-002",
-          "status": "addressed_pending_independent_review",
+          "severity": "resolved",
+          "status": "verified_fixed",
           "acceptance_ids": [
             "VTT-AC08"
           ],
-          "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json"
+          "evidence": "503 master-not-configured kept the editor open and explained the missing master. A genuine 404 with the confirmed key still opened /master."
+        },
+        {
+          "id": "F521-SITES-SIGNIN-ROOM-BINDING-003",
+          "severity": "blocking",
+          "status": "new",
+          "acceptance_ids": [
+            "VTT-AC01",
+            "VTT-AC08"
+          ],
+          "evidence": "After room A, importing the same save intentionally sent resume=false without a key before sign-in. The callback rebound the old confirmed masterKey and the next /open sent resume=true with room A key, violating independent-room behavior for two games on the same map."
         }
       ],
-      "reviewed_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+      "reviewed_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
       "previous_result_ref": "agent-work/results/2026-11-28-reviewer-HX078-integration-dry-run-1000.json",
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-27-reviewer-HX078-bf83c32-2200.json",
-      "addressed_findings_pending_review": [
-        "F521-SITES-SIGNIN-DRAFT-001",
-        "F521-SITES-MASTER-SETUP-002"
-      ],
+      "addressed_findings_pending_review": [],
       "publication_authorized": false,
       "external_dependency": {
         "status": "sites_deployment_validation_pending",
@@ -4059,8 +4068,8 @@
         "remote_review_completed": false,
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
-      "local_review_completed": false,
-      "review_completed": false,
+      "local_review_completed": true,
+      "review_completed": true,
       "verified_findings": [
         {
           "id": "F519-RESTORE-004",
@@ -4122,6 +4131,15 @@
           ],
           "proof": "На Classic seed 44 после ручного добавления рукава на старой карте с обратной копией ребра редактор, мастер и игрок показывают один знак парома. В редакторе два подхода, у игрока один на текущем берегу. Переход 2,-1 → 3,-1 сохраняется, прежняя ссылка открывает ту же комнату. После входа мастера из редактора прежний снимок отрисовки v2 обновляется до v3, открытая вкладка игрока сама показывает один знак.",
           "evidence_ref": "agent-work/evidence/HX-BL-078/review-1512a15/verification.json"
+        },
+        {
+          "id": "F521-SITES-MASTER-SETUP-002",
+          "status": "verified_fixed",
+          "acceptance_ids": [
+            "VTT-AC08"
+          ],
+          "proof": "503 master-not-configured leaves the editor open with an explicit explanation; a real missing room 404 with confirmed key still opens /master.",
+          "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json"
         }
       ],
       "delivery_validation_plan_ref": "agent-work/results/2026-11-27-HX078-vtt-https-ci-plan.json",
@@ -4178,8 +4196,8 @@
         }
       },
       "review_status": "awaiting_independent_review",
-      "review_verdict": "pending",
-      "review_evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/verification.json",
+      "review_verdict": "changes_requested",
+      "review_evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
       "score_assessment": null,
       "score_assessment_status": "insufficient_evidence",
@@ -4237,9 +4255,30 @@
       "integration_tree_sha": "b939755c4085f934bca526308b5112ea499ebc3e",
       "integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
-      "reviewed_head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+      "reviewed_head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
       "published": false,
-      "open_review_findings": [],
+      "open_review_findings": [
+        {
+          "id": "F521-SITES-SIGNIN-DRAFT-001",
+          "severity": "blocking",
+          "status": "partially_addressed_open",
+          "acceptance_ids": [
+            "VTT-AC01",
+            "VTT-AC08"
+          ],
+          "evidence": "The first callback restored Classic seed42 selected 1,1 and rotated view, but F5 before any successful /open removed the one-shot draft. A fresh game reopened with no selected hex; an existing game reopened its old confirmed 0,1 state. App.tsx clears the draft immediately after applying it."
+        },
+        {
+          "id": "F521-SITES-SIGNIN-ROOM-BINDING-003",
+          "severity": "blocking",
+          "status": "new",
+          "acceptance_ids": [
+            "VTT-AC01",
+            "VTT-AC08"
+          ],
+          "evidence": "After room A, importing the same save intentionally sent resume=false without a key before sign-in. The callback rebound the old confirmed masterKey and the next /open sent resume=true with room A key, violating independent-room behavior for two games on the same map."
+        }
+      ],
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_unpublished",
       "preliminary_score_delta": 0,
@@ -4270,11 +4309,11 @@
       "pilot_head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
       "pilot_tree_sha": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
       "publication_pending": false,
-      "current_review_preliminary_score_delta": null,
+      "current_review_preliminary_score_delta": 0,
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/score-assessment.json",
-      "current_score_assessment_ref": null,
-      "next_handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
+      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/score-assessment.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-6fbec19-1400-fix.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -4293,17 +4332,15 @@
         "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/master-signin.jpg"
       },
       "sites_review_submission": {
-        "status": "awaiting_independent_review",
-        "role": "reviewer",
+        "status": "changes_requested",
+        "role": "programmer",
         "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
         "head_tree_sha": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
-        "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-        "checkout_sha": "9926a9471aad8e904fa0e70c7c77a2981d495efa",
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46245281368",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
         "scope": [
           "F521-SITES-SIGNIN-DRAFT-001",
-          "F521-SITES-MASTER-SETUP-002"
+          "F521-SITES-SIGNIN-ROOM-BINDING-003"
         ]
       },
       "programmer_score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/score-evidence.json",
@@ -4314,6 +4351,14 @@
         "score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/score-evidence.json",
         "handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
         "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
+      },
+      "latest_sites_review": {
+        "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+        "result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
+        "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/score-assessment.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-6fbec19-1400-fix.json",
+        "verdict": "changes_requested"
       }
     }
   ],
