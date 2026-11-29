@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-expansion-solo-0130",
+  "status": "checkpoint_partial_archive_rate_limited",
+  "recorded_at": "2026-11-29T22:44:38.111Z",
+  "source_sha": "d9b9c0e18d863e0f8b7534b89db4a423b8d824c3",
+  "started_from_sha": "746ecba2aa1e65a0528fe90c4ca43bf1c80175dd",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-expansion-solo-0130.json",
+  "selected_task": "Архив r/Solo_Roleplaying за год с приоритетом подтверждённых применений HEXROLL",
+  "selection_basis": "Следует очереди владельца после r/crowsrpg. Формализация топ-20 отложена на время приоритета Reddit. Проверка отдельных продуктовых сообществ следует после завершения этого среза.",
+  "stage": "Неполная выгрузка комментариев; подтверждённые кейсы внесены в исследовательское сравнение",
+  "last_successful_step": "Отскринированы полученные 5347 постов и 14316 комментариев. Пересчитаны расширенные год и месяцы с пятью новыми парами, CartoHex подтверждён первоисточником.",
+  "failed_operation": {
+    "tool": "Arctic Shift /api/comments/search",
+    "action": "Получить оставшиеся комментарии r/Solo_Roleplaying за 2025-11-01–2026-10-31 UTC",
+    "safe_locator": "subreddit=Solo_Roleplaying, интервалы в agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "observed_error": "HTTP Error 422: Unprocessable Entity; HTTP Error 429: Too Many Requests",
+    "error_code": [
+      422,
+      429
+    ],
+    "cause_status": "confirmed",
+    "cause_note": "Сервер вернул ограничение частоты при повторной попытке. Внутренняя причина 422 неизвестна."
+  },
+  "observed_error": "HTTP Error 422: Unprocessable Entity; HTTP Error 429: Too Many Requests",
+  "stop_reason": "Месячные окна прерваны 422/429, повтор короткими окнами вызвал 429. Сохраняется точный остаток комментариев.",
+  "cause_status": "confirmed",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+    "agent-work/research/competitors/registry.json",
+    "agent-work/research/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0130.json"
+  ],
+  "exact_continuation": "Дополнить комментарии по remaining из r-solo_roleplaying-coverage.json. Использовать короткие непересекающиеся UTC-окна с последовательной пагинацией или доступный архивный дамп; сперва проверить доступ и начать с недополученного окна ноября 2025. Дособрать HEXROLL и hexcrawl.ru по периодам с ошибками, затем прогнать те же два прохода по новым строкам. Сверить журнал candidate_ids, разобрать новые случаи, повторно использовать проверенные проекты. Пересчитать от исходных трёх сообществ плюс шесть закрытых и объединённые свидетельства r/Solo_Roleplaying один раз. После закрытия сообщества перейти к profile_community_probe.",
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+  "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "baseline_sha": "c241628a687f161ffc87351ef6d4d2f760a10aee",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "new_author_tool_pairs": 5,
+  "cumulative_added_pairs": 63,
+  "new_registry_tools": [
+    "cartohex"
+  ],
+  "registry_total": 275,
+  "registry_target": 200,
+  "remaining_to_old_registry_target": 0,
+  "source_refs": [
+    "https://www.reddit.com/r/Solo_Roleplaying/comments/1theigw/i_finally_completed_a_solo_session/",
+    "https://www.reddit.com/r/Solo_Roleplaying/comments/1skzvwa/_/og88aie/",
+    "https://www.reddit.com/r/Solo_Roleplaying/comments/1vf4u0r/_/p1o31aw/",
+    "https://www.reddit.com/r/Solo_Roleplaying/comments/1p1fyha/",
+    "https://www.reddit.com/r/Solo_Roleplaying/comments/1okm6jj/_/nn064o9/",
+    "https://www.reddit.com/r/Solo_Roleplaying/comments/1ovon4g/_/nokkeu9/",
+    "https://cartohex.carrd.co/",
+    "https://www.augurvtt.com/"
+  ],
+  "impact": {
+    "annual_placement_changes": [
+      {
+        "tool_id": "worldographer",
+        "authors_before": 46,
+        "authors_after": 47,
+        "place_before": "1",
+        "place_after": "1"
+      },
+      {
+        "tool_id": "hex-kit",
+        "authors_before": 29,
+        "authors_after": 29,
+        "place_before": "2",
+        "place_after": "2"
+      },
+      {
+        "tool_id": "hexroll",
+        "authors_before": 12,
+        "authors_after": 15,
+        "place_before": "4",
+        "place_after": "4"
+      },
+      {
+        "tool_id": "hex-describe",
+        "authors_before": 2,
+        "authors_after": 3,
+        "place_before": "22–31",
+        "place_after": "18–22"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "authors_before": 2,
+        "authors_after": 2,
+        "place_before": "22–31",
+        "place_after": "23–31"
+      }
+    ],
+    "duplicate_same_project": "-SCRAW- / Hex Kit / Gnomereign",
+    "owner_product_added_pairs": 0,
+    "game_rank_score_queue_changed": false
+  },
+  "verification": {
+    "post_months_completed": 12,
+    "comment_months_completed": 0,
+    "distinct_comment_ids": 14316,
+    "invalid_timestamps": 0,
+    "monthly_rows": 840,
+    "baseline_and_prior_ranks_reproduced": true,
+    "dedup_against_baseline_and_prior_slices": true
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "checked_at": "2026-11-29T22:34:52.650Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "checked_at": "2026-11-29T22:34:52.700Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "checked_at": "2026-11-29T22:43:19.810Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "checked_at": "2026-11-29T22:43:19.825Z"
+      }
+    ],
+    "schedule_changes": []
+  },
+  "next": {
+    "queue": 3,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Дополнить комментарии по remaining из r-solo_roleplaying-coverage.json. Использовать короткие непересекающиеся UTC-окна с последовательной пагинацией или доступный архивный дамп; сперва проверить доступ и начать с недополученного окна ноября 2025. Дособрать HEXROLL и hexcrawl.ru по периодам с ошибками, затем прогнать те же два прохода по новым строкам. Сверить журнал candidate_ids, разобрать новые случаи, повторно использовать проверенные проекты. Пересчитать от исходных трёх сообществ плюс шесть закрытых и объединённые свидетельства r/Solo_Roleplaying один раз. После закрытия сообщества перейти к profile_community_probe."
+  },
+  "needs_owner_action": false
+}

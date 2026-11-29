@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-29",
+  "as_of": "2026-11-30",
   "target": 200,
-  "confirmed": 274,
+  "confirmed": 275,
   "remaining": 0,
   "direct": 177,
-  "partial": 97,
+  "partial": 98,
   "also_L2": 98,
   "with_popularity_observation": 188,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
@@ -674,10 +674,15 @@
     {
       "id": "augur-hexlands",
       "name": "Augur: Hexlands",
-      "aliases": [],
+      "aliases": [
+        "The Augur Web App",
+        "The Augur"
+      ],
       "url": "https://foundryvtt.com/packages/hexlands",
       "sources": [
-        "https://foundryvtt.com/packages/hexlands"
+        "https://foundryvtt.com/packages/hexlands",
+        "https://www.augurvtt.com/",
+        "https://www.patreon.com/TheAugur/posts/big-news-augur-149957477"
       ],
       "fit": "direct",
       "disposition": "keep_L1",
@@ -699,7 +704,21 @@
         "date": "2026-11-22",
         "source": "https://foundryvtt.com/packages/hexlands",
         "decision": "keep_L1"
-      }
+      },
+      "variants": [
+        {
+          "name": "The Augur Web App",
+          "runtime": "standalone_web",
+          "url": "https://theaugur.app/",
+          "domains": [
+            "theaugur.app",
+            "augurvtt.com"
+          ],
+          "l1_source": "https://www.augurvtt.com/",
+          "l1_action": "Генерировать карту с биомами, городами и подземельями и редактировать отдельные гексы.",
+          "dedup_basis": "Издатель сообщает о переносе того же движка процедурной генерации в Foundry; варианты L1 учтены под существующим ID."
+        }
+      ]
     },
     {
       "id": "hexagons-luan",
@@ -10488,13 +10507,49 @@
         "decision": "keep_L1",
         "basis": "Первичный кейс создания региональной гекс-карты для НРИ в универсальном редакторе с показом авторской версии."
       }
+    },
+    {
+      "id": "cartohex",
+      "name": "CartoHex",
+      "aliases": [
+        "CartoHex 1.0"
+      ],
+      "url": "https://cartohex.carrd.co/",
+      "sources": [
+        "https://cartohex.carrd.co/",
+        "https://www.reddit.com/r/Solo_Roleplaying/comments/1rt9duh/cartohex_a_tool_im_building_for_maintaining_hex/",
+        "https://www.reddit.com/r/Solo_Roleplaying/comments/1rt9duh/_/oaftxa4/"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "Импортировать фон карты, задать гекс-сетку, заполнить точки отдельных гексов атрибутами и тегами, сгруппировать их в регионы и редактировать тематические слои.",
+      "l2_action": null,
+      "l2_status": "unconfirmed",
+      "checked_on": "2026-11-30",
+      "popularity": null,
+      "project_dedup_key": "project:cartohex.carrd.co",
+      "access_level": "public_primary_description",
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-11-30",
+        "source": "https://cartohex.carrd.co/",
+        "locator": "Edit Every Hex; Database View; Dynamic Shading and Highlights; Latest Updates",
+        "decision": "keep_L1",
+        "basis": "Функциональность редактирования гексов указывается для подготовки крупной кампании в дикой местности. Изготовление географии с нуля не установлено; исходное изображение можно загрузить. Первые тестировщики допущены 13.03.2026 по журналу автора. Объём пользователей не раскрыт."
+      }
     }
   ],
   "pending_verification": [],
   "scope_audit": {
     "previous_snapshot": "79ffe38ccfe14d468b325ea2ea98a0e3a42997ea",
     "reviewed": 89,
-    "eligible_count": 274,
+    "eligible_count": 275,
     "review_pending_ids": [
       "kanka",
       "chronica",
@@ -10636,32 +10691,12 @@
       "ranking_period": true
     },
     "latest_discovery": {
+      "ref": "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0130.json",
       "added": [
-        "nortantis"
+        "cartohex"
       ],
-      "source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-shadowdark-evidence.json",
-      "previous": 273,
-      "previous_discovery": {
-        "added": [
-          "argo-games-vtt"
-        ],
-        "source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-forbiddenlands-evidence.json",
-        "previous": 272,
-        "previous_discovery": {
-          "added": [
-            "altonw-mythic-bastionland-realm-editor",
-            "dungeon-scrawl",
-            "xournalpp",
-            "inkdrifter"
-          ],
-          "source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-mythicbastionland-evidence.json",
-          "predecessor_alias": {
-            "resolved_to": "mb-bastionland-tools",
-            "source": "https://crowsnest.me/bastion-site/map/"
-          },
-          "previous": 268
-        }
-      }
+      "verified_registry_total": 275,
+      "prior_registry_sha": "d9b9c0e18d863e0f8b7534b89db4a423b8d824c3"
     },
     "pending_reconciliation": {
       "ref": "agent-work/research/runs/2026-11-24-rpg-october-0130.json",

@@ -17,7 +17,7 @@
   "next": {
     "queue": 3,
     "subreddit": "Solo_Roleplaying",
-    "procedure": "Проверить годовой архив постов и комментариев по UTC. Тематический проход по картам сольных кампаний, журналам и опубликованным отчётам, затем проход по реестру с приоритетом HEXROLL, HexRoll 5e и адресов проекта. Сверить исходную ветку 1theigw и дату каждого зачтённого сообщения. После завершения сообщества проверить отдельные профильные сабреддиты по profile_community_probe."
+    "procedure": "Дополнить комментарии по remaining из r-solo_roleplaying-coverage.json. Использовать короткие непересекающиеся UTC-окна с последовательной пагинацией или доступный архивный дамп; сперва проверить доступ и начать с недополученного окна ноября 2025. Дособрать HEXROLL и hexcrawl.ru по периодам с ошибками, затем прогнать те же два прохода по новым строкам. Сверить журнал candidate_ids, разобрать новые случаи, повторно использовать проверенные проекты. Пересчитать от исходных трёх сообществ плюс шесть закрытых и объединённые свидетельства r/Solo_Roleplaying один раз. После закрытия сообщества перейти к profile_community_probe."
   },
   "source_order": [
     [
@@ -87,8 +87,9 @@
   "progress": {
     "communities_reviewed": 6,
     "planned_communities": 33,
-    "independent_new_author_tool_pairs": 58,
-    "unique_new_tools": 6
+    "independent_new_author_tool_pairs": 63,
+    "unique_new_tools": 7,
+    "partially_reviewed_communities": 1
   },
   "community_log_refs": [
     "r-hexcrawl-coverage.json",
@@ -96,7 +97,22 @@
     "r-forbiddenlands-coverage.json",
     "r-dolmentown-coverage.json",
     "r-shadowdark-coverage.json",
-    "r-crowsrpg-coverage.json"
+    "r-crowsrpg-coverage.json",
+    "r-solo_roleplaying-coverage.json"
   ],
-  "as_of": "2026-11-29T21:40:20.176Z"
+  "as_of": "2026-11-29T22:44:38.111Z",
+  "in_progress": {
+    "subreddit": "Solo_Roleplaying",
+    "status": "checkpoint_partial_archive_rate_limited",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+    "provisionally_credited_independent_pairs": 5,
+    "first_canonical_comparison_input_sha": "d9b9c0e18d863e0f8b7534b89db4a423b8d824c3",
+    "closed_communities_only_pairs": 58,
+    "next": {
+      "queue": 3,
+      "subreddit": "Solo_Roleplaying",
+      "procedure": "Дополнить комментарии по remaining из r-solo_roleplaying-coverage.json. Использовать короткие непересекающиеся UTC-окна с последовательной пагинацией или доступный архивный дамп; сперва проверить доступ и начать с недополученного окна ноября 2025. Дособрать HEXROLL и hexcrawl.ru по периодам с ошибками, затем прогнать те же два прохода по новым строкам. Сверить журнал candidate_ids, разобрать новые случаи, повторно использовать проверенные проекты. Пересчитать от исходных трёх сообществ плюс шесть закрытых и объединённые свидетельства r/Solo_Roleplaying один раз. После закрытия сообщества перейти к profile_community_probe."
+    }
+  }
 }
