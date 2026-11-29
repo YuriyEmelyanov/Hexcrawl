@@ -5,7 +5,7 @@
     "end_inclusive": "2026-10-31"
   },
   "before_exclusive": "2026-11-01T00:00:00Z",
-  "status": "checkpoint_partial_archive_rate_limited",
+  "status": "checkpoint_november_2025_comments_completed",
   "method": "Arctic Shift: посты и комментарии по окнам календарного месяца с перекрытием курсора и дедупликацией по ID. На всех полученных текстах выполнены тематический проход с контекстом веток и поиск по названиям, алиасам и доменам 274 программ и HexCrawl.ru. Разобраны приоритетные кейсы и точечные ветки; в веб-индексе проверены контекст кейса HEXROLL 5e и альтернативные свидетельства. Повтор комментариев короткими окнами остановлен после HTTP 429. Неполные интервалы ниже.",
   "endpoints": [
     "https://arctic-shift.photon-reddit.com/api/posts/search",
@@ -126,17 +126,19 @@
     {
       "kind": "comments",
       "month": "2025-11",
-      "retrieved": 1785,
-      "sequential_retrieved": 1783,
-      "remaining": [
-        {
-          "after_inclusive_utc": "2025-11-16T00:15:10.000Z",
-          "before_exclusive_utc": "2025-12-01T00:00:00.000Z",
-          "observed_error": "HTTP Error 422: Unprocessable Entity"
-        }
+      "retrieved": 3721,
+      "sequential_retrieved": 3721,
+      "remaining": [],
+      "requests": 78,
+      "sorted_ids_sha256": "ed011c85cac33b7bdd66a002e17a1aafe3de07d57d490e531aa82dd82c1b73d2",
+      "recovered_windows_utc": [
+        [
+          "2025-11-16T00:15:10Z",
+          "2025-12-01T00:00:00Z"
+        ]
       ],
-      "requests": 19,
-      "sorted_ids_sha256": "37dabac9c5f2b58809175a35742cc158008085a176a632a2bd17216f03249f5c"
+      "coverage_status": "archive_cursor_exhausted",
+      "recovery_run_ref": "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0230.json"
     },
     {
       "kind": "comments",
@@ -615,8 +617,59 @@
       "noswlf4",
       "not1407",
       "novkjwr",
+      "npc0gdz",
+      "npjg6y6",
+      "npqkhtj",
+      "npr66s9",
+      "nprhtok",
+      "npsmtwf",
+      "npsvgx8",
+      "npxibvi",
+      "nq17udl",
+      "nq1hf2g",
+      "nq425en",
+      "nq4whn7",
+      "nq7r5dl",
+      "nqbgda9",
+      "nqbgdzl",
+      "nqbggn5",
+      "nqbghdc",
+      "nqbgiyk",
+      "nqbgjsz",
+      "nqbgkqz",
+      "nqbgl3v",
+      "nqbgm4d",
+      "nqbgms7",
+      "nqbgngt",
+      "nqfgsy4",
+      "nqi0brw",
+      "nql6n11",
+      "nqnhox5",
+      "nqob01m",
+      "nqofhnl",
+      "nqowx8d",
+      "nqqevdv",
+      "nqry0pb",
+      "nqsm44c",
+      "nquh02n",
+      "nr015un",
+      "nr4u23z",
+      "nr67uvq",
+      "nr78d0o",
+      "nr8d4y0",
+      "nr9aby9",
+      "nr9jdkc",
       "nr9nzu4",
-      "nraephq"
+      "nra3mbg",
+      "nra6tyc",
+      "nrad3kz",
+      "nraephq",
+      "nrawp1a",
+      "nrb1qnx",
+      "nrc9zap",
+      "nrcoixk",
+      "nre2xa3",
+      "nrij1vf"
     ],
     "comments|2025-12": [
       "nrmota1",
@@ -1735,20 +1788,20 @@
   ],
   "counts": {
     "posts": 5347,
-    "comments": 14316,
+    "comments": 16252,
     "topic": {
       "posts": 207,
-      "comments": 552
+      "comments": 587
     },
     "registry_hits": {
       "posts": 58,
-      "comments": 161
+      "comments": 178
     },
     "topic_or_registry_candidates": {
       "posts": 246,
-      "comments": 671
+      "comments": 722
     },
-    "curated_evidence": 43,
+    "curated_evidence": 52,
     "independent_added_pairs": 5,
     "confirmed_l1_use_pairs_community": 6,
     "known_cross_community_duplicates": 1,
@@ -1757,7 +1810,7 @@
   },
   "limits": [
     "В постах доступны все 12 помесячных интервалов по постраничной выдаче; удалённые или неиндексированные материалы могут отсутствовать. Независимая сверка счётчиком получила таймаут, кроме ноября 2025 (488 постов).",
-    "Получено 14 169 комментариев в хронологической выдаче и 147 дополнительных уникальных комментариев точечно. Во всех 12 месяцах есть прерванные интервалы хронологической выгрузки.",
+    "Собрано 16252 уникальных комментариев, в том числе 3721 за ноябрь 2025. Ноябрьская выдача прошла до конца заданных интервалов. По остальным 11 месяцам осталось восстановить интервалы из remaining.",
     "Поиск точного домена HexCrawl.ru дал ноль совпадений в обработанном корпусе. За полный год комментариев результат открыт.",
     "В рангах показаны подтверждённые сейчас наблюдения; пополнение комментариев может изменить числа и места."
   ],
@@ -1770,6 +1823,43 @@
   "continuation": {
     "queue": 3,
     "subreddit": "Solo_Roleplaying",
-    "procedure": "Дополнить комментарии по remaining из r-solo_roleplaying-coverage.json. Использовать короткие непересекающиеся UTC-окна с последовательной пагинацией или доступный архивный дамп; сперва проверить доступ и начать с недополученного окна ноября 2025. Дособрать HEXROLL и hexcrawl.ru по периодам с ошибками, затем прогнать те же два прохода по новым строкам. Сверить журнал candidate_ids, разобрать новые случаи, повторно использовать проверенные проекты. Пересчитать от исходных трёх сообществ плюс шесть закрытых и объединённые свидетельства r/Solo_Roleplaying один раз. После закрытия сообщества перейти к profile_community_probe."
-  }
+    "procedure": "Восстановить комментарии за 2025-12, начиная с 2025-12-06T19:57:50.000Z включительно до 2026-01-01T00:00:00.000Z исключительно. Начать с суточных окон, уменьшая до шести и при необходимости до трёх часов на 422. Сверить новые IDs с уже полученными, повторить тематический проход и сверку актуального реестра; повторно не выгружать ноябрь 2025. После декабря продолжить по remaining до октября 2026. Проверка профильных сообществ следует после закрытия всего среза."
+  },
+  "recovery_runs": [
+    {
+      "run_ref": "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0230.json",
+      "prior_coverage_commit": "22eebdb1c9b8309a3bea40bfb48c99a71db9b560",
+      "scope": "2025-11",
+      "requests": 59,
+      "window_nominal_hours": [
+        24,
+        12,
+        6,
+        3
+      ],
+      "restored_comment_ids": 1936,
+      "candidates_screened": 51,
+      "new_ranked_pairs": 0,
+      "overlapping_old_ids": 3,
+      "independent_aggregate": {
+        "status": "unavailable",
+        "observed_error": "Timeout. Maybe slow down a bit"
+      },
+      "legacy_coverage": {
+        "kind": "comments",
+        "month": "2025-11",
+        "retrieved": 1785,
+        "sequential_retrieved": 1783,
+        "remaining": [
+          {
+            "after_inclusive_utc": "2025-11-16T00:15:10.000Z",
+            "before_exclusive_utc": "2025-12-01T00:00:00.000Z",
+            "observed_error": "HTTP Error 422: Unprocessable Entity"
+          }
+        ],
+        "requests": 19,
+        "sorted_ids_sha256": "37dabac9c5f2b58809175a35742cc158008085a176a632a2bd17216f03249f5c"
+      }
+    }
+  ]
 }
