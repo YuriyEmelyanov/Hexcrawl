@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "status": "sites_pilot_deployed_http_verified_browser_pending",
+  "run_id": "2026-11-30-programmer-HX078-Sites-pilot-manual",
+  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-Sites-pilot-manual.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-0b2081b/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-Sites-pilot-manual-reviewer.json",
+  "next_role": "reviewer",
+  "next_step": "Проверяющему независимо сверить точный пакет PR522 и пройти браузером на Sites вход двух гостей, ход и восстановление. До запуска исключить сетевые обращения к аналитике, сохранить проверку публичного URL и восстановление закрытого доступа.",
+  "deployment": {
+    "status": "succeeded",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
+    "tested_deployment_id": "appgdep_6b0da26c8d6481918ae9fe08a26c18c6",
+    "active_private_deployment_id": "appgdep_6b0da5b594588191b0f89f9149d7bde6",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "source_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
+    "integrated_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
+    "access_mode": "custom",
+    "anonymous_access_after_private_redeploy": 401
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T16:14:54.550Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T16:35:53.252Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  },
+  "role": "programmer",
+  "pr": 522,
+  "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-Sites-pilot-manual.json",
+  "approval_ref": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+  "generation": 1119,
+  "execution_running": false,
+  "role_choice": "Explicit owner instruction to execute the isolated Sites pilot of the exact accepted PR522 package.",
+  "result": "Same accepted package deployed. Two anonymous clients joined the actual hosted room and read the one master-confirmed move (0,1 → 0,0). A later read preserved the game state. The test invitation was revoked, and owner-only access was confirmed on the same version at three anonymous endpoints after the private redeploy.",
+  "hosted_browser": {
+    "status": "blocked_auto_review",
+    "blocked_operation": "browser smoke test including unapproved analytics request",
+    "external_domain": "mc.yandex.ru",
+    "consequence": "The browser interaction, visual rendering and UI automatic refresh on the Sites deployment are unverified. The direct HTTPS smoke did not execute JavaScript or fetch analytics.",
+    "auto_review_reason": "Публичный browser smoke-тест вызывает запрос к стороннему mc.yandex.ru, вероятно отправляя аналитическую/браузерную метаинформацию; пользователь не разрешал такую передачу внешнему получателю."
+  },
+  "production_release_authorized": false,
+  "product_published": false,
+  "score_update_status": "not_due_pilot_only",
+  "release_approval_required": true
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T16:11:54.979Z",
+  "updated_at": "2026-11-30T16:35:53.252Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3979,24 +3979,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "После отдельного разрешения владельца разместить на ChatGPT Sites проверенный пакет PR №522 0b2081b вместе с интеграцией и проверить реальный вход мастера и двух игроков без аккаунта, ход и сохранение ссылки. До разрешения выпущенный продукт не обновляется.",
+      "next_step": "Проверяющему независимо сверить точный пакет PR522 и пройти браузером на Sites вход двух гостей, ход и восстановление. До запуска исключить сетевые обращения к аналитике, сохранить проверку публичного URL и восстановление закрытого доступа.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T16:11:54.979Z",
+      "updated_at": "2026-11-30T16:35:53.252Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "local_accepted_delivery_pending",
+      "execution_state": "sites_pilot_deployed_http_verified_browser_pending",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "programmer",
-      "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-013-manual.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-013-manual-sites-pilot.json",
+      "next_role": "reviewer",
+      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-Sites-pilot-manual.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-Sites-pilot-manual-reviewer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4071,7 +4071,7 @@
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
       "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/verification.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-0b2081b/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -5310,6 +5310,59 @@
           "restoration_attempted": false,
           "restoration_performed": false,
           "errors": []
+        }
+      },
+      "pilot_authorized": true,
+      "pilot_deployment": {
+        "status": "succeeded",
+        "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
+        "tested_deployment_id": "appgdep_6b0da26c8d6481918ae9fe08a26c18c6",
+        "active_private_deployment_id": "appgdep_6b0da5b594588191b0f89f9149d7bde6",
+        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "source_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
+        "integrated_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
+        "access_mode": "custom",
+        "anonymous_access_after_private_redeploy": 401
+      },
+      "pilot_verification_status": "sites_pilot_deployed_http_verified_browser_pending",
+      "latest_sites_pilot": {
+        "task_id": "HX-BL-078",
+        "status": "sites_pilot_deployed_http_verified_browser_pending",
+        "run_id": "2026-11-30-programmer-HX078-Sites-pilot-manual",
+        "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+        "result_ref": "agent-work/results/2026-11-30-programmer-HX078-Sites-pilot-manual.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-0b2081b/verification.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-Sites-pilot-manual-reviewer.json",
+        "next_role": "reviewer",
+        "next_step": "Проверяющему независимо сверить точный пакет PR522 и пройти браузером на Sites вход двух гостей, ход и восстановление. До запуска исключить сетевые обращения к аналитике, сохранить проверку публичного URL и восстановление закрытого доступа.",
+        "deployment": {
+          "status": "succeeded",
+          "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+          "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
+          "tested_deployment_id": "appgdep_6b0da26c8d6481918ae9fe08a26c18c6",
+          "active_private_deployment_id": "appgdep_6b0da5b594588191b0f89f9149d7bde6",
+          "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+          "source_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
+          "integrated_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
+          "access_mode": "custom",
+          "anonymous_access_after_private_redeploy": 401
+        },
+        "automation_health": {
+          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+          "start": {
+            "at": "2026-11-30T16:14:54.550Z",
+            "status": "checked",
+            "is_enabled": true,
+            "method": "automations.peek"
+          },
+          "end": {
+            "at": "2026-11-30T16:35:53.252Z",
+            "status": "checked",
+            "is_enabled": true,
+            "method": "automations.peek"
+          },
+          "restoration_performed": false
         }
       }
     }
