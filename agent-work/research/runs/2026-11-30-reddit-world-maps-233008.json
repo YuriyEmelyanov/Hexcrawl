@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "run_id": "2026-11-30-reddit-world-maps-233008",
+  "status": "checkpoint",
+  "started_at": "2026-11-30T23:30:08.540Z",
+  "completed_at": "2026-11-30T23:38:40.953Z",
+  "branch": "agent-operations",
+  "base_sha": "100cdca7b5a8c08b607993a885a64b670186e422",
+  "started_marker_ref": "agent-work/claims/2026-11-30-reddit-world-maps-233008.json",
+  "interval": {
+    "start_inclusive_utc": "2025-11-01T00:00:00Z",
+    "end_exclusive_utc": "2026-11-01T00:00:00Z"
+  },
+  "chosen_scope": "Два соседних крупных сообщества карт: продолжение годового корпуса imaginarymaps и сопоставимый старт worldbuilding.",
+  "why": "Следующие сообщества действующей Reddit-очереди. Годовые результаты предшествующих малых сообществ и остаток Pathfinder уже сохранены. Формализация топ-20 ждёт завершения расширения по решению владельца.",
+  "completion_condition": "Законченный доступный годовой текстовый срез или подтверждённые свидетельства и точные курсоры для большого корпуса.",
+  "stage": "Корпус крупных сообществ расширен, годовое сравнение подготовлено.",
+  "last_successful_step": "Проверен первоисточник автора карты Sundaland и сверена новая пара с исходным корпусом и всеми staged данными. Сохранены точные UTC-курсоры обоих архивов.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Годовые поиски по терминам и месячная агрегация полного периода",
+    "locator": "https://arctic-shift.photon-reddit.com/api/posts/search"
+  },
+  "observed_error": [
+    "Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 13002 milliseconds",
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received"
+  ],
+  "error_code": [
+    "HTTP 422",
+    "curl 28"
+  ],
+  "stop_reason": "Поисковый и агрегирующий API не вернули полный год. Неохваченные комментарии и интервалы крупного корпуса сохранены для продолжения.",
+  "cause_status": "unknown",
+  "saved_results": {
+    "communities": {
+      "imaginarymaps": {
+        "subreddit": "imaginarymaps",
+        "status": "annual_posts_complete_comments_partial_staged",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-233008.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-233008.json",
+        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-223042.json",
+        "summary": {
+          "posts": 12307,
+          "comments": 4060,
+          "post_months": 12,
+          "comment_months": 0,
+          "candidate_records": 4,
+          "registry_dictionary_size": 287,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 0,
+          "ranking_applied_pairs": 0
+        }
+      },
+      "worldbuilding": {
+        "subreddit": "worldbuilding",
+        "status": "annual_archive_partial_staged_for_ordered_merge",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-233008.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-233008.json",
+        "previous_evidence_ref": null,
+        "summary": {
+          "posts": 3957,
+          "comments": 2872,
+          "post_months": 1,
+          "comment_months": 0,
+          "candidate_records": 6,
+          "registry_dictionary_size": 287,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 1,
+          "ranking_applied_pairs": 0
+        }
+      }
+    },
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-world-maps-233008.json",
+    "registry": "agent-work/research/competitors/registry.json",
+    "checkpoint": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json"
+  },
+  "registry_verified_total": 287,
+  "registry_delta": 0,
+  "confirmed_unique_staged_pairs": [
+    "timothywestwind|wonderdraft"
+  ],
+  "annual_expansion_applied_this_run": 0,
+  "earlier_blocker_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder-193506.json",
+  "exact_continuation": "Сохранить порядок первой неполной пары сообществ Pathfinder2e → Pathfinder_RPG и следующих срезов. Пока годовой остаток Pathfinder вне уже проверенных деревьев недоступен, переиспользовать точные UTC-курсоры imaginarymaps и worldbuilding. Годовой индекс постов imaginarymaps готов. Продолжить его комментарии. Параллельно продолжить посты и комментарии worldbuilding. Ноябрь 2026 вести отдельно.",
+  "needs_owner_action": false,
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "6d13dc73-a510-8321-93c4-902bf7063f94",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-11-30T23:30:00Z",
+          "started_at": "2026-11-30T23:26:54.324109Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-11-30T23:30:07.236Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "91839bf7-a368-8322-b99f-166ca46d347d",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-11-30T23:00:00Z",
+          "started_at": "2026-11-30T22:59:12.607510Z",
+          "completed_at": "2026-11-30T23:06:12.865550Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-11-30T23:30:07.195Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "6d13dc73-a510-8321-93c4-902bf7063f94",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-11-30T23:30:00Z",
+          "started_at": "2026-11-30T23:26:54.324109Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-11-30T23:37:31.644Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "91839bf7-a368-8322-b99f-166ca46d347d",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-11-30T23:00:00Z",
+          "started_at": "2026-11-30T22:59:12.607510Z",
+          "completed_at": "2026-11-30T23:06:12.865550Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-11-30T23:37:31.322Z"
+      }
+    ],
+    "recovery": "not_required"
+  }
+}

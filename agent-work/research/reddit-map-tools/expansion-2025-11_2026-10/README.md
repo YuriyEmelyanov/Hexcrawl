@@ -98,3 +98,7 @@ r/dungeondraft — 1 953 поста и 5 515 комментариев. r/legendk
 ### FantasyMapGenerator и FantasyMaps
 
 Годовые срезы r/FantasyMapGenerator и r/FantasyMaps собраны по доступному архиву. В r/FantasyMapGenerator проверено 481 пост и 2 209 комментариев, в r/FantasyMaps — 3 037 и 4 141. В r/inkarnate собрано 19 375 комментариев. Полностью пройдено 12 из 12 месяцев. Сохранено шесть новых пар для внесения по очереди. Новый подтверждённый инструмент один. Всего внешних — 287. Автор Vileia преобразовал JSON из Azgaar в шестимильные региональные листы с помощью Claude. Другой участник той же ветки описал шестимильный процесс с Azgaar и Affinity. В FantasyMaps подтверждённые примеры оказались дублями. [r/inkarnate](r-inkarnate-year-223042.json) · [r/FantasyMapGenerator](r-fantasymapgenerator-year-223042.json) · [r/FantasyMaps](r-fantasymaps-year-223042.json) · [r/imaginarymaps](r-imaginarymaps-year-223042.json) · [Условное сравнение](comparison-staged-fmg-223042.json).
+
+### imaginarymaps и worldbuilding
+
+r/imaginarymaps: 12 307 постов и 4 060 комментариев. r/worldbuilding: 3 957 постов и 2 872 комментариев. Для обоих сохранены точные интервалы. В r/worldbuilding подтверждён ранее не учтённый автор Wonderdraft. Карта Sundaland для настольной кампании опубликована вместе с 24-мильной сеткой. [Покрытие imaginarymaps](r-imaginarymaps-year-233008.json) · [Покрытие worldbuilding](r-worldbuilding-year-233008.json) · [Условное сравнение](comparison-staged-world-maps-233008.json).

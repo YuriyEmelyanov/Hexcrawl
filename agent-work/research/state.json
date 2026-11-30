@@ -5235,17 +5235,17 @@
     "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json"
   },
   "latest_reddit_l1_expansion": {
-    "status": "annual_mapping_communities_staged",
-    "run_id": "2026-11-30-reddit-archive-223042",
+    "status": "world_map_archives_staged",
+    "run_id": "2026-11-30-reddit-world-maps-233008",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
-    "result_ref": "agent-work/research/runs/2026-11-30-reddit-archive-223042.json",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-world-maps-233008.json",
     "last_completed_community": "PirateBorg",
     "in_progress_community": "Pathfinder2e",
     "next_community_after_completion": "Pathfinder_RPG",
     "new_author_tool_pairs": 0,
     "cumulative_new_author_tool_pairs": 76,
     "registry_size": 287,
-    "registry_delta": 1,
+    "registry_delta": 0,
     "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
     "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
@@ -5288,7 +5288,7 @@
       }
     },
     "collection_route_ref": "agent-work/research/runs/2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing.json",
-    "exact_continuation": "В порядок применения входят Pathfinder2e → Pathfinder_RPG → wonderdraft → inkarnate → dungeondraft → legendkeeper → WorldAnvil → FantasyMapGenerator → FantasyMaps → imaginarymaps. Для Pathfinder годовые индексы постов и проверенные деревья переиспользовать. Остаток — комментарии вне них. Испытанный дополнительный фильтр Hugging Face истёк по времени, а заявленный период источника заканчивается февралем 2026 года. Inkarnate закрыт по доступному архиву. Дальше r/imaginarymaps: переиспользовать индекс с контрольной точки и продолжить оставшиеся посты и комментарии. Параллельно доступен r/worldbuilding.",
+    "exact_continuation": "Сохранить порядок первой неполной пары сообществ Pathfinder2e → Pathfinder_RPG и следующих срезов. Пока годовой остаток Pathfinder вне уже проверенных деревьев недоступен, переиспользовать точные UTC-курсоры imaginarymaps и worldbuilding. Годовой индекс постов imaginarymaps готов. Продолжить его комментарии. Параллельно продолжить посты и комментарии worldbuilding. Ноябрь 2026 вести отдельно.",
     "annual_index_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-annual-index-2026-11-30-2130.json",
     "annual_scan_summary": {
       "post_index_unique": 15677,
@@ -5305,7 +5305,7 @@
       "registry_total": 283,
       "registry_delta": 0
     },
-    "next_step": "В порядок применения входят Pathfinder2e → Pathfinder_RPG → wonderdraft → inkarnate → dungeondraft → legendkeeper → WorldAnvil → FantasyMapGenerator → FantasyMaps → imaginarymaps. Для Pathfinder годовые индексы постов и проверенные деревья переиспользовать. Остаток — комментарии вне них. Испытанный дополнительный фильтр Hugging Face истёк по времени, а заявленный период источника заканчивается февралем 2026 года. Inkarnate закрыт по доступному архиву. Дальше r/imaginarymaps: переиспользовать индекс с контрольной точки и продолжить оставшиеся посты и комментарии. Параллельно доступен r/worldbuilding.",
+    "next_step": "Сохранить порядок первой неполной пары сообществ Pathfinder2e → Pathfinder_RPG и следующих срезов. Пока годовой остаток Pathfinder вне уже проверенных деревьев недоступен, переиспользовать точные UTC-курсоры imaginarymaps и worldbuilding. Годовой индекс постов imaginarymaps готов. Продолжить его комментарии. Параллельно продолжить посты и комментарии worldbuilding. Ноябрь 2026 вести отдельно.",
     "parallel_staging_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-index-193506.json",
     "conditional_pair_candidates": 1,
     "comment_sweep_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-sweep-193506.json",
@@ -5351,8 +5351,8 @@
         }
       }
     ],
-    "staged_tool_community_author_tool_pairs": 19,
-    "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-fmg-223042.json",
+    "staged_tool_community_author_tool_pairs": 20,
+    "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-world-maps-233008.json",
     "parallel_tool_archive_progress": {
       "wonderdraft": {
         "subreddit": "wonderdraft",
@@ -5482,19 +5482,37 @@
       },
       "imaginarymaps": {
         "subreddit": "imaginarymaps",
-        "status": "annual_archive_partial_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-223042.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-223042.json",
-        "previous_evidence_ref": null,
+        "status": "annual_posts_complete_comments_partial_staged",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-233008.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-233008.json",
+        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-223042.json",
         "summary": {
-          "posts": 2474,
-          "comments": null,
-          "post_months": 2,
+          "posts": 12307,
+          "comments": 4060,
+          "post_months": 12,
           "comment_months": 0,
-          "registry_dictionary_size": 286,
+          "candidate_records": 4,
+          "registry_dictionary_size": 287,
           "owner_product_hits_available_content": 0,
           "new_unique_pairs_this_run": 0,
-          "previous_staged_pairs": 0,
+          "ranking_applied_pairs": 0
+        }
+      },
+      "worldbuilding": {
+        "subreddit": "worldbuilding",
+        "status": "annual_archive_partial_staged_for_ordered_merge",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-233008.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-233008.json",
+        "previous_evidence_ref": null,
+        "summary": {
+          "posts": 3957,
+          "comments": 2872,
+          "post_months": 1,
+          "comment_months": 0,
+          "candidate_records": 6,
+          "registry_dictionary_size": 287,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 1,
           "ranking_applied_pairs": 0
         }
       }
