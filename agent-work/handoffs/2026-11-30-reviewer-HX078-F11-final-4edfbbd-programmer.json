@@ -1,0 +1,91 @@
+{
+  "status": "changes_requested_first_slice_ac03",
+  "reviewed_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+  "blocking_criterion": "VTT-AC03",
+  "finding_id": "HX078-AC03-FORD-DUPLICATE",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/verification.json",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-final-4edfbbd.json",
+  "local_checks_completed": true,
+  "hosted_verified": false,
+  "next_role": "programmer",
+  "next_step": "Исправить в PR522 повторную отрисовку полупрозрачных штрихов брода, когда сохранение содержит один физический участок дороги в прямом и обратном направлениях. Подтвердить по двум версиям e5-river-editor.json, что вид игрока рисует каждый разрешённый участок один раз, и проверить паром, поворот и прежнюю ссылку после перезапуска. На новом SHA повторить приёмку и отдельно согласовать размещённый пилот.",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/score-assessment.json",
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+  "to_role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "findings": [
+    {
+      "id": "HX078-AC03-FORD-DUPLICATE",
+      "criterion": "VTT-AC03 / VTT-R04",
+      "priority": "P2",
+      "blocks_full_acceptance": true,
+      "title": "Старое сохранение с повторным участком затемняет брод у игрока",
+      "expected": "Один полупрозрачный штрих на разрешённый участок, одинаковый результат для одной физической дороги.",
+      "actual": "При старте в 0,0 VTT выводит два одинаковых штриха брода с opacity 0.42. На контрольном сохранении выводится один.",
+      "reproduction": [
+        "Открыть test/fixtures/e5-river-editor.json со штатным бродом и выбрать гекс 0,0.",
+        "В копии файла добавить к roads[0].segments[0] экземпляр с переставленными from и to, не меняя crossing kind ford.",
+        "Открыть каждую карту в редакторе и зайти по ссылке игрока. Сравнить полупрозрачные участки на той же координате."
+      ],
+      "source_scope": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/4edfbbd4501ba3d8badf2a723a905f823c1403c5/src/saveValidation.ts#L168",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/4edfbbd4501ba3d8badf2a723a905f823c1403c5/src/App.tsx#L12829",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/4edfbbd4501ba3d8badf2a723a905f823c1403c5/scripts/vtt-preview/routes.mjs#L96"
+      ],
+      "reproduction_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/reproduce-ford.mjs",
+      "visual_evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/ford-control.jpg",
+        "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/ford-duplicate.jpg"
+      ],
+      "observation": {
+        "fixture": "e5-river-editor.json",
+        "samples": [
+          {
+            "duplicate": false,
+            "startingHex": {
+              "q": 0,
+              "r": 0
+            },
+            "position": "0,0",
+            "fordMarks": 1,
+            "fordApproaches": 1,
+            "uniqueFordApproaches": 1,
+            "renderedLines": 1,
+            "opacity": "0.42"
+          },
+          {
+            "duplicate": true,
+            "startingHex": {
+              "q": 0,
+              "r": 0
+            },
+            "position": "0,0",
+            "fordMarks": 1,
+            "fordApproaches": 2,
+            "uniqueFordApproaches": 1,
+            "renderedLines": 2,
+            "opacity": "0.42"
+          }
+        ],
+        "expected": "a repeated legacy edge renders once"
+      }
+    }
+  ],
+  "completion_criterion": "Одинаковая геометрия брода и один штрих на разрешённый участок для контрольного файла и файла с обратной копией. Старый сценарий парома, приватный JSON и прежняя ссылка проходят на точном SHA.",
+  "hosted_acceptance": {
+    "status": "pending_new_exact_package_and_approved_guest_audience",
+    "candidate_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "observed_audience": "custom",
+    "observed_deployment_nonproduction": true,
+    "hosted_source_commit": "5763480d41091f9eb7831be8cf7386186fade1ef",
+    "previous_approved_pr_head": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "approval_ref": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+    "checked_using": "independent read-only Sites deployment/audience metadata and GitHub approvals",
+    "regional_status": "unverified_from_russian_network",
+    "remaining": "After the code recheck, confirm exact build, anonymous Chromium guest join, actual hosted click-to-visible time and recovery with a new browser on the same link. Verify Russian fixed-line and mobile without VPN."
+  },
+  "release_authorized": false
+}
