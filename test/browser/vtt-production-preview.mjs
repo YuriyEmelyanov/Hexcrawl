@@ -345,7 +345,62 @@ try {
     await waitPosition(resumedRoom, '0,1');
     assert.equal(await resumedRoom.locator('#join').getAttribute('href'), playerLink,
       'the next fresh editor follows the explicitly imported game');
-    await Promise.all([resumedRoom.close(), resumedEditor.close()]);
+    await resumedRoom.close();
+
+    // The editor can lose confirmation while a later explicit game goes live.
+    const anotherMap = JSON.parse(await readFile(new URL('../fixtures/engraved-classic-map.json', import.meta.url), 'utf8'));
+    anotherMap.ui.selectedHex = {q: -3, r: 5};
+    await upload(resumedEditor, 'another-map.json', anotherMap);
+    await resumedEditor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
+    await freshContext.route('**/activate', unavailable);
+    const [abandoned, reserved] = await Promise.all([
+      resumedEditor.waitForEvent('popup'),
+      resumedEditor.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
+        response.request().method() === 'POST' && response.ok()),
+      resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
+    ]);
+    await abandoned.getByText(/Связь с комнатой потеряна|Connection to the room lost/).waitFor();
+    const abandonedKey = (await reserved.json()).masterPath.split('#')[1];
+    assert.ok(abandonedKey);
+    await Promise.all([abandoned.close(), resumedEditor.close()]);
+    await freshContext.unroute('**/activate', unavailable);
+
+    const recoveringEditor = await freshContext.newPage();
+    const failConfirmation = route => route.request().method() === 'HEAD'
+      ? unavailable(route) : route.continue();
+    await recoveringEditor.route('**/open', failConfirmation);
+    await recoveringEditor.goto(editorOrigin);
+    await recoveringEditor.getByText(/Не удалось проверить комнату|Unable to check the room/).waitFor();
+    await recoveringEditor.unroute('**/open', failConfirmation);
+    const failRecovery = route => {
+      if (route.request().method() === 'POST') return unavailable(route);
+      if (route.request().method() === 'HEAD' && route.request().headers().authorization === 'Bearer ' + abandonedKey) {
+        return route.fulfill({status: 404, headers: {'access-control-allow-origin': editorOrigin}});
+      }
+      return route.continue();
+    };
+    const retry = recoveringEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    await recoveringEditor.route('**/open', failRecovery);
+    await retry.click();
+    await recoveringEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
+    await recoveringEditor.unroute('**/open', failRecovery);
+    await recoveringEditor.route('**/open', failConfirmation);
+    const [explicitRoom] = await Promise.all([
+      recoveringEditor.waitForEvent('popup'),
+      recoveringEditor.getByRole('button', {name: /^(Новая игра|New game)$/}).click()
+    ]);
+    await waitPosition(explicitRoom, '-3,5');
+    const explicitLink = await explicitRoom.locator('#join').getAttribute('href');
+    assert.notEqual(explicitLink, playerLink);
+    await explicitRoom.close();
+    await retry.and(recoveringEditor.locator('button:enabled')).waitFor();
+    await recoveringEditor.unroute('**/open', failConfirmation);
+    const [retryRoom] = await Promise.all([recoveringEditor.waitForEvent('popup'), retry.click()]);
+    await retryRoom.locator('#join').waitFor();
+    assert.equal(await retryRoom.locator('#join').getAttribute('href'), explicitLink,
+      'ordinary recovery in the earlier tab keeps the later explicitly activated game');
+    await waitPosition(retryRoom, '-3,5');
+    await Promise.all([retryRoom.close(), recoveringEditor.close()]);
   }
 
   async function testExpiredFirstReservation() {
@@ -470,6 +525,7 @@ try {
     delayedNewGameKeepsImportedEditorIndependent: true,
     delayedNewGameReservationReleased: true,
     copiedTabPreservesPendingPrivateImport: true, freshEditorFollowsExplicitImport: true,
+    explicitGameOutranksEarlierFailedRecovery: true,
     firstExpiredReservationKeepsMapAcrossTabs: true,
     olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};

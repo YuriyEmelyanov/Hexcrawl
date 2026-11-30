@@ -15954,7 +15954,9 @@ export function App() {
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
-  const vttRecoveryTarget = useRef<{sourceIdentity: string; save: HexcrawlSaveData; masterKey: string}>();
+  const vttRecoveryTarget = useRef<{
+    sourceIdentity: string; save: HexcrawlSaveData; masterKey: string; stagedKeyAtSelection?: string;
+  }>();
   const vttRoomLaunch = useRef<symbol>();
   const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave; confirmedPosition?: AxialHex}>();
   const [vttExportFailed, setVttExportFailed] = useState(false);
@@ -16150,6 +16152,17 @@ export function App() {
         isVttProfileLaunch(vttPreview.url, staged.masterKey);
       if (pinned || profileRecovery) {
         let target: {save: unknown; masterKey: string} | undefined = pinned;
+        if (pinned && staged?.identity === identity && staged.masterKey !== pinned.stagedKeyAtSelection) {
+          // A later launch from this tab takes over once its master has opened it.
+          const status = await checkVttRoom(vttPreview.url, staged.masterKey);
+          if (discardSupersededLaunch()) return;
+          if (status === 'unavailable') {
+            roomTab.close();
+            setVttLaunchStatus('room-check-unavailable');
+            return;
+          }
+          if (status === 'active') target = {save, masterKey: staged.masterKey};
+        }
         if (!target) {
           const [candidates, confirmed] = await Promise.all([
             readVttLaunchDrafts(vttPreview.url, true), readVttMap(vttPreview.url, true)
@@ -16168,10 +16181,12 @@ export function App() {
         if (target) {
           const restoredSave = target.save;
           assertHexcrawlSaveData(restoredSave);
-          if (pendingUntil === undefined) {
+          if (pendingUntil === undefined && target !== pinned) {
             // Keep the selected game across transient failures before its map
             // can be applied, including when it lives on a different map.
-            vttRecoveryTarget.current = {sourceIdentity: identity, save: restoredSave, masterKey: target.masterKey};
+            vttRecoveryTarget.current = {
+              sourceIdentity: identity, save: restoredSave, masterKey: target.masterKey, stagedKeyAtSelection: staged?.masterKey
+            };
           }
           if (vttMapIdentity(restoredSave) !== identity) {
             save = vttNativeSave(restoredSave);
