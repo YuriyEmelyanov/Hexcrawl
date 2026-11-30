@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-11-30-reviewer-HX078-PR522-hosted-2000",
+  "run_id": "2026-11-30-programmer-HX078-turn-latency-manual",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "sites_pilot_browser_activation_unverified",
+  "status": "review_pending_general_node_checks",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -65,14 +65,14 @@
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Проверяющему изолировать первый запрос вкладки мастера к /state и переход к /activate на PR №522. Сначала подтвердить гостевой доступ на отдельном запросе к Worker, затем сравнить с тем же пользовательским действием в локальной уже принятой сборке. Причину фиксировать на конкретном запросе; после устранения повторить один сквозной сценарий двух гостей, хода и восстановления.",
+  "next_step": "Независимо сверить PR522 и локальный браузерный результат. До приёмки завершить непройденные общие Node-проверки и затем измерить на согласованной сборке Sites отдельно вход, ход и обновление двух гостей.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/f11-fixes-809100d/verification.json",
   "branch_name": "agent/hx078-f11-resume",
   "pr": 522,
-  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
   "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
   "checks_status": "success",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46370281959",
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "at": "2026-11-30T17:00:03.493Z",
+      "at": "2026-11-30T17:18:57.736Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "at": "2026-11-30T17:11:23.968Z",
+      "at": "2026-11-30T17:32:38.026Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
@@ -1028,7 +1028,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-0b2081b/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/turn-latency-010fe41/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1405,7 +1405,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-PR522-hosted-2000-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-turn-latency-manual-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -6065,7 +6065,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-PR522-hosted-2000.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-turn-latency-manual.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6868,8 +6868,8 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
-  "role": "reviewer",
-  "latest_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-PR522-hosted-2000.json",
+  "role": "programmer",
+  "latest_result_ref": "agent-work/results/2026-11-30-programmer-HX078-turn-latency-manual.json",
   "checks": {
     "status": "passed",
     "github_actions": {
@@ -9741,7 +9741,7 @@
   },
   "checkpoint_ref": "agent-work/results/2026-11-11T0838-programmer-PR496-canonical.json",
   "working_branch": "agent/hx078-vtt-live-1",
-  "pr_number": 521,
+  "pr_number": 522,
   "latest_PR496_owner_corrections": {
     "run_id": "2026-11-11T0838-programmer-PR496-canonical",
     "task_id": "HX-BL-051",
@@ -19957,7 +19957,7 @@
     }
   },
   "reviewed": true,
-  "candidate_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "candidate_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
   "fix_evidence_ref": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
   "external_dependency": {
     "status": "sites_deployment_validation_pending",
@@ -21178,8 +21178,8 @@
       "HX-BL-069"
     ],
     "next_role": "reviewer",
-    "next_step": "Проверяющему изолировать первый запрос вкладки мастера к /state и переход к /activate на PR №522. Сначала подтвердить гостевой доступ на отдельном запросе к Worker, затем сравнить с тем же пользовательским действием в локальной уже принятой сборке. Причину фиксировать на конкретном запросе; после устранения повторить один сквозной сценарий двух гостей, хода и восстановления.",
-    "review_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-PR522-hosted-2000-reviewer.json",
+    "next_step": "Независимо сверить PR522 и локальный браузерный результат. До приёмки завершить непройденные общие Node-проверки и затем измерить на согласованной сборке Sites отдельно вход, ход и обновление двух гостей.",
+    "review_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-turn-latency-manual-reviewer.json",
     "release_authorized": false
   },
   "latest_HX_BL_078_sites_master_setup_handoff": {
@@ -22640,6 +22640,103 @@
         "method": "automations.peek"
       },
       "restoration_performed": false
+    }
+  },
+  "latest_HX_BL_078_owner_feedback_latency": {
+    "schema_version": 1,
+    "from": "programmer",
+    "to": "reviewer",
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+    "branch": "agent/hx078-f11-resume",
+    "tree_sha": "3157bf6e9a55eb163d4ab0c8f8ac93e4079b3e05",
+    "integrated_tree_sha": "366cb93f0d18e898df5c66c0f90275db33e997ee",
+    "previous_hosted_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "result_ref": "agent-work/results/2026-11-30-programmer-HX078-turn-latency-manual.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/turn-latency-010fe41/verification.json",
+    "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-turn-latency-manual-reviewer.json",
+    "status": "review_pending_general_node_checks",
+    "next_step": "Независимо сверить PR522 и локальный браузерный результат. До приёмки завершить непройденные общие Node-проверки и затем измерить на согласованной сборке Sites отдельно вход, ход и обновление двух гостей.",
+    "coverage": {
+      "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "delivered_pilot_baseline": "Basic authorized movement, current-area projection and recovery were implemented. Two anonymous guests and one movement verified by prior live HTTP evidence; browser-hosted first master activation still incomplete.",
+      "release_1_remaining": [
+        {
+          "criteria": [
+            "VTT-AC03"
+          ],
+          "finding": "Room rendering reuses map art but lacks full label parity with editor (e.g. POI captions). Validate on the same real map and authorized projection, at matching scale, center and rotation."
+        },
+        {
+          "criteria": [
+            "VTT-AC01",
+            "VTT-AC02",
+            "VTT-AC06",
+            "VTT-AC08",
+            "VTT-AC12"
+          ],
+          "finding": "Complete the hosted editor→master→two guests browser path, measured proposal/confirmation and reopen. Include private-JSON recovery on the same room/link; local acceptance is distinct from hosted evidence."
+        }
+      ],
+      "release_2_remaining": [
+        {
+          "criteria": [
+            "VTT-AC04",
+            "VTT-AC06",
+            "VTT-AC07"
+          ],
+          "finding": "Shared current/previous view mode, last-seen snapshots, player eye view, manual element reveal or hide, per-element visual state."
+        }
+      ],
+      "release_3_remaining": [
+        {
+          "criteria": [
+            "VTT-AC05",
+            "VTT-AC06",
+            "VTT-AC11"
+          ],
+          "finding": "Per-field disclosure, shared party journal, complete-state transfer including history and controls, explicit old snapshot action."
+        }
+      ],
+      "projection_corrected": "Basic private JSON recovery AC12 is Release 1 under F1.1. Full journal/history/disclosure transfer remains Release 3 under AC05."
+    },
+    "release_authorized": false,
+    "checks": {
+      "browser_https": {
+        "status": "passed",
+        "details": [
+          "visible pending message while POST delayed",
+          "proposal came from successful POST while polling returned old revision",
+          "stale poll did not remove the arrow",
+          "existing confirmed movement, restart, recovery and guest restriction checks passed"
+        ]
+      },
+      "worker_d1": {
+        "status": "passed",
+        "details": [
+          "old deployed Worker ACK-only baseline verified",
+          "candidate command response equal to canonical caller view",
+          "guest role restriction, stale confirm, revocation verified",
+          "final Workers byte-for-byte equal to executable used in the compare"
+        ]
+      },
+      "typescript": "passed",
+      "production_build": "passed",
+      "sites_worker_build": "passed",
+      "node": {
+        "parallel_exit": 130,
+        "parallel_status": "incomplete_interrupted",
+        "observed_passed_lines": 419,
+        "observed_failed_files": [
+          "test/geometryPlan.test.mjs",
+          "test/riverIntegration.test.mjs"
+        ],
+        "retry_exit": 0,
+        "retry_status": "passed_in_serial",
+        "retry_count": 20,
+        "limit": "Parallel all-files run was stopped while one of its long test files was still running; no full-suite pass claimed. Both files that reported failures passed in the separate serial retry."
+      }
     }
   }
 }
