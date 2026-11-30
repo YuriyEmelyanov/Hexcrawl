@@ -5,8 +5,8 @@
     "end_inclusive": "2026-10-31"
   },
   "before_exclusive": "2026-11-01T00:00:00Z",
-  "status": "checkpoint_december_2025_comments_completed",
-  "method": "Arctic Shift: посты и комментарии по окнам календарного месяца с перекрытием курсора и дедупликацией по ID. На всех полученных текстах выполнены тематический проход с контекстом веток и поиск по названиям, алиасам и доменам 274 программ и HexCrawl.ru. Разобраны приоритетные кейсы и точечные ветки; в веб-индексе проверены контекст кейса HEXROLL 5e и альтернативные свидетельства. Повтор комментариев короткими окнами остановлен после HTTP 429. Неполные интервалы ниже.",
+  "status": "checkpoint_january_2026_comments_completed",
+  "method": "Arctic Shift: календарные UTC-окна, постраничная выдача с перекрытием курсоров, дедупликация по ID. Тематические совпадения проверялись в контексте веток. Проход по реестру охватывает названия, алиасы и домены 275 внешних программ и HexCrawl.ru. Для января исходные результаты и дозагрузка проверены по ID. Короткие окна заместили ответы 422. Незакрытые интервалы зафиксированы в remaining.",
   "endpoints": [
     "https://arctic-shift.photon-reddit.com/api/posts/search",
     "https://arctic-shift.photon-reddit.com/api/comments/search",
@@ -160,17 +160,11 @@
     {
       "kind": "comments",
       "month": "2026-01",
-      "retrieved": 825,
-      "sequential_retrieved": 793,
-      "remaining": [
-        {
-          "after_inclusive_utc": "2026-01-06T19:03:41.000Z",
-          "before_exclusive_utc": "2026-02-01T00:00:00.000Z",
-          "observed_error": "HTTP Error 422: Unprocessable Entity"
-        }
-      ],
-      "requests": 9,
-      "sorted_ids_sha256": "8e7ebf65e7542a1fae857e5c4dbb2269ed619f65b96ca9b2c3731e68614bdde6"
+      "retrieved": 4646,
+      "sequential_retrieved": 4646,
+      "remaining": [],
+      "requests": 122,
+      "sorted_ids_sha256": "4a8cf5fb0c99ff441a898b136deaf491a498b78b7912dc267b31b6f5baaa1eea"
     },
     {
       "kind": "comments",
@@ -924,6 +918,12 @@
       "nxzge0n",
       "nxzwew6",
       "ny03vvb",
+      "ny4g1gf",
+      "ny8kkas",
+      "nye9nsl",
+      "nyhk35o",
+      "nyil8mb",
+      "nykde6j",
       "nykzjw4",
       "nykzqt0",
       "nyl1rdl",
@@ -937,11 +937,195 @@
       "nylxuew",
       "nym35bz",
       "nym3bon",
+      "nyqyu8y",
+      "nyr2mdy",
       "nys50vg",
+      "nyvqox6",
+      "nyw9nxv",
+      "nyypld1",
+      "nyz7sdc",
       "nz4idfm",
+      "nz6pmjv",
+      "nz71mlh",
+      "nz7e0yz",
+      "nz8dzc9",
+      "nz9j1oj",
+      "nz9j314",
+      "nzab9eb",
+      "nzcdhgz",
+      "nzcdtzd",
+      "nzdnkxi",
+      "nzexgly",
+      "nzf6wuz",
+      "nzfjci1",
+      "nzfjhsz",
+      "nzfrrtd",
+      "nzhyeo2",
+      "nzj1aqz",
+      "nzjbbfr",
+      "nzjl9wx",
+      "nzjq6ko",
+      "nzjvbn9",
+      "nzkf9p6",
+      "nzkg7nk",
+      "nzl6t1v",
       "nzm3ude",
+      "nzoq5ec",
+      "nzp1q8u",
+      "nzr8mqg",
+      "nzsyyg9",
+      "nzt9l65",
+      "nzumff3",
+      "nzwy6qq",
+      "nzyhlab",
+      "nzym1xl",
+      "nzyr5md",
+      "nzyrzfg",
+      "nzyws5z",
+      "o03x9vw",
+      "o058a8p",
+      "o05aqlu",
+      "o06misa",
+      "o07dwfh",
+      "o08q2rd",
+      "o0c1gvv",
+      "o0c5b1r",
+      "o0cibos",
+      "o0e1vet",
+      "o0e2w3z",
+      "o0e3g0x",
+      "o0ehc02",
+      "o0el36n",
+      "o0eqbaw",
+      "o0ersw1",
+      "o0ewm9q",
+      "o0f7apt",
+      "o0fgfyu",
+      "o0g1guc",
+      "o0g9j2r",
+      "o0ghmeg",
+      "o0ghqks",
+      "o0ilevu",
+      "o0khtxy",
+      "o0kk5tj",
+      "o0mbavs",
+      "o0n15ze",
+      "o0s99mr",
+      "o0sda5v",
+      "o0si9fz",
+      "o0skj6v",
+      "o0tfjlf",
+      "o0u2k21",
+      "o0u404x",
       "o0v9guq",
-      "o1s0e99"
+      "o0va72s",
+      "o110jdl",
+      "o11kx73",
+      "o11szu5",
+      "o12habj",
+      "o131mbu",
+      "o14bpbn",
+      "o18eioj",
+      "o1ddtd3",
+      "o1ennhr",
+      "o1jnubt",
+      "o1jny15",
+      "o1jo9kh",
+      "o1ku5f8",
+      "o1kxy4z",
+      "o1l6rp6",
+      "o1ljmqm",
+      "o1m0gfo",
+      "o1m1yaj",
+      "o1m2suh",
+      "o1nj17b",
+      "o1nmue6",
+      "o1nn8ch",
+      "o1nnxfw",
+      "o1nyy2d",
+      "o1oott9",
+      "o1q4b63",
+      "o1rjiev",
+      "o1s0e99",
+      "o1s6202",
+      "o1sq7vm",
+      "o1su888",
+      "o1sxm4f",
+      "o1t5ap4",
+      "o1u31i6",
+      "o1u4qu9",
+      "o1ud6i3",
+      "o1v9aor",
+      "o1x3o7z",
+      "o1xysgb",
+      "o1y2deh",
+      "o1zf12w",
+      "o20xl3i",
+      "o212dbf",
+      "o21umqe",
+      "o22jj5d",
+      "o22k7i2",
+      "o26hxtk",
+      "o28onea",
+      "o28vi3y",
+      "o298jro",
+      "o2bq7va",
+      "o2dkbqj",
+      "o2ds664",
+      "o2dz9lq",
+      "o2e0f1i",
+      "o2eqp6p",
+      "o2f6xg4",
+      "o2fj09f",
+      "o2fmhyv",
+      "o2fqu5h",
+      "o2fwjx6",
+      "o2g2c66",
+      "o2g34s8",
+      "o2g9d2j",
+      "o2gb9bh",
+      "o2gbmn3",
+      "o2gm9w5",
+      "o2gmutm",
+      "o2gmutt",
+      "o2gmx7c",
+      "o2gr4gt",
+      "o2h81sz",
+      "o2hafyk",
+      "o2hhfns",
+      "o2i4adq",
+      "o2i5gk4",
+      "o2jo2co",
+      "o2jqilf",
+      "o2jxj5g",
+      "o2k5b5w",
+      "o2k96hl",
+      "o2kgnna",
+      "o2kifu8",
+      "o2kqoub",
+      "o2kqu34",
+      "o2kqz45",
+      "o2krtbf",
+      "o2lj69i",
+      "o2ljj8q",
+      "o2lk1e3",
+      "o2lmakk",
+      "o2lniyp",
+      "o2m2ecf",
+      "o2o4lt2",
+      "o2phwfg",
+      "o2pk4sp",
+      "o2pka99",
+      "o2quqfb",
+      "o2r0ry7",
+      "o2splcv",
+      "o2sqndo",
+      "o2ssjgj",
+      "o2suz59",
+      "o2t9z86",
+      "o2ti46i",
+      "o2tjm1d",
+      "o2u0k1w"
     ],
     "comments|2026-02": [
       "o2w9ppd",
@@ -1964,20 +2148,20 @@
   ],
   "counts": {
     "posts": 5347,
-    "comments": 19833,
+    "comments": 23654,
     "topic": {
       "posts": 207,
-      "comments": 741
+      "comments": 887
     },
     "registry_hits": {
       "posts": 58,
-      "comments": 205
+      "comments": 257
     },
     "topic_or_registry_candidates": {
       "posts": 246,
-      "comments": 896
+      "comments": 1086
     },
-    "curated_evidence": 67,
+    "curated_evidence": 94,
     "independent_added_pairs": 5,
     "confirmed_l1_use_pairs_community": 6,
     "known_cross_community_duplicates": 1,
@@ -1986,20 +2170,25 @@
   },
   "limits": [
     "В постах доступны все 12 помесячных интервалов по постраничной выдаче; удалённые или неиндексированные материалы могут отсутствовать. Независимая сверка счётчиком получила таймаут, кроме ноября 2025 (488 постов).",
-    "Собрано 19833 уникальных комментариев. Ноябрь 2025 (3721) и декабрь 2025 (4375) выгружены до конца окон по архивному курсору. Независимый агрегат декабря вернул нули при положительной постраничной выдаче. По остальным 10 месяцам ещё есть интервалы в remaining.",
+    "Собрано 23654 уникальных комментариев. Ноябрь 2025 (3721), декабрь 2025 (4375) и январь 2026 (4646) выгружены до конца окон по архивному курсору. Независимый агрегат декабря вернул нули при положительной выдаче. Для января полнота проверена по курсору и ID. По 9 месяцам остаются интервалы в remaining.",
     "Поиск точного домена HexCrawl.ru дал ноль совпадений в обработанном корпусе. За полный год комментариев результат открыт.",
     "В рангах показаны подтверждённые сейчас наблюдения; пополнение комментариев может изменить числа и места."
   ],
   "primary_verification": {
     "hexroll_docs": "https://docs.hexroll.app/getting-started/the-hex-map/",
     "cartohex": "https://cartohex.carrd.co/",
-    "augur": "https://www.augurvtt.com/"
+    "augur": "https://www.augurvtt.com/",
+    "windrose": "https://github.com/alas-poor-ophelia/windrose-md",
+    "hexgrinder": "https://www.hexgrinder.com/hexgrinderapp/",
+    "hexcrawls_rule": "https://casadeocio.itch.io/hexcrawls-rule",
+    "enfors_procedure": "https://www.ttrpg-hangout.com/2d6_hexmap_generation_system.html",
+    "sojour": "https://sojour.co.uk/about/"
   },
   "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
   "continuation": {
     "queue": 3,
     "subreddit": "Solo_Roleplaying",
-    "procedure": "Восстановить комментарии за 2026-01, начиная с 2026-01-06T19:03:41.000Z включительно до 2026-02-01T00:00:00.000Z исключительно. Использовать архивный курсор с шестичасовыми UTC-окнами, при 422 уменьшать интервал, на 429 останавливаться с точными границами. Сверить ID и реестр, переиспользовать ноябрь и декабрь 2025. После января продолжить по remaining до октября 2026. Проверка профильных сообществ следует после закрытия всего среза."
+    "procedure": "Восстановить комментарии за февраль 2026 в r/Solo_Roleplaying с 2026-02-01T17:33:07Z включительно до 2026-03-01T00:00:00Z исключительно. Переиспользовать три закрытых месяца и 12 окон постов. Начать с шестичасовых UTC-окон, при 422 дробить до успешной выдачи. При 429 сохранить точный остаток. Проверить тематические совпадения, названия и домены реестра; затем продолжать до октября по remaining."
   },
   "recovery_runs": [
     {
@@ -2076,6 +2265,118 @@
         ],
         "requests": 9,
         "sorted_ids_sha256": "8a4c13ee6c2b36ce10889dc488c9f9d9a43f347725f33e966d4c5530a0fea725"
+      }
+    },
+    {
+      "run_ref": "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0430.json",
+      "prior_coverage_commit": "ba2f864a9fe7feb0f5d22350d3c5b327a79ade8d",
+      "scope": "2026-01",
+      "requests": 113,
+      "targeted_threads": [
+        {
+          "id": "1q86b4f",
+          "source": "https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1q86b4f&limit=100",
+          "http_code": 200,
+          "comments": 26
+        },
+        {
+          "id": "1qm645y",
+          "source": "https://arctic-shift.photon-reddit.com/api/comments/search?link_id=1qm645y&limit=100",
+          "http_code": 200,
+          "comments": 29
+        }
+      ],
+      "window_nominal_minutes": [
+        360,
+        180,
+        60
+      ],
+      "restored_comment_ids": 3821,
+      "candidates_screened": 190,
+      "new_ranked_pairs": 0,
+      "overlapping_old_ids": 33,
+      "recovered_http_422_windows": [
+        {
+          "month": "2026-01",
+          "lo": 1768374221,
+          "hi": 1768395821,
+          "remaining": [
+            1768374221,
+            1768395821,
+            "HTTP Error 422: Unprocessable Entity"
+          ],
+          "requests": 1,
+          "n_rows": 0
+        },
+        {
+          "month": "2026-01",
+          "lo": 1768676621,
+          "hi": 1768687421,
+          "remaining": [
+            1768676621,
+            1768687421,
+            "HTTP Error 422: Unprocessable Entity"
+          ],
+          "requests": 1,
+          "n_rows": 0
+        },
+        {
+          "month": "2026-01",
+          "lo": 1768676621,
+          "hi": 1768698221,
+          "remaining": [
+            1768676621,
+            1768698221,
+            "HTTP Error 422: Unprocessable Entity"
+          ],
+          "requests": 1,
+          "n_rows": 0
+        },
+        {
+          "month": "2026-01",
+          "lo": 1768687421,
+          "hi": 1768698221,
+          "remaining": [
+            1768687421,
+            1768698221,
+            "HTTP Error 422: Unprocessable Entity"
+          ],
+          "requests": 1,
+          "n_rows": 0
+        },
+        {
+          "month": "2026-01",
+          "lo": 1768784621,
+          "hi": 1768806221,
+          "remaining": [
+            1768784621,
+            1768806221,
+            "HTTP Error 422: Unprocessable Entity"
+          ],
+          "requests": 1,
+          "n_rows": 0
+        }
+      ],
+      "closed_intervals_utc": [
+        [
+          "2026-01-06T19:03:41Z",
+          "2026-02-01T00:00:00Z"
+        ]
+      ],
+      "legacy_coverage": {
+        "kind": "comments",
+        "month": "2026-01",
+        "retrieved": 825,
+        "sequential_retrieved": 793,
+        "remaining": [
+          {
+            "after_inclusive_utc": "2026-01-06T19:03:41.000Z",
+            "before_exclusive_utc": "2026-02-01T00:00:00.000Z",
+            "observed_error": "HTTP Error 422: Unprocessable Entity"
+          }
+        ],
+        "requests": 9,
+        "sorted_ids_sha256": "8e7ebf65e7542a1fae857e5c4dbb2269ed619f65b96ca9b2c3731e68614bdde6"
       }
     }
   ]
