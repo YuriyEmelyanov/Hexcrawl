@@ -249,7 +249,7 @@ function drawMasterFog({cells, currentKeys, history}) {
 function drawRoutes(routes, defs) {
   const group = shape('g', {'data-routes': '', 'pointer-events': 'none'});
   const arrowMarkers = new Set();
-  for (const {kind, width, faded, solid, points, arrowSize} of routes) {
+  for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of routes) {
     const marker = kind === 'river-arrow' ? 'river-arrow-' + arrowSize : null;
     if (marker && !arrowMarkers.has(marker)) {
       arrowMarkers.add(marker);
@@ -263,6 +263,7 @@ function drawRoutes(routes, defs) {
       'data-route-kind': kind,
       class: `route-${kind}${faded ? ' route-faded' : ''}${solid ? ' route-solid' : ''}`,
       'stroke-width': width,
+      ...(Number.isFinite(dashOffset) ? {style: 'stroke-dashoffset:' + dashOffset} : {}),
       ...(marker ? {'marker-end': `url(#${marker})`} : {}),
       fill: 'none'
     }));

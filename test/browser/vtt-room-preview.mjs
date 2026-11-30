@@ -50,9 +50,12 @@ function verifyRouteBounds(view) {
   }
   for (const route of view.routes) {
     const isArrow = route.kind === 'river-arrow';
+    const dashedTrail = route.kind === 'trail' && !route.solid && !route.crossing;
     assert.deepEqual(Object.keys(route).sort(), [
-      ...(isArrow ? ['arrowSize'] : []), ...(route.crossing ? ['crossing'] : []), 'faded', 'kind', 'points', 'solid', 'width'
+      ...(isArrow ? ['arrowSize'] : []), ...(route.crossing ? ['crossing'] : []),
+      ...(dashedTrail ? ['dashOffset'] : []), 'faded', 'kind', 'points', 'solid', 'width'
     ]);
+    if (dashedTrail) assert.ok(route.dashOffset >= 0 && route.dashOffset < 2 * 4.04145);
     if (route.crossing) {
       verifyPoint(...route.crossing);
       const crossingKind = route.kind === 'rail' ? 'bridge' : route.kind === 'ferry' ? 'ferry' : 'ford';

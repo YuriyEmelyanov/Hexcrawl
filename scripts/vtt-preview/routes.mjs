@@ -3,8 +3,12 @@ import {HEX_SIZE, getHexPolygonPoints, toPixel} from '../../src/rendering/baseHe
 const kinds = new Set(['river', 'road', 'trail', 'rapid', 'rail', 'river-arrow', 'ferry']);
 const markKinds = new Set(['bridge', 'ford', 'ferry', 'waterfall']);
 const epsilon = 1e-7;
+// Match the editor's .trail-line stroke in src/styles.css.
+const trailDashPeriod = 2 * 4.04145;
+const trailInitialDashOffset = 2.02073;
 const samePoint = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < epsilon && Math.abs(ay - by) < epsilon;
 const finitePoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
+const distance = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
 
 export function readRoutes(routes) {
   if (!Array.isArray(routes)) throw new Error('Invalid routes');
@@ -103,19 +107,26 @@ export function routesAt(routes, position, visibleMarks) {
       if (containsPoint(polygon, (x1 + x2) / 2, (y1 + y2) / 2)) visible.push(route);
       continue;
     }
+    const dashed = route.kind === 'trail' && !route.solid;
+    let dashOffset = trailInitialDashOffset;
     let current = null;
     for (let i = 1; i < route.points.length; i++) {
-      const section = clipSegment(route.points[i - 1], route.points[i], polygon);
+      const from = route.points[i - 1], to = route.points[i];
+      const section = clipSegment(from, to, polygon);
+      const segmentOffset = dashOffset;
+      if (dashed) dashOffset = (dashOffset + distance(from, to)) % trailDashPeriod;
       if (!section) {
         current = null;
         continue;
       }
       const [first, last] = section;
-      if (current && samePoint(current.at(-1), first)) {
+      if (current && samePoint(current.at(-1), first) && (!dashed || samePoint(from, first))) {
         current.push(last);
       } else {
         current = [first, last];
-        visible.push({...route, points: current});
+        // Retain only the phase needed to draw the allowed stroke.
+        const phase = dashed ? (segmentOffset + distance(from, first)) % trailDashPeriod : undefined;
+        visible.push({...route, points: current, ...(Number.isFinite(phase) ? {dashOffset: phase} : {})});
       }
     }
   }
