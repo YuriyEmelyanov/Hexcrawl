@@ -1,0 +1,645 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-11-30-reddit-profile-communities-1130",
+  "status": "profile_community_probe_completed",
+  "checked_at_utc": "2026-11-30T08:36:10.659Z",
+  "period_utc": {
+    "start_inclusive": "2025-11-01T00:00:00Z",
+    "end_exclusive": "2026-11-01T00:00:00Z"
+  },
+  "method": "Проверены точные имена и префиксы в каталоге Arctic Shift, отдельные запросы постов и комментариев с заданным интервалом, историческая выдача найденного r/hexroll, публичный поисковый индекс и страницы проектов. Извлечённые объекты дедуплицировались бы по Reddit ID и паре автор–инструмент; в период по точным профильным именам архив не вернул объектов.",
+  "projects": [
+    {
+      "tool_id": "hexroll",
+      "tool": "HEXROLL",
+      "aliases": [
+        "HEXROLL 2E",
+        "HEXROLL 5E",
+        "HEXROLL 3",
+        "HEXROLL Backpack"
+      ],
+      "registry_url": "https://hexroll.app/",
+      "verified_profile_subreddit": "hexroll",
+      "exact_or_alias_names": [
+        "Hexroll"
+      ],
+      "status": "historically_profiled_no_indexed_objects_in_period",
+      "basis": "Название подтверждено архивной публикацией Introduction to Hexroll со ссылкой на Pen, Dice & Paper и объявлениями о разработке HEXROLL. История заканчивается до начала периода. Связь текущих модераторов с издателем не установлена.",
+      "evidence_sources": [
+        "https://pendicepaper.com/hexroll/generator/",
+        "https://www.reddit.com/r/hexroll/comments/r77yu7/",
+        "https://www.reddit.com/r/hexroll/comments/150bsqn/"
+      ]
+    },
+    {
+      "tool_id": "worldographer",
+      "tool": "Worldographer",
+      "aliases": [
+        "Hexographer",
+        "Worldographer Pro",
+        "Worldographer 2025"
+      ],
+      "registry_url": "https://worldographer.com/manual/03-overview-getting-started/",
+      "verified_profile_subreddit": null,
+      "exact_or_alias_names": [
+        "Worldographer",
+        "Hexographer"
+      ],
+      "status": "no_verified_dedicated_community",
+      "basis": "Архивный каталог и поиск по обоим именам не дали профильной площадки. Издатель указывает собственный Discord на странице форума.",
+      "evidence_sources": [
+        "https://worldographer.com/forum/"
+      ]
+    },
+    {
+      "tool_id": "hex-kit",
+      "tool": "Hex Kit",
+      "aliases": [],
+      "registry_url": "https://cone.itch.io/hex-kit",
+      "verified_profile_subreddit": null,
+      "exact_or_alias_names": [
+        "HexKit",
+        "hex_kit",
+        "coneofnegativeenergy"
+      ],
+      "status": "no_verified_dedicated_community",
+      "basis": "Совпадений в проверенных архивных именах и префиксах нет. Первичная карточка продукта связывает название с издателем cone; обсуждения инструмента в общих сабреддитах остаются частью соответствующих срезов.",
+      "evidence_sources": [
+        "https://cone.itch.io/hex-kit"
+      ]
+    },
+    {
+      "tool_id": "hexfriend",
+      "tool": "Hexfriend",
+      "aliases": [],
+      "registry_url": "https://github.com/Aidymouse/Hexfriend",
+      "verified_profile_subreddit": null,
+      "exact_or_alias_names": [
+        "Hexfriend",
+        "hexfriend_net"
+      ],
+      "status": "no_verified_dedicated_community",
+      "basis": "По проверенным именам и префиксам профильной площадки не подтверждено. GitHub проекта фиксирует имя и автора для поиска в общих сообществах.",
+      "evidence_sources": [
+        "https://github.com/Aidymouse/Hexfriend"
+      ]
+    },
+    {
+      "tool_id": "hexer",
+      "tool": "Hexer",
+      "aliases": [],
+      "registry_url": "https://hexermap.com/help/scale-levels",
+      "verified_profile_subreddit": null,
+      "exact_or_alias_names": [
+        "Hexer",
+        "hexermap",
+        "hexer_map"
+      ],
+      "status": "same_name_unrelated",
+      "basis": "r/Hexer по описанию посвящён Геральту из Ривии. Остальные совпадения префикса относятся к другим темам или не связываются с картографическим продуктом. У Hexer подтверждена ссылка сообщества Discord на сайте издателя.",
+      "evidence_sources": [
+        "https://hexermap.com/help/whats-new/3.5.0"
+      ]
+    },
+    {
+      "tool_id": "hextml",
+      "tool": "Hextml",
+      "aliases": [],
+      "registry_url": "https://hextml.playest.net/tutorial.html",
+      "verified_profile_subreddit": null,
+      "exact_or_alias_names": [
+        "Hextml",
+        "hextml_playest",
+        "playest"
+      ],
+      "status": "no_verified_dedicated_community",
+      "basis": "По проверенным именам и префиксам профильной площадки не подтверждено. Имя Playest и домен Hextml закреплены по первичной документации.",
+      "evidence_sources": [
+        "https://hextml.playest.net/tutorial.html"
+      ]
+    }
+  ],
+  "source_queries": {
+    "subreddits": {
+      "Hexroll": {
+        "directory": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit=Hexroll&limit=5",
+          "status": 200,
+          "retrieved": 1,
+          "records": [
+            {
+              "id": "5fbqdy",
+              "display_name": "hexroll",
+              "title": "hexroll",
+              "subreddit_type": "restricted",
+              "subscribers": 71,
+              "public_description": "",
+              "created_at_utc": "2021-12-02T13:37:32Z",
+              "snapshot_utc": "2026-11-28T06:02:21Z"
+            }
+          ]
+        },
+        "prefix": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=Hexroll&limit=20",
+          "status": 200,
+          "retrieved": 1,
+          "records": [
+            {
+              "id": "5fbqdy",
+              "display_name": "hexroll",
+              "title": "hexroll",
+              "subreddit_type": "restricted",
+              "subscribers": 71,
+              "public_description": "",
+              "created_at_utc": "2021-12-02T13:37:32Z",
+              "snapshot_utc": "2026-11-28T06:02:21Z"
+            }
+          ]
+        },
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Hexroll&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Hexroll&after=1761955199&before=1793491200&limit=100&sort=desc&fields=id%2Cauthor%2Ccreated_utc%2Cbody%2Clink_id%2Cparent_id%2Csubreddit",
+          "status": 200,
+          "retrieved": 0
+        },
+        "direct_about": {
+          "url": "https://www.reddit.com/r/Hexroll/about.json?raw_json=1",
+          "status": 403,
+          "retrieved": 0,
+          "observed_error": "HTTP Error 403: Forbidden"
+        }
+      },
+      "Worldographer": {
+        "directory": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit=Worldographer&limit=5",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "prefix": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=Worldographer&limit=20",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Worldographer&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Worldographer&after=1761955199&before=1793491200&limit=100&sort=desc&fields=id%2Cauthor%2Ccreated_utc%2Cbody%2Clink_id%2Cparent_id%2Csubreddit",
+          "status": 200,
+          "retrieved": 0
+        },
+        "direct_about": {
+          "url": "https://www.reddit.com/r/Worldographer/about.json?raw_json=1",
+          "status": 403,
+          "retrieved": 0,
+          "observed_error": "HTTP Error 403: Forbidden"
+        }
+      },
+      "Hexographer": {
+        "directory": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit=Hexographer&limit=5",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "prefix": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=Hexographer&limit=20",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Hexographer&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Hexographer&after=1761955199&before=1793491200&limit=100&sort=desc&fields=id%2Cauthor%2Ccreated_utc%2Cbody%2Clink_id%2Cparent_id%2Csubreddit",
+          "status": 200,
+          "retrieved": 0
+        },
+        "direct_about": {
+          "url": "https://www.reddit.com/r/Hexographer/about.json?raw_json=1",
+          "status": 403,
+          "retrieved": 0,
+          "observed_error": "HTTP Error 403: Forbidden"
+        }
+      },
+      "HexKit": {
+        "directory": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit=HexKit&limit=5",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "prefix": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=HexKit&limit=20",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=HexKit&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=HexKit&after=1761955199&before=1793491200&limit=100&sort=desc&fields=id%2Cauthor%2Ccreated_utc%2Cbody%2Clink_id%2Cparent_id%2Csubreddit",
+          "status": 200,
+          "retrieved": 0
+        },
+        "direct_about": {
+          "url": "https://www.reddit.com/r/HexKit/about.json?raw_json=1",
+          "status": 403,
+          "retrieved": 0,
+          "observed_error": "HTTP Error 403: Forbidden"
+        }
+      },
+      "Hexfriend": {
+        "directory": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit=Hexfriend&limit=5",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "prefix": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=Hexfriend&limit=20",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Hexfriend&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Hexfriend&after=1761955199&before=1793491200&limit=100&sort=desc&fields=id%2Cauthor%2Ccreated_utc%2Cbody%2Clink_id%2Cparent_id%2Csubreddit",
+          "status": 200,
+          "retrieved": 0
+        },
+        "direct_about": {
+          "url": "https://www.reddit.com/r/Hexfriend/about.json?raw_json=1",
+          "status": 403,
+          "retrieved": 0,
+          "observed_error": "HTTP Error 403: Forbidden"
+        }
+      },
+      "Hexer": {
+        "directory": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit=Hexer&limit=5",
+          "status": 200,
+          "retrieved": 1,
+          "records": [
+            {
+              "id": "5b4078",
+              "display_name": "hexer",
+              "title": "hexer",
+              "subreddit_type": "public",
+              "subscribers": 2,
+              "public_description": "Deutschsprachiges Unter rund um den Hexer Geralt von Riva in all seinen Adaptionen",
+              "created_at_utc": "2021-11-09T08:05:00Z",
+              "snapshot_utc": "2025-02-15T05:23:44Z"
+            }
+          ]
+        },
+        "prefix": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=Hexer&limit=20",
+          "status": 200,
+          "retrieved": 4,
+          "records": [
+            {
+              "id": "5b4078",
+              "display_name": "hexer",
+              "title": "hexer",
+              "subreddit_type": "public",
+              "subscribers": 2,
+              "public_description": "Deutschsprachiges Unter rund um den Hexer Geralt von Riva in all seinen Adaptionen",
+              "created_at_utc": "2021-11-09T08:05:00Z",
+              "snapshot_utc": "2025-02-15T05:23:44Z"
+            },
+            {
+              "id": "8bv35t",
+              "display_name": "Hexeria",
+              "title": "Hexeria",
+              "subreddit_type": "public",
+              "subscribers": 1,
+              "public_description": "Unofficial subreddit for the roblox game, Hexeria",
+              "created_at_utc": "2023-05-01T21:57:39Z",
+              "snapshot_utc": "2025-02-15T06:27:12Z"
+            },
+            {
+              "id": "2osb23",
+              "display_name": "hexermemes",
+              "title": "Memes of the Polish TV series, 'The Hexer'",
+              "subreddit_type": "public",
+              "subscribers": 1,
+              "public_description": "'The Hexer' is an adaptation of Andrzej Sapkowski's book series 'Wiedźmin'. The TV series covers content from Geralt's childhood to the end of 'Sword of Destiny'.",
+              "created_at_utc": "2020-05-23T19:43:41Z",
+              "snapshot_utc": "2025-02-15T06:04:35Z"
+            },
+            {
+              "id": "39ff5",
+              "display_name": "Hexers",
+              "title": "Hexers Gaming Network",
+              "subreddit_type": "public",
+              "subscribers": 1,
+              "public_description": "Hexers Gaming Network",
+              "created_at_utc": "2015-08-05T11:46:00Z",
+              "snapshot_utc": "2025-02-15T00:47:19Z"
+            }
+          ]
+        },
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Hexer&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Hexer&after=1761955199&before=1793491200&limit=100&sort=desc&fields=id%2Cauthor%2Ccreated_utc%2Cbody%2Clink_id%2Cparent_id%2Csubreddit",
+          "status": 200,
+          "retrieved": 0
+        },
+        "direct_about": {
+          "url": "https://www.reddit.com/r/Hexer/about.json?raw_json=1",
+          "status": 403,
+          "retrieved": 0,
+          "observed_error": "HTTP Error 403: Forbidden"
+        }
+      },
+      "Hextml": {
+        "directory": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit=Hextml&limit=5",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "prefix": {
+          "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=Hextml&limit=20",
+          "status": 200,
+          "retrieved": 0,
+          "records": []
+        },
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Hextml&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Hextml&after=1761955199&before=1793491200&limit=100&sort=desc&fields=id%2Cauthor%2Ccreated_utc%2Cbody%2Clink_id%2Cparent_id%2Csubreddit",
+          "status": 200,
+          "retrieved": 0
+        },
+        "direct_about": {
+          "url": "https://www.reddit.com/r/Hextml/about.json?raw_json=1",
+          "status": 403,
+          "retrieved": 0,
+          "observed_error": "HTTP Error 403: Forbidden"
+        }
+      }
+    },
+    "aliases": {
+      "coneofnegativeenergy": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=coneofnegativeenergy&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "hex_kit": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=hex_kit&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "hex_roll": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=hex_roll&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "hexer_map": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=hexer_map&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "hexermap": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=hexermap&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "hexfriend_net": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=hexfriend_net&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "hexographer": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=hexographer&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "hextml_playest": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=hextml_playest&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "inkwellideas": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=inkwellideas&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "pendicepaper": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=pendicepaper&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "playest": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=playest&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "world_ographer": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=world_ographer&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      },
+      "worldographer": {
+        "url": "https://arctic-shift.photon-reddit.com/api/subreddits/search?subreddit_prefix=worldographer&limit=15",
+        "status": 200,
+        "retrieved": 0,
+        "records": []
+      }
+    },
+    "controls": {
+      "HexCrawl": {
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=HexCrawl&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 10
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=HexCrawl&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Cbody%2Clink_id%2Cparent_id",
+          "status": 200,
+          "retrieved": 10
+        }
+      },
+      "WWN": {
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=WWN&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 10
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=WWN&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Cbody%2Clink_id%2Cparent_id",
+          "status": 200,
+          "retrieved": 10
+        }
+      },
+      "hexroll": {
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=hexroll&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=hexroll&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Cbody%2Clink_id%2Cparent_id",
+          "status": 200,
+          "retrieved": 0
+        }
+      },
+      "hexer": {
+        "posts": {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=hexer&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+          "status": 200,
+          "retrieved": 0
+        },
+        "comments": {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=hexer&after=1761955199&before=1793491200&sort=asc&limit=10&fields=author%2Ccreated_utc%2Cid%2Cbody%2Clink_id%2Cparent_id",
+          "status": 200,
+          "retrieved": 0
+        }
+      }
+    },
+    "hexroll_historical": {
+      "posts": {
+        "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=hexroll&limit=30&sort=desc&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+        "status": 200,
+        "retrieved": 20,
+        "latest": {
+          "kind": "posts",
+          "id": "1dry9ow",
+          "author": "rlofc",
+          "published_utc": "2024-06-30T10:12:20Z",
+          "permalink": "https://www.reddit.com/r/hexroll/comments/1dry9ow/",
+          "title": "Solo hex crawl generator is now live",
+          "external_url": "https://youtu.be/u75Clpe26DM"
+        },
+        "selected": [
+          {
+            "kind": "posts",
+            "id": "1dry9ow",
+            "author": "rlofc",
+            "published_utc": "2024-06-30T10:12:20Z",
+            "permalink": "https://www.reddit.com/r/hexroll/comments/1dry9ow/",
+            "title": "Solo hex crawl generator is now live",
+            "external_url": "https://youtu.be/u75Clpe26DM"
+          },
+          {
+            "kind": "posts",
+            "id": "150bsqn",
+            "author": "rlofc",
+            "published_utc": "2023-07-15T13:15:25Z",
+            "permalink": "https://www.reddit.com/r/hexroll/comments/150bsqn/",
+            "title": "The Pen, Dice & Paper Discord server is live with HEXROLL forums to send feedback, report bugs, ask questions or request new features.",
+            "external_url": "https://discord.gg/9KaU9Xv8Z"
+          },
+          {
+            "kind": "posts",
+            "id": "r77yu7",
+            "author": "rlofc",
+            "published_utc": "2021-12-02T13:54:48Z",
+            "permalink": "https://www.reddit.com/r/hexroll/comments/r77yu7/",
+            "title": "Introduction to Hexroll",
+            "external_url": "https://pendicepaper.com/hexroll-intro"
+          }
+        ]
+      },
+      "comments": {
+        "url": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=hexroll&limit=30&sort=desc&fields=author%2Ccreated_utc%2Cid%2Cbody%2Clink_id%2Cparent_id",
+        "status": 200,
+        "retrieved": 9,
+        "latest": {
+          "kind": "comments",
+          "id": "n2vvsnn",
+          "author": "twosnake",
+          "published_utc": "2025-07-13T12:06:58Z",
+          "permalink": "https://www.reddit.com/r/hexroll/comments/1dry9ow/comment/n2vvsnn/"
+        },
+        "selected": [
+          {
+            "kind": "comments",
+            "id": "n2vvsnn",
+            "author": "twosnake",
+            "published_utc": "2025-07-13T12:06:58Z",
+            "permalink": "https://www.reddit.com/r/hexroll/comments/1dry9ow/comment/n2vvsnn/"
+          },
+          {
+            "kind": "comments",
+            "id": "n2uvmdn",
+            "author": "twosnake",
+            "published_utc": "2025-07-13T06:31:49Z",
+            "permalink": "https://www.reddit.com/r/hexroll/comments/1dry9ow/comment/n2uvmdn/"
+          },
+          {
+            "kind": "comments",
+            "id": "lbs1asv",
+            "author": "rlofc",
+            "published_utc": "2024-07-05T18:14:48Z",
+            "permalink": "https://www.reddit.com/r/hexroll/comments/1c2m3gr/comment/lbs1asv/"
+          }
+        ]
+      }
+    },
+    "wwn_first_page": {
+      "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=WWN&after=1761955199&before=1793491200&sort=asc&limit=100&fields=author%2Ccreated_utc%2Cid%2Ctitle%2Cselftext%2Curl%2Ccrosspost_parent%2Cnum_comments",
+      "status": 200,
+      "retrieved": 100
+    }
+  },
+  "source_limitations": [
+    "Прямые запросы Reddit about вернули HTTP Error 403: Forbidden, а публичный поисковый индекс не открыл проверенные адреса. Статус r/hexroll и r/Hexer взят из датированных архивных снимков.",
+    "Пустая архивная выдача подтверждает отсутствие извлечённых записей. Приватные, удалённые или неархивированные публикации могли не попасть в источник. Отсутствие совпадения в каталоге не доказывает отсутствие сабреддита с другим именем.",
+    "Исторические публикации r/hexroll использованы только для установления тематики. Активность обычных RPG-сабреддитов остаётся предметом собственных срезов."
+  ],
+  "accepted_in_period": [],
+  "scope_effect": {
+    "new_author_tool_pairs": 0,
+    "cumulative_expansion_pairs": 68,
+    "new_registry_tools": 0,
+    "registry_external_count": 278,
+    "planned_communities_count_increment": 0,
+    "owner_unique_authors": 2,
+    "owner_expanded_place": "24–31"
+  },
+  "next": {
+    "queue": 4,
+    "subreddit": "WWN",
+    "procedure": "Проверить r/WWN за 01.11.2025–31.10.2026 UTC одним срезом сообщества. Переиспользовать доступный архив, выгрузить посты и комментарии, провести тематический и реестровый проходы, проверить HexCrawl.ru и сохранить дедуплицированные годовое и помесячное сравнения. Контрольная страница архива доступна."
+  }
+}
