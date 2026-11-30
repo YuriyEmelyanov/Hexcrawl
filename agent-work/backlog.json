@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T12:30:03.044Z",
+  "updated_at": "2026-11-30T12:41:40.140Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2794,11 +2794,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "После ответов владельца по MARINE-Q01–Q06 интервьюер фиксирует решения и проверяет зависимые вопросы. Затем аналитик выпускает чистовую спецификацию.",
+      "next_step": "Возобновить после завершения HX-BL-078 по сохранённым вопросам интервью и ранее утверждённым границам.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-11-26T05:06:13.797Z",
+      "updated_at": "2026-11-30T12:41:40.140Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2884,10 +2884,10 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "interviewer",
+      "next_role": null,
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "awaiting_owner_answers",
+      "execution_state": "deferred_behind_vtt",
       "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-marine-start-D1.md",
       "draft_spec_version": "D1",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
@@ -2910,7 +2910,18 @@
       "ui_preview_ref": "agent-work/evidence/HX-BL-064/marine-start/ui-preview-D1-1/preview.json",
       "ui_preview_version": "D1.1-ui",
       "ui_preview_handoff_ref": "agent-work/handoffs/2026-11-26T0800-analyst-HX064-marine-ui-interviewer.json",
-      "ui_preview_result_ref": "agent-work/results/2026-11-26T0800-analyst-HX064-marine-ui.json"
+      "ui_preview_result_ref": "agent-work/results/2026-11-26T0800-analyst-HX064-marine-ui.json",
+      "resume_after_priority": {
+        "execution_state": "awaiting_owner_answers",
+        "next_role": "interviewer",
+        "next_step": "После ответов владельца по MARINE-Q01–Q06 интервьюер фиксирует решения и проверяет зависимые вопросы. Затем аналитик выпускает чистовую спецификацию."
+      },
+      "execution_gate": {
+        "task_id": "HX-BL-078",
+        "condition": "completed",
+        "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+      },
+      "execution_deferred": true
     },
     {
       "task_id": "HX-BL-065",
@@ -3072,7 +3083,7 @@
       "task_id": "HX-BL-068",
       "title": "Генерация региона «Великое озеро» с островами",
       "proposal_fixture_evidence_ref": "agent-work/evidence/HX-BL-068/proposal-fixture-controls-3858b05.json",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S01-C03.md"
@@ -3094,10 +3105,10 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-11-26T09:03:32.127Z",
-      "execution_state": "awaiting_owner_approval",
-      "next_role": "owner",
-      "next_step": "Ожидается утверждение владельцем задачи HX-BL-068 — профиль «Великое озеро» с как минимум одним автоматически созданным островом в Classic 5–6 миль.",
+      "updated_at": "2026-11-30T12:41:40.140Z",
+      "execution_state": "approved_deferred_behind_vtt",
+      "next_role": null,
+      "next_step": "После завершения HX-BL-078 аналитик готовит черновую спецификацию и макеты «Великого озера» в утверждённых границах, затем передаёт интервьюеру.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3174,9 +3185,26 @@
         "prepared_by_run": "2026-11-26T1200-strategist-HX068-great-lake",
         "source_sha": "3d85da66a5d115c049a512664ef72ca448eabc20"
       },
-      "proposal_status": "proposed",
+      "proposal_status": "approved",
       "proposal_ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.json",
-      "proposal_summary_ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.md"
+      "proposal_summary_ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.md",
+      "approval_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+      "approved_at": "2026-11-30T12:41:40.140Z",
+      "approved_scope": [
+        "Classic, базовый масштаб 5–6 миль, существующий путь создания региона одним кликом. Первый выпуск не меняет другие режимы.",
+        "Успешный результат содержит одно связное озеро, не соединённое с морем, и не менее одного связного компонента суши внутри его границы. Внешняя граница острова соприкасается только с тем же озером.",
+        "Остров использует существующие биомы и данные региона. Новые таблицы контента, отдельные правила поселений и новые типы POI не входят в выпуск.",
+        "Результат отображается на карте и в PNG, сохраняется и открывается из JSON. Добавление откатывается и повторяется одной парой Undo/Redo.",
+        "Если выбранные параметры и занятая карта не допускают корректную геометрию, действие отказывается атомарно с понятным сообщением и без изменения карты, RNG и истории."
+      ],
+      "start_authorized": true,
+      "execution_gate": {
+        "task_id": "HX-BL-078",
+        "condition": "completed",
+        "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+      },
+      "execution_deferred": true,
+      "next_role_after_gate": "business_analyst"
     },
     {
       "task_id": "HX-BL-069",
@@ -3205,7 +3233,7 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-11-24T08:26:56.881Z",
+      "updated_at": "2026-11-30T12:41:40.140Z",
       "proposal_status": "approved",
       "strategy_proposal": {
         "proposal_status": "approved",
@@ -3257,9 +3285,9 @@
           "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b887422b6b05663124f0ce431953f863350e4a86/test/worldContinuation.test.mjs"
         ]
       },
-      "next_step": "Вернуться к интервью после ответов RR-Q01–RR-Q03 или отдельного указания владельца.",
-      "next_role": "interviewer",
-      "execution_state": "deferred_interview_questions_open",
+      "next_step": "Возобновить после завершения HX-BL-078 по сохранённым вопросам интервью и ранее утверждённым границам.",
+      "next_role": null,
+      "execution_state": "deferred_behind_vtt",
       "approval_ref": "agent-work/approvals.json#2026-11-22-owner-HX-BL-069-start",
       "approved_at": "2026-11-22T16:31:50.752Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-D1.md",
@@ -3275,7 +3303,18 @@
       "external_fields_acceptance_ref": "agent-work/results/2026-11-24T0500-analyst-HX069.json",
       "city_reroll_evidence_ref": "agent-work/evidence/HX-BL-069/acceptance-D1/city-reroll",
       "pause_reason": "Владелец поручил оставить вопросы открытыми и переключиться на другую задачу.",
-      "deferred_by_owner_ref": "agent-work/decisions/owner-2026-11-24-switch-HX069-to-HX067.json"
+      "deferred_by_owner_ref": "agent-work/decisions/owner-2026-11-24-switch-HX069-to-HX067.json",
+      "resume_after_priority": {
+        "execution_state": "deferred_interview_questions_open",
+        "next_role": "interviewer",
+        "next_step": "Вернуться к интервью после ответов RR-Q01–RR-Q03 или отдельного указания владельца."
+      },
+      "execution_gate": {
+        "task_id": "HX-BL-078",
+        "condition": "completed",
+        "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+      },
+      "execution_deferred": true
     },
     {
       "task_id": "HX-BL-070",
@@ -3896,7 +3935,7 @@
         "handoff_ref": "agent-work/handoffs/2026-11-30-analyst-HX078-master-resume-F11-0100-programmer.json",
         "preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1.1/master-save-export.svg"
       },
-      "owner_priority_ref": "agent-work/decisions/owner-decision-2026-11-29-vtt-development-priority.json",
+      "owner_priority_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
       "title": "VTT HexCrawl.ru · первый этап: движение отряда и туман войны",
       "status": "спецификация",
       "source": {
@@ -3927,16 +3966,16 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "После прохождения полного CI на 9ab1555. Проверяющему независимо подтвердить сохранение комнаты, приглашения и последнего хода после закрытия вкладок при первой и второй игре, а также изоляцию копии вкладки при импорте и запуске другой комнаты.",
+      "next_step": "Проверяющему независимо проверить точный SHA 9ab1555 в черновике PR №522 после успешного полного CI. Проверить повторный вход мастера в первую и вторую комнаты и изоляцию вкладок. Затем двигаться по утверждённому VTT.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T12:30:03.044Z",
+      "updated_at": "2026-11-30T12:41:40.140Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "awaiting_exact_ci",
+      "execution_state": "review_ready",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
@@ -4018,7 +4057,7 @@
       "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
-      "review_ready": false,
+      "review_ready": true,
       "evidence_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
@@ -4035,16 +4074,8 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "in_progress",
-      "review_submission": {
-        "state": "review_ready",
-        "role": "reviewer",
-        "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
-        "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46370281959",
-        "programmer_result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
-        "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-fixes-1000-reviewer.json"
-      },
+      "checks_status": "success",
+      "review_submission": "review_ready",
       "score_assessment_ref": null,
       "review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1500.json",
       "review_findings": [
@@ -4092,7 +4123,7 @@
         "reuse_or_new_reason": "Расширен уже существующий сквозной Classic-сценарий F522-F11-008. Новая ветка отличает закрытие вкладки и повторное открытие браузерного кэша от обычной перезагрузки; отдельный постоянный тест не добавлен.",
         "count_source": "diff 26e3c2a..9ab1555; один логический браузерный сценарий Classic из списка verifyRoom."
       },
-      "review_status": "awaiting_exact_ci",
+      "review_status": "review_ready",
       "review_verdict": "pending_independent_review",
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-26e3c2a/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1500-programmer.json",
@@ -4104,7 +4135,7 @@
       "handoff_path": "agent-work/handoffs/2026-11-28-programmer-HX078-ferry-duplicates-1200-review.json",
       "accepted_sha": null,
       "implementation_head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
-      "review_ready_sha": null,
+      "review_ready_sha": "9ab1555b5479c897d259af3380283ca817a18931",
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/f11-closed-tab-9ab1555/verification.json",
       "local_review_accepted": false,
       "local_accepted_sha": null,
@@ -4622,5 +4653,10 @@
     "automatic_reopen_or_resume_allowed": false,
     "return_path": "New scope proposal ->draft specification ->interviewer ->agreed final specification; separate publication approval.",
     "published_PR503_affected": false
+  },
+  "product_work_priority": {
+    "active_task_id": "HX-BL-078",
+    "mode": "exclusive_until_task_completed",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
   }
 }
