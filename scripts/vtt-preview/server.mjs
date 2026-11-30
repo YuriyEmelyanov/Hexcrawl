@@ -136,7 +136,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           : json(res, 404, {error: 'Room unavailable'});
       }
       if (req.method === 'HEAD') {
-        return send(res, activeRoom(rooms.get(masterKeyFrom(req.headers))) ? 204 : 404, 'text/plain', '');
+        const room = rooms.get(masterKeyFrom(req.headers));
+        const status = activeRoom(room) ? 204 : room?.activationExpiresAt > Date.now() ? 202 : 404;
+        return send(res, status, 'text/plain', '');
       }
       if (req.method === 'DELETE') {
         const key = masterKeyFrom(req.headers);

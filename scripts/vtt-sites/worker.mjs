@@ -91,8 +91,11 @@ async function openRoom(request, env, url) {
   }
   if (request.method === 'HEAD' && (!origin || origin === url.origin)) {
     const key = masterKeyFrom(request);
-    const active = key && await db.prepare('SELECT 1 FROM vtt_rooms WHERE master_key = ?').bind(key).first();
-    return active ? emptyReply() : new Response(null, {status: 404, headers: {'cache-control':'no-store'}});
+    const room = key && await db.prepare(
+      'SELECT 204 AS status FROM vtt_rooms WHERE master_key = ? ' +
+      'UNION ALL SELECT 202 AS status FROM vtt_room_launches WHERE master_key = ? AND expires_at > ? LIMIT 1'
+    ).bind(key, key, Date.now()).first();
+    return new Response(null, {status: room?.status ?? 404, headers: {'cache-control':'no-store'}});
   }
   if (origin !== url.origin) return json(404, {error: 'Unavailable'});
   if (request.method === 'DELETE') {

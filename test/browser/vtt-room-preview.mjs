@@ -470,7 +470,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       await editor.locator('[data-fine-step]').selectOption('6');
       await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
       const pendingEditorCheck = route => route.request().method() === 'HEAD'
-        ? route.fulfill({status: 404, headers: {'access-control-allow-origin': editorUrl}})
+        ? route.fulfill({status: 503, headers: {'access-control-allow-origin': editorUrl}})
         : route.continue();
       await editor.route('**/open', pendingEditorCheck);
       const [legacyMaster] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
@@ -481,17 +481,21 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         new DOMMatrix(getComputedStyle(svg).transform).a);
       const nativeZoom = await cameraZoom();
       await legacyMaster.close();
-      // The master can enter before the editor observes activation. The next
-      // editor load must recover the already-active room from the staged launch.
-      await editor.reload({waitUntil: 'commit'});
-      await editor.unroute('**/open', pendingEditorCheck);
+      // The master already entered, but the editor could not confirm it
+      // during reload, even past the original reservation deadline.
+      await editor.clock.setFixedTime(new Date(Date.now() + 6 * 60 * 1000));
+      await editor.reload();
       await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+      await editor.getByRole('alert').filter({hasText:/Не удалось проверить комнату|Unable to check the room/}).waitFor();
       await editor.locator('svg[data-render-phase="ready"]').waitFor();
       assert.equal(await editor.locator('[data-fine-step]').inputValue(), '6');
       assert.equal(await cameraZoom(), nativeZoom, 'restoring a legacy map preserves the current native camera');
+      await editor.unroute('**/open', pendingEditorCheck);
       const [restoredLegacyMaster] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
       await restoredLegacyMaster.locator('#join').waitFor();
       assert.equal(await restoredLegacyMaster.locator('#join').getAttribute('href'), previousLink);
+      assert.equal(await restoredLegacyMaster.locator('#position').textContent(), '0,0');
+      await editor.clock.setFixedTime(new Date());
       await restoredLegacyMaster.close();
     }
     console.log(JSON.stringify({mode, fixture, contexts: contexts.length,
