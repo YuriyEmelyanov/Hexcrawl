@@ -121,6 +121,7 @@ export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: 
 const draftSlot = (roomOrigin: string) => `hexcrawl-vtt-sign-in-draft:${roomOrigin}`;
 const launchIndex = (roomOrigin: string) => [roomOrigin, 'deferred-launches'];
 const draftKey = (roomOrigin: string, id: string) => [roomOrigin, 'sign-in', id];
+const isLaunchKey = (id: string) => /^[A-Za-z0-9_-]{32}$/.test(id);
 
 function draftId(roomOrigin: string): string | null {
   try {
@@ -153,7 +154,7 @@ export async function writeVttLaunchDraft(roomOrigin: string, draft: VttLaunchDr
     launches.onsuccess = () => {
       if (!isCurrent()) return;
       const keys: string[] = launches.result ?? [];
-      if (previous && previous !== id && !keys.includes(previous)) store.delete(draftKey(roomOrigin, previous));
+      if (previous && !isLaunchKey(previous)) store.delete(draftKey(roomOrigin, previous));
       store.put(draft, draftKey(roomOrigin, id));
       store.put([id, ...keys.filter(key => key !== id)], launchIndex(roomOrigin));
     };
@@ -172,7 +173,7 @@ export async function readVttLaunchDrafts(roomOrigin: string): Promise<unknown[]
     // When tab storage is unavailable, use the durable recovery history.
   }
   const ids: string[] = await cacheTransaction(mapStore, 'readonly', store => store.get(launchIndex(roomOrigin))) ?? [];
-  return Promise.all(ids.map(id => cacheTransaction(mapStore, 'readonly', store => store.get(draftKey(roomOrigin, id)))));
+  return Promise.all(ids.map(id => readDraft(roomOrigin, id)));
 }
 
 export async function discardVttLaunchDraft(roomOrigin: string, masterKey: string): Promise<void> {
@@ -186,14 +187,17 @@ export async function discardVttLaunchDraft(roomOrigin: string, masterKey: strin
   });
 }
 
-export async function readVttMapDraft(roomOrigin: string): Promise<unknown> {
-  const id = draftId(roomOrigin);
-  if (!id) return undefined;
+async function readDraft(roomOrigin: string, id: string): Promise<unknown> {
   const draft = await cacheTransaction(mapStore, 'readonly', store => store.get(draftKey(roomOrigin, id)));
-  if (draft !== undefined || !/^[A-Za-z0-9_-]{32}$/.test(id)) return draft;
+  if (draft !== undefined || !isLaunchKey(id)) return draft;
   // Another tab may have confirmed a draft we were also restoring.
   const record = await cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'room', id]));
   if (record) return {save: record.save, vttLaunch: {masterKey: id, activationExpiresAt: 0}};
+}
+
+export async function readVttMapDraft(roomOrigin: string): Promise<unknown> {
+  const id = draftId(roomOrigin);
+  if (id) return readDraft(roomOrigin, id);
 }
 
 export async function clearVttMapDraft(roomOrigin: string): Promise<void> {
@@ -201,11 +205,14 @@ export async function clearVttMapDraft(roomOrigin: string): Promise<void> {
   if (!id) return;
   sessionStorage.removeItem(draftSlot(roomOrigin));
   await cacheTransaction(mapStore, 'readwrite', store => {
-    const launches = store.get(launchIndex(roomOrigin));
-    launches.onsuccess = () => {
-      if (!launches.result?.includes(id)) store.delete(draftKey(roomOrigin, id));
+    if (!isLaunchKey(id)) return store.delete(draftKey(roomOrigin, id));
+    // A duplicate tab may still point to this launch after the shared
+    // history moves on. Keep the draft until there is a confirmed map.
+    const confirmed = store.get([roomOrigin, 'room', id]);
+    confirmed.onsuccess = () => {
+      if (confirmed.result) store.delete(draftKey(roomOrigin, id));
     };
-    return launches;
+    return confirmed;
   });
 }
 
