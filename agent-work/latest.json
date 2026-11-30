@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-11-30-reviewer-HX078-first-slice-a83c37e",
+  "run_id": "2026-11-30-programmer-HX078-legacy-paired-poi",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "changes_requested_first_slice_ac03",
+  "status": "review_ready",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -59,20 +59,20 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить VTT-AC03 в PR522: в гексе с двумя сохранёнными POI отрисовать один разрешённый значок в штатном размере и центре по правилу редактора. Сохранить обе точки и независимые права видимости. Передать новый SHA на повторную проверку карты, затем проверить пилот, включая игру из России без VPN и фактический отклик.",
+  "next_step": "Провести одну итоговую независимую проверку всего первого выпуска VTT в PR522 на точном SHA и интегрированной сборке по F1.1. Сверить карту и туман, права, ход, кэш и JSON. На отдельно разрешённом пилоте подтвердить анонимный вход, отклик и восстановление по прежней ссылке, включая российские сети без VPN. После приёмки запросить решение о публикации точного пакета.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/f11-fixes-809100d/verification.json",
   "branch_name": "agent/hx078-f11-resume",
   "pr": 522,
-  "head_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+  "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
   "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
   "checks_status": "success",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46370281959",
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "at": "2026-11-30T18:33:38.126Z",
+      "at": "2026-11-30T18:47:56.816Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "at": "2026-11-30T18:41:51.549Z",
+      "at": "2026-11-30T19:21:06.101Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
@@ -1028,7 +1028,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/first-slice-review-a83c37e/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-first-release-4edfbbd/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1405,7 +1405,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-first-slice-a83c37e-programmer.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-legacy-paired-poi-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2451,7 +2451,7 @@
   "current_stage_id": "VTT-FIRST",
   "implementation_started": true,
   "current_stage_release_approved": true,
-  "review_ready": false,
+  "review_ready": true,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "task_id": "HX-BL-078",
@@ -6125,7 +6125,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-first-slice-a83c37e.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-legacy-paired-poi.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6928,8 +6928,8 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
-  "role": "reviewer",
-  "latest_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-first-slice-a83c37e.json",
+  "role": "programmer",
+  "latest_result_ref": "agent-work/results/2026-11-30-programmer-HX078-legacy-paired-poi.json",
   "checks": {
     "status": "passed",
     "github_actions": {
@@ -15066,7 +15066,7 @@
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-18-HX-BL-021-snow-biomes.json",
     "recorded_at": "2026-11-18T10:44:51.514Z"
   },
-  "review_status": "changes_requested_first_slice_ac03",
+  "review_status": "review_ready",
   "prior_review_ref": "agent-work/evidence/HX-BL-021-F1/review-fff2dfa/review.json",
   "review_ref": "agent-work/results/2026-11-24T0300-reviewer-HX062.json",
   "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/score-assessment.json",
@@ -20017,7 +20017,7 @@
     }
   },
   "reviewed": true,
-  "candidate_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+  "candidate_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
   "fix_evidence_ref": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
   "external_dependency": {
     "status": "sites_deployment_validation_pending",
@@ -21237,9 +21237,9 @@
       "HX-BL-068",
       "HX-BL-069"
     ],
-    "next_role": "programmer",
-    "next_step": "Исправить VTT-AC03 в PR522: в гексе с двумя сохранёнными POI отрисовать один разрешённый значок в штатном размере и центре по правилу редактора. Сохранить обе точки и независимые права видимости. Передать новый SHA на повторную проверку карты, затем проверить пилот, включая игру из России без VPN и фактический отклик.",
-    "review_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-first-slice-a83c37e-programmer.json",
+    "next_role": "reviewer",
+    "next_step": "Провести одну итоговую независимую проверку всего первого выпуска VTT в PR522 на точном SHA и интегрированной сборке по F1.1. Сверить карту и туман, права, ход, кэш и JSON. На отдельно разрешённом пилоте подтвердить анонимный вход, отклик и восстановление по прежней ссылке, включая российские сети без VPN. После приёмки запросить решение о публикации точного пакета.",
+    "review_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-legacy-paired-poi-reviewer.json",
     "release_authorized": false
   },
   "latest_HX_BL_078_sites_master_setup_handoff": {
@@ -22878,5 +22878,32 @@
     "blocking_criterion": "VTT-AC03",
     "regional_availability": "unverified_from_russian_network",
     "score_assessment_status": "insufficient_evidence"
+  },
+  "latest_HX_BL_078_paired_poi_fix": {
+    "task_id": "HX-BL-078",
+    "role": "programmer",
+    "run_id": "2026-11-30-programmer-HX078-legacy-paired-poi",
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "candidate_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "tree_sha": "a197a5d2e2a8f0442dad91dea478b9e6bb3a9bcd",
+    "base_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+    "branch": "agent/hx078-f11-resume",
+    "status": "review_ready",
+    "review_ready": true,
+    "previous_ref": "agent-work/results/2026-11-30-reviewer-HX078-first-slice-a83c37e.json",
+    "result_ref": "agent-work/results/2026-11-30-programmer-HX078-legacy-paired-poi.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-first-release-4edfbbd/verification.json",
+    "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-legacy-paired-poi-reviewer.json",
+    "release_brief_ref": "agent-work/evidence/HX-BL-078/vtt-first-release-4edfbbd/release-review.md",
+    "release_stage": "VTT-FIRST",
+    "integration_tree_sha": "2119a0e49bba5352f6ee0dcca8b6cf0a09be31e4",
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+    "criterion": "VTT-AC03",
+    "release_authorized": false,
+    "next_role": "reviewer",
+    "next_step": "Провести одну итоговую независимую проверку всего первого выпуска VTT в PR522 на точном SHA и интегрированной сборке по F1.1. Сверить карту и туман, права, ход, кэш и JSON. На отдельно разрешённом пилоте подтвердить анонимный вход, отклик и восстановление по прежней ссылке, включая российские сети без VPN. После приёмки запросить решение о публикации точного пакета.",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46491147388"
   }
 }
