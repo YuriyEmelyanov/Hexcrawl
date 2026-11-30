@@ -7761,6 +7761,49 @@
       "l1_before": 201.92641824901426,
       "l1_after": 201.92641824901426,
       "method": "Правило переправ уже полностью зачтено. Выпуск подтверждает отсутствие регрессии и не получает повторных баллов."
+    },
+    {
+      "task_id": "S03-C04",
+      "stage_id": "L1-CRITERION-ASSESSMENT",
+      "pr": 520,
+      "model_version": "1.3-rc8",
+      "level": "L1",
+      "release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "accepted_sha": "e860943a94d25bcd7eb9eb05a356fffae5a95f1a",
+      "release_tree_sha": "525c467b6968faa5f191512d0890cfb28587a645",
+      "criterion_id": "S03-C04",
+      "weight": 30,
+      "key": "S03-C04|3858b059ec940cc77c63b99c29ca17825268ab38|1.3-rc8|S03-C04",
+      "idempotency_key": "S03-C04|3858b059ec940cc77c63b99c29ca17825268ab38|1.3-rc8|S03-C04",
+      "status": "completed",
+      "application_status": "completed",
+      "before": {
+        "grade": 0,
+        "points": 0
+      },
+      "after": {
+        "grade": 0.7333333333333333,
+        "points": 10.864197530864198
+      },
+      "delta": 10.864197530864198,
+      "l1_before": 201.92641824901426,
+      "l1_after": 212.79061577987846,
+      "method": "Сумма весов подтверждённых сценариев Classic по пяти равным группам. Сценарий засчитывается при выполнении указанного условия. Свидетельства сверены с выпущенным SHA PR №520.",
+      "verified_at": "2026-11-30T14:01:30.105Z",
+      "applied_at": "2026-11-30T14:01:30.105Z",
+      "verified_by": "reviewer",
+      "assessment_ref": "agent-work/score/assessments/2026-11-30-S03-C04-L1-PR520.json",
+      "publication_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45988560236",
+      "evidence": [
+        "agent-work/score/assessments/2026-11-30-S03-C04-L1-PR520.json",
+        "agent-work/score/rules/S03-C04.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45988560236/job/140470283289"
+      ],
+      "limitations": [
+        "Функциональная приёмка охватывает 15 перечисленных сценариев подготовки карты в Classic.",
+        "Браузерные результаты взяты из CI опубликованного SHA. Локальный Chromium не запустился. Локально выполнены 65 тестов Node.js.",
+        "Отдельный протокол из 20 браузерных повторов с измерением P95 и максимума для одной правки здесь не прогонялся."
+      ]
     }
   ],
   "baseline": {
@@ -7771,5 +7814,5 @@
     "unverified_weight": 70,
     "note": "Исходный ограниченный аудит сохранён; запись baseline не является повторным начислением."
   },
-  "last_updated_at": "2026-11-27T11:48:51.340Z"
+  "last_updated_at": "2026-11-30T14:01:30.105Z"
 }

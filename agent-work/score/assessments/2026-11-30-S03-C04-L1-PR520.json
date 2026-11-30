@@ -1,0 +1,292 @@
+{
+  "task_id": "S03-C04",
+  "criterion_id": "S03-C04",
+  "title": "Граф зависимостей и целостность изменений",
+  "level": "L1",
+  "model_version": "1.3-rc8",
+  "pr": 520,
+  "release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "tree_sha": "525c467b6968faa5f191512d0890cfb28587a645",
+  "status": "completed",
+  "assessment_type": "criterion_functional_acceptance",
+  "owner_decision": {
+    "source": "owner_chat_2026-11-30",
+    "quote": "Фиксируй результат.",
+    "scope": "Начислить согласованный результат S03-C04 в L1."
+  },
+  "reviewed_at": "2026-11-30T14:01:30.105Z",
+  "publication_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45988560236",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45988560236/job/140470283289",
+  "totals": {
+    "criteria_weight": 675,
+    "criterion_weight": 30,
+    "accepted_weight": 22,
+    "accepted_share": 0.7333333333333333,
+    "max_points": 14.814814814814815,
+    "before": 0,
+    "after": 10.864197530864198,
+    "delta": 10.864197530864198,
+    "l1_before": 201.92641824901426,
+    "l1_after": 212.79061577987846
+  },
+  "method": "Сумма весов подтверждённых сценариев Classic по пяти равным группам. Сценарий засчитывается при выполнении указанного условия. Свидетельства сверены с выпущенным SHA PR №520.",
+  "local_checks": {
+    "node": {
+      "command": "node --test test/mapTransactions.test.mjs test/regionEditing.test.mjs test/geometryPlan.test.mjs",
+      "passed": 65,
+      "failed": 0
+    },
+    "reroll": {
+      "task_id": "HX-BL-069",
+      "mode": "classic",
+      "region_size": 8,
+      "coastal_preference": "mainland",
+      "biome": "snow_plains",
+      "via": "production App handlers",
+      "cases": [
+        {
+          "seed": 1,
+          "hex": "0,1",
+          "reroll_changed_last_region": true,
+          "override_after": null,
+          "undo_restored": true
+        },
+        {
+          "seed": 2,
+          "hex": "0,0",
+          "reroll_changed_last_region": true,
+          "override_after": null,
+          "undo_restored": true
+        },
+        {
+          "seed": 3,
+          "hex": "1,0",
+          "reroll_changed_last_region": true,
+          "override_after": null,
+          "undo_restored": true
+        },
+        {
+          "seed": 4,
+          "hex": "0,1",
+          "reroll_changed_last_region": true,
+          "override_after": null,
+          "undo_restored": true
+        },
+        {
+          "seed": 5,
+          "hex": "0,0",
+          "reroll_changed_last_region": true,
+          "override_after": null,
+          "undo_restored": true
+        }
+      ]
+    }
+  },
+  "idempotency_key": "S03-C04|3858b059ec940cc77c63b99c29ca17825268ab38|1.3-rc8|S03-C04",
+  "rule_ref": "agent-work/score/rules/S03-C04.md",
+  "limits": [
+    "Функциональная приёмка охватывает 15 перечисленных сценариев подготовки карты в Classic.",
+    "Браузерные результаты взяты из CI опубликованного SHA. Локальный Chromium не запустился. Локально выполнены 65 тестов Node.js.",
+    "Отдельный протокол из 20 браузерных повторов с измерением P95 и максимума для одной правки здесь не прогонялся."
+  ],
+  "rules": [
+    {
+      "id": "S03-C04-01",
+      "group": "Реки, дороги и переправы",
+      "scenario": "Брод при росте полноводности",
+      "condition": "Редактор ждёт выбора допустимой переправы. Полноводность и вид переправы меняются вместе.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "При переходе 2 → 3 выбран паром. До подтверждения карта прежняя. Undo и Redo точны.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/browser/save-history.smoke.mjs#L109"
+      ]
+    },
+    {
+      "id": "S03-C04-02",
+      "group": "Реки, дороги и переправы",
+      "scenario": "Дорожный переход и речные метки",
+      "condition": "Редактор запрашивает разрешение конфликта порога или водопада до применения правки.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Дорога через порог требует снять метку перед созданием моста. Разворот реки требует решения по водопаду.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/browser/save-history.smoke.mjs#L109"
+      ]
+    },
+    {
+      "id": "S03-C04-03",
+      "group": "Реки, дороги и переправы",
+      "scenario": "Удаление реки с переправой",
+      "condition": "Редактор заранее показывает затронутую реку. Переправа удаляется вместе с рекой и возвращается при Undo.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Проверены именованная река и её переправа.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/browser/save-history.smoke.mjs#L109"
+      ]
+    },
+    {
+      "id": "S03-C04-04",
+      "group": "Точки интереса и поверхность",
+      "scenario": "Суша под наземной точкой становится водой",
+      "condition": "Редактор сохраняет поверхность до отдельного переноса или удаления несовместимой точки.",
+      "weight": 2,
+      "status": "fail",
+      "accepted_weight": 0,
+      "observation": "После явного подтверждения потерь смена поверхности удаляет точку той же операцией. Undo восстанавливает точку и поверхность.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L916",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/f4e4e56dddf3bba9ff578759365f941789397193/agent-work/specs/HX-BL-076-poi-surface-and-reset-F1.md#L12"
+      ]
+    },
+    {
+      "id": "S03-C04-05",
+      "group": "Точки интереса и поверхность",
+      "scenario": "Вода под водной точкой становится сушей",
+      "condition": "Редактор сохраняет поверхность до отдельного переноса или удаления несовместимой точки.",
+      "weight": 2,
+      "status": "fail",
+      "accepted_weight": 0,
+      "observation": "После явного подтверждения потерь смена поверхности удаляет точку той же операцией. Undo восстанавливает точку и поверхность.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L950",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/f4e4e56dddf3bba9ff578759365f941789397193/agent-work/specs/HX-BL-076-poi-surface-and-reset-F1.md#L12"
+      ]
+    },
+    {
+      "id": "S03-C04-06",
+      "group": "Точки интереса и поверхность",
+      "scenario": "Допустимый перенос точки",
+      "condition": "Данные точки переезжают вместе с ней. Заметки гексов сохраняются на своих адресах.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Проверены переносы наземной и водной точек, сохранение имени и Undo/Redo.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/browser/poi-lifecycle.mjs#L29",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/regionEditing.test.mjs#L142"
+      ]
+    },
+    {
+      "id": "S03-C04-07",
+      "group": "Регионы и границы",
+      "scenario": "Передача гекса другому региону",
+      "condition": "Точка сохраняет свои данные. Принадлежность точки и секции реки меняется согласованно.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Проверены предпросмотр, сохранность заметок, обновление связей, Undo/Redo и JSON.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/browser/region-lifecycle.mjs#L27"
+      ]
+    },
+    {
+      "id": "S03-C04-08",
+      "group": "Регионы и границы",
+      "scenario": "Удаление последнего региона",
+      "condition": "Учитываются затронутые данные, заметки оставшейся территории сохраняются, Undo возвращает удалённое.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Проверены отказ от удаления, сохранение соседней заметки и Undo/Redo.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L596"
+      ]
+    },
+    {
+      "id": "S03-C04-09",
+      "group": "Регионы и границы",
+      "scenario": "Конфликт рельефа с рекой",
+      "condition": "Правка высоты, из-за которой река пошла бы вверх, отклоняется с указанием причины.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Проверен отказ без изменения карты и истории.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/regionEditing.test.mjs#L77"
+      ]
+    },
+    {
+      "id": "S03-C04-10",
+      "group": "Связь карт 5–6 миль и 1 миля",
+      "scenario": "Потеря опоры малого озера",
+      "condition": "Правка базового гекса обновляет зависимое озеро. Undo и Redo согласованно восстанавливают оба масштаба.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "При смене поверхности удаляется потерявшее опору озеро. Проверены оба состояния документа.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/browser/one-mile.smoke.mjs#L605"
+      ]
+    },
+    {
+      "id": "S03-C04-11",
+      "group": "Связь карт 5–6 миль и 1 миля",
+      "scenario": "Обновление зависимого русла и дороги",
+      "condition": "Изменение базового русла обновляет детализацию, сохраняя данные точки и незатронутые маршруты.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Изменение полноводности перемещает привязанную точку и дорожный подход, сохраняет её ID и незатронутый маршрут.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L1111"
+      ]
+    },
+    {
+      "id": "S03-C04-12",
+      "group": "Связь карт 5–6 миль и 1 миля",
+      "scenario": "Отказ при невозможности обновить детализацию",
+      "condition": "При ошибке подготовки оба масштаба и история редактирования сохраняются.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Проверены диагностическое сообщение, неизменный документ и доступный Redo.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/browser/geometry-refinement-evidence.mjs#L58"
+      ]
+    },
+    {
+      "id": "S03-C04-13",
+      "group": "Переброс региона",
+      "scenario": "Предупреждение об изменении связанной реки",
+      "condition": "До переброса мастер видит затронутую реку. При отказе сохраняются карта и история.",
+      "weight": 2,
+      "status": "pass",
+      "accepted_weight": 2,
+      "observation": "Отмена предупреждения оставляет документ и обе ветви истории прежними.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L184"
+      ]
+    },
+    {
+      "id": "S03-C04-14",
+      "group": "Переброс региона",
+      "scenario": "Ручной биом вне области переброса",
+      "condition": "Ручной биом в соседнем регионе сохраняется при перебросе последнего региона.",
+      "weight": 2,
+      "status": "fail",
+      "accepted_weight": 0,
+      "observation": "На опубликованном SHA правка исчезла на пяти из пяти seed. Undo вернул биом во всех пяти случаях.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/f4e4e56dddf3bba9ff578759365f941789397193/agent-work/specs/HX-BL-069-classic-reroll-acceptance-D1.md"
+      ]
+    },
+    {
+      "id": "S03-C04-15",
+      "group": "Переброс региона",
+      "scenario": "Стыки после подтверждённого переброса",
+      "condition": "Сохраняются или согласованно перестраиваются межрегиональные стыки дорог и рек. При неразрешимом конфликте карта сохраняется.",
+      "weight": 2,
+      "status": "unverified",
+      "accepted_weight": 0,
+      "observation": "Проверены отдельные случаи с реками. Совместная проверка стыков дорог и рек после подтверждения пока открыта.",
+      "evidence": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L184"
+      ]
+    }
+  ]
+}
