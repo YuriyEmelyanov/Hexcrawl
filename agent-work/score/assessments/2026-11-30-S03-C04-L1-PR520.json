@@ -133,29 +133,29 @@
       "id": "S03-C04-04",
       "group": "Точки интереса и поверхность",
       "scenario": "Суша под наземной точкой становится водой",
-      "condition": "Редактор сохраняет поверхность до отдельного переноса или удаления несовместимой точки.",
+      "condition": "Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
       "weight": 2,
       "status": "fail",
       "accepted_weight": 0,
-      "observation": "После явного подтверждения потерь смена поверхности удаляет точку той же операцией. Undo восстанавливает точку и поверхность.",
+      "observation": "В PR №520 после подтверждения потери редактор удаляет точку вместе со сменой поверхности. Undo восстанавливает точку и поверхность.",
       "evidence": [
-        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L916",
-        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/f4e4e56dddf3bba9ff578759365f941789397193/agent-work/specs/HX-BL-076-poi-surface-and-reset-F1.md#L12"
-      ]
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L916"
+      ],
+      "requirement_ref": "agent-work/decisions/owner-2026-11-30-HX076-preserve-poi-on-surface-edit.json"
     },
     {
       "id": "S03-C04-05",
       "group": "Точки интереса и поверхность",
       "scenario": "Вода под водной точкой становится сушей",
-      "condition": "Редактор сохраняет поверхность до отдельного переноса или удаления несовместимой точки.",
+      "condition": "Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
       "weight": 2,
       "status": "fail",
       "accepted_weight": 0,
-      "observation": "После явного подтверждения потерь смена поверхности удаляет точку той же операцией. Undo восстанавливает точку и поверхность.",
+      "observation": "В PR №520 после подтверждения потери редактор удаляет точку вместе со сменой поверхности. Undo восстанавливает точку и поверхность.",
       "evidence": [
-        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L950",
-        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/f4e4e56dddf3bba9ff578759365f941789397193/agent-work/specs/HX-BL-076-poi-surface-and-reset-F1.md#L12"
-      ]
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L950"
+      ],
+      "requirement_ref": "agent-work/decisions/owner-2026-11-30-HX076-preserve-poi-on-surface-edit.json"
     },
     {
       "id": "S03-C04-06",
@@ -287,6 +287,19 @@
       "evidence": [
         "https://github.com/YuriyEmelyanov/Hexcrawl/blob/3858b059ec940cc77c63b99c29ca17825268ab38/test/mapTransactions.test.mjs#L184"
       ]
+    }
+  ],
+  "requirement_amendments": [
+    {
+      "decision_ref": "agent-work/decisions/owner-2026-11-30-HX076-preserve-poi-on-surface-edit.json",
+      "recorded_at": "2026-11-30T14:21:40.028Z",
+      "rules": [
+        "S03-C04-04",
+        "S03-C04-05"
+      ],
+      "previous_assessment_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/0af59992557dd0e76552e7c93c81224c0c09b494/agent-work/score/assessments/2026-11-30-S03-C04-L1-PR520.json",
+      "outcome": "Обе проверки остаются незачтёнными на том же выпущенном SHA. При смене поверхности редактор предлагает удалить точку, а новое правило требует сохранить её.",
+      "score_delta": 0
     }
   ]
 }

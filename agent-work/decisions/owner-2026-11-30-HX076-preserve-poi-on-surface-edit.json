@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-076",
+  "decision_id": "SURFACE-Q03-2026-11-30",
+  "status": "effective",
+  "recorded_at": "2026-11-30T14:21:40.028Z",
+  "source": "owner_chat_2026-11-30",
+  "owner_quote": "Некорректное правило. Мастер всегда прав. Может это деревня на сваях посреди озера.",
+  "supersedes": {
+    "ref": "agent-work/interviews/HX-BL-076/POI-SURFACE-RESET/decisions.json",
+    "question_id": "SURFACE-Q03",
+    "scope": "Ручная смена поверхности под существующими точками."
+  },
+  "requirement": "При ручной смене поверхности гекса редактор применяет правку и сохраняет существующие точки интереса на исходных координатах с их типом, видимостью, данными и связями. Несовпадение типа точки с поверхностью допускается как авторское исключение. Мастер может перенести или удалить точку отдельной командой.",
+  "acceptance": "Поменять сушу на воду под деревней и воду на сушу под подводными руинами. Поверхность меняется, а обе точки остаются на исходных координатах с прежними типом, видимостью, именем, данными и связями. Undo/Redo меняют состояние поверхности и сохраняют точки. Экспорт и повторный импорт сохраняют авторские исключения.",
+  "applicable_scope": "Ручная смена поверхности существующего гекса в текущем редакторе. Проверка оценки L1 в Classic 5–6 миль.",
+  "criterion_rules": [
+    "S03-C04-04",
+    "S03-C04-05"
+  ],
+  "release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "implementation_status": "pending",
+  "verification_status": "fails_on_published_release",
+  "score_delta": 0,
+  "refs": {
+    "spec": "agent-work/specs/HX-BL-076-poi-surface-and-reset-F1.md",
+    "criterion": "agent-work/score/rules/S03-C04.md",
+    "assessment": "agent-work/score/assessments/2026-11-30-S03-C04-L1-PR520.json"
+  }
+}
