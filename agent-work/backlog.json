@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T18:02:30.550Z",
+  "updated_at": "2026-11-30T18:25:22.352Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3979,24 +3979,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Проверяющему сверить PR522 на точном SHA после CI: доступные подписи редактора и комнаты, фильтрацию у двух игроков, открытие комнаты старой версии. Остаток AC03 — визуальная сверка карты и различимости элементов тумана на одинаковых масштабе и повороте.",
+      "next_step": "После CI независимо проверить точный пакет PR522: сопоставить редактор и комнату на одной карте, подтвердить три состояния тумана, вид двух игроков и сохранение комнаты по прежней ссылке. До завершения первого выпуска остаётся сквозное подтверждение на Sites и замер отклика после отдельного разрешения обновить пилот.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T18:02:30.550Z",
+      "updated_at": "2026-11-30T18:25:22.352Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "vtt_poi_labels_local_pass_ci_pending",
+      "execution_state": "vtt_master_fog_local_pass_ci_pending",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
       "next_role": "reviewer",
-      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-poi-labels.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-poi-labels-reviewer.json",
+      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-map-fog-parity.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-map-fog-parity-reviewer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4067,11 +4067,11 @@
         "basis": "Повторная приёмка и проверка площадки при доступных привязках. Время ожидания решения об аудитории и выпуске отдельно."
       },
       "branch": "agent/hx078-f11-resume",
-      "head_sha": "83a0b310b34a7c099bcd7745e52b1b9817f257f8",
+      "head_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
       "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/poi-labels-83a0b31/verification.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/master-fog-a83c37e/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4115,7 +4115,7 @@
         "F522-F11-013"
       ],
       "delivery_validation_plan_ref": "agent-work/results/2026-11-27-HX078-vtt-https-ci-plan.json",
-      "candidate_sha": "83a0b310b34a7c099bcd7745e52b1b9817f257f8",
+      "candidate_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
       "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738",
       "test_change_summary": {
         "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
@@ -4129,7 +4129,7 @@
         "count_source": "git diff 3637af5..0b2081b — test/browser/vtt-production-preview.mjs::testPrivateRecovery, самостоятельная цепочка отказ → новая игра → повтор",
         "temporary_worker_controls": 10
       },
-      "review_status": "vtt_poi_labels_local_pass_ci_pending",
+      "review_status": "vtt_master_fog_local_pass_ci_pending",
       "review_verdict": "accepted_local",
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
@@ -5587,6 +5587,22 @@
         "next_step": "Проверяющему сверить PR522 на точном SHA после CI: доступные подписи редактора и комнаты, фильтрацию у двух игроков, открытие комнаты старой версии. Остаток AC03 — визуальная сверка карты и различимости элементов тумана на одинаковых масштабе и повороте.",
         "release_authorized": false,
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46479686601"
+      },
+      "latest_map_fog_implementation": {
+        "task_id": "HX-BL-078",
+        "run_id": "2026-11-30-programmer-HX078-map-fog-parity",
+        "pr": 522,
+        "base_sha": "83a0b310b34a7c099bcd7745e52b1b9817f257f8",
+        "head_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+        "tree_sha": "ef2d3b2f92fd217fc5d75e56dffa45a1c66943d6",
+        "status": "vtt_master_fog_local_pass_ci_pending",
+        "result_ref": "agent-work/results/2026-11-30-programmer-HX078-map-fog-parity.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-map-fog-parity-reviewer.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/master-fog-a83c37e/verification.json",
+        "next_role": "reviewer",
+        "next_step": "После CI независимо проверить точный пакет PR522: сопоставить редактор и комнату на одной карте, подтвердить три состояния тумана, вид двух игроков и сохранение комнаты по прежней ссылке. До завершения первого выпуска остаётся сквозное подтверждение на Sites и замер отклика после отдельного разрешения обновить пилот.",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46484008345",
+        "release_authorized": false
       }
     }
   ],
