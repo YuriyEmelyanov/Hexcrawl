@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+Годовые срезы r/FantasyMapGenerator и r/FantasyMaps собраны по доступному архиву. В r/FantasyMapGenerator проверено 481 пост и 2 209 комментариев, в r/FantasyMaps — 3 037 и 4 141. В r/inkarnate собрано 19 375 комментариев. Полностью пройдено 12 из 12 месяцев. Сохранено шесть новых пар для внесения по очереди. Новый подтверждённый инструмент один. Всего внешних — 287. [Свидетельства](runs/2026-11-30-reddit-archive-223042.json).
+
 Годовые корпуса трёх редакторских сообществ закрыты по доступному архиву. r/dungeondraft — 1 953 поста и 5 515 комментариев. r/legendkeeper — 145 и 563. r/WorldAnvil — 326 и 1 137. По r/wonderdraft годовой корпус комментариев закрыт: 5 974. По r/inkarnate собрано 8 290 комментариев, четыре месяца закрыты. В реестре 286 внешних инструментов. Добавлены Custom Snap Mod, Order Objects For Hex Maps и Falldin hexmapper. Сохранены три новые пары автора и инструмента для очередного внесения. [Результат](runs/2026-11-30-reddit-next-tool-subs-212827.json).
 
 Годовые индексы r/wonderdraft и r/inkarnate готовы в доступном архиве. wonderdraft — 943 постов, 95 комментариев из 12 веток, 2 новые пары. inkarnate — 4 847 постов, 82 комментариев из 23 веток, 8 новые пары. Все 10 пар сохранены до годовой проверки комментариев и последовательного внесения. В условном расчёте Inkarnate выходит на 3-е место с 23 авторами. [r/wonderdraft](reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-evidence-202732.json) · [r/inkarnate](reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-evidence-202732.json) · [Сравнение](reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-tools-202732.json).

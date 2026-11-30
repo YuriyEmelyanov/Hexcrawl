@@ -2,10 +2,10 @@
   "schema_version": 1,
   "as_of": "2026-11-30",
   "target": 200,
-  "confirmed": 286,
+  "confirmed": 287,
   "remaining": 0,
   "direct": 178,
-  "partial": 108,
+  "partial": 109,
   "also_L2": 100,
   "with_popularity_observation": 193,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
@@ -11102,6 +11102,55 @@
           "affiliation": "creator"
         }
       }
+    },
+    {
+      "id": "anthropic-claude",
+      "name": "Claude (Anthropic)",
+      "aliases": [
+        "Claude AI",
+        "Anthropic Claude"
+      ],
+      "url": "https://claude.ai/",
+      "sources": [
+        "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+        "https://www.reddit.com/r/FantasyMapGenerator/comments/1x5in7d/",
+        "https://www.reddit.com/r/FantasyMapGenerator/comments/1x5in7d/_/pgorr0m/",
+        "https://www.reddit.com/r/FantasyMapGenerator/comments/1x5in7d/_/pgordmm/",
+        "https://i.redd.it/i45k4x6m4dvh1.png"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "product_types": [
+        "generator"
+      ],
+      "l1_action": "Преобразовать выгруженную JSON-карту в листы региона с 6-мильными гексами, обозначениями биомов и высот для печати и подготовки кампании.",
+      "l2_action": null,
+      "l2_status": "unconfirmed",
+      "checked_on": "2026-11-30",
+      "popularity": null,
+      "project_dedup_key": "product:anthropic-claude",
+      "access_level": "public_primary",
+      "hex_scope": "confirmed_from_actual_use",
+      "digital_review": {
+        "date": "2026-11-30",
+        "source": "https://www.reddit.com/r/FantasyMapGenerator/comments/1x5in7d/_/pgorr0m/",
+        "official_product_ref": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+        "decision": "keep_L1",
+        "basis": "Ведущий прямо указал, что экспортировал JSON из Azgaar и преобразовал карту в Claude. Публичная легенда Vileia версии 7 показывает листы регионов по 6 миль на гекс и горизонтали через 500 футов. Точный интерфейс Claude, модель и код преобразования неизвестны.",
+        "actual_use_example": {
+          "author": "Shrrg_Wolf",
+          "project": "Vileia",
+          "source": "https://www.reddit.com/r/FantasyMapGenerator/comments/1x5in7d/",
+          "published_utc": "2026-10-14T05:06:12Z",
+          "workflow_source": "https://www.reddit.com/r/FantasyMapGenerator/comments/1x5in7d/_/pgorr0m/",
+          "workflow_published_utc": "2026-10-14T13:38:03Z",
+          "published_map_legend": "https://i.redd.it/i45k4x6m4dvh1.png",
+          "access": "public"
+        }
+      }
     }
   ],
   "pending_verification": [],
@@ -11250,14 +11299,12 @@
       "ranking_period": true
     },
     "latest_discovery": {
-      "ref": "agent-work/research/runs/2026-11-30-reddit-next-tool-subs-212827.json",
+      "ref": "agent-work/research/runs/2026-11-30-reddit-archive-223042.json",
       "added": [
-        "dungeondraft-custom-snap-mod",
-        "dungeondraft-order-objects-hex-maps",
-        "ahmed-sadeq-hussein-falldin-hexmapper"
+        "anthropic-claude"
       ],
-      "verified_registry_total": 286,
-      "prior_registry_sha": "af2b39fd211da79d5e2ad70c69f36b27f8f62402"
+      "verified_registry_total": 287,
+      "prior_registry_sha": "19c3a2b99b53efa2482f93fd9a7c354f8d9182f5"
     },
     "pending_reconciliation": {
       "ref": "agent-work/research/runs/2026-11-24-rpg-october-0130.json",
