@@ -256,7 +256,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
       }
-      return json(res, 200, {ok: true});
+      return json(res, 200, {ok: true, view: roomView(next, current.role === 'master', linkOrigin)});
     });
   }
   const server = createServer((req, res) => handle(req, res, false));

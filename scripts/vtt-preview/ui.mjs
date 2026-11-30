@@ -50,7 +50,9 @@ const masterCache = masterKey && crypto.subtle
 const role = master ? 'Мастер' : 'Игрок';
 get('master-controls').hidden = !master;
 let view;
+let lastAppliedRevision = -1;
 let commandError = '';
+let pendingActions = 0;
 let revoked = false;
 let connected = false;
 let masterActivated = false;
@@ -147,10 +149,11 @@ function shape(name, attrs) {
 
 function draw(next) {
   const fit = master && (!view || view.rotated !== next.rotated);
+  lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
   view = next;
   position.value = key(next.position);
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
-  progress.textContent = commandError || (next.proposal === null ? 'Ход не предложен' : 'Ход предложен');
+  updateProgress();
   if (master) {
     const accessOpen = connected && next.playerPath !== null;
     get('share-controls').hidden = !connected;
@@ -338,8 +341,11 @@ async function refresh() {
   if (await isRevoked(response)) return showRevoked();
   if (!response.ok) throw new Error('Room unavailable');
   if (master) masterActivated = true;
-  const next = await response.json();
-  if (revoked) return;
+  await applyRoomView(await response.json());
+}
+
+async function applyRoomView(next) {
+  if (revoked || next.revision < lastAppliedRevision) return;
   if (!connected || !view || next.revision > view.revision || (next.revision === view.revision && progress.dataset.error)) {
     if (!master && !connected) commandError = '';
     connected = true;
@@ -385,22 +391,36 @@ function showRevoked() {
   hidePlayerView('Доступ по этой ссылке закрыт');
 }
 
+function updateProgress() {
+  progress.textContent = commandError || (pendingActions ? 'Отправка…' :
+    view?.proposal == null ? 'Ход не предложен' : 'Ход предложен');
+}
+
 async function action(kind, details = {}) {
   if (revoked || !connected) return;
   commandError = '';
+  pendingActions++;
+  updateProgress();
   try {
     const response = await fetch('/state', {method: 'POST',
       headers: {...headers, 'content-type': 'application/json'},
       body: JSON.stringify({kind, revision: view?.revision, ...details})});
     if (await isRevoked(response)) return showRevoked();
-    if (response.status === 503) commandError = 'Не удалось сохранить состояние комнаты';
-    else if (!response.ok) commandError = 'Действие не применено';
-    await refresh();
+    if (response.ok) {
+      const {view: updated} = await response.json();
+      if (updated) await applyRoomView(updated);
+      else await refresh();
+    } else {
+      commandError = response.status === 503 ? 'Не удалось сохранить состояние комнаты' : 'Действие не применено';
+      await refresh();
+    }
   } catch {
     commandError = 'Связь с комнатой потеряна';
     if (!master && !revoked) hidePlayerView(commandError);
+  } finally {
+    pendingActions--;
+    if (!revoked && (connected || commandError)) updateProgress();
   }
-  if (!revoked && commandError) progress.textContent = commandError;
 }
 
 vectors.forEach((_, direction) => {
@@ -426,10 +446,11 @@ rotateLink.addEventListener('click', () => void action('rotate-player-link', {ex
 closeAccess.addEventListener('click', () => void action('close-player-access', {expectedPlayerPath: view?.playerPath}));
 
 async function followRoom() {
+  const revisionAtStart = lastAppliedRevision;
   try {
     await refresh();
   } catch {
-    if (!revoked) {
+    if (!revoked && lastAppliedRevision === revisionAtStart) {
       progress.dataset.error = 'true';
       if (master) {
         const wasConnected = connected;

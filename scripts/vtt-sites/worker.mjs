@@ -191,7 +191,9 @@ async function roomState(request, db, origin) {
     const {room, master} = current;
     const next = await nextRoom(room, action, master, {newPlayerPath, digestMap});
     if (!next) return json(409, {error: 'Action not applied'});
-    if (await updateRoom(db, room, next)) return json(200, {ok: true});
+    if (await updateRoom(db, room, next)) {
+      return json(200, {ok: true, view: roomView(next, master, origin)});
+    }
   }
   return json(409, {error: 'Room changed'});
 }

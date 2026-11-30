@@ -171,7 +171,40 @@ try {
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
   const beforeCells = await player.locator('[data-cell]').count();
   assert.ok(beforeCells > 0 && beforeCells < await master.locator('[data-cell]').count());
-  await player.locator('[data-direction="2"]').click();
+  const isState = response => new URL(response.url()).pathname === '/state';
+  const previous = await player.waitForResponse(response =>
+    isState(response) && response.request().method() === 'GET' && response.ok());
+  const previousView = await previous.json();
+  let sendProposal;
+  const proposalHeld = new Promise(resolve => { sendProposal = resolve; });
+  await player.route('**/state', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({json: previousView});
+    await proposalHeld;
+    await route.continue();
+  });
+  try {
+    const applied = player.waitForResponse(response =>
+      isState(response) && response.request().method() === 'POST');
+    void applied.catch(() => {});
+    await player.locator('[data-direction="2"]').click();
+    await player.locator('#progress').filter({hasText: 'Отправка…'}).waitFor();
+    assert.equal(await player.locator('#position').textContent(), '0,1');
+    sendProposal();
+    const proposal = await applied;
+    assert.equal(proposal.status(), 200);
+    const {view: playerView} = await proposal.json();
+    assert.equal(playerView.proposal, 2);
+    assert.ok(['playerPath', 'playerUrl', 'history', 'masterLines'].every(field => !Object.hasOwn(playerView, field)),
+      'the command response uses the same restricted view as polling');
+    await player.locator('[data-proposal="2"]').waitFor();
+    await player.waitForResponse(response => isState(response) && response.request().method() === 'GET');
+    assert.equal(await player.locator('[data-proposal="2"]').count(), 1, 'a stale poll cannot remove the new proposal');
+    assert.equal(await player.locator('#position').textContent(), '0,1',
+      'the proposal is drawn from the command response while polls carry the previous revision');
+  } finally {
+    sendProposal();
+    await player.unrouteAll({behavior:'wait'});
+  }
   await master.locator('[data-proposal="2"]').waitFor();
   await master.locator('#confirm').click();
   await Promise.all([waitPosition(master, '0,0'), waitPosition(player, '0,0')]);
