@@ -285,6 +285,7 @@ try {
   await waitPosition(restoredSecond, '1,1');
 
   await testPrivateRecovery();
+  await testExpiredFirstReservation();
 
   async function testPrivateRecovery() {
     const upload = (page, name, save) => page.locator('input[type=file]').setInputFiles({
@@ -345,6 +346,49 @@ try {
     assert.equal(await resumedRoom.locator('#join').getAttribute('href'), playerLink,
       'the next fresh editor follows the explicitly imported game');
     await Promise.all([resumedRoom.close(), resumedEditor.close()]);
+  }
+
+  async function testExpiredFirstReservation() {
+    const context = await browser.newContext({ignoreHTTPSErrors: true});
+    const initial = await context.newPage();
+    const start = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    try {
+      await initial.goto(editorOrigin);
+      await initial.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await initial.locator('input[type=file]').setInputFiles({name: 'unlinked-map.json',
+        mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(ordinaryFile))});
+      await context.route('**/activate', route => route.fulfill({status: 503}));
+      const [pending] = await Promise.all([initial.waitForEvent('popup'), start(initial).click()]);
+      await pending.getByText(/Связь с комнатой потеряна|Connection to the room lost/).waitFor();
+      const expiredRoom = new URL(pending.url()).hash;
+      assert.ok(expiredRoom);
+      await Promise.all([pending.close(), initial.close()]);
+      await context.unroute('**/activate');
+      // Simulate the service reporting this unactivated reservation expired.
+      let expiryChecks = 0;
+      await context.route('**/open', route => {
+        if (route.request().method() !== 'HEAD') return route.continue();
+        expiryChecks += 1;
+        return route.fulfill({status: 404, headers: {'access-control-allow-origin': editorOrigin}});
+      });
+      const recovered = await context.newPage();
+      await recovered.goto(editorOrigin);
+      await recovered.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+      await recovered.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
+      await recovered.close();
+      const reopened = await context.newPage();
+      await reopened.goto(editorOrigin);
+      await reopened.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+      await reopened.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
+      assert.equal(expiryChecks, 1, 'later tabs recover the map without retrying the expired reservation');
+      await context.unroute('**/open');
+      const [master] = await Promise.all([reopened.waitForEvent('popup'), start(reopened).click()]);
+      await waitPosition(master, '0,1');
+      await master.locator('#join').waitFor();
+      assert.notEqual(new URL(master.url()).hash, expiredRoom);
+    } finally {
+      await context.close();
+    }
   }
 
   const invalidContext = await browser.newContext({ignoreHTTPSErrors: true});
@@ -420,6 +464,7 @@ try {
     delayedNewGameKeepsImportedEditorIndependent: true,
     delayedNewGameReservationReleased: true,
     copiedTabPreservesPendingPrivateImport: true, freshEditorFollowsExplicitImport: true,
+    firstExpiredReservationKeepsMapAcrossTabs: true,
     olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');

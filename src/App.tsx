@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttMapDraft, discardVttLaunchDraft, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, rememberVttLaunchDraft, rememberVttMap, vttRoomCacheKey, writeVttLaunchDraft, writeVttMap, writeVttMapDraft, writeVttRoom, writeVttRoomHandoff} from './vttMapCache';
+import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, rememberVttLaunchDraft, rememberVttMap, vttRoomCacheKey, writeVttLaunchDraft, writeVttMap, writeVttMapDraft, writeVttRoom, writeVttRoomHandoff} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -15954,6 +15954,7 @@ export function App() {
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
+  const vttRecoveryTarget = useRef<{sourceIdentity: string; save: HexcrawlSaveData; masterKey: string}>();
   const vttRoomLaunch = useRef<symbol>();
   const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave; confirmedPosition?: AxialHex}>();
   const [vttExportFailed, setVttExportFailed] = useState(false);
@@ -16089,12 +16090,21 @@ export function App() {
       if (!launch || !isCurrent()) continue;
       const status = await checkVttRoom(url, launch.masterKey);
       if (!isCurrent()) return;
-      if (status === 'active' || status === 'unavailable') return {launch, status};
-      if (status === 'absent') await discardVttLaunchDraft(url, launch.masterKey).catch(() => {});
+      if (status === 'active' || status === 'unavailable') return {launch, status} as const;
+      if (status === 'absent') await discardVttLaunchDraft(url, launch.masterKey, launch.expiresAt).catch(() => {});
       else reserved ??= launch;
     }
     if (reserved) return {launch: reserved, status: 'reserved' as const};
   };
+
+  const parseVttMapBinding = (record: unknown) =>
+    isRecord(record) && 'save' in record && typeof record.masterKey === 'string' &&
+      /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)
+      ? {save: record.save, masterKey: record.masterKey} : undefined;
+
+  const selectVttRecovery = (confirmed: ReturnType<typeof parseVttMapBinding>,
+    launch: ReturnType<typeof parseVttLaunch>, status: Awaited<ReturnType<typeof checkVttRoom>> | undefined) =>
+    launch && (status === 'active' || status === 'unavailable' || !confirmed) ? launch : confirmed;
 
   const waitForVttRoom = async (url: string, key: string, expiresAt: number, isCurrent: () => boolean) => {
     while (isCurrent() && Date.now() < expiresAt) {
@@ -16133,51 +16143,52 @@ export function App() {
       const cached = vttCachedRoom.current;
       let masterKey = !newGame && cached?.identity === identity ? cached.masterKey : undefined;
       let pendingUntil: number | undefined;
-      let staged = vttStagedRoom.current;
-      if (!newGame && staged) {
-        let status = await checkVttRoom(vttPreview.url, staged.masterKey);
+      const staged = vttStagedRoom.current;
+      const retry = vttRecoveryTarget.current;
+      const pinned = !newGame && retry?.sourceIdentity === identity ? retry : undefined;
+      const profileRecovery = !newGame && staged?.identity === identity &&
+        isVttProfileLaunch(vttPreview.url, staged.masterKey);
+      if (pinned || profileRecovery) {
+        let target: {save: unknown; masterKey: string} | undefined = pinned;
+        if (!target) {
+          const [candidates, confirmed] = await Promise.all([
+            readVttLaunchDrafts(vttPreview.url, true), readVttMap(vttPreview.url, true)
+          ]);
+          const found = await findVttProfileLaunch(vttPreview.url, candidates, isCurrent);
+          if (discardSupersededLaunch()) return;
+          if (found?.status === 'unavailable') {
+            roomTab.close();
+            setVttLaunchStatus('room-check-unavailable');
+            return;
+          }
+          target = selectVttRecovery(parseVttMapBinding(confirmed), found?.launch, found?.status);
+          if (found?.status === 'reserved' && target === found.launch) pendingUntil = found.launch.expiresAt;
+        }
+        masterKey = target?.masterKey;
+        if (target) {
+          const restoredSave = target.save;
+          assertHexcrawlSaveData(restoredSave);
+          if (pendingUntil === undefined) {
+            // Keep the selected game across transient failures before its map
+            // can be applied, including when it lives on a different map.
+            vttRecoveryTarget.current = {sourceIdentity: identity, save: restoredSave, masterKey: target.masterKey};
+          }
+          if (vttMapIdentity(restoredSave) !== identity) {
+            save = vttNativeSave(restoredSave);
+            replacement = prepareSavedDocument(save);
+            position = replacement.prepared.selectedHex ?? vttStartHex;
+          }
+        } else {
+          vttStagedRoom.current = undefined;
+          await clearVttMapDraft(vttPreview.url).catch(() => {});
+        }
+      } else if (!newGame && staged) {
+        const status = await checkVttRoom(vttPreview.url, staged.masterKey);
         if (discardSupersededLaunch()) return;
         if (status === 'absent') {
-          const retryProfile = isVttProfileLaunch(vttPreview.url, staged.masterKey) && staged.identity === identity;
-          await discardVttLaunchDraft(vttPreview.url, staged.masterKey).catch(() => {});
+          await discardVttLaunchDraft(vttPreview.url, staged.masterKey, staged.expiresAt).catch(() => {});
           if (discardSupersededLaunch()) return;
           vttStagedRoom.current = undefined;
-          if (retryProfile) {
-            await clearVttMapDraft(vttPreview.url).catch(() => {});
-            const [candidates, confirmed] = await Promise.all([
-              readVttLaunchDrafts(vttPreview.url, true), readVttMap(vttPreview.url, true)
-            ]);
-            const found = await findVttProfileLaunch(vttPreview.url, candidates, isCurrent);
-            if (discardSupersededLaunch()) return;
-            if (found) {
-              const launchSave = found.launch.save;
-              assertHexcrawlSaveData(launchSave);
-              staged = {identity: vttMapIdentity(launchSave), masterKey: found.launch.masterKey, expiresAt: found.launch.expiresAt};
-              vttStagedRoom.current = staged;
-              status = found.status;
-              rememberVttLaunchDraft(vttPreview.url, staged.masterKey, true);
-            }
-            const restored = found && (status === 'active' || status === 'unavailable' || !isRecord(confirmed))
-              ? {save: found.launch.save, masterKey: staged.masterKey} : confirmed;
-            if (isRecord(restored) && typeof restored.masterKey === 'string') {
-              assertHexcrawlSaveData(restored.save);
-              const restoredSave = vttNativeSave(restored.save);
-              if (status !== 'unavailable') {
-                masterKey = restored.masterKey;
-                if (vttMapIdentity(restoredSave) !== identity) {
-                  replacement = prepareSavedDocument(restoredSave);
-                  position = replacement.prepared.selectedHex ?? vttStartHex;
-                  save = restoredSave;
-                }
-              } else if (vttMapIdentity(restoredSave) !== identity) {
-                // Keep the pin and its map for the next retry.
-                roomTab.close();
-                applySavedDocument(prepareSavedDocument(restoredSave), false);
-                setVttLaunchStatus('room-check-unavailable');
-                return;
-              }
-            }
-          }
         }
         if (status === 'unavailable') {
           roomTab.close();
@@ -16225,6 +16236,7 @@ export function App() {
         if (pendingUntil !== undefined) {
           handedOff = true;
           if (await waitForVttRoom(vttPreview.url, masterKey, pendingUntil, isCurrent)) {
+            if (profileRecovery) vttStagedRoom.current = undefined;
             await cacheVttMap(save, masterKey, isCurrent);
           }
           if (discardSupersededLaunch()) return;
@@ -16260,8 +16272,10 @@ export function App() {
       }
       unclaimedKey = undefined;
       const immediateCreation = !masterKey && !Number.isSafeInteger(activationExpiresAt);
+      if (pinned || profileRecovery) vttStagedRoom.current = undefined;
       await cacheVttMap(save, openedKey, isCurrent, immediateCreation ? 'explicit' : 'launch');
       if (discardSupersededLaunch()) return;
+      vttRecoveryTarget.current = undefined;
       if (replacement) applySavedDocument(replacement, false);
       if (masterKey || !Number.isSafeInteger(activationExpiresAt)) roomTab.location.replace(destination.href);
       setVttLaunchStatus('idle');
@@ -16470,20 +16484,20 @@ export function App() {
           readVttMapDraft(vttPreview.url), readVttMap(vttPreview.url), readVttLaunchDrafts(vttPreview.url)
         ]);
         if (cancelled) return;
-        let record = isRecord(cached) && 'save' in cached && 'masterKey' in cached ? cached : null;
+        let record = parseVttMapBinding(cached);
         const staged = isRecord(draft) && isVttMasterSave(draft.vttMaster)
           ? {save: draft.save, layer: draft.vttMaster}
           : undefined;
         let launch = parseVttLaunch(draft);
-        let launchStatus = launch ? await checkVttRoom(vttPreview.url, launch.masterKey) : undefined;
+        let launchStatus: Awaited<ReturnType<typeof checkVttRoom>> | undefined =
+          launch ? await checkVttRoom(vttPreview.url, launch.masterKey) : undefined;
         if (cancelled) return;
         const retryProfile = launchStatus === 'absent' && launch && isVttProfileLaunch(vttPreview.url, launch.masterKey);
         if (launch && launchStatus === 'absent') {
-          await discardVttLaunchDraft(vttPreview.url, launch.masterKey).catch(() => {});
+          await discardVttLaunchDraft(vttPreview.url, launch.masterKey, launch.expiresAt).catch(() => {});
           if (retryProfile) {
             await clearVttMapDraft(vttPreview.url).catch(() => {});
-            const confirmed = await readVttMap(vttPreview.url, true);
-            if (isRecord(confirmed) && 'save' in confirmed && 'masterKey' in confirmed) record = confirmed;
+            record = parseVttMapBinding(await readVttMap(vttPreview.url, true)) ?? record;
           }
         }
         if (draft === undefined || retryProfile) {
@@ -16494,11 +16508,10 @@ export function App() {
             rememberVttLaunchDraft(vttPreview.url, launch.masterKey, true);
           }
         }
-        if (cancelled) return;
-        if (!launch && draft === undefined && cached === undefined) return;
         const activeLaunch = launchStatus === 'active' ? launch : undefined;
-        const saved = staged ? staged.save : launch ? (activeLaunch || launchStatus === 'unavailable' ? launch.save : record?.save ?? launch.save)
-          : draft ?? (record ? record.save : cached);
+        const saved = staged ? staged.save : launch ? selectVttRecovery(record, launch, launchStatus)?.save
+          : draft ?? (record ? record.save : cached) ?? await findVttExpiredMap(vttPreview.url);
+        if (cancelled || saved === undefined) return;
         assertHexcrawlSaveData(saved);
         if (launch && launchStatus !== 'absent') {
           const launchSave = launch.save;
@@ -16550,6 +16563,7 @@ export function App() {
       vttRoomLaunch.current = undefined;
       vttCachedRoom.current = undefined;
       vttStagedRoom.current = undefined;
+      vttRecoveryTarget.current = undefined;
       vttPendingImport.current = undefined;
       setVttLaunchStatus('idle');
       setVttExportFailed(false);

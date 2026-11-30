@@ -129,6 +129,7 @@ export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: 
 // Preserve the storage key used by builds that cached a draft before sign-in.
 const draftSlot = (roomOrigin: string) => `hexcrawl-vtt-sign-in-draft:${roomOrigin}`;
 const launchIndex = (roomOrigin: string) => [roomOrigin, 'deferred-launches'];
+const expiredMap = (roomOrigin: string) => [roomOrigin, 'expired-launch-map'];
 const draftKey = (roomOrigin: string, id: string) => [roomOrigin, 'sign-in', id];
 const isLaunchKey = (id: string) => /^[A-Za-z0-9_-]{32}$/.test(id);
 const profileLaunchPrefix = 'profile:';
@@ -181,25 +182,47 @@ export async function writeVttLaunchDraft(roomOrigin: string, draft: VttLaunchDr
   if (isCurrent()) rememberVttLaunchDraft(roomOrigin, id);
 }
 
-export async function readVttLaunchDrafts(roomOrigin: string, profileRetry = false): Promise<unknown[]> {
+function hasVttTabSelection(roomOrigin: string): boolean {
   try {
     // A previously used tab stays with its own map, including after an
     // ordinary JSON import explicitly removed that tab's room binding.
-    if (!profileRetry && (sessionStorage.getItem(tabRoomKey(roomOrigin)) !== null ||
-        sessionStorage.getItem('hexcrawl-vtt-editor-session') || draftId(roomOrigin))) return [];
+    return sessionStorage.getItem(tabRoomKey(roomOrigin)) !== null ||
+      Boolean(sessionStorage.getItem('hexcrawl-vtt-editor-session') || draftId(roomOrigin));
   } catch {
     // When tab storage is unavailable, use the durable recovery history.
+    return false;
   }
+}
+
+export async function readVttLaunchDrafts(roomOrigin: string, profileRetry = false): Promise<unknown[]> {
+  if (!profileRetry && hasVttTabSelection(roomOrigin)) return [];
   const ids: string[] = await cacheTransaction(mapStore, 'readonly', store => store.get(launchIndex(roomOrigin))) ?? [];
   return Promise.all(ids.map(id => readDraft(roomOrigin, id)));
 }
 
-export async function discardVttLaunchDraft(roomOrigin: string, masterKey: string): Promise<void> {
+export async function findVttExpiredMap(roomOrigin: string): Promise<unknown> {
+  if (hasVttTabSelection(roomOrigin)) return;
+  const expired = await cacheTransaction(mapStore, 'readonly', store => store.get(expiredMap(roomOrigin)));
+  if (!expired) return;
+  const draft = await readDraft(roomOrigin, expired.masterKey);
+  if (draft && typeof draft === 'object' && 'save' in draft) return draft.save;
+}
+
+export async function discardVttLaunchDraft(roomOrigin: string, masterKey: string, expiredAt?: number): Promise<void> {
   await cacheTransaction(mapStore, 'readwrite', store => {
     const launches = store.get(launchIndex(roomOrigin));
     launches.onsuccess = () => {
       const ids: string[] = launches.result ?? [];
-      if (ids.includes(masterKey)) store.put(ids.filter(id => id !== masterKey), launchIndex(roomOrigin));
+      if (!ids.includes(masterKey)) return;
+      store.put(ids.filter(id => id !== masterKey), launchIndex(roomOrigin));
+      if (expiredAt === undefined) return;
+      // The room can expire while the uploaded map is still worth recovering.
+      const previous = store.get(expiredMap(roomOrigin));
+      previous.onsuccess = () => {
+        if (!previous.result || previous.result.expiredAt <= expiredAt) {
+          store.put({masterKey, expiredAt}, expiredMap(roomOrigin));
+        }
+      };
     };
     return launches;
   });
