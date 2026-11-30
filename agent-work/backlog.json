@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-29T22:07:23.197Z",
+  "updated_at": "2026-11-30T05:41:20.157Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3927,24 +3927,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "На ветке PR №521 удерживать черновик входа до успешного /open и записи подтверждённого снимка; передавать явное намерение resume/new-room, не восстанавливать старый masterKey после импорта той же карты. Расширить существующий VTT production browser test двумя регрессиями и передать новый точный SHA на независимую проверку.",
+      "next_step": "Проверяющему независимо проверить PR №522 на точном SHA 94a7772: дождаться текущего GitHub Check, сверить актуальный ход из старого приватного JSON, восстановление из кэша, прежнюю ссылку двух игроков и создание отдельной комнаты. На опубликованном пилоте отдельно подтвердить доступ без аккаунта после разрешения владельца.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-29T11:13:23.385Z",
+      "updated_at": "2026-11-30T05:41:20.157Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "changes_requested",
+      "execution_state": "review_ready",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "programmer",
-      "result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-29-reviewer-HX078-sites-6fbec19-1400-fix.json",
+      "next_role": "reviewer",
+      "result_ref": "agent-work/results/2026-11-30-manual-programmer-HX078-F11.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-30-manual-programmer-HX078-F11-reviewer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4014,12 +4014,12 @@
         "confidence": "low",
         "basis": "Повторная приёмка и проверка площадки при доступных привязках. Время ожидания решения об аудитории и выпуске отдельно."
       },
-      "branch": "agent/hx078-vtt-live-1",
-      "head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-      "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/519",
-      "pr_number": 519,
-      "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
+      "branch": "agent/hx078-f11-resume",
+      "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+      "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+      "pr_number": 522,
+      "review_ready": true,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/f11-94a7772/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4035,16 +4035,15 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "success",
+      "checks_status": "local_vtt_passed_ci_running",
       "review_submission": {
         "state": "review_ready",
         "role": "reviewer",
-        "head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-        "integration_tree_sha": "b939755c4085f934bca526308b5112ea499ebc3e",
-        "scope": [
-          "F519-INTEGRATION-DUP-FERRY-010"
-        ],
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46128734343"
+        "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+        "tree_sha": "c84e11823eb0bf9b792622444120b39ca2d39665",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46360914959",
+        "programmer_result_ref": "agent-work/results/2026-11-30-manual-programmer-HX078-F11.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-30-manual-programmer-HX078-F11-reviewer.json"
       },
       "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/score-assessment.json",
       "review_result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
@@ -4094,7 +4093,7 @@
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
       "local_review_completed": true,
-      "review_completed": true,
+      "review_completed": false,
       "verified_findings": [
         {
           "id": "F519-RESTORE-004",
@@ -4169,70 +4168,31 @@
       ],
       "delivery_validation_plan_ref": "agent-work/results/2026-11-27-HX078-vtt-https-ci-plan.json",
       "candidate_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46128734343",
+      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46360914959",
       "test_change_summary": {
-        "base_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
-        "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+        "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+        "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
         "added": 0,
         "removed": 0,
-        "modified": 0,
-        "suite": "Existing GitHub Actions suites; separate temporary D1 and browser diagnostics",
-        "scenario": "Reopen the same rotated save while ordinary player proposals change the room revision. Verify that a persistent conflict and actual map mismatch have distinct outcomes.",
-        "risk": "False rejection of an existing room or lost position, invitation or proposal.",
-        "reuse_or_new_reason": "Reuse the independent review's D1 timing reproducer and existing legacy browser suites. Preserve the targeted timing harness only as run evidence.",
-        "count_source": "git diff --name-only 27a2be1..8309bd7, contents: src/App.tsx and scripts/vtt-sites/worker.mjs",
-        "executed": {
-          "node": {
-            "executed": 460,
-            "passed": 460,
-            "failed": 0,
-            "skipped": 0
-          },
-          "node_file_legacy_direct": {
-            "executed": 1,
-            "passed": 1,
-            "skipped": 0
-          },
-          "legacy_vtt_browser": {
-            "executed": 8,
-            "passed": 8,
-            "skipped": 0
-          },
-          "legacy_local_https_browser": {
-            "executed": 1,
-            "passed": 1,
-            "skipped": 0
-          },
-          "worker_d1_temporary_on_head": {
-            "executed": 2,
-            "passed": 2,
-            "skipped": 0
-          },
-          "worker_d1_temporary_on_combined_tree": {
-            "executed": 2,
-            "passed": 2,
-            "skipped": 0
-          },
-          "worker_browser_temporary_on_head": {
-            "executed": 1,
-            "passed": 1,
-            "skipped": 0
-          }
-        }
+        "modified": 1,
+        "suite": "Playwright production HTTPS, test/browser/vtt-production-preview.mjs",
+        "scenario": "Classic fixture: older private master JSON in a clean browser retains the current position and invitation, while an invalid file stays in the editor. Ordinary JSON carries no master access.",
+        "reuse_or_new_reason": "Extended the one existing production HTTPS scenario that already used two independent games, cached restores and a stable invitation. No duplicate suite or case.",
+        "count_source": "Exact Git diff 6fbec195..94a7772: one edited existing executable browser scenario"
       },
       "review_status": "awaiting_independent_review",
       "review_verdict": "changes_requested",
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
       "score_assessment": null,
-      "score_assessment_status": "insufficient_evidence",
+      "score_assessment_status": "pending_independent_review",
       "tree_sha": "645bb5b2e034fe84602484b9d7272deeae2e9faa",
       "evidence_path": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
       "result_path": "agent-work/results/2026-11-28-programmer-HX078-ferry-duplicates-1200.json",
       "handoff_path": "agent-work/handoffs/2026-11-28-programmer-HX078-ferry-duplicates-1200-review.json",
       "accepted_sha": null,
-      "implementation_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-      "review_ready_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+      "implementation_head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+      "review_ready_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
       "local_review_accepted": false,
       "local_accepted_sha": null,

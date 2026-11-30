@@ -1,0 +1,113 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "pr": 522,
+  "parent_pr": 521,
+  "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+  "tree_sha": "c84e11823eb0bf9b792622444120b39ca2d39665",
+  "result": "local_programmer_checks_passed",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "verified_at": "2026-11-30T05:41:20.157Z",
+  "criteria": [
+    "VTT-AC01",
+    "VTT-AC06",
+    "VTT-AC08",
+    "VTT-AC12"
+  ],
+  "checks": {
+    "typescript": "passed_on_exact_source",
+    "vite_production_with_https": "passed",
+    "vtt_sites_bundle": "passed",
+    "browser_production_https": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "browser_existing_room_scenarios": {
+      "executed": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "modes": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy"
+      ]
+    },
+    "temporary_worker_d1_browser": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "permanent_case": false,
+      "result": {
+        "mode": "bundled Sites Worker and Miniflare D1",
+        "anonymousMaster": true,
+        "twoIndependentGuestBrowsers": true,
+        "cachedResume": true,
+        "privateFileLatestTurn": true,
+        "oldInvitationStillWorks": true,
+        "invalidPrivateFileKeepsEditor": true,
+        "independentNewRoom": true,
+        "confirmedPosition": "0,1"
+      }
+    },
+    "full_ci": {
+      "status": "in_progress",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46360914959"
+    },
+    "hosted_sites_runtime": "not_run"
+  },
+  "visible_evidence": {
+    "master": "agent-work/evidence/HX-BL-078/f11-94a7772/master-after-file.jpg",
+    "player": "agent-work/evidence/HX-BL-078/f11-94a7772/player-same-link.jpg",
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "before": {
+      "opening": "required ChatGPT sign-in on the hosted Worker path",
+      "editor_export": "ordinary map JSON"
+    },
+    "after": {
+      "opening": "no sign-in in local bundled Worker",
+      "import": "older private file resumed latest 0,1; two guests still connected",
+      "new_game": "two distinct D1 records and invitations"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Playwright production HTTPS, test/browser/vtt-production-preview.mjs",
+    "scenario": "Classic fixture: older private master JSON in a clean browser retains the current position and invitation, while an invalid file stays in the editor. Ordinary JSON carries no master access.",
+    "reuse_or_new_reason": "Extended the one existing production HTTPS scenario that already used two independent games, cached restores and a stable invitation. No duplicate suite or case.",
+    "count_source": "Exact Git diff 6fbec195..94a7772: one edited existing executable browser scenario"
+  }
+}
