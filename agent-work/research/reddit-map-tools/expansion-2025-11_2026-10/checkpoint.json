@@ -16,12 +16,13 @@
     "Solo_Roleplaying",
     "WWN",
     "OSE",
-    "Mausritter"
+    "Mausritter",
+    "KnaveRPG"
   ],
   "next": {
     "queue": 4,
-    "subreddit": "KnaveRPG",
-    "procedure": "Проверить r/KnaveRPG за 01.11.2025–31.10.2026 UTC одним срезом. Использовать архив, тематический и реестровый поиск, отдельно проверить HexCrawl.ru, сохранить свидетельства и сравнение с диапазонами мест."
+    "subreddit": "PirateBorg",
+    "procedure": "Обработать весь доступный годовой корпус r/PirateBorg за 01.11.2025–31.10.2026 UTC, сверить региональные карты, инструменты, кросспосты и авторов. Применить сохранение по сообществам; по возможности объединять 2–3 небольших соседних сабреддита за запуск."
   },
   "source_order": [
     [
@@ -97,7 +98,7 @@
   "excluded_until_separate_update": "November 2026",
   "community_log": "r-hexcrawl-coverage.json",
   "progress": {
-    "communities_reviewed": 10,
+    "communities_reviewed": 11,
     "planned_communities": 33,
     "independent_new_author_tool_pairs": 75,
     "unique_new_tools": 13,
@@ -113,13 +114,22 @@
     "r-solo_roleplaying-coverage.json",
     "r-wwn-coverage.json",
     "r-ose-coverage.json",
-    "r-mausritter-coverage.json"
+    "r-mausritter-coverage.json",
+    "r-knaverpg-coverage.json"
   ],
-  "as_of": "2026-11-30T11:34:44.911Z",
+  "as_of": "2026-11-30T11:57:41.541Z",
   "last_completed": {
-    "subreddit": "Mausritter",
-    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-mausritter-coverage.json",
-    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-mausritter-evidence.json",
-    "result_ref": "agent-work/research/runs/2026-11-30-reddit-mausritter-1430.json"
+    "subreddit": "KnaveRPG",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-knaverpg-coverage.json",
+    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-knaverpg-evidence.json",
+    "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-knaverpg-coverage.json"
+  },
+  "batching_policy": {
+    "updated_on": "2026-11-30",
+    "preferred_small_consecutive_communities": 2,
+    "optional_max_if_feasible": 3,
+    "unit": "Годовой срез сообщества",
+    "persist": "Сохранять результат и контрольную точку по порядку после каждого сообщества. Доступный архив можно собирать параллельно.",
+    "exception": "Крупные сообщества и проблемы источников требуют ограничить параллельное исследование, сохраняя точные остатки."
   }
 }
