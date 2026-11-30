@@ -5365,13 +5365,13 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing",
+    "run_id": "2026-11-30-reddit-pathfinder2e-2030",
     "role": "research_agent",
     "status": "checkpoint",
     "branch": "agent-operations",
-    "base_sha": "374c023b99da8ce0ac03ad66d426b4622eead886",
-    "artifact_commit_sha": "0859b4239ec99eb295ebb999f9141ce35c39b126",
-    "result_ref": "agent-work/research/runs/2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing.json",
+    "base_sha": "1e23285a47e5aa24a93400a53dd294f3ef82f2c5",
+    "artifact_commit_sha": "9cba57388eb9f589701d7e96611564cabb3de33a",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-2030.json",
     "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
@@ -5383,24 +5383,45 @@
     "registry_verified_total": 283,
     "registry_delta": 0,
     "ranking_changed": false,
-    "stop_reason": "Годовой полнотекстовый API-запрос не прошёл. Подтверждён доступ к спискам по датам и комментариям по ID ветки.",
-    "next_step": "Продолжить r/Pathfinder2e годовым проходом 01.11.2025–31.10.2026 UTC. Собрать доступный индекс постов страницами, проверить тему и реестр названий/доменов (включая HexCrawl.ru), затем загрузить комментарии тематических и инструментальных веток по ID. Искать независимые свидетельства также за пределами этих веток. Сохранить точный охват, пропуски и кандидатов. Поштучные окна использовать для проверки существенных пропусков. При блокере собирать следующие сообщества независимо, вести дедупликацию и сводку по прежнему порядку.",
+    "stop_reason": "Десять месяцев корпуса постов имеют незакрытый остаток. Общий комментарийный проход вне выбранных веток остаётся частичным. Точные курсоры сохранены.",
+    "next_step": "Догрузить незавершённые месяцы r/Pathfinder2e по UTC-курсорам годового индекса, сохранив декабрь 2025 и февраль 2026. При повторных тайм-аутах архива собрать r/Pathfinder_RPG независимо. Из r/Pathfinder2e проверить комментарии остальных релевантных веток, повторы по 1ub5e2t и 1q5z7il и тематические/именные совпадения вне веток. После закрытия охвата провести общую дедупликацию по порядку очереди и пересчитать диапазоны.",
     "automation_health": {
       "research": {
         "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
         "enabled": true,
-        "recorded_status": "in_progress",
-        "checked_at": "2026-11-30T16:39:03.394Z"
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "timezone": "Europe/Moscow",
+        "last_run": {
+          "id": "1a257782-7614-8325-975c-ee582624d706",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-11-30T17:30:00Z",
+          "started_at": "2026-11-30T17:28:55.268936Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "checked_at": "2026-11-30T17:38:53.306Z"
       },
       "main_team": {
         "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
         "enabled": true,
-        "recorded_status": "completed",
-        "checked_at": "2026-11-30T16:39:03.394Z"
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "timezone": "Europe/Moscow",
+        "last_run": {
+          "id": "963118f8-4ce8-832e-93ae-3b9da8fc6a04",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-11-30T17:00:00Z",
+          "started_at": "2026-11-30T16:59:36.235614Z",
+          "completed_at": "2026-11-30T17:13:56.993717Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "checked_at": "2026-11-30T17:38:54.184Z"
       }
     },
     "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "updated_at": "2026-11-30T17:07:14.327Z",
+    "updated_at": "2026-11-30T17:42:54.368Z",
     "archive_pilot_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-pilot-2026-10-25.json",
     "archive_pilot_counts": {
       "posts": 173,
@@ -5426,7 +5447,28 @@
         "remaining_intervals": 2
       }
     },
-    "collection_route_ref": "agent-work/research/runs/2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing.json"
+    "collection_route_ref": "agent-work/research/runs/2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing.json",
+    "annual_index_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-annual-index-2026-11-30.json",
+    "annual_scan_summary": {
+      "post_index_unique": 5895,
+      "archive_post_estimate": 15676,
+      "complete_post_months": [
+        "2025-12",
+        "2026-02"
+      ],
+      "comments_checked_in_targeted_trees": 171,
+      "comment_trees": 17,
+      "archive_comment_estimate": 430018,
+      "thematic_post_hits": 73,
+      "registry_post_hits": 128,
+      "registry_external_tools_screened": 283,
+      "owner_product_hits": 0,
+      "new_context_records": 13,
+      "independent_pairs_pending": 7,
+      "independent_pairs_added": 0,
+      "registry_new_tools": 0,
+      "registry_total": 283
+    }
   },
   "latest_ranking_activation": {
     "run_id": "2026-11-06-strategist-rating14-activation",
