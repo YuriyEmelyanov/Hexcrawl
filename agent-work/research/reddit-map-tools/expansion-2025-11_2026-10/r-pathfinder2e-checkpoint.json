@@ -5,8 +5,8 @@
     "start_inclusive_utc": "2025-11-01T00:00:00Z",
     "end_exclusive_utc": "2026-11-01T00:00:00Z"
   },
-  "status": "checkpoint_archive_still_blocked_three_ambiguities_resolved",
-  "generated_at": "2026-11-30T14:36:49.984Z",
+  "status": "archive_date_window_pilot_partial",
+  "generated_at": "2026-11-30T15:44:14.196Z",
   "archive": {
     "source": "Arctic Shift",
     "complete": false,
@@ -51,10 +51,12 @@
     "observed_errors": [
       "Timeout. Maybe slow down a bit",
       "Too many requests",
-      "Timeout. Maybe slow down a bit (full-year and monthly comment retry)"
+      "Timeout. Maybe slow down a bit (full-year and monthly comment retry)",
+      "Timeout. Maybe slow down a bit (date-only pilot windows)"
     ],
     "cause_status": "confirmed_provider_responses",
-    "direct_reddit_browser": "explicit bot access denial on direct thread; search-indexed public content and primary product sources used instead"
+    "direct_reddit_browser": "explicit bot access denial on direct thread; search-indexed public content and primary product sources used instead",
+    "date_window_pilot_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-pilot-2026-10-25.json"
   },
   "thematic_and_registry_pass": {
     "thematic_post_search": "75 union posts screened; 27 retained in thematic screen",
@@ -74,6 +76,18 @@
         "1oussjc Ruddie",
         "1wwwamg Jadewe_"
       ]
+    },
+    "date_window_pilot": {
+      "counts": {
+        "posts": 173,
+        "comments": 3895,
+        "matching_records": 80,
+        "completed_windows": 62,
+        "failed_windows": 22
+      },
+      "registry_entries_screened_in_covered_windows": 283,
+      "owner_product_screened_in_covered_windows": true,
+      "creator_cases": 1
     }
   },
   "ranking_effect": {
@@ -83,13 +97,9 @@
     "baseline_and_completed_comparisons_preserved": true
   },
   "exact_continuation": [
-    "Resume Arctic Shift only after the rate limit resets; do not repeat already resolved ID lookups or the selftext=hex post corpus.",
-    "Complete bounded post title searches and retain post counts/ID hashes.",
-    "Run comment thematic searches in bounded windows for hex map, hexcrawl, hexploration and regional map, splitting any 100-result windows.",
-    "Run the full 283-entry registry name/domain pass in bounded term batches and check HexCrawl.ru identically.",
-    "Deduplicate in queue order and update annual/monthly comparisons only after the slice is complete; then continue to r/Pathfinder_RPG.",
-    "Identify the creation tools for Ruddie post 1oussjc and Jadewe_ post 1wwwamg from comments or author follow-up; do not infer from appearance.",
-    "Do not recheck Harrow Court regional scope, MazuFFXI independence or KingmakerTools L1 unless new contradictory evidence appears."
+    "Продолжить r/Pathfinder2e по сохранённым интервалам UTC: сначала закрыть пропуски 25–31 октября короткими запросами Arctic без полнотекстового фильтра, затем пройти остальные даты. Повторять поиск по словарю локально. После сверки контекста и дедупликации пересчитать исследовательские сравнения и перейти к r/Pathfinder_RPG.",
+    "Самостоятельные отчёты Ruddie и Jadewe_ остаются без инструмента после чтения доступных веток. Искать только при наличии нового первичного следа.",
+    "Проверить региональный гекс-контекст для Ports_VGC и Big_Chair1, если появится опубликованный пример."
   ],
   "needs_owner_action": false,
   "partial_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",

@@ -70,3 +70,5 @@ r/shadowdark дал 11 новых пар автор–инструмент. Inka
 - Confirmed pending pairs: `ingomon|inkarnate` (editable regional Harrow Court hex map) and `mazuffxi|hexroll` (independent PF2e SCROLL use).
 - KingmakerTools is history/L2 only: its primary repository uses fixed Stolen Lands sheets for reconnoiter/claim and kingdom bookkeeping, not regional-map creation.
 - Seven independent pair candidates are now confirmed; none entered the annual/monthly ranking before the community is complete. Remaining attribution gaps: Ruddie and Jadewe_.
+
+30.11.2026. В тестовой неделе r/Pathfinder2e датированные запросы Arctic Shift дали 173 поста и 3895 комментариев. Сохранены успешные интервалы и пропуски, а также авторская публикация Fantasy World Generator. Для продолжения брать следующий непроверенный интервал из [журнала](r-pathfinder2e-archive-pilot-2026-10-25.json).
