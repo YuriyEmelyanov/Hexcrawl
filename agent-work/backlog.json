@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T13:26:31.358Z",
+  "updated_at": "2026-11-30T14:06:45.627Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3966,24 +3966,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "После полного CI на c1784f9. Независимая проверка всех трёх воспроизведений F522-F11-010/011 в одном пакете. Сверить приглашение, последний ход, число комнат и карту исходной вкладки, затем контрольное восстановление F522-F11-008/009.",
+      "next_step": "Программисту исправить F522-F11-010/012 одним пакетом: повтор после 503 с ещё не активированным резервом должен находить ту же действующую игру, что новая вкладка; истёкший первый резерв сохраняет загруженную карту; повтор соединения после сбоя не создаёт ещё одну комнату. На новом SHA повторить эти три случая и предыдущие три воспроизведения.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T13:26:31.358Z",
+      "updated_at": "2026-11-30T14:06:45.627Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "awaiting_exact_ci",
+      "execution_state": "changes_requested",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "reviewer",
-      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-consistent-recovery.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-consistent-recovery-reviewer.json",
+      "next_role": "programmer",
+      "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1700.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4058,7 +4058,7 @@
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
       "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/f11-consistent-recovery-c1784f9/verification.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4074,23 +4074,20 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "in_progress",
+      "checks_status": "success",
       "review_submission": "review_ready",
-      "score_assessment_ref": null,
-      "review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/score-assessment.json",
+      "review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1700.json",
       "review_findings": [
         "F522-F11-010",
-        "F522-F11-011"
+        "F522-F11-012"
       ],
-      "reviewed_sha": "9ab1555b5479c897d259af3380283ca817a18931",
-      "previous_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
+      "reviewed_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+      "previous_result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-consistent-recovery.json",
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
-      "addressed_findings_pending_review": [
-        "F522-F11-010",
-        "F522-F11-011"
-      ],
+      "addressed_findings_pending_review": [],
       "publication_authorized": false,
       "external_dependency": {
         "status": "sites_deployment_validation_pending",
@@ -4099,13 +4096,14 @@
         "remote_review_completed": false,
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
-      "local_review_completed": false,
-      "review_completed": false,
+      "local_review_completed": true,
+      "review_completed": true,
       "verified_findings": [
         "F522-F11-006",
         "F522-F11-007",
         "F522-F11-008",
-        "F522-F11-009"
+        "F522-F11-009",
+        "F522-F11-011"
       ],
       "delivery_validation_plan_ref": "agent-work/results/2026-11-27-HX078-vtt-https-ci-plan.json",
       "candidate_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
@@ -4119,19 +4117,67 @@
         "suites": [
           {
             "suite": "test/browser/vtt-production-preview.mjs",
-            "scenario": "Сквозной VTT через HTTPS: выбор игры из приватного файла и копия вкладки с незавершённым импортом.",
-            "risk": "Ошибочный выбор комнаты при повторном открытии и потеря ожидающего импорта в исходной вкладке."
+            "scenario": "Существующий HTTPS-сценарий проверяет повторный вход после приватного импорта и изоляцию ожидающего повтора черновика при обычном импорте в копии."
           }
         ],
-        "reuse_or_new_reason": "Расширен существующий сквозной HTTPS-сценарий. Истечение резерва проверено временной диагностикой с локальной D1, без дополнительного постоянного сценария.",
-        "count_source": "diff базы и проверенного SHA, один существующий сквозной сценарий production-https."
+        "reuse_or_new_reason": "Реальные риски F522-F11-010/011 покрыты расширением существующего сквозного сценария; временные диагностики резерва не подсчитаны как постоянные тесты.",
+        "count_source": "diff 9ab1555..c1784f9; один логический сценарий VTT HTTPS."
       },
-      "review_status": "awaiting_exact_ci",
-      "review_verdict": "pending_independent_review",
-      "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/verification.json",
-      "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1600-programmer.json",
-      "score_assessment": null,
-      "score_assessment_status": "pending_independent_review",
+      "review_status": "changes_requested",
+      "review_verdict": "changes_requested",
+      "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json",
+      "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
+      "score_assessment": {
+        "task_id": "HX-BL-078",
+        "pr": 522,
+        "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+        "tree_sha": "6e20107be9121850d5517d03e15597e9055cd582",
+        "model_version": "1.3-rc8",
+        "level": "L2",
+        "status": "insufficient_evidence",
+        "delta": null,
+        "confirmed_increment": 0,
+        "publication_accounting": "not_due_unpublished",
+        "method": "Сверка формулы 1.3-rc8, действующего L2 и VTT-AC01/03/06/08/12; веса и достигнутые значения L1 не переносились.",
+        "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+        "current_score_ref": "agent-work/score/current-score.json",
+        "criteria": [
+          {
+            "criterion_id": "S04-C03",
+            "before": {
+              "grade": null,
+              "points": null
+            },
+            "after": {
+              "grade": null,
+              "points": null
+            },
+            "delta": null,
+            "evidence": [
+              "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46427993897",
+              "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json"
+            ],
+            "limit": "Базовое разделение видов проверено локально. Размещённый пакет и вес L2 не подтверждены."
+          },
+          {
+            "criterion_id": "S02-C05",
+            "before": {
+              "grade": null,
+              "points": null
+            },
+            "after": {
+              "grade": null,
+              "points": null
+            },
+            "delta": null,
+            "evidence": [
+              "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json"
+            ],
+            "limit": "Сохранность на пути истёкшего резерва блокируется F522-F11-010 и F522-F11-012."
+          }
+        ]
+      },
+      "score_assessment_status": "insufficient_evidence",
       "tree_sha": "6e20107be9121850d5517d03e15597e9055cd582",
       "evidence_path": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
       "result_path": "agent-work/results/2026-11-28-programmer-HX078-ferry-duplicates-1200.json",
@@ -4186,11 +4232,11 @@
       "integration_tree_sha": "bada744caeb377279583837f6cf008ba92822f9b",
       "integration_sha": null,
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
-      "reviewed_head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+      "reviewed_head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
       "published": false,
       "open_review_findings": [
         "F522-F11-010",
-        "F522-F11-011"
+        "F522-F11-012"
       ],
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_unpublished",
@@ -4198,8 +4244,8 @@
       "next_step_authorization": "approved_existing_HX078_local_review_fixes",
       "owner_sites_publication_and_audience_pending": true,
       "confirmed_publication_blocker": "Проверка на выбранных ChatGPT Сайтах и отдельное разрешение владельца на выпуск конкретного пакета.",
-      "visible_progress": "Исправлены оба замечания VTT в одном пакете. Повторное открытие редактора продолжает явно выбранную игру, истёкший резерв после 503 перепроверяет действующие комнаты, импорт в копии вкладки оставляет карту и повтор подключения в исходной.",
-      "reviewed_at": "2026-11-30T13:06:36.442Z",
+      "visible_progress": "Три исходных сценария воспроизведены успешно на c1784f9 и в связном пакете. Проверка смежных переходов выявила, что актуальный неактивированный резерв может скрыть правильную игру, истёкший первый резерв теряет карту в новой вкладке, а повтор после сбоя резервного подключения может создать лишнюю комнату.",
+      "reviewed_at": "2026-11-30T14:06:45.627Z",
       "parent_pr_acceptance": {
         "pr": 519,
         "accepted_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
@@ -4225,8 +4271,8 @@
       "current_review_preliminary_score_delta": 0,
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
-      "current_score_assessment_ref": null,
-      "next_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-consistent-recovery-reviewer.json",
+      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/score-assessment.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -4712,6 +4758,45 @@
         },
         "next_role": "reviewer",
         "next_step": "После полного CI на c1784f9. Независимая проверка всех трёх воспроизведений F522-F11-010/011 в одном пакете. Сверить приглашение, последний ход, число комнат и карту исходной вкладки, затем контрольное восстановление F522-F11-008/009."
+      },
+      "latest_f11_review_c1784f9": {
+        "task_id": "HX-BL-078",
+        "role": "reviewer",
+        "run_id": "2026-11-30-reviewer-HX078-F11-1700",
+        "status": "changes_requested",
+        "branch": "agent/hx078-f11-resume",
+        "pr": 522,
+        "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+        "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+        "tree_sha": "6e20107be9121850d5517d03e15597e9055cd582",
+        "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1700.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json",
+        "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/score-assessment.json",
+        "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/resumed-selected-game.jpg",
+        "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46427993897",
+        "next_role": "programmer",
+        "next_step": "Программисту исправить F522-F11-010/012 одним пакетом: повтор после 503 с ещё не активированным резервом должен находить ту же действующую игру, что новая вкладка; истёкший первый резерв сохраняет загруженную карту; повтор соединения после сбоя не создаёт ещё одну комнату. На новом SHA повторить эти три случая и предыдущие три воспроизведения.",
+        "automation_health": {
+          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+          "start": {
+            "at": "2026-11-30T14:02:00.109Z",
+            "status": "checked",
+            "method": "automations.peek",
+            "is_enabled": true
+          },
+          "end": {
+            "at": "2026-11-30T14:06:45.627Z",
+            "status": "checked",
+            "method": "automations.peek",
+            "is_enabled": true
+          },
+          "restoration_attempted": false,
+          "restoration_performed": false,
+          "errors": []
+        },
+        "release_authorized": false
       }
     }
   ],
