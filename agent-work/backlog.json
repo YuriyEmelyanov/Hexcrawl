@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T09:14:10.292Z",
+  "updated_at": "2026-11-30T10:06:13.929Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3927,24 +3927,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Дождаться завершения обязательного Check на SHA 57bdbd2. Затем проверяющий независимо проходит обычный вход, смену карты при задержанном ответе, сбои сервера и отказ записи в кэш. Сверяет карту, позицию и прежнюю ссылку двух игроков.",
+      "next_step": "Программисту закрыть F522-F11-006 и F522-F11-007 в одном пакете. Сохранить подтверждённый снимок при совместном отказе кэша и сети и не оставлять недоступную комнату после отменённого входа. Повторить весь сценарий восстановления, затем передать точный SHA на независимую проверку.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T09:14:10.292Z",
+      "updated_at": "2026-11-30T10:06:13.929Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "awaiting_exact_ci",
+      "execution_state": "changes_requested",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "reviewer",
-      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-1200.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-1200-reviewer.json",
+      "next_role": "programmer",
+      "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4035,7 +4035,7 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "in_progress",
+      "checks_status": "passed",
       "review_submission": {
         "state": "review_ready",
         "role": "reviewer",
@@ -4046,10 +4046,10 @@
         "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-fixes-1000-reviewer.json"
       },
       "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-94a7772/score-assessment.json",
-      "review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1100.json",
+      "review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
       "review_findings": [
         {
-          "id": "F522-F11-004",
+          "id": "F522-F11-006",
           "severity": "P2",
           "status": "open_blocks_acceptance",
           "criteria": [
@@ -4058,33 +4058,34 @@
             "VTT-AC08",
             "VTT-AC12"
           ],
-          "source": "src/App.tsx:16076–16105,16326–16334",
-          "steps": [
-            "Открыть игру на Classic, оставить двух игроков на исходной ссылке.",
-            "В редакторе начать «Новую игру», задержать успешный POST /open, открыть обычный JSON с другой картой.",
-            "После успешного импорта разрешить ответ и перезагрузить редактор."
+          "source": [
+            "src/App.tsx:16171–16186",
+            "scripts/vtt-preview/ui.mjs:410–425"
           ],
-          "expected": "Поздний ответ не меняет данные или привязку текущего документа. Редактор после обновления сохраняет результат импорта или штатное состояние обычной карты без привязки к запоздалой комнате.",
-          "observed": "Обычная карта открылась на −3,5. После позднего ответа и обновления вернулась исходная карта на 0,1, повторный вход открыл комнату из запоздалого ответа. Повтор с тем же файлом и иной выбранной клеткой дал 1,1 → 0,1."
+          "scenario": "Мастер загружает действительный приватный JSON в чистом браузере. Проверка /open проходит. Запись снимка в хранилище confirmed-rooms недоступна, затем запрос /state временно отвечает 503.",
+          "expected": "Доступный ранее подтверждённый снимок и карта сохраняются и остаются пригодны для просмотра или явного повтора. Показывается честный статус, управление отключено до соединения.",
+          "observed": "После перехода на /master позиция — и маркеров 0. Локальный черновик уже очищен. При возврате /state мастер видит 0,1 и прежнюю ссылку.",
+          "control": "Если отключён только /state, позиция видна из проверенного кэша. Если отказывает только запись, открывается живая комната с предупреждением."
         },
         {
-          "id": "F522-F11-005",
+          "id": "F522-F11-007",
           "severity": "P2",
           "status": "open_blocks_acceptance",
           "criteria": [
+            "VTT-R01",
             "VTT-R10",
             "VTT-AC12"
           ],
-          "source": "src/App.tsx:16141–16158",
-          "steps": [
-            "Экспортировать корректный приватный JSON из живой комнаты и подтвердить следующий ход.",
-            "Открыть файл в чистом браузере с контролируемой ошибкой QuotaExceededError только на записи хранилища confirmed-rooms. Нажать «Повторить подключение»."
+          "source": [
+            "src/App.tsx:16073–16125",
+            "scripts/vtt-sites/worker.mjs:122–128"
           ],
-          "expected": "После успешной проверки сервером открывается актуальная живая комната с прежней ссылкой. Ошибка локального сохранения обозначается отдельно.",
-          "observed": "Две проверки /open вернули HTTP 200. Редактор оба раза остался на / и объявил живую комнату недоступной. Мастер и игроки в исходной комнате продолжили получать состояние."
+          "scenario": "Мастер нажимает «Новая игра». Worker завершает создание комнаты, но ответ пока не доставлен браузеру. Мастер импортирует другую обычную карту, после чего приходит успешный ответ.",
+          "expected": "Заменённая операция не привязывается к новому документу и не оставляет недоступную запись, которая занимает слот комнат. Прежняя комната и игроки сохраняются.",
+          "observed": "Редактор продолжает показывать новую карту, вкладка запоздавшего запуска закрыта, до комнаты не дошёл ни один мастер. В базе осталось две комнаты вместо одной. В Worker установлен общий лимит 64 и нет пути удаления такой записи. Достижение лимита не проверялось."
         }
       ],
-      "reviewed_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+      "reviewed_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
       "previous_result_ref": "agent-work/results/2026-11-28-reviewer-HX078-integration-dry-run-1000.json",
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
@@ -4102,7 +4103,7 @@
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
       "local_review_completed": true,
-      "review_completed": false,
+      "review_completed": true,
       "verified_findings": [
         {
           "id": "F519-RESTORE-004",
@@ -4189,10 +4190,10 @@
         "reuse_or_new_reason": "Расширен существующий сценарий, в котором уже есть две комнаты и два браузера по старой ссылке. Проверка записи IndexedDB выполнена в целевой однодоменной сборке с D1.",
         "count_source": "git diff 809100d..57bdbd2 и сопоставление одного логического сценария npm run test:browser:vtt-production."
       },
-      "review_status": "awaiting_exact_ci",
-      "review_verdict": null,
-      "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-recheck-809100d/verification.json",
-      "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1100-programmer.json",
+      "review_status": "changes_requested",
+      "review_verdict": "changes_requested",
+      "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-57bdbd2/verification.json",
+      "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
       "score_assessment": null,
       "score_assessment_status": "insufficient_evidence",
       "tree_sha": "f0993266c94a487e9223cf8986aee184d7f7ef80",
@@ -4249,7 +4250,7 @@
       "integration_tree_sha": "b939755c4085f934bca526308b5112ea499ebc3e",
       "integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
-      "reviewed_head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+      "reviewed_head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
       "published": false,
       "open_review_findings": [
         {
@@ -4306,8 +4307,8 @@
       "current_review_preliminary_score_delta": 0,
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/score-assessment.json",
-      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-recheck-809100d/verification.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-1200-reviewer.json",
+      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-57bdbd2/verification.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -4442,6 +4443,41 @@
             "at": "2026-11-30T09:14:10.292Z",
             "method": "automations.peek",
             "status": "checked",
+            "is_enabled": true
+          },
+          "restoration_attempted": false,
+          "restoration_performed": false,
+          "errors": []
+        }
+      },
+      "latest_f11_review_57bdbd2": {
+        "task_id": "HX-BL-078",
+        "role": "reviewer",
+        "run_id": "2026-11-30-reviewer-HX078-F11-1300",
+        "status": "changes_requested",
+        "branch": "agent/hx078-f11-resume",
+        "pr": 522,
+        "head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+        "tree_sha": "f0993266c94a487e9223cf8986aee184d7f7ef80",
+        "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+        "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-57bdbd2/verification.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
+        "next_role": "programmer",
+        "next_step": "Программисту закрыть F522-F11-006 и F522-F11-007 в одном пакете. Сохранить подтверждённый снимок при совместном отказе кэша и сети и не оставлять недоступную комнату после отменённого входа. Повторить весь сценарий восстановления, затем передать точный SHA на независимую проверку.",
+        "release_authorized": false,
+        "automation_health": {
+          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+          "start": {
+            "at": "2026-11-30T10:01:36.875Z",
+            "status": "checked",
+            "method": "automations.peek",
+            "is_enabled": true
+          },
+          "end": {
+            "at": "2026-11-30T10:06:13.929Z",
+            "status": "checked",
+            "method": "automations.peek",
             "is_enabled": true
           },
           "restoration_attempted": false,
