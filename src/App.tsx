@@ -12831,16 +12831,16 @@ export function App() {
     const minBaseX = Math.min(...all.map((h) => toPixel(h.q, h.r).x));
     const minBaseY = Math.min(...all.map((h) => toPixel(h.q, h.r).y));
     const segments = renderRoadSegments(roads, (HEX_SIZE * SQRT3) / 2 - minBaseX, HEX_SIZE - minBaseY);
-    const ferryPairs = new Set(crossings.filter(crossing => crossing.kind === 'ferry')
+    const splitCrossingSegments = new Set(crossings.filter(({kind}) => kind === 'ferry' || kind === 'ford')
       .map(crossing => `${crossing.roadId}:${crossing.roadSegmentKey}`));
-    const renderedFerries = new Set<string>();
-    // Older saves can contain both directions of one edge. Keep the same
-    // segment for the ferry's direction and for drawing its two approaches.
+    const drawnSegments = new Set<string>();
+    // Older saves can contain both directions of an edge. Use one direction
+    // for the crossing geometry and the approaches on both banks.
     return segments.filter(segment => {
       const key = `${segment.roadId}:${segment.segmentKey}`;
-      if (!ferryPairs.has(key)) return true;
-      if (renderedFerries.has(key)) return false;
-      renderedFerries.add(key);
+      if (!splitCrossingSegments.has(key)) return true;
+      if (drawnSegments.has(key)) return false;
+      drawnSegments.add(key);
       return true;
     });
   }, [positionedHexes, roads, crossings]);
@@ -16066,7 +16066,7 @@ export function App() {
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
       body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
         ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
-        crossingArtworkVersion: 3, routes: captureVttRoutes(), marks: captureVttMarks(),
+        crossingArtworkVersion: 4, routes: captureVttRoutes(), marks: captureVttMarks(),
         pois: captureVttPois(), masterLines: captureVttMasterLines()
       })})
     });

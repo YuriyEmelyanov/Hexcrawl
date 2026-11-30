@@ -1009,6 +1009,57 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
   }
 }
 
+async function verifyLegacyFord(browser) {
+  const preview = await startEditorPreview({playerPort: 0});
+  try {
+    const views = [];
+    for (const reverseCopy of [false, true]) {
+      const masterContext = await browser.newContext();
+      const playerContext = await browser.newContext();
+      try {
+        const [editor, player] = await Promise.all([masterContext.newPage(), playerContext.newPage()]);
+        const fixture = JSON.parse(await readFile(new URL('../fixtures/e5-river-editor.json', import.meta.url), 'utf8'));
+        const segments = fixture.map.roads[0].segments;
+        const segment = segments[0];
+        assert.equal(fixture.map.crossings[0].kind, 'ford');
+        if (reverseCopy) segments.push({...segment, from: segment.to, to: segment.from});
+        await editor.goto(preview.editorUrl);
+        await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+        await editor.locator('input[type=file]').setInputFiles({name: 'legacy-ford.json', mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify(fixture))});
+        await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
+        const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+        const [master] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
+        const invite = master.locator('#join');
+        await invite.waitFor();
+        await player.goto(await invite.getAttribute('href'));
+        await player.waitForFunction(() => document.querySelector('#position').value === '0,0');
+        const view = await player.evaluate(async () => {
+          const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
+          return response.json();
+        });
+        const [ford] = view.marks.filter(mark => mark.kind === 'ford');
+        assert.ok(ford);
+        const strokes = view.routes.filter(route => route.kind === 'road');
+        assert.equal(strokes.filter(route => route.faded).length, 1, 'one faded ford stroke');
+        assert.equal(await player.locator('#map [data-route-kind="road"].route-faded').count(), 1);
+        if (reverseCopy && process.env.VTT_EVIDENCE_DIR) {
+          await player.locator('#map').evaluate((map, crossing) =>
+            map.setAttribute('viewBox', [crossing.x - 60, crossing.y - 45, 120, 90].join(' ')), ford);
+          await player.locator('#map').screenshot({path: join(process.env.VTT_EVIDENCE_DIR, 'legacy-ford-player.jpg'), quality: 72});
+        }
+        views.push({ford, strokes});
+      } finally {
+        await Promise.all([masterContext.close(), playerContext.close()]);
+      }
+    }
+    assert.deepEqual(views[1], views[0], 'the reverse copy does not alter ford or approach geometry');
+    console.log(JSON.stringify({mode: 'ford-legacy-reversed-copy', fadedStrokes: 1, sameApproaches: true}));
+  } finally {
+    await preview.close();
+  }
+}
+
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
   headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
 try {
@@ -1018,6 +1069,7 @@ try {
   await verifyPairedPois(browser);
   await verifyTrailFerry(browser);
   await verifyTrailFerry(browser, true);
+  await verifyLegacyFord(browser);
 } finally {
   await browser.close();
 }
