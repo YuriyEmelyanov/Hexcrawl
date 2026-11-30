@@ -490,12 +490,21 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       await editor.locator('svg[data-render-phase="ready"]').waitFor();
       assert.equal(await editor.locator('[data-fine-step]').inputValue(), '6');
       assert.equal(await cameraZoom(), nativeZoom, 'restoring a legacy map preserves the current native camera');
-      await editor.unroute('**/open', pendingEditorCheck);
-      const [restoredLegacyMaster] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
+      // Close the original tab without letting it verify the room. The
+      // same browser must still find this game from a new editor tab.
+      const reopenedEditor = await editor.context().newPage();
+      await editor.close();
+      await reopenedEditor.route('**/open', pendingEditorCheck);
+      await reopenedEditor.goto(editorUrl);
+      await reopenedEditor.getByRole('alert').filter({hasText:/Не удалось проверить комнату|Unable to check the room/}).waitFor();
+      await reopenedEditor.reload();
+      await reopenedEditor.getByRole('alert').filter({hasText:/Не удалось проверить комнату|Unable to check the room/}).waitFor();
+      await reopenedEditor.unroute('**/open', pendingEditorCheck);
+      const continueGame = reopenedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+      const [restoredLegacyMaster] = await Promise.all([reopenedEditor.waitForEvent('popup'), continueGame.click()]);
       await restoredLegacyMaster.locator('#join').waitFor();
       assert.equal(await restoredLegacyMaster.locator('#join').getAttribute('href'), previousLink);
       assert.equal(await restoredLegacyMaster.locator('#position').textContent(), '0,0');
-      await editor.clock.setFixedTime(new Date());
       await restoredLegacyMaster.close();
     }
     console.log(JSON.stringify({mode, fixture, contexts: contexts.length,

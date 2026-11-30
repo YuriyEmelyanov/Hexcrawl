@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttMapDraft, forgetVttMap, readVttMap, readVttMapDraft, rememberVttMap, vttRoomCacheKey, writeVttMap, writeVttMapDraft, writeVttRoom, writeVttRoomHandoff} from './vttMapCache';
+import {clearVttMapDraft, discardVttLaunchDraft, forgetVttMap, readVttLaunchDrafts, readVttMap, readVttMapDraft, rememberVttLaunchDraft, rememberVttMap, vttRoomCacheKey, writeVttLaunchDraft, writeVttMap, writeVttMapDraft, writeVttRoom, writeVttRoomHandoff} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -16120,6 +16120,8 @@ export function App() {
         }
         if (status === 'absent') {
           vttStagedRoom.current = undefined;
+          await discardVttLaunchDraft(vttPreview.url, staged.masterKey).catch(() => {});
+          if (discardSupersededLaunch()) return;
         } else if (status === 'active' || !masterKey) {
           if (staged.identity !== identity) {
             roomTab.close();
@@ -16176,9 +16178,9 @@ export function App() {
       if (discardSupersededLaunch()) return;
       const destination = new URL('/master#' + openedKey, vttPreview.url);
       if (!masterKey && Number.isSafeInteger(activationExpiresAt)) {
-        // Keep this separate from the confirmed binding. A reload can adopt
-        // the new room as soon as it is live, even before this tab sees it.
-        await writeVttMapDraft(vttPreview.url, {save, vttLaunch:{masterKey:openedKey, activationExpiresAt}}).catch(() => {
+        // Persist before opening the master tab, so a fresh editor can
+        // verify this launch after both original tabs have closed.
+        await writeVttLaunchDraft(vttPreview.url, {save, vttLaunch:{masterKey:openedKey, activationExpiresAt}}, isCurrent).catch(() => {
           if (isCurrent()) setVttCacheStatus('write-error');
         });
         if (discardSupersededLaunch()) return;
@@ -16208,6 +16210,7 @@ export function App() {
         // expires them if the reply or this best-effort cancellation is lost.
         void fetch(new URL('/open', vttPreview.url), {method:'DELETE',
           headers:{authorization:'Bearer ' + unclaimedKey}, keepalive:true}).catch(() => {});
+        void discardVttLaunchDraft(vttPreview.url, unclaimedKey).catch(() => {});
       }
       if (vttRoomLaunch.current === launch) vttRoomLaunch.current = undefined;
     }
@@ -16396,20 +16399,46 @@ export function App() {
   useEffect(() => {
     if (!vttPreview) return;
     let cancelled = false;
+    const parseLaunch = (draft: unknown) =>
+      isRecord(draft) && isRecord(draft.vttLaunch) && typeof draft.vttLaunch.masterKey === 'string'
+        && /^[A-Za-z0-9_-]{32}$/.test(draft.vttLaunch.masterKey)
+        && typeof draft.vttLaunch.activationExpiresAt === 'number' && Number.isSafeInteger(draft.vttLaunch.activationExpiresAt)
+        ? {save: draft.save, masterKey: draft.vttLaunch.masterKey, expiresAt: draft.vttLaunch.activationExpiresAt}
+        : undefined;
     const restore = async () => {
       try {
-        const [draft, cached] = await Promise.all([readVttMapDraft(vttPreview.url), readVttMap(vttPreview.url)]);
-        if (cancelled || (draft === undefined && cached === undefined)) return;
+        const [draft, cached, candidates] = await Promise.all([
+          readVttMapDraft(vttPreview.url), readVttMap(vttPreview.url), readVttLaunchDrafts(vttPreview.url)
+        ]);
+        if (cancelled) return;
         const record = cached && typeof cached === 'object' && 'save' in cached && 'masterKey' in cached ? cached : null;
         const staged = isRecord(draft) && isVttMasterSave(draft.vttMaster)
           ? {save: draft.save, layer: draft.vttMaster}
           : undefined;
-        const launch = isRecord(draft) && isRecord(draft.vttLaunch) && typeof draft.vttLaunch.masterKey === 'string'
-          && /^[A-Za-z0-9_-]{32}$/.test(draft.vttLaunch.masterKey)
-          && typeof draft.vttLaunch.activationExpiresAt === 'number' && Number.isSafeInteger(draft.vttLaunch.activationExpiresAt)
-          ? {save: draft.save, masterKey: draft.vttLaunch.masterKey, expiresAt: draft.vttLaunch.activationExpiresAt}
-          : undefined;
-        const launchStatus = launch ? await checkVttRoom(vttPreview.url, launch.masterKey) : undefined;
+        let launch = parseLaunch(draft);
+        let launchStatus = launch ? await checkVttRoom(vttPreview.url, launch.masterKey) : undefined;
+        if (draft === undefined) {
+          for (const candidate of candidates) {
+            const pending = parseLaunch(candidate);
+            if (!pending) continue;
+            const status = await checkVttRoom(vttPreview.url, pending.masterKey);
+            if (cancelled) return;
+            if (status === 'absent') await discardVttLaunchDraft(vttPreview.url, pending.masterKey).catch(() => {});
+            // A reservation alone does not replace a live game. An
+            // unreachable newer game must be retried before choosing an older one.
+            if (!launch || (launchStatus === 'absent' && status === 'reserved') || status === 'active' || status === 'unavailable') {
+              launch = pending;
+              launchStatus = status;
+            }
+            if (status === 'active' || status === 'unavailable') break;
+          }
+          if (launch && launchStatus !== 'absent') rememberVttLaunchDraft(vttPreview.url, launch.masterKey);
+        }
+        if (cancelled) return;
+        if (!launch && draft === undefined && cached === undefined) return;
+        if (draft !== undefined && launch && launchStatus === 'absent') {
+          await discardVttLaunchDraft(vttPreview.url, launch.masterKey).catch(() => {});
+        }
         if (cancelled) return;
         const activeLaunch = launchStatus === 'active' ? launch : undefined;
         const saved = staged ? staged.save : launch ? (activeLaunch || launchStatus === 'unavailable' ? launch.save : record?.save ?? launch.save)
@@ -16421,7 +16450,7 @@ export function App() {
           vttStagedRoom.current = {identity:vttMapIdentity(launchSave), masterKey:launch.masterKey, expiresAt:launch.expiresAt};
         }
         applySavedDocument(prepareSavedDocument(saved), false);
-        const launchSaved = !activeLaunch || await cacheVttMap(vttNativeSave(saved), activeLaunch.masterKey);
+        const launchSaved = !activeLaunch || await cacheVttMap(vttNativeSave(saved), activeLaunch.masterKey, () => !cancelled);
         if (!activeLaunch && (draft === undefined || launch) && typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
           try {
             const roomSave = record.save;
