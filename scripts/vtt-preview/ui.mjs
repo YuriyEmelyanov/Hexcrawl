@@ -1,6 +1,6 @@
 import {HEX_SIZE, toPixel, hexPoints, hexGridPath, getHexWidth, engravingLayout} from '/base-hex-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
-import {readVttRoom, writeVttRoom} from '/vtt-map-cache.mjs';
+import {readVttRoom, vttRoomCacheKey, writeVttRoom} from '/vtt-map-cache.mjs';
 
 const master = location.pathname === '/master';
 const modeLabels = {
@@ -23,8 +23,8 @@ const directionButtons = [];
 const key = ({q, r}) => `${q},${r}`;
 const catalog = await fetch('/engraving-catalog.json').then(response => response.json());
 const onboard = location.hash.slice(1);
+const announceLiveResume = master && onboard && new URLSearchParams(location.search).get('restored') === 'latest';
 if (master && onboard) {
-  get('resume-notice').hidden = new URLSearchParams(location.search).get('restored') !== 'latest';
   // Each master tab owns its room. A shared localStorage key would make two
   // concurrently open rooms overwrite each other's authority on reload.
   sessionStorage.setItem('vtt-preview-master', onboard);
@@ -35,8 +35,7 @@ const headers = master
   ? {authorization: 'Bearer ' + masterKey}
   : {'x-preview-room': location.pathname};
 const masterCache = masterKey && crypto.subtle
-  ? crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterKey)).then(async digest => {
-    const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  ? vttRoomCacheKey(masterKey).then(async key => {
     const stored = await readVttRoom(key).catch(() => null);
     return {key, stored: stored?.schema === 1 ? stored : null};
   }).catch(() => null) : Promise.resolve(null);
@@ -328,6 +327,7 @@ async function refresh() {
   if (!connected || !view || next.revision > view.revision || (next.revision === view.revision && progress.dataset.error)) {
     if (!master && !connected) commandError = '';
     connected = true;
+    if (announceLiveResume) get('resume-notice').hidden = false;
     delete progress.dataset.error;
     draw(next);
     if (master) {
@@ -408,6 +408,7 @@ async function followRoom() {
       if (master) {
         const wasConnected = connected;
         connected = false;
+        if (announceLiveResume) get('resume-notice').hidden = true;
         const cache = await masterCache;
         if (!connected) {
           const current = view ?? cache?.stored;

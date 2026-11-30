@@ -1,4 +1,4 @@
-import {candidateRoom, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView, serialiseRoom}
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView, serialiseRoom}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 
@@ -108,7 +108,7 @@ async function openRoom(request, env, url) {
         return json(409, {code: 'different-map', error: 'The room belongs to another map'});
       }
       if (input.verifyOnly === true) {
-        return json(200, {masterPath: '/master#' + room.masterKey, revision: room.state.revision});
+        return json(200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room)});
       }
       // An intervening proposal may have changed the revision. Rebuild the
       // artwork update from the latest room so the pending move survives.

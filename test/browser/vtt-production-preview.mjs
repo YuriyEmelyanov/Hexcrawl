@@ -224,11 +224,27 @@ try {
     await room.locator('#join').waitFor();
     return room;
   };
-  const restoredMaster = await reopen(editor);
+  let restoredMaster = await reopen(editor);
   const restoredSecond = await reopen(secondEditor);
   assert.ok(await restoredMaster.locator('#join').getAttribute('href') === playerLink, 'first editor keeps its own invitation');
   assert.ok(await restoredSecond.locator('#join').getAttribute('href') === secondPlayerLink, 'second editor keeps its own invitation');
   await Promise.all([waitPosition(restoredMaster, '0,0'), waitPosition(restoredSecond, '1,1')]);
+
+  await editor.route('**/open', async route => {
+    if (route.request().method() === 'POST') {
+      await route.fulfill({status: 503, json: {error: 'Room storage unavailable'}});
+    } else await route.continue();
+  });
+  await editor.bringToFront();
+  await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
+  await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
+  await editor.unroute('**/open');
+  await restoredMaster.close();
+  restoredMaster = await reopen(editor);
+  await waitPosition(restoredMaster, '0,0');
+  assert.equal(await restoredMaster.locator('#join').getAttribute('href'), playerLink,
+    'a failed new game does not detach the existing room after editor reload');
+  await waitPosition(player, '0,0');
 
   const peerContext = await browser.newContext({ignoreHTTPSErrors: true});
   const peer = await peerContext.newPage();
@@ -290,6 +306,7 @@ try {
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
     sameMapEditorRecovery: true, linkedEditorTabsIsolated: true, privateMasterFileReopened: true,
+    failedNewGameKeepsExistingRoom: true,
     olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');

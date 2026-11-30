@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttMapDraft, forgetVttMap, readVttMap, readVttMapDraft, rememberVttMap, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {clearVttMapDraft, forgetVttMap, readVttMap, readVttMapDraft, rememberVttMap, vttRoomCacheKey, writeVttMap, writeVttMapDraft, writeVttRoom} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -16068,10 +16068,9 @@ export function App() {
       const save = vttNativeSave(createSaveData());
       const identity = vttMapIdentity(save);
       const masterKey = !newGame && vttCachedRoom.current?.identity === identity ? vttCachedRoom.current.masterKey : undefined;
-      if (!masterKey) {
-        // Keep the map while a new room is opening. A reload must not
-        // associate the pending game with any earlier room on this map.
-        vttCachedRoom.current = undefined;
+      if (!masterKey && !vttCachedRoom.current) {
+        // Stage an unlinked map while its first room opens. An existing
+        // binding remains authoritative until a replacement is confirmed.
         forgetVttMap(vttPreview.url);
         await writeVttMapDraft(vttPreview.url, save).catch(() => setVttCacheStatus('write-error'));
       }
@@ -16142,11 +16141,16 @@ export function App() {
         return;
       }
       if (!response.ok) throw new Error('Room unavailable');
-      const {masterPath, revision} = await response.json();
-      if (masterPath !== '/master#' + layer.masterKey || !Number.isSafeInteger(revision)) throw new Error('Unexpected master room');
-      await cacheVttMap(save, layer.masterKey);
+      const {masterPath, snapshot} = await response.json();
+      if (masterPath !== '/master#' + layer.masterKey || !isVttSnapshot(snapshot)) throw new Error('Unexpected master room');
       const destination = new URL(masterPath, vttPreview.url);
-      if (revision > layer.snapshot.revision) destination.searchParams.set('restored', 'latest');
+      if (destination.origin === window.location.origin) {
+        // Sites shares the editor's IndexedDB with the room. Persist the
+        // verified view before leaving the editor, in case live reads fail.
+        await writeVttRoom(await vttRoomCacheKey(layer.masterKey), snapshot);
+      }
+      await cacheVttMap(save, layer.masterKey);
+      if (snapshot.revision > layer.snapshot.revision) destination.searchParams.set('restored', 'latest');
       vttPendingImport.current = undefined;
       window.location.assign(destination.href);
     } catch {
@@ -18679,7 +18683,13 @@ export function App() {
               : 'The live room is unavailable. The map is open in the editor.'}</p>}
             {vttPendingImport.current && vttLaunchStatus === 'restore-unavailable' && <button type="button" onClick={() => {
               const pending = vttPendingImport.current;
-              if (pending) void resumeImportedVtt(pending.save, pending.layer);
+              if (!pending || importInFlight.current) return;
+              importInFlight.current = true;
+              setIsImporting(true);
+              void resumeImportedVtt(pending.save, pending.layer).finally(() => {
+                importInFlight.current = false;
+                setIsImporting(false);
+              });
             }}>{language === 'ru' ? 'Повторить подключение' : 'Reconnect'}</button>}
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}

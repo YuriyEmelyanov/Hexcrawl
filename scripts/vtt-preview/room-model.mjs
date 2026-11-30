@@ -61,6 +61,11 @@ export function confirmedRoomSnapshot(room) {
   return {schema: 1, position, revision, rotated, mapMode, history: room.history};
 }
 
+export function confirmedMasterView(room) {
+  const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines} = roomView(room, true);
+  return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines};
+}
+
 export function serialiseRoom(room) {
   return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
 }

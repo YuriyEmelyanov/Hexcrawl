@@ -108,6 +108,11 @@ export async function clearVttMapDraft(roomOrigin: string): Promise<void> {
   await cacheTransaction(mapStore, 'readwrite', store => store.delete([roomOrigin, 'sign-in', id]));
 }
 
+export async function vttRoomCacheKey(masterKey: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterKey));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 export function readVttRoom(cacheKey: string): Promise<unknown> {
   return cacheTransaction(roomStore, 'readonly', store => store.get(cacheKey));
 }
