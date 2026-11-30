@@ -5367,7 +5367,7 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "status": "completed",
+    "status": "checkpoint",
     "automation_id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "contract_ref": "agent-work/research/contract.md",
     "overview_ref": "agent-work/research/README.md",
@@ -5375,31 +5375,45 @@
     "method_ref": "agent-work/research/method.json",
     "proposals_ref": "agent-work/research/proposals.json",
     "last_completed_run": "2026-11-27-top20-l1-pf1-corpus-1330",
-    "result_ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json",
-    "previous_result_ref": "agent-work/research/runs/2026-11-27-top20-l1-salv-corpus-1030.json",
-    "checkpoint_ref": "agent-work/research/state.json",
-    "evidence_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1530.json",
+    "previous_result_ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
     "next_candidate": {
-      "id": "top20_l1_cross_game_handoff_inventory",
-      "description": "Собрать сводку по всей когорте create: для каждой игры сверить охват источников, совпадение IDs с моделью, полноту операций, статус реализации и открытый остаток. Выделить общие пробелы, которые можно проверить на одном SHA за несколько игр, и источниковые блокеры, включая DCC #84. Переиспользовать закрытые проверки."
+      "id": "reddit_pathfinder2e_annual_completion",
+      "description": "Завершить r/Pathfinder2e: полный архив, точные UTC-времена, полный тематический и 282-позиционный именной/доменный проход, проверка HexCrawl.ru и дедупликация; затем r/Pathfinder_RPG."
     },
     "active_ranking_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
     "active_ranking_changed": false,
     "score_changed": false,
     "owner_decisions_needed": [],
     "automation_health": {
-      "start": [
-        true,
-        true
-      ],
-      "end": [
-        true,
-        true
-      ]
+      "research_agent": {
+        "start": {
+          "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+          "is_enabled": true
+        },
+        "end": {
+          "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+          "is_enabled": true,
+          "checked_at": "2026-11-30T12:42:11.903Z"
+        }
+      },
+      "main_team": {
+        "start": {
+          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+          "is_enabled": true
+        },
+        "end": {
+          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+          "is_enabled": true,
+          "checked_at": "2026-11-30T12:42:11.903Z"
+        }
+      }
     },
     "latest_research_storage_verification": {
-      "run_id": "2026-11-27-top20-l1-pf1-corpus-1330",
-      "result_commit_sha": "b7709fb8492e8e939f03808f010aec475c6ce08c",
+      "run_id": "2026-11-30-reddit-pathfinder2e-1530",
+      "result_commit_sha": "4c3e8b728a37fb9cd3b0741ab75143166361a89e",
       "artifacts_verified": 7,
       "automation_enabled_at_end": [
         true,
@@ -5451,14 +5465,14 @@
       }
     ],
     "authority_status": "owner_authorized_research",
-    "finalized_at": "2026-11-27T10:34:44.090Z",
+    "finalized_at": "2026-11-30T12:42:11.903Z",
     "program_id": "HX-RSR-001",
-    "run_id": "2026-11-27-top20-l1-pf1-corpus-1330",
-    "last_result_ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json",
-    "updated_at": "2026-11-30T12:04:54.083Z",
+    "run_id": "2026-11-30-reddit-pathfinder2e-1530",
+    "last_result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1530.json",
+    "updated_at": "2026-11-30T12:42:11.903Z",
     "active_rating_changed": false,
-    "last_run_id": "2026-11-27-top20-l1-pf1-corpus-1330",
-    "result_commit_sha": "b7709fb8492e8e939f03808f010aec475c6ce08c",
+    "last_run_id": "2026-11-30-reddit-pathfinder2e-1530",
+    "result_commit_sha": "4c3e8b728a37fb9cd3b0741ab75143166361a89e",
     "last_run": "2026-11-26-top20-l1-cairn2-projection-1930",
     "new_owner_decisions_needed": [],
     "pending_product_proposal_refs": [
@@ -5467,7 +5481,7 @@
     ],
     "proposal_ref": null,
     "owner_work_policy_ref": "agent-work/decisions/owner-decision-2026-11-10-research-outcomes.json",
-    "last_owner_instruction_applied": "Формализация правил L1 действующего топ-20 сценария создания карты.",
+    "last_owner_instruction_applied": "Расширять Reddit по очереди, по возможности пакетами; крупное или заблокированное сообщество допускает точный checkpoint.",
     "summary_ref": "agent-work/research/top20-l1/README.md",
     "resolved_product_owner_decisions": [
       {
@@ -6652,7 +6666,7 @@
     "scope_policy_prompt_verified": true,
     "last_result_commit_sha": "912cdc823926ac94727164227a755ab8303ddea9",
     "last_checkpoint_commit_sha": "c382a2a536600b300d8be7302b3e2aac5d261f0e",
-    "last_run_status": "completed",
+    "last_run_status": "checkpoint",
     "stage": "research_checkpoint_saved",
     "current_scope_audit_ref": "agent-work/research/requirements/SD-CORE-L1-shop-2026-11-20.json",
     "current_scope_counts": {
@@ -7401,7 +7415,9 @@
       "follow_up_commit_sha": "1eb35be6fa6eb5aa1e3aa2e3be3c79bab696cc6b",
       "verified_files": 14,
       "protected_blobs_verified": 21
-    }
+    },
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "registry_changed": false
   },
   "latest_ranking_activation": {
     "run_id": "2026-11-06-strategist-rating14-activation",
