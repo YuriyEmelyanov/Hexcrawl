@@ -2,11 +2,11 @@
   "schema_version": 1,
   "as_of": "2026-11-30",
   "target": 200,
-  "confirmed": 277,
+  "confirmed": 278,
   "remaining": 0,
   "direct": 177,
-  "partial": 100,
-  "also_L2": 99,
+  "partial": 101,
+  "also_L2": 100,
   "with_popularity_observation": 188,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -10625,6 +10625,55 @@
         "decision": "keep_L1",
         "basis": "Автор показывает независимые от позиции маркеры на гексах и свободные линии поверх гекс-сетки. В доступной сборке отдельные значки Forest, Mountain, Desert, Swamp и Grassland и редактируемые подписи. Функциональность частичного наполнения; генерация региональной географии не подтверждена. Авторский кейс Kinless подтверждает перемещение, а не независимое L1.",
         "source_blob_sha256": "c3825483071349f356ac802627bc24b34dbcac81a8d3555a656d5953043ef6ab"
+      }
+    },
+    {
+      "id": "geoffao-solocanvas",
+      "name": "SoloCanvas",
+      "aliases": [
+        "SoloCanva"
+      ],
+      "url": "https://github.com/GeoffAO/SoloCanvas",
+      "sources": [
+        "https://github.com/GeoffAO/SoloCanvas",
+        "https://www.reddit.com/r/solorpgplay/comments/1rrycvr/solocanvas_a_solo_rpg_tool_ive_been_working_on/",
+        "https://www.reddit.com/r/Solo_Roleplaying/comments/1srg9b4/",
+        "https://i.redd.it/jnijzab8thwg1.png",
+        "https://sasquatchgames.itch.io/unit"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "В SoloCanvas заполнить гексы области исследования отдельными изображениями местности на исходной пустой схеме и сохранить разметку в сессии.",
+      "l2_action": "Вести журнал перемещений по гексам и восстанавливать из сохранённой сессии размещённые тайлы и состояние холста.",
+      "l2_status": "documented",
+      "checked_on": "2026-11-30",
+      "popularity": null,
+      "project_dedup_key": "github:geoffao/solocanvas",
+      "access_level": "public_primary",
+      "hex_scope": "confirmed_from_actual_use",
+      "product_types": [
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-11-30",
+        "source": "https://www.reddit.com/r/Solo_Roleplaying/comments/1srg9b4/",
+        "locator": "Скриншот в исходном посте, UNIT Main Map и Mission Tracker.",
+        "decision": "keep_L1",
+        "basis": "Пользователь показал добавленные тайлы лесной местности на изначально пустых гексах карты Зоны. Журнал фиксирует перемещения, определение местности и местных жителей. Автор программы документирует перенос изображений на холст и сохранение конфигурации сессии. Частичное пересечение с L1: готовая геометрия шаблона и отдельные изображения. Нативная генерация и редактор сетки этой проверкой не подтверждены.",
+        "actual_use_example": {
+          "author": "Dard1998",
+          "project": "UNIT, область исследования Зоны",
+          "sources": [
+            "https://www.reddit.com/r/Solo_Roleplaying/comments/1srg9b4/",
+            "https://i.redd.it/jnijzab8thwg1.png",
+            "https://sasquatchgames.itch.io/unit"
+          ],
+          "access": "public"
+        }
       }
     }
   ],
