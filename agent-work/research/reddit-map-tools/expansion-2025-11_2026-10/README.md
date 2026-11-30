@@ -72,3 +72,5 @@ r/shadowdark дал 11 новых пар автор–инструмент. Inka
 - Seven independent pair candidates are now confirmed; none entered the annual/monthly ranking before the community is complete. Remaining attribution gaps: Ruddie and Jadewe_.
 
 30.11.2026. В тестовой неделе r/Pathfinder2e датированные запросы Arctic Shift дали 173 поста и 3895 комментариев. Сохранены успешные интервалы и пропуски, а также авторская публикация Fantasy World Generator. Для продолжения брать следующий непроверенный интервал из [журнала](r-pathfinder2e-archive-pilot-2026-10-25.json).
+
+30.11.2026. Дозагрузка r/Pathfinder2e дала ещё 49 постов и 1757 комментариев. За 25–31 октября теперь проверено 166 из 168 часов постов и 167.25 из 168 часов комментариев по доступному архиву. Случай Adventures+ сохранён для проверки L1. [Охват и свидетельства](r-pathfinder2e-archive-recovery-2026-10-25.json).

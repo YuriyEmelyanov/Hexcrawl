@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-pathfinder2e-1930",
+  "status": "checkpoint",
+  "stage": "Дозагрузка пропусков и проверка новых совпадений",
+  "base_sha": "51e02a6175aba5944d5e09f359dcf0e398e5722a",
+  "created_at": "2026-11-30T16:40:12.023Z",
+  "selected_task": "Дозагрузить пропуски 25–31.10.2026 UTC r/Pathfinder2e и оценить L1 свидетельства.",
+  "selection_rationale": "r/Pathfinder2e следует по очереди. Короткий повтор закрывает большую часть локализованных пропусков и даёт точные границы для оставшегося года. r/Pathfinder_RPG после завершения текущего среза.",
+  "completion_condition": "Закрыть доступные интервалы пилота и классифицировать их тематические находки. При тайм-аутах зафиксировать оставшиеся границы.",
+  "last_successful_step": "Догружены 49 постов и 1757 комментариев, творческие и игровые сценарии сверены с L1.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl",
+    "action": "Выдать оставшиеся интервалы по меткам UTC",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/{posts,comments}/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "http_status": 422,
+  "stop_reason": "Часть окон вернула тайм-аут после ограниченной повторной попытки, годовой срез ещё открыт.",
+  "cause_status": "unknown",
+  "failed_attempt_windows": 15,
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-recovery-2026-10-25.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/arctic-date-window-scan.py",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md",
+    "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1930.json"
+  ],
+  "exact_continuation": "Продолжить r/Pathfinder2e: начать с 18–24 октября 2026 UTC, сохранив оставшиеся окна 25–31 октября для точечной дозагрузки. Переиспользовать журнал и словарь. Случаи Adventures+ и Foundry учитывать в приросте только при свидетельстве фактического создания или наполнения региональной гекс-карты.",
+  "needs_owner_action": false,
+  "result_summary": {
+    "counts": {
+      "posts": {
+        "added": 49,
+        "total": 222,
+        "covered_hours": 166,
+        "required_hours": 168,
+        "remaining_intervals": 2
+      },
+      "comments": {
+        "added": 1757,
+        "total": 5652,
+        "covered_hours": 167.25,
+        "required_hours": 168,
+        "remaining_intervals": 2
+      }
+    },
+    "corrected_candidates": 21,
+    "registry_delta": 0,
+    "cumulative_pairs_unchanged": 76,
+    "ranking_delta": 0
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "recorded_status": "in_progress",
+        "checked_at": "2026-11-30T16:32:51.508Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "recorded_status": "completed",
+        "checked_at": "2026-11-30T16:32:51.508Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "recorded_status": "in_progress",
+        "checked_at": "2026-11-30T16:39:03.394Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "recorded_status": "completed",
+        "checked_at": "2026-11-30T16:39:03.394Z"
+      }
+    ]
+  },
+  "main_sha_at_start": "3858b059ec940cc77c63b99c29ca17825268ab38"
+}

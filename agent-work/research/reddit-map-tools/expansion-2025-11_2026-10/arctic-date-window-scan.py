@@ -12,6 +12,7 @@ import urllib.parse
 parser = argparse.ArgumentParser()
 parser.add_argument('start')
 parser.add_argument('end')
+parser.add_argument('--gaps-file')
 parser.add_argument('--subreddit', default='Pathfinder2e')
 parser.add_argument('--kind', choices=['posts','comments'])
 parser.add_argument('--output', required=True, help='Private scratch NDJSON; it contains text of candidate records.')
@@ -37,8 +38,16 @@ for entry in registry['entries']:
     host = (url.hostname or '').removeprefix('www.')
     if host == 'play.google.com':
         names.extend(urllib.parse.parse_qs(url.query).get('id', []))
-    elif host in {'github.com', 'store.steampowered.com', 'foundryvtt.com', 'apps.apple.com'}:
-        names.append(host + url.path.rstrip('/'))
+    elif host == 'docs.google.com':
+        project = re.match(r'/[^/]+/d/[^/]+', url.path)
+        if project:
+            names.append(host + project.group())
+    elif host in {'github.com', 'store.steampowered.com', 'foundryvtt.com', 'apps.apple.com', 'reddit.com', 'itch.io'}:
+        path = url.path.rstrip('/')
+        if path:
+            names.append(host + path)
+        elif entry['id'] == 'foundry-vtt' and host == 'foundryvtt.com':
+            names.append(host)
     elif host:
         names.append(host)
     dictionary.append((entry['id'], [name for name in names if isinstance(name, str) and name.strip()]))
@@ -88,11 +97,15 @@ def get(job):
     return rows, coverage
 
 jobs = []
-for kind, default_hours in [('posts', 24), ('comments', 3)]:
+gaps = json.loads(Path(args.gaps_file).read_text()) if args.gaps_file else {}
+default_window_sizes = [('posts', 6), ('comments', 1)] if args.gaps_file else [('posts', 24), ('comments', 3)]
+for kind, default_hours in default_window_sizes:
     if args.kind is not None and kind != args.kind:
         continue
     step = (args.window_hours or default_hours)*3600
-    jobs.extend((kind, lo, min(end, lo+step)) for lo in range(start, end, step))
+    spans = [(epoch(w['start_utc']), epoch(w['end_exclusive_utc'])) for w in gaps.get(kind, [])] if args.gaps_file else [(start,end)]
+    for first, last in spans:
+        jobs.extend((kind, lo, min(last, lo+step)) for lo in range(first, last, step))
 
 def process(job):
     rows, spans = get(job)
