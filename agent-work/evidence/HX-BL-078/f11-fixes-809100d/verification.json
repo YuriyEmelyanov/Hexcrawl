@@ -1,0 +1,108 @@
+{
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+  "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
+  "base_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+  "status": "programmer_checks_passed",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "findings": [
+    "F522-F11-001",
+    "F522-F11-002",
+    "F522-F11-003"
+  ],
+  "criteria": [
+    "VTT-AC01",
+    "VTT-AC08",
+    "VTT-AC12"
+  ],
+  "checks": {
+    "typescript": "passed",
+    "production_https": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "bundled_sites": "passed",
+    "temporary_worker_d1": {
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "permanent_case": false,
+      "results": [
+        {
+          "case": "failed explicit new game followed by reload",
+          "nextInvitationChanged": false,
+          "previousRoomCount": 1,
+          "currentRoomCount": 1,
+          "originalPlayersStillInOriginalRoom": true,
+          "localWorkerD1": true,
+          "originalConfirmedPosition": "0,1"
+        },
+        {
+          "mode": "bundled Sites Worker and Miniflare D1",
+          "anonymousMaster": true,
+          "twoIndependentGuestBrowsers": true,
+          "cachedResume": true,
+          "privateFileLatestTurn": true,
+          "oldInvitationStillWorks": true,
+          "invalidPrivateFileKeepsEditor": true,
+          "failedNewGameKeepsExistingRoom": true,
+          "confirmedPosition": "0,1"
+        },
+        {
+          "case": "temporary room state outage immediately after successful private import verification",
+          "savedConfirmedPosition": "0,0",
+          "displayedWhileUnavailable": "0,1",
+          "oldFileNotApplied": true,
+          "livePositionAfterReconnect": "0,1",
+          "samePlayerLinkAfterReconnect": true
+        }
+      ]
+    },
+    "github_ci": {
+      "status": "in_progress",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46370281959"
+    },
+    "actual_hosted_sites": "not_run"
+  },
+  "visible_evidence": {
+    "screenshot": "agent-work/evidence/HX-BL-078/f11-fixes-809100d/offline-restored-position.jpg",
+    "scenario": "The room temporarily cannot read live state. Latest position verified during private import is visible together with the map and disabled move controls."
+  },
+  "test_change_summary": {
+    "base_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+    "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-production-preview.mjs",
+    "scenario": "Failed new-game request, editor reload, previous room and original invitation preserved.",
+    "reuse_or_new_reason": "Extended the single existing VTT production HTTPS scenario that already created two rooms and checked editor recovery.",
+    "count_source": "git diff baseline reviewer SHA 94a7772..809100d, one direct browser runner scenario."
+  },
+  "recorded_at": "2026-11-30T06:59:21.492Z"
+}
