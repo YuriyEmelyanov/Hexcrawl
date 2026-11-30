@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-pathfinder2e-2030",
+  "status": "checkpoint",
+  "created_at": "2026-11-30T17:42:04.593Z",
+  "base_sha": "1e23285a47e5aa24a93400a53dd294f3ef82f2c5",
+  "started_marker_ref": "agent-work/claims/2026-11-30-reddit-pathfinder2e-2030.json",
+  "stage": "Годовой индекс и контекстная проверка веток r/Pathfinder2e",
+  "selected_task": "Собрать доступный годовой индекс r/Pathfinder2e по UTC, сопоставить темы и реестр, прочитать комментарии релевантных веток.",
+  "completion_condition": "Проверить все доступные месяцы, релевантные ветки и поиск по комментариям вне веток; если архив не выдаёт полный корпус, продолжить с точного курсора.",
+  "selection_rationale": "Поочерёдное сканирование пятидневных фрагментов уступает пагинации годового индекса и проверке отобранных веток. r/Pathfinder_RPG можно собирать независимо при блокере. Формализация топ-20 отложена по действующему приоритету.",
+  "last_successful_step": "Проверено 5895 уникальных постов, исчерпаны страницы декабря и февраля, проверены 171 комментарий в 17 ветках. Автор подтвердил H3Unleashed и экспорт карты.",
+  "failed_operation": {
+    "tool": "Arctic Shift через curl",
+    "action": "Продолжить страницы индекса и получить комментарии двух веток",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/posts/search и /api/comments/tree"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "HTTP 422",
+  "additional_observed_errors": {
+    "1ub5e2t": {
+      "http": "000",
+      "error": "curl: (28) Operation timed out after 18001 milliseconds with 0 bytes received"
+    },
+    "1q5z7il": {
+      "http": "000",
+      "error": "curl: (28) Connection timed out after 15003 milliseconds"
+    }
+  },
+  "stop_reason": "Десять месяцев корпуса постов имеют незакрытый остаток. Общий комментарийный проход вне выбранных веток остаётся частичным. Точные курсоры сохранены.",
+  "cause_status": "confirmed",
+  "cause_scope": "Ответы API 422 и сетевые тайм-ауты curl наблюдались. Причина задержки на стороне сервиса unknown.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-annual-index-2026-11-30.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/competitors/registry.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/arctic-annual-post-index.py",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/arctic-annual-post-screen.py"
+  ],
+  "coverage": {
+    "post_index_unique": 5895,
+    "archive_post_estimate": 15676,
+    "complete_post_months": [
+      "2025-12",
+      "2026-02"
+    ],
+    "comments_checked_in_targeted_trees": 171,
+    "comment_trees": 17,
+    "archive_comment_estimate": 430018,
+    "thematic_post_hits": 73,
+    "registry_post_hits": 128,
+    "registry_external_tools_screened": 283,
+    "owner_product_hits": 0,
+    "new_context_records": 13,
+    "independent_pairs_pending": 7,
+    "independent_pairs_added": 0,
+    "registry_new_tools": 0,
+    "registry_total": 283
+  },
+  "comparison": {
+    "completed_subreddits": 12,
+    "new_pairs": 76,
+    "own_product": {
+      "annual_authors": 2,
+      "rank_low": 24,
+      "rank_high": 31,
+      "new_confirmed_uses": 0
+    },
+    "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+    "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+    "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+    "changed": false
+  },
+  "exact_continuation": "Догрузить незавершённые месяцы r/Pathfinder2e по UTC-курсорам годового индекса, сохранив декабрь 2025 и февраль 2026. При повторных тайм-аутах архива собрать r/Pathfinder_RPG независимо. Из r/Pathfinder2e проверить комментарии остальных релевантных веток, повторы по 1ub5e2t и 1q5z7il и тематические/именные совпадения вне веток. После закрытия охвата провести общую дедупликацию по порядку очереди и пересчитать диапазоны.",
+  "needs_owner_action": false,
+  "owner_action": null,
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "checked_at": "2026-11-30T17:29:20.608Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "checked_at": "2026-11-30T17:29:20.491Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "timezone": "Europe/Moscow",
+        "last_run": {
+          "id": "1a257782-7614-8325-975c-ee582624d706",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-11-30T17:30:00Z",
+          "started_at": "2026-11-30T17:28:55.268936Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "checked_at": "2026-11-30T17:38:53.306Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "timezone": "Europe/Moscow",
+        "last_run": {
+          "id": "963118f8-4ce8-832e-93ae-3b9da8fc6a04",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-11-30T17:00:00Z",
+          "started_at": "2026-11-30T16:59:36.235614Z",
+          "completed_at": "2026-11-30T17:13:56.993717Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "checked_at": "2026-11-30T17:38:54.184Z"
+      }
+    ]
+  },
+  "registry_revision": {
+    "previous_blob": "ee0af57ae84db638209d5de889c58001b4bd6e2c",
+    "updated_entry": "heroes-of-might-and-magic-iii-map-editor",
+    "change": "Уточнена редакция существующей позиции по сообщению автора и источнику распространения. Новый продукт и новая пара не начислены."
+  }
+}
