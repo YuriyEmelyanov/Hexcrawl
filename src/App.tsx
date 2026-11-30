@@ -15952,7 +15952,7 @@ export function App() {
 
   const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'invalid-save' | 'restore-unavailable' | 'handoff-unavailable' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
-  const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
+  const vttCachedRoom = useRef<{identity: string; masterKey: string; pendingUntil?: number}>();
   const vttRoomLaunch = useRef<symbol>();
   const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave; confirmedPosition?: AxialHex}>();
   const [vttExportFailed, setVttExportFailed] = useState(false);
@@ -16099,7 +16099,9 @@ export function App() {
     try {
       const save = vttNativeSave(createSaveData());
       const identity = vttMapIdentity(save);
-      const masterKey = !newGame && vttCachedRoom.current?.identity === identity ? vttCachedRoom.current.masterKey : undefined;
+      const cached = vttCachedRoom.current;
+      const masterKey = !newGame && cached?.identity === identity &&
+        (cached.pendingUntil === undefined || cached.pendingUntil > Date.now()) ? cached.masterKey : undefined;
       if (!masterKey && !vttCachedRoom.current) {
         // Stage an unlinked map while its first room opens. An existing
         // binding remains authoritative until a replacement is confirmed.
@@ -16128,6 +16130,13 @@ export function App() {
         if (discardSupersededLaunch()) return;
         // A previously verified room can display its cached state in read-only mode.
         roomTab.location.replace(new URL('/master#' + masterKey, vttPreview.url).href);
+        if (cached?.pendingUntil !== undefined) {
+          handedOff = true;
+          if (await waitForVttRoom(vttPreview.url, masterKey, cached.pendingUntil, isCurrent)) {
+            await cacheVttMap(save, masterKey, isCurrent);
+          }
+          if (discardSupersededLaunch()) return;
+        }
         setVttLaunchStatus('idle');
         return;
       }
@@ -16141,7 +16150,7 @@ export function App() {
       if (!masterKey && Number.isSafeInteger(activationExpiresAt)) {
         // Keep this separate from the confirmed binding. A reload can adopt
         // the new room as soon as it is live, even before this tab sees it.
-        await writeVttMapDraft(vttPreview.url, {save, vttLaunch:{masterKey:openedKey}}).catch(() => {
+        await writeVttMapDraft(vttPreview.url, {save, vttLaunch:{masterKey:openedKey, activationExpiresAt}}).catch(() => {
           if (isCurrent()) setVttCacheStatus('write-error');
         });
         if (discardSupersededLaunch()) return;
@@ -16368,7 +16377,7 @@ export function App() {
           : undefined;
         const launch = isRecord(draft) && isRecord(draft.vttLaunch) && typeof draft.vttLaunch.masterKey === 'string'
           && /^[A-Za-z0-9_-]{32}$/.test(draft.vttLaunch.masterKey)
-          ? {save: draft.save, masterKey: draft.vttLaunch.masterKey}
+          ? {save: draft.save, masterKey: draft.vttLaunch.masterKey, expiresAt: draft.vttLaunch.activationExpiresAt}
           : undefined;
         const activeLaunch = launch && await isVttRoomActive(vttPreview.url, launch.masterKey) ? launch : undefined;
         if (cancelled) return;
@@ -16376,9 +16385,8 @@ export function App() {
           : draft ?? (record ? record.save : cached);
         assertHexcrawlSaveData(saved);
         applySavedDocument(prepareSavedDocument(saved), false);
-        if (activeLaunch) {
-          await cacheVttMap(vttNativeSave(saved), activeLaunch.masterKey);
-        } else if ((draft === undefined || launch) && typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
+        const launchSaved = !activeLaunch || await cacheVttMap(vttNativeSave(saved), activeLaunch.masterKey);
+        if (!activeLaunch && (draft === undefined || launch) && typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
           try {
             const roomSave = record.save;
             assertHexcrawlSaveData(roomSave);
@@ -16388,7 +16396,12 @@ export function App() {
             // A stale confirmed map must not prevent recovery of the current draft.
           }
         }
-        setVttCacheStatus('restored');
+        if (!activeLaunch && !record && launch && typeof launch.expiresAt === 'number' && launch.expiresAt > Date.now()) {
+          // The first room's popup may have closed before loading. Let the
+          // master open this reservation again without creating another one.
+          vttCachedRoom.current = {identity:vttMapIdentity(saved), masterKey:launch.masterKey, pendingUntil:launch.expiresAt};
+        }
+        if (launchSaved) setVttCacheStatus('restored');
         if (staged) {
           vttPendingImport.current = {save: saved, layer: staged.layer};
           await resumeImportedVtt(saved, staged.layer);
