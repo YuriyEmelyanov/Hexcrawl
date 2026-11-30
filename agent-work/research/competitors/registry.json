@@ -2,12 +2,12 @@
   "schema_version": 1,
   "as_of": "2026-11-30",
   "target": 200,
-  "confirmed": 281,
+  "confirmed": 282,
   "remaining": 0,
   "direct": 177,
-  "partial": 104,
+  "partial": 105,
   "also_L2": 100,
-  "with_popularity_observation": 188,
+  "with_popularity_observation": 189,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
   "entries": [
@@ -10812,6 +10812,64 @@
           "access": "public"
         }
       }
+    },
+    {
+      "id": "photoleap",
+      "name": "Photoleap",
+      "aliases": [
+        "Photoleap by Lightricks",
+        "Enlight Photofox"
+      ],
+      "url": "https://www.photoleapapp.com/",
+      "sources": [
+        "https://www.photoleapapp.com/",
+        "https://lightricks.zendesk.com/hc/en-us/articles/6115274345490-What-are-Layers-and-how-do-I-use-them",
+        "https://apps.apple.com/us/app/photoleap-ai-photo-generator/id1191337894",
+        "https://www.reddit.com/r/pirateborg/comments/1s4gat5/",
+        "https://www.reddit.com/r/pirateborg/comments/1s4kvv1/",
+        "https://www.reddit.com/r/pirateborg/comments/1s6e7zi/",
+        "https://i.redd.it/jxh6xkon5vrg1.jpeg"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "Скомпоновать растровую региональную гекс-карту, поставить и подписать поселения, сохранить итоговое изображение.",
+      "l2_action": null,
+      "l2_status": "unconfirmed",
+      "checked_on": "2026-11-30",
+      "popularity": {
+        "value": 138000,
+        "unit": "оценок",
+        "scope": "Округлённое число оценок приложения общего назначения в App Store США, не число авторов гекс-карт.",
+        "source": "https://apps.apple.com/us/app/photoleap-ai-photo-generator/id1191337894",
+        "observed_on": "2026-11-30"
+      },
+      "project_dedup_key": "domain:photoleapapp.com",
+      "access_level": "public_primary",
+      "hex_scope": "confirmed_from_actual_use",
+      "product_types": [
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-11-30",
+        "source": "https://www.reddit.com/r/pirateborg/comments/1s4gat5/",
+        "official_product_ref": "https://lightricks.zendesk.com/hc/en-us/articles/6115274345490-What-are-Layers-and-how-do-I-use-them",
+        "decision": "keep_L1",
+        "basis": "Автор карты прямо указал Photoleap для карт Северной Америки и региона Мадагаскара. Видны гексы, побережье и подписанные места. Редактирование средствами слоёв подтверждено справкой издателя. Оснований приписывать приложению нативную гекс-сетку или ведение нет.",
+        "actual_use_example": {
+          "author": "Nosams_Reliquary",
+          "project": "Северная Америка и Мадагаскар для Pirate Borg",
+          "sources": [
+            "https://www.reddit.com/r/pirateborg/comments/1s4gat5/",
+            "https://www.reddit.com/r/pirateborg/comments/1s4kvv1/",
+            "https://www.reddit.com/r/pirateborg/comments/1s6e7zi/",
+            "https://i.redd.it/jxh6xkon5vrg1.jpeg"
+          ],
+          "access": "public"
+        }
+      }
     }
   ],
   "pending_verification": [],
@@ -10960,14 +11018,12 @@
       "ranking_period": true
     },
     "latest_discovery": {
-      "ref": "agent-work/research/runs/2026-11-30-reddit-mausritter-1430.json",
+      "ref": "agent-work/research/runs/2026-11-30-reddit-knave-pirate-batch.json",
       "added": [
-        "sketchbook-pro",
-        "pixlr-editor",
-        "google-gemini-image-generation"
+        "photoleap"
       ],
-      "verified_registry_total": 281,
-      "prior_registry_sha": "515c8bbf5f445c0be11c5cdd7b297d8139971643"
+      "verified_registry_total": 282,
+      "prior_registry_sha": "535986df7d0bcaf60bc56cc70c54a6670c4c8d32"
     },
     "pending_reconciliation": {
       "ref": "agent-work/research/runs/2026-11-24-rpg-october-0130.json",
