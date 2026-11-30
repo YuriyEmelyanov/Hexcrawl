@@ -328,14 +328,16 @@ async function isRevoked(response) {
 
 async function refresh() {
   if (revoked) return;
-  if (master && masterKey && !masterActivated) {
+  let response = await fetch('/state', {headers});
+  if (master && masterKey && !masterActivated && response.status === 404) {
     const activation = await fetch('/activate', {method: 'POST', headers});
     if (!activation.ok) throw new Error('Room unavailable');
     masterActivated = true;
+    response = await fetch('/state', {headers});
   }
-  const response = await fetch('/state', {headers});
   if (await isRevoked(response)) return showRevoked();
   if (!response.ok) throw new Error('Room unavailable');
+  if (master) masterActivated = true;
   const next = await response.json();
   if (revoked) return;
   if (!connected || !view || next.revision > view.revision || (next.revision === view.revision && progress.dataset.error)) {

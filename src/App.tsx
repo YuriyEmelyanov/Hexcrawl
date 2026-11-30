@@ -16060,6 +16060,17 @@ export function App() {
       })})
     });
 
+  const waitForVttRoom = async (url: string, key: string, expiresAt: number, isCurrent: () => boolean) => {
+    while (isCurrent() && Date.now() < expiresAt) {
+      const response = await fetch(new URL('/open', url), {
+        method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
+      }).catch(() => undefined);
+      if (response?.ok) return isCurrent();
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+    return false;
+  };
+
   const openVttPreview = async (newGame=false) => {
     if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || vttRoomLaunch.current || vttLaunchStatus === 'pending') return;
     const roomTab = window.open('about:blank', '_blank');
@@ -16073,9 +16084,10 @@ export function App() {
     vttRoomLaunch.current = launch;
     const isCurrent = () => vttRoomLaunch.current === launch && documentRevision.current === revision && !roomTab.closed;
     let unclaimedKey: string | undefined;
+    let handedOff = false;
     const discardSupersededLaunch = () => {
       if (isCurrent()) return false;
-      roomTab.close();
+      if (!handedOff) roomTab.close();
       if (vttRoomLaunch.current === launch) setVttLaunchStatus('idle');
       return true;
     };
@@ -16116,15 +16128,27 @@ export function App() {
         return;
       }
       if (!response.ok) throw new Error('Unable to open room');
-      const {masterPath} = await response.json();
+      const {masterPath, activationExpiresAt} = await response.json();
       const openedKey = typeof masterPath === 'string' && /^\/master#([A-Za-z0-9_-]{32})$/.exec(masterPath)?.[1];
       if (!openedKey || (masterKey && openedKey !== masterKey)) throw new Error('Unexpected master room');
       if (!masterKey) unclaimedKey = openedKey;
       if (discardSupersededLaunch()) return;
+      const destination = new URL('/master#' + openedKey, vttPreview.url);
+      if (!masterKey && Number.isSafeInteger(activationExpiresAt)) {
+        roomTab.location.replace(destination.href);
+        handedOff = true;
+        unclaimedKey = undefined;
+        // Leave the old game bound until the new master tab has opened a live room.
+        if (!await waitForVttRoom(vttPreview.url, openedKey, activationExpiresAt, isCurrent)) {
+          if (discardSupersededLaunch()) return;
+          setVttLaunchStatus('error');
+          return;
+        }
+      }
+      unclaimedKey = undefined;
       await cacheVttMap(save, openedKey, isCurrent);
       if (discardSupersededLaunch()) return;
-      roomTab.location.replace(new URL('/master#' + openedKey, vttPreview.url).href);
-      unclaimedKey = undefined;
+      if (masterKey || !Number.isSafeInteger(activationExpiresAt)) roomTab.location.replace(destination.href);
       setVttLaunchStatus('idle');
     } catch {
       if (discardSupersededLaunch()) return;

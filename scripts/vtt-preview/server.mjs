@@ -127,13 +127,16 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       res.setHeader('vary', 'Origin');
       if (req.method === 'OPTIONS') {
         res.setHeader('access-control-allow-headers', 'authorization, content-type');
-        res.setHeader('access-control-allow-methods', 'GET, POST, DELETE');
+        res.setHeader('access-control-allow-methods', 'GET, HEAD, POST, DELETE');
         return send(res, 204, 'text/plain', '');
       }
       if (req.method === 'GET') {
         const authority = roomAccess(rooms, req.headers, false);
         return authority?.role === 'master' ? json(res, 200, confirmedRoomSnapshot(authority.room))
           : json(res, 404, {error: 'Room unavailable'});
+      }
+      if (req.method === 'HEAD') {
+        return send(res, activeRoom(rooms.get(masterKeyFrom(req.headers))) ? 204 : 404, 'text/plain', '');
       }
       if (req.method === 'DELETE') {
         const key = masterKeyFrom(req.headers);
@@ -206,7 +209,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           return json(res, 503, {error: 'Room could not be saved'});
         }
         // A saved editor map can exist before the master window finishes connecting.
-        return json(res, 200, {masterPath: '/master#' + room.masterKey});
+        return json(res, 200, {masterPath: '/master#' + room.masterKey, activationExpiresAt: room.activationExpiresAt});
       });
     }
     if (req.method === 'GET') {
