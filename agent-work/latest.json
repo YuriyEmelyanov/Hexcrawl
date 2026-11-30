@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-11-30-manual-programmer-HX078-F11",
+  "run_id": "2026-11-30-reviewer-HX078-F11-0900",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "review_ready",
+  "status": "changes_requested",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -58,23 +58,23 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
-  "next_role": "reviewer",
+  "current_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
-  "result_path": "agent-work/results/2026-11-30-manual-programmer-HX078-F11.json",
+  "result_path": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Проверяющему независимо проверить PR №522 на точном SHA 94a7772: дождаться текущего GitHub Check, сверить актуальный ход из старого приватного JSON, восстановление из кэша, прежнюю ссылку двух игроков и создание отдельной комнаты. На опубликованном пилоте отдельно подтвердить доступ без аккаунта после разрешения владельца.",
+  "next_step": "Программисту исправить потерю привязки при неуспешной «Новой игре» и восстановление подтверждённой позиции при обрыве после импорта. Обновить инструкцию Sites и передать новый SHA на повторную независимую приёмку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
-  "evidence_path": "agent-work/evidence/HX-BL-078/f11-94a7772/verification.json",
+  "evidence_path": "agent-work/evidence/HX-BL-078/f11-review-94a7772/verification.json",
   "branch_name": "agent/hx078-f11-resume",
   "pr": 522,
   "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
   "tree_sha": "c84e11823eb0bf9b792622444120b39ca2d39665",
-  "checks_status": "local_vtt_passed_ci_running",
+  "checks_status": "ci_passed_independent_review_changes_requested",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46360914959",
   "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
@@ -1808,7 +1808,7 @@
     }
   },
   "previous_result_path": "agent-work/results/2026-11-21T1000-programmer-HX-BL-056-RV10.json",
-  "handoff_path": "agent-work/handoffs/2026-11-30-manual-programmer-HX078-F11-reviewer.json",
+  "handoff_path": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-0900-programmer.json",
   "ui_actual_preview": {
     "kind": "runtime_exact_SHA",
     "head_sha": "eee794fd2ce835d7ac59f0c4a3b11d1606472b55",
@@ -2450,7 +2450,7 @@
   "current_stage_id": "VTT-FIRST",
   "implementation_started": true,
   "current_stage_release_approved": true,
-  "review_ready": true,
+  "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "task_id": "HX-BL-078",
@@ -8858,7 +8858,7 @@
       "parent_open": "open"
     }
   },
-  "score_assessment_status": "pending_independent_review",
+  "score_assessment_status": "insufficient_evidence",
   "review_report_ref": "agent-work/evidence/review-ONE-MILE1-WR1-0900/independent-review.json",
   "reviewed_public_sha": "3c577a034125d2c3d117347a0fdebe1b2f212ae7",
   "closed_findings": [
@@ -9820,7 +9820,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-11-30-manual-programmer-HX078-F11-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-0900-programmer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -11556,7 +11556,7 @@
     }
   },
   "source_branch": "feature/hx-bl-061-smooth-bends",
-  "claim_completed_ref": "agent-work/claims/2026-11-30-manual-programmer-HX078-F11.json",
+  "claim_completed_ref": "agent-work/claims/2026-11-30-reviewer-HX078-F11-0900.json",
   "actual_full_UI_pending": false,
   "latest_DETAIL1_grid_focus": {
     "run_id": "2026-11-11T0804-programmer-DETAIL1-focus",
@@ -12030,7 +12030,7 @@
     }
   },
   "updated_on": "2026-11-20",
-  "claim_ref": "agent-work/claims/2026-11-30-manual-programmer-HX078-F11.json",
+  "claim_ref": "agent-work/claims/2026-11-30-reviewer-HX078-F11-0900.json",
   "latest_programmer_result_ref": "agent-work/results/2026-11-29-programmer-HX078-sites-signin-0400.json",
   "source_sha": "3c577a034125d2c3d117347a0fdebe1b2f212ae7",
   "source_pr": 519,
@@ -15452,7 +15452,7 @@
   "draft_clarifications_closed": true,
   "unchanged_draft_rewrite_needed": false,
   "task_next_role": "reviewer",
-  "task_next_step": "Проверяющему независимо проверить PR №522 на точном SHA 94a7772: дождаться текущего GitHub Check, сверить актуальный ход из старого приватного JSON, восстановление из кэша, прежнюю ссылку двух игроков и создание отдельной комнаты. На опубликованном пилоте отдельно подтвердить доступ без аккаунта после разрешения владельца.",
+  "task_next_step": "Программисту исправить потерю привязки при неуспешной «Новой игре» и восстановление подтверждённой позиции при обрыве после импорта. Обновить инструкцию Sites и передать новый SHA на повторную независимую приёмку.",
   "last_visible_release_D2_confirmation": {
     "run_id": "2026-11-15T1701-interviewer-GEO2-visible-D2",
     "review_ref": "agent-work/interviews/HX-BL-051/GEO2-visible-release/draft-review-D2.json",
@@ -18648,7 +18648,7 @@
     }
   ],
   "preserved_active_interview": null,
-  "review_ready_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+  "review_ready_sha": null,
   "latest_HX_BL_073_implementation": {
     "task_id": "HX-BL-073",
     "role": "programmer",
@@ -23070,7 +23070,7 @@
     "handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
-  "claim_generation": 1055,
+  "claim_generation": 1059,
   "claim_status": "completed_released",
   "execution_registry_revision": 1044,
   "sites_review_status": {
@@ -23346,6 +23346,40 @@
         "is_enabled": true,
         "status": "checked",
         "method": "automations.peek"
+      },
+      "restoration_attempted": false,
+      "restoration_performed": false,
+      "errors": []
+    },
+    "release_authorized": false
+  },
+  "latest_HX_BL_078_F11_independent_review": {
+    "task_id": "HX-BL-078",
+    "run_id": "2026-11-30-reviewer-HX078-F11-0900",
+    "role": "reviewer",
+    "verdict": "changes_requested",
+    "pr": 522,
+    "head_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+    "branch": "agent/hx078-f11-resume",
+    "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-94a7772/verification.json",
+    "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-94a7772/score-assessment.json",
+    "next_role": "programmer",
+    "next_step": "Программисту исправить потерю привязки при неуспешной «Новой игре» и восстановление подтверждённой позиции при обрыве после импорта. Обновить инструкцию Sites и передать новый SHA на повторную независимую приёмку.",
+    "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-0900-programmer.json",
+    "automation_health": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "at": "2026-11-30T06:00:05.254Z",
+        "method": "automations.peek",
+        "is_enabled": true,
+        "status": "checked"
+      },
+      "end": {
+        "at": "2026-11-30T06:03:20.240Z",
+        "status": "checked",
+        "method": "automations.peek",
+        "is_enabled": true
       },
       "restoration_attempted": false,
       "restoration_performed": false,
