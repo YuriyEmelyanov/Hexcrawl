@@ -80,12 +80,14 @@ export function forgetVttMap(roomOrigin: string): void {
   }
 }
 
-export async function readVttMap(roomOrigin: string): Promise<unknown> {
+export async function readVttMap(roomOrigin: string, profileOnly = false): Promise<unknown> {
   let remembered: string | null = null;
   let legacySession: string | null = null;
   try {
-    remembered = sessionStorage.getItem(tabRoomKey(roomOrigin));
-    if (!remembered) legacySession = sessionStorage.getItem('hexcrawl-vtt-editor-session');
+    if (!profileOnly) {
+      remembered = sessionStorage.getItem(tabRoomKey(roomOrigin));
+      if (!remembered) legacySession = sessionStorage.getItem('hexcrawl-vtt-editor-session');
+    }
   } catch {
     // Fall back to the durable latest entry.
   }
@@ -99,17 +101,24 @@ export async function readVttMap(roomOrigin: string): Promise<unknown> {
   return cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'room', entry]));
 }
 
-export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: string, isCurrent: () => boolean): Promise<void> {
+export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: string, isCurrent: () => boolean,
+  selection: 'launch' | 'explicit' = 'launch'): Promise<void> {
   await cacheTransaction(mapStore, 'readwrite', store => {
     const launches = store.get(launchIndex(roomOrigin));
     launches.onsuccess = () => {
       if (!isCurrent()) return;
       const keys: string[] = launches.result ?? [];
       const index = keys.indexOf(masterKey);
-      // Promoting a staged game supersedes earlier candidates for fresh
-      // tabs. Existing tabs retain their own drafts and confirmed bindings.
-      if (index >= 0) store.put(keys.slice(0, index), launchIndex(roomOrigin));
-      store.put(masterKey, roomOrigin);
+      // A verified private import selects a game explicitly. A deferred
+      // launch only outranks the launches that preceded it. Reloading an
+      // earlier tab may still save its own binding without changing either.
+      if (selection === 'explicit') {
+        store.delete(launchIndex(roomOrigin));
+        store.put(masterKey, roomOrigin);
+      } else if (index >= 0) {
+        store.put(keys.slice(0, index), launchIndex(roomOrigin));
+        store.put(masterKey, roomOrigin);
+      }
       store.put({save, masterKey}, [roomOrigin, 'room', masterKey]);
     };
     return launches;
@@ -122,8 +131,9 @@ const draftSlot = (roomOrigin: string) => `hexcrawl-vtt-sign-in-draft:${roomOrig
 const launchIndex = (roomOrigin: string) => [roomOrigin, 'deferred-launches'];
 const draftKey = (roomOrigin: string, id: string) => [roomOrigin, 'sign-in', id];
 const isLaunchKey = (id: string) => /^[A-Za-z0-9_-]{32}$/.test(id);
+const profileLaunchPrefix = 'profile:';
 
-function draftId(roomOrigin: string): string | null {
+function draftPointer(roomOrigin: string): string | null {
   try {
     return sessionStorage.getItem(draftSlot(roomOrigin));
   } catch {
@@ -131,16 +141,26 @@ function draftId(roomOrigin: string): string | null {
   }
 }
 
-export async function writeVttMapDraft(roomOrigin: string, save: unknown): Promise<void> {
-  const id = draftId(roomOrigin) ?? crypto.randomUUID();
-  // Keep the per-tab draft separate from confirmed maps.
-  sessionStorage.setItem(draftSlot(roomOrigin), id);
-  await cacheTransaction(mapStore, 'readwrite', store => store.put(save, draftKey(roomOrigin, id)));
+function draftId(roomOrigin: string): string | undefined {
+  const pointer = draftPointer(roomOrigin);
+  return pointer?.startsWith(profileLaunchPrefix) ? pointer.slice(profileLaunchPrefix.length) : pointer ?? undefined;
 }
 
-export function rememberVttLaunchDraft(roomOrigin: string, masterKey: string): void {
+export function isVttProfileLaunch(roomOrigin: string, masterKey: string): boolean {
+  return draftPointer(roomOrigin) === profileLaunchPrefix + masterKey;
+}
+
+export async function writeVttMapDraft(roomOrigin: string, save: unknown, isCurrent = () => true): Promise<void> {
+  // An opener can copy the previous draft pointer. Replace it in this
+  // tab only, keeping that other tab's snapshot available for its retry.
+  const id = crypto.randomUUID();
+  await cacheTransaction(mapStore, 'readwrite', store => store.put(save, draftKey(roomOrigin, id)));
+  if (isCurrent()) sessionStorage.setItem(draftSlot(roomOrigin), id);
+}
+
+export function rememberVttLaunchDraft(roomOrigin: string, masterKey: string, forProfile = false): void {
   try {
-    sessionStorage.setItem(draftSlot(roomOrigin), masterKey);
+    sessionStorage.setItem(draftSlot(roomOrigin), (forProfile ? profileLaunchPrefix : '') + masterKey);
   } catch {
     // The launch remains discoverable in IndexedDB in a fresh tab.
   }
@@ -148,13 +168,11 @@ export function rememberVttLaunchDraft(roomOrigin: string, masterKey: string): v
 
 export async function writeVttLaunchDraft(roomOrigin: string, draft: VttLaunchDraft, isCurrent: () => boolean): Promise<void> {
   const id = draft.vttLaunch.masterKey;
-  const previous = draftId(roomOrigin);
   await cacheTransaction(mapStore, 'readwrite', store => {
     const launches = store.get(launchIndex(roomOrigin));
     launches.onsuccess = () => {
       if (!isCurrent()) return;
       const keys: string[] = launches.result ?? [];
-      if (previous && !isLaunchKey(previous)) store.delete(draftKey(roomOrigin, previous));
       store.put(draft, draftKey(roomOrigin, id));
       store.put([id, ...keys.filter(key => key !== id)], launchIndex(roomOrigin));
     };
@@ -163,12 +181,12 @@ export async function writeVttLaunchDraft(roomOrigin: string, draft: VttLaunchDr
   if (isCurrent()) rememberVttLaunchDraft(roomOrigin, id);
 }
 
-export async function readVttLaunchDrafts(roomOrigin: string): Promise<unknown[]> {
+export async function readVttLaunchDrafts(roomOrigin: string, profileRetry = false): Promise<unknown[]> {
   try {
     // A previously used tab stays with its own map, including after an
     // ordinary JSON import explicitly removed that tab's room binding.
-    if (sessionStorage.getItem(tabRoomKey(roomOrigin)) !== null ||
-        sessionStorage.getItem('hexcrawl-vtt-editor-session') || draftId(roomOrigin)) return [];
+    if (!profileRetry && (sessionStorage.getItem(tabRoomKey(roomOrigin)) !== null ||
+        sessionStorage.getItem('hexcrawl-vtt-editor-session') || draftId(roomOrigin))) return [];
   } catch {
     // When tab storage is unavailable, use the durable recovery history.
   }
@@ -204,8 +222,8 @@ export async function clearVttMapDraft(roomOrigin: string): Promise<void> {
   const id = draftId(roomOrigin);
   if (!id) return;
   sessionStorage.removeItem(draftSlot(roomOrigin));
+  if (!isLaunchKey(id)) return;
   await cacheTransaction(mapStore, 'readwrite', store => {
-    if (!isLaunchKey(id)) return store.delete(draftKey(roomOrigin, id));
     // A duplicate tab may still point to this launch after the shared
     // history moves on. Keep the draft until there is a confirmed map.
     const confirmed = store.get([roomOrigin, 'room', id]);

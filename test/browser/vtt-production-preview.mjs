@@ -284,6 +284,69 @@ try {
   assert.equal(peer.url(), playerLink);
   await waitPosition(restoredSecond, '1,1');
 
+  await testPrivateRecovery();
+
+  async function testPrivateRecovery() {
+    const upload = (page, name, save) => page.locator('input[type=file]').setInputFiles({
+      name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))
+    });
+    const unavailable = route => route.fulfill({status: 503, json: {error: 'Room storage unavailable'}});
+    const pendingMessage = page => page.getByText(/Живая комната недоступна|The live room is unavailable/);
+
+    const importEditor = await freshContext.newPage();
+    await importEditor.goto(editorOrigin);
+    await importEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await importEditor.route('**/open', unavailable);
+    await upload(importEditor, 'private-game.json', file);
+    await pendingMessage(importEditor).waitFor();
+    const [copy] = await Promise.all([
+      importEditor.waitForEvent('popup'),
+      importEditor.evaluate(() => { window.open('about:blank', '_blank'); })
+    ]);
+    await copy.route('**/open', unavailable);
+    await copy.goto(editorOrigin);
+    await pendingMessage(copy).waitFor();
+    await upload(copy, 'ordinary-map.json', ordinaryFile);
+    await copy.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await pendingMessage(copy).waitFor({state: 'hidden'});
+    await copy.close();
+    await importEditor.reload();
+    await pendingMessage(importEditor).waitFor();
+    await importEditor.unroute('**/open', unavailable);
+    await importEditor.getByRole('button', {name: /Повторить подключение|Reconnect/}).click();
+    await waitPosition(importEditor, '0,1');
+    assert.equal(await importEditor.locator('#join').getAttribute('href'), playerLink,
+      'editing the copied tab leaves the pending private import available in the original');
+    await importEditor.close();
+
+    const nextEditor = await freshContext.newPage();
+    await nextEditor.goto(editorOrigin);
+    await nextEditor.getByRole('button', {name: /^(Новая игра|New game)$/}).waitFor();
+    await nextEditor.route('**/open', route => route.request().method() === 'HEAD' ? unavailable(route) : route.continue());
+    const [stagedRoom] = await Promise.all([
+      nextEditor.waitForEvent('popup'),
+      nextEditor.getByRole('button', {name: /^(Новая игра|New game)$/}).click()
+    ]);
+    await stagedRoom.locator('#join').waitFor();
+    assert.notEqual(await stagedRoom.locator('#join').getAttribute('href'), playerLink);
+    await upload(nextEditor, 'chosen-game.json', file);
+    await waitPosition(nextEditor, '0,1');
+    assert.equal(await nextEditor.locator('#join').getAttribute('href'), playerLink);
+    await Promise.all([stagedRoom.close(), nextEditor.close()]);
+
+    const resumedEditor = await freshContext.newPage();
+    await resumedEditor.goto(editorOrigin);
+    await resumedEditor.getByText(/^(Карта игры восстановлена.|Game map restored.)$/).waitFor();
+    const [resumedRoom] = await Promise.all([
+      resumedEditor.waitForEvent('popup'),
+      resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
+    ]);
+    await waitPosition(resumedRoom, '0,1');
+    assert.equal(await resumedRoom.locator('#join').getAttribute('href'), playerLink,
+      'the next fresh editor follows the explicitly imported game');
+    await Promise.all([resumedRoom.close(), resumedEditor.close()]);
+  }
+
   const invalidContext = await browser.newContext({ignoreHTTPSErrors: true});
   const invalid = await invalidContext.newPage();
   await invalid.goto(editorOrigin);
@@ -356,6 +419,7 @@ try {
     failedNewGameKeepsExistingRoom: true,
     delayedNewGameKeepsImportedEditorIndependent: true,
     delayedNewGameReservationReleased: true,
+    copiedTabPreservesPendingPrivateImport: true, freshEditorFollowsExplicitImport: true,
     olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');

@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttMapDraft, discardVttLaunchDraft, forgetVttMap, readVttLaunchDrafts, readVttMap, readVttMapDraft, rememberVttLaunchDraft, rememberVttMap, vttRoomCacheKey, writeVttLaunchDraft, writeVttMap, writeVttMapDraft, writeVttRoom, writeVttRoomHandoff} from './vttMapCache';
+import {clearVttMapDraft, discardVttLaunchDraft, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, rememberVttLaunchDraft, rememberVttMap, vttRoomCacheKey, writeVttLaunchDraft, writeVttMap, writeVttMapDraft, writeVttRoom, writeVttRoomHandoff} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -16035,11 +16035,12 @@ export function App() {
     });
   };
 
-  const cacheVttMap = async (save: HexcrawlSaveData, masterKey: string, isCurrent = () => true) => {
+  const cacheVttMap = async (save: HexcrawlSaveData, masterKey: string, isCurrent = () => true,
+    selection: Parameters<typeof writeVttMap>[4] = 'launch') => {
     if (!vttPreview || !isCurrent()) return false;
     let saved = true;
     try {
-      await writeVttMap(vttPreview.url, save, masterKey, isCurrent);
+      await writeVttMap(vttPreview.url, save, masterKey, isCurrent, selection);
       if (isCurrent() && (!vttStagedRoom.current || vttStagedRoom.current.masterKey === masterKey)) {
         await clearVttMapDraft(vttPreview.url);
         if (isCurrent()) vttStagedRoom.current = undefined;
@@ -16074,6 +16075,27 @@ export function App() {
     return 'unavailable';
   };
 
+  const parseVttLaunch = (draft: unknown) =>
+    isRecord(draft) && isRecord(draft.vttLaunch) && typeof draft.vttLaunch.masterKey === 'string'
+      && /^[A-Za-z0-9_-]{32}$/.test(draft.vttLaunch.masterKey)
+      && typeof draft.vttLaunch.activationExpiresAt === 'number' && Number.isSafeInteger(draft.vttLaunch.activationExpiresAt)
+      ? {save: draft.save, masterKey: draft.vttLaunch.masterKey, expiresAt: draft.vttLaunch.activationExpiresAt}
+      : undefined;
+
+  const findVttProfileLaunch = async (url: string, candidates: unknown[], isCurrent: () => boolean) => {
+    let reserved: ReturnType<typeof parseVttLaunch>;
+    for (const candidate of candidates) {
+      const launch = parseVttLaunch(candidate);
+      if (!launch || !isCurrent()) continue;
+      const status = await checkVttRoom(url, launch.masterKey);
+      if (!isCurrent()) return;
+      if (status === 'active' || status === 'unavailable') return {launch, status};
+      if (status === 'absent') await discardVttLaunchDraft(url, launch.masterKey).catch(() => {});
+      else reserved ??= launch;
+    }
+    if (reserved) return {launch: reserved, status: 'reserved' as const};
+  };
+
   const waitForVttRoom = async (url: string, key: string, expiresAt: number, isCurrent: () => boolean) => {
     while (isCurrent() && Date.now() < expiresAt) {
       if (await checkVttRoom(url, key) === 'active') return isCurrent();
@@ -16104,26 +16126,66 @@ export function App() {
     };
     setVttLaunchStatus('pending');
     try {
-      const save = vttNativeSave(createSaveData());
+      let save = vttNativeSave(createSaveData());
+      let position = vttStartHex;
+      let replacement: ReturnType<typeof prepareSavedDocument> | undefined;
       const identity = vttMapIdentity(save);
       const cached = vttCachedRoom.current;
       let masterKey = !newGame && cached?.identity === identity ? cached.masterKey : undefined;
       let pendingUntil: number | undefined;
-      const staged = vttStagedRoom.current;
+      let staged = vttStagedRoom.current;
       if (!newGame && staged) {
-        const status = await checkVttRoom(vttPreview.url, staged.masterKey);
+        let status = await checkVttRoom(vttPreview.url, staged.masterKey);
         if (discardSupersededLaunch()) return;
+        if (status === 'absent') {
+          const retryProfile = isVttProfileLaunch(vttPreview.url, staged.masterKey) && staged.identity === identity;
+          await discardVttLaunchDraft(vttPreview.url, staged.masterKey).catch(() => {});
+          if (discardSupersededLaunch()) return;
+          vttStagedRoom.current = undefined;
+          if (retryProfile) {
+            await clearVttMapDraft(vttPreview.url).catch(() => {});
+            const [candidates, confirmed] = await Promise.all([
+              readVttLaunchDrafts(vttPreview.url, true), readVttMap(vttPreview.url, true)
+            ]);
+            const found = await findVttProfileLaunch(vttPreview.url, candidates, isCurrent);
+            if (discardSupersededLaunch()) return;
+            if (found) {
+              const launchSave = found.launch.save;
+              assertHexcrawlSaveData(launchSave);
+              staged = {identity: vttMapIdentity(launchSave), masterKey: found.launch.masterKey, expiresAt: found.launch.expiresAt};
+              vttStagedRoom.current = staged;
+              status = found.status;
+              rememberVttLaunchDraft(vttPreview.url, staged.masterKey, true);
+            }
+            const restored = found && (status === 'active' || status === 'unavailable' || !isRecord(confirmed))
+              ? {save: found.launch.save, masterKey: staged.masterKey} : confirmed;
+            if (isRecord(restored) && typeof restored.masterKey === 'string') {
+              assertHexcrawlSaveData(restored.save);
+              const restoredSave = vttNativeSave(restored.save);
+              if (status !== 'unavailable') {
+                masterKey = restored.masterKey;
+                if (vttMapIdentity(restoredSave) !== identity) {
+                  replacement = prepareSavedDocument(restoredSave);
+                  position = replacement.prepared.selectedHex ?? vttStartHex;
+                  save = restoredSave;
+                }
+              } else if (vttMapIdentity(restoredSave) !== identity) {
+                // Keep the pin and its map for the next retry.
+                roomTab.close();
+                applySavedDocument(prepareSavedDocument(restoredSave), false);
+                setVttLaunchStatus('room-check-unavailable');
+                return;
+              }
+            }
+          }
+        }
         if (status === 'unavailable') {
           roomTab.close();
           setVttLaunchStatus('room-check-unavailable');
           return;
         }
-        if (status === 'absent') {
-          vttStagedRoom.current = undefined;
-          await discardVttLaunchDraft(vttPreview.url, staged.masterKey).catch(() => {});
-          if (discardSupersededLaunch()) return;
-        } else if (status === 'active' || !masterKey) {
-          if (staged.identity !== identity) {
+        if (status !== 'absent' && (status === 'active' || !masterKey || masterKey === staged.masterKey)) {
+          if (staged.identity !== vttMapIdentity(save)) {
             roomTab.close();
             setVttLaunchStatus('different-map');
             return;
@@ -16136,12 +16198,12 @@ export function App() {
         // Stage an unlinked map while its first room opens. An existing
         // binding remains authoritative until a replacement is confirmed.
         forgetVttMap(vttPreview.url);
-        await writeVttMapDraft(vttPreview.url, save).catch(() => {
+        await writeVttMapDraft(vttPreview.url, save, isCurrent).catch(() => {
           if (isCurrent()) setVttCacheStatus('write-error');
         });
       }
       if (discardSupersededLaunch()) return;
-      const response = await requestVttRoom(vttPreview.url, save, vttStartHex, masterKey);
+      const response = await requestVttRoom(vttPreview.url, save, position, masterKey, Boolean(replacement));
       if (response.status === 409) {
         if (discardSupersededLaunch()) return;
         const conflict = await response.json().catch(() => null);
@@ -16167,6 +16229,7 @@ export function App() {
           }
           if (discardSupersededLaunch()) return;
         }
+        if (replacement) applySavedDocument(replacement, false);
         setVttLaunchStatus('idle');
         return;
       }
@@ -16196,8 +16259,10 @@ export function App() {
         }
       }
       unclaimedKey = undefined;
-      await cacheVttMap(save, openedKey, isCurrent);
+      const immediateCreation = !masterKey && !Number.isSafeInteger(activationExpiresAt);
+      await cacheVttMap(save, openedKey, isCurrent, immediateCreation ? 'explicit' : 'launch');
       if (discardSupersededLaunch()) return;
+      if (replacement) applySavedDocument(replacement, false);
       if (masterKey || !Number.isSafeInteger(activationExpiresAt)) roomTab.location.replace(destination.href);
       setVttLaunchStatus('idle');
     } catch {
@@ -16272,7 +16337,7 @@ export function App() {
           }
         }
       }
-      const mapSaved = await cacheVttMap(save, layer.masterKey);
+      const mapSaved = await cacheVttMap(save, layer.masterKey, undefined, 'explicit');
       if (!mapSaved) destination.searchParams.set('local-save', 'map-failed');
       else if (!snapshotSaved) destination.searchParams.set('local-save', 'position-failed');
       if (snapshot.revision > layer.snapshot.revision) destination.searchParams.set('restored', 'latest');
@@ -16399,47 +16464,38 @@ export function App() {
   useEffect(() => {
     if (!vttPreview) return;
     let cancelled = false;
-    const parseLaunch = (draft: unknown) =>
-      isRecord(draft) && isRecord(draft.vttLaunch) && typeof draft.vttLaunch.masterKey === 'string'
-        && /^[A-Za-z0-9_-]{32}$/.test(draft.vttLaunch.masterKey)
-        && typeof draft.vttLaunch.activationExpiresAt === 'number' && Number.isSafeInteger(draft.vttLaunch.activationExpiresAt)
-        ? {save: draft.save, masterKey: draft.vttLaunch.masterKey, expiresAt: draft.vttLaunch.activationExpiresAt}
-        : undefined;
     const restore = async () => {
       try {
         const [draft, cached, candidates] = await Promise.all([
           readVttMapDraft(vttPreview.url), readVttMap(vttPreview.url), readVttLaunchDrafts(vttPreview.url)
         ]);
         if (cancelled) return;
-        const record = cached && typeof cached === 'object' && 'save' in cached && 'masterKey' in cached ? cached : null;
+        let record = isRecord(cached) && 'save' in cached && 'masterKey' in cached ? cached : null;
         const staged = isRecord(draft) && isVttMasterSave(draft.vttMaster)
           ? {save: draft.save, layer: draft.vttMaster}
           : undefined;
-        let launch = parseLaunch(draft);
+        let launch = parseVttLaunch(draft);
         let launchStatus = launch ? await checkVttRoom(vttPreview.url, launch.masterKey) : undefined;
-        if (draft === undefined) {
-          for (const candidate of candidates) {
-            const pending = parseLaunch(candidate);
-            if (!pending) continue;
-            const status = await checkVttRoom(vttPreview.url, pending.masterKey);
-            if (cancelled) return;
-            if (status === 'absent') await discardVttLaunchDraft(vttPreview.url, pending.masterKey).catch(() => {});
-            // A reservation alone does not replace a live game. An
-            // unreachable newer game must be retried before choosing an older one.
-            if (!launch || (launchStatus === 'absent' && status === 'reserved') || status === 'active' || status === 'unavailable') {
-              launch = pending;
-              launchStatus = status;
-            }
-            if (status === 'active' || status === 'unavailable') break;
+        if (cancelled) return;
+        const retryProfile = launchStatus === 'absent' && launch && isVttProfileLaunch(vttPreview.url, launch.masterKey);
+        if (launch && launchStatus === 'absent') {
+          await discardVttLaunchDraft(vttPreview.url, launch.masterKey).catch(() => {});
+          if (retryProfile) {
+            await clearVttMapDraft(vttPreview.url).catch(() => {});
+            const confirmed = await readVttMap(vttPreview.url, true);
+            if (isRecord(confirmed) && 'save' in confirmed && 'masterKey' in confirmed) record = confirmed;
           }
-          if (launch && launchStatus !== 'absent') rememberVttLaunchDraft(vttPreview.url, launch.masterKey);
+        }
+        if (draft === undefined || retryProfile) {
+          const list = retryProfile ? await readVttLaunchDrafts(vttPreview.url, true) : candidates;
+          const found = await findVttProfileLaunch(vttPreview.url, list, () => !cancelled);
+          if (found) {
+            ({launch, status: launchStatus} = found);
+            rememberVttLaunchDraft(vttPreview.url, launch.masterKey, true);
+          }
         }
         if (cancelled) return;
         if (!launch && draft === undefined && cached === undefined) return;
-        if (draft !== undefined && launch && launchStatus === 'absent') {
-          await discardVttLaunchDraft(vttPreview.url, launch.masterKey).catch(() => {});
-        }
-        if (cancelled) return;
         const activeLaunch = launchStatus === 'active' ? launch : undefined;
         const saved = staged ? staged.save : launch ? (activeLaunch || launchStatus === 'unavailable' ? launch.save : record?.save ?? launch.save)
           : draft ?? (record ? record.save : cached);
