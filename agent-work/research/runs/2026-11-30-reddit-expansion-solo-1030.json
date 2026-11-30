@@ -1,0 +1,964 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-expansion-solo-1030",
+  "status": "completed_all_accessible_solo_roleplaying_period",
+  "source_sha": "18ad79f3ce74e793300421dbe626e8d515ad5218",
+  "started_from_sha": "236565e44e8a3061099d2dd4cc340b742adf4169",
+  "recorded_at": "2026-11-30T07:42:58.724Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-expansion-solo-1030.json",
+  "selected_task": "Довести r/Solo_Roleplaying до полного по доступному архиву годового результата",
+  "selection_basis": "Это текущий сабреддит в порядке владельца. Четыре оставшихся окна составляют один срез. WWN следует после текущего сообщества и проверки профильных сообществ. Формализация L1 топ-20 ниже по приоритету.",
+  "stage": "Проверка всего остатка корпуса, дедупликация и расчёт сравнений",
+  "last_successful_step": "Архивные ID сверены и сохранены, завершены два прохода и проверка прямых свидетельств для обработанного корпуса.",
+  "stop_reason": "Доступный годовой корпус сообщества закрыт.",
+  "recovered_or_observed_operations": [
+    {
+      "interval_utc": [
+        "2026-07-26T07:21:58Z",
+        "2026-07-26T19:21:58Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-07-26T19:21:58Z",
+        "2026-07-27T07:21:58Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-07-27T19:21:58Z",
+        "2026-07-28T07:21:58Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-07-28T07:21:58Z",
+        "2026-07-28T19:21:58Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-17T10:54:57Z",
+        "2026-08-17T22:54:57Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-18T10:54:57Z",
+        "2026-08-18T22:54:57Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-19T10:54:57Z",
+        "2026-08-19T22:54:57Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-27T10:54:57Z",
+        "2026-08-27T22:54:57Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-28T10:54:57Z",
+        "2026-08-28T22:54:57Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-28T22:54:57Z",
+        "2026-08-29T10:54:57Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-29T10:54:57Z",
+        "2026-08-29T22:54:57Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-08-29T22:54:57Z",
+        "2026-08-30T10:54:57Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-09-20T09:44:35Z",
+        "2026-09-20T21:44:35Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-09-20T21:44:35Z",
+        "2026-09-21T09:44:35Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-09-21T09:44:35Z",
+        "2026-09-21T21:44:35Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-09-21T21:44:35Z",
+        "2026-09-22T09:44:35Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-09-22T09:44:35Z",
+        "2026-09-22T21:44:35Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-06T15:16:40Z",
+        "2026-10-07T03:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-07T03:16:40Z",
+        "2026-10-07T15:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-22T15:16:40Z",
+        "2026-10-23T03:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-23T03:16:40Z",
+        "2026-10-23T15:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T15:16:40Z",
+        "2026-10-28T03:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T21:16:40Z",
+        "2026-10-28T00:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T21:16:40Z",
+        "2026-10-28T03:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T22:16:40Z",
+        "2026-10-27T22:21:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T22:16:40Z",
+        "2026-10-27T22:31:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T22:16:40Z",
+        "2026-10-27T23:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T22:17:40Z",
+        "2026-10-27T22:18:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T22:21:40Z",
+        "2026-10-27T22:26:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-27T22:26:40Z",
+        "2026-10-27T22:31:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T15:16:40Z",
+        "2026-10-29T03:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T21:16:40Z",
+        "2026-10-29T00:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T21:16:40Z",
+        "2026-10-29T03:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:16:40Z",
+        "2026-10-28T22:21:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:16:40Z",
+        "2026-10-28T22:31:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:16:40Z",
+        "2026-10-28T23:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:17:40Z",
+        "2026-10-28T22:18:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:21:40Z",
+        "2026-10-28T22:26:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:26:40Z",
+        "2026-10-28T22:27:40Z"
+      ],
+      "observed_error": "<urlopen error Remote end closed connection without response>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:26:40Z",
+        "2026-10-28T22:31:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:27:40Z",
+        "2026-10-28T22:28:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:28:40Z",
+        "2026-10-28T22:29:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-28T22:29:40Z",
+        "2026-10-28T22:30:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-29T15:16:40Z",
+        "2026-10-29T21:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-29T15:16:40Z",
+        "2026-10-30T03:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-29T18:16:40Z",
+        "2026-10-29T21:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T03:16:40Z",
+        "2026-10-31T09:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T03:16:40Z",
+        "2026-10-31T15:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T06:16:40Z",
+        "2026-10-31T09:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:16:40Z",
+        "2026-10-31T07:21:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:16:40Z",
+        "2026-10-31T07:31:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:16:40Z",
+        "2026-10-31T08:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:19:40Z",
+        "2026-10-31T07:20:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:21:40Z",
+        "2026-10-31T07:26:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:25:40Z",
+        "2026-10-31T07:26:40Z"
+      ],
+      "observed_error": "<urlopen error Remote end closed connection without response>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:26:40Z",
+        "2026-10-31T07:27:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:26:40Z",
+        "2026-10-31T07:31:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T07:27:40Z",
+        "2026-10-31T07:28:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T15:16:40Z",
+        "2026-10-31T21:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T15:16:40Z",
+        "2026-11-01T00:00:00Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T18:16:40Z",
+        "2026-10-31T21:16:40Z"
+      ],
+      "observed_error": "<urlopen error timed out>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:16:40Z",
+        "2026-10-31T19:21:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:16:40Z",
+        "2026-10-31T19:31:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:16:40Z",
+        "2026-10-31T20:16:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:19:40Z",
+        "2026-10-31T19:20:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:21:40Z",
+        "2026-10-31T19:26:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:24:40Z",
+        "2026-10-31T19:25:40Z"
+      ],
+      "observed_error": "HTTP Error 422: Unprocessable Entity",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:25:40Z",
+        "2026-10-31T19:26:40Z"
+      ],
+      "observed_error": "<urlopen error Remote end closed connection without response>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:26:40Z",
+        "2026-10-31T19:27:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:26:40Z",
+        "2026-10-31T19:31:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:27:40Z",
+        "2026-10-31T19:28:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    },
+    {
+      "interval_utc": [
+        "2026-10-31T19:28:40Z",
+        "2026-10-31T19:29:40Z"
+      ],
+      "observed_error": "<urlopen error [Errno 111] Connection refused>",
+      "tool": "Arctic Shift",
+      "action": "Получить архивные комментарии",
+      "locator": "/api/comments/search?subreddit=Solo_Roleplaying"
+    }
+  ],
+  "exact_continuation": "Выполнить предусмотренную после очереди 3 проверку профильных сообществ HEXROLL, Worldographer/Hexographer, Hex Kit, Hexfriend, Hexer и Hextml. Затем начать следующий срез r/WWN, первый в очереди 4.",
+  "next": {
+    "queue": 4,
+    "subreddit": "WWN",
+    "procedure": "Выполнить предусмотренную после очереди 3 проверку профильных сообществ HEXROLL, Worldographer/Hexographer, Hex Kit, Hexfriend, Hexer и Hextml. Затем начать следующий срез r/WWN, первый в очереди 4."
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+    "agent-work/research/runs/2026-11-30-reddit-expansion-solo-1030.json"
+  ],
+  "observations": {
+    "restored_comments": 10726,
+    "total_community_posts": 5347,
+    "total_community_comments": 47794,
+    "new_candidates_screened": 514,
+    "new_evidence_rows": 39,
+    "scope_months": [
+      [
+        "2026-07",
+        3853,
+        2069
+      ],
+      [
+        "2026-08",
+        4070,
+        2482
+      ],
+      [
+        "2026-09",
+        3785,
+        2198
+      ],
+      [
+        "2026-10",
+        4475,
+        3977
+      ]
+    ],
+    "owner_exact_domain_hits": [],
+    "community_confirmed_l1_author_tool_pairs": 12,
+    "community_new_independent_pairs": 10
+  },
+  "research_impact": {
+    "added_pairs": 1,
+    "cumulative_pairs": 68,
+    "new_registry_tools": 0,
+    "registry_size": 278,
+    "registry_original_target": 200,
+    "remaining_to_original_target": 0,
+    "owner": {
+      "annual_unique_authors": 2,
+      "annual_place": "24–31",
+      "community_new_pairs": 0
+    },
+    "changes": [
+      {
+        "tool": "procreate",
+        "before": {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "baseline_place": "19–29",
+          "baseline_authors": 2,
+          "added": 3,
+          "total": 5,
+          "preparation_cases_expansion": 2,
+          "played_cases_expansion": 0,
+          "trial_cases_expansion": 1,
+          "expanded_place": "13–14"
+        },
+        "after": {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "baseline_place": "19–29",
+          "baseline_authors": 2,
+          "added": 4,
+          "total": 6,
+          "preparation_cases_expansion": 2,
+          "played_cases_expansion": 1,
+          "trial_cases_expansion": 1,
+          "expanded_place": "13"
+        },
+        "months": [
+          {
+            "before": {
+              "period_utc": "2026-07",
+              "tool_id": "procreate",
+              "tool": "Procreate",
+              "baseline_place": "4–13",
+              "baseline_authors": 1,
+              "added": 0,
+              "total": 1,
+              "preparation_cases_expansion": 0,
+              "played_cases_expansion": 0,
+              "trial_cases_expansion": 0,
+              "expanded_place": "6–16"
+            },
+            "after": {
+              "period_utc": "2026-07",
+              "tool_id": "procreate",
+              "tool": "Procreate",
+              "baseline_place": "4–13",
+              "baseline_authors": 1,
+              "added": 1,
+              "total": 2,
+              "preparation_cases_expansion": 0,
+              "played_cases_expansion": 1,
+              "trial_cases_expansion": 0,
+              "expanded_place": "3–6"
+            }
+          }
+        ]
+      },
+      {
+        "tool": "mapeditor-tiled",
+        "before": {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled",
+          "baseline_place": "19–29",
+          "baseline_authors": 2,
+          "added": 1,
+          "total": 3,
+          "preparation_cases_expansion": 1,
+          "played_cases_expansion": 1,
+          "trial_cases_expansion": 0,
+          "expanded_place": "18–23"
+        },
+        "after": {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled",
+          "baseline_place": "19–29",
+          "baseline_authors": 2,
+          "added": 1,
+          "total": 3,
+          "preparation_cases_expansion": 1,
+          "played_cases_expansion": 1,
+          "trial_cases_expansion": 0,
+          "expanded_place": "18–23"
+        },
+        "months": [
+          {
+            "before": {
+              "period_utc": "2026-10",
+              "tool_id": "mapeditor-tiled",
+              "tool": "Tiled",
+              "baseline_place": "",
+              "baseline_authors": 0,
+              "added": 0,
+              "total": 0,
+              "preparation_cases_expansion": 0,
+              "played_cases_expansion": 0,
+              "trial_cases_expansion": 0,
+              "expanded_place": ""
+            },
+            "after": {
+              "period_utc": "2026-10",
+              "tool_id": "mapeditor-tiled",
+              "tool": "Tiled",
+              "baseline_place": "",
+              "baseline_authors": 0,
+              "added": 1,
+              "total": 1,
+              "preparation_cases_expansion": 0,
+              "played_cases_expansion": 1,
+              "trial_cases_expansion": 0,
+              "expanded_place": "7–14"
+            }
+          }
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "tool": "Procreate",
+        "author": "Jay_Magpie",
+        "ref": "https://www.reddit.com/r/Solo_Roleplaying/comments/1uv3dxy/",
+        "action": "used_in_game"
+      }
+    ]
+  },
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-evidence.json",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "verification": {
+    "prior_24_archive_buckets_verified": true,
+    "annual_and_monthly_prior_reproduced_byte_for_byte": true,
+    "all_archived_comments_cursor_closed": true,
+    "no_baseline_or_active_score_changes": true,
+    "remaining_intervals_utc": []
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T07:30:32.302Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T07:30:32.128Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T07:42:58.686Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T07:42:58.551Z"
+      }
+    ]
+  }
+}
