@@ -1,0 +1,110 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-reload-race",
+  "status": "awaiting_exact_ci",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+  "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "tree_sha": "c049effc3e42790126386d36fe93acd954849da0",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-reload-race.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-reload-race-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-ad0bd23/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-ad0bd23/saved-position-during-combined-failure.jpg",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46402101088",
+  "next_role": "reviewer",
+  "next_step": "После успешного Check. Независимо проверить на точном SHA ad0bd23 весь сценарий VTT. Воспроизвести немедленное обновление после выдачи ссылки, остановку до первой загрузки мастера, отказ активации при существующей игре, сочетание отказов кэша и сети, отмену и истечение временного запуска.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T10:34:19.537Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T10:41:40.074Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-reload-race.json",
+  "generation": 1082,
+  "completed_at": "2026-11-30T10:41:40.074Z",
+  "role_selection_reason": "Полный GitHub CI старого SHA выявил неправильное восстановление комнаты после мгновенного обновления. Утверждённый объём F1.1 позволял исправить в том же PR; единственное владение подтверждено.",
+  "result": "При двойном отказе сохраняются подтверждённый снимок и старое приглашение; отменённый запуск не создаёт активную комнату. Немедленное обновление уже после открытия мастера восстанавливает новую комнату, а отказ активации при существующей игре оставляет прежнюю.",
+  "findings_addressed": [
+    "F522-F11-006",
+    "F522-F11-007"
+  ],
+  "previous_ci_regression": {
+    "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+    "run_id": 46399691177,
+    "job_id": 141782812181,
+    "failed_step": "Verify VTT room recovery and supported map modes",
+    "source": "test/browser/vtt-room-preview.mjs:487",
+    "symptom": "После появления приглашения и мгновенного обновления редактор открывал другой ключ. Повтор новой проверки на окончательном SHA прошёл, ожидание подтверждения смоделировано контролируемо."
+  },
+  "test_change_summary": {
+    "base_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+    "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-room-preview.mjs",
+    "scenario": "В существующем Classic проверяется немедленное обновление редактора после открытия в мастере и до подтверждения в редакторе; восстанавливаются именно выданная ссылка и камера.",
+    "reuse_or_new_reason": "Расширен случай восстановления legacy карты из уже работающего browser runner. Изменён отдельный риск подтверждения новой привязки.",
+    "count_source": "git diff 4c8c2ea..ad0bd23, одна логическая Classic проверка."
+  },
+  "test_change_summary_full_package": {
+    "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+    "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+    "added": 0,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-production-preview.mjs",
+        "scenario": "Смена карты и освобождение временной комнаты при запоздалом ответе."
+      },
+      {
+        "suite": "test/browser/vtt-room-preview.mjs",
+        "scenario": "В существующем Classic проверяется немедленное обновление редактора после открытия в мастере и до подтверждения в редакторе; восстанавливаются именно выданная ссылка и камера."
+      }
+    ],
+    "reuse_or_new_reason": "Расширены два существующих сценария с разными наблюдаемыми рисками.",
+    "count_source": "Git diff общей базы 57bdbd2 и финального SHA."
+  },
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "confirmed_delta": null,
+    "scope": "Независимая оценка финального SHA и проверка опубликованной сборки впереди."
+  },
+  "checks_status": "in_progress",
+  "next_step_authority": "approved_F11_independent_review",
+  "remaining_work": {
+    "estimate_internal_stages": [
+      1,
+      3
+    ],
+    "confidence": "low",
+    "owner_wait_excluded": true,
+    "steps": [
+      "Независимая приёмка текущего SHA",
+      "Совместная проверка пакета",
+      "Отдельное решение о публикации"
+    ]
+  }
+}
