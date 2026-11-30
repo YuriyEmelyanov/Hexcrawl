@@ -66,6 +66,8 @@ export function confirmedMasterView(room) {
   return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines};
 }
 
+export const roomLaunchLifetimeMs = 5 * 60 * 1000;
+
 export function serialiseRoom(room) {
   return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
 }
@@ -86,7 +88,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
 }
 
 export function restoreRoom(snapshot, poiPaths) {
-  const {state, history, masterKey, playerPath, mapDigest, retiredPlayerKeys = []} = snapshot;
+  const {state, history, masterKey, playerPath, mapDigest, retiredPlayerKeys = [], activationExpiresAt} = snapshot;
   const cells = new Map(snapshot.cells.map(({q, r, biome, height, water}) => {
     if (!Number.isSafeInteger(q) || !Number.isSafeInteger(r) ||
         (biome !== null && typeof biome !== 'string') || ![1, 2, 3].includes(height) ||
@@ -98,11 +100,12 @@ export function restoreRoom(snapshot, poiPaths) {
       !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
       !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
       !Number.isSafeInteger(state.revision) || state.revision < 0 ||
+      (activationExpiresAt !== undefined && (!Number.isSafeInteger(activationExpiresAt) || activationExpiresAt <= 0)) ||
       (state.proposal !== null && (!Number.isInteger(state.proposal) || !directions[state.proposal])) ||
       !Array.isArray(history) || !history.every(coord => cells.has(coord))) {
     throw new Error('Invalid saved VTT room');
   }
-  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys,
+  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt,
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion: readCrossingArtworkVersion(snapshot.crossingArtworkVersion),
     routes: readRoutes(snapshot.routes), marks: readMarks(snapshot.marks),

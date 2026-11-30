@@ -1,6 +1,6 @@
 import {HEX_SIZE, toPixel, hexPoints, hexGridPath, getHexWidth, engravingLayout} from '/base-hex-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
-import {readVttRoom, vttRoomCacheKey, writeVttRoom} from '/vtt-map-cache.mjs';
+import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff} from '/vtt-map-cache.mjs';
 
 const master = location.pathname === '/master';
 const modeLabels = {
@@ -41,8 +41,11 @@ const headers = master
   : {'x-preview-room': location.pathname};
 const masterCache = masterKey && crypto.subtle
   ? vttRoomCacheKey(masterKey).then(async key => {
-    const stored = await readVttRoom(key).catch(() => null);
-    return {key, stored: stored?.schema === 1 ? stored : null};
+    const durable = await readVttRoom(key).catch(() => null);
+    const handoff = readVttRoomHandoff(key);
+    const useHandoff = handoff && (durable?.schema !== 1 || handoff.revision > durable.revision);
+    if (useHandoff) saveWarning.hidden = false;
+    return {key, stored: useHandoff ? handoff : durable?.schema === 1 ? durable : null};
   }).catch(() => null) : Promise.resolve(null);
 const role = master ? 'Мастер' : 'Игрок';
 get('master-controls').hidden = !master;
@@ -50,6 +53,7 @@ let view;
 let commandError = '';
 let revoked = false;
 let connected = false;
+let masterActivated = false;
 // null follows the party; a separate camera is available only to the master.
 let camera;
 
@@ -324,6 +328,11 @@ async function isRevoked(response) {
 
 async function refresh() {
   if (revoked) return;
+  if (master && masterKey && !masterActivated) {
+    const activation = await fetch('/activate', {method: 'POST', headers});
+    if (!activation.ok) throw new Error('Room unavailable');
+    masterActivated = true;
+  }
   const response = await fetch('/state', {headers});
   if (await isRevoked(response)) return showRevoked();
   if (!response.ok) throw new Error('Room unavailable');
@@ -342,8 +351,18 @@ async function refresh() {
       if (!cache) {
         saveWarning.hidden = false;
       } else {
-        await writeVttRoom(cache.key, snapshot).then(() => { saveWarning.hidden = !editorMapSaveFailed; },
-          () => { saveWarning.hidden = false; });
+        try {
+          await writeVttRoom(cache.key, snapshot);
+          clearVttRoomHandoff(cache.key, revision);
+          saveWarning.hidden = !editorMapSaveFailed;
+        } catch {
+          saveWarning.hidden = false;
+          try {
+            writeVttRoomHandoff(cache.key, snapshot);
+          } catch {
+            // The live view still contains the most recent confirmed position.
+          }
+        }
       }
     }
   }

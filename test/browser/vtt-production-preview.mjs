@@ -307,19 +307,30 @@ try {
   replacementMap.ui.selectedHex = {q: -3, r: 5};
   let releaseOpen;
   const waitForImport = new Promise(resolveImport => { releaseOpen = resolveImport; });
+  let markServerReply;
+  const serverReply = new Promise(resolveReply => { markServerReply = resolveReply; });
   await editor.route('**/open', async route => {
     if (route.request().method() !== 'POST') return route.continue();
-    await waitForImport;
-    await route.continue();
+    try {
+      const response = await route.fetch();
+      markServerReply({status: response.status()});
+      await waitForImport;
+      await route.fulfill({response});
+    } catch (error) {
+      markServerReply({error});
+      await route.abort();
+    }
   });
   await editor.bringToFront();
-  const opening = editor.waitForRequest(request => new URL(request.url()).pathname === '/open' && request.method() === 'POST');
+  const cancellation = editor.waitForResponse(response =>
+    new URL(response.url()).pathname === '/open' && response.request().method() === 'DELETE');
   const [replacementTab] = await Promise.all([
     editor.waitForEvent('popup'), editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click()
   ]);
   const staleTabClosed = replacementTab.waitForEvent('close');
   try {
-    await opening;
+    const reply = await serverReply;
+    assert.equal(reply.status, 200, reply.error?.message);
     await editor.locator('input[type=file]').setInputFiles({name: 'another-map.json',
       mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(replacementMap))});
     await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
@@ -327,6 +338,7 @@ try {
     releaseOpen();
   }
   await staleTabClosed;
+  assert.equal((await cancellation).status(), 204, 'the aborted launch reservation is released');
   await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
   await editor.unroute('**/open');
   await editor.reload();
@@ -343,6 +355,7 @@ try {
     sameMapEditorRecovery: true, linkedEditorTabsIsolated: true, privateMasterFileReopened: true,
     failedNewGameKeepsExistingRoom: true,
     delayedNewGameKeepsImportedEditorIndependent: true,
+    delayedNewGameReservationReleased: true,
     olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');

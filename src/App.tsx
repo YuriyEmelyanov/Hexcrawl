@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttMapDraft, forgetVttMap, readVttMap, readVttMapDraft, rememberVttMap, vttRoomCacheKey, writeVttMap, writeVttMapDraft, writeVttRoom} from './vttMapCache';
+import {clearVttMapDraft, forgetVttMap, readVttMap, readVttMapDraft, rememberVttMap, vttRoomCacheKey, writeVttMap, writeVttMapDraft, writeVttRoom, writeVttRoomHandoff} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -15950,11 +15950,11 @@ export function App() {
     }
   });
 
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'invalid-save' | 'restore-unavailable' | 'handoff-unavailable' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
   const vttRoomLaunch = useRef<symbol>();
-  const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave}>();
+  const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave; confirmedPosition?: AxialHex}>();
   const [vttExportFailed, setVttExportFailed] = useState(false);
   const vttNativeSave = (save: ReturnType<typeof createSaveData>): ReturnType<typeof createSaveData> => {
     const grid = save.map.physicalGrid;
@@ -16053,7 +16053,8 @@ export function App() {
     fetch(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
-      body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
+      body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
+        ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
         crossingArtworkVersion: 3, routes: captureVttRoutes(), marks: captureVttMarks(),
         pois: captureVttPois(), masterLines: captureVttMasterLines()
       })})
@@ -16070,7 +16071,8 @@ export function App() {
     const launch = Symbol();
     const revision = documentRevision.current;
     vttRoomLaunch.current = launch;
-    const isCurrent = () => vttRoomLaunch.current === launch && documentRevision.current === revision;
+    const isCurrent = () => vttRoomLaunch.current === launch && documentRevision.current === revision && !roomTab.closed;
+    let unclaimedKey: string | undefined;
     const discardSupersededLaunch = () => {
       if (isCurrent()) return false;
       roomTab.close();
@@ -16092,11 +16094,11 @@ export function App() {
       }
       if (discardSupersededLaunch()) return;
       const response = await requestVttRoom(vttPreview.url, save, vttStartHex, masterKey);
-      if (discardSupersededLaunch()) return;
       if (response.status === 409) {
-        roomTab.close();
+        if (discardSupersededLaunch()) return;
         const conflict = await response.json().catch(() => null);
         if (discardSupersededLaunch()) return;
+        roomTab.close();
         if (conflict?.code === 'room-changed') {
           setVttLaunchStatus('room-changed');
         } else if (conflict?.code === 'different-map' || conflict?.error === 'The room belongs to another map') {
@@ -16107,6 +16109,7 @@ export function App() {
         return;
       }
       if (masterKey && response.status === 404) {
+        if (discardSupersededLaunch()) return;
         // A previously verified room can display its cached state in read-only mode.
         roomTab.location.replace(new URL('/master#' + masterKey, vttPreview.url).href);
         setVttLaunchStatus('idle');
@@ -16114,18 +16117,26 @@ export function App() {
       }
       if (!response.ok) throw new Error('Unable to open room');
       const {masterPath} = await response.json();
-      if (discardSupersededLaunch()) return;
       const openedKey = typeof masterPath === 'string' && /^\/master#([A-Za-z0-9_-]{32})$/.exec(masterPath)?.[1];
       if (!openedKey || (masterKey && openedKey !== masterKey)) throw new Error('Unexpected master room');
+      if (!masterKey) unclaimedKey = openedKey;
+      if (discardSupersededLaunch()) return;
       await cacheVttMap(save, openedKey, isCurrent);
       if (discardSupersededLaunch()) return;
       roomTab.location.replace(new URL('/master#' + openedKey, vttPreview.url).href);
+      unclaimedKey = undefined;
       setVttLaunchStatus('idle');
     } catch {
       if (discardSupersededLaunch()) return;
       roomTab.close();
       setVttLaunchStatus('error');
     } finally {
+      if (unclaimedKey) {
+        // Only unactivated creations are eligible for deletion. The server
+        // expires them if the reply or this best-effort cancellation is lost.
+        void fetch(new URL('/open', vttPreview.url), {method:'DELETE',
+          headers:{authorization:'Bearer ' + unclaimedKey}, keepalive:true}).catch(() => {});
+      }
       if (vttRoomLaunch.current === launch) vttRoomLaunch.current = undefined;
     }
   };
@@ -16172,10 +16183,18 @@ export function App() {
       if (destination.origin === window.location.origin) {
         // Sites shares the editor's IndexedDB with the room. Persist the
         // verified view before leaving the editor, in case live reads fail.
+        const cacheKey = await vttRoomCacheKey(layer.masterKey);
         try {
-          await writeVttRoom(await vttRoomCacheKey(layer.masterKey), snapshot);
+          await writeVttRoom(cacheKey, snapshot);
         } catch {
           snapshotSaved = false;
+          try {
+            writeVttRoomHandoff(cacheKey, snapshot);
+          } catch {
+            vttPendingImport.current = {save, layer, confirmedPosition: snapshot.position};
+            setVttLaunchStatus('handoff-unavailable');
+            return;
+          }
         }
       }
       const mapSaved = await cacheVttMap(save, layer.masterKey);
@@ -18713,7 +18732,11 @@ export function App() {
             {vttLaunchStatus === 'restore-unavailable' && <p role="alert">{language === 'ru'
               ? 'Живая комната недоступна. Карта открыта в редакторе.'
               : 'The live room is unavailable. The map is open in the editor.'}</p>}
-            {vttPendingImport.current && vttLaunchStatus === 'restore-unavailable' && <button type="button" onClick={() => {
+            {vttLaunchStatus === 'handoff-unavailable' && vttPendingImport.current?.confirmedPosition && <p role="alert">
+              {language === 'ru' ? 'Не удалось сохранить снимок перед открытием комнаты. Подтверждённая позиция'
+                : 'Unable to save the snapshot before opening the room. Confirmed position'} {hexKey(vttPendingImport.current.confirmedPosition)}.
+            </p>}
+            {vttPendingImport.current && (vttLaunchStatus === 'restore-unavailable' || vttLaunchStatus === 'handoff-unavailable') && <button type="button" onClick={() => {
               const pending = vttPendingImport.current;
               if (!pending || importInFlight.current) return;
               importInFlight.current = true;

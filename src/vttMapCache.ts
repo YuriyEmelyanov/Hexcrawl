@@ -1,6 +1,35 @@
 const databaseName = 'hexcrawl-vtt';
 const mapStore = 'master-maps';
 const roomStore = 'confirmed-rooms';
+const roomHandoff = 'hexcrawl-vtt-confirmed-room-handoff';
+type ConfirmedSnapshot = {schema: 1; revision: number};
+
+export function readVttRoomHandoff(key: string): ConfirmedSnapshot | undefined {
+  try {
+    const entry = JSON.parse(sessionStorage.getItem(roomHandoff) ?? 'null');
+    const snapshot = entry?.snapshot;
+    if (entry?.key === key && snapshot?.schema === 1 && Number.isSafeInteger(snapshot.revision)) return snapshot;
+  } catch {
+    // A malformed or blocked local handoff does not affect the live room.
+  }
+}
+
+export function writeVttRoomHandoff(key: string, snapshot: ConfirmedSnapshot): void {
+  const previous = readVttRoomHandoff(key);
+  if (previous && previous.revision > snapshot.revision) return;
+  sessionStorage.setItem(roomHandoff, JSON.stringify({key, snapshot}));
+}
+
+export function clearVttRoomHandoff(key: string, revision: number): void {
+  const previous = readVttRoomHandoff(key);
+  if (previous && previous.revision <= revision) {
+    try {
+      sessionStorage.removeItem(roomHandoff);
+    } catch {
+      // The durable snapshot remains authoritative if the handoff cannot be cleared.
+    }
+  }
+}
 
 function openMapCache(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

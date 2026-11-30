@@ -3,20 +3,22 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView} from './room-model.mjs';
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomLaunchLifetimeMs, roomView} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
+const masterKeyFrom = headers => headers.authorization?.match(/^Bearer ([\w-]{32})$/)?.[1];
+const activeRoom = room => room && room.activationExpiresAt === undefined;
 
 function roomAccess(rooms, headers, playerOnly) {
-  if (!playerOnly && headers.authorization?.startsWith('Bearer ')) {
-    const room = rooms.get(headers.authorization.slice('Bearer '.length));
-    if (room) return {room, role: 'master'};
+  if (!playerOnly) {
+    const room = rooms.get(masterKeyFrom(headers));
+    if (activeRoom(room)) return {room, role: 'master'};
   }
   const playerPath = headers['x-preview-room'];
   if (typeof playerPath !== 'string') return null;
   for (const room of rooms.values()) {
-    if (room.playerPath === playerPath) return {room, role: 'player'};
+    if (activeRoom(room) && room.playerPath === playerPath) return {room, role: 'player'};
   }
   return null;
 }
@@ -81,13 +83,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     lastMutation = completion.catch(() => {});
     return completion;
   }
-  async function saveRoom(next) {
-    const saved = new Map(rooms);
-    saved.set(next.masterKey, next);
+  async function saveRooms(saved) {
     await storage?.saveMany([...saved.values()]);
     rooms.clear();
     for (const [masterKey, room] of saved) rooms.set(masterKey, room);
   }
+  const saveRoom = next => saveRooms(new Map(rooms).set(next.masterKey, next));
 
   const send = (res, status, type, body) => {
     res.writeHead(status, {'content-type': type, 'cache-control': 'no-store'});
@@ -103,14 +104,30 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   }
   async function handle(req, res, playerOnly) {
     const path = new URL(req.url, 'http://localhost').pathname;
-    if (playerOnly && (path === '/open' || path === '/master')) return json(res, 404, {error: 'Room unavailable'});
+    if (playerOnly && (path === '/open' || path === '/master' || path === '/activate')) return json(res, 404, {error: 'Room unavailable'});
+    if (path === '/activate') {
+      const key = masterKeyFrom(req.headers);
+      if (req.method !== 'POST' || !key) return json(res, 404, {error: 'Room unavailable'});
+      return mutate(async () => {
+        const room = rooms.get(key);
+        if (!room || (room.activationExpiresAt !== undefined && room.activationExpiresAt <= Date.now())) {
+          return json(res, 404, {error: 'Room unavailable'});
+        }
+        try {
+          if (!activeRoom(room)) await saveRoom({...room, activationExpiresAt: undefined});
+          return send(res, 204, 'text/plain', '');
+        } catch {
+          return json(res, 503, {error: 'Room could not be saved'});
+        }
+      });
+    }
     if (path === '/open') {
       if (!editorOrigin?.() || req.headers.origin !== editorOrigin()) return json(res, 404, {error: 'Unavailable'});
       res.setHeader('access-control-allow-origin', req.headers.origin);
       res.setHeader('vary', 'Origin');
       if (req.method === 'OPTIONS') {
         res.setHeader('access-control-allow-headers', 'authorization, content-type');
-        res.setHeader('access-control-allow-methods', 'GET, POST');
+        res.setHeader('access-control-allow-methods', 'GET, POST, DELETE');
         return send(res, 204, 'text/plain', '');
       }
       if (req.method === 'GET') {
@@ -118,12 +135,31 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         return authority?.role === 'master' ? json(res, 200, confirmedRoomSnapshot(authority.room))
           : json(res, 404, {error: 'Room unavailable'});
       }
+      if (req.method === 'DELETE') {
+        const key = masterKeyFrom(req.headers);
+        if (!key) return json(res, 404, {error: 'Room unavailable'});
+        return mutate(async () => {
+          const room = rooms.get(key);
+          try {
+            if (room && !activeRoom(room)) {
+              const remaining = new Map(rooms);
+              remaining.delete(key);
+              await saveRooms(remaining);
+            }
+            return send(res, 204, 'text/plain', '');
+          } catch {
+            return json(res, 503, {error: 'Room could not be saved'});
+          }
+        });
+      }
       if (req.method !== 'POST') return json(res, 404, {error: 'Unavailable'});
-      let candidate, editorMap, reopening, verifyOnly;
+      let candidate, editorMap, reopening, verifyOnly, deferActivation;
       try {
-        const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines, verifyOnly: verify} = await readJson(req, 16 * 1024 * 1024);
+        const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines, verifyOnly: verify,
+          deferActivation: defer} = await readJson(req, 16 * 1024 * 1024);
         reopening = resume === true;
         verifyOnly = verify === true;
+        deferActivation = defer === true;
         if (verifyOnly && !reopening) return json(res, 400, {error: 'A room is required'});
         editorMap = save?.map;
         candidate = candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths);
@@ -153,9 +189,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         try {
           if (!room) {
             if (!hasStartingHex(candidate)) return json(res, 400, {error: 'Select an existing hex'});
-            if (rooms.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
-            room = {...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: []};
-            await saveRoom(room);
+            const now = Date.now();
+            const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
+            if (remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
+            room = {...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
+              activationExpiresAt: deferActivation ? now + roomLaunchLifetimeMs : undefined};
+            await saveRooms(remaining.set(room.masterKey, room));
           } else {
             const updated = reopenedRoom(room, candidate, legacyMatch);
             if (updated !== room) {
@@ -171,7 +210,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       });
     }
     if (req.method === 'GET') {
-      if (path === '/master' || [...rooms.values()].some(room => path === room.playerPath)) {
+      if (path === '/master' || [...rooms.values()].some(room => activeRoom(room) && path === room.playerPath)) {
         return send(res, 200, 'text/html; charset=utf-8', page);
       }
       if (path.startsWith('/play/')) return send(res, 404, 'text/html; charset=utf-8', page);

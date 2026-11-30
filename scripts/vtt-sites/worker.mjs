@@ -1,4 +1,4 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView, serialiseRoom}
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomLaunchLifetimeMs, roomView, serialiseRoom}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 
@@ -50,8 +50,10 @@ function json(status, data) {
   return Response.json(data, {status, headers: {'cache-control': 'no-store'}});
 }
 
+const masterKeyFrom = request => request.headers.get('authorization')?.match(/^Bearer ([\w-]{32})$/)?.[1];
+
 async function access(request, db, masterOnly = false) {
-  const masterKey = request.headers.get('authorization')?.match(/^Bearer ([\w-]{32})$/)?.[1];
+  const masterKey = masterKeyFrom(request);
   if (masterKey) {
     const master = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE master_key = ?').bind(masterKey).first();
     if (master) return {room: restoreRoom(JSON.parse(master.snapshot), poiPaths), master: true};
@@ -81,11 +83,19 @@ async function updateRoom(db, previous, next) {
 
 async function openRoom(request, env, url) {
   const origin = request.headers.get('origin');
+  const db = env.DB;
   if (request.method === 'GET' && (!origin || origin === url.origin)) {
-    const current = await access(request, env.DB, true);
+    const current = await access(request, db, true);
     return current ? json(200, confirmedRoomSnapshot(current.room)) : json(404, {error: 'Room unavailable'});
   }
-  if (request.method !== 'POST' || origin !== url.origin) return json(404, {error: 'Unavailable'});
+  if (origin !== url.origin) return json(404, {error: 'Unavailable'});
+  if (request.method === 'DELETE') {
+    const masterKey = masterKeyFrom(request);
+    if (!masterKey) return json(404, {error: 'Room unavailable'});
+    await db.prepare('DELETE FROM vtt_room_launches WHERE master_key = ?').bind(masterKey).run();
+    return new Response(null, {status: 204, headers: {'cache-control': 'no-store'}});
+  }
+  if (request.method !== 'POST') return json(404, {error: 'Unavailable'});
   let input, candidate;
   try {
     input = await readJson(request, maxMapBytes);
@@ -96,7 +106,6 @@ async function openRoom(request, env, url) {
     return json(400, {error: 'Invalid map'});
   }
 
-  const db = env.DB;
   if (input.resume === true) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const current = await access(request, db, true);
@@ -122,11 +131,34 @@ async function openRoom(request, env, url) {
 
   if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
   const room = {...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []};
-  const result = await db.prepare(
-    'INSERT INTO vtt_rooms (master_key, player_path, revision, snapshot) SELECT ?, ?, 0, ? WHERE (SELECT count(*) FROM vtt_rooms) < ?'
-  ).bind(room.masterKey, room.playerPath, snapshotOf(room), maxRooms).run();
+  const now = Date.now();
+  const capacity = '(SELECT count(*) FROM vtt_rooms) + (SELECT count(*) FROM vtt_room_launches) < ?';
+  const save = snapshotOf(room);
+  const insert = input.deferActivation === true
+    ? db.prepare('INSERT INTO vtt_room_launches (master_key, player_path, snapshot, expires_at) SELECT ?, ?, ?, ? WHERE ' + capacity)
+      .bind(room.masterKey, room.playerPath, save, now + roomLaunchLifetimeMs, maxRooms)
+    : db.prepare('INSERT INTO vtt_rooms (master_key, player_path, revision, snapshot) SELECT ?, ?, 0, ? WHERE ' + capacity)
+      .bind(room.masterKey, room.playerPath, save, maxRooms);
+  const [, result] = await db.batch([db.prepare('DELETE FROM vtt_room_launches WHERE expires_at <= ?').bind(now), insert]);
   if (result.meta.changes !== 1) return json(503, {error: 'Room capacity reached'});
   return json(200, {masterPath: '/master#' + room.masterKey});
+}
+
+async function activateRoom(request, db, origin) {
+  const key = masterKeyFrom(request);
+  if (request.method !== 'POST' || request.headers.get('origin') !== origin || !key) {
+    return json(404, {error: 'Room unavailable'});
+  }
+  // Promotion and cancellation compete for the same temporary entry.
+  await db.batch([
+    db.prepare('INSERT INTO vtt_rooms (master_key, player_path, revision, snapshot) ' +
+      'SELECT master_key, player_path, 0, snapshot FROM vtt_room_launches WHERE master_key = ? AND expires_at > ?')
+      .bind(key, Date.now()),
+    db.prepare('DELETE FROM vtt_room_launches WHERE master_key = ?').bind(key)
+  ]);
+  const active = await db.prepare('SELECT 1 FROM vtt_rooms WHERE master_key = ?').bind(key).first();
+  return active ? new Response(null, {status: 204, headers: {'cache-control': 'no-store'}})
+    : json(404, {error: 'Room unavailable'});
 }
 
 async function roomState(request, db, origin) {
@@ -171,6 +203,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/open') return await openRoom(request, env, url);
+      if (url.pathname === '/activate') return await activateRoom(request, env.DB, url.origin);
       if (url.pathname === '/state') return await roomState(request, env.DB, url.origin);
       if (request.method === 'GET' && (url.pathname === '/master' || url.pathname.startsWith('/play/'))) {
         return await roomPage(env, url);
