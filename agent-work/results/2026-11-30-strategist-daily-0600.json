@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "run_id": "2026-11-30-strategist-daily-0600",
+  "role": "strategist-manager",
+  "task_id": "HX-BL-078",
+  "status": "daily_summary_completed",
+  "recorded_at": "2026-11-30T03:00:31.239Z",
+  "role_selection_reason": "Наступил следующий доступный суточный итог. За период изменились контракт первого выпуска VTT и исследовательские данные. Утверждённая реализация и приёмка не имеют свободного этапа на текущем SHA.",
+  "result": "Сведены подтверждённые итоги суток и действующая передача F1.1. Обнаружено расхождение F1.1 и старой инструкции входа в верхнем уровне бэклога. Зафиксирован наблюдаемый критерий передачи на ревью и влияние февральского среза на исследовательское сравнение.",
+  "summary_ref": "agent-work/results/2026-11-30-daily-summary.md",
+  "window_moscow": {
+    "from": "2026-11-29T06:00:00+03:00",
+    "to": "2026-11-30T06:00:00+03:00"
+  },
+  "last_full_daily_summary_ref": "agent-work/results/2026-11-26-daily-summary.md",
+  "score": {
+    "model": "1.3-rc8",
+    "release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "pr": 520,
+    "L1": 201.92641824901426,
+    "L2": null,
+    "L3": null
+  },
+  "vtt": {
+    "task_id": "HX-BL-078",
+    "base_ref": "agent/hx078-sites-pilot",
+    "pr": 521,
+    "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "accepted_parent_pr": 519,
+    "unresolved_claim": "agent-work/claims/2026-11-29-programmer-HX078-signin-lifetime-1600.json",
+    "generation": 1034,
+    "claim_result": "not_found",
+    "writing_process_stop_confirmed": false,
+    "review_ready": false,
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+    "handoff_ref": "agent-work/handoffs/2026-11-30-analyst-HX078-master-resume-F11-0100-programmer.json",
+    "owner_decision_ref": "agent-work/decisions/owner-2026-11-30-HX078-resume-from-map-or-cache.json",
+    "latest_backlog_route": "F1.1",
+    "old_signin_route": "superseded_for_new_scope_by_owner",
+    "remaining_work_stages": [
+      4,
+      8
+    ],
+    "forecast_confidence": "low",
+    "release_authorized": false
+  },
+  "independent_queue": {
+    "approved_interviews": [
+      "HX-BL-064",
+      "HX-BL-069"
+    ],
+    "proposal": {
+      "task_id": "HX-BL-068",
+      "ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.json",
+      "status": "awaiting_owner_approval"
+    }
+  },
+  "market": {
+    "research_ref": "agent-work/research/runs/2026-11-30-reddit-expansion-solo-0530.json",
+    "confirmed_new_author_tool_pairs": 2,
+    "project_authors": 2,
+    "expanded_place": "24–31",
+    "remaining_comment_months": 8,
+    "applied_to_score": false
+  },
+  "authorization": "daily_coordination_only",
+  "next_role": "programmer",
+  "next_step": "После подтверждённой передачи владения PR №521 реализовать F1.1 на одной карте: продолжить комнату без аккаунта из кэша и из приватного JSON, сохранить прежнюю ссылку двух игроков и показать отдельную комнату при явном старте новой игры. Передать новый SHA независимому проверяющему.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T02:58:55.175Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T03:00:31.239Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}
