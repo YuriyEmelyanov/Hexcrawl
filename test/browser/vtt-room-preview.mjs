@@ -138,6 +138,39 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       }});
       return response.json();
     });
+    const verifyMasterFog = async () => {
+      const view = await snapshotMaster();
+      const current = new Set(view.currentKeys);
+      const history = new Set(view.history);
+      const expected = view.cells.flatMap(({q, r}) => {
+        const key = `${q},${r}`;
+        return current.has(key) ? [] : [[key, history.has(key) ? 'seen' : 'unseen']];
+      }).sort();
+      const fog = master.locator('[data-master-fog]');
+      assert.equal(await fog.count(), 1, 'fog is a separate map layer');
+      const layers = await master.locator('#map > g').evaluate(layer => {
+        const children = [...layer.children];
+        return ['[data-routes]', '.color-hex-grid', '[data-master-fog]', '[data-party]']
+          .map(selector => children.findIndex(node => node.matches(selector)));
+      });
+      assert.ok(layers.every((index, i) => index >= 0 && (i === 0 || index > layers[i - 1])),
+        'fog covers the map artwork but leaves the party marker above it');
+      const rendered = await fog.locator('[data-fog-cell]').evaluateAll(cells => cells.map(cell =>
+        [cell.dataset.fogCell, cell.dataset.fogState]).sort());
+      assert.deepEqual(rendered, expected);
+      const shades = await fog.locator('[data-fog-state]').evaluateAll(cells =>
+        Object.fromEntries(cells.map(cell => [cell.dataset.fogState, Number(getComputedStyle(cell).fillOpacity)])));
+      assert.ok(shades.unseen > 0 && shades.unseen < 1, 'the master can still read unseen geography');
+      if (shades.seen !== undefined) assert.ok(shades.seen > 0 && shades.seen < shades.unseen);
+      for (const player of [first, second]) {
+        assert.equal(await player.locator('[data-master-fog]').count(), 0);
+        assert.equal(await player.locator('#fog-legend').isVisible(), false);
+      }
+      assert.equal(await master.locator('#fog-legend').isVisible(), true);
+      return {seen: rendered.filter(([,state]) => state === 'seen').length,
+        unseen: rendered.filter(([,state]) => state === 'unseen').length,
+        current: current.size};
+    };
     const verifyCrossingArtwork = async view => {
       const full = await snapshotMaster();
       const permitted = full.routes.filter(route => route.crossing && view.marks.some(mark =>
@@ -150,6 +183,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         'player sees complete authorized symbols and no hidden crossing artwork');
     };
     const before = await snapshotPlayer();
+    const fogBefore = await verifyMasterFog();
+    assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
     assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes']);
     assert.equal(before.mapMode, mode);
     const editorIcons = await editor.locator('[data-engraved-poi]').evaluateAll(markers => markers.map(marker => [
@@ -319,6 +354,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     await waitPosition('0,0');
     await Promise.all(pages.map(page => page.locator('[data-proposal]').waitFor({state: 'detached'})));
     const after = await snapshotPlayer();
+    const fogAfter = await verifyMasterFog();
+    assert.ok(fogAfter.seen > 0, 'the confirmed journey leaves some hexes in past vision');
     await verifyPoi(after, mode === 'mythic' ? null : '0,0');
     verifyRouteBounds(after);
     await verifyCrossingArtwork(after);

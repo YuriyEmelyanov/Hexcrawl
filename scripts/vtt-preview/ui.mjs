@@ -177,6 +177,7 @@ function draw(next) {
     d: hexGridPath(next.cells.map(cell => toPixel(cell.q, cell.r)), HEX_SIZE),
     fill: 'none', stroke: '#575242', 'stroke-opacity': .22, 'stroke-width': .55,
     'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none'}));
+  if (master) layer.append(drawMasterFog(next));
   if (next.proposal !== null) {
     layer.append(shape('path', {d: 'M12 0h25m-9 -7 9 7-9 7',
       transform: `translate(${x} ${y}) rotate(${directionAngle(next.proposal)})`,
@@ -193,8 +194,6 @@ function draw(next) {
 }
 
 function drawTerrain(next) {
-  const current = new Set(next.currentKeys);
-  const seen = new Set(next.history);
   const occupied = new Set(next.pois.map(key));
   const cells = next.cells.map(cell => {
     const terrain = cell.water ?? cell.biome;
@@ -209,7 +208,7 @@ function drawTerrain(next) {
     const {x, y} = toPixel(cell.q, cell.r);
     const k = key(cell);
     const points = hexPoints(x, y, HEX_SIZE);
-    const group = shape('g', {opacity: !master || current.has(k) ? 1 : seen.has(k) ? .66 : .31});
+    const group = shape('g', {});
     group.append(shape('polygon', {points, 'data-cell': k, fill: cell.color}));
     const texture = textures.get(k);
     if (texture) {
@@ -228,6 +227,23 @@ function drawTerrain(next) {
     return group;
   });
   return {defs, terrain};
+}
+
+function drawMasterFog({cells, currentKeys, history}) {
+  const current = new Set(currentKeys);
+  const seen = new Set(history);
+  const fog = shape('g', {'data-master-fog': '', 'pointer-events': 'none', 'aria-hidden': 'true'});
+  for (const cell of cells) {
+    const k = key(cell);
+    if (current.has(k)) continue;
+    const {x, y} = toPixel(cell.q, cell.r);
+    fog.append(shape('polygon', {
+      points: hexPoints(x, y, HEX_SIZE),
+      'data-fog-cell': k,
+      'data-fog-state': seen.has(k) ? 'seen' : 'unseen'
+    }));
+  }
+  return fog;
 }
 
 function drawRoutes(routes, defs) {

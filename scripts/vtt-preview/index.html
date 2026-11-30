@@ -30,6 +30,11 @@
         <button id="zoom-in" type="button" aria-label="Приблизить карту">+</button>
         <button id="zoom-out" type="button" aria-label="Отдалить карту">−</button>
       </div>
+      <ul id="fog-legend" aria-label="Видимость гексов">
+        <li>Видно сейчас</li>
+        <li data-fog-state="seen">Видели ранее</li>
+        <li data-fog-state="unseen">Ещё не видели</li>
+      </ul>
     </div>
   </aside>
   <svg id="map" role="img" aria-label="Карта гекскроула"></svg>
