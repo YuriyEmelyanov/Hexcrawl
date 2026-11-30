@@ -23,7 +23,7 @@
   "next": {
     "queue": 4,
     "subreddit": "Pathfinder2e",
-    "procedure": "Проверить доступный архив r/Pathfinder2e за 01.11.2025–31.10.2026 UTC. Для крупного сообщества сначала оценить объём постов и комментариев. Применить два прохода и дедупликацию. При исчерпании ресурса сохранить точный остаток в рамках одного годового среза. Следом по очереди r/Pathfinder_RPG."
+    "procedure": "Продолжить незавершённый годовой срез r/Pathfinder2e: получить полный архив постов и комментариев, разрешить точное created_utc и прямые ссылки кандидатов, выполнить полный тематический и 282-позиционный именной/доменный проход, проверить HexCrawl.ru и только затем дедуплицировать/обновить рейтинг. После завершения перейти к r/Pathfinder_RPG."
   },
   "source_order": [
     [
@@ -103,7 +103,7 @@
     "planned_communities": 33,
     "independent_new_author_tool_pairs": 76,
     "unique_new_tools": 14,
-    "partially_reviewed_communities": 0
+    "partially_reviewed_communities": 1
   },
   "community_log_refs": [
     "r-hexcrawl-coverage.json",
@@ -119,7 +119,7 @@
     "r-knaverpg-coverage.json",
     "r-pirateborg-coverage.json"
   ],
-  "as_of": "2026-11-30T12:01:59.986Z",
+  "as_of": "2026-11-30T12:41:06.617Z",
   "last_completed": {
     "subreddit": "PirateBorg",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pirateborg-coverage.json",
@@ -133,5 +133,16 @@
     "unit": "Годовой срез сообщества",
     "persist": "Сохранять результат и контрольную точку по порядку после каждого сообщества. Доступный архив можно собирать параллельно.",
     "exception": "Крупные сообщества и проблемы источников требуют ограничить параллельное исследование, сохраняя точные остатки."
+  },
+  "partial": {
+    "subreddit": "Pathfinder2e",
+    "status": "checkpoint_archive_blocked",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1530.json",
+    "candidate_records": 10,
+    "eligible_pairs_added": 0,
+    "observed_error": "HTTP Error 403: Forbidden",
+    "exact_continuation": "Complete the annual archive, exact UTC timestamps, full 282-entry registry pass, HexCrawl.ru check and ordered dedupe before ranking; then continue to r/Pathfinder_RPG."
   }
 }
