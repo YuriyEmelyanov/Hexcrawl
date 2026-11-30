@@ -2,12 +2,12 @@
   "schema_version": 1,
   "as_of": "2026-11-30",
   "target": 200,
-  "confirmed": 282,
+  "confirmed": 283,
   "remaining": 0,
   "direct": 177,
-  "partial": 105,
+  "partial": 106,
   "also_L2": 100,
-  "with_popularity_observation": 189,
+  "with_popularity_observation": 190,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
   "entries": [
@@ -10870,6 +10870,58 @@
           "access": "public"
         }
       }
+    },
+    {
+      "id": "heroes-of-might-and-magic-iii-map-editor",
+      "name": "Heroes of Might and Magic III Map Editor",
+      "aliases": [
+        "Heroes 3 Map Editor",
+        "HoMM3 Map Editor",
+        "h3maped"
+      ],
+      "url": "https://store.steampowered.com/app/297000",
+      "sources": [
+        "https://store.steampowered.com/app/297000",
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/297000/manuals/BONUS_Heroes_of_Might_and_Magic_III_HDEdition_OldManual1999_EN.pdf",
+        "https://www.reddit.com/r/Pathfinder2e/comments/1s3nmu6/"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "Перерисовать региональную гекс-карту Lost Mammoth Valley: изменить географию так, чтобы читались границы гексов, и разместить подсказки о встречах и местах.",
+      "l2_action": null,
+      "l2_status": "unconfirmed",
+      "checked_on": "2026-11-30",
+      "popularity": {
+        "value": 6906,
+        "unit": "англоязычных отзывов Steam",
+        "scope": "Отзывы продукта Heroes III HD Edition; не число авторов гекс-карт.",
+        "source": "https://store.steampowered.com/app/297000",
+        "observed_on": "2026-11-30",
+        "secondary_observation": "78% положительных"
+      },
+      "project_dedup_key": "product:heroes-of-might-and-magic-iii-map-editor",
+      "access_level": "public_primary",
+      "hex_scope": "confirmed_from_actual_use",
+      "product_types": [
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-11-30",
+        "source": "https://www.reddit.com/r/Pathfinder2e/comments/1s3nmu6/",
+        "official_product_ref": "https://store.steampowered.com/app/297000",
+        "decision": "keep_L1",
+        "basis": "Автор PF2e прямо указал Heroes of Might and Magic 3 Map Editor при переработке региональной гекс-карты Lost Mammoth Valley. Официальная страница издателя подтверждает наличие map editor.",
+        "actual_use_example": {
+          "author": "some_weird_air",
+          "project": "Quest for the Frozen Flame — Lost Mammoth Valley",
+          "source": "https://www.reddit.com/r/Pathfinder2e/comments/1s3nmu6/",
+          "published_utc": "2026-03-25T21:16:32.000Z",
+          "access": "public"
+        }
+      }
     }
   ],
   "pending_verification": [],
@@ -11018,12 +11070,12 @@
       "ranking_period": true
     },
     "latest_discovery": {
-      "ref": "agent-work/research/runs/2026-11-30-reddit-knave-pirate-batch.json",
+      "ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1630.json",
       "added": [
-        "photoleap"
+        "heroes-of-might-and-magic-iii-map-editor"
       ],
-      "verified_registry_total": 282,
-      "prior_registry_sha": "535986df7d0bcaf60bc56cc70c54a6670c4c8d32"
+      "verified_registry_total": 283,
+      "prior_registry_sha": "38d3234d12f71462fa28c3eb0a0a7c6421556c9c"
     },
     "pending_reconciliation": {
       "ref": "agent-work/research/runs/2026-11-24-rpg-october-0130.json",

@@ -23,7 +23,7 @@
   "next": {
     "queue": 4,
     "subreddit": "Pathfinder2e",
-    "procedure": "Продолжить незавершённый годовой срез r/Pathfinder2e: получить полный архив постов и комментариев, разрешить точное created_utc и прямые ссылки кандидатов, выполнить полный тематический и 282-позиционный именной/доменный проход, проверить HexCrawl.ru и только затем дедуплицировать/обновить рейтинг. После завершения перейти к r/Pathfinder_RPG."
+    "procedure": "Продолжить r/Pathfinder2e после сброса лимита Arctic Shift: завершить недостающие title-поиски постов, тематические комментарии и полный проход 283 названий/доменов, проверить HexCrawl.ru, затем дедуплицировать и обновить рейтинг. Уже разрешённые exact IDs и 74 selftext=hex поста не повторять. После завершения перейти к r/Pathfinder_RPG."
   },
   "source_order": [
     [
@@ -102,7 +102,7 @@
     "communities_reviewed": 12,
     "planned_communities": 33,
     "independent_new_author_tool_pairs": 76,
-    "unique_new_tools": 14,
+    "unique_new_tools": 15,
     "partially_reviewed_communities": 1
   },
   "community_log_refs": [
@@ -119,7 +119,7 @@
     "r-knaverpg-coverage.json",
     "r-pirateborg-coverage.json"
   ],
-  "as_of": "2026-11-30T12:41:06.617Z",
+  "as_of": "2026-11-30T13:44:32.024Z",
   "last_completed": {
     "subreddit": "PirateBorg",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pirateborg-coverage.json",
@@ -136,13 +136,24 @@
   },
   "partial": {
     "subreddit": "Pathfinder2e",
-    "status": "checkpoint_archive_blocked",
+    "status": "checkpoint_archive_access_recovered_rate_limited",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
     "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
-    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1530.json",
-    "candidate_records": 10,
+    "thematic_screen_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-thematic-post-screen.json",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1630.json",
+    "candidate_records": 14,
+    "provisional_pair_keys": 7,
     "eligible_pairs_added": 0,
-    "observed_error": "HTTP Error 403: Forbidden",
-    "exact_continuation": "Complete the annual archive, exact UTC timestamps, full 282-entry registry pass, HexCrawl.ru check and ordered dedupe before ranking; then continue to r/Pathfinder_RPG."
+    "new_registry_tools": 1,
+    "registry_size": 283,
+    "archive_time_series_estimate": {
+      "posts": 15676,
+      "comments": 430018
+    },
+    "observed_errors": [
+      "Timeout. Maybe slow down a bit",
+      "Too many requests"
+    ],
+    "exact_continuation": "Continue bounded comment and full 283-entry registry searches after provider rate limit resets; do not repeat resolved IDs/selftext=hex posts. Rank only after complete ordered dedupe."
   }
 }

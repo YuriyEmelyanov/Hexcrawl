@@ -5,8 +5,8 @@
     "start_inclusive_utc": "2025-11-01T00:00:00Z",
     "end_exclusive_utc": "2026-11-01T00:00:00Z"
   },
-  "status": "partial_candidates_not_ranked",
-  "generated_at": "2026-11-30T12:41:06.617Z",
+  "status": "partial_exact_timestamps_and_new_tool_not_ranked",
+  "generated_at": "2026-11-30T13:44:32.024Z",
   "selection_rule": "Only digital programs, editors, generators or functional modules actually used to create or populate regional hex maps for TTRPGs. Exact UTC timestamp and complete annual dedupe are required before ranking.",
   "retrieval": {
     "archive_attempts": [
@@ -24,20 +24,34 @@
         "observed_error": "Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're interested in a paid scraping service.",
         "cause_status": "confirmed_provider_policy",
         "disposition": "not used; paid access is outside authorization"
+      },
+      {
+        "source": "https://arctic-shift.photon-reddit.com/api/",
+        "operation": "browser-accessed ID lookups, time series, thematic post search and selected thread comment searches",
+        "status": "partially_recovered_then_rate_limited",
+        "observed_errors": [
+          "Timeout. Maybe slow down a bit",
+          "Too many requests"
+        ],
+        "cause_status": "confirmed_provider_responses"
       }
     ],
     "completed_passes": [
       "thematic web search across the full date interval",
       "targeted name search for major registry tools visible in candidate threads",
       "primary Reddit page/thread inspection where indexed access succeeded",
-      "cross-check of candidate authors against completed expansion evidence"
+      "cross-check of candidate authors against completed expansion evidence",
+      "exact created_utc for 10 key posts and four tool-bearing comments",
+      "full-year selftext=hex post query returned 74 rows; union with partial title queries screened 75 posts and retained 27 thematic records",
+      "selected comment-thread searches resolved GIMP, Worldographer and Inkarnate evidence",
+      "official product confirmation and registry entry for Heroes of Might and Magic III Map Editor"
     ],
     "incomplete_passes": [
-      "bounded complete archive retrieval and counts",
-      "complete registry-name/domain pass for all 282 registry entries",
-      "exact UTC timestamp resolution for every candidate",
+      "complete bounded post archive with sorted-ID hashes",
+      "complete comment thematic search across all 430018 estimated comments",
+      "complete registry-name/domain pass for all 283 registry entries",
       "complete HexCrawl.ru name/domain check in the subreddit",
-      "full annual and monthly author-tool dedupe"
+      "full annual and monthly author-tool dedupe and ranking update"
     ]
   },
   "prior_expansion_author_hits": {
@@ -48,19 +62,21 @@
     "MazuFFXI": 0
   },
   "summary": {
-    "candidate_records": 10,
+    "candidate_records": 14,
     "provisional_pair_keys": [
       "narsiph|wonderdraft",
       "narsiph|gimp",
       "kosen_|worldographer",
       "surrealsage|worldographer",
       "ingomon|inkarnate",
-      "mazuffxi|hexroll"
+      "mazuffxi|hexroll",
+      "some_weird_air|heroes-of-might-and-magic-iii-map-editor"
     ],
     "eligible_pairs_added_to_ranking": 0,
-    "new_registry_tools": 0,
-    "registry_size_unchanged": 282,
-    "comparison_files_changed": false
+    "new_registry_tools": 1,
+    "registry_size_after": 283,
+    "comparison_files_changed": false,
+    "exact_timestamp_records": 14
   },
   "records": [
     {
@@ -69,7 +85,7 @@
       "reddit_id": "1ub5e2t",
       "author": "Narsiph",
       "publication_day_utc": "2026-06-20",
-      "published_utc": null,
+      "published_utc": "2026-06-20T19:35:00.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1ub5e2t/pf2e_golarion_empty_hexmap_inner_sea_12_mile/",
       "action": "recreated a Golarion regional map, added a 64-size hex overlay and shared the editable source",
       "tool_id": "wonderdraft",
@@ -79,7 +95,8 @@
       "independence": "independent_creator_case",
       "pair_key": "narsiph|wonderdraft",
       "period_dedupe": "first observed candidate for pair; not counted until exact UTC and full slice",
-      "evidence_locator": "primary Reddit page opened; indexed day only"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1781984100
     },
     {
       "record_id": "pf2e-1ud5m40",
@@ -87,7 +104,7 @@
       "reddit_id": "1ud5m40",
       "author": "Narsiph",
       "publication_day_utc": "2026-06-23",
-      "published_utc": null,
+      "published_utc": "2026-06-23T03:14:40.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1ud5m40/hexploration_golarion_inner_sea_central_part_with/",
       "action": "shared a 12-mile regional hex map and downloadable editable source",
       "tool_id": "wonderdraft",
@@ -97,25 +114,27 @@
       "independence": "independent_creator_case",
       "pair_key": "narsiph|wonderdraft",
       "period_dedupe": "duplicate of pf2e-1ub5e2t for annual pair",
-      "evidence_locator": "primary Reddit page opened; indexed day only"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1782184480
     },
     {
       "record_id": "pf2e-1ud5m40-gimp-reply",
       "kind": "comment",
-      "reddit_id": null,
+      "reddit_id": "otau5mg",
       "author": "Narsiph",
       "publication_day_utc": "2026-06-23",
-      "published_utc": null,
-      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1ud5m40/hexploration_golarion_inner_sea_central_part_with/",
+      "published_utc": "2026-06-23T10:43:32.000Z",
+      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1ud5m40/comment/otau5mg/",
       "action": "described using GIMP for preparatory work and sometimes for the full regional map when Wonderdraft reaches limits",
       "tool_id": "gimp",
       "tool_role": "universal raster editor used on the regional hex-map workflow",
       "use_stage": "campaign_preparation",
-      "l1_fit": "content_confirmed_but_comment_id_and_exact_timestamp_unresolved",
+      "l1_fit": "content_and_exact_timestamp_confirmed_pending_complete_community_dedupe",
       "independence": "independent_creator_case",
       "pair_key": "narsiph|gimp",
       "period_dedupe": "not present in prior expansion evidence; not counted yet",
-      "evidence_locator": "author reply visible on primary thread/profile rendering; direct comment permalink unresolved"
+      "evidence_locator": "Arctic Shift comment search by link_id; direct comment ID resolved",
+      "publication_epoch_utc": 1782211412
     },
     {
       "record_id": "pf2e-otavn21",
@@ -123,17 +142,18 @@
       "reddit_id": "otavn21",
       "author": "Kosen_",
       "publication_day_utc": "2026-06-23",
-      "published_utc": null,
+      "published_utc": "2026-06-23T10:54:10.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1ud5m40/comment/otavn21/",
       "action": "reported using Worldographer for the same large Golarion hex-map project and post-processing it for Foundry",
       "tool_id": "worldographer",
       "tool_role": "regional hex-map editor",
       "use_stage": "campaign_preparation",
-      "l1_fit": "content_confirmed_pending_exact_timestamp",
+      "l1_fit": "content_and_exact_timestamp_confirmed_pending_complete_community_dedupe",
       "independence": "independent_creator_case",
       "pair_key": "kosen_|worldographer",
       "period_dedupe": "not present in prior expansion evidence; not counted yet",
-      "evidence_locator": "direct Reddit comment page opened; indexed day only"
+      "evidence_locator": "Arctic Shift comment search by link_id; exact created_utc resolved",
+      "publication_epoch_utc": 1782212050
     },
     {
       "record_id": "pf2e-1pbohyj",
@@ -141,7 +161,7 @@
       "reddit_id": "1pbohyj",
       "author": "SurrealSage",
       "publication_day_utc": "2025-12-01",
-      "published_utc": null,
+      "published_utc": "2025-12-01T20:53:00.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1pbohyj/hex_map_of_the_immortal_principality_of_ustalav/",
       "action": "made a 6-mile Ustalav regional hex map for a running campaign, with roads, trade routes and changing regional state",
       "tool_id": "worldographer",
@@ -151,7 +171,8 @@
       "independence": "independent_creator_case",
       "pair_key": "surrealsage|worldographer",
       "period_dedupe": "not present in prior expansion evidence; not counted yet",
-      "evidence_locator": "primary Reddit page and author method comment opened; indexed day only"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1764622380
     },
     {
       "record_id": "pf2e-1qaua4a",
@@ -159,7 +180,7 @@
       "reddit_id": "1qaua4a",
       "author": "ingomon",
       "publication_day_utc": "2026-01-12",
-      "published_utc": null,
+      "published_utc": "2026-01-12T13:02:08.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1qaua4a/stolen_fate_harrow_court_map_base/",
       "action": "created an editable Harrow Court hex map with biomes and locations for a campaign",
       "tool_id": "inkarnate",
@@ -169,7 +190,8 @@
       "independence": "independent_creator_case",
       "pair_key": "ingomon|inkarnate",
       "period_dedupe": "not present in prior expansion evidence; not counted yet",
-      "evidence_locator": "primary Reddit page opened; strict regional-vs-local classification remains"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1768222928
     },
     {
       "record_id": "pf2e-1q5z7il",
@@ -177,7 +199,7 @@
       "reddit_id": "1q5z7il",
       "author": "MazuFFXI",
       "publication_day_utc": "2026-01-06",
-      "published_utc": null,
+      "published_utc": "2026-01-06T23:44:42.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1q5z7il/i_made_wip_mod_for_hexroll_sandbox_for_pf2e_gm/",
       "action": "made and used a HEXROLL Sandbox Scroll that populates hexes with monsters, traps, obstacles and settlements",
       "tool_id": "hexroll",
@@ -187,15 +209,16 @@
       "independence": "module_creator_case",
       "pair_key": "mazuffxi|hexroll",
       "period_dedupe": "not present in prior expansion evidence; not counted yet",
-      "evidence_locator": "primary Reddit page opened; indexed day only"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1767743082
     },
     {
       "record_id": "pf2e-1wwwamg",
       "kind": "post",
       "reddit_id": "1wwwamg",
-      "author": null,
+      "author": "Jadewe_",
       "publication_day_utc": "2026-10-03",
-      "published_utc": null,
+      "published_utc": "2026-10-03T19:52:25.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1wwwamg/wip_region_hexcrawl_map/",
       "action": "showed a work-in-progress regional hexcrawl map with 8-mile hexes",
       "tool_id": null,
@@ -205,15 +228,16 @@
       "independence": "unknown",
       "pair_key": null,
       "period_dedupe": "not countable",
-      "evidence_locator": "indexed Reddit result; primary tool attribution unresolved"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1791057145
     },
     {
       "record_id": "pf2e-1oussjc",
       "kind": "post",
       "reddit_id": "1oussjc",
-      "author": null,
+      "author": "Ruddie",
       "publication_day_utc": "2025-11-12",
-      "published_utc": null,
+      "published_utc": "2025-11-12T02:10:04.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1oussjc/hexploration_sandbox_game/",
       "action": "described creating and populating a hex map for an upcoming session",
       "tool_id": null,
@@ -223,25 +247,103 @@
       "independence": "unknown",
       "pair_key": null,
       "period_dedupe": "not countable",
-      "evidence_locator": "indexed Reddit result; primary tool attribution unresolved"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1762913404
     },
     {
       "record_id": "pf2e-1qv1pkv",
       "kind": "post",
       "reddit_id": "1qv1pkv",
-      "author": null,
+      "author": "GetchaCrowds",
       "publication_day_utc": "2026-02-03",
-      "published_utc": null,
+      "published_utc": "2026-02-03T19:32:28.000Z",
       "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1qv1pkv/map_i_made_for_my_new_pf2e_campaign/",
       "action": "showed a campaign map; another commenter guessed Wonderdraft, but the author confirmation was not captured",
       "tool_id": "wonderdraft",
       "tool_role": "unconfirmed attribution",
       "use_stage": "campaign_preparation",
-      "l1_fit": "exclude_until_author_or_primary_attribution",
+      "l1_fit": "excluded_tool_attribution_by_non_author_only",
       "independence": "unknown",
       "pair_key": null,
       "period_dedupe": "not countable",
-      "evidence_locator": "indexed Reddit result and partial thread; non-author guess is insufficient"
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "publication_epoch_utc": 1770147148
+    },
+    {
+      "record_id": "pf2e-nrs1z6p",
+      "kind": "comment",
+      "reddit_id": "nrs1z6p",
+      "author": "SurrealSage",
+      "publication_epoch_utc": 1764624858,
+      "published_utc": "2025-12-01T21:34:18.000Z",
+      "publication_day_utc": "2025-12-01",
+      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1pbohyj/comment/nrs1z6p/",
+      "action": "described tracing the PF1e Ustalav map in Worldographer/Hexographer, placing hexes, pins, labels and terrain changes",
+      "tool_id": "worldographer",
+      "tool_role": "regional hex-map editor",
+      "use_stage": "used_in_game",
+      "l1_fit": "content_and_exact_timestamp_confirmed_pending_complete_community_dedupe",
+      "independence": "independent_creator_case",
+      "pair_key": "surrealsage|worldographer",
+      "period_dedupe": "duplicate supporting evidence for pf2e-1pbohyj annual pair",
+      "evidence_locator": "Arctic Shift comment search by link_id"
+    },
+    {
+      "record_id": "pf2e-o35xeue",
+      "kind": "comment",
+      "reddit_id": "o35xeue",
+      "author": "ingomon",
+      "publication_epoch_utc": 1770044276,
+      "published_utc": "2026-02-02T14:57:56.000Z",
+      "publication_day_utc": "2026-02-02",
+      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1qaua4a/comment/o35xeue/",
+      "action": "reported recreating additional campaign maps and sharing them on the same Inkarnate profile",
+      "tool_id": "inkarnate",
+      "tool_role": "regional/area map editor",
+      "use_stage": "campaign_preparation",
+      "l1_fit": "supporting_use_confirmed_but_harrow_court_regional_scope_still_needs_confirmation",
+      "independence": "independent_creator_case",
+      "pair_key": "ingomon|inkarnate",
+      "period_dedupe": "duplicate supporting evidence for pf2e-1qaua4a annual pair",
+      "evidence_locator": "Arctic Shift comment search by link_id"
+    },
+    {
+      "record_id": "pf2e-1s3nmu6",
+      "kind": "post",
+      "reddit_id": "1s3nmu6",
+      "author": "some_weird_air",
+      "publication_epoch_utc": 1774473392,
+      "published_utc": "2026-03-25T21:16:32.000Z",
+      "publication_day_utc": "2026-03-25",
+      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1s3nmu6/",
+      "action": "remade the Lost Mammoth Valley regional hexploration map; changed geography to expose hex boundaries and placed encounter/location hints",
+      "tool_id": "heroes-of-might-and-magic-iii-map-editor",
+      "tool_role": "universal game map editor used for a regional TTRPG hex map",
+      "use_stage": "used_in_game",
+      "l1_fit": "content_and_exact_timestamp_confirmed_pending_complete_community_dedupe",
+      "independence": "independent_creator_case",
+      "pair_key": "some_weird_air|heroes-of-might-and-magic-iii-map-editor",
+      "period_dedupe": "absent from baseline and 12 completed expansion communities; not ranked until this community slice completes",
+      "evidence_locator": "Arctic Shift post ID lookup; author explicitly names the editor"
+    },
+    {
+      "record_id": "pf2e-1qmo9ou",
+      "kind": "post",
+      "reddit_id": "1qmo9ou",
+      "author": "Knightedangel01",
+      "publication_epoch_utc": 1769359714,
+      "published_utc": "2026-01-25T16:48:34.000Z",
+      "publication_day_utc": "2026-01-25",
+      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1qmo9ou/",
+      "action": "developer described using and offering HexAtlas for fast hex-map creation, terrain painting and POI placement",
+      "tool_id": "hexatlas-nerdygm",
+      "tool_role": "regional hex-map editor",
+      "use_stage": "creator_case",
+      "l1_fit": "confirmed_but_not_independent_increment",
+      "independence": "declared_creator",
+      "pair_key": "knightedangel01|hexatlas-nerdygm",
+      "period_dedupe": "duplicate of baseline author-tool pair already present in r/osr",
+      "evidence_locator": "Arctic Shift post ID lookup and baseline evidence.csv"
     }
   ]
 }
