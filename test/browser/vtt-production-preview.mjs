@@ -302,11 +302,47 @@ try {
     player.screenshot({path: join(evidenceDir, 'player-after-restart.jpg'), quality: 76}),
     imported.screenshot({path: join(evidenceDir, 'master-after-private-import.jpg'), quality: 80})
   ]);
+
+  const replacementMap = JSON.parse(await readFile(new URL('../fixtures/engraved-classic-map.json', import.meta.url), 'utf8'));
+  replacementMap.ui.selectedHex = {q: -3, r: 5};
+  let releaseOpen;
+  const waitForImport = new Promise(resolveImport => { releaseOpen = resolveImport; });
+  await editor.route('**/open', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await waitForImport;
+    await route.continue();
+  });
+  await editor.bringToFront();
+  const opening = editor.waitForRequest(request => new URL(request.url()).pathname === '/open' && request.method() === 'POST');
+  const [replacementTab] = await Promise.all([
+    editor.waitForEvent('popup'), editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click()
+  ]);
+  const staleTabClosed = replacementTab.waitForEvent('close');
+  try {
+    await opening;
+    await editor.locator('input[type=file]').setInputFiles({name: 'another-map.json',
+      mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(replacementMap))});
+    await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
+  } finally {
+    releaseOpen();
+  }
+  await staleTabClosed;
+  await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
+  await editor.unroute('**/open');
+  await editor.reload();
+  await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+  assert.equal(await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).count(), 0,
+    'a delayed new game does not put the replaced map back into the editor recovery cache');
+  assert.equal(await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).count(), 0);
+  await Promise.all([waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
+  assert.equal(player.url(), playerLink);
+  assert.equal(peer.url(), playerLink);
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
     sameMapEditorRecovery: true, linkedEditorTabsIsolated: true, privateMasterFileReopened: true,
     failedNewGameKeepsExistingRoom: true,
+    delayedNewGameKeepsImportedEditorIndependent: true,
     olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');

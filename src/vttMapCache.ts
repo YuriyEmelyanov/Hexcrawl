@@ -69,13 +69,14 @@ export async function readVttMap(roomOrigin: string): Promise<unknown> {
   return cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'room', entry]));
 }
 
-export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: string): Promise<void> {
+export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: string, isCurrent: () => boolean): Promise<void> {
   await cacheTransaction(mapStore, 'readwrite', store => {
+    if (!isCurrent()) return store.get([roomOrigin, 'room', masterKey]);
     const record = {save, masterKey};
     store.put(masterKey, roomOrigin);
     return store.put(record, [roomOrigin, 'room', masterKey]);
   });
-  rememberVttMap(roomOrigin, masterKey);
+  if (isCurrent()) rememberVttMap(roomOrigin, masterKey);
 }
 
 // Preserve the storage key used by builds that cached a draft before sign-in.

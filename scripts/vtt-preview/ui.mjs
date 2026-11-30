@@ -23,7 +23,12 @@ const directionButtons = [];
 const key = ({q, r}) => `${q},${r}`;
 const catalog = await fetch('/engraving-catalog.json').then(response => response.json());
 const onboard = location.hash.slice(1);
-const announceLiveResume = master && onboard && new URLSearchParams(location.search).get('restored') === 'latest';
+const params = new URLSearchParams(location.search);
+const announceLiveResume = master && onboard && params.get('restored') === 'latest';
+const editorMapSaveFailed = master && onboard && params.get('local-save') === 'map-failed';
+const saveWarning = get('save-warning');
+if (editorMapSaveFailed) saveWarning.textContent = 'Не удалось сохранить карту в браузере.';
+if (editorMapSaveFailed || (master && onboard && params.get('local-save') === 'position-failed')) saveWarning.hidden = false;
 if (master && onboard) {
   // Each master tab owns its room. A shared localStorage key would make two
   // concurrently open rooms overwrite each other's authority on reload.
@@ -335,10 +340,10 @@ async function refresh() {
       const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines};
       const cache = await masterCache;
       if (!cache) {
-        get('save-warning').hidden = false;
+        saveWarning.hidden = false;
       } else {
-        await writeVttRoom(cache.key, snapshot).then(() => { get('save-warning').hidden = true; },
-          () => { get('save-warning').hidden = false; });
+        await writeVttRoom(cache.key, snapshot).then(() => { saveWarning.hidden = !editorMapSaveFailed; },
+          () => { saveWarning.hidden = false; });
       }
     }
   }

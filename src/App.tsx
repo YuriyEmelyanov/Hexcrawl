@@ -15953,6 +15953,7 @@ export function App() {
   const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
+  const vttRoomLaunch = useRef<symbol>();
   const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave}>();
   const [vttExportFailed, setVttExportFailed] = useState(false);
   const vttNativeSave = (save: ReturnType<typeof createSaveData>): ReturnType<typeof createSaveData> => {
@@ -16033,16 +16034,19 @@ export function App() {
     });
   };
 
-  const cacheVttMap = async (save: HexcrawlSaveData, masterKey: string) => {
-    if (!vttPreview) return;
-    vttCachedRoom.current = {identity: vttMapIdentity(save), masterKey};
+  const cacheVttMap = async (save: HexcrawlSaveData, masterKey: string, isCurrent = () => true) => {
+    if (!vttPreview || !isCurrent()) return false;
+    let saved = true;
     try {
-      await writeVttMap(vttPreview.url, save, masterKey);
-      await clearVttMapDraft(vttPreview.url);
-      setVttCacheStatus('idle');
+      await writeVttMap(vttPreview.url, save, masterKey, isCurrent);
+      if (isCurrent()) await clearVttMapDraft(vttPreview.url);
     } catch {
-      setVttCacheStatus('write-error');
+      saved = false;
     }
+    if (!isCurrent()) return false;
+    vttCachedRoom.current = {identity: vttMapIdentity(save), masterKey};
+    setVttCacheStatus(saved ? 'idle' : 'write-error');
+    return saved;
   };
 
   const requestVttRoom = (url: string, save: HexcrawlSaveData, position: AxialHex, masterKey?: string, verifyOnly=false) =>
@@ -16056,13 +16060,23 @@ export function App() {
     });
 
   const openVttPreview = async (newGame=false) => {
-    if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || importInFlight.current || vttLaunchStatus === 'pending') return;
+    if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || vttRoomLaunch.current || vttLaunchStatus === 'pending') return;
     const roomTab = window.open('about:blank', '_blank');
     if (!roomTab) {
       setVttLaunchStatus('popup');
       return;
     }
     roomTab.opener = null;
+    const launch = Symbol();
+    const revision = documentRevision.current;
+    vttRoomLaunch.current = launch;
+    const isCurrent = () => vttRoomLaunch.current === launch && documentRevision.current === revision;
+    const discardSupersededLaunch = () => {
+      if (isCurrent()) return false;
+      roomTab.close();
+      if (vttRoomLaunch.current === launch) setVttLaunchStatus('idle');
+      return true;
+    };
     setVttLaunchStatus('pending');
     try {
       const save = vttNativeSave(createSaveData());
@@ -16072,12 +16086,17 @@ export function App() {
         // Stage an unlinked map while its first room opens. An existing
         // binding remains authoritative until a replacement is confirmed.
         forgetVttMap(vttPreview.url);
-        await writeVttMapDraft(vttPreview.url, save).catch(() => setVttCacheStatus('write-error'));
+        await writeVttMapDraft(vttPreview.url, save).catch(() => {
+          if (isCurrent()) setVttCacheStatus('write-error');
+        });
       }
+      if (discardSupersededLaunch()) return;
       const response = await requestVttRoom(vttPreview.url, save, vttStartHex, masterKey);
+      if (discardSupersededLaunch()) return;
       if (response.status === 409) {
         roomTab.close();
         const conflict = await response.json().catch(() => null);
+        if (discardSupersededLaunch()) return;
         if (conflict?.code === 'room-changed') {
           setVttLaunchStatus('room-changed');
         } else if (conflict?.code === 'different-map' || conflict?.error === 'The room belongs to another map') {
@@ -16095,14 +16114,19 @@ export function App() {
       }
       if (!response.ok) throw new Error('Unable to open room');
       const {masterPath} = await response.json();
+      if (discardSupersededLaunch()) return;
       const openedKey = typeof masterPath === 'string' && /^\/master#([A-Za-z0-9_-]{32})$/.exec(masterPath)?.[1];
       if (!openedKey || (masterKey && openedKey !== masterKey)) throw new Error('Unexpected master room');
-      await cacheVttMap(save, openedKey);
+      await cacheVttMap(save, openedKey, isCurrent);
+      if (discardSupersededLaunch()) return;
       roomTab.location.replace(new URL('/master#' + openedKey, vttPreview.url).href);
       setVttLaunchStatus('idle');
     } catch {
+      if (discardSupersededLaunch()) return;
       roomTab.close();
       setVttLaunchStatus('error');
+    } finally {
+      if (vttRoomLaunch.current === launch) vttRoomLaunch.current = undefined;
     }
   };
 
@@ -16144,12 +16168,19 @@ export function App() {
       const {masterPath, snapshot} = await response.json();
       if (masterPath !== '/master#' + layer.masterKey || !isVttSnapshot(snapshot)) throw new Error('Unexpected master room');
       const destination = new URL(masterPath, vttPreview.url);
+      let snapshotSaved = true;
       if (destination.origin === window.location.origin) {
         // Sites shares the editor's IndexedDB with the room. Persist the
         // verified view before leaving the editor, in case live reads fail.
-        await writeVttRoom(await vttRoomCacheKey(layer.masterKey), snapshot);
+        try {
+          await writeVttRoom(await vttRoomCacheKey(layer.masterKey), snapshot);
+        } catch {
+          snapshotSaved = false;
+        }
       }
-      await cacheVttMap(save, layer.masterKey);
+      const mapSaved = await cacheVttMap(save, layer.masterKey);
+      if (!mapSaved) destination.searchParams.set('local-save', 'map-failed');
+      else if (!snapshotSaved) destination.searchParams.set('local-save', 'position-failed');
       if (snapshot.revision > layer.snapshot.revision) destination.searchParams.set('restored', 'latest');
       vttPendingImport.current = undefined;
       window.location.assign(destination.href);
@@ -16324,6 +16355,7 @@ export function App() {
       stage='preparation';
       const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
       applySavedDocument(prepareSavedDocument(save), true);
+      vttRoomLaunch.current = undefined;
       vttCachedRoom.current = undefined;
       vttPendingImport.current = undefined;
       setVttLaunchStatus('idle');
