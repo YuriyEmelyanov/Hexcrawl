@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T10:41:40.074Z",
+  "updated_at": "2026-11-30T11:09:34.717Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3927,24 +3927,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "После успешного Check. Независимо проверить на точном SHA ad0bd23 весь сценарий VTT. Воспроизвести немедленное обновление после выдачи ссылки, остановку до первой загрузки мастера, отказ активации при существующей игре, сочетание отказов кэша и сети, отмену и истечение временного запуска.",
+      "next_step": "Программисту закрыть F522-F11-008 в PR №522: при временной недоступности проверки сохранить подготовленную комнату и повторить проверку перед обычным входом. На новом SHA подтвердить восстановление действующей игры с прежним приглашением при наличии старой комнаты и при первой игре после истечения срока резерва, затем повторно передать на приёмку.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T10:41:40.074Z",
+      "updated_at": "2026-11-30T11:09:34.717Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "awaiting_exact_ci",
+      "execution_state": "changes_requested",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "reviewer",
-      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-reload-race.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-reload-race-reviewer.json",
+      "next_role": "programmer",
+      "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1400.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1400-programmer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4035,7 +4035,7 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "in_progress",
+      "checks_status": "passed",
       "review_submission": {
         "state": "review_ready",
         "role": "reviewer",
@@ -4046,46 +4046,49 @@
         "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-fixes-1000-reviewer.json"
       },
       "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-94a7772/score-assessment.json",
-      "review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
+      "review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1400.json",
       "review_findings": [
         {
-          "id": "F522-F11-006",
+          "id": "F522-F11-008",
           "severity": "P2",
           "status": "open_blocks_acceptance",
           "criteria": [
+            "VTT-R02",
             "VTT-R07",
-            "VTT-R10",
             "VTT-AC08",
             "VTT-AC12"
           ],
           "source": [
-            "src/App.tsx:16171–16186",
-            "scripts/vtt-preview/ui.mjs:410–425"
+            "src/App.tsx:16063–16067",
+            "src/App.tsx:16382–16404",
+            "src/App.tsx:16037–16047"
           ],
-          "scenario": "Мастер загружает действительный приватный JSON в чистом браузере. Проверка /open проходит. Запись снимка в хранилище confirmed-rooms недоступна, затем запрос /state временно отвечает 503.",
-          "expected": "Доступный ранее подтверждённый снимок и карта сохраняются и остаются пригодны для просмотра или явного повтора. Показывается честный статус, управление отключено до соединения.",
-          "observed": "После перехода на /master позиция — и маркеров 0. Локальный черновик уже очищен. При возврате /state мастер видит 0,1 и прежнюю ссылку.",
-          "control": "Если отключён только /state, позиция видна из проверенного кэша. Если отказывает только запись, открывается живая комната с предупреждением."
-        },
-        {
-          "id": "F522-F11-007",
-          "severity": "P2",
-          "status": "open_blocks_acceptance",
-          "criteria": [
-            "VTT-R01",
-            "VTT-R10",
-            "VTT-AC12"
-          ],
-          "source": [
-            "src/App.tsx:16073–16125",
-            "scripts/vtt-sites/worker.mjs:122–128"
-          ],
-          "scenario": "Мастер нажимает «Новая игра». Worker завершает создание комнаты, но ответ пока не доставлен браузеру. Мастер импортирует другую обычную карту, после чего приходит успешный ответ.",
-          "expected": "Заменённая операция не привязывается к новому документу и не оставляет недоступную запись, которая занимает слот комнат. Прежняя комната и игроки сохраняются.",
-          "observed": "Редактор продолжает показывать новую карту, вкладка запоздавшего запуска закрыта, до комнаты не дошёл ни один мастер. В базе осталось две комнаты вместо одной. В Worker установлен общий лимит 64 и нет пути удаления такой записи. Достижение лимита не проверялось."
+          "cause": "Проверка состояния приравнивает 503 и сетевую ошибку к отсутствию активной комнаты. Ветка восстановления возвращается к прежнему ключу либо к карте без ключа, а штатное открытие стирает черновик, который ещё связывает новую игру с редактором.",
+          "expected": "Временная неизвестность должна сохранить привязку к подготовленной игре и позволить повторно проверить именно её. После восстановления обычный вход открывает уже действующую комнату с тем же приглашением. Срок резерва не отменяет действующую комнату.",
+          "reproductions": [
+            {
+              "variant": "existing confirmed room, replacement already active",
+              "environment": "Chromium, bundled same-origin Sites Worker and Miniflare D1 on exact SHA",
+              "steps": [
+                "Открыть прежнюю комнату и сохранить её в редакторе.",
+                "Начать новую игру. Дождаться приглашения у мастера и входа игрока в неё. На проверку статуса комнаты в редакторе временно вернуть 503.",
+                "Обновить редактор, восстановить доступность проверки и нажать обычную кнопку «Гекскроул»."
+              ],
+              "observed": "Открылась прежняя игра, хотя новая уже доступна игроку. Запись восстановления новой игры удалилась. Обе серверные комнаты остались живыми."
+            },
+            {
+              "variant": "first room already active, local reservation deadline elapsed",
+              "environment": "Fresh read-only review agent, Chromium and exact Node VTT preview",
+              "steps": [
+                "Начать первую игру, удерживая подтверждение готовности для редактора. У мастера провести ход с 0,1 на 0,0.",
+                "После истечения срока временного резерва обновить редактор при ответе 503 на проверку. Вернуть сервис и нажать обычную кнопку «Гекскроул»."
+              ],
+              "observed": "Редактор показал «Карта игры восстановлена». Обычный вход создал второе приглашение в комнату на 0,1. Исходная ссылка всё ещё открыла игру на 0,0."
+            }
+          ]
         }
       ],
-      "reviewed_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+      "reviewed_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
       "previous_result_ref": "agent-work/results/2026-11-28-reviewer-HX078-integration-dry-run-1000.json",
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
@@ -4103,7 +4106,7 @@
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
       "local_review_completed": true,
-      "review_completed": false,
+      "review_completed": true,
       "verified_findings": [
         {
           "id": "F519-RESTORE-004",
@@ -4198,10 +4201,10 @@
         "reuse_or_new_reason": "Расширены два существующих сценария с разными наблюдаемыми рисками.",
         "count_source": "Git diff общей базы 57bdbd2 и финального SHA."
       },
-      "review_status": "awaiting_exact_ci",
-      "review_verdict": null,
-      "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-57bdbd2/verification.json",
-      "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
+      "review_status": "changes_requested",
+      "review_verdict": "changes_requested",
+      "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-ad0bd23/verification.json",
+      "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1400-programmer.json",
       "score_assessment": null,
       "score_assessment_status": "insufficient_evidence",
       "tree_sha": "c049effc3e42790126386d36fe93acd954849da0",
@@ -4258,7 +4261,7 @@
       "integration_tree_sha": "b939755c4085f934bca526308b5112ea499ebc3e",
       "integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
-      "reviewed_head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+      "reviewed_head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
       "published": false,
       "open_review_findings": [
         {
@@ -4315,8 +4318,8 @@
       "current_review_preliminary_score_delta": 0,
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/score-assessment.json",
-      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-57bdbd2/verification.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-reload-race-reviewer.json",
+      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-ad0bd23/verification.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1400-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -4561,6 +4564,42 @@
           },
           "end": {
             "at": "2026-11-30T10:41:40.074Z",
+            "method": "automations.peek",
+            "status": "checked",
+            "is_enabled": true
+          },
+          "restoration_attempted": false,
+          "restoration_performed": false,
+          "errors": []
+        }
+      },
+      "latest_f11_review_ad0bd23": {
+        "task_id": "HX-BL-078",
+        "role": "reviewer",
+        "run_id": "2026-11-30-reviewer-HX078-F11-1400",
+        "status": "changes_requested",
+        "branch": "agent/hx078-f11-resume",
+        "pr": 522,
+        "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+        "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+        "tree_sha": "c049effc3e42790126386d36fe93acd954849da0",
+        "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+        "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1400.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-ad0bd23/verification.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1400-programmer.json",
+        "next_role": "programmer",
+        "next_step": "Программисту закрыть F522-F11-008 в PR №522: при временной недоступности проверки сохранить подготовленную комнату и повторить проверку перед обычным входом. На новом SHA подтвердить восстановление действующей игры с прежним приглашением при наличии старой комнаты и при первой игре после истечения срока резерва, затем повторно передать на приёмку.",
+        "release_authorized": false,
+        "automation_health": {
+          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+          "start": {
+            "at": "2026-11-30T11:04:10.418Z",
+            "status": "checked",
+            "method": "automations.peek",
+            "is_enabled": true
+          },
+          "end": {
+            "at": "2026-11-30T11:09:34.717Z",
             "method": "automations.peek",
             "status": "checked",
             "is_enabled": true
