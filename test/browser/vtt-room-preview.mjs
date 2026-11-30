@@ -826,6 +826,106 @@ async function verifyLakeStartAndMove(browser) {
   }
 }
 
+async function verifyPairedPois(browser) {
+  const privateDir = await mkdtemp(join(tmpdir(), 'hexcrawl-vtt-pois-'));
+  const fixture = await readFile(new URL('../fixtures/lake-reentry-map.json', import.meta.url), 'utf8');
+  const hex = '-3,11';
+  const hut = '/poi/v2/land/hut.svg';
+  const rocks = '/poi/v2/water/rocks.svg';
+  const variants = [
+    {name: 'both-visible', discover: ['passage', 'passage'], guestIcons: [hut, rocks], marker: [hut, 'Hut']},
+    {name: 'water-only', discover: ['interaction', 'passage'], guestIcons: [rocks], marker: [rocks, 'Rocks'], rotated: true},
+    {name: 'neither-visible', discover: ['interaction', 'exploration'], guestIcons: [], marker: null},
+  ];
+  const readMarker = (page, groupSelector, centerSelector) =>
+    page.locator(groupSelector + ' > image').evaluateAll((icons, centerSelector) => icons.map(image => {
+      const polygon = document.querySelector(centerSelector);
+      const vertices = polygon.getAttribute('points').split(' ').map(pair => pair.split(',').map(Number));
+      const center = vertices.reduce(([x, y], p) => [x + p[0] / vertices.length, y + p[1] / vertices.length], [0, 0]);
+      const hexCenter = new DOMPoint(...center).matrixTransform(polygon.getScreenCTM());
+      const width = Number(image.getAttribute('width'));
+      const height = Number(image.getAttribute('height'));
+      const markerCenter = new DOMPoint(Number(image.getAttribute('x')) + width / 2,
+        Number(image.getAttribute('y')) + height / 2).matrixTransform(image.getScreenCTM());
+      const circle = image.previousElementSibling;
+      return {
+        marker: [image.getAttribute('href'), image.getAttribute('aria-label')],
+        fill: circle.getAttribute('fill'),
+        geometry: [width, height, Number(circle.getAttribute('r'))],
+        centered: Math.hypot(markerCenter.x - hexCenter.x, markerCenter.y - hexCenter.y) < 0.1,
+      };
+    }), centerSelector);
+  const roomIcons = async (page, master = false) => page.evaluate(async master => {
+    const headers = master ? {authorization: 'Bearer ' + sessionStorage.getItem('vtt-preview-master')}
+      : {'x-preview-room': location.pathname};
+    const view = await (await fetch('/state', {headers})).json();
+    return view.pois.filter(point => point.q === -3 && point.r === 11).map(point => point.icon);
+  }, master);
+  let preview;
+  try {
+    preview = await startEditorPreview({storagePath: join(privateDir, 'room.json'), playerPort: 0});
+    for (const {name, discover, guestIcons, marker, rotated = false} of variants) {
+      const contexts = await Promise.all([{width: 1100, height: 680}, {width: 900, height: 600},
+        {width: 420, height: 700}].map(viewport => browser.newContext({viewport})));
+      try {
+        const [editor, ...players] = await Promise.all(contexts.map(context => context.newPage()));
+        await editor.goto(preview.editorUrl);
+        await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+        const save = JSON.parse(fixture);
+        save.ui.selectedHex = {q: -3, r: 11};
+        save.ui.isMapRotated = rotated;
+        save.map.poiDiscovery = {'poi:17:-3,11': discover[0], 'waterPoi:-3,11': discover[1]};
+        await editor.locator('input[type=file]').setInputFiles({name: 'lake-map.json', mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify(save))});
+        await editor.locator('[data-selected-hex="-3,11"]').waitFor({state: 'attached'});
+        await editor.locator('[data-engraved-poi="-3,11"] > image').waitFor({state: 'attached'});
+        const editorMarkers = await readMarker(editor, '[data-engraved-poi="-3,11"]', 'polygon[data-hex-key="-3,11"]');
+        assert.equal(editorMarkers.length, 1, 'editor draws one primary marker');
+        const [editorMarker] = editorMarkers;
+        assert.deepEqual(editorMarker.marker, [hut, 'Hut']);
+        assert.equal(editorMarker.centered, true);
+        const [master] = await Promise.all([editor.waitForEvent('popup'),
+          editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()]);
+        const invite = master.locator('#join');
+        await invite.waitFor();
+        const playerUrl = await invite.getAttribute('href');
+        const verifyViews = async () => {
+          await Promise.all([master, ...players].map(page => page.waitForFunction(
+            expected => document.querySelector('#position')?.value === expected, hex)));
+          assert.deepEqual(await roomIcons(master, true), [hut, rocks], 'master keeps both records');
+          assert.deepEqual(await readMarker(master, '[data-poi="-3,11"]', 'polygon[data-cell="-3,11"]'),
+            [editorMarker], name + ': master draws the editor marker');
+          const expected = marker ? [{...editorMarker, marker}] : [];
+          for (const player of players) {
+            assert.deepEqual(await roomIcons(player), guestIcons, name + ': player receives only authorized records');
+            assert.deepEqual(await readMarker(player, '[data-poi="-3,11"]', 'polygon[data-cell="-3,11"]'),
+              expected, name + ': player draws the first authorized marker at full size');
+            if (rotated) {
+              assert.match(await player.locator('[data-poi="-3,11"]').getAttribute('transform'), /^rotate\(-90 /);
+            }
+          }
+        };
+        await Promise.all(players.map(player => player.goto(playerUrl)));
+        await verifyViews();
+        if (name === 'both-visible') {
+          await preview.restartRoom();
+          await Promise.all([master, ...players].map(page => page.reload()));
+          await verifyViews();
+          await invite.waitFor();
+          assert.equal(await invite.getAttribute('href'), playerUrl);
+        }
+      } finally {
+        await Promise.all(contexts.map(context => context.close()));
+      }
+    }
+    console.log(JSON.stringify({mode: 'paired-pois', fixture: 'lake-reentry-map.json', hex,
+      variants: variants.map(({name}) => name), playerContexts: 2, sameLinkAfterRestart: true}));
+  } finally {
+    await preview?.close();
+    await rm(privateDir, {recursive: true, force: true});
+  }
+}
+
 async function verifyTrailFerry(browser, duplicateTrail = false) {
   const masterContext = await browser.newContext({viewport: {width: 1100, height: 680}});
   const playerContext = await browser.newContext({viewport: {width: 900, height: 620}});
@@ -912,6 +1012,7 @@ try {
   for (const scenario of scenarios) await verifyRoom(browser, scenario);
   await verifyEditorRestore(browser);
   await verifyLakeStartAndMove(browser);
+  await verifyPairedPois(browser);
   await verifyTrailFerry(browser);
   await verifyTrailFerry(browser, true);
 } finally {

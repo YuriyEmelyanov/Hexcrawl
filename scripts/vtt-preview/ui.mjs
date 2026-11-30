@@ -306,24 +306,21 @@ function drawMarks(marks, rotated) {
 
 function drawPois(points, rotated) {
   const layer = shape('g', {'pointer-events': 'none'});
-  const byHex = new Map();
+  const drawn = new Set();
+  const radius = HEX_SIZE * .425;
+  const size = HEX_SIZE * .62;
+  // The editor's primary marker comes first. The room has already filtered
+  // the points by visibility, so a player can still see an allowed water marker.
   for (const point of points) {
     const k = key(point);
-    if (!byHex.has(k)) byHex.set(k, []);
-    byHex.get(k).push(point);
-  }
-  for (const [k, atHex] of byHex) {
-    const {x, y} = toPixel(atHex[0].q, atHex[0].r);
-    const shared = atHex.length > 1;
-    const radius = HEX_SIZE * (shared ? .27 : .425);
-    const size = HEX_SIZE * (shared ? .42 : .62);
+    if (drawn.has(k)) continue;
+    drawn.add(k);
+    const {icon, fill, label} = point;
+    const {x, y} = toPixel(point.q, point.r);
     const group = shape('g', {'data-poi': k, ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
-    atHex.forEach(({icon, fill, label}, index) => {
-      const cx = shared ? x + (index - (atHex.length - 1) / 2) * (radius * 2 + 1) : x;
-      group.append(shape('circle', {cx, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
-      group.append(shape('image', {href: icon, x: cx - size / 2, y: y - size / 2,
-        width: size, height: size, role: 'img', 'aria-label': label ?? 'Точка интереса'}));
-    });
+    group.append(shape('circle', {cx: x, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
+    group.append(shape('image', {href: icon, x: x - size / 2, y: y - size / 2,
+      width: size, height: size, role: 'img', 'aria-label': label ?? 'Точка интереса'}));
     layer.append(group);
   }
   return layer;
