@@ -5367,13 +5367,13 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-11-30-reddit-pathfinder2e-1730",
+    "run_id": "2026-11-30-reddit-pathfinder2e-1830",
     "role": "research_agent",
     "status": "checkpoint",
     "branch": "agent-operations",
-    "base_sha": "7694e777eae0e9bea1828e484f16992ce3daef1a",
-    "artifact_commit_sha": "a3c1c44509b1798e9a6f64e852502321293732dc",
-    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1730.json",
+    "base_sha": "0a38a69ec6452d114422aa61995ab8e8c9b5fdf9",
+    "artifact_commit_sha": "2995751d71263382090ad37ed94f0aafd5dd974c",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1830.json",
     "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
@@ -5385,43 +5385,32 @@
     "registry_verified_total": 283,
     "registry_delta": 0,
     "ranking_changed": false,
-    "stop_reason": "Arctic Shift returned \"Timeout. Maybe slow down a bit\" for annual and monthly comment requests; direct Reddit browser access explicitly denied automated access.",
-    "next_step": "После сброса Arctic Shift завершить комментарии и проход 283 названий/доменов; определить инструменты только для Ruddie и Jadewe_; затем дедупликация и переход к r/Pathfinder_RPG.",
+    "stop_reason": "Некоторые окна Arctic Shift завершились тайм-аутом.",
+    "next_step": "Продолжить r/Pathfinder2e по сохранённым интервалам UTC: сначала закрыть пропуски 25–31 октября короткими запросами Arctic без полнотекстового фильтра, затем пройти остальные даты. Повторять поиск по словарю локально. После сверки контекста и дедупликации пересчитать исследовательские сравнения и перейти к r/Pathfinder_RPG.",
     "automation_health": {
       "research": {
         "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
-        "is_enabled": true,
-        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
-        "last_run": {
-          "id": "6aa05483-0f30-8325-99b6-a6fa819389d2",
-          "recorded_status": "in_progress",
-          "scheduled_for": "2026-11-30T14:30:00Z",
-          "started_at": "2026-11-30T14:30:13.571404Z",
-          "completed_at": null,
-          "chat_ref": null
-        },
-        "checked_at": "2026-11-30T14:37:46.584Z"
+        "enabled": true,
+        "last": "in_progress",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT"
       },
       "main_team": {
         "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-        "is_enabled": true,
-        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
-        "last_run": {
-          "id": "fb29eed6-18b0-8321-8616-c2c99d4f9087",
-          "recorded_status": "completed",
-          "scheduled_for": "2026-11-30T14:00:00Z",
-          "started_at": "2026-11-30T14:00:51.451455Z",
-          "completed_at": "2026-11-30T14:11:34.584290Z",
-          "chat_ref": {
-            "type": "chatgpt",
-            "id": "6b0d10c2-e330-83ed-9836-12f325fbb660"
-          }
-        },
-        "checked_at": "2026-11-30T14:37:46.584Z"
+        "enabled": true,
+        "last": "completed",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
       }
     },
     "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "updated_at": "2026-11-30T14:37:46.583Z"
+    "updated_at": "2026-11-30T15:44:49.027Z",
+    "archive_pilot_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-pilot-2026-10-25.json",
+    "archive_pilot_counts": {
+      "posts": 173,
+      "comments": 3895,
+      "matching_records": 80,
+      "completed_windows": 62,
+      "failed_windows": 22
+    }
   },
   "latest_ranking_activation": {
     "run_id": "2026-11-06-strategist-rating14-activation",
