@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-30-programmer-HX078-ford-dedup-2300",
+  "role": "programmer",
+  "role_selection_reason": "Авторизованный выпуск VTT первый в утверждённой очереди; приёмка вернула подтверждённый дефект AC03 и освободила задачу.",
+  "status": "implementation_done_waiting_ci",
+  "execution_state": "implementation_done_waiting_ci",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "branch": "agent/hx078-f11-resume",
+  "base_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+  "head_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
+  "tree_sha": "b0b3fd63c56e1c5561e01b6aed664d48d499fd70",
+  "previous_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-final-4edfbbd.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-ford-dedup-2300.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-ford-dedup-2300-reviewer.json",
+  "evidence_ref": "agent-work/results/2026-11-30-programmer-HX078-ford-dedup-2300.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "finding_id": "HX078-AC03-FORD-DUPLICATE",
+  "criterion": "VTT-AC03 / VTT-R04",
+  "before_evidence": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/verification.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46502455346",
+  "ci_jobs": [
+    {
+      "name": "check",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Run npm run check",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Verify VTT production build over HTTPS",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Verify VTT room recovery and supported map modes",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "name": "world-random",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": []
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "review_ready": false,
+  "next_role": "reviewer",
+  "next_step": "Дождаться Check на f7d877c, включая браузерный сценарий брода и прежние проверки парома и восстановления. При успехе передать этот SHA проверяющему для воспроизведения AC03. При падении вернуть конкретное замечание программисту. Размещённую сборку проверять после отдельного решения о пилоте.",
+  "release_authorized": false,
+  "published": false,
+  "execution_running": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T20:03:23.545Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T20:07:04.819Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  },
+  "result": "Рендеринг использует один физический сегмент для брода, его подходов и экспорта геометрии VTT. Паром сохраняет прежнее поведение. При повторном открытии карты мастером сохранённая геометрия комнаты обновляется до v4 с прежним состоянием комнаты.",
+  "checks": {
+    "source_smoke": "passed; ford/ferry dedup within a road; ordinary segments unaffected. v3→v4 reopenedRoom preserves position, guest link, history and pending proposal",
+    "browser": "pending in GitHub Actions; no attached environment",
+    "verified_commit_diff": true
+  },
+  "test_change_summary": {
+    "base_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "head_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "test/browser/vtt-room-preview.mjs",
+    "scenario": "Контрольное сохранение и обратная копия дают одинаковые геометрию и подходы и один полупрозрачный штрих брода.",
+    "risk": "Регрессия видимости и отрисовки брода на допустимых старых сохранениях.",
+    "reuse_or_new_reason": "Существующий тест проверяет паром. Сценарий брода использует тот же браузерный набор и e5-river-editor.json.",
+    "count_source": "Verified commit diff, one comparison across two variants"
+  },
+  "score_update_status": "not_due_unpublished",
+  "scope": [
+    "Сравнить контрольный и дублированный брод и вид игрока, проверить прежний сценарий парома и восстановление игры",
+    "Проверить на точном SHA после успешного CI, ограничение пилота и российского доступа без VPN остаётся"
+  ],
+  "review_gate": "После успешного Check GitHub Actions на точном SHA."
+}
