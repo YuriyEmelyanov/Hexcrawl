@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+Годовые индексы r/wonderdraft и r/inkarnate готовы в доступном архиве. wonderdraft — 943 постов, 95 комментариев из 12 веток, 2 новые пары. inkarnate — 4 847 постов, 82 комментариев из 23 веток, 8 новые пары. Все 10 пар сохранены до годовой проверки комментариев и последовательного внесения. В условном расчёте Inkarnate выходит на 3-е место с 23 авторами. [r/wonderdraft](reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-evidence-202732.json) · [r/inkarnate](reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-evidence-202732.json) · [Сравнение](reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-tools-202732.json).
+
 Годовые индексы постов Pathfinder готовы. r/Pathfinder2e — 15 677 постов и 1 109 комментариев из 89 веток. r/Pathfinder_RPG — 4 613 постов и 127 комментариев из 17 веток. Годовой охват комментариев частичный. Отдельный расчёт по восьми подтверждённым парам даёт 84 пары при их последующем внесении по очереди. [Pathfinder2e](reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-sweep-193506.json) · [Pathfinder_RPG](reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-index-193506.json).
 
 ## Правила L1 топ‑20
