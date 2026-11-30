@@ -153,19 +153,21 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes']);
     assert.equal(before.mapMode, mode);
     const editorIcons = await editor.locator('[data-engraved-poi]').evaluateAll(markers => markers.map(marker => [
-      marker.dataset.engravedPoi, marker.querySelector('image').getAttribute('href'), marker.querySelector('circle').getAttribute('fill')
+      marker.dataset.engravedPoi, marker.querySelector('image').getAttribute('href'), marker.querySelector('circle').getAttribute('fill'),
+      marker.querySelector('image').getAttribute('aria-label')
     ]));
     const readIcons = page => page.locator('[data-poi] > image').evaluateAll(icons => icons.map(icon => [
-      icon.parentElement.dataset.poi, icon.getAttribute('href'), icon.previousElementSibling.getAttribute('fill')
+      icon.parentElement.dataset.poi, icon.getAttribute('href'), icon.previousElementSibling.getAttribute('fill'),
+      icon.getAttribute('aria-label')
     ]));
     assert.ok(editorIcons.length > 1, 'the imported map has several real points of interest');
     assert.deepEqual((await readIcons(master)).sort(), editorIcons.sort());
     const verifyPoi = async (view, expected) => {
       const icons = expected ? editorIcons.filter(([key]) => key === expected) : [];
       assert.equal(icons.length, expected ? 1 : 0);
-      assert.deepEqual(view.pois, icons.map(([key, icon, fill]) => {
+      assert.deepEqual(view.pois, icons.map(([key, icon, fill, label]) => {
         const [q, r] = key.split(',').map(Number);
-        return {q, r, icon, fill};
+        return {q, r, icon, fill, label};
       }));
       for (const page of [first, second]) assert.deepEqual(await readIcons(page), icons);
       if (expected) {

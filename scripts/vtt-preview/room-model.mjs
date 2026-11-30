@@ -32,21 +32,39 @@ export function reopenedRoom(room, candidate, legacyMatch) {
   const {rotated} = candidate.state;
   const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;
   const upgradeMasterLines = room.masterLines === undefined && candidate.masterLines !== undefined;
-  if (!upgradeArtwork && !upgradeMasterLines && room.state.rotated === rotated) return room;
+  const pois = upgradeArtwork ? candidate.pois : refreshPoiLabels(room.pois, candidate.pois);
+  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois && room.state.rotated === rotated) return room;
 
   const state = {...room.state, rotated, revision: room.state.revision + 1};
   const artwork = upgradeArtwork ? {
-    cells: candidate.cells, routes: candidate.routes, marks: candidate.marks, pois: candidate.pois,
+    cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
     mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion
   } : {};
-  return {...room, ...artwork, state, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
+  return {...room, ...artwork, state, pois, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
+}
+
+function refreshPoiLabels(previous, candidate) {
+  let updated;
+  for (const [cell, points] of previous) {
+    const incoming = candidate.get(cell);
+    if (!incoming?.length) continue;
+    const relabelled = points.map(point => {
+      const label = incoming.find(p => p.icon === point.icon && p.discovery === point.discovery)?.label;
+      return label && label !== point.label ? {...point, label} : point;
+    });
+    if (relabelled.some((point, index) => point !== points[index])) {
+      updated ??= new Map(previous);
+      updated.set(cell, relabelled);
+    }
+  }
+  return updated ?? previous;
 }
 
 export function roomView(room, master, linkOrigin) {
   const {state, cells, pois, history, playerPath} = room;
   const points = master ? [...pois.values()].flat()
     : (pois.get(key(state.position)) ?? []).filter(point => point.discovery === 'passage');
-  const drawings = points.map(({q, r, icon, fill}) => ({q, r, icon, fill}));
+  const drawings = points.map(({q, r, icon, fill, label}) => ({q, r, icon, fill, ...(label && {label})}));
   const marks = master ? room.marks : marksAt(room.marks, state.position);
   const routes = master ? room.routes : routesAt(room.routes, state.position, marks);
   const view = {...viewOf(cells, state, master), routes, marks, pois: drawings};
@@ -126,7 +144,8 @@ function readPois(supplied, cells, paths) {
     if (!cells.has(key) || typeof icon !== 'string' || !paths.has(icon) ||
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
-    atHex.push({q, r, icon, fill, discovery: discovery === 'passage' ? 'passage' : null});
+    const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
+    atHex.push({q, r, icon, fill, discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

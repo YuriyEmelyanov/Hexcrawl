@@ -302,11 +302,11 @@ function drawPois(points, rotated) {
     const radius = HEX_SIZE * (shared ? .27 : .425);
     const size = HEX_SIZE * (shared ? .42 : .62);
     const group = shape('g', {'data-poi': k, ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
-    atHex.forEach(({icon, fill}, index) => {
+    atHex.forEach(({icon, fill, label}, index) => {
       const cx = shared ? x + (index - (atHex.length - 1) / 2) * (radius * 2 + 1) : x;
       group.append(shape('circle', {cx, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
       group.append(shape('image', {href: icon, x: cx - size / 2, y: y - size / 2,
-        width: size, height: size, role: 'img', 'aria-label': 'Точка интереса'}));
+        width: size, height: size, role: 'img', 'aria-label': label ?? 'Точка интереса'}));
     });
     layer.append(group);
   }

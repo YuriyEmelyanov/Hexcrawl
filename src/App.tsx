@@ -16029,11 +16029,14 @@ export function App() {
       const [q, r] = cell.split(',').map(Number);
       const owner = marker.getAttribute('data-vtt-poi-owner')!;
       const fill = marker.querySelector('circle')!.getAttribute('fill');
-      const point = (key: string, icon: string | null) => ({q, r, icon, fill,
+      const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
-      const points = [point(owner, marker.querySelector('image')!.getAttribute('href'))];
+      const image = marker.querySelector('image')!;
+      const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];
       const water = waterPoiByKey.get(cell);
-      if (water && owner.startsWith('poi:')) points.push(point(`waterPoi:${cell}`, getPoiSvgHref(water, true)));
+      if (water && owner.startsWith('poi:')) {
+        points.push(point(`waterPoi:${cell}`, getPoiSvgHref(water, true), getWaterPoiLabel(water, language)));
+      }
       return points;
     });
   };
