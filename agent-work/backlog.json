@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T10:06:13.929Z",
+  "updated_at": "2026-11-30T10:31:51.195Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3927,24 +3927,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Программисту закрыть F522-F11-006 и F522-F11-007 в одном пакете. Сохранить подтверждённый снимок при совместном отказе кэша и сети и не оставлять недоступную комнату после отменённого входа. Повторить весь сценарий восстановления, затем передать точный SHA на независимую проверку.",
+      "next_step": "После обязательного Check на SHA 4c8c2ea. На точном SHA 4c8c2ea независимо принять полный сценарий F1.1: отдельно и вместе оборвать связь и запись в кэш, проверить ещё один ход и обновление вкладки, затем подтвердить освобождение отменённого запуска и сохранение старой игры при недоступной активации.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T10:06:13.929Z",
+      "updated_at": "2026-11-30T10:31:51.195Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-      "execution_state": "changes_requested",
+      "execution_state": "awaiting_exact_ci",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "programmer",
-      "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
-      "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
+      "next_role": "reviewer",
+      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-recovery-completion.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-recovery-completion-reviewer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4015,11 +4015,11 @@
         "basis": "Повторная приёмка и проверка площадки при доступных привязках. Время ожидания решения об аудитории и выпуске отдельно."
       },
       "branch": "agent/hx078-f11-resume",
-      "head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+      "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
       "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-57bdbd2/verification.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4035,7 +4035,7 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "passed",
+      "checks_status": "in_progress",
       "review_submission": {
         "state": "review_ready",
         "role": "reviewer",
@@ -4091,8 +4091,8 @@
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
       "addressed_findings_pending_review": [
-        "F522-F11-004",
-        "F522-F11-005"
+        "F522-F11-006",
+        "F522-F11-007"
       ],
       "publication_authorized": false,
       "external_dependency": {
@@ -4103,7 +4103,7 @@
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
       "local_review_completed": true,
-      "review_completed": true,
+      "review_completed": false,
       "verified_findings": [
         {
           "id": "F519-RESTORE-004",
@@ -4178,32 +4178,32 @@
       ],
       "delivery_validation_plan_ref": "agent-work/results/2026-11-27-HX078-vtt-https-ci-plan.json",
       "candidate_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
-      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46387450532",
+      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46399691177",
       "test_change_summary": {
-        "base_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
-        "head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+        "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+        "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
         "added": 0,
         "removed": 0,
         "modified": 1,
         "suite": "test/browser/vtt-production-preview.mjs",
-        "scenario": "В существующем сквозном HTTPS-сценарии импортируется другая карта при задержанном ответе на «Новую игру». Проверяются текущая карта, отсутствие старой привязки после обновления и прежняя ссылка двух игроков.",
-        "reuse_or_new_reason": "Расширен существующий сценарий, в котором уже есть две комнаты и два браузера по старой ссылке. Проверка записи IndexedDB выполнена в целевой однодоменной сборке с D1.",
-        "count_source": "git diff 809100d..57bdbd2 и сопоставление одного логического сценария npm run test:browser:vtt-production."
+        "scenario": "Существующий сценарий задерживает доставку успешного ответа после резервирования комнаты, затем загружает другую карту. Проверяет штатную отмену и старую ссылку обоих игроков.",
+        "reuse_or_new_reason": "Расширен существующий работающий сценарий по тому же пользовательскому пути; временные комбинации отказов отдельно выполнены в Chromium с Miniflare D1, API истечения срока дополнен временной диагностикой.",
+        "count_source": "Git diff прежнего принятого на проверку 57bdbd2 и текущего head; один логический сквозной сценарий."
       },
-      "review_status": "changes_requested",
-      "review_verdict": "changes_requested",
+      "review_status": "awaiting_exact_ci",
+      "review_verdict": null,
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-57bdbd2/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
       "score_assessment": null,
       "score_assessment_status": "insufficient_evidence",
-      "tree_sha": "f0993266c94a487e9223cf8986aee184d7f7ef80",
+      "tree_sha": "1b60e391f647ee65afedb8562381164a94f1ee95",
       "evidence_path": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
       "result_path": "agent-work/results/2026-11-28-programmer-HX078-ferry-duplicates-1200.json",
       "handoff_path": "agent-work/handoffs/2026-11-28-programmer-HX078-ferry-duplicates-1200-review.json",
       "accepted_sha": null,
-      "implementation_head_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+      "implementation_head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
       "review_ready_sha": null,
-      "fix_evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-57bdbd2/verification.json",
+      "fix_evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/verification.json",
       "local_review_accepted": false,
       "local_accepted_sha": null,
       "release_ready": false,
@@ -4308,7 +4308,7 @@
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-57bdbd2/verification.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1300-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-recovery-completion-reviewer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -4478,6 +4478,45 @@
             "at": "2026-11-30T10:06:13.929Z",
             "status": "checked",
             "method": "automations.peek",
+            "is_enabled": true
+          },
+          "restoration_attempted": false,
+          "restoration_performed": false,
+          "errors": []
+        }
+      },
+      "latest_f11_recovery_completion": {
+        "task_id": "HX-BL-078",
+        "role": "programmer",
+        "run_id": "2026-11-30-programmer-HX078-F11-recovery-completion",
+        "branch": "agent/hx078-f11-resume",
+        "pr": 522,
+        "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+        "tree_sha": "1b60e391f647ee65afedb8562381164a94f1ee95",
+        "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+        "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+        "previous_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
+        "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-recovery-completion.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-recovery-completion-reviewer.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/verification.json",
+        "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/saved-position-during-combined-failure.jpg",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46399691177",
+        "next_role": "reviewer",
+        "next_step": "После обязательного Check на SHA 4c8c2ea. На точном SHA 4c8c2ea независимо принять полный сценарий F1.1: отдельно и вместе оборвать связь и запись в кэш, проверить ещё один ход и обновление вкладки, затем подтвердить освобождение отменённого запуска и сохранение старой игры при недоступной активации.",
+        "release_authorized": false,
+        "status": "awaiting_exact_ci",
+        "automation_health": {
+          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+          "start": {
+            "at": "2026-11-30T10:09:57.634Z",
+            "status": "checked",
+            "method": "automations.peek",
+            "is_enabled": true
+          },
+          "end": {
+            "at": "2026-11-30T10:31:51.195Z",
+            "method": "automations.peek",
+            "status": "checked",
             "is_enabled": true
           },
           "restoration_attempted": false,

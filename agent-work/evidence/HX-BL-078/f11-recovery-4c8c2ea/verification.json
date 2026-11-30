@@ -1,0 +1,269 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-recovery-completion",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+  "tree_sha": "1b60e391f647ee65afedb8562381164a94f1ee95",
+  "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "previous_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-recovery-completion.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-recovery-completion-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/saved-position-during-combined-failure.jpg",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46399691177",
+  "next_role": "reviewer",
+  "next_step": "После обязательного Check на SHA 4c8c2ea. На точном SHA 4c8c2ea независимо принять полный сценарий F1.1: отдельно и вместе оборвать связь и запись в кэш, проверить ещё один ход и обновление вкладки, затем подтвердить освобождение отменённого запуска и сохранение старой игры при недоступной активации.",
+  "release_authorized": false,
+  "status": "awaiting_exact_ci",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T10:09:57.634Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T10:31:51.195Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "result": "Подтверждённая позиция и карта остаются видимыми при одновременном отказе дискового кэша и связи, в том числе после обновления. Отменённый запуск не создаёт активную комнату. Старая привязка переживает отказ активации.",
+  "findings_addressed": [
+    "F522-F11-006",
+    "F522-F11-007"
+  ],
+  "regression_matrix": {
+    "typescript": "passed",
+    "sites_build": "passed",
+    "production_https": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "sites_worker_d1": {
+      "environment": "Same-origin Chromium with built Worker, both SQL migrations and Miniflare D1",
+      "browser_probes": {
+        "executed": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      "api_expiry_probe": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "temporary_diagnostics": true,
+      "observations": [
+        {
+          "case": "failed explicit new game followed by reload",
+          "nextInvitationChanged": false,
+          "previousRoomCount": 1,
+          "currentRoomCount": 1,
+          "originalPlayersStillInOriginalRoom": true,
+          "localWorkerD1": true,
+          "originalConfirmedPosition": "0,1"
+        },
+        {
+          "mode": "bundled Sites Worker and Miniflare D1",
+          "anonymousMaster": true,
+          "twoIndependentGuestBrowsers": true,
+          "cachedResume": true,
+          "privateFileLatestTurn": true,
+          "oldInvitationStillWorks": true,
+          "invalidPrivateFileKeepsEditor": true,
+          "failedNewGameKeepsExistingRoom": true,
+          "confirmedPosition": "0,1"
+        },
+        {
+          "case": "temporary room state outage immediately after successful private import verification",
+          "savedConfirmedPosition": "0,0",
+          "displayedWhileUnavailable": "0,1",
+          "oldFileNotApplied": true,
+          "livePositionAfterReconnect": "0,1",
+          "samePlayerLinkAfterReconnect": true
+        },
+        {
+          "case": "room cache write fails after valid private JSON verification",
+          "verifiedStatus": 200,
+          "liveRoomOpened": true,
+          "localSaveWarning": true,
+          "confirmedPosition": "0,1",
+          "sameInvitation": true
+        },
+        {
+          "case": "verified resume after transient initial private-file verification error and editor reload",
+          "mapRetained": true,
+          "reconnectBlocksStartingAnotherImport": true,
+          "confirmedPosition": "0,1",
+          "sameLink": true,
+          "noDuplicate": true
+        },
+        {
+          "case": "cached editor resume before room UI on transient /open 503",
+          "cachedPosition": "0,0",
+          "masterPopupClosed": true,
+          "positionShown": false,
+          "sameLinkAfterRetry": true,
+          "noDuplicate": true
+        },
+        {
+          "case": "server returns reserved room before switch; late response releases reservation",
+          "countBeforeLaunch": 1,
+          "retainedRoomCount": 1,
+          "masterEverOpenedNewRoom": false,
+          "importedSelection": "-3,5",
+          "popupDiscarded": true,
+          "staleBindingAfterReload": false,
+          "sameLinkAndPositionForTwoPlayers": true
+        },
+        {
+          "case": "combined confirmed-room cache write and temporary state failure",
+          "offlinePosition": "0,1",
+          "markerVisible": true,
+          "controlsDisabled": true,
+          "invitationHidden": true,
+          "stillVisibleAfterReload": true
+        },
+        {
+          "case": "offline tab fallback advances with subsequent live turns and yields to durable cache",
+          "latestOfflinePosition": "0,0",
+          "bothPlayersFollowed": true,
+          "clearedAfterDurableSave": true,
+          "sameInvitation": true
+        },
+        {
+          "alert": "Unable to save the snapshot before opening the room. Confirmed position 0,1."
+        },
+        {
+          "case": "both snapshot storage options fail",
+          "verifiedStatus": 200,
+          "retainedEditorDraft": true,
+          "confirmedPositionShown": "0,1",
+          "retryVisible": true,
+          "sameInvitation": true
+        },
+        {
+          "case": "lost launch response, expiry and repeated activation",
+          "pendingBeforeExpiry": 1,
+          "pendingAfterExpiryOnlyNew": true,
+          "expiredOwnKeyRejected": true,
+          "activatedIdempotently": true,
+          "cancelAfterActivationPreservesRoom": true,
+          "preexistingRoomPreserved": true
+        },
+        {
+          "case": "activation outage during new room and old editor recovery",
+          "activeRooms": 1,
+          "reservations": 1,
+          "previousBindingRetained": true,
+          "existingMasterReadsWithoutActivation": true,
+          "sameInvitation": true
+        }
+      ]
+    },
+    "github_actions": {
+      "run_id": 46399691177,
+      "exact_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46399691177",
+      "status": "in_progress",
+      "jobs": [
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+    "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-production-preview.mjs",
+    "scenario": "Существующий сценарий задерживает доставку успешного ответа после резервирования комнаты, затем загружает другую карту. Проверяет штатную отмену и старую ссылку обоих игроков.",
+    "reuse_or_new_reason": "Расширен существующий работающий сценарий по тому же пользовательскому пути; временные комбинации отказов отдельно выполнены в Chromium с Miniflare D1, API истечения срока дополнен временной диагностикой.",
+    "count_source": "Git diff прежнего принятого на проверку 57bdbd2 и текущего head; один логический сквозной сценарий."
+  },
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "confirmed_delta": null,
+    "scope": "Проверка сценариев точной сборки. Независимая оценка на этом SHA и опубликованная сборка впереди."
+  },
+  "limitations": [
+    "Проверено на локальной поставляемой сборке Worker и Chromium. Размещённый экземпляр и действие новой миграции на выбранном хостинге ещё не проверены.",
+    "Если 503 возникает на /open при первом обычном входе из редактора, интерфейс предлагает повтор через основную кнопку. После повтора остаются прежняя комната и ссылка; прямой показ сохранённой позиции в этом режиме не входит в текущие два замечания."
+  ],
+  "integration_preflight": {
+    "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+    "clean_merged_tree_sha": "eea686cffd9357c4944d60d79e680a1ab072f726",
+    "status": "not_independently_accepted"
+  },
+  "migration_check": {
+    "existingRoomUnchanged": true,
+    "existingRevision": 37,
+    "emptyLaunchTable": true,
+    "integrityCheck": "ok",
+    "order": [
+      "0001_vtt_pilot_rooms",
+      "0002_vtt_room_launches"
+    ]
+  },
+  "migration": "drizzle/0002_vtt_room_launches.sql adds a separate reservation table. Migration 0001 and active-room schema preserved; reservations expire after 5 min and are pruned before allocating capacity."
+}

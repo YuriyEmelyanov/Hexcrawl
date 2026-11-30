@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-programmer-HX078-F11-recovery-completion",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+  "tree_sha": "1b60e391f647ee65afedb8562381164a94f1ee95",
+  "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "previous_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-recovery-completion.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-recovery-completion-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/saved-position-during-combined-failure.jpg",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46399691177",
+  "next_role": "reviewer",
+  "next_step": "После обязательного Check на SHA 4c8c2ea. На точном SHA 4c8c2ea независимо принять полный сценарий F1.1: отдельно и вместе оборвать связь и запись в кэш, проверить ещё один ход и обновление вкладки, затем подтвердить освобождение отменённого запуска и сохранение старой игры при недоступной активации.",
+  "release_authorized": false,
+  "status": "awaiting_exact_ci",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T10:09:57.634Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T10:31:51.195Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "source_role": "programmer",
+  "authorization": "approved_existing_F11_independent_review",
+  "acceptance": [
+    "На реальной карте подключить два браузера игроков. Открыть старый приватный JSON, оборвать связь и запись окна, сверить актуальную позицию до и после перезагрузки. Повторить сбой после ещё одного живого хода при всё ещё недоступном постоянном кэше. После восстановления проверяется старая ссылка, подтверждение хода и замена временного снимка постоянным.",
+    "Задержать ответ после того, как Worker зарезервировал комнату, затем открыть другую карту. Проверить сохранность исходной комнаты, освобождение временной записи и отсутствие новой активной комнаты.",
+    "Отдельно имитировать потерю ответа до отмены. Временная запись истекает до следующей проверки вместимости. Повторная активация безопасна, отмена не удаляет открытую комнату.",
+    "При сбое активации новой комнаты обновить редактор: он должен открывать старую. Действующая комната читается при временно недоступном endpoint активации. При отказе обеих локальных записей остаются исходный приватный черновик и кнопка повтора."
+  ],
+  "checks_status": "in_progress",
+  "limitations": [
+    "Проверено на локальной поставляемой сборке Worker и Chromium. Размещённый экземпляр и действие новой миграции на выбранном хостинге ещё не проверены.",
+    "Если 503 возникает на /open при первом обычном входе из редактора, интерфейс предлагает повтор через основную кнопку. После повтора остаются прежняя комната и ссылка; прямой показ сохранённой позиции в этом режиме не входит в текущие два замечания."
+  ]
+}
