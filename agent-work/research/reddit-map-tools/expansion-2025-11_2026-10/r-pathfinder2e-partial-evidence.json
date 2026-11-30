@@ -5,8 +5,8 @@
     "start_inclusive_utc": "2025-11-01T00:00:00Z",
     "end_exclusive_utc": "2026-11-01T00:00:00Z"
   },
-  "status": "partial_exact_timestamps_and_new_tool_not_ranked",
-  "generated_at": "2026-11-30T13:44:32.024Z",
+  "status": "partial_three_ambiguities_resolved_archive_still_blocked",
+  "generated_at": "2026-11-30T14:36:49.984Z",
   "selection_rule": "Only digital programs, editors, generators or functional modules actually used to create or populate regional hex maps for TTRPGs. Exact UTC timestamp and complete annual dedupe are required before ranking.",
   "retrieval": {
     "archive_attempts": [
@@ -34,6 +34,20 @@
           "Too many requests"
         ],
         "cause_status": "confirmed_provider_responses"
+      },
+      {
+        "source": "https://arctic-shift.photon-reddit.com/api/comments/search",
+        "operation": "full-year and monthly r/Pathfinder2e comment search retry",
+        "status": "blocked",
+        "observed_error": "Timeout. Maybe slow down a bit",
+        "cause_status": "confirmed_provider_response"
+      },
+      {
+        "source": "https://www.reddit.com/r/Pathfinder2e/comments/1oussjc/",
+        "operation": "direct thread inspection in cloud browser",
+        "status": "blocked",
+        "observed_error": "You've been blocked by network security. Access is denied; please disconnect this unauthorized agent to continue browsing Reddit.",
+        "cause_status": "confirmed_site_bot_access_denied"
       }
     ],
     "completed_passes": [
@@ -44,14 +58,18 @@
       "exact created_utc for 10 key posts and four tool-bearing comments",
       "full-year selftext=hex post query returned 74 rows; union with partial title queries screened 75 posts and retained 27 thematic records",
       "selected comment-thread searches resolved GIMP, Worldographer and Inkarnate evidence",
-      "official product confirmation and registry entry for Heroes of Might and Magic III Map Editor"
+      "official product confirmation and registry entry for Heroes of Might and Magic III Map Editor",
+      "Harrow Court strict scope resolved: editable campaign-area hex map with biomes and locations in Inkarnate; ingomon|inkarnate confirmed candidate",
+      "MazuFFXI independence resolved: independent HEXROLL user created and ran a separate PF2e SCROLL for sandbox population; mazuffxi|hexroll confirmed candidate",
+      "KingmakerTools primary-source review resolved: fixed Stolen Lands map supports reconnoiter/claim and kingdom management, not regional geography creation or preparation; history/L2 only"
     ],
     "incomplete_passes": [
       "complete bounded post archive with sorted-ID hashes",
       "complete comment thematic search across all 430018 estimated comments",
       "complete registry-name/domain pass for all 283 registry entries",
       "complete HexCrawl.ru name/domain check in the subreddit",
-      "full annual and monthly author-tool dedupe and ranking update"
+      "full annual and monthly author-tool dedupe and ranking update",
+      "identify the creation tools for Ruddie post 1oussjc and Jadewe_ post 1wwwamg"
     ]
   },
   "prior_expansion_author_hits": {
@@ -76,7 +94,23 @@
     "new_registry_tools": 1,
     "registry_size_after": 283,
     "comparison_files_changed": false,
-    "exact_timestamp_records": 14
+    "exact_timestamp_records": 14,
+    "confirmed_pair_candidates": [
+      "narsiph|wonderdraft",
+      "narsiph|gimp",
+      "kosen_|worldographer",
+      "surrealsage|worldographer",
+      "ingomon|inkarnate",
+      "mazuffxi|hexroll",
+      "some_weird_air|heroes-of-might-and-magic-iii-map-editor"
+    ],
+    "remaining_tool_unknown_records": [
+      "pf2e-1oussjc",
+      "pf2e-1wwwamg"
+    ],
+    "resolved_non_l1_records": [
+      "pf2e-1wvbwh6"
+    ]
   },
   "records": [
     {
@@ -186,11 +220,11 @@
       "tool_id": "inkarnate",
       "tool_role": "regional/area hex-map editor",
       "use_stage": "campaign_preparation",
-      "l1_fit": "needs_regional_scope_confirmation_and_exact_timestamp",
-      "independence": "independent_creator_case",
+      "l1_fit": "confirmed_L1_regional_campaign_hex_map",
+      "independence": "confirmed_independent_user_of_inkarnate",
       "pair_key": "ingomon|inkarnate",
       "period_dedupe": "not present in prior expansion evidence; not counted yet",
-      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved; Reddit indexed text confirms editable clone, multiple biomes, landscape/buildings and campaign-area use",
       "publication_epoch_utc": 1768222928
     },
     {
@@ -205,11 +239,11 @@
       "tool_id": "hexroll",
       "tool_role": "regional hex-map generator plus functional content module",
       "use_stage": "trial",
-      "l1_fit": "content_confirmed_pending_exact_timestamp_and_creator_independence_check",
-      "independence": "module_creator_case",
+      "l1_fit": "confirmed_L1_trial_of_hexroll_content_population",
+      "independence": "confirmed_independent_user_of_hexroll_and_creator_of_separate_scroll",
       "pair_key": "mazuffxi|hexroll",
       "period_dedupe": "not present in prior expansion evidence; not counted yet",
-      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved",
+      "evidence_locator": "Arctic Shift ID lookup plus direct Reddit URL; exact created_utc resolved; Reddit indexed post plus HEXROLL primary docs for SCROLL and realm generation",
       "publication_epoch_utc": 1767743082
     },
     {
@@ -301,11 +335,11 @@
       "tool_id": "inkarnate",
       "tool_role": "regional/area map editor",
       "use_stage": "campaign_preparation",
-      "l1_fit": "supporting_use_confirmed_but_harrow_court_regional_scope_still_needs_confirmation",
-      "independence": "independent_creator_case",
+      "l1_fit": "supporting_use_confirmed",
+      "independence": "confirmed_independent_user_of_inkarnate",
       "pair_key": "ingomon|inkarnate",
       "period_dedupe": "duplicate supporting evidence for pf2e-1qaua4a annual pair",
-      "evidence_locator": "Arctic Shift comment search by link_id"
+      "evidence_locator": "Arctic Shift comment search by link_id; Reddit indexed text confirms editable clone, multiple biomes, landscape/buildings and campaign-area use"
     },
     {
       "record_id": "pf2e-1s3nmu6",

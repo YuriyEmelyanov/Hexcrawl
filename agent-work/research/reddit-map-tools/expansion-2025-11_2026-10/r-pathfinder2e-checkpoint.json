@@ -5,8 +5,8 @@
     "start_inclusive_utc": "2025-11-01T00:00:00Z",
     "end_exclusive_utc": "2026-11-01T00:00:00Z"
   },
-  "status": "checkpoint_archive_access_recovered_rate_limited",
-  "generated_at": "2026-11-30T13:44:32.024Z",
+  "status": "checkpoint_archive_still_blocked_three_ambiguities_resolved",
+  "generated_at": "2026-11-30T14:36:49.984Z",
   "archive": {
     "source": "Arctic Shift",
     "complete": false,
@@ -50,21 +50,36 @@
     "access_recovery": "ID lookup, time series and selected searches succeeded in browser.",
     "observed_errors": [
       "Timeout. Maybe slow down a bit",
-      "Too many requests"
+      "Too many requests",
+      "Timeout. Maybe slow down a bit (full-year and monthly comment retry)"
     ],
-    "cause_status": "confirmed_provider_responses"
+    "cause_status": "confirmed_provider_responses",
+    "direct_reddit_browser": "explicit bot access denial on direct thread; search-indexed public content and primary product sources used instead"
   },
   "thematic_and_registry_pass": {
     "thematic_post_search": "75 union posts screened; 27 retained in thematic screen",
     "registry_name_domain_pass": "partial major-tool clusters and retained threads; one new tool confirmed by official product source",
     "primary_records_with_exact_created_utc": 14,
     "candidate_records": 14,
-    "new_registry_tools": 1
+    "new_registry_tools": 1,
+    "resolved_ambiguities": {
+      "confirmed_pair_candidates": [
+        "ingomon|inkarnate",
+        "mazuffxi|hexroll"
+      ],
+      "excluded_from_L1": [
+        "1wvbwh6 KingmakerTools — fixed map kingdom management"
+      ],
+      "remaining_tool_unknown": [
+        "1oussjc Ruddie",
+        "1wwwamg Jadewe_"
+      ]
+    }
   },
   "ranking_effect": {
     "annual_pairs_added": 0,
     "monthly_pairs_added": 0,
-    "reason": "Community comment and full registry passes remain incomplete; ordered ranking update deferred.",
+    "reason": "Community archive/comment and full registry passes remain incomplete; seven independent pair candidates are confirmed but ordered ranking update remains deferred.",
     "baseline_and_completed_comparisons_preserved": true
   },
   "exact_continuation": [
@@ -72,8 +87,9 @@
     "Complete bounded post title searches and retain post counts/ID hashes.",
     "Run comment thematic searches in bounded windows for hex map, hexcrawl, hexploration and regional map, splitting any 100-result windows.",
     "Run the full 283-entry registry name/domain pass in bounded term batches and check HexCrawl.ru identically.",
-    "Resolve tool attribution for Ruddie and Jadewe_, strict regional scope for Harrow Court, and L1 support for the Kingmaker companion app.",
-    "Deduplicate in queue order and update annual/monthly comparisons only after the slice is complete; then continue to r/Pathfinder_RPG."
+    "Deduplicate in queue order and update annual/monthly comparisons only after the slice is complete; then continue to r/Pathfinder_RPG.",
+    "Identify the creation tools for Ruddie post 1oussjc and Jadewe_ post 1wwwamg from comments or author follow-up; do not infer from appearance.",
+    "Do not recheck Harrow Court regional scope, MazuFFXI independence or KingmakerTools L1 unless new contradictory evidence appears."
   ],
   "needs_owner_action": false,
   "partial_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",

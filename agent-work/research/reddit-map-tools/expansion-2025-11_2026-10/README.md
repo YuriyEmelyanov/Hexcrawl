@@ -62,3 +62,11 @@ r/shadowdark дал 11 новых пар автор–инструмент. Inka
 ## r/Pathfinder2e — промежуточный срез
 
 Доступ к Arctic Shift восстановился частично. Получены оценки объёма: 15 676 постов и 430 018 комментариев; провайдер предупреждает, что time-series может быть неточным. Проверено 75 тематических постов, 27 сохранены с решениями, разрешены точные UTC-времена ключевых постов и комментариев. Подтверждён новый инструмент **Heroes of Might and Magic III Map Editor**, реестр вырос до 283. Рейтинг остаётся 76 дополнительных пар: полный комментарийный и 283-позиционный именной проход остановлены ответами `Timeout. Maybe slow down a bit` и `Too many requests`. [Остаток](r-pathfinder2e-checkpoint.json) · [Кандидаты](r-pathfinder2e-partial-evidence.json) · [Тематический экран](r-pathfinder2e-thematic-post-screen.json).
+
+
+### Reddit expansion — r/Pathfinder2e ambiguity pass (2026-11-30T14:36:49.984Z)
+
+- Arctic Shift still returned `Timeout. Maybe slow down a bit` for both annual and monthly comment queries; direct Reddit browser access was explicitly denied to automation.
+- Confirmed pending pairs: `ingomon|inkarnate` (editable regional Harrow Court hex map) and `mazuffxi|hexroll` (independent PF2e SCROLL use).
+- KingmakerTools is history/L2 only: its primary repository uses fixed Stolen Lands sheets for reconnoiter/claim and kingdom bookkeeping, not regional-map creation.
+- Seven independent pair candidates are now confirmed; none entered the annual/monthly ranking before the community is complete. Remaining attribution gaps: Ruddie and Jadewe_.

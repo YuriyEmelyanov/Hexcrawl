@@ -84,3 +84,10 @@ Classic, размер Locality: 20 карт созданы, расширены �
 21.11.2026. В Classic, Mythic Bastionland и Knave проверено восстановление карты и истории после двух ошибочных импортов. [Результаты](runs/2026-11-21-L1-portrait-roundtrip.json).
 
 21.11.2026. Mythic Bastionland. На сайте королевство Hollowreach выполнило квоты мест, переброс стиля резиденции и полное повторное открытие JSON. [Результат](runs/2026-11-21-L1-game-profile-acceptance-0230.json).
+
+### Reddit expansion — r/Pathfinder2e ambiguity pass (2026-11-30T14:36:49.984Z)
+
+- Arctic Shift still returned `Timeout. Maybe slow down a bit` for both annual and monthly comment queries; direct Reddit browser access was explicitly denied to automation.
+- Confirmed pending pairs: `ingomon|inkarnate` (editable regional Harrow Court hex map) and `mazuffxi|hexroll` (independent PF2e SCROLL use).
+- KingmakerTools is history/L2 only: its primary repository uses fixed Stolen Lands sheets for reconnoiter/claim and kingdom bookkeeping, not regional-map creation.
+- Seven independent pair candidates are now confirmed; none entered the annual/monthly ranking before the community is complete. Remaining attribution gaps: Ruddie and Jadewe_.
