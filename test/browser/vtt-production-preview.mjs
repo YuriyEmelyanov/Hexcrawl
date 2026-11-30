@@ -352,15 +352,19 @@ try {
     const context = await browser.newContext({ignoreHTTPSErrors: true});
     const initial = await context.newPage();
     const start = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const startResponse = page => page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/open' && response.request().method() === 'POST' && response.ok());
     try {
       await initial.goto(editorOrigin);
       await initial.locator('.controls--transfer > button:not([disabled])').waitFor();
       await initial.locator('input[type=file]').setInputFiles({name: 'unlinked-map.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(ordinaryFile))});
       await context.route('**/activate', route => route.fulfill({status: 503}));
-      const [pending] = await Promise.all([initial.waitForEvent('popup'), start(initial).click()]);
+      const [pending, reservation] = await Promise.all([
+        initial.waitForEvent('popup'), startResponse(initial), start(initial).click()
+      ]);
       await pending.getByText(/Связь с комнатой потеряна|Connection to the room lost/).waitFor();
-      const expiredRoom = new URL(pending.url()).hash;
+      const expiredRoom = (await reservation.json()).masterPath;
       assert.ok(expiredRoom);
       await Promise.all([pending.close(), initial.close()]);
       await context.unroute('**/activate');
@@ -382,10 +386,12 @@ try {
       await reopened.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
       assert.equal(expiryChecks, 1, 'later tabs recover the map without retrying the expired reservation');
       await context.unroute('**/open');
-      const [master] = await Promise.all([reopened.waitForEvent('popup'), start(reopened).click()]);
+      const [master, reservationAfterExpiry] = await Promise.all([
+        reopened.waitForEvent('popup'), startResponse(reopened), start(reopened).click()
+      ]);
       await waitPosition(master, '0,1');
       await master.locator('#join').waitFor();
-      assert.notEqual(new URL(master.url()).hash, expiredRoom);
+      assert.notEqual((await reservationAfterExpiry.json()).masterPath, expiredRoom);
     } finally {
       await context.close();
     }
