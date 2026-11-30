@@ -2,7 +2,7 @@
 
 ## Reddit — расширение годового исследования
 
-В r/Pathfinder2e проверено 766 комментариев в 63 ветках. Догружены все пять приоритетных веток из прошлого контрольного пункта. За один проход r/Pathfinder_RPG вырос до 3360 постов, из них 8 месяцев исчерпаны в доступном архиве. Прирост годового сравнения остаётся 76 пар по 12 завершённым сообществам. [Комментарии Pathfinder2e](reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-sweep-185223.json) · [Архив Pathfinder_RPG](reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-index-185223.json).
+Годовые индексы постов Pathfinder готовы. r/Pathfinder2e — 15 677 постов и 1 109 комментариев из 89 веток. r/Pathfinder_RPG — 4 613 постов и 127 комментариев из 17 веток. Годовой охват комментариев частичный. Отдельный расчёт по восьми подтверждённым парам даёт 84 пары при их последующем внесении по очереди. [Pathfinder2e](reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-sweep-193506.json) · [Pathfinder_RPG](reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-index-193506.json).
 
 ## Правила L1 топ‑20
 
