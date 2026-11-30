@@ -16060,12 +16060,16 @@ export function App() {
       })})
     });
 
+  const isVttRoomActive = async (url: string, key: string) => {
+    const response = await fetch(new URL('/open', url), {
+      method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
+    }).catch(() => undefined);
+    return response?.ok === true;
+  };
+
   const waitForVttRoom = async (url: string, key: string, expiresAt: number, isCurrent: () => boolean) => {
     while (isCurrent() && Date.now() < expiresAt) {
-      const response = await fetch(new URL('/open', url), {
-        method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
-      }).catch(() => undefined);
-      if (response?.ok) return isCurrent();
+      if (await isVttRoomActive(url, key)) return isCurrent();
       await new Promise(resolve => setTimeout(resolve, 300));
     }
     return false;
@@ -16135,6 +16139,12 @@ export function App() {
       if (discardSupersededLaunch()) return;
       const destination = new URL('/master#' + openedKey, vttPreview.url);
       if (!masterKey && Number.isSafeInteger(activationExpiresAt)) {
+        // Keep this separate from the confirmed binding. A reload can adopt
+        // the new room as soon as it is live, even before this tab sees it.
+        await writeVttMapDraft(vttPreview.url, {save, vttLaunch:{masterKey:openedKey}}).catch(() => {
+          if (isCurrent()) setVttCacheStatus('write-error');
+        });
+        if (discardSupersededLaunch()) return;
         roomTab.location.replace(destination.href);
         handedOff = true;
         unclaimedKey = undefined;
@@ -16356,10 +16366,19 @@ export function App() {
         const staged = isRecord(draft) && isVttMasterSave(draft.vttMaster)
           ? {save: draft.save, layer: draft.vttMaster}
           : undefined;
-        const saved = staged ? staged.save : draft ?? (record ? record.save : cached);
+        const launch = isRecord(draft) && isRecord(draft.vttLaunch) && typeof draft.vttLaunch.masterKey === 'string'
+          && /^[A-Za-z0-9_-]{32}$/.test(draft.vttLaunch.masterKey)
+          ? {save: draft.save, masterKey: draft.vttLaunch.masterKey}
+          : undefined;
+        const activeLaunch = launch && await isVttRoomActive(vttPreview.url, launch.masterKey) ? launch : undefined;
+        if (cancelled) return;
+        const saved = staged ? staged.save : launch ? (activeLaunch?.save ?? record?.save ?? launch.save)
+          : draft ?? (record ? record.save : cached);
         assertHexcrawlSaveData(saved);
         applySavedDocument(prepareSavedDocument(saved), false);
-        if (draft === undefined && typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
+        if (activeLaunch) {
+          await cacheVttMap(vttNativeSave(saved), activeLaunch.masterKey);
+        } else if ((draft === undefined || launch) && typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
           try {
             const roomSave = record.save;
             assertHexcrawlSaveData(roomSave);

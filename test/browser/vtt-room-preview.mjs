@@ -469,6 +469,10 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       assert.equal(await launch.count(), 0);
       await editor.locator('[data-fine-step]').selectOption('6');
       await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
+      const pendingEditorCheck = route => route.request().method() === 'HEAD'
+        ? route.fulfill({status: 404, headers: {'access-control-allow-origin': editorUrl}})
+        : route.continue();
+      await editor.route('**/open', pendingEditorCheck);
       const [legacyMaster] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
       await legacyMaster.locator('#join').waitFor();
       await legacyMaster.waitForFunction(() => document.querySelector('#position').value === '0,0');
@@ -477,7 +481,10 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         new DOMMatrix(getComputedStyle(svg).transform).a);
       const nativeZoom = await cameraZoom();
       await legacyMaster.close();
-      await editor.reload();
+      // The master can enter before the editor observes activation. The next
+      // editor load must recover the already-active room from the staged launch.
+      await editor.reload({waitUntil: 'commit'});
+      await editor.unroute('**/open', pendingEditorCheck);
       await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
       await editor.locator('svg[data-render-phase="ready"]').waitFor();
       assert.equal(await editor.locator('[data-fine-step]').inputValue(), '6');
