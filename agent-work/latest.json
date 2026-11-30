@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-11-30-strategist-HX068-approved-vtt-first",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1600",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "review_ready",
+  "status": "changes_requested",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Проверяющему независимо проверить точный SHA 9ab1555 в черновике PR №522 после успешного полного CI. Проверить повторный вход мастера в первую и вторую комнаты и изоляцию вкладок. Затем двигаться по утверждённому VTT.",
+  "next_step": "Программисту исправить F522-F11-010/011 одним пакетом VTT. Успешный явный приватный импорт задаёт выбранную игру для новой вкладки; исчезновение резерва после 503 повторно выбирает действующую игру; импорт в копии вкладки сохраняет карту и повтор подключения в исходной. Передать новый точный SHA с прогоном всех трёх сценариев и контрольных F522-F11-008/009.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "at": "2026-11-30T12:40:10.836Z",
+      "at": "2026-11-30T13:01:01.304Z",
       "status": "checked",
       "method": "automations.peek",
       "is_enabled": true
     },
     "end": {
-      "at": "2026-11-30T12:41:40.140Z",
+      "at": "2026-11-30T13:06:36.442Z",
       "status": "checked",
       "method": "automations.peek",
       "is_enabled": true
@@ -789,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-11-30T12:41:40.140Z",
+  "updated_at": "2026-11-30T13:06:36.442Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2453,7 +2453,7 @@
   "current_stage_id": "VTT-FIRST",
   "implementation_started": true,
   "current_stage_release_approved": true,
-  "review_ready": true,
+  "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "task_id": "HX-BL-078",
@@ -8056,7 +8056,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-11-30-strategist-HX068-approved-vtt-first.json",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -8859,8 +8859,8 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
-  "role": "strategist-manager",
-  "latest_result_ref": "agent-work/results/2026-11-30-strategist-HX068-approved-vtt-first.json",
+  "role": "reviewer",
+  "latest_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
   "checks": {
     "status": "passed",
     "command": "npm run check",
@@ -18673,7 +18673,7 @@
     }
   ],
   "preserved_active_interview": null,
-  "review_ready_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "review_ready_sha": null,
   "latest_HX_BL_073_implementation": {
     "task_id": "HX-BL-073",
     "role": "programmer",
@@ -23139,9 +23139,9 @@
       "HX-BL-068",
       "HX-BL-069"
     ],
-    "next_role": "reviewer",
-    "next_step": "Проверяющему независимо проверить точный SHA 9ab1555 в черновике PR №522 после успешного полного CI. Проверить повторный вход мастера в первую и вторую комнаты и изоляцию вкладок. Затем двигаться по утверждённому VTT.",
-    "review_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-closed-tab-recovery-reviewer.json",
+    "next_role": "programmer",
+    "next_step": "Программисту исправить F522-F11-010/011 одним пакетом VTT. Успешный явный приватный импорт задаёт выбранную игру для новой вкладки; исчезновение резерва после 503 повторно выбирает действующую игру; импорт в копии вкладки сохраняет карту и повтор подключения в исходной. Передать новый точный SHA с прогоном всех трёх сценариев и контрольных F522-F11-008/009.",
+    "review_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1600-programmer.json",
     "release_authorized": false
   },
   "latest_HX_BL_078_sites_master_setup_handoff": {
@@ -23855,6 +23855,45 @@
       },
       "end": {
         "at": "2026-11-30T12:41:40.140Z",
+        "status": "checked",
+        "method": "automations.peek",
+        "is_enabled": true
+      },
+      "restoration_attempted": false,
+      "restoration_performed": false,
+      "errors": []
+    }
+  },
+  "latest_HX_BL_078_F11_review_9ab1555": {
+    "task_id": "HX-BL-078",
+    "role": "reviewer",
+    "run_id": "2026-11-30-reviewer-HX078-F11-1600",
+    "status": "changes_requested",
+    "branch": "agent/hx078-f11-resume",
+    "pr": 522,
+    "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+    "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "tree_sha": "90b51d9f3b61b2f1ffc95f602bf091a92c1ed659",
+    "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
+    "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1600-programmer.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/verification.json",
+    "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
+    "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/wrong-room-after-private-resume.jpg",
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46418311502",
+    "next_role": "programmer",
+    "next_step": "Программисту исправить F522-F11-010/011 одним пакетом VTT. Успешный явный приватный импорт задаёт выбранную игру для новой вкладки; исчезновение резерва после 503 повторно выбирает действующую игру; импорт в копии вкладки сохраняет карту и повтор подключения в исходной. Передать новый точный SHA с прогоном всех трёх сценариев и контрольных F522-F11-008/009.",
+    "release_authorized": false,
+    "automation_health": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "at": "2026-11-30T13:01:01.304Z",
+        "status": "checked",
+        "method": "automations.peek",
+        "is_enabled": true
+      },
+      "end": {
+        "at": "2026-11-30T13:06:36.442Z",
         "status": "checked",
         "method": "automations.peek",
         "is_enabled": true
