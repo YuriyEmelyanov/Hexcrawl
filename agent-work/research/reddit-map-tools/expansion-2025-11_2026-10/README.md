@@ -88,3 +88,9 @@ r/shadowdark дал 11 новых пар автор–инструмент. Inka
 wonderdraft — 943 постов, 95 комментариев из 12 веток, 2 новые пары. inkarnate — 4 847 постов, 82 комментариев из 23 веток, 8 новые пары. Оба годовых индекса постов исчерпаны в доступном архиве. Получены все запланированные явные гекс-тематические ветки. Годовой поиск комментариев вне веток частичный. Поиском по названиям и доменам HexCrawl.ru в доступных материалах не найден.
 
 Сопоставление с базой и более ранними сообществами сняло дубли. В r/inkarnate один ведущий описал пересборку карты своей кампании в Inkarnate, создание прежней версии в Campaign Cartographer и добавление дорог, границ и значков в Photoshop. В r/wonderdraft есть редактируемый исходник региона The One Ring 2e и случай подготовки карты полуострова к кампании. [Свидетельства Wonderdraft](r-wonderdraft-evidence-202732.json) · [Свидетельства Inkarnate](r-inkarnate-evidence-202732.json) · [Условное сравнение](comparison-staged-tools-202732.json).
+
+### Dungeondraft, LegendKeeper и World Anvil
+
+r/dungeondraft — 1 953 поста и 5 515 комментариев. r/legendkeeper — 145 и 563. r/WorldAnvil — 326 и 1 137. По r/wonderdraft годовой корпус комментариев закрыт: 5 974. По r/inkarnate собрано 8 290 комментариев, четыре месяца закрыты. В работе над картой Англии для Vampire: The Dark Ages подтверждены Dungeondraft и два модуля. Отдельный браузерный редактор Falldin hexmapper добавлен в реестр по документации автора. Публикация создателя не даёт независимой пары. В LegendKeeper и World Anvil в этом срезе новых подтверждённых независимых пар нет.
+
+[r/wonderdraft](r-wonderdraft-year-212827.json) · [r/inkarnate](r-inkarnate-year-212827.json) · [r/dungeondraft](r-dungeondraft-year-212827.json) · [r/legendkeeper](r-legendkeeper-year-212827.json) · [r/WorldAnvil](r-worldanvil-year-212827.json) · [Условное сравнение](comparison-staged-editors-212827.json).
