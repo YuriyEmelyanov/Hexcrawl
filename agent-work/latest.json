@@ -5376,13 +5376,13 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-11-30-reddit-next-tool-subs-212827",
+    "run_id": "2026-11-30-reddit-archive-223042",
     "role": "research_agent",
     "status": "checkpoint",
     "branch": "agent-operations",
-    "base_sha": "a6afde33c8a72410110f46a4e842c75d85b88838",
-    "artifact_commit_sha": "c38d3996ef5f68c618d15c81f4587ffa6fa28974",
-    "result_ref": "agent-work/research/runs/2026-11-30-reddit-next-tool-subs-212827.json",
+    "base_sha": "0a1885339be92cc2b0934362d08d37192dcdb8e3",
+    "artifact_commit_sha": "3659db022a35f2251be48986ce8668233e877d91",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-archive-223042.json",
     "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
@@ -5391,46 +5391,46 @@
     "cumulative_unique_author_tool_pairs": 76,
     "confirmed_pair_candidates": 7,
     "remaining_tool_unknown_records": 2,
-    "registry_verified_total": 286,
-    "registry_delta": 3,
+    "registry_verified_total": 287,
+    "registry_delta": 1,
     "ranking_changed": false,
-    "stop_reason": "Пропуски годовых комментариев в более ранних сообществах. В этом запуске закончены четыре доступных годовых корпуса. Inkarnate сохранён по точным курсорам.",
-    "next_step": "Сохранить порядок Pathfinder2e → Pathfinder_RPG → wonderdraft → inkarnate → dungeondraft → legendkeeper → WorldAnvil. Для Pathfinder остаётся годовой текст комментариев вне ранее извлечённых веток. Архивный поиск с фильтром по всему году уже вернул тайм-аут. Возобновить при доступном источнике или изменении условий. Для Inkarnate продолжить только открытые интервалы по UTC-курсорам в журнале. Годовые выгрузки и свидетельства четырёх готовых сообществ переиспользовать. Параллельно можно начать azgaar, FantasyMaps и imaginarymaps в порядке очереди, сохраняя результаты до их внесения.",
+    "stop_reason": "Сохранён остаток для годовых комментариев Pathfinder и крупного imaginarymaps.",
+    "next_step": "В порядок применения входят Pathfinder2e → Pathfinder_RPG → wonderdraft → inkarnate → dungeondraft → legendkeeper → WorldAnvil → FantasyMapGenerator → FantasyMaps → imaginarymaps. Для Pathfinder годовые индексы постов и проверенные деревья переиспользовать. Остаток — комментарии вне них. Испытанный дополнительный фильтр Hugging Face истёк по времени, а заявленный период источника заканчивается февралем 2026 года. Inkarnate закрыт по доступному архиву. Дальше r/imaginarymaps: переиспользовать индекс с контрольной точки и продолжить оставшиеся посты и комментарии. Параллельно доступен r/worldbuilding.",
     "automation_health": [
       {
         "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
         "run": {
-          "id": "5e709d7f-f384-8321-82ea-5070f92aade3",
+          "id": "2169eb5f-dcc8-8321-8340-425b35dd28e4",
           "recorded_status": "in_progress",
-          "scheduled_for": "2026-11-30T21:30:00Z",
-          "started_at": "2026-11-30T21:27:38.714429Z",
+          "scheduled_for": "2026-11-30T22:30:00Z",
+          "started_at": "2026-11-30T22:28:39.934892Z",
           "completed_at": null,
           "chat_ref": null
         },
-        "at": "2026-11-30T21:37:37.160Z"
+        "at": "2026-11-30T22:42:58.489Z"
       },
       {
         "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
         "run": {
-          "id": "b0a32e55-54a8-8320-ad7d-9c13221c0fda",
+          "id": "d0acbcb0-e660-832b-9c05-10a5dae6b0bf",
           "recorded_status": "completed",
-          "scheduled_for": "2026-11-30T21:00:00Z",
-          "started_at": "2026-11-30T21:03:46.677553Z",
-          "completed_at": "2026-11-30T21:12:22.009602Z",
+          "scheduled_for": "2026-11-30T22:00:00Z",
+          "started_at": "2026-11-30T22:03:37.688811Z",
+          "completed_at": "2026-11-30T22:06:08.236160Z",
           "chat_ref": {
             "type": "chatgpt",
             "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
           }
         },
-        "at": "2026-11-30T21:37:37.254Z"
+        "at": "2026-11-30T22:42:58.473Z"
       }
     ],
     "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "updated_at": "2026-11-30T21:39:24.925Z",
+    "updated_at": "2026-11-30T22:43:26.607Z",
     "archive_pilot_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-pilot-2026-10-25.json",
     "archive_pilot_counts": {
       "posts": 173,
@@ -5518,8 +5518,8 @@
         }
       }
     ],
-    "staged_tool_community_author_tool_pairs": 13,
-    "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-editors-212827.json",
+    "staged_tool_community_author_tool_pairs": 19,
+    "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-fmg-223042.json",
     "parallel_tool_archive_progress": {
       "wonderdraft": {
         "subreddit": "wonderdraft",
@@ -5541,18 +5541,18 @@
       },
       "inkarnate": {
         "subreddit": "inkarnate",
-        "status": "annual_posts_complete_comments_partial_staged",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-year-212827.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-screen-evidence-212827.json",
-        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-evidence-202732.json",
+        "status": "annual_archive_complete_staged_for_ordered_merge",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-year-223042.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-evidence-223042.json",
+        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-screen-evidence-212827.json",
         "summary": {
           "posts": 4847,
-          "comments": 8290,
+          "comments": 19375,
           "post_months": 12,
-          "comment_months": 4,
-          "registry_dictionary_size": 283,
+          "comment_months": 12,
+          "registry_dictionary_size": 286,
           "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 0,
+          "new_unique_pairs_this_run": 2,
           "previous_staged_pairs": 8,
           "ranking_applied_pairs": 0
         }
@@ -5610,9 +5610,63 @@
           "previous_staged_pairs": 0,
           "ranking_applied_pairs": 0
         }
+      },
+      "FantasyMapGenerator": {
+        "subreddit": "FantasyMapGenerator",
+        "status": "annual_archive_complete_staged_for_ordered_merge",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymapgenerator-year-223042.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymapgenerator-evidence-223042.json",
+        "previous_evidence_ref": null,
+        "summary": {
+          "posts": 481,
+          "comments": 2209,
+          "post_months": 12,
+          "comment_months": 12,
+          "registry_dictionary_size": 286,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 4,
+          "previous_staged_pairs": 0,
+          "ranking_applied_pairs": 0
+        }
+      },
+      "FantasyMaps": {
+        "subreddit": "FantasyMaps",
+        "status": "annual_archive_complete_staged_for_ordered_merge",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymaps-year-223042.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymaps-evidence-223042.json",
+        "previous_evidence_ref": null,
+        "summary": {
+          "posts": 3037,
+          "comments": 4141,
+          "post_months": 12,
+          "comment_months": 12,
+          "registry_dictionary_size": 286,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 0,
+          "previous_staged_pairs": 0,
+          "ranking_applied_pairs": 0
+        }
+      },
+      "imaginarymaps": {
+        "subreddit": "imaginarymaps",
+        "status": "annual_archive_partial_staged_for_ordered_merge",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-223042.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-223042.json",
+        "previous_evidence_ref": null,
+        "summary": {
+          "posts": 2474,
+          "comments": null,
+          "post_months": 2,
+          "comment_months": 0,
+          "registry_dictionary_size": 286,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 0,
+          "previous_staged_pairs": 0,
+          "ranking_applied_pairs": 0
+        }
       }
     },
-    "staged_complete_annual_archives": 4
+    "staged_complete_annual_archives": 7
   },
   "latest_ranking_activation": {
     "run_id": "2026-11-06-strategist-rating14-activation",
