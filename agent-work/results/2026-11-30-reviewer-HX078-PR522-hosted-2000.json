@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "role": "reviewer",
+  "task_id": "HX-BL-078",
+  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "status": "sites_pilot_browser_activation_unverified",
+  "run_id": "2026-11-30-reviewer-HX078-PR522-hosted-2000",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-PR522-hosted-2000.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-0b2081b/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-PR522-hosted-2000-reviewer.json",
+  "previous_ref": "agent-work/results/2026-11-30-programmer-HX078-Sites-pilot-manual.json",
+  "next_role": "reviewer",
+  "next_step": "Проверяющему изолировать первый запрос вкладки мастера к /state и переход к /activate на PR №522. Сначала подтвердить гостевой доступ на отдельном запросе к Worker, затем сравнить с тем же пользовательским действием в локальной уже принятой сборке. Причину фиксировать на конкретном запросе; после устранения повторить один сквозной сценарий двух гостей, хода и восстановления.",
+  "release_authorized": false,
+  "pilot_verified": false,
+  "pilot_deployment": {
+    "status": "succeeded",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
+    "active_private_deployment_id": "appgdep_6b0dae0b00e88191bb391a770b3a3d08",
+    "access_mode": "custom",
+    "anonymous_access_after_private_redeploy": 401,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "source_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
+    "integrated_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91"
+  },
+  "pilot_verification_status": "sites_pilot_browser_activation_unverified",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T17:00:03.493Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T17:11:23.968Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  },
+  "pr": 522,
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "approval_ref": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+  "role_choice": "Current owner priority is VTT; exact Site version and hosted browser handoff ready.",
+  "result": "Exact deployed editor and room JS matched the archive. Safe browser isolation and the start of the actual editor-to-master flow were verified. The hosted browser acceptance remains open at master activation and guest ingress propagation. Closed access was confirmed by anonymous 401 at all three endpoints.",
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "confirmed_increment": 0,
+    "delta": null,
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "criteria": [
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null
+      },
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null
+      }
+    ],
+    "evidence": [
+      "agent-work/evidence/HX-BL-078/sites-browser-0b2081b/verification.json"
+    ],
+    "method": "Same provisional criteria as exact-SHA local acceptance. Pilot browser has not confirmed hosted activation and recovery; current model contains no accepted L2 grade for these criteria.",
+    "publication_accounting": "not_due_pilot_only"
+  },
+  "published": false,
+  "score_update_status": "not_due_pilot_only",
+  "execution_running": false
+}
