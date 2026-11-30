@@ -1,0 +1,208 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1100",
+  "status": "changes_requested",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+  "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1100.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recheck-809100d/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1100-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Программисту исправить F522-F11-004 и F522-F11-005 в PR №522: поздний запуск комнаты не должен перезаписывать вновь загруженную карту, а сбой записи локального снимка не должен блокировать серверно подтверждённый вход. Повторить сценарии и передать новый SHA на независимую проверку.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T08:04:42.386Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T08:09:16.700Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "base_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+  "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "main_at_review": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "checks": {
+    "github_actions": {
+      "run_id": 46370281959,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46370281959",
+      "jobs": [
+        {
+          "name": "world-random",
+          "id": 141685289070,
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "id": 141685289316,
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "id": 141685289406,
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "id": 141685290638,
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "reviewer_built_sites_worker": "passed",
+    "temporary_browser_diagnostic": {
+      "environment": "Chromium + bundled Sites Worker + Miniflare D1. Separate browser profiles.",
+      "passed_contract_assertions": [
+        "503 at new-room create preserves room",
+        "503 at state after private import shows verified snapshot",
+        "bad private file opens editor without joining",
+        "same browser normal cached resume and original invite"
+      ],
+      "confirmed_defects": [
+        "F522-F11-004",
+        "F522-F11-005"
+      ],
+      "counted_as_permanent_test_changes": false
+    }
+  },
+  "findings_closed": [
+    {
+      "id": "F522-F11-001",
+      "observed": "После 503 при «Новой игре» и обновления редактора осталась одна комната. Оба игрока на прежней ссылке видят 0,1.",
+      "status": "closed_on_reviewed_sha"
+    },
+    {
+      "id": "F522-F11-002",
+      "observed": "Старый файл 0,0, сервер 0,1. После успешной проверки файла и 503 на /state видны сохранённые карта и 0,1 без команд и объявления о живом соединении. После восстановления та же позиция и ссылка.",
+      "status": "closed_on_reviewed_sha"
+    },
+    {
+      "id": "F522-F11-003",
+      "observed": "README Sites и сборка соответствуют входу мастера без аккаунта. Локальная сборка использует DB и ASSETS.",
+      "status": "closed_on_reviewed_sha"
+    }
+  ],
+  "findings_open": [
+    {
+      "id": "F522-F11-004",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "criteria": [
+        "VTT-R07",
+        "VTT-R10",
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "source": "src/App.tsx:16076–16105,16326–16334",
+      "steps": [
+        "Открыть игру на Classic, оставить двух игроков на исходной ссылке.",
+        "В редакторе начать «Новую игру», задержать успешный POST /open, открыть обычный JSON с другой картой.",
+        "После успешного импорта разрешить ответ и перезагрузить редактор."
+      ],
+      "expected": "Поздний ответ не меняет данные или привязку текущего документа. Редактор после обновления сохраняет результат импорта или штатное состояние обычной карты без привязки к запоздалой комнате.",
+      "observed": "Обычная карта открылась на −3,5. После позднего ответа и обновления вернулась исходная карта на 0,1, повторный вход открыл комнату из запоздалого ответа. Повтор с тем же файлом и иной выбранной клеткой дал 1,1 → 0,1."
+    },
+    {
+      "id": "F522-F11-005",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "criteria": [
+        "VTT-R10",
+        "VTT-AC12"
+      ],
+      "source": "src/App.tsx:16141–16158",
+      "steps": [
+        "Экспортировать корректный приватный JSON из живой комнаты и подтвердить следующий ход.",
+        "Открыть файл в чистом браузере с контролируемой ошибкой QuotaExceededError только на записи хранилища confirmed-rooms. Нажать «Повторить подключение»."
+      ],
+      "expected": "После успешной проверки сервером открывается актуальная живая комната с прежней ссылкой. Ошибка локального сохранения обозначается отдельно.",
+      "observed": "Две проверки /open вернули HTTP 200. Редактор оба раза остался на / и объявил живую комнату недоступной. Мастер и игроки в исходной комнате продолжили получать состояние."
+    }
+  ],
+  "limitations": [
+    "Сборка Worker проверена локально с отдельным D1 и Chromium. Размещённая аудитория, точный интеграционный пакет с актуальной main и выпуск требуют отдельной сверки.",
+    "При 503 на первом /open обычного возврата из кэша снимок сохраняется, но позиция не видна до ручной повторной попытки. После восстановления сервиса ссылка и одна комната сохраняются. Это отдельное наблюдение о доступности, не основание для начисления."
+  ],
+  "test_change_summary": {
+    "base_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+    "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-production-preview.mjs",
+    "scenario": "Сбой создания новой игры и перезагрузка редактора сохраняют привязку и исходную ссылку.",
+    "reuse_or_new_reason": "Расширен уже существующий сквозной HTTPS-сценарий двух комнат. Проверка наблюдаемого поведения и от дубля, отдельный постоянный сценарий для этого случая не нужен.",
+    "count_source": "git show и diff 94a7772..809100d, один существующий логический браузерный сценарий."
+  },
+  "independent_agent": {
+    "context": "fresh read-only",
+    "reported_reproductions": [
+      "F522-F11-004",
+      "F522-F11-005"
+    ],
+    "additional_pass": "Private file verification /open temporarily fails, draft restored on reload, explicit retry keeps actual room and disables concurrent file import."
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+    "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "publication_accounting": "not_due_unpublished",
+    "method": "Сверка затронутых критериев F1.1, проверок CI и целевых сценариев собранного Worker с D1 в Chromium с принятой формулой 1.3-rc8.",
+    "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "current_score_changed": false,
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "VTT-AC01",
+          "VTT-AC06",
+          "agent-work/evidence/HX-BL-078/f11-recheck-809100d/verification.json"
+        ],
+        "limitation": "Есть локальный сквозной ход и отдельное представление игроков. Выпуск частичный, гостевой доступ на выбранной площадке не проверен."
+      },
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "VTT-AC08",
+          "VTT-AC12",
+          "agent-work/evidence/HX-BL-078/f11-recheck-809100d/verification.json"
+        ],
+        "limitation": "Ошибки замены карты и импорта. Действующий вес одноимённой строки L1 не переносится в L2."
+      }
+    ]
+  }
+}
