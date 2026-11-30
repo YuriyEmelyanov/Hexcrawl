@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-11-30-reviewer-HX078-F11-1800",
+  "run_id": "2026-11-30-programmer-HX078-F11-013-manual",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "changes_requested",
+  "status": "review_ready",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -59,24 +59,24 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить F522-F11-013 в PR №522: после запуска новой игры с временным сбоем подтверждения повтор должен открыть её в прежней и новой вкладках, не создавая комнату. Сохранить восстановление прежней игры, если новый запуск не активировался. На новом SHA повторить все семь сценариев.",
+  "next_step": "Независимо проверить PR №522 на 0b2081b: после прерванного подтверждения обе вкладки продолжают уже активированную игру; при неактивированном запуске сохраняется прежняя игра. Повторить шесть предшествующих сценариев и сверить сборку с main.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/f11-fixes-809100d/verification.json",
   "branch_name": "agent/hx078-f11-resume",
   "pr": 522,
-  "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
   "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
   "checks_status": "success",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46370281959",
-  "review_verdict": "changes_requested",
+  "review_verdict": "pending_independent_review",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -172,16 +172,16 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "at": "2026-11-30T15:04:01.550Z",
+      "at": "2026-11-30T15:41:59.196Z",
       "status": "checked",
-      "method": "automations.peek",
-      "is_enabled": true
+      "is_enabled": true,
+      "method": "automations.peek"
     },
     "end": {
-      "at": "2026-11-30T15:09:50.329Z",
+      "at": "2026-11-30T16:02:33.844Z",
       "status": "checked",
-      "method": "automations.peek",
-      "is_enabled": true
+      "is_enabled": true,
+      "method": "automations.peek"
     },
     "restoration_attempted": false,
     "restoration_performed": false,
@@ -789,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-11-30T15:09:50.329Z",
+  "updated_at": "2026-11-30T16:02:33.844Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1030,7 +1030,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-3637af5/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-013-fix-0b2081b/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1407,7 +1407,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1800-programmer.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-013-manual-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2453,7 +2453,7 @@
   "current_stage_id": "VTT-FIRST",
   "implementation_started": true,
   "current_stage_release_approved": true,
-  "review_ready": false,
+  "review_ready": true,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "task_id": "HX-BL-078",
@@ -6049,7 +6049,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1800.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-013-manual.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6852,74 +6852,60 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
-  "role": "reviewer",
-  "latest_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1800.json",
+  "role": "programmer",
+  "latest_result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-013-manual.json",
   "checks": {
     "status": "passed",
     "github_actions": {
-      "run_id": 46440442132,
-      "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+      "run_id": 46454465738,
+      "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
       "jobs": [
         {
           "name": "world-random",
-          "id": 141923936094,
-          "conclusion": "success"
+          "id": 141973531961,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": []
         },
         {
           "name": "check",
-          "id": 141923936374,
-          "conclusion": "success"
+          "id": 141973532994,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": []
         },
         {
           "name": "browser",
-          "id": 141923936756,
-          "conclusion": "success"
+          "id": 141973533224,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": [],
+          "https": "success"
         },
         {
           "name": "engraved-map-comparison",
-          "id": 141923937976,
+          "id": 141973534965,
+          "status": "completed",
           "conclusion": "skipped"
         }
       ]
     },
-    "node": "24.22.3",
     "typecheck": "passed",
-    "local_affected_node": {
-      "executed": 104,
-      "passed": 104,
-      "failed": 0,
-      "skipped": 0
-    },
     "worker_build": "passed",
-    "local_chromium_worker_cases": {
-      "executed": 6,
-      "passed": 6,
+    "local_worker": {
+      "executed": 10,
+      "passed": 10,
       "failed": 0,
       "skipped": 0
     },
-    "local_production_https": "passed",
-    "local_room_modes": {
-      "executed": 8,
-      "passed": 8,
-      "cases": [
-        "classic",
-        "knave",
-        "crows",
-        "mythic",
-        "classic-generated-editor-restore",
-        "lake-start-and-return",
-        "trail-ferry",
-        "trail-ferry-legacy-reversed-copy"
-      ]
-    },
-    "combined_preflight": {
+    "combined": {
       "status": "passed",
-      "main": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "tree_sha": "8827156e00c4daa78ef3a694c3ee5c9cd5620fbb",
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
       "production_https": "passed"
     }
   },
-  "score_assessment_status": "insufficient_evidence",
+  "score_assessment_status": "pending_independent_review",
   "review_report_ref": "agent-work/evidence/review-ONE-MILE1-WR1-0900/independent-review.json",
   "reviewed_public_sha": "3c577a034125d2c3d117347a0fdebe1b2f212ae7",
   "closed_findings": [
@@ -7877,7 +7863,7 @@
     "Scribd_uploaded": false
   },
   "task_id": "HX-BL-078",
-  "review_completed": true,
+  "review_completed": false,
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
@@ -15004,7 +14990,7 @@
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-18-HX-BL-021-snow-biomes.json",
     "recorded_at": "2026-11-18T10:44:51.514Z"
   },
-  "review_status": "changes_requested",
+  "review_status": "awaiting_independent_review",
   "prior_review_ref": "agent-work/evidence/HX-BL-021-F1/review-fff2dfa/review.json",
   "review_ref": "agent-work/results/2026-11-24T0300-reviewer-HX062.json",
   "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-3637af5/score-assessment.json",
@@ -16711,7 +16697,7 @@
     }
   ],
   "preserved_active_interview": null,
-  "review_ready_sha": null,
+  "review_ready_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
   "latest_HX_BL_073_implementation": {
     "task_id": "HX-BL-073",
     "role": "programmer",
@@ -19149,7 +19135,7 @@
       "errors": []
     }
   },
-  "local_review_completed": true,
+  "local_review_completed": false,
   "latest_HX_BL_078_review_2bf312d": {
     "run_id": "2026-11-27-reviewer-HX078-2bf312d-1105",
     "task_id": "HX-BL-078",
@@ -19969,13 +19955,12 @@
   "review_submission": {
     "state": "review_ready",
     "role": "reviewer",
-    "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
-    "integration_tree_sha": "8827156e00c4daa78ef3a694c3ee5c9cd5620fbb",
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "integration_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
     "scope": [
-      "F522-F11-010",
-      "F522-F11-012"
+      "F522-F11-013"
     ],
-    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46440442132"
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738"
   },
   "latest_HX_BL_078_reconnect_map": {
     "task_id": "HX-BL-078",
@@ -21178,9 +21163,9 @@
       "HX-BL-068",
       "HX-BL-069"
     ],
-    "next_role": "programmer",
-    "next_step": "Исправить F522-F11-013 в PR №522: после запуска новой игры с временным сбоем подтверждения повтор должен открыть её в прежней и новой вкладках, не создавая комнату. Сохранить восстановление прежней игры, если новый запуск не активировался. На новом SHA повторить все семь сценариев.",
-    "review_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1800-programmer.json",
+    "next_role": "reviewer",
+    "next_step": "Независимо проверить PR №522 на 0b2081b: после прерванного подтверждения обе вкладки продолжают уже активированную игру; при неактивированном запуске сохраняется прежняя игра. Повторить шесть предшествующих сценариев и сверить сборку с main.",
+    "review_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-013-manual-reviewer.json",
     "release_authorized": false
   },
   "latest_HX_BL_078_sites_master_setup_handoff": {
@@ -22312,5 +22297,115 @@
     "review_role_reason": "Приоритет HX-BL-078; готовый PR №522 с зелёным CI и завершённой передачей программиста, слот задачи свободен.",
     "next_step_authorization": "approved_existing_HX078_F11_restoration",
     "forecast": "Один ограниченный фикс перехода между играми и независимая проверка точного нового пакета. Проверка целевого адреса и решение владельца о размещении следуют отдельно."
+  },
+  "latest_HX_BL_078_F11_013_fix": {
+    "task_id": "HX-BL-078",
+    "role": "programmer",
+    "run_id": "2026-11-30-programmer-HX078-F11-013-manual",
+    "generation": 1114,
+    "branch": "agent/hx078-f11-resume",
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "tree_sha": "57e725aa4e99580fc0a80762040f34f0aee10c49",
+    "status": "review_ready",
+    "next_role": "reviewer",
+    "next_step": "Независимо проверить PR №522 на 0b2081b: после прерванного подтверждения обе вкладки продолжают уже активированную игру; при неактивированном запуске сохраняется прежняя игра. Повторить шесть предшествующих сценариев и сверить сборку с main.",
+    "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-013-manual.json",
+    "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-013-manual-reviewer.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/f11-013-fix-0b2081b/verification.json",
+    "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-013-fix-0b2081b/resumed-explicit-game.jpg",
+    "design_review_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1800-programmer.json",
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738",
+    "addressed_findings_pending_review": [
+      "F522-F11-013"
+    ],
+    "implementation_authorized": true,
+    "release_authorized": false,
+    "published": false,
+    "test_change_summary": {
+      "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+      "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+      "suite": "test:browser:vtt-production",
+      "added": 1,
+      "removed": 0,
+      "modified": 0,
+      "scenario": "После сбоя восстановления явный запуск создаёт и активирует новую игру. Повтор должен открыть её по тому же приглашению.",
+      "risk": "Прежняя вкладка может вернуться в другую игру и показать чужую позицию отряда.",
+      "reuse_or_new_reason": "В существующем HTTPS-наборе и с уже поднятыми браузерами добавлена отдельная логическая проверка выбора игры. Прежние проверки приватного импорта и резерва сохранены; до исправления новая проверка воспроизводит потерю выбранной комнаты.",
+      "count_source": "git diff 3637af5..0b2081b -- test/browser/vtt-production-preview.mjs",
+      "temporary_diagnostic_browser_cases": 10
+    },
+    "checks": {
+      "status": "passed",
+      "github_actions": {
+        "run_id": 46454465738,
+        "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+        "jobs": [
+          {
+            "name": "world-random",
+            "id": 141973531961,
+            "status": "completed",
+            "conclusion": "success",
+            "progress": []
+          },
+          {
+            "name": "check",
+            "id": 141973532994,
+            "status": "completed",
+            "conclusion": "success",
+            "progress": []
+          },
+          {
+            "name": "browser",
+            "id": 141973533224,
+            "status": "completed",
+            "conclusion": "success",
+            "progress": [],
+            "https": "success"
+          },
+          {
+            "name": "engraved-map-comparison",
+            "id": 141973534965,
+            "status": "completed",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      "typecheck": "passed",
+      "worker_build": "passed",
+      "local_worker": {
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "combined": {
+        "status": "passed",
+        "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+        "tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
+        "production_https": "passed"
+      }
+    },
+    "automation_health": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "at": "2026-11-30T15:41:59.196Z",
+        "status": "checked",
+        "is_enabled": true,
+        "method": "automations.peek"
+      },
+      "end": {
+        "at": "2026-11-30T16:02:33.844Z",
+        "status": "checked",
+        "is_enabled": true,
+        "method": "automations.peek"
+      },
+      "restoration_attempted": false,
+      "restoration_performed": false,
+      "errors": []
+    }
   }
 }
