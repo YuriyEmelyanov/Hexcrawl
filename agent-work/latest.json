@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-programmer-HX078-ford-restore-0100",
+  "run_id": "2026-12-01-reviewer-HX078-ford-restore-d967df8",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "implementation_done_waiting_ci",
+  "status": "changes_requested_first_slice_ac03",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -58,14 +58,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
-  "next_role": "reviewer",
+  "current_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Проверить Check 46522433397 для d967df8. После зелёного CI независимо сверить восстановление сохранённой комнаты по прежней ссылке мастера и приватному JSON, состояние комнаты, свежий брод и паром.",
+  "next_step": "Программисту завершить HX078-AC03-FORD-LEGACY-RESUME: восстановить брод и обе границы его подходов из старого рисунка v3. На прежней ссылке и через приватный JSON форма и прозрачность брода должны совпадать с повторным запуском из редактора. Сохранить состояние комнаты и смежные штрихи. Передать точный новый SHA на независимую приёмку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -74,9 +74,9 @@
   "pr": 522,
   "head_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
   "tree_sha": "92476907bc953107b9502f203c3f577f48e89930",
-  "checks_status": "ci_in_progress",
+  "checks_status": "ci_passed_review_found_legacy_ford_approach_overlap",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46522433397",
-  "review_verdict": "pending",
+  "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -158,7 +158,7 @@
   "score_update_task_id": "HX-BL-074",
   "score_update_release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
-  "role_selection_reason": "Первый согласованный приоритет VTT. Предыдущий проверяющий передал воспроизводимый дефект штатного восстановления существующей комнаты. Общий слот свободен.",
+  "role_selection_reason": "Точный SHA исправления доступен, GitHub Actions завершились успешно. По поручению владельца Выпуск 1 VTT идёт первым.",
   "score_update_result_ref": "agent-work/results/2026-11-27-reviewer-PR520-score-1446.json",
   "score_update_completed_at": "2026-11-27T11:48:51.340Z",
   "score_update_delta": 0.4938271604938272,
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "at": "2026-11-30T21:55:46.370Z",
+      "at": "2026-11-30T22:59:53.774Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "at": "2026-11-30T22:04:03.985Z",
+      "at": "2026-11-30T23:03:34.168Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
@@ -197,7 +197,7 @@
       "severity": "blocking"
     }
   ],
-  "current_review_score_assessment_status": "pending_independent_acceptance",
+  "current_review_score_assessment_status": "insufficient_evidence",
   "target_audience_research": {
     "model_version": "1.1",
     "model_max_points": 25,
@@ -510,9 +510,7 @@
     "placements_scope": "Legacy preparation-slice DW2/FL9 retained; new campaign placements in campaign_vtt_revision.placements_among_calculated"
   },
   "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-bf83c32/score-assessment.json",
-  "addressed_findings_pending_review": [
-    "HX078-AC03-FORD-LEGACY-RESUME"
-  ],
+  "addressed_findings_pending_review": [],
   "verified_fixed_findings": [
     "F521-RESUME-REVISION-001",
     "F521-SITES-MASTER-SETUP-002"
@@ -688,8 +686,8 @@
     "recovery": "Stable generation draw order and corrected destination fixture"
   },
   "review_request": null,
-  "reviewed_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
-  "current_review_score_assessment_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-f7d877c.json",
+  "reviewed_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
+  "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/score-assessment.json",
   "automatic_measurement_rerun_allowed": false,
   "repeat_review_requires": "Final full combined DETAIL1 exact SHA after import/activation/UI and required before/after presentation; no acceptance inherited from separate CLASSIFY1 review.",
   "blocked_task_handoffs": {
@@ -789,7 +787,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-11-30T22:04:03.985Z",
+  "updated_at": "2026-11-30T23:03:34.168Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -975,23 +973,32 @@
     "handoff_ref": "agent-work/handoffs/2026-10-27-HX-FB-002-audit.json"
   },
   "test_change_summary": {
-    "base_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
+    "base_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
     "head_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
-    "added": 1,
+    "added": 0,
     "removed": 0,
     "modified": 0,
-    "suite": "Node test/vttRoutes.test.mjs",
-    "scenario": "Восстановленный снимок v3 даёт один штрих для дублированного сегмента и сохраняет отличающийся подход, обычную дорогу, историю, предложение, позицию и ссылку.",
-    "risk": "Тест свежей комнаты не читает прежний снимок. Рендер на штатном восстановлении мог остаться двойным.",
-    "reuse_or_new_reason": "Добавлен один сценарий в существующий набор проекции пути. Прежний сценарий защищает фазу пунктирной тропы и не загружает состояние комнаты.",
-    "count_source": "git diff f7d877c62c31e5b238d554db88a1d52753b3ece7..d967df88abbb456d00ab587cd8033e4f87a0b349 -- test/vttRoutes.test.mjs",
-    "executed": 2,
-    "passed": 2,
-    "skipped": 0,
-    "baseline": {
+    "suite": "Временное Chromium-воспроизведение; независимая локальная проверка и повтор на интеграционном дереве.",
+    "candidate_test_change_summary": {
+      "base_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
+      "head_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
+      "added": 1,
+      "removed": 0,
+      "modified": 0,
+      "suite": "Node test/vttRoutes.test.mjs",
+      "scenario": "Восстановленный снимок v3 даёт один штрих для дублированного сегмента и сохраняет отличающийся подход, обычную дорогу, историю, предложение, позицию и ссылку.",
+      "risk": "Тест свежей комнаты не читает прежний снимок. Рендер на штатном восстановлении мог остаться двойным.",
+      "reuse_or_new_reason": "Добавлен один сценарий в существующий набор проекции пути. Прежний сценарий защищает фазу пунктирной тропы и не загружает состояние комнаты.",
+      "count_source": "git diff f7d877c62c31e5b238d554db88a1d52753b3ece7..d967df88abbb456d00ab587cd8033e4f87a0b349 -- test/vttRoutes.test.mjs",
       "executed": 2,
-      "passed": 1,
-      "failed_expected": 1
+      "passed": 2,
+      "skipped": 0,
+      "baseline": {
+        "executed": 2,
+        "passed": 1,
+        "failed_expected": 1
+      },
+      "reviewer_governance": "Один полезный Node-сценарий обнаруживает повтор центрального штриха. У него нет двух архивных наборов из штриха и его подходов, поэтому перекрытие он пропускает. Расширить этот сценарий фактической геометрией и проверкой представлений мастера и игрока."
     }
   },
   "review_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/513#pullrequestreview-6012923161",
@@ -1039,7 +1046,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-d967df8/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1416,7 +1423,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-ford-restore-0100-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-ford-restore-d967df8-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2246,7 +2253,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
     "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json"
   },
-  "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-f7d877c.json",
+  "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-restore-d967df8.json",
   "previous_review_score_assessment_ref": "agent-work/evidence/HX-BL-076/poi-open/40aae78/review/score-assessment.json",
   "previous_independent_reviewer_automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -2267,7 +2274,7 @@
     "scope": "Point-in-time observations; no schedule/prompt/update performed."
   },
   "next_active_slice": "F1.2-RV11",
-  "review_scope": "HX-BL-078. Выпуск 1, VTT-AC03, VTT-AC08, VTT-AC12. Новые и сохранённые комнаты.",
+  "review_scope": "HX-BL-078. Выпуск 1, VTT-AC03, VTT-AC08, VTT-AC12. Восстановление сохранённой комнаты.",
   "previous_accepted_release_pending": {
     "task_id": "HX-BL-023",
     "stage_id": "E7+E8",
@@ -2356,7 +2363,7 @@
   "test_change_summary_ref": "agent-work/evidence/HX-BL-061-F1/3c577a0/verification.json",
   "programmer_score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/score-evidence.json",
   "completed_claim_result_ref": "agent-work/results/2026-11-25T1744-programmer-PR517-single-POI.json",
-  "review_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-recheck-f7d877c/verification.json",
+  "review_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/verification.json",
   "github_review_state": "COMMENTED",
   "independent_reviewer_automation_health_ref": "agent-work/evidence/PR496-owner-corrections-0838/reviewer/3aff650/automation.json",
   "owner_visual_correction": {
@@ -2455,7 +2462,7 @@
   },
   "next_approved_stage_handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
   "authorization_status": "Approved F1 implemented; independent review of exact SHA is next.",
-  "completed_at": "2026-11-30T22:04:03.985Z",
+  "completed_at": "2026-11-30T23:03:34.168Z",
   "score_changed": false,
   "next_stage_id": "POI-OPEN-COARSE",
   "score_evidence_updated": true,
@@ -6305,7 +6312,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-ford-restore-0100.json",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-restore-d967df8.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7108,7 +7115,7 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-integration-dry-run-1000-fix.json",
-  "role": "programmer",
+  "role": "reviewer",
   "latest_result_ref": "agent-work/results/2026-11-30-programmer-HX078-ford-dedup-2300.json",
   "checks": {
     "status": "passed",
@@ -7380,7 +7387,7 @@
     }
   },
   "overview_owner_direction_ref": "agent-work/proposals/2026-11-09-hex-scale-owner-direction.json",
-  "previous_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-f7d877c.json",
+  "previous_result_ref": "agent-work/results/2026-12-01-programmer-HX078-ford-restore-0100.json",
   "last_strategy_queue_extension": {
     "run_id": "2026-11-09T0304-strategist-BASE1-proposal",
     "result_ref": "agent-work/results/2026-11-09T0304-strategist-BASE1-proposal.json",
@@ -7662,7 +7669,7 @@
       }
     ]
   },
-  "current_role_result": "Исправлено восстановление брода в существующих комнатах. На той же сохранённой карте прежняя ссылка мастера и импорт приватного JSON показывают по одному штриху вместо двух. Позиция и ссылка игрока сохранены. Повторный запуск из редактора показывает один штрих.",
+  "current_role_result": "PR №522 уменьшил число полупрозрачных штрихов брода с двух до одного. На прежней ссылке мастера и через старый приватный JSON позиция, история, ревизия, неподтверждённый ход и ссылка игрока сохраняются. Однако на сохранённом рисунке v3 обычные подходы по-прежнему перекрывают полупрозрачный брод. После повторного запуска из редактора рисунок v4 совпадает со штатным: перекрытия нет.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
   "execution_running": false,
@@ -8119,7 +8126,7 @@
     "Scribd_uploaded": false
   },
   "task_id": "HX-BL-078",
-  "review_completed": false,
+  "review_completed": true,
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
@@ -10333,7 +10340,7 @@
     }
   },
   "updated_on": "2026-11-20",
-  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-ford-restore-0100.json",
+  "claim_ref": "agent-work/claims/2026-12-01-reviewer-HX078-ford-restore-d967df8.json",
   "latest_programmer_result_ref": "agent-work/results/2026-11-29-programmer-HX078-sites-signin-0400.json",
   "source_sha": "3c577a034125d2c3d117347a0fdebe1b2f212ae7",
   "source_pr": 519,
@@ -13754,8 +13761,8 @@
   "draft_clarification_review_ref": "agent-work/interviews/HX-BL-051/GEO2-visible-release/draft-review-D2.json",
   "draft_clarifications_closed": true,
   "unchanged_draft_rewrite_needed": false,
-  "task_next_role": "reviewer",
-  "task_next_step": "Проверить Check 46522433397 для d967df8. После зелёного CI независимо сверить восстановление сохранённой комнаты по прежней ссылке мастера и приватному JSON, состояние комнаты, свежий брод и паром.",
+  "task_next_role": "programmer",
+  "task_next_step": "Программисту завершить HX078-AC03-FORD-LEGACY-RESUME: восстановить брод и обе границы его подходов из старого рисунка v3. На прежней ссылке и через приватный JSON форма и прозрачность брода должны совпадать с повторным запуском из редактора. Сохранить состояние комнаты и смежные штрихи. Передать точный новый SHA на независимую приёмку.",
   "last_visible_release_D2_confirmation": {
     "run_id": "2026-11-15T1701-interviewer-GEO2-visible-D2",
     "review_ref": "agent-work/interviews/HX-BL-051/GEO2-visible-release/draft-review-D2.json",
@@ -13899,7 +13906,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "b96c0e1053b888f0be64fadab657dcabc86468f4",
+  "result_commit": "c33bf0129fb35ef23a0e783bd7c89dd47326a94c",
   "score_update_pending": false,
   "latest_automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13954,7 +13961,7 @@
     "old_queues_superseded": true,
     "updated_at": "2026-11-15T20:46:38.231Z"
   },
-  "execution_state": "implementation_done_waiting_ci",
+  "execution_state": "changes_requested_first_slice_ac03",
   "latest_PR503_score": {
     "result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json",
     "release_sha": "b7d0a5637ac5980efc8b91ed425dd7bab5577c8f",
@@ -14957,11 +14964,11 @@
     }
   ],
   "task_status": "review_ready",
-  "current_result_ref": "agent-work/results/2026-12-01-programmer-HX078-ford-restore-0100.json",
+  "current_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-restore-d967df8.json",
   "result_commit_sha": "f4ec0c2238af99d6fec5692140fe51468b6059c0",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
-  "execution_lock_generation": 1157,
+  "execution_lock_generation": 1161,
   "execution_lock_released": true,
   "acceptance_trace_ref": "agent-work/evidence/HX-BL-021-F1/review-7b6f908/review.json",
   "accepted_sha": null,
@@ -15246,10 +15253,10 @@
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-18-HX-BL-021-snow-biomes.json",
     "recorded_at": "2026-11-18T10:44:51.514Z"
   },
-  "review_status": "implementation_done_waiting_ci",
+  "review_status": "changes_requested_first_slice_ac03",
   "prior_review_ref": "agent-work/evidence/HX-BL-021-F1/review-fff2dfa/review.json",
   "review_ref": "agent-work/results/2026-11-24T0300-reviewer-HX062.json",
-  "score_assessment_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-f7d877c.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/score-assessment.json",
   "publication_gate": {
     "pr": 513,
     "head_sha": "192aa57e2dc2ee0f19590d69386f496bc450023f",
@@ -16108,7 +16115,7 @@
     "result_ref": "agent-work/results/2026-11-21T0102-strategist-HX-BL-063.json"
   },
   "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45477666407",
-  "visible_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-d967df8/verification.json",
+  "visible_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/verification.json",
   "latest_HX_BL_058_review": {
     "task_id": "HX-BL-058",
     "stage_id": "F1",
@@ -16328,21 +16335,48 @@
       "id": "HX078-AC03-FORD-LEGACY-RESUME",
       "severity": "P2",
       "status": "open",
+      "requirement": "VTT-R04",
       "acceptance_ids": [
         "VTT-AC03",
         "VTT-AC08",
         "VTT-AC12"
       ],
-      "requirement": "VTT-R04",
-      "title": "Сохранённый брод остаётся удвоенным при восстановлении двумя штатными способами",
-      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-recheck-f7d877c/verification.json",
+      "title": "Обычная дорога перекрывает брод в сохранённой комнате",
+      "source_refs": [
+        "4edfbbd:src/App.tsx:11076–11101,17954–18005",
+        "d967df88:scripts/vtt-preview/routes.mjs:35–47,108–133",
+        "d967df88:scripts/vtt-preview/ui.mjs:249–269"
+      ],
       "observed": {
-        "legacy_before": 2,
-        "after_direct_master_link": 2,
-        "after_private_json_import": 2,
-        "after_editor_reopen": 1
+        "legacy_player_road_strokes": 4,
+        "legacy_master_road_strokes": 5,
+        "v4_player_road_strokes": 2,
+        "v4_master_road_strokes": 3,
+        "shared_direct_and_private_geometry": true,
+        "duplicate_central_stroke_fixed": true,
+        "overlap_by_opaque_stroke": {
+          "beforePlayer": [
+            7.000000000000007,
+            7.000000000000007,
+            0
+          ],
+          "afterPlayer": [
+            0
+          ],
+          "beforeMaster": [
+            14,
+            14,
+            0,
+            0
+          ],
+          "afterMaster": [
+            0,
+            0
+          ]
+        }
       },
-      "expected": "Один штрих в той же комнате на каждом штатном пути восстановления. Игрок сохраняет свою ссылку, а комната сохраняет состояние."
+      "expected": "Один полупрозрачный штрих брода и отдельный подход от каждого берега. Оба способа восстановления дают ту же видимость и прозрачность, что запуск из редактора. Игровая ссылка и состояние комнаты сохраняются.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-restore-acceptance-d967df8/verification.json"
     }
   ],
   "previous_review_ref": "agent-work/evidence/HX-BL-062-F1/review-449e6fe/review.json",
@@ -16434,7 +16468,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "execution_lock_release_commit": "8800be03cfa03ad71378e2c9266956923d9c37a9",
+  "execution_lock_release_commit": "7d2e4141805cf07132e8175327ca3ccd7444438a",
   "ci_checkout": "e5a1f57c7ea8f45a4c61a06a5a39c50ba8d59b55",
   "measurements_ref": "agent-work/results/2026-11-22T2258-reviewer-HX061.json",
   "visual_ref": "agent-work/evidence/HX-BL-061-F1/a9253b2/bridge-mouth.jpg",
@@ -16979,7 +17013,7 @@
     "fix_ref": "HX073-RV02-01",
     "result_commit_sha": "1130452c25d43e07a1454b5b8991655671a0bc9e"
   },
-  "reviewed_head_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
+  "reviewed_head_sha": "d967df88abbb456d00ab587cd8033e4f87a0b349",
   "latest_HX_BL_073_review": {
     "task_id": "HX-BL-073",
     "role": "reviewer",
@@ -21385,9 +21419,9 @@
     "handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
-  "claim_generation": 1157,
+  "claim_generation": 1161,
   "claim_status": "completed",
-  "execution_registry_revision": 1158,
+  "execution_registry_revision": 1162,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
     "verdict": "changes_requested",
