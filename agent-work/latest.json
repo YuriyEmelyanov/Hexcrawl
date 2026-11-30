@@ -5365,13 +5365,13 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-11-30-reddit-pathfinder-fast-185223",
+    "run_id": "2026-11-30-reddit-pathfinder-193506",
     "role": "research_agent",
     "status": "checkpoint",
     "branch": "agent-operations",
-    "base_sha": "0673e75a26b795acef5d39ca72cb8318d7ddbb3e",
-    "artifact_commit_sha": "c3b6dfe766e866bdfeb525a4e1dba7597344e601",
-    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder-fast-185223.json",
+    "base_sha": "5c59b57e96a57fbe5a434838f90cedf8fa76d6af",
+    "artifact_commit_sha": "ca043c37d417f1a37d8e796e317841f74d87543a",
+    "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder-193506.json",
     "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
@@ -5383,46 +5383,43 @@
     "registry_verified_total": 283,
     "registry_delta": 0,
     "ranking_changed": false,
-    "stop_reason": "Короткие именные и тематические запросы Arctic Shift остаются нестабильными, а PullPush отклонил запрос HTTP 429. Годовые комментарии покрыты частично.",
-    "next_step": "Сохранить закрытый индекс 15 677 постов r/Pathfinder2e и 63 уже полученные ветки. Остаток по комментариям — вневеточный полнотекстовый поиск за год и необработанные кандидаты из remaining_candidate_threads. Проверить доступные альтернативные архивные источники, повторять только новые доступные интервалы. В r/Pathfinder_RPG возобновить посты с 10 июля 2026 00:00 UTC (параметр after=2026-07-09T23:59:59Z) и проверить целевые ветки.",
+    "stop_reason": "Годовой поиск комментариев вне известных деревьев вернул тайм-ауты. Официальная форма выгрузки обращается к тому же API. Охват комментариев остаётся частичным.",
+    "next_step": "Годовые индексы постов двух сообществ и все намеченные тематические ветки по ним закрыты в доступном архиве. Остаток — годовой корпус комментариев вне этих веток. Для него использовать новый доступный источник или изменившиеся условия архива. Параллельно собрать годовые индексы r/wonderdraft и r/inkarnate. Вносить пары в сравнение последовательно после закрытия соответствующих срезов.",
     "automation_health": [
       {
         "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
         "run": {
-          "id": "b427460f-de3c-8325-b476-22f67386db75",
-          "recorded_status": "completed",
-          "scheduled_for": "2026-11-30T18:30:00Z",
-          "started_at": "2026-11-30T18:28:04.703616Z",
-          "completed_at": "2026-11-30T18:42:27.122931Z",
-          "chat_ref": {
-            "type": "chatgpt",
-            "id": "6b0d6c22-4e14-83ed-aaf6-9f69e2578c2f"
-          }
+          "id": "4097d415-cde4-8325-9ac1-4dd93c4eee23",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-11-30T19:30:00Z",
+          "started_at": "2026-11-30T19:34:23.091200Z",
+          "completed_at": null,
+          "chat_ref": null
         },
-        "at": "2026-11-30T18:58:07.456Z"
+        "at": "2026-11-30T19:41:42.669Z"
       },
       {
         "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
         "run": {
-          "id": "523e77bf-3f0c-8325-ada4-ce5d2a57ac80",
+          "id": "e9796040-27dc-8330-b9f9-ece687df27a6",
           "recorded_status": "completed",
-          "scheduled_for": "2026-11-30T18:00:00Z",
-          "started_at": "2026-11-30T17:55:45.755757Z",
-          "completed_at": "2026-11-30T18:04:52.644301Z",
+          "scheduled_for": "2026-11-30T19:00:00Z",
+          "started_at": "2026-11-30T19:04:40.969603Z",
+          "completed_at": "2026-11-30T19:23:55.931495Z",
           "chat_ref": {
             "type": "chatgpt",
             "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
           }
         },
-        "at": "2026-11-30T18:58:06.953Z"
+        "at": "2026-11-30T19:41:42.473Z"
       }
     ],
     "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "updated_at": "2026-11-30T18:59:02.293Z",
+    "updated_at": "2026-11-30T19:43:00.725Z",
     "archive_pilot_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-pilot-2026-10-25.json",
     "archive_pilot_counts": {
       "posts": 173,
@@ -5452,41 +5449,22 @@
     "annual_index_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-annual-index-2026-11-30-2130.json",
     "annual_scan_summary": {
       "post_index_unique": 15677,
-      "new_posts_since_prior": 9782,
-      "archive_post_estimate": 15676,
-      "complete_post_months": [
-        "2025-11",
-        "2025-12",
-        "2026-01",
-        "2026-02",
-        "2026-03",
-        "2026-04",
-        "2026-05",
-        "2026-06",
-        "2026-07",
-        "2026-08",
-        "2026-09",
-        "2026-10"
-      ],
-      "comments_checked_in_targeted_trees": 766,
-      "new_comments_since_prior": 375,
-      "comment_trees": 63,
-      "thematic_post_hits": 163,
-      "registry_post_hits": 360,
+      "post_months_finished": 12,
+      "comment_trees": 89,
+      "comments_checked_in_targeted_trees": 1109,
+      "additional_comment_trees": 26,
+      "new_comments_since_prior": 343,
       "registry_external_tools_screened": 283,
       "owner_product_hits": 0,
       "confirmed_pairs_pending": 7,
       "conditional_pairs_pending": 1,
       "independent_pairs_added": 0,
-      "registry_new_tools": 0,
       "registry_total": 283,
-      "post_months_finished": 12,
-      "additional_comment_trees": 31,
       "registry_delta": 0
     },
-    "parallel_staging_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-index-185223.json",
+    "parallel_staging_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-index-193506.json",
     "conditional_pair_candidates": 1,
-    "comment_sweep_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-sweep-185223.json"
+    "comment_sweep_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-sweep-193506.json"
   },
   "latest_ranking_activation": {
     "run_id": "2026-11-06-strategist-rating14-activation",
