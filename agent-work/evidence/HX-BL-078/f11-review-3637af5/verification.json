@@ -1,0 +1,244 @@
+{
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+  "tree_sha": "d39e772a300333d12a20216ff7501e9b3e697a2c",
+  "base_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+  "status": "changes_requested",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-3637af5/score-assessment.json",
+  "reviewer_independence": "Чистая рабочая копия точного SHA; свежий агент отдельно изучил изменения и воспроизвёл регрессию на обеих версиях; проверяющий повторил регрессию на точном дереве.",
+  "github_actions": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46440442132",
+    "jobs": [
+      {
+        "name": "world-random",
+        "id": 141923936094,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "check",
+        "id": 141923936374,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "browser",
+        "id": 141923936756,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Verify VTT production build over HTTPS",
+            "success"
+          ],
+          [
+            "Verify VTT room recovery and supported map modes",
+            "success"
+          ]
+        ]
+      },
+      {
+        "name": "engraved-map-comparison",
+        "id": 141923937976,
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "local_worker": {
+    "runtime": "Chromium, Miniflare/D1, свежая сборка 3637af5",
+    "passed": 6,
+    "failed": 1,
+    "previous_witnesses": {
+      "pending-after-503": [
+        {
+          "case": "same-tab retry during a still-inactive newer reservation",
+          "retryOpenedActiveRoom": true,
+          "retryOpenedOldRoom": false,
+          "retryPosition": "0,0",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        }
+      ],
+      "fresh-expired-first-room": [
+        {
+          "case": "first inactive reservation expired before reopening a new tab",
+          "mapRetained": true,
+          "canContinue": true
+        },
+        {
+          "case": "expired reservation confirmed missing before ordinary start",
+          "oneActiveRoom": true,
+          "expiredReservationPruned": true,
+          "position": "0,1"
+        }
+      ],
+      "different-map-retry": [
+        {
+          "case": "expired different-map reservation then temporary fallback POST failure",
+          "newInvitation": false,
+          "position": "0,1",
+          "activeRooms": 1
+        }
+      ],
+      "explicit-resume": [
+        {
+          "case": "explicit private-file resume then fresh editor after older unverified launch",
+          "importedKeepsInvite": true,
+          "importedPosition": "0,1",
+          "keepsImportedRoom": true,
+          "revertedToPriorRoom": false,
+          "resumedPosition": "0,1",
+          "activeRooms": 2
+        }
+      ],
+      "expired-head-fallback": [
+        {
+          "case": "same-tab retry after a newer reservation expired during outage",
+          "retryOpenedActiveRoom": true,
+          "retryOpenedOldRoom": false,
+          "retryPosition": "0,0",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        }
+      ],
+      "copied-private": [
+        {
+          "case": "ordinary import in copied tab during pending private restore",
+          "keepsMap": true,
+          "retryAvailable": true,
+          "activeRooms": 1,
+          "livePlayersStillAt": "0,1"
+        }
+      ]
+    },
+    "new_head": [
+      {
+        "case": "explicit new game replaces failed recovery before editor confirmation",
+        "replacementPosition": "-3,5",
+        "retryPosition": "0,1",
+        "freshPosition": "-3,5",
+        "retryMatchesReplacement": false,
+        "retryMatchesOldGame": true,
+        "freshMatchesReplacement": true,
+        "activeRooms": 2
+      }
+    ],
+    "new_parent_control": [
+      {
+        "case": "explicit new game replaces failed recovery before editor confirmation",
+        "replacementPosition": "-3,5",
+        "retryPosition": "-3,5",
+        "freshPosition": "-3,5",
+        "retryMatchesReplacement": true,
+        "retryMatchesOldGame": false,
+        "freshMatchesReplacement": true,
+        "activeRooms": 2
+      }
+    ]
+  },
+  "combined": {
+    "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "tree_sha": "8827156e00c4daa78ef3a694c3ee5c9cd5620fbb",
+    "merge_conflicts": false,
+    "production_https": [
+      {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "F522-F11-013",
+      "severity": "P2",
+      "status": "confirmed_blocks_acceptance",
+      "classification": "regression",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08",
+        "VTT-R01",
+        "VTT-AC12"
+      ],
+      "title": "Повтор из прежней вкладки открывает старую игру после подтверждённого запуска новой",
+      "location": "src/App.tsx:16146–16152, 16262–16278",
+      "setup": "Изолированный Worker/D1 и Chromium. Временные ошибки соединения моделируются только для своего редактора.",
+      "steps": [
+        "При восстановлении игры A получить один временный сбой подключения до применения её карты.",
+        "В редакторе явно начать игру B на другой карте. Дождаться приглашения и позиции −3,5 в окне мастера. Вкладка редактора в этот момент не может подтвердить запуск из-за временного сбоя.",
+        "Закрыть окно мастера, восстановить связь редактора и открыть игру из прежней и новой вкладок."
+      ],
+      "expected": "Обе вкладки продолжают B на −3,5 по тому же приглашению. После неподтверждённого запуска, когда игра B так и не активировалась, сохраняется возможность продолжить A. Обычный повтор сохраняет число комнат.",
+      "head_actual": {
+        "old_tab": "игра A, 0,1",
+        "fresh_tab": "игра B, −3,5",
+        "active_rooms": 2
+      },
+      "previous_control": {
+        "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+        "old_tab": "игра B, −3,5",
+        "fresh_tab": "игра B, −3,5",
+        "active_rooms": 2
+      },
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-3637af5/explicit-new-game-after-failed-recovery.mjs"
+    }
+  ],
+  "verified_findings": [
+    "F522-F11-010",
+    "F522-F11-011",
+    "F522-F11-012"
+  ],
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-078/f11-review-3637af5/wrong-old-game.jpg",
+      "sha": "3e408c19cd498b40481c9efa134bf27619f64fcc"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/f11-review-3637af5/correct-new-game.jpg",
+      "sha": "07ec8e2f559d84e61386dc1ce2699fb4b3bdfc4f"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/f11-review-3637af5/review-compare.jpg",
+      "sha": "98c7c2723319eee40115068228d00691ce1b0c4e"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+    "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "test:browser:vtt-production",
+    "scenario": "Сохранение карты при истечении первого резерва и её восстановление в двух новых вкладках перед запуском новой комнаты.",
+    "reuse_or_new_reason": "Отдельный сценарий потери карты использует существующие HTTPS-среду и экспорт карты; на предыдущем коммите текущего PR карта не находилась. Он проверяет видимое поведение и фактическую смену комнаты.",
+    "count_source": "test/browser/vtt-production-preview.mjs::testExpiredFirstReservation, git diff c1784f9..3637af5"
+  },
+  "placement": "Локальная приёмка. Фактическое размещение и гостевой запуск на Sites не проверялись; публикация этого пакета не согласована."
+}
