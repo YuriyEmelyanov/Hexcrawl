@@ -1,0 +1,384 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-013-manual",
+  "generation": 1114,
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+  "tree_sha": "57e725aa4e99580fc0a80762040f34f0aee10c49",
+  "status": "programmer_verification_passed",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №522 на 0b2081b: после прерванного подтверждения обе вкладки продолжают уже активированную игру; при неактивированном запуске сохраняется прежняя игра. Повторить шесть предшествующих сценариев и сверить сборку с main.",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-013-manual.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-013-manual-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-013-fix-0b2081b/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-013-fix-0b2081b/resumed-explicit-game.jpg",
+  "design_review_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1800-programmer.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738",
+  "addressed_findings_pending_review": [
+    "F522-F11-013"
+  ],
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "published": false,
+  "test_change_summary": {
+    "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "suite": "test:browser:vtt-production",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "scenario": "После сбоя восстановления явный запуск создаёт и активирует новую игру. Повтор должен открыть её по тому же приглашению.",
+    "risk": "Прежняя вкладка может вернуться в другую игру и показать чужую позицию отряда.",
+    "reuse_or_new_reason": "В существующем HTTPS-наборе и с уже поднятыми браузерами добавлена отдельная логическая проверка выбора игры. Прежние проверки приватного импорта и резерва сохранены; до исправления новая проверка воспроизводит потерю выбранной комнаты.",
+    "count_source": "git diff 3637af5..0b2081b -- test/browser/vtt-production-preview.mjs",
+    "temporary_diagnostic_browser_cases": 10
+  },
+  "checks": {
+    "status": "passed",
+    "github_actions": {
+      "run_id": 46454465738,
+      "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+      "jobs": [
+        {
+          "name": "world-random",
+          "id": 141973531961,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": []
+        },
+        {
+          "name": "check",
+          "id": 141973532994,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": []
+        },
+        {
+          "name": "browser",
+          "id": 141973533224,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": [],
+          "https": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "id": 141973534965,
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "typecheck": "passed",
+    "worker_build": "passed",
+    "local_worker": {
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "combined": {
+      "status": "passed",
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
+      "production_https": "passed"
+    }
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T15:41:59.196Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T16:02:33.844Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "finding_id": "F522-F11-013",
+  "before": {
+    "head_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "observed": [
+      {
+        "case": "explicit new game replaces failed recovery before editor confirmation",
+        "replacementPosition": "-3,5",
+        "retryPosition": "0,1",
+        "freshPosition": "-3,5",
+        "retryMatchesReplacement": false,
+        "retryMatchesOldGame": true,
+        "freshMatchesReplacement": true,
+        "activeRooms": 2
+      }
+    ]
+  },
+  "after": {
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "summary": "Прежняя и новая вкладки открывают явно запущенную игру B по её приглашению на −3,5 после сбоя подтверждения. Если новый запуск не активировался или истёк, обе вкладки продолжают A на 0,1."
+  },
+  "affected_state": "Обычное восстановление сравнивает сохранённую цель с более поздним запуском из той же вкладки, если у них совпадает карта. Новый запуск учитывается только после подтверждения активации.",
+  "test_results": {
+    "worker": {
+      "runtime": "Chromium and isolated Miniflare/D1",
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "scenarios": {
+        "activated": [
+          {
+            "case": "explicit new game replaces failed recovery before editor confirmation",
+            "replacementPosition": "-3,5",
+            "retryPosition": "-3,5",
+            "freshPosition": "-3,5",
+            "retryMatchesReplacement": true,
+            "retryMatchesOldGame": false,
+            "freshMatchesReplacement": true,
+            "activeRooms": 2
+          }
+        ],
+        "not-activated": [
+          {
+            "case": "explicit replacement never activated",
+            "reservation": "reserved",
+            "retryPosition": "0,1",
+            "freshPosition": "0,1",
+            "retryMatchesPrevious": true,
+            "freshMatchesPrevious": true,
+            "activeRooms": 1
+          }
+        ],
+        "expired-replacement": [
+          {
+            "case": "explicit replacement never activated",
+            "reservation": "expired",
+            "retryPosition": "0,1",
+            "freshPosition": "0,1",
+            "retryMatchesPrevious": true,
+            "freshMatchesPrevious": true,
+            "activeRooms": 1
+          }
+        ],
+        "repeated-failure": [
+          {
+            "case": "activated replacement survives another unavailable confirmation and a resume error",
+            "replacementPosition": "-3,5",
+            "retryPosition": "-3,5",
+            "freshPosition": "-3,5",
+            "retryMatchesReplacement": true,
+            "retryMatchesOldGame": false,
+            "freshMatchesReplacement": true,
+            "activeRooms": 2
+          }
+        ],
+        "pending-after-503": [
+          {
+            "case": "same-tab retry during a still-inactive newer reservation",
+            "retryOpenedActiveRoom": true,
+            "retryOpenedOldRoom": false,
+            "retryPosition": "0,0",
+            "freshControlOpenedActiveRoom": true,
+            "freshPosition": "0,0",
+            "activeRooms": 2
+          }
+        ],
+        "fresh-expired-first-room": [
+          {
+            "case": "first inactive reservation expired before reopening a new tab",
+            "mapRetained": true,
+            "canContinue": true
+          },
+          {
+            "case": "expired reservation confirmed missing before ordinary start",
+            "oneActiveRoom": true,
+            "expiredReservationPruned": true,
+            "position": "0,1"
+          }
+        ],
+        "different-map-retry": [
+          {
+            "case": "expired different-map reservation then temporary fallback POST failure",
+            "newInvitation": false,
+            "position": "0,1",
+            "activeRooms": 1
+          }
+        ],
+        "explicit-resume": [
+          {
+            "case": "explicit private-file resume then fresh editor after older unverified launch",
+            "importedKeepsInvite": true,
+            "importedPosition": "0,1",
+            "keepsImportedRoom": true,
+            "revertedToPriorRoom": false,
+            "resumedPosition": "0,1",
+            "activeRooms": 2
+          }
+        ],
+        "expired-head-fallback": [
+          {
+            "case": "same-tab retry after a newer reservation expired during outage",
+            "retryOpenedActiveRoom": true,
+            "retryOpenedOldRoom": false,
+            "retryPosition": "0,0",
+            "freshControlOpenedActiveRoom": true,
+            "freshPosition": "0,0",
+            "activeRooms": 2
+          }
+        ],
+        "copied-private": [
+          {
+            "case": "ordinary import in copied tab during pending private restore",
+            "keepsMap": true,
+            "retryAvailable": true,
+            "activeRooms": 1,
+            "livePlayersStillAt": "0,1"
+          }
+        ]
+      }
+    },
+    "combined_https": [
+      {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    ],
+    "https_test_sensitivity": {
+      "parent": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+      "result": "expected_failure",
+      "assertion": "ordinary recovery in the earlier tab keeps the later explicitly activated game"
+    },
+    "github": {
+      "run_id": 46454465738,
+      "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+      "jobs": [
+        {
+          "name": "world-random",
+          "id": 141973531961,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": []
+        },
+        {
+          "name": "check",
+          "id": 141973532994,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": []
+        },
+        {
+          "name": "browser",
+          "id": 141973533224,
+          "status": "completed",
+          "conclusion": "success",
+          "progress": [],
+          "https": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "id": 141973534965,
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  },
+  "details": [
+    {
+      "id": "F522-F11-013",
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-3637af5/explicit-new-game-after-failed-recovery.mjs",
+      "observed": [
+        {
+          "case": "explicit new game replaces failed recovery before editor confirmation",
+          "replacementPosition": "-3,5",
+          "retryPosition": "-3,5",
+          "freshPosition": "-3,5",
+          "retryMatchesReplacement": true,
+          "retryMatchesOldGame": false,
+          "freshMatchesReplacement": true,
+          "activeRooms": 2
+        }
+      ]
+    },
+    {
+      "id": "negative_new_game_unactivated",
+      "method": "Тот же маршрут; заблокировать запуск новой комнаты до закрытия окна мастера. Проверить в двух вкладках устойчивость прежней игры для действующего и истекшего резерва.",
+      "observed": [
+        {
+          "case": "explicit replacement never activated",
+          "reservation": "reserved",
+          "retryPosition": "0,1",
+          "freshPosition": "0,1",
+          "retryMatchesPrevious": true,
+          "freshMatchesPrevious": true,
+          "activeRooms": 1
+        },
+        {
+          "case": "explicit replacement never activated",
+          "reservation": "expired",
+          "retryPosition": "0,1",
+          "freshPosition": "0,1",
+          "retryMatchesPrevious": true,
+          "freshMatchesPrevious": true,
+          "activeRooms": 1
+        }
+      ]
+    },
+    {
+      "id": "repeated_confirmation_and_resume_failure",
+      "method": "После активации новой комнаты ещё раз ограничить ответ проверки редактора, затем отдельно вернуть временную ошибку на возобновление. Снять отказ и повторить открытие в двух вкладках.",
+      "observed": [
+        {
+          "case": "activated replacement survives another unavailable confirmation and a resume error",
+          "replacementPosition": "-3,5",
+          "retryPosition": "-3,5",
+          "freshPosition": "-3,5",
+          "retryMatchesReplacement": true,
+          "retryMatchesOldGame": false,
+          "freshMatchesReplacement": true,
+          "activeRooms": 2
+        }
+      ]
+    }
+  ],
+  "screenshot": {
+    "path": "agent-work/evidence/HX-BL-078/f11-013-fix-0b2081b/resumed-explicit-game.jpg",
+    "blob_sha": "52ef295401c6046706058cfd12ba41433c830482",
+    "same_tab_and_fresh_tab_render_identical": true,
+    "position": "-3,5"
+  },
+  "review_input": "agent-work/evidence/HX-BL-078/f11-review-3637af5/verification.json"
+}
