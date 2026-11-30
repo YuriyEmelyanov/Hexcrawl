@@ -1,25 +1,8 @@
 {
   "schema_version": 1,
-  "revision": 1101,
-  "state": "active",
-  "owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-11-30-programmer-HX078-F11-consistent-recovery",
-      "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-consistent-recovery.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
-      "current_head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
-      "acquired_at": "2026-11-30T13:19:19.162Z",
-      "heartbeat_at": "2026-11-30T13:19:19.162Z",
-      "generation": 1101,
-      "programmer_slot": true,
-      "state": "active",
-      "status": "active",
-      "scope": "Consolidated F522-F11-010/011 on exact 9ab1555; browser recovery, ordered verified games, draft isolation."
-    }
-  ],
+  "revision": 1102,
+  "state": "idle",
+  "owners": [],
   "history": [
     {
       "task_id": "HX-RSR-001",
@@ -9866,6 +9849,26 @@
       "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
       "result_commit": "1b7370a2480f8188de938392df61a74d49dfb245",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-11-30-programmer-HX078-F11-consistent-recovery",
+      "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-consistent-recovery.json",
+      "branch": "agent/hx078-f11-resume",
+      "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+      "current_head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+      "acquired_at": "2026-11-30T13:19:19.162Z",
+      "heartbeat_at": "2026-11-30T13:19:19.162Z",
+      "generation": 1101,
+      "programmer_slot": true,
+      "state": "completed",
+      "status": "completed",
+      "scope": "Consolidated F522-F11-010/011 on exact 9ab1555; browser recovery, ordered verified games, draft isolation.",
+      "released_at": "2026-11-30T13:28:48.393Z",
+      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-consistent-recovery.json",
+      "result_commit": "3ef245b22ef5e017f721baae847e0e8e79d5503c",
+      "no_writing_processes_running": true
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -9888,10 +9891,5 @@
     "inventory_counts_are_historical": true
   },
   "updated_at": "2026-11-30T12:30:54.800Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "run_id": "2026-11-30-programmer-HX078-F11-consistent-recovery",
-    "generation": 1101,
-    "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-consistent-recovery.json"
-  }
+  "programmer_slot": null
 }
