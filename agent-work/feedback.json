@@ -1413,7 +1413,31 @@
         "interview_ref": "agent-work/interviews/HX-BL-051/ONE-MILE1-GEO2/decisions.json",
         "handoff_ref": "agent-work/handoffs/2026-11-14T1201-GEO2-v2-programmer.json"
       }
+    },
+    {
+      "id": "HX-FB-024",
+      "type": "vtt_scope_and_input_latency",
+      "related_task_id": "HX-BL-078",
+      "stage_id": "VTT-FIRST",
+      "reported_by": "owner",
+      "reported_on": "2026-11-30",
+      "source": "Existing HexCrawl task chat",
+      "title": "Не закрыт весь объём ТЗ VTT и отклик 2–3 секунды",
+      "description": "Владелец просмотрел пилот, отметил недостающие функции и задержку от кнопки до отображения. Кнопка и точное время не измерялись в этом запуске на Sites.",
+      "observed_pr": 522,
+      "observed_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+      "requirements_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "status": "turn_latency_patch_pending_independent_review_and_hosted_measurement",
+      "candidate_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/turn-latency-010fe41/verification.json",
+      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-turn-latency-manual.json",
+      "coverage_ref": "agent-work/evidence/HX-BL-078/turn-latency-010fe41/verification.json",
+      "full_feedback_resolved": false,
+      "production_fixed": false,
+      "release_ready": false,
+      "next_role": "reviewer",
+      "next_step": "Независимо сверить PR522 и локальный браузерный результат. До приёмки завершить непройденные общие Node-проверки и затем измерить на согласованной сборке Sites отдельно вход, ход и обновление двух гостей."
     }
   ],
-  "updated_at": "2026-11-14T17:28:33.632Z"
+  "updated_at": "2026-11-30T17:32:38.026Z"
 }
