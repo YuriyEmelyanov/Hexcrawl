@@ -1,4 +1,4 @@
-import {candidateRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView, serialiseRoom}
+import {candidateRoom, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView, serialiseRoom}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 
@@ -50,15 +50,6 @@ function json(status, data) {
   return Response.json(data, {status, headers: {'cache-control': 'no-store'}});
 }
 
-function masterAccess(request, env, url) {
-  if (env.VTT_LOCAL_PILOT === '1' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) return 'allowed';
-  if (!env.VTT_SITES_MASTER_USER_ID) return 'unavailable';
-  // Sites supplies this identity after sign-in. The setting identifies the sole pilot master.
-  const userId = request.headers.get('oai-authenticated-user-id');
-  if (!userId) return 'sign-in-required';
-  return userId === env.VTT_SITES_MASTER_USER_ID ? 'allowed' : 'forbidden';
-}
-
 async function access(request, db, masterOnly = false) {
   const masterKey = request.headers.get('authorization')?.match(/^Bearer ([\w-]{32})$/)?.[1];
   if (masterKey) {
@@ -89,14 +80,16 @@ async function updateRoom(db, previous, next) {
 }
 
 async function openRoom(request, env, url) {
-  if (request.method !== 'POST' || request.headers.get('origin') !== url.origin) return json(404, {error: 'Unavailable'});
-  const gate = masterAccess(request, env, url);
-  if (gate === 'unavailable') return json(503, {code: 'master-not-configured'});
-  if (gate === 'sign-in-required') return json(401, {code: gate});
-  if (gate === 'forbidden') return json(403, {code: gate});
+  const origin = request.headers.get('origin');
+  if (request.method === 'GET' && (!origin || origin === url.origin)) {
+    const current = await access(request, env.DB, true);
+    return current ? json(200, confirmedRoomSnapshot(current.room)) : json(404, {error: 'Room unavailable'});
+  }
+  if (request.method !== 'POST' || origin !== url.origin) return json(404, {error: 'Unavailable'});
   let input, candidate;
   try {
     input = await readJson(request, maxMapBytes);
+    if (input.verifyOnly === true && input.resume !== true) return json(400, {error: 'A room is required'});
     candidate = candidateRoom(input, poiPaths);
     candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
   } catch {
@@ -113,6 +106,9 @@ async function openRoom(request, env, url) {
         room.mapDigest === await digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
       if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
         return json(409, {code: 'different-map', error: 'The room belongs to another map'});
+      }
+      if (input.verifyOnly === true) {
+        return json(200, {masterPath: '/master#' + room.masterKey, revision: room.state.revision});
       }
       // An intervening proposal may have changed the revision. Rebuild the
       // artwork update from the latest room so the pending move survives.
@@ -175,16 +171,8 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/open') return await openRoom(request, env, url);
-      if (url.pathname === '/state') {
-        if (request.headers.has('authorization') && masterAccess(request, env, url) !== 'allowed') {
-          return json(404, {error: 'Room unavailable'});
-        }
-        return await roomState(request, env.DB, url.origin);
-      }
+      if (url.pathname === '/state') return await roomState(request, env.DB, url.origin);
       if (request.method === 'GET' && (url.pathname === '/master' || url.pathname.startsWith('/play/'))) {
-        if (url.pathname === '/master' && masterAccess(request, env, url) !== 'allowed') {
-          return json(404, {error: 'Room unavailable'});
-        }
         return await roomPage(env, url);
       }
       return env.ASSETS ? await env.ASSETS.fetch(request) : json(404, {error: 'Unavailable'});

@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttSignInDraft, readVttMap, readVttSignInDraft, rememberVttMap, writeVttMap, writeVttSignInDraft} from './vttMapCache';
+import {clearVttMapDraft, forgetVttMap, readVttMap, readVttMapDraft, rememberVttMap, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -502,6 +502,23 @@ type Biome = {
   settledWeight: number;
   heightLevel: RegionHeightLevel;
 };
+
+type VttRoomSnapshot = {schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
+type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
+
+function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
+  return isRecord(value) && value.schema === 1 && isRecord(value.position) &&
+    Number.isSafeInteger(value.position.q) && Number.isSafeInteger(value.position.r) &&
+    typeof value.revision === 'number' && Number.isSafeInteger(value.revision) && value.revision >= 0 &&
+    typeof value.rotated === 'boolean' && typeof value.mapMode === 'string' &&
+    ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
+    Array.isArray(value.history) && value.history.every(key => typeof key === 'string');
+}
+
+function isVttMasterSave(value: unknown): value is VttMasterSave {
+  return isRecord(value) && value.version === 1 && typeof value.masterKey === 'string' &&
+    /^[A-Za-z0-9_-]{32}$/.test(value.masterKey) && isVttSnapshot(value.snapshot);
+}
 
 type HexcrawlSaveData = {
   schema: 'hexcrawl-map';
@@ -15933,9 +15950,11 @@ export function App() {
     }
   });
 
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'sign-in-required' | 'sign-in-saving' | 'master-forbidden' | 'master-not-configured' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'popup' | 'different-map' | 'room-changed' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
+  const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave}>();
+  const [vttExportFailed, setVttExportFailed] = useState(false);
   const vttNativeSave = (save: ReturnType<typeof createSaveData>): ReturnType<typeof createSaveData> => {
     const grid = save.map.physicalGrid;
     if (!grid || grid.viewStep === 6) return save;
@@ -16014,21 +16033,30 @@ export function App() {
     });
   };
 
-  const signInForVtt = async (href: string) => {
-    if (!vttPreview || !vttStartHex || documentBusy() || importInFlight.current || vttLaunchStatus !== 'sign-in-required') return;
-    setVttLaunchStatus('sign-in-saving');
+  const cacheVttMap = async (save: HexcrawlSaveData, masterKey: string) => {
+    if (!vttPreview) return;
+    vttCachedRoom.current = {identity: vttMapIdentity(save), masterKey};
     try {
-      await writeVttSignInDraft(vttPreview.url, createSaveData());
+      await writeVttMap(vttPreview.url, save, masterKey);
+      await clearVttMapDraft(vttPreview.url);
       setVttCacheStatus('idle');
-      window.open(href, '_top');
     } catch {
       setVttCacheStatus('write-error');
-      setVttLaunchStatus('sign-in-required');
     }
   };
 
-  const openVttPreview = async () => {
-    if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || importInFlight.current || vttLaunchStatus === 'pending' || vttLaunchStatus === 'sign-in-saving') return;
+  const requestVttRoom = (url: string, save: HexcrawlSaveData, position: AxialHex, masterKey?: string, verifyOnly=false) =>
+    fetch(new URL('/open', url), {
+      method: 'POST',
+      headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
+      body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
+        crossingArtworkVersion: 3, routes: captureVttRoutes(), marks: captureVttMarks(),
+        pois: captureVttPois(), masterLines: captureVttMasterLines()
+      })})
+    });
+
+  const openVttPreview = async (newGame=false) => {
+    if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || importInFlight.current || vttLaunchStatus === 'pending') return;
     const roomTab = window.open('about:blank', '_blank');
     if (!roomTab) {
       setVttLaunchStatus('popup');
@@ -16037,25 +16065,17 @@ export function App() {
     roomTab.opener = null;
     setVttLaunchStatus('pending');
     try {
-      // The detached editor viewport is already at native scale. Keep the
-      // physical grid edits, but send the scale of the view being played.
       const save = vttNativeSave(createSaveData());
       const identity = vttMapIdentity(save);
-      const masterKey = vttCachedRoom.current?.identity === identity ? vttCachedRoom.current.masterKey : undefined;
-      const response = await fetch(new URL('/open', vttPreview.url), {
-        method: 'POST',
-        headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
-        body: JSON.stringify({save, position: vttStartHex, resume: Boolean(masterKey), crossingArtworkVersion: 3,
-          routes: captureVttRoutes(), marks: captureVttMarks(), pois: captureVttPois(), masterLines: captureVttMasterLines()})
-      });
-      if (vttPreview.url === window.location.origin && [401, 403, 503].includes(response.status)) {
-        const failure = await response.json().catch(() => null);
-        if (failure?.code === 'sign-in-required' || failure?.code === 'forbidden' || failure?.code === 'master-not-configured') {
-          roomTab.close();
-          setVttLaunchStatus(failure.code === 'forbidden' ? 'master-forbidden' : failure.code);
-          return;
-        }
+      const masterKey = !newGame && vttCachedRoom.current?.identity === identity ? vttCachedRoom.current.masterKey : undefined;
+      if (!masterKey) {
+        // Keep the map while a new room is opening. A reload must not
+        // associate the pending game with any earlier room on this map.
+        vttCachedRoom.current = undefined;
+        forgetVttMap(vttPreview.url);
+        await writeVttMapDraft(vttPreview.url, save).catch(() => setVttCacheStatus('write-error'));
       }
+      const response = await requestVttRoom(vttPreview.url, save, vttStartHex, masterKey);
       if (response.status === 409) {
         roomTab.close();
         const conflict = await response.json().catch(() => null);
@@ -16069,28 +16089,68 @@ export function App() {
         return;
       }
       if (masterKey && response.status === 404) {
-        // The same master can view the confirmed browser snapshot while its
-        // room is absent. The room page will reconnect with this authority.
+        // A previously verified room can display its cached state in read-only mode.
         roomTab.location.replace(new URL('/master#' + masterKey, vttPreview.url).href);
         setVttLaunchStatus('idle');
         return;
       }
-      if (!response.ok) throw new Error('Unable to open preview room');
+      if (!response.ok) throw new Error('Unable to open room');
       const {masterPath} = await response.json();
       const openedKey = typeof masterPath === 'string' && /^\/master#([A-Za-z0-9_-]{32})$/.exec(masterPath)?.[1];
       if (!openedKey || (masterKey && openedKey !== masterKey)) throw new Error('Unexpected master room');
-      vttCachedRoom.current = {identity, masterKey: openedKey};
-      try {
-        await writeVttMap(vttPreview.url, save, openedKey);
-        setVttCacheStatus('idle');
-      } catch {
-        setVttCacheStatus('write-error');
-      }
+      await cacheVttMap(save, openedKey);
       roomTab.location.replace(new URL('/master#' + openedKey, vttPreview.url).href);
       setVttLaunchStatus('idle');
     } catch {
       roomTab.close();
       setVttLaunchStatus('error');
+    }
+  };
+
+  const handleExportVttGame = async () => {
+    if (!vttPreview || documentBusy() || importInFlight.current) return;
+    const room = vttCachedRoom.current;
+    if (!room) return;
+    const save = vttNativeSave(createSaveData());
+    if (room.identity !== vttMapIdentity(save)) {
+      setVttExportFailed(true);
+      return;
+    }
+    setVttExportFailed(false);
+    try {
+      const response = await fetch(new URL('/open', vttPreview.url), {headers: {authorization: 'Bearer ' + room.masterKey}});
+      if (!response.ok) throw new Error('Room snapshot unavailable');
+      const snapshot: unknown = await response.json();
+      if (!isVttSnapshot(snapshot)) throw new Error('Invalid room snapshot');
+      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot}};
+      const blob = new Blob([JSON.stringify(privateSave, null, 2)], {type: 'application/json;charset=utf-8'});
+      downloadBlob(blob, `${EXPORT_FILE_PREFIX}-vtt-master-${getTimestampForFilename()}.json`);
+    } catch {
+      setVttExportFailed(true);
+    }
+  };
+
+  const resumeImportedVtt = async (save: HexcrawlSaveData, layer: VttMasterSave) => {
+    if (!vttPreview) return;
+    setVttLaunchStatus('pending');
+    try {
+      const response = await requestVttRoom(vttPreview.url, save, layer.snapshot.position, layer.masterKey, true);
+      if ([400, 401, 403, 404, 409].includes(response.status)) {
+        vttPendingImport.current = undefined;
+        await writeVttMapDraft(vttPreview.url, save).catch(() => setVttCacheStatus('write-error'));
+        setVttLaunchStatus('invalid-save');
+        return;
+      }
+      if (!response.ok) throw new Error('Room unavailable');
+      const {masterPath, revision} = await response.json();
+      if (masterPath !== '/master#' + layer.masterKey || !Number.isSafeInteger(revision)) throw new Error('Unexpected master room');
+      await cacheVttMap(save, layer.masterKey);
+      const destination = new URL(masterPath, vttPreview.url);
+      if (revision > layer.snapshot.revision) destination.searchParams.set('restored', 'latest');
+      vttPendingImport.current = undefined;
+      window.location.assign(destination.href);
+    } catch {
+      setVttLaunchStatus('restore-unavailable');
     }
   };
 
@@ -16212,13 +16272,16 @@ export function App() {
     let cancelled = false;
     const restore = async () => {
       try {
-        const [draft, cached] = await Promise.all([readVttSignInDraft(vttPreview.url), readVttMap(vttPreview.url)]);
+        const [draft, cached] = await Promise.all([readVttMapDraft(vttPreview.url), readVttMap(vttPreview.url)]);
         if (cancelled || (draft === undefined && cached === undefined)) return;
         const record = cached && typeof cached === 'object' && 'save' in cached && 'masterKey' in cached ? cached : null;
-        const saved = draft ?? (record ? record.save : cached);
+        const staged = isRecord(draft) && isVttMasterSave(draft.vttMaster)
+          ? {save: draft.save, layer: draft.vttMaster}
+          : undefined;
+        const saved = staged ? staged.save : draft ?? (record ? record.save : cached);
         assertHexcrawlSaveData(saved);
         applySavedDocument(prepareSavedDocument(saved), false);
-        if (typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
+        if (draft === undefined && typeof record?.masterKey === 'string' && /^[A-Za-z0-9_-]{32}$/.test(record.masterKey)) {
           try {
             const roomSave = record.save;
             assertHexcrawlSaveData(roomSave);
@@ -16229,7 +16292,10 @@ export function App() {
           }
         }
         setVttCacheStatus('restored');
-        if (draft !== undefined) await clearVttSignInDraft(vttPreview.url).catch(() => {});
+        if (staged) {
+          vttPendingImport.current = {save: saved, layer: staged.layer};
+          await resumeImportedVtt(saved, staged.layer);
+        }
       } catch {
         if (!cancelled) setVttCacheStatus('restore-error');
       } finally {
@@ -16252,9 +16318,27 @@ export function App() {
       const text=await readTextFile(file); stage='json';
       const parsed:unknown=JSON.parse(text); stage='validation'; assertHexcrawlSaveData(parsed);
       stage='preparation';
-      applySavedDocument(prepareSavedDocument(parsed), true);
+      const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
+      applySavedDocument(prepareSavedDocument(save), true);
       vttCachedRoom.current = undefined;
+      vttPendingImport.current = undefined;
+      setVttLaunchStatus('idle');
+      setVttExportFailed(false);
       trackGoal('import_json');
+      if (vttPreview) {
+        forgetVttMap(vttPreview.url);
+        await clearVttMapDraft(vttPreview.url).catch(() => setVttCacheStatus('write-error'));
+        if (vttMaster !== undefined) {
+          if (!isVttMasterSave(vttMaster)) {
+            setVttLaunchStatus('invalid-save');
+            return;
+          }
+          const nativeSave = vttNativeSave(save);
+          vttPendingImport.current = {save: nativeSave, layer: vttMaster};
+          await writeVttMapDraft(vttPreview.url, {save: nativeSave, vttMaster}).catch(() => setVttCacheStatus('write-error'));
+          await resumeImportedVtt(nativeSave, vttMaster);
+        }
+      }
     } catch(error) {
       console.error('JSON import failed', {stage, path: error instanceof SaveValidationError ? error.path : '$'});
       const path=error instanceof SaveValidationError?error.path:'$';
@@ -18094,6 +18178,14 @@ export function App() {
                   <div className="export-menu__items">
                     <button type="button" data-poi-export disabled={!renderDetails||automaticFinePreparing} onClick={() => void handleExportPng()} className="secondary">PNG</button>
                     <button type="button" data-poi-export onClick={handleExportJson} className="secondary">JSON</button>
+                    {vttAvailable && vttCachedRoom.current && <>
+                      <button type="button" className="secondary" disabled={documentBusy() || isImporting}
+                        onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
+                      <small>{language === 'ru' ? 'Приватный файл. Не передавайте игрокам.' : 'Private file. Do not share with players.'}</small>
+                    </>}
+                    {vttExportFailed && <small role="alert">{language === 'ru'
+                      ? 'Не удалось сохранить игру. Откройте связанную карту и проверьте подключение.'
+                      : 'Unable to save the game. Open its map and check your connection.'}</small>}
                     <small>{language==='ru'?`JSON v${physicalGrid?.geometryRefinement?16:physicalGrid?15:10}: старые версии приложения не откроют этот файл.`:`JSON v${physicalGrid?.geometryRefinement?16:physicalGrid?15:10}: older app versions cannot open this file.`}</small>
                   </div>
                 </details>
@@ -18579,24 +18671,23 @@ export function App() {
             {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
               ? 'Комната обновляется. Нажмите «Гекскроул» ещё раз.'
               : 'The room is updating. Click Hexcrawl again.'}</p>}
-            {vttLaunchStatus === 'sign-in-required' && <p role="alert">
-              <a href="/signin-with-chatgpt?return_to=%2F" target="_top" onClick={event => {
-                event.preventDefault();
-                void signInForVtt(event.currentTarget.href);
-              }}>{language === 'ru'
-                ? 'Войти через ChatGPT для запуска комнаты' : 'Sign in with ChatGPT to open the room'}</a>
-            </p>}
-            {vttLaunchStatus === 'sign-in-saving' && <p role="status">{language === 'ru'
-              ? 'Сохраняем карту перед входом…' : 'Saving the map before sign-in…'}</p>}
-            {vttLaunchStatus === 'master-not-configured' && <p role="alert">{language === 'ru'
-              ? 'Мастер комнаты ещё не назначен.' : 'The room master has not been configured yet.'}</p>}
-            {vttLaunchStatus === 'master-forbidden' && <p role="alert">{language === 'ru'
-              ? 'Запуск комнаты доступен назначенному мастеру.' : 'Only the designated master can open a room.'}</p>}
+            {vttLaunchStatus === 'invalid-save' && <p role="alert">{language === 'ru'
+              ? 'Сохранение не даёт доступа к комнате. Карта открыта в редакторе.'
+              : 'This save does not grant access to the room. The map is open in the editor.'}</p>}
+            {vttLaunchStatus === 'restore-unavailable' && <p role="alert">{language === 'ru'
+              ? 'Живая комната недоступна. Карта открыта в редакторе.'
+              : 'The live room is unavailable. The map is open in the editor.'}</p>}
+            {vttPendingImport.current && vttLaunchStatus === 'restore-unavailable' && <button type="button" onClick={() => {
+              const pending = vttPendingImport.current;
+              if (pending) void resumeImportedVtt(pending.save, pending.layer);
+            }}>{language === 'ru' ? 'Повторить подключение' : 'Reconnect'}</button>}
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
-            <button type="button" disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending' || vttLaunchStatus === 'sign-in-saving'}
+            <button type="button" disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
               title={!vttStartHex ? (language === 'ru' ? 'Выберите стартовый гекс' : 'Select a starting hex') : undefined}
               onClick={() => void openVttPreview()}>{language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}</button>
+            {vttCachedRoom.current && <button type="button" disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+              onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
           </div>}
 
         </div>

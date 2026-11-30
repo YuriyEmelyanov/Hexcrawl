@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
+import {buffer} from 'node:stream/consumers';
 import {randomBytes} from 'node:crypto';
 import {createServer as createHttpsServer} from 'node:https';
 import {request as httpRequest} from 'node:http';
@@ -229,16 +230,67 @@ try {
   assert.ok(await restoredSecond.locator('#join').getAttribute('href') === secondPlayerLink, 'second editor keeps its own invitation');
   await Promise.all([waitPosition(restoredMaster, '0,0'), waitPosition(restoredSecond, '1,1')]);
 
+  const peerContext = await browser.newContext({ignoreHTTPSErrors: true});
+  const peer = await peerContext.newPage();
+  await peer.goto(playerLink);
+  await waitPosition(peer, '0,0');
+
+  await editor.bringToFront();
+  await editor.locator('.export-menu summary').click();
+  const [privateDownload] = await Promise.all([
+    editor.waitForEvent('download'), editor.getByRole('button', {name: /^(JSON игры мастера|Master game JSON)$/}).click()
+  ]);
+  const file = JSON.parse(await buffer(await privateDownload.createReadStream()));
+  assert.deepEqual(file.vttMaster.snapshot.position, {q: 0, r: 0});
+  assert.equal(Object.hasOwn(file.vttMaster.snapshot, 'proposal'), false, 'the private file contains confirmed state');
+  assert.equal(/^[A-Za-z0-9_-]{32}$/.test(file.vttMaster.masterKey), true);
+  const [ordinaryDownload] = await Promise.all([
+    editor.waitForEvent('download'), editor.getByRole('button', {name: 'JSON', exact: true}).click()
+  ]);
+  const ordinaryFile = JSON.parse(await buffer(await ordinaryDownload.createReadStream()));
+  assert.equal(Object.hasOwn(ordinaryFile, 'vttMaster'), false, 'ordinary map export has no master authority');
+
+  await restoredMaster.locator('[data-direction="5"]').click();
+  await restoredMaster.locator('[data-proposal="5"]').waitFor();
+  await restoredMaster.locator('#confirm').click();
+  await Promise.all([waitPosition(restoredMaster, '0,1'), waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
+  const freshContext = await browser.newContext({ignoreHTTPSErrors: true});
+  const imported = await freshContext.newPage();
+  await imported.goto(editorOrigin);
+  await imported.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await imported.locator('input[type=file]').setInputFiles({name: 'master-game.json',
+    mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file))});
+  await imported.waitForURL(url => url.origin === roomOrigin && url.pathname === '/master');
+  await waitPosition(imported, '0,1');
+  await imported.locator('#resume-notice').waitFor();
+  assert.equal(await imported.locator('#join').getAttribute('href'), playerLink);
+  assert.equal(player.url(), playerLink);
+  assert.equal(peer.url(), playerLink);
+  await waitPosition(restoredSecond, '1,1');
+
+  const invalidContext = await browser.newContext({ignoreHTTPSErrors: true});
+  const invalid = await invalidContext.newPage();
+  await invalid.goto(editorOrigin);
+  await invalid.locator('.controls--transfer > button:not([disabled])').waitFor();
+  file.vttMaster.masterKey = randomBytes(24).toString('base64url');
+  await invalid.locator('input[type=file]').setInputFiles({name: 'unavailable-room.json',
+    mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file))});
+  await invalid.getByRole('alert').filter({hasText: /Сохранение не даёт доступа|This save does not grant access/}).waitFor();
+  assert.equal(new URL(invalid.url()).origin, editorOrigin, 'invalid authority leaves the map in the editor');
+  await invalid.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
+
   await mkdir(evidenceDir, {recursive: true});
   await Promise.all([
     restoredMaster.screenshot({path: join(evidenceDir, 'master-after-restart.jpg'), quality: 76}),
     restoredSecond.screenshot({path: join(evidenceDir, 'second-master-after-restart.jpg'), quality: 76}),
-    player.screenshot({path: join(evidenceDir, 'player-after-restart.jpg'), quality: 76})
+    player.screenshot({path: join(evidenceDir, 'player-after-restart.jpg'), quality: 76}),
+    imported.screenshot({path: join(evidenceDir, 'master-after-private-import.jpg'), quality: 80})
   ]);
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
-    sameMapEditorRecovery: true, linkedEditorTabsIsolated: true,
+    sameMapEditorRecovery: true, linkedEditorTabsIsolated: true, privateMasterFileReopened: true,
+    olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

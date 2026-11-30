@@ -54,6 +54,13 @@ export function roomView(room, master, linkOrigin) {
   return master ? {...view, playerPath, playerUrl, history, masterLines: room.masterLines ?? []} : view;
 }
 
+// The private editor export contains confirmed gameplay only. The map is
+// exported by the editor and proposals stay in the live room.
+export function confirmedRoomSnapshot(room) {
+  const {position, revision, rotated, mapMode} = room.state;
+  return {schema: 1, position, revision, rotated, mapMode, history: room.history};
+}
+
 export function serialiseRoom(room) {
   return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
 }

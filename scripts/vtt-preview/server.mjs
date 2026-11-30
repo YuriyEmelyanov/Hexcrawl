@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView} from './room-model.mjs';
+import {candidateRoom, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomView} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -110,14 +110,21 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       res.setHeader('vary', 'Origin');
       if (req.method === 'OPTIONS') {
         res.setHeader('access-control-allow-headers', 'authorization, content-type');
-        res.setHeader('access-control-allow-methods', 'POST');
+        res.setHeader('access-control-allow-methods', 'GET, POST');
         return send(res, 204, 'text/plain', '');
       }
+      if (req.method === 'GET') {
+        const authority = roomAccess(rooms, req.headers, false);
+        return authority?.role === 'master' ? json(res, 200, confirmedRoomSnapshot(authority.room))
+          : json(res, 404, {error: 'Room unavailable'});
+      }
       if (req.method !== 'POST') return json(res, 404, {error: 'Unavailable'});
-      let candidate, editorMap, reopening;
+      let candidate, editorMap, reopening, verifyOnly;
       try {
-        const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines} = await readJson(req, 16 * 1024 * 1024);
+        const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines, verifyOnly: verify} = await readJson(req, 16 * 1024 * 1024);
         reopening = resume === true;
+        verifyOnly = verify === true;
+        if (verifyOnly && !reopening) return json(res, 400, {error: 'A room is required'});
         editorMap = save?.map;
         candidate = candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths);
         candidate.mapDigest = digestMap([candidate.state.mapMode, editorMap]);
@@ -139,6 +146,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
             return json(res, 409, {error: 'The room belongs to another map'});
           }
+        }
+        if (room && verifyOnly) {
+          return json(res, 200, {masterPath: '/master#' + room.masterKey, revision: room.state.revision});
         }
         try {
           if (!room) {

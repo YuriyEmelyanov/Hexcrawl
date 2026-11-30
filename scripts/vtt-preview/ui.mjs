@@ -24,6 +24,7 @@ const key = ({q, r}) => `${q},${r}`;
 const catalog = await fetch('/engraving-catalog.json').then(response => response.json());
 const onboard = location.hash.slice(1);
 if (master && onboard) {
+  get('resume-notice').hidden = new URLSearchParams(location.search).get('restored') !== 'latest';
   // Each master tab owns its room. A shared localStorage key would make two
   // concurrently open rooms overwrite each other's authority on reload.
   sessionStorage.setItem('vtt-preview-master', onboard);

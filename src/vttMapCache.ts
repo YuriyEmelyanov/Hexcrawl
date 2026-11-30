@@ -41,6 +41,15 @@ export function rememberVttMap(roomOrigin: string, masterKey: string): void {
   }
 }
 
+export function forgetVttMap(roomOrigin: string): void {
+  try {
+    // An ordinary import in this tab must not use another tab's latest room.
+    sessionStorage.setItem(tabRoomKey(roomOrigin), '');
+  } catch {
+    // The current editor document is still independent of the other room.
+  }
+}
+
 export async function readVttMap(roomOrigin: string): Promise<unknown> {
   let remembered: string | null = null;
   let legacySession: string | null = null;
@@ -50,6 +59,7 @@ export async function readVttMap(roomOrigin: string): Promise<unknown> {
   } catch {
     // Fall back to the durable latest entry.
   }
+  if (remembered === '') return undefined;
   if (remembered) return cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'room', remembered]));
   const current = legacySession
     ? await cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'tab', legacySession]))
@@ -68,6 +78,7 @@ export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: 
   rememberVttMap(roomOrigin, masterKey);
 }
 
+// Preserve the storage key used by builds that cached a draft before sign-in.
 const draftSlot = (roomOrigin: string) => `hexcrawl-vtt-sign-in-draft:${roomOrigin}`;
 
 function draftId(roomOrigin: string): string | null {
@@ -78,19 +89,19 @@ function draftId(roomOrigin: string): string | null {
   }
 }
 
-export async function writeVttSignInDraft(roomOrigin: string, save: unknown): Promise<void> {
+export async function writeVttMapDraft(roomOrigin: string, save: unknown): Promise<void> {
   const id = draftId(roomOrigin) ?? crypto.randomUUID();
   // Keep the per-tab draft separate from confirmed maps.
   sessionStorage.setItem(draftSlot(roomOrigin), id);
   await cacheTransaction(mapStore, 'readwrite', store => store.put(save, [roomOrigin, 'sign-in', id]));
 }
 
-export async function readVttSignInDraft(roomOrigin: string): Promise<unknown> {
+export async function readVttMapDraft(roomOrigin: string): Promise<unknown> {
   const id = draftId(roomOrigin);
   if (id) return cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'sign-in', id]));
 }
 
-export async function clearVttSignInDraft(roomOrigin: string): Promise<void> {
+export async function clearVttMapDraft(roomOrigin: string): Promise<void> {
   const id = draftId(roomOrigin);
   if (!id) return;
   sessionStorage.removeItem(draftSlot(roomOrigin));
