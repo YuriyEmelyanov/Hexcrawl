@@ -10,9 +10,9 @@ const samePoint = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < epsilon && Math.ab
 const finitePoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
 const distance = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
 
-export function readRoutes(routes) {
+export function readRoutes(routes, {deduplicateFords = false} = {}) {
   if (!Array.isArray(routes)) throw new Error('Invalid routes');
-  return routes.map(route => {
+  const strokes = routes.map(route => {
     const {kind, width, points, faded, solid, arrowSize, crossing} = route;
     if (!kinds.has(kind) || !Number.isFinite(width) || width <= 0 || width > HEX_SIZE ||
         !Array.isArray(points) || points.length < 2 || !points.every(finitePoint)) {
@@ -31,6 +31,19 @@ export function readRoutes(routes) {
     return {kind, width, points, faded: faded === true, solid: solid === true,
       ...(crossing ? {crossing} : {}),
       ...(kind === 'river-arrow' ? {arrowSize} : {})};
+  });
+  if (!deduplicateFords) return strokes;
+
+  // Old room snapshots could contain the same ford stroke twice.
+  const seen = new Set();
+  return strokes.filter(({kind, width, faded, solid, crossing, points}) => {
+    if (!crossing || (kind !== 'road' && kind !== 'trail') || points.length !== 2) return true;
+    const [start, end] = points;
+    const ordered = start[0] < end[0] || (start[0] === end[0] && start[1] <= end[1]);
+    const key = JSON.stringify([kind, width, faded, solid, crossing, ordered ? points : [end, start]]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
   });
 }
 

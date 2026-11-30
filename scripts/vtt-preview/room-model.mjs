@@ -123,10 +123,11 @@ export function restoreRoom(snapshot, poiPaths) {
       !Array.isArray(history) || !history.every(coord => cells.has(coord))) {
     throw new Error('Invalid saved VTT room');
   }
+  const crossingArtworkVersion = readCrossingArtworkVersion(snapshot.crossingArtworkVersion);
   return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt,
     masterLines: readMasterLines(snapshot.masterLines),
-    crossingArtworkVersion: readCrossingArtworkVersion(snapshot.crossingArtworkVersion),
-    routes: readRoutes(snapshot.routes), marks: readMarks(snapshot.marks),
+    crossingArtworkVersion,
+    routes: readRoutes(snapshot.routes, {deduplicateFords: crossingArtworkVersion < 4}), marks: readMarks(snapshot.marks),
     pois: readPois(snapshot.pois, cells, poiPaths)};
 }
 
