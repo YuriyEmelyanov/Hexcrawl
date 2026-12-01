@@ -422,6 +422,7 @@ try {
           const staleAlert = second.getByRole('alert').filter({hasText: /Карта комнаты уже изменилась|The room map changed/});
           await staleAlert.or(invite(second)).first().waitFor();
           assert.ok(await staleAlert.isVisible(), 'editing from the stale map must be rejected');
+          await second.screenshot({path:join(evidenceDir, 'stale-editor-conflict.jpg'), quality:76});
           await assertProjection(guests, link, revision + 1, icon, null);
           const {authorization} = await sent.allHeaders();
           const staleWrite = await context.request.post(sent.url(), {
@@ -440,10 +441,24 @@ try {
 
           await tools(second).click();
           await second.locator('button.rotate-map-button').click();
-          await openRoom(second);
-          assert.equal(await invite(second).getAttribute('href'), link);
+          let committed;
+          await second.route('**/open', async route => {
+            if (!isEdit(route.request())) return route.continue();
+            committed = (await route.fetch()).status();
+            await route.abort();
+          });
+          const lost = second.waitForEvent('requestfailed', {predicate:isEdit});
+          await gameEntry(second).click();
+          await lost;
+          assert.equal(committed, 200);
           await assertProjection(guests, link, revision + 2, icon, null);
           for (const guest of guests) assert.equal((await readGuest(guest)).rotated, true);
+          await roomEditor.getByRole('button', {name: /Загрузить карту комнаты|Load room map/}).click();
+          await invite(roomEditor).waitFor();
+          assert.equal(await invite(roomEditor).getAttribute('href'), link);
+          assert.equal(await masterPoi(roomEditor).getAttribute('href'), icon);
+          await assertProjection(guests, link, revision + 2, icon, null);
+          await roomEditor.screenshot({path:join(evidenceDir, 'confirmed-map-restored.jpg'), quality:76});
           continue;
         }
 

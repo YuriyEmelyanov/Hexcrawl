@@ -16605,6 +16605,8 @@ export function App() {
     setVttCommandBusy(true);
     try {
       await withVttMapEditLock(url, vttKey, async () => {
+        await recoverVttMapEdit(url, vttKey, isCurrent);
+        if (!isCurrent()) return;
         const binding = parseVttMapBinding(await readVttRoomMap(url, vttKey));
         if (!binding || !isCurrent()) return;
         const {save} = binding;
