@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-programmer-HX078-overlapping-ford-0800",
+  "run_id": "2026-12-01-reviewer-HX078-shared-editor-layout",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "review_ready_first_slice_ac03",
+  "status": "changes_requested_existing_editor_layout",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-11-11",
@@ -58,14 +58,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
-  "next_role": "reviewer",
+  "current_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Проверяющему независимо принять точный SHA 96e32f5 по спецификации первого выпуска. За один проход сверить восстановление обеих дорог, оба порядка одиночного брода, соседний рисунок, комнату двух игроков и сводную приёмку пакета. После приёмки показать фактический результат и подготовить отдельное согласование проверки обновлённого пилота Sites.",
+  "next_step": "Программисту на app.hexcrawl.ru переключать «Hexcrawl» внутри той же карты и панели. Сквозная приёмка: открыть сайт, включить игровые действия, изменить карту штатным инструментом прямо в комнате, подтвердить один ход и показать результат двум игрокам по прежней ссылке.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -76,7 +76,7 @@
   "tree_sha": "389a5b7c8a46143c282ca5f53e174bf96c2a21b8",
   "checks_status": "success",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46580291000",
-  "review_verdict": "pending",
+  "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -158,7 +158,7 @@
   "score_update_task_id": "HX-BL-074",
   "score_update_release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
-  "role_selection_reason": "У HX-BL-078 открыт подтверждённый дефект AC03 в утверждённом первом выпуске. Задача и слот программиста свободны по реестру и предыдущей передаче. Решение владельца ставит согласованный HX-BL-068 после VTT.",
+  "role_selection_reason": "Прямое уточнение владельца к готовому кандидату PR №522 и действующий контракт общего отображения. Свободный слот задачи.",
   "score_update_result_ref": "agent-work/results/2026-11-27-reviewer-PR520-score-1446.json",
   "score_update_completed_at": "2026-11-27T11:48:51.340Z",
   "score_update_delta": 0.4938271604938272,
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-01T04:59:13.505Z",
+      "checked_at": "2026-12-01T05:30:37.892Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "checked_at": "2026-12-01T05:20:18.882Z",
+      "checked_at": "2026-12-01T05:35:48.596Z",
       "is_enabled": true,
       "status": "checked",
       "method": "automations.peek"
@@ -198,7 +198,7 @@
       "severity": "blocking"
     }
   ],
-  "current_review_score_assessment_status": "pending_independent_acceptance",
+  "current_review_score_assessment_status": "insufficient_evidence",
   "target_audience_research": {
     "model_version": "1.1",
     "model_max_points": 25,
@@ -689,8 +689,8 @@
     "recovery": "Stable generation draw order and corrected destination fixture"
   },
   "review_request": null,
-  "reviewed_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
-  "current_review_score_assessment_ref": null,
+  "reviewed_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
   "automatic_measurement_rerun_allowed": false,
   "repeat_review_requires": "Final full combined DETAIL1 exact SHA after import/activation/UI and required before/after presentation; no acceptance inherited from separate CLASSIFY1 review.",
   "blocked_task_handoffs": {
@@ -790,7 +790,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T05:20:18.882Z",
+  "updated_at": "2026-12-01T05:35:48.596Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1040,7 +1040,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1417,7 +1417,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-shared-editor-layout-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2247,7 +2247,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
     "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json"
   },
-  "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-mixed-ford-81bba41.json",
+  "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
   "previous_review_score_assessment_ref": "agent-work/evidence/HX-BL-076/poi-open/40aae78/review/score-assessment.json",
   "previous_independent_reviewer_automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -2463,7 +2463,7 @@
   "current_stage_id": "VTT-FIRST",
   "implementation_started": true,
   "current_stage_release_approved": true,
-  "review_ready": true,
+  "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "task_id": "HX-BL-078",
@@ -6517,7 +6517,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-overlapping-ford-0800.json",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7298,7 +7298,7 @@
   "private_tree_sha": null,
   "current_private_package": null,
   "next_programmer_step_ref": "agent-work/handoffs/2026-11-15-manual-programmer-GEO2-mixed-seams.json",
-  "review_request_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
+  "review_request_ref": null,
   "programmer_complete": true,
   "current_programmer_result_ref": "agent-work/results/2026-12-01-programmer-HX078-overlapping-ford-0800.json",
   "reviewed_private_sha": null,
@@ -7319,8 +7319,8 @@
     ],
     "actual_UI_shown_in_chat": true
   },
-  "fix_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-mixed-ford-81bba41-programmer.json",
-  "role": "programmer",
+  "fix_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-shared-editor-layout-programmer.json",
+  "role": "reviewer",
   "latest_result_ref": "agent-work/results/2026-11-30-programmer-HX078-ford-dedup-2300.json",
   "checks": {
     "status": "passed",
@@ -7592,7 +7592,7 @@
     }
   },
   "overview_owner_direction_ref": "agent-work/proposals/2026-11-09-hex-scale-owner-direction.json",
-  "previous_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-mixed-ford-81bba41.json",
+  "previous_result_ref": "agent-work/results/2026-12-01-programmer-HX078-overlapping-ford-0800.json",
   "last_strategy_queue_extension": {
     "run_id": "2026-11-09T0304-strategist-BASE1-proposal",
     "result_ref": "agent-work/results/2026-11-09T0304-strategist-BASE1-proposal.json",
@@ -7874,7 +7874,7 @@
       }
     ]
   },
-  "current_role_result": "В старой комнате брод восстанавливается одним штрихом и сохраняет тип первого участка, как в редакторе. В браузере подтверждены оба порядка смешанной копии и оба способа восстановления. Старая ссылка, позиция, история, ревизия и неподтверждённый ход сохранены. Полный браузерный набор VTT и сборка Sites прошли локально.",
+  "current_role_result": "Подтверждена отдельная игровая страница и отсутствие штатных инструментов редактирования на экране игры. Направление исправления: игровой режим и редактирование на общей карте редактора.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
   "execution_running": false,
@@ -8331,7 +8331,7 @@
     "Scribd_uploaded": false
   },
   "task_id": "HX-BL-078",
-  "review_completed": false,
+  "review_completed": true,
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
@@ -10071,7 +10071,7 @@
     }
   },
   "source_branch": "feature/hx-bl-061-smooth-bends",
-  "claim_completed_ref": "agent-work/claims/2026-12-01-programmer-HX078-overlapping-ford-0800.json",
+  "claim_completed_ref": "agent-work/claims/2026-12-01-reviewer-HX078-shared-editor-layout.json",
   "actual_full_UI_pending": false,
   "latest_DETAIL1_grid_focus": {
     "run_id": "2026-11-11T0804-programmer-DETAIL1-focus",
@@ -14052,7 +14052,7 @@
   "source_work_remaining_confirmed_blockers": [],
   "scope_interview_gate": "Not required for the existing approved GEO2-v2 implementation under explicit owner direction; new release-boundary drafts were not adopted as a mandatory gate.",
   "release_ready": false,
-  "confirmed_publication_blocker": null,
+  "confirmed_publication_blocker": "HX078-AC01-EDITOR-MODE",
   "remaining_forecast": {
     "runs": [
       2,
@@ -14155,7 +14155,7 @@
     "old_queues_superseded": true,
     "updated_at": "2026-11-15T20:46:38.231Z"
   },
-  "execution_state": "review_ready_first_slice_ac03",
+  "execution_state": "changes_requested_existing_editor_layout",
   "latest_PR503_score": {
     "result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json",
     "release_sha": "b7d0a5637ac5980efc8b91ed425dd7bab5577c8f",
@@ -15158,8 +15158,8 @@
     }
   ],
   "task_status": "review_ready",
-  "current_result_ref": "agent-work/results/2026-12-01-programmer-HX078-overlapping-ford-0800.json",
-  "result_commit_sha": "1e2c838cd781278761cb27a6f0c2d561140fe70c",
+  "current_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+  "result_commit_sha": "5528b9c51537e8a464cdea78ffd2aac1199bedf1",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
   "execution_lock_generation": 1177,
@@ -15447,7 +15447,7 @@
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-18-HX-BL-021-snow-biomes.json",
     "recorded_at": "2026-11-18T10:44:51.514Z"
   },
-  "review_status": "review_ready_first_slice_ac03",
+  "review_status": "changes_requested_existing_editor_layout",
   "prior_review_ref": "agent-work/evidence/HX-BL-021-F1/review-fff2dfa/review.json",
   "review_ref": "agent-work/results/2026-11-24T0300-reviewer-HX062.json",
   "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release1-18a0f5e/score-assessment.json",
@@ -16522,6 +16522,7 @@
     "L3": null
   },
   "open_review_findings": [
+    "HX078-AC01-EDITOR-MODE",
     "HX078-AC03-FORD-LEGACY-RESUME"
   ],
   "review_findings": [
@@ -16644,7 +16645,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "execution_lock_release_commit": "3a86e9ddebefcaa5925c5ba3ca3257a9a2c7e72a",
+  "execution_lock_release_commit": "63ac1803a7d85dafe12d2f45d6623c675d33a804",
   "ci_checkout": "e5a1f57c7ea8f45a4c61a06a5a39c50ba8d59b55",
   "measurements_ref": "agent-work/results/2026-11-22T2258-reviewer-HX061.json",
   "visual_ref": "agent-work/evidence/HX-BL-061-F1/a9253b2/bridge-mouth.jpg",
@@ -17166,7 +17167,7 @@
     }
   ],
   "preserved_active_interview": null,
-  "review_ready_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "review_ready_sha": null,
   "latest_HX_BL_073_implementation": {
     "task_id": "HX-BL-073",
     "role": "programmer",
@@ -17189,7 +17190,7 @@
     "fix_ref": "HX073-RV02-01",
     "result_commit_sha": "1130452c25d43e07a1454b5b8991655671a0bc9e"
   },
-  "reviewed_head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+  "reviewed_head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
   "latest_HX_BL_073_review": {
     "task_id": "HX-BL-073",
     "role": "reviewer",
@@ -21595,9 +21596,9 @@
     "handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
-  "claim_generation": 1185,
+  "claim_generation": 1188,
   "claim_status": "completed",
-  "execution_registry_revision": 1186,
+  "execution_registry_revision": 1190,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
     "verdict": "changes_requested",
@@ -23332,5 +23333,16 @@
     "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
     "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46580291000",
     "addressed_finding": "HX078-AC03-FORD-LEGACY-RESUME"
+  },
+  "prior_review_ready_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "owner_ui_clarification_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
+  "owner_ui_feedback_id": "HX-FB-025",
+  "owner_ui_contract": "app.hexcrawl.ru сразу открывает единый VTT. «Hexcrawl» меняет доступные действия с текущей картой в штатной панели. Адрес, документ, камера и активная комната сохраняются. Штатные инструменты редактирования доступны мастеру во время игры.",
+  "latest_HX_BL_078_existing_editor_layout": {
+    "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+    "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
+    "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-shared-editor-layout-programmer.json",
+    "status": "changes_requested_existing_editor_layout"
   }
 }
