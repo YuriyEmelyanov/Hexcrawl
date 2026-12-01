@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-programmer-HX078-main-only-release",
+  "run_id": "2026-12-01-programmer-HX078-publish-main-PR523",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "exact_main_candidate_accepted_awaiting_owner_release_approval",
+  "status": "production_main_verified_score_update_pending",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Получить отдельное разрешение на PR №523, SHA 41cd333c. Слить точный пакет в main, сверить дерево и исходный SHA. Выложить сборку из main в текущий Sites и перепроверить боевой адрес и сохранение состояния комнат.",
+  "next_step": "Проверяющему закрыть учёт VTT по 1.3-rc8 для ранее опубликованной сборки и PR №523 как отдельных событий без повторного начисления, включая нулевую дельту для заголовка при подтверждении.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -156,7 +156,7 @@
   },
   "score_update_status": "pending",
   "score_update_task_id": "HX-BL-078",
-  "score_update_release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+  "score_update_release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
   "role_selection_reason": "Скриншот владельца подтвердил CNAME, проверяем появление новой сборки и TLS на боевом домене.",
   "score_update_result_ref": null,
@@ -172,15 +172,15 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-01T17:24:13.607Z",
       "status": "checked",
       "is_enabled": true,
+      "checked_at": "2026-12-01T17:53:16.449Z",
       "method": "automations.peek"
     },
     "end": {
       "status": "checked",
       "is_enabled": true,
-      "checked_at": "2026-12-01T17:48:03.429Z",
+      "checked_at": "2026-12-01T18:00:02.307Z",
       "method": "automations.peek"
     },
     "restoration_attempted": false,
@@ -789,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T17:48:35.840Z",
+  "updated_at": "2026-12-01T18:03:35.450Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1045,7 +1045,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/production.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1422,7 +1422,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": null,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-main-only-release.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-publish-main-PR523.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2295,8 +2295,8 @@
     "score_update_handoff_ref": "agent-work/handoffs/2026-11-06-PR490-release-score.json",
     "full_editor_ready": false
   },
-  "release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-  "score_update_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
+  "release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "score_update_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-publish-main-PR523.json",
   "latest_feedback_event": {
     "feedback_id": "HX-FB-014",
     "task_id": "HX-BL-051",
@@ -2361,7 +2361,7 @@
   "parent_spec_version": "2.3",
   "test_change_summary_ref": "agent-work/evidence/HX-BL-061-F1/3c577a0/verification.json",
   "programmer_score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/score-evidence.json",
-  "completed_claim_result_ref": "agent-work/results/2026-11-25T1744-programmer-PR517-single-POI.json",
+  "completed_claim_result_ref": "agent-work/results/2026-12-01-programmer-HX078-publish-main-PR523.json",
   "review_evidence_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/verification.json",
   "github_review_state": "COMMENTED",
   "independent_reviewer_automation_health_ref": "agent-work/evidence/PR496-owner-corrections-0838/reviewer/3aff650/automation.json",
@@ -2434,7 +2434,7 @@
       }
     }
   },
-  "release_result_ref": "agent-work/results/2026-11-27-programmer-PR520-publication.json",
+  "release_result_ref": "agent-work/results/2026-12-01-programmer-HX078-publish-main-PR523.json",
   "process_analysis_ref": "agent-work/proposals/2026-10-31-development-process-review.md",
   "process_analysis_status": "recommendations_only_not_implemented",
   "previous_score_update_result_ref": "agent-work/results/2026-10-29-strategist-score-HX-BL-023-E1-8f7d172.json",
@@ -2461,7 +2461,7 @@
   },
   "next_approved_stage_handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
   "authorization_status": "Approved F1 implemented; independent review of exact SHA is next.",
-  "completed_at": "2026-12-01T15:03:36.799Z",
+  "completed_at": "2026-12-01T18:00:51.882Z",
   "score_changed": false,
   "next_stage_id": "POI-OPEN-COARSE",
   "score_evidence_updated": true,
@@ -4287,7 +4287,7 @@
     "materials_commit_sha": "317189e45278245dfced11645c528b5bff8320a9",
     "result_ref": "agent-work/results/2026-11-04-developer-HX-BL-023-E5-solver.json"
   },
-  "stage_id": "VTT-FIRST",
+  "stage_id": "VTT-FIRST-MAIN-INTEGRATION",
   "release_approved": true,
   "ui_actual_shown": true,
   "ui_actual_responsible": "programmer",
@@ -6017,7 +6017,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-main-only-release.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-publish-main-PR523.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7835,7 +7835,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-main-only-release.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-publish-main-PR523.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -10092,7 +10092,7 @@
     "product_routing_unchanged": true
   },
   "latest_PR496_CI_retry_claim_ref": "agent-work/claims/2026-11-11T1803-programmer-PR496-CI-retry.json",
-  "next_actor": "programmer",
+  "next_actor": "reviewer",
   "publication_authorized": true,
   "previous_root_release_approval_before_PR496": {
     "task_id": "HX-BL-054",
@@ -10388,7 +10388,7 @@
     "handoff_ref": "agent-work/handoffs/2026-11-11-ONE-MILE1-split-analysis.json"
   },
   "latest_analyst_result_ref": "agent-work/results/2026-11-24T1300-analyst-HX067.json",
-  "acceptance_ref": "agent-work/evidence/HX-BL-058-F1/review-d70366e/review.json",
+  "acceptance_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/verification.json",
   "authority_ref": "agent-work/decisions/owner-decision-2026-11-20-smooth-river-road-bends.json",
   "target_pr": 512,
   "separate_pr_status": "draft_App_backend_wired_frontend_in_progress",
@@ -11255,7 +11255,7 @@
     "head_sha": "33b362caeb536a265f30323fdf0e942b481306b1",
     "status": "checkpoint_saved_GEO2_finite_water_in_progress"
   },
-  "next_step_authorization": "awaiting_owner_release_approval_exact_head",
+  "next_step_authorization": "authorized_verified_production_score_update",
   "activation": false,
   "latest_GEO2_storage_verification": {
     "source_head": "cea2f93266913303833ef09477bc8f0c33be63d3",
@@ -14616,7 +14616,7 @@
     "review_ref": "agent-work/evidence/HX-BL-059-review-58b91df/review.json",
     "score_assessment_ref": "agent-work/evidence/HX-BL-059-review-58b91df/score-assessment1.2.json"
   },
-  "release_tree_sha": "3d5f640c21fbff3f62feab7e892a7ff47dc120e2",
+  "release_tree_sha": "f601eb6f2c403e2b231b294521ec43b254f0dc3e",
   "publication_verified": true,
   "next_approved_task_id": "HX-BL-062",
   "latest_PR505_release": {
@@ -17206,7 +17206,7 @@
     "execution_running": false,
     "completed_at": "2026-11-25T15:08:38Z"
   },
-  "score_update_pr": 522,
+  "score_update_pr": 523,
   "score_update_level": "L1",
   "score_update_level_points": 212.79061577987846,
   "published_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
@@ -23231,9 +23231,9 @@
   "release_preview_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/verification.json",
   "production_domain_binding": {
     "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
-    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
-    "source_commit_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
-    "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_982dd95d144881919c4e40ced191244c",
+    "source_commit_sha": "7aedde7008ea1740eb78a49443e1d9db5b3f492d",
+    "site_deployment_id": "appgdep_6b0f0ad4696881918c591c9853a73470",
     "domain_id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
     "hostname": "app.hexcrawl.ru",
     "status": "pending",
@@ -23270,22 +23270,22 @@
     },
     "txt_dns_verified": true,
     "txt_verified_at": "2026-12-01T14:31:06.975Z",
-    "sites_last_checked": "2026-12-01T15:01:55.939114+00:00",
+    "sites_last_checked": "2026-12-01T18:00:02.307Z",
     "site_public_ready": true,
-    "exact_source_verified": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "exact_source_verified": true,
     "anonymous_https_status": 200,
     "owner_reported_cname_saved": true,
     "public_resolver_new_cname_observed": true,
     "existing_prod_https": 200,
     "registrar_cname_confirmed_by_owner_screenshot": true,
     "public_dns_routes_mixed": true,
-    "accepted_bundle_on_production_verified": false
+    "accepted_bundle_on_production_verified": true
   },
   "production_cutover_authorized": true,
-  "production_cutover_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
-  "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-room-smoke.json",
-  "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/production-room-smoke.json",
-  "production_cutover_status": "production_browser_verified",
+  "production_cutover_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR523-main-production.json",
+  "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-publish-main-PR523.json",
+  "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/production.json",
+  "production_cutover_status": "production_main_verified",
   "production_blocker": null,
   "latest_analyst_reserve": {
     "run_id": "2026-12-01-analyst-HX064-marine-map-continuity",
@@ -23359,10 +23359,10 @@
     "execution_gate_task_id": "HX-BL-078"
   },
   "publication_verified_at": "2026-12-01T17:04:25.223Z",
-  "production_release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
-  "production_release_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-  "production_site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
-  "production_site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+  "production_release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "production_release_head_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+  "production_site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_982dd95d144881919c4e40ced191244c",
+  "production_site_deployment_id": "appgdep_6b0f0ad4696881918c591c9853a73470",
   "production_main_only_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-main-only-production.json",
   "main_release_candidate": {
     "pr": 523,
@@ -23372,12 +23372,32 @@
     "branch": "agent/hx078-main-release",
     "tree_sha": "f601eb6f2c403e2b231b294521ec43b254f0dc3e",
     "already_accepted_baseline_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
-    "status": "exact_main_candidate_accepted_awaiting_owner_release_approval",
+    "status": "production_verified",
     "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46703584689",
     "evidence_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/verification.json",
     "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-main-only-production.json",
     "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-main-only-release.json",
-    "release_authorized": false
+    "release_authorized": true,
+    "main_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "release_tree_sha": "f601eb6f2c403e2b231b294521ec43b254f0dc3e",
+    "site_source_sha": "7aedde7008ea1740eb78a49443e1d9db5b3f492d",
+    "site_source_tree_sha": "5eae6e8ef94251ec6be986b42328d7f2614a2714",
+    "site_project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_982dd95d144881919c4e40ced191244c",
+    "site_version_number": 2,
+    "site_deployment_id": "appgdep_6b0f0ad4696881918c591c9853a73470",
+    "previous_site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "published_at": "2026-12-01T17:58:56.209919+00:00",
+    "app_url": "https://app.hexcrawl.ru/",
+    "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR523-main-production.json"
   },
-  "previous_post_publication_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json"
+  "previous_post_publication_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
+  "previous_score_pending_release": {
+    "release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "pr": 522,
+    "role": "reviewer",
+    "status": "pending",
+    "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json"
+  }
 }
