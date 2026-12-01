@@ -303,3 +303,47 @@ export function routesAt(routes, position, visibleMarks) {
   }
   return visible;
 }
+
+// Group explicitly disclosed artwork by hex so revisiting one section can
+// replace that section without refreshing still-hidden geometry elsewhere.
+export function artworkAtCells(cells, {pois, marks, routes}) {
+  const poiByCell = Map.groupBy(pois, ({q, r}) => `${q},${r}`);
+  const candidates = new Map();
+  const add = (coord, group, artwork) => {
+    if (!candidates.has(coord)) candidates.set(coord, {pois: poiByCell.get(coord) ?? [], marks: new Set(), routes: new Set()});
+    candidates.get(coord)[group].add(artwork);
+  };
+  const index = (points, group, item) => {
+    const [a, b = a] = points;
+    const r0 = Math.ceil((Math.min(a[1], b[1]) - HEX_SIZE) / (1.5 * HEX_SIZE));
+    const r1 = Math.floor((Math.max(a[1], b[1]) + HEX_SIZE) / (1.5 * HEX_SIZE));
+    const width = Math.sqrt(3) * HEX_SIZE;
+    // Range over stored cells for very long strokes. Bounds come from map
+    // artwork and are never used to allocate an unbounded coordinate grid.
+    if (r1 - r0 > cells.size || Math.abs(a[0] - b[0]) / width > cells.size ||
+        !Number.isSafeInteger(r0) || !Number.isSafeInteger(r1)) {
+      for (const coord of cells.keys()) add(coord, group, item);
+      return;
+    }
+    for (let r = r0; r <= r1; r++) {
+      const q0 = Math.ceil(Math.min(a[0], b[0]) / width - r / 2 - .5000001);
+      const q1 = Math.floor(Math.max(a[0], b[0]) / width - r / 2 + .5000001);
+      if (!Number.isSafeInteger(q0) || !Number.isSafeInteger(q1)) continue;
+      for (let q = q0; q <= q1; q++) {
+        const coord = `${q},${r}`;
+        if (cells.has(coord)) add(coord, group, item);
+      }
+    }
+  };
+  for (const coord of poiByCell.keys()) candidates.set(coord, {pois: poiByCell.get(coord), marks: new Set(), routes: new Set()});
+  for (const mark of marks) index([[mark.x, mark.y]], 'marks', mark);
+  for (const route of routes) {
+    for (let i = 1; i < route.points.length; i++) index([route.points[i - 1], route.points[i]], 'routes', route);
+  }
+  return [...candidates].flatMap(([coord, area]) => {
+    const position = cells.get(coord);
+    const marks = marksAt([...area.marks], position);
+    const routes = routesAt([...area.routes], position, marks);
+    return area.pois.length || marks.length || routes.length ? [[coord, {pois: area.pois, marks, routes}]] : [];
+  });
+}

@@ -173,3 +173,41 @@ test('a mixed visibility update applies atomically and only exposes selected art
   assert.equal(roomView(hidden, false).routes.length, 0);
   assert.deepEqual(roomView(hidden, false).position, state.position);
 });
+
+test('the room remembers only disclosed artwork through a route, map edits, and restart', async () => {
+  const icon = '/poi/v2/land/village.svg';
+  const makePoint = (label, id) => ({q: 1, r: 0, icon, fill: '#112233', label,
+    visibilityKey: 'poi:' + id, discovery: 'passage'});
+  const trail = {kind: 'trail', width: 2, points: [[25, 6], [70, 6], [150, 6]], visibilityKey: 'road:trail'};
+  const legacy = restoreRoom({
+    cells: [0, 1, 2, 3, 4, 8].map(q => ({q, r: 0, biome: 'forest', height: 1, water: null})),
+    state: {position: {q: 0, r: 0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
+    history: ['0,0', '8,0'], masterKey: 'm'.repeat(32), playerPath: '/play/' + 'p'.repeat(22),
+    mapDigest: '0'.repeat(64), crossingArtworkVersion: 5,
+    routes: [trail], marks: [], pois: [makePoint('Old village', 'old')]
+  }, new Set([icon]));
+  const step = (room, kind, options = {}, master = true) =>
+    nextRoom(room, {kind, revision: room.state.revision, ...options}, master, {});
+  const move = async (room, route) => step(await step(room, 'propose-route', {route}), 'confirm');
+  assert.equal(await step(legacy, 'set-visibility-mode', {mode:'remembered'}, false), null);
+  assert.equal(roomView(legacy, false).visibilityMode, 'current');
+  const travelled = await move(legacy, [0, 0, 0, 0]);
+  assert.equal(roomView(travelled, false).pois.length, 0);
+  const opened = await step(travelled, 'set-visibility-mode', {mode:'remembered'});
+  const olderView = roomView(opened, false);
+  assert.deepEqual(olderView.pois.map(point => point.label), ['Old village']);
+  assert.ok(olderView.rememberedKeys.includes('1,0'));
+  assert.ok(!olderView.cells.some(cell => cell.q === 8), 'historical coordinates alone disclose nothing');
+  assert.ok(!JSON.stringify(olderView).includes('visibilityKey'));
+  const changed = editedRoom(opened, {...opened, pois: new Map([['1,0', [makePoint('New ruins', 'new')]]]),
+    routes: [], mapDigest: '1'.repeat(64)}, opened.state.revision, '3526d771-4654-4c12-ae0c-806fd84218eb');
+  assert.deepEqual(roomView(changed, false).pois, olderView.pois);
+  assert.deepEqual(roomView(changed, false).routes, olderView.routes);
+  const restored = restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(changed))), new Set([icon]));
+  assert.equal(restored.playerPath, legacy.playerPath);
+  assert.deepEqual(roomView(restored, false), roomView(changed, false));
+  const returned = await move(restored, [3, 3, 3]);
+  assert.deepEqual(roomView(returned, false).pois.map(point => point.label), ['New ruins']);
+  const nowOnly = await step(returned, 'set-visibility-mode', {mode:'current'});
+  assert.equal(roomView(nowOnly, false).routes.length, 0, 'the revisited hex no longer shows the removed route');
+});

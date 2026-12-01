@@ -503,7 +503,8 @@ type Biome = {
   heightLevel: RegionHeightLevel;
 };
 
-type VttRoomSnapshot = {schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
+type VttVisibilityMode = 'current' | 'remembered';
+type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
@@ -512,6 +513,7 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
     typeof value.revision === 'number' && Number.isSafeInteger(value.revision) && value.revision >= 0 &&
     typeof value.rotated === 'boolean' && typeof value.mapMode === 'string' &&
     ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
+    (value.visibilityMode === undefined || value.visibilityMode === 'current' || value.visibilityMode === 'remembered') &&
     Array.isArray(value.history) && value.history.every(key => typeof key === 'string');
 }
 
@@ -15988,7 +15990,7 @@ export function App() {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
     routes?: {visibilityKey?: string; points: [number, number][]}[];
     pois?: (AxialHex & {visibilityKey?: string; label?: string})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    currentKeys: string[]; history: string[]; playerPath: string | null; playerUrl?: string;
+    visibilityMode: VttVisibilityMode; currentKeys: string[]; history: string[]; playerPath: string | null; playerUrl?: string;
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -16023,8 +16025,8 @@ export function App() {
     if (activeVttKey.current !== key) return;
     setVttView(previous => previous && previous.revision >= view.revision ? previous : view);
     setVttConnected(true);
-    const {position, revision, rotated, mapMode, history} = view;
-    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history});
+    const {position, revision, rotated, mapMode, history, visibilityMode} = view;
+    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history, visibilityMode});
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
@@ -18680,6 +18682,18 @@ export function App() {
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
+      <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Видимость карты игроков' : 'Player map visibility'}>
+        <button type="button" className="secondary" data-vtt-view-mode="current"
+          aria-pressed={(confirmedVtt?.visibilityMode ?? 'current') === 'current'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'current'}
+          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'current'})}>
+          {language === 'ru' ? 'Сейчас' : 'Now'}
+        </button>
+        <button type="button" className="secondary" data-vtt-view-mode="remembered"
+          aria-pressed={confirmedVtt?.visibilityMode === 'remembered'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'remembered'}
+          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'remembered'})}>
+          {language === 'ru' ? 'Сейчас и ранее' : 'Now and earlier'}
+        </button>
+      </div>
       <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady}
         onClick={() => {
           setVttRouteMode(active => !active);

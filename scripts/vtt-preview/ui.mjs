@@ -155,6 +155,7 @@ function draw(next) {
   const fit = master && (!view || view.rotated !== next.rotated);
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
   view = next;
+  map.dataset.visibilityMode = next.visibilityMode ?? 'current';
   position.value = key(next.position);
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
@@ -384,8 +385,8 @@ async function applyRoomView(next) {
     delete progress.dataset.error;
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines} = next;
-      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines};
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
+      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;

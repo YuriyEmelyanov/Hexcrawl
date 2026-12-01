@@ -221,6 +221,7 @@ try {
   await master.locator('[data-vtt-confirm]').click();
   await Promise.all([waitPosition(master, '0,0'), waitPosition(player, '0,0')]);
 
+  let rememberedPoint;
   // Extend the same room in a second guest profile, using clicks on the map.
   const routeGuestContext = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
   try {
@@ -326,7 +327,43 @@ try {
     assert.deepEqual(hidden.position, shown.position);
     await pickMapTargets();
     await changeVisibility(master.getByRole('button', {name: /^(Авто|Auto)$/}));
+    await pickMapTargets();
+    await changeVisibility(master.locator('[data-vtt-visibility-show]'));
+    await pickMapTargets();
+    await changeVisibility(master.getByRole('button', {name: /^(Авто|Auto)$/}));
     await master.locator('[data-vtt-visibility-select]').click();
+    const current = await guestState(player);
+    rememberedPoint = shown.pois.find(point => !current.pois.some(visible => visible.q === point.q && visible.r === point.r));
+    assert.ok(rememberedPoint, 'the selected remote point leaves the current projection after Auto');
+    const memoryMode = master.locator('[data-vtt-view-mode="remembered"]');
+    await master.route('**/state', async route => {
+      if (route.request().method() === 'POST') await route.fulfill({status:503, json:{error:'Room storage unavailable'}});
+      else await route.continue();
+    });
+    try {
+      await memoryMode.click();
+      await game(master).getByRole('alert').waitFor();
+      assert.equal((await guestState(player)).revision, current.revision);
+      assert.equal(await memoryMode.getAttribute('aria-pressed'), 'false');
+    } finally {
+      await master.unroute('**/state');
+    }
+    const expectMode = async (mode, expectedPoint) => {
+      await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${mode}"]`).waitFor()));
+      const view = await guestState(player);
+      assert.deepEqual(await guestState(routeGuest), view);
+      assert.equal(view.visibilityMode, mode);
+      assert.equal(view.pois.some(point => point.q === rememberedPoint.q && point.r === rememberedPoint.r), expectedPoint);
+      assert.ok(['history', 'mapMemory', 'visibilityOverrides', 'masterLines'].every(field => !Object.hasOwn(view, field)));
+      return view;
+    };
+    await changeVisibility(memoryMode);
+    await expectMode('remembered', true);
+    await master.screenshot({path: join(evidenceDir, 'memory-mode-master.jpg'), quality: 78});
+    await routeGuest.screenshot({path: join(evidenceDir, 'memory-mode-player.jpg'), quality: 78});
+    await changeVisibility(master.locator('[data-vtt-view-mode="current"]'));
+    await expectMode('current', false);
+    await changeVisibility(memoryMode);
   } finally {
     await routeGuestContext.close();
   }
@@ -360,6 +397,12 @@ try {
     waitPosition(secondMaster, '1,1'), waitPosition(secondPlayer, '1,1')
   ]);
   assert.equal(player.url(), playerLink, 'the player keeps the same HTTPS room link after restart');
+  await player.locator('[data-visibility-mode="remembered"]').waitFor();
+  assert.ok(await player.locator(`[data-poi="${rememberedPoint.q},${rememberedPoint.r}"]`).count(),
+    'a remembered point survives service restart and is still drawn');
+  assert.equal(await secondPlayer.locator('[data-visibility-mode="current"]').count(), 1);
+  await master.locator('[data-vtt-view-mode="current"]').click();
+  await player.locator('[data-visibility-mode="current"]').waitFor();
   assert.equal(secondPlayer.url(), secondPlayerLink, 'the second room keeps its own player link after restart');
   assert.ok(await player.locator('[data-cell]').count() < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count(),
     'the player still receives only the authorised projection');
