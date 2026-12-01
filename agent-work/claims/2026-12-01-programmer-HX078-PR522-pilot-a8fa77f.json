@@ -10,11 +10,11 @@
   "generation": 1225,
   "acquired_at": "2026-12-01T10:25:46.732Z",
   "heartbeat_at": "2026-12-01T10:25:46.732Z",
-  "status": "active",
+  "status": "completed",
   "programmer_slot": true,
   "scope": "Выкладка согласованного пакета в существующий пилот Sites с текущей аудиторией и проверка доступных этапов.",
-  "state": "pilot_placement_in_progress",
-  "execution_running": true,
+  "state": "completed",
+  "execution_running": false,
   "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-PR522-pilot-a8fa77f.json",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -25,7 +25,18 @@
       "method": "automations.peek"
     },
     "end": {
-      "status": "pending"
-    }
-  }
+      "checked_at": "2026-12-01T10:32:02.828Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek",
+      "timezone": "Europe/Moscow"
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "outcome": "sites_pilot_deployed_guest_access_blocked",
+  "completed_at": "2026-12-01T10:33:04.326Z",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f-reviewer.json"
 }
