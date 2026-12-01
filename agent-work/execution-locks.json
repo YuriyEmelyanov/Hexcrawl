@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1260,
+  "revision": 1261,
   "state": "active",
   "owners": [
     {
@@ -24,21 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-public-Sites-cutover-preflight",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1259,
-      "acquired_at": "2026-12-01T14:38:00.408Z",
-      "heartbeat_at": "2026-12-01T14:38:00.408Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Открыть доступ игроков к согласованной версии Sites для выпуска на app, сверить публичный HTTPS и передать точную замену CNAME для Рег.ру."
     }
   ],
   "history": [
@@ -11630,6 +11615,28 @@
       "outcome": "rolling_reddit_communities_applied",
       "result_ref": "agent-work/research/runs/2026-12-01-reddit-communities-143150.json",
       "artifact_commit_sha": "5fa10d17bad4f5d963bacacfc9b75b7d9e8beb03"
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-public-Sites-cutover-preflight",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
+      "branch": "agent/hx078-f11-resume",
+      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "generation": 1259,
+      "acquired_at": "2026-12-01T14:38:00.408Z",
+      "heartbeat_at": "2026-12-01T14:38:00.408Z",
+      "status": "completed",
+      "programmer_slot": true,
+      "scope": "Открыть доступ игроков к согласованной версии Sites для выпуска на app, сверить публичный HTTPS и передать точную замену CNAME для Рег.ру.",
+      "state": "completed",
+      "completed_at": "2026-12-01T14:39:50.677Z",
+      "released_at": "2026-12-01T14:41:50.647Z",
+      "outcome": "production_sites_public_verified_awaiting_reg_ru_cname",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-public-Sites-cutover-preflight-manual-cname.json",
+      "artifact_commit_sha": "3109718b0189679be80b511e093b662daa6cb266"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11651,37 +11658,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T14:39:25.182Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-01-programmer-HX078-public-Sites-cutover-preflight",
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
-    "branch": "agent/hx078-f11-resume",
-    "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "generation": 1259,
-    "acquired_at": "2026-12-01T14:38:00.408Z",
-    "heartbeat_at": "2026-12-01T14:38:00.408Z",
-    "status": "active",
-    "programmer_slot": true,
-    "scope": "Открыть доступ игроков к согласованной версии Sites для выпуска на app, сверить публичный HTTPS и передать точную замену CNAME для Рег.ру."
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-public-Sites-cutover-preflight",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1259,
-      "acquired_at": "2026-12-01T14:38:00.408Z",
-      "heartbeat_at": "2026-12-01T14:38:00.408Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Открыть доступ игроков к согласованной версии Sites для выпуска на app, сверить публичный HTTPS и передать точную замену CNAME для Рег.ру."
-    }
-  ]
+  "updated_at": "2026-12-01T14:41:50.647Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
