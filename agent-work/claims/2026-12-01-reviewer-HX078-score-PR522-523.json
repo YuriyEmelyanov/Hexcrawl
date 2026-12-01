@@ -10,7 +10,7 @@
   "heartbeat_at": "2026-12-01T19:06:59.416Z",
   "lease_expires_at": "2026-12-01T21:06:59.416Z",
   "generation": 1288,
-  "status": "active",
+  "status": "completed",
   "programmer_slot": false,
   "stage": "Post-release score accounting for exact PR522/523 deployments",
   "scope": [
@@ -19,7 +19,7 @@
     "agent-work/evidence/HX-BL-078/",
     "agent-work/latest.json"
   ],
-  "execution_running": true,
+  "execution_running": false,
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -28,12 +28,27 @@
       "status": "checked",
       "is_enabled": true,
       "error": null
-    }
+    },
+    "end": {
+      "checked_at": "2026-12-01T19:10:00.401Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
   },
   "reconciliation": {
     "claim_files": 936,
     "active_labels": 12,
     "generation_1034": "superseded_by_owner_direction in execution-lock history; old branch and SHA outside this scope",
     "research_claim": "independent"
-  }
+  },
+  "completed_at": "2026-12-01T19:10:00.401Z",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json",
+  "result_commit": "1a6295bea2a77feb87eab5d58ea41d2dfa7a13bd",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-01/assessment.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json"
 }
