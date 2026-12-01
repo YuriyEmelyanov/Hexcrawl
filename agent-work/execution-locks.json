@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 1238,
-  "state": "active",
+  "revision": 1239,
+  "state": "free",
   "owners": [
     {
       "task_id": "HX-RSR-001",
@@ -24,21 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-room-capacity-local-1500",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-      "generation": 1238,
-      "acquired_at": "2026-12-01T12:01:00.136Z",
-      "heartbeat_at": "2026-12-01T12:01:00.136Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Только локальный замер точного пакета, покрытие 1 и 5 комнат, границы хранения и отдельный результат."
     }
   ],
   "history": [
@@ -11374,6 +11359,28 @@
       "completed_at": "2026-12-01T11:55:12.714Z",
       "released_at": "2026-12-01T11:57:13.764Z",
       "outcome": "room_capacity_baseline_ready_finish_game_choice_pending"
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-room-capacity-local-1500",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
+      "branch": "agent/hx078-f11-resume",
+      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+      "generation": 1238,
+      "acquired_at": "2026-12-01T12:01:00.136Z",
+      "heartbeat_at": "2026-12-01T12:01:00.136Z",
+      "status": "completed",
+      "programmer_slot": true,
+      "scope": "Только локальный замер точного пакета, покрытие 1 и 5 комнат, границы хранения и отдельный результат.",
+      "state": "completed",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-room-capacity-local-1500-analyst.json",
+      "artifact_commit_sha": "84f2368ab658c1a67a210ecc312f3cb00f3ebf25",
+      "completed_at": "2026-12-01T12:07:04.559Z",
+      "released_at": "2026-12-01T12:07:36.368Z",
+      "outcome": "room_capacity_local_verified_waiting_finish_export_choice"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11395,37 +11402,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T12:01:00.136Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-01-programmer-HX078-room-capacity-local-1500",
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
-    "branch": "agent/hx078-f11-resume",
-    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-    "generation": 1238,
-    "acquired_at": "2026-12-01T12:01:00.136Z",
-    "heartbeat_at": "2026-12-01T12:01:00.136Z",
-    "status": "active",
-    "programmer_slot": true,
-    "scope": "Только локальный замер точного пакета, покрытие 1 и 5 комнат, границы хранения и отдельный результат."
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-room-capacity-local-1500",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-      "generation": 1238,
-      "acquired_at": "2026-12-01T12:01:00.136Z",
-      "heartbeat_at": "2026-12-01T12:01:00.136Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Только локальный замер точного пакета, покрытие 1 и 5 комнат, границы хранения и отдельный результат."
-    }
-  ]
+  "updated_at": "2026-12-01T12:07:36.368Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
