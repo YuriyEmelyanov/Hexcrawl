@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T20:32:03.245Z",
+  "updated_at": "2026-12-01T21:08:13.760Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3989,16 +3989,16 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Реализовать F2.1 от main 38b83127. Добавить «Перемещение» с кликами по соседним гексам и подтверждением маршрута, «Выделить объекты» с единым показом или скрытием и контур токена над видимой точкой. Сквозная проверка двумя гостями по AC02/04/06/07.",
+      "next_step": "Продолжить PR №524 от 6f6640b. Добавить смешанное выделение гексов, дорог, рек и точек, один показ или скрытие для выбранного набора. Подтвердить изменение у обоих гостей, затем завершить снимки памяти, режимы и гостевой вид мастера.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T20:32:03.245Z",
+      "updated_at": "2026-12-01T21:08:13.760Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "release_2_f21_ready_for_development",
+      "execution_state": "release_2_route_verified_implementation_continues",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
@@ -4050,7 +4050,7 @@
             8,
             13
           ],
-          "state": "core_ready_for_development",
+          "state": "implementation_in_progress",
           "acceptance": [
             "VTT-AC04",
             "VTT-AC06",
@@ -4060,7 +4060,10 @@
           "terrain_questions_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
           "terrain_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
           "combined_release_requires_terrain_rule_and_joint_acceptance": true,
-          "visibility_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-batch-visibility-and-token.json"
+          "visibility_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-batch-visibility-and-token.json",
+          "draft_pr": 524,
+          "head_sha": "6f6640b0c47c05c484f80e827abdce63c994c436",
+          "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-route-first-pass-continue.json"
         },
         {
           "id": "VTT-RELEASE-3",
@@ -4340,7 +4343,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-route-first-pass-continue.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6147,6 +6150,15 @@
         "visibility_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-batch-visibility-and-token.json",
         "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
         "scope_update_result_ref": "agent-work/results/2026-12-01-analyst-HX078-batch-visibility-token.json"
+      },
+      "release_2_programmer_progress": {
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-route-first-pass.json",
+        "head_sha": "6f6640b0c47c05c484f80e827abdce63c994c436",
+        "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+        "branch": "agent/hx078-vtt-f21",
+        "pr_number": 524,
+        "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/6f6640b/verification.json"
       }
     }
   ],

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-02-programmer-HX078-route-first-pass",
+  "role": "programmer",
+  "stage_id": "VTT-RELEASE-2",
+  "status": "release_2_route_verified_implementation_continues",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "6f6640b0c47c05c484f80e827abdce63c994c436",
+  "branch": "agent/hx078-vtt-f21",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "checks": {
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "start": "0,0",
+    "route": [
+      "0,1",
+      "1,0",
+      "0,0"
+    ],
+    "guests": 2,
+    "profiles_independent": true,
+    "method": "npm run test:browser:vtt-production over local HTTPS / Chromium",
+    "before_confirm_position_preserved": true,
+    "after_confirm_shared_route_cleared": true,
+    "guest_proposal_and_master_cancel": true,
+    "confirmed_intermediate_history_coordinates": true,
+    "unit_cases": 4,
+    "full_ci": "pending_or_unverified",
+    "limitations": [
+      "Полные снимки ранее увиденных объектов ещё в разработке. Сейчас маршрут заполняет историю координат.",
+      "Кольцо токена применено к карте мастера для видимой точки по данным комнаты. Гостевой рендер использует прежнее кольцо.",
+      "Сквозной сценарий выполнен с HTTPS-предпросмотром и эталонной картой; боевой сайт не использован."
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "head_sha": "6f6640b0c47c05c484f80e827abdce63c994c436",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "source": "git diff against main 38b83127",
+    "suites": [
+      {
+        "suite": "Node test/vttRoutes.test.mjs",
+        "added": 1,
+        "executed": 4,
+        "passed": 4,
+        "risk": "Подтверждение устаревшего или неполного маршрута, сохранность промежуточных наблюдений.",
+        "reuse_or_new_reason": "Отдельный контракт многошагового действия; расширен существующий файл."
+      },
+      {
+        "suite": "Playwright vtt-production-preview",
+        "modified": 1,
+        "executed": 1,
+        "passed": 1,
+        "risk": "Реальные клики, серверная синхронизация стрелки и подтверждение у двух гостей.",
+        "reuse_or_new_reason": "Расширен один существующий сквозной HTTPS-сценарий."
+      }
+    ]
+  },
+  "completed_at": "2026-12-01T21:08:13.760Z",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-route-first-pass.json",
+  "next_role": "programmer",
+  "next_step": "Продолжить PR №524 от 6f6640b. Добавить смешанное выделение гексов, дорог, рек и точек, один показ или скрытие для выбранного набора. Подтвердить изменение у обоих гостей, затем завершить снимки памяти, режимы и гостевой вид мастера.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-route-first-pass-continue.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T21:00:31.786Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T21:08:13.760Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_authorized": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/6f6640b/verification.json",
+  "from_role": "programmer",
+  "to_role": "programmer",
+  "current_implementation": "Clickable multi-hex route and marker ring available in draft PR",
+  "remaining_scope": [
+    "VTT2-R03 mixed object selection and group visibility",
+    "VTT2-R01/R02/R04–R06 shared visibility mode, object snapshots, master player-view and recovery"
+  ],
+  "terrain_scope_status": "VTT2-Q02 deferred; joint publication requirement preserved"
+}
