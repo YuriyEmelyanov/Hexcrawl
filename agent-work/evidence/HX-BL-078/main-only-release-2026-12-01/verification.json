@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-programmer-HX078-main-only-release",
+  "recorded_at": "2026-12-01T17:34:45.262Z",
+  "candidate": {
+    "pr": 523,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/523",
+    "head_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "branch": "agent/hx078-main-release",
+    "tree_sha": "f601eb6f2c403e2b231b294521ec43b254f0dc3e",
+    "already_accepted_baseline_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba"
+  },
+  "route_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-main-only-production.json",
+  "source_diff": {
+    "changed_only": "scripts/vtt-preview/index.html:5",
+    "before": "HexCrawl · изолированный прогон VTT",
+    "after": "HexCrawl · Карта игроков",
+    "accepted_baseline_diff_check": "passed",
+    "main_diff_check_limit": "Inherited new blank line at EOF in scripts/vtt-preview/room-model.mjs:198 from the accepted package."
+  },
+  "sites_output": {
+    "built": "npm run build:vtt-sites",
+    "node_version": "24.22.3",
+    "prior_release_source_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "compared_files_per_build": 201,
+    "dirs": [
+      "dist/client",
+      "dist/server"
+    ],
+    "different_files": [
+      "client/vtt-room.page"
+    ],
+    "title_file_sha256": "c91daf6fa1bc10c73f909d02e10510d5655649242e1ef58189a3beb9587d139b",
+    "editor_bundle_sha256": "cebea6f1b0bc20a6d5cc4ca3d86ccd1c63cd3ff4da2db0d2937edfc013521d99",
+    "worker_sha256": "7f15af8ab172eceb068a2d5360e98251cb0a6fe348eb8b023cab1dcad1056970"
+  },
+  "programmer_checks": {
+    "vtt_production_https_browser": {
+      "status": "passed",
+      "from": "0,1",
+      "to": "0,0",
+      "cases": [
+        "guest same invitation",
+        "confirmed move",
+        "editor recovery",
+        "private JSON",
+        "conflict and lost response handling"
+      ]
+    },
+    "npm_run_check_initial": {
+      "status": "failed",
+      "node_report": {
+        "passed": 445,
+        "failed": 1
+      },
+      "failure": "The worldContinuation.test.mjs worker failed at file level without an individual assertion diagnostic in spec reporter.",
+      "next": "See isolated TAP run and exact PR CI in end-of-run record."
+    },
+    "github_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46703584689"
+  },
+  "independent_review": {
+    "scope_verdict": "passed_on_exact_head",
+    "checked_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+    "method": "Fresh independent reviewer used a clean GitHub-head archive and built Worker with SQLite, real room fixture, identity comparison and D74 targeted check.",
+    "player_route_http": 200,
+    "master_route_http": 200,
+    "html_title": "HexCrawl · Карта игроков",
+    "root_title": "Hexcrawl MVP",
+    "room_heading": "Гекскроул",
+    "pr520_regression_check": "passed D74 F4/F5, prior waterfall, duplicate crossing handling, RNG/Undo/Redo",
+    "full_ci_required": true,
+    "score_model_version": "1.3-rc8",
+    "score_assessment": {
+      "level": "L2",
+      "expected_delta_for_title_only": 0,
+      "affected_criteria": [],
+      "basis": "Title does not change ability or requirements. Comparison is against the exact currently published integrated Sites product package. Prior release accounting stays pending."
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "head_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+    "prior_accepted_tree": "15374b18eac933a551a0610e1ed2bc8427459eba",
+    "by_suite": [
+      {
+        "suite": "Node",
+        "added": 3,
+        "removed": 0,
+        "modified": 0,
+        "scenarios": "Room map update and invitation, clipped trail, legacy ford. Imported from accepted VTT.",
+        "source": "Three test(...) registrations in test/vttRoutes.test.mjs."
+      },
+      {
+        "suite": "Browser",
+        "added": 12,
+        "removed": 0,
+        "modified": 0,
+        "scenarios": "One classic inline scenario, one HTTPS end-to-end journey, four supported mode variants and six additional room/recovery/map/route cases. Imported from accepted VTT.",
+        "source": "Independent entry scenarios in test/browser/vtt-editor-inline.mjs, vtt-production-preview.mjs and vtt-room-preview.mjs. A single HTTPS journey reports multiple assertions."
+      }
+    ],
+    "changes_relative_to_accepted_tree": {
+      "added": 0,
+      "removed": 0,
+      "modified": 0
+    }
+  },
+  "release": {
+    "merged": false,
+    "deployed": false,
+    "next": "After complete exact-head CI and release authorization, merge PR523 and verify main tree. Package verified code from main and deploy to the existing production Sites project, keeping its D1 and domain."
+  }
+}
