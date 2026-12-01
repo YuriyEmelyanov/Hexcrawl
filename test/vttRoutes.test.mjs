@@ -56,6 +56,21 @@ test('a legacy room restores the entire ford and keeps unrelated strokes and gam
         const otherSpan = [...routes.slice(0, 4), approach(copyKind, 49, copyFar),
           ford(copyKind, copyFar, copyNear), approach(copyKind, copyNear, 0)];
         assert.deepEqual(confirmedMasterView(restore(otherSpan)).routes, readRoutes(otherSpan));
+
+        // Three legacy groups for two roads: the reversed copy of the first
+        // road inherits its ford direction, while the second road has its own.
+        const separateRoad = [approach(kind, 0, near), ford(kind, near, far), approach(kind, far, 48)];
+        const coincidentMarks = [...marks, ...marks];
+        const overlapping = [...routes, ...separateRoad];
+        const expected = [...canonical, ...readRoutes(separateRoad)];
+        const restored = restore(overlapping, coincidentMarks);
+        assert.deepEqual(confirmedMasterView(restored).routes, expected);
+        assert.deepEqual(roomView(restored, false).routes, routesAt(expected, state.position, coincidentMarks));
+        assert.deepEqual(confirmedMasterView(restore(expected, coincidentMarks)).routes, expected);
+
+        const reverse = [approach(kind, 48, far), ford(kind, far, near), approach(kind, near, 0)];
+        const independent = [...separateRoad, ...reverse];
+        assert.deepEqual(confirmedMasterView(restore(independent, coincidentMarks)).routes, readRoutes(independent));
       }
     }
   }

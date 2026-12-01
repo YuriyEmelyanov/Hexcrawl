@@ -54,20 +54,17 @@ function fordApproachKey(before, after) {
     undirectedEnds([start, end]), undirectedEnds([inner1, inner2])]);
 }
 
-function mergeMixedFordGroups(strokes, groups, loosePairs, marks) {
-  const markCounts = new Map();
-  for (const {kind, x, y} of marks) {
-    if (kind !== 'ford') continue;
-    const key = JSON.stringify([x, y]);
-    markCounts.set(key, (markCounts.get(key) ?? 0) + 1);
-  }
+const isRoadCrossing = route => route.crossing && (route.kind === 'road' || route.kind === 'trail');
+const fordAnchor = point => JSON.stringify(point);
+const isCentered = ({crossing, points: [a, b]}) =>
+  samePoint(crossing, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
 
+function mergeMixedFordGroups(strokes, groups, loosePairs, markCounts) {
   const spans = new Map();
   for (const [key, indices] of groups) {
     const first = indices[0];
-    const {crossing, points: [a, b]} = strokes[first];
-    if (markCounts.get(JSON.stringify(crossing)) !== 1 ||
-        !samePoint(crossing, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) ||
+    const {crossing} = strokes[first];
+    if (markCounts.get(fordAnchor(crossing)) !== 1 || !isCentered(strokes[first]) ||
         indices.some(i => !samePoint(crossing, strokes[i].crossing))) continue;
     const ends = undirectedEnds([strokes[first - 1].points[0], strokes[first + 1].points[1]]);
     const span = JSON.stringify([crossing, ends]);
@@ -88,9 +85,62 @@ function mergeMixedFordGroups(strokes, groups, loosePairs, marks) {
   }
 }
 
+function findOverlappingFordCopies(strokes, completeCenters, markCounts) {
+  const centersByAnchor = new Map();
+  for (const [index, stroke] of strokes.entries()) {
+    if (!isRoadCrossing(stroke)) continue;
+    const anchor = fordAnchor(stroke.crossing);
+    if (!(markCounts.get(anchor) > 1)) continue;
+    const centers = centersByAnchor.get(anchor) ?? [];
+    centers.push(index);
+    centersByAnchor.set(anchor, centers);
+  }
+
+  const duplicates = [];
+  for (const [anchor, centers] of centersByAnchor) {
+    if (centers.length !== markCounts.get(anchor) + 1 ||
+        centers.some(i => !completeCenters.has(i) || !isCentered(strokes[i]))) continue;
+
+    // The old editor used the last segment's direction for the shared ford.
+    // A reversed copy thus has opposite banks but the same center direction.
+    // Separate roads have independent centers. Without one clear pair, keep all.
+    const pairs = [];
+    for (let j = 1; j < centers.length; j++) {
+      const first = centers[j - 1], copy = centers[j];
+      const start = strokes[first - 1].points[0], end = strokes[first + 1].points[1];
+      const [a, b] = strokes[first].points, [c, d] = strokes[copy].points;
+      if (samePoint(start, strokes[copy + 1].points[1]) && samePoint(end, strokes[copy - 1].points[0]) &&
+          distance(start, a) > distance(start, b) && distance(start, c) > distance(start, d)) {
+        pairs.push([first, copy]);
+      }
+    }
+    if (pairs.length === 1) duplicates.push(pairs[0]);
+  }
+  return duplicates;
+}
+
+function alignFordGroup(strokes, index, replacements) {
+  const [before, ford, after] = [strokes[index - 1], strokes[index], strokes[index + 1]];
+  const start = before.points[0], end = after.points[1];
+  const [a, b] = ford.points;
+  // Keep the first direction so a trail approaches from the same bank as in
+  // the editor, with the gap endpoints ordered along that direction.
+  const [near, far] = distance(start, a) <= distance(start, b) ? [a, b] : [b, a];
+  replacements.set(index - 1, {...before, points: [start, near]});
+  replacements.set(index, {...ford, points: [near, far]});
+  replacements.set(index + 1, {...after, points: [far, end]});
+}
+
 function restoreLegacyFordStrokes(strokes, marks) {
+  const markCounts = new Map();
+  for (const {kind, x, y} of marks) {
+    if (kind !== 'ford') continue;
+    const key = fordAnchor([x, y]);
+    markCounts.set(key, (markCounts.get(key) ?? 0) + 1);
+  }
   const groups = new Map();
   const matched = new Set();
+  const completeCenters = new Set();
   for (let i = 1; i < strokes.length - 1; i++) {
     const [before, ford, after] = [strokes[i - 1], strokes[i], strokes[i + 1]];
     if (!ford.crossing || !ford.faded || (ford.kind !== 'road' && ford.kind !== 'trail') ||
@@ -103,6 +153,7 @@ function restoreLegacyFordStrokes(strokes, marks) {
     indices.push(i);
     groups.set(key, indices);
     matched.add(i - 1).add(i).add(i + 1);
+    completeCenters.add(i);
   }
 
   // Some snapshots were resaved after an earlier fix dropped the second center.
@@ -117,24 +168,20 @@ function restoreLegacyFordStrokes(strokes, marks) {
     loosePairs.set(key, indices);
     i++;
   }
-  mergeMixedFordGroups(strokes, groups, loosePairs, marks);
+  mergeMixedFordGroups(strokes, groups, loosePairs, markCounts);
 
   const replacements = new Map();
   const removed = new Set();
+  for (const [first, copy] of findOverlappingFordCopies(strokes, completeCenters, markCounts)) {
+    alignFordGroup(strokes, first, replacements);
+    removed.add(copy - 1).add(copy).add(copy + 1);
+  }
   for (const [key, [first, ...copies]] of groups) {
     const peers = loosePairs.get(key) ?? [];
     const ford = strokes[first];
-    if ((!copies.length && !peers.length) ||
+    if (markCounts.get(fordAnchor(ford.crossing)) > 1 || (!copies.length && !peers.length) ||
         copies.some(i => !samePoint(ford.crossing, strokes[i].crossing))) continue;
-    const before = strokes[first - 1], after = strokes[first + 1];
-    const start = before.points[0], end = after.points[1];
-    const [a, b] = ford.points;
-    // Keep the first road direction so a trail approaches from the same ends
-    // as in the editor. Order the gap endpoints along that direction.
-    const [near, far] = distance(start, a) <= distance(start, b) ? [a, b] : [b, a];
-    replacements.set(first - 1, {...before, points: [start, near]});
-    replacements.set(first, {...ford, points: [near, far]});
-    replacements.set(first + 1, {...after, points: [far, end]});
+    alignFordGroup(strokes, first, replacements);
     for (const i of copies) removed.add(i - 1).add(i).add(i + 1);
     for (const i of peers) removed.add(i).add(i + 1);
   }
@@ -146,7 +193,7 @@ function restoreLegacyFordStrokes(strokes, marks) {
     if (removed.has(index)) continue;
     const route = replacements.get(index) ?? stroke;
     const {kind, width, faded, solid, crossing, points} = route;
-    if (crossing && (kind === 'road' || kind === 'trail') && points.length === 2) {
+    if (isRoadCrossing(route) && points.length === 2 && !(markCounts.get(fordAnchor(crossing)) > 1)) {
       const key = JSON.stringify([kind, width, faded, solid, crossing, undirectedEnds(points)]);
       if (seen.has(key)) continue;
       seen.add(key);
