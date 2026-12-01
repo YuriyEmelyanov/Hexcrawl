@@ -1,11 +1,10 @@
 {
   "schema_version": 2,
   "updated_at": "2026-12-01T09:57:55.874Z",
-  "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
+  "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-team-without-strategist.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
-    "owner",
-    "strategist"
+    "owner"
   ],
   "allowed_statuses": [
     "Кандидат",
@@ -15,7 +14,7 @@
     "опубликована"
   ],
   "status_rules": {
-    "Кандидат": "Предложение стратега, согласования владельца ещё нет.",
+    "Кандидат": "Задача ожидает явного согласования владельца.",
     "Согласована": "Добавлена владельцем либо им согласована; разрешён запуск в работу.",
     "спецификация": "Готова чистовая спецификация после интервью.",
     "разработана": "Принята независимым приёмщиком на конкретном SHA.",
