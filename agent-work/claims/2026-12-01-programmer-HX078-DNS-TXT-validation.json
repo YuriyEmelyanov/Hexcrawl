@@ -8,15 +8,15 @@
   "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "generation": 1256,
   "acquired_at": "2026-12-01T14:27:38.577Z",
-  "heartbeat_at": "2026-12-01T14:27:38.577Z",
-  "status": "active",
+  "heartbeat_at": "2026-12-01T14:31:06.975Z",
+  "status": "completed",
   "programmer_slot": true,
   "scope": "Подтвердить добавленные владельцем TXT, обновить статус привязки и сертификата Sites и подготовить согласованное переключение app.",
   "schema_version": 1,
-  "state": "production_dns_validation_in_progress",
-  "execution_running": true,
+  "state": "completed",
+  "execution_running": false,
   "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-production-cutover-registrar-access.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-DNS-TXT-validation-cname-cutover.json",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -24,6 +24,19 @@
       "method": "automations.peek",
       "checked_at": "2026-12-01T14:26:16.408Z",
       "is_enabled": true
-    }
-  }
+    },
+    "end": {
+      "status": "checked",
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T14:30:19.976Z",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "outcome": "production_txt_verified_hostname_active_tls_pending_cutover",
+  "completed_at": "2026-12-01T14:31:06.975Z",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/txt-validation.json"
 }
