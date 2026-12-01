@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/crowsrpg — проверен доступный годовой архив. В ноябре просмотрено 22 постов и 131 комментариев. Подтверждено 2 пар за год и 0 за ноябрь. Прирост общей годовой выборки 0. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-crowsrpg-143150-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-crowsrpg-143150-evidence.json).
+
 r/Pathfinder_RPG — годовой доступный архив проверен. В ноябре архив вернул 294 постов и 4774 комментариев. Подтверждённые локальные пары за год — 2, за ноябрь — 0. Прирост общей сводки — 0. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-evidence.json).
 
 r/Dolmentown — годовой доступный архив проверен. В ноябре архив вернул 31 постов и 219 комментариев. Подтверждённые локальные пары за год — 3, за ноябрь — 0. Прирост общей сводки — 0. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json).
