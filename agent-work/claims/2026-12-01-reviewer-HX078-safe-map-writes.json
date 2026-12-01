@@ -10,10 +10,10 @@
   "acquired_at": "2026-12-01T10:03:16.713Z",
   "heartbeat_at": "2026-12-01T10:03:16.713Z",
   "generation": 1223,
-  "status": "active",
+  "status": "completed",
   "scope": "Независимая приёмка исправлений записи карты и восстановления на точном пакете PR522. Проверка существующего размещения. Без изменений исходников или выкладки.",
-  "state": "independent_review_in_progress",
-  "execution_running": true,
+  "state": "completed",
+  "execution_running": false,
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -23,10 +23,17 @@
       "method": "automations.peek"
     },
     "end": {
-      "status": "pending",
-      "is_enabled": null
+      "checked_at": "2026-12-01T10:16:21.829Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek",
+      "timezone": "Europe/Moscow",
+      "display_schedule": null,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
     },
-    "restoration_attempted": false
+    "restoration_attempted": false,
+    "restored": false,
+    "errors": []
   },
   "handoff_input_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-guard-map-writes-reviewer.json",
   "reconciliation": {
@@ -38,5 +45,10 @@
       "evidence": "agent-work/results/2026-11-30-strategist-HX078-execution-wait-0800.json"
     },
     "product_write_slot": "free"
-  }
+  },
+  "outcome": "local_accepted_hosted_validation_pending",
+  "completed_at": "2026-12-01T10:17:03.708Z",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-safe-map-writes.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-safe-map-writes-hosted.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/verification.json"
 }

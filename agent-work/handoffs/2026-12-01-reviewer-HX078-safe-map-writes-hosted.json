@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-safe-map-writes",
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+  "status": "blocked_awaiting_exact_pilot_authorization",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-safe-map-writes.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-safe-map-writes-hosted.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/score-assessment.json",
+  "verified_fixed_findings": [
+    "HX078-RV-STALE-EDITOR-MAP",
+    "HX078-RV-REJECTED-EDIT-RECOVERY"
+  ],
+  "next_role": "programmer",
+  "next_step": "После разрешения разместить точную интегрированную сборку PR №522 на существующем пилоте Sites. Проверяющему повторить вход двух гостей без аккаунта, редактирование одной карты мастером, подтверждение хода и восстановление по прежней ссылке на целевом HTTPS.",
+  "next_step_authorization": "awaiting_exact_sites_pilot_authorization",
+  "release_approved": false,
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "followup_role": "reviewer",
+  "current_review_package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "source_tree_sha": "4d655f939c30a8ea6082ae9d3893d8bc47c19315",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "pr_check_merge_sha": "e4c85e49e8fcf170883ea5363fee98b30bdc0b22",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46619105492"
+  },
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "authority": "Разрешение требуется на размещение этого пакета на имеющемся пилоте. Историческое разрешение относится к 0b2081b.",
+  "owner_decision_needed": {
+    "type": "exact_sites_pilot_authorization",
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "question": "Согласовать тестовое размещение точного пакета PR №522 a8fa77f на существующем ChatGPT Sites без изменения аудитории или расходов.",
+    "scope": "Одна тестовая карта Classic 5–6 миль, существующий пилот Sites, два гостя, один ход и восстановление.",
+    "main_merge_authorized": false,
+    "production_rollout_authorized": false,
+    "paid_services_authorized": false,
+    "audience_change_authorized": false
+  },
+  "acceptance": [
+    "Связать фактически размещённую версию с head, деревом и версией Sites. Проверить DB и ASSETS.",
+    "Открыть одну Classic-карту у мастера на целевом HTTPS и подключить двух гостей из чистых независимых контекстов без аккаунта.",
+    "В той же комнате добавить штатным редактором регион и точку интереса. Подтвердить один ход. Гости видят разрешённую карту и ход по прежней ссылке.",
+    "После перезагрузки мастер и гости возвращаются к той же карте, комнате и позиции. Зафиксировать наблюдаемый результат и ошибку, если вход потребовал аккаунт.",
+    "Предъявить размещённый сценарий владельцу и отдельно запросить разрешение на боевой выпуск."
+  ],
+  "scope": "Один закрываемый проверяемый сценарий на существующем пилоте, действующая аудитория, одна тестовая карта.",
+  "next_visible_result": "Вход без аккаунта двух гостей и подтверждённый ход с восстановлением в размещённом VTT.",
+  "remaining_runs_after_approval": [
+    2,
+    2
+  ],
+  "published": false,
+  "user_walkthrough": {
+    "package_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "integration_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "scenarios": [
+      "В устаревшей вкладке сообщение подсказывает сохранить локальные правки в JSON. Кнопка загрузки возвращает текущую карту комнаты, добавленный регион и POI.",
+      "При потерянном отказе крупной правки перезагрузка восстанавливает исходную комнату. Два гостя остаются на прежней ссылке."
+    ],
+    "images": [
+      {
+        "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-conflict.jpg",
+        "size": "1120×720",
+        "scenario": "Устаревшая вкладка мастера. Предупреждение и кнопка загрузки подтверждённой карты.",
+        "url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/a25e4041c7f0b6657edaad9f1e85090e1f0dde63/agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-conflict.jpg",
+        "http_status": 200,
+        "media_type": "image/jpeg"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/confirmed-map-restored.jpg",
+        "size": "1120×720",
+        "scenario": "После загрузки принятая карта, точка интереса, токен и прежняя комната в штатном интерфейсе.",
+        "url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/a25e4041c7f0b6657edaad9f1e85090e1f0dde63/agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/confirmed-map-restored.jpg",
+        "http_status": 200,
+        "media_type": "image/jpeg"
+      },
+      {
+        "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-mobile.jpg",
+        "size": "412×780",
+        "scenario": "Кнопка восстановления в узком окне.",
+        "url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/a25e4041c7f0b6657edaad9f1e85090e1f0dde63/agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-mobile.jpg",
+        "http_status": 200,
+        "media_type": "image/jpeg"
+      }
+    ],
+    "shown_in_chat": false,
+    "local_presentation": "Снимки предназначены для встроенного показа в итоговом сообщении текущего запуска.",
+    "release_preview_pending": true,
+    "release_preview_owner": "reviewer",
+    "known_limitations": [
+      "HX078-RV-LOST-REJECTION-SAME-TAB"
+    ]
+  }
+}
