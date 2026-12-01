@@ -22811,16 +22811,16 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-12-01-reddit-dnd-163539",
+    "run_id": "2026-12-01-reddit-dnd-comments-172824",
     "role": "research_agent",
     "status": "partial_rolling_year_research",
     "branch": "agent-operations",
-    "base_sha": "13b6fca7d762069d229a70a3b61472fd25979e42",
-    "artifact_commit_sha": "a9b36e84f759f9551eea926dd73ebde1473f94ae",
-    "result_ref": "agent-work/research/runs/2026-12-01-reddit-dnd-163539.json",
+    "base_sha": "5835e7a57c7a4743f5ab0560c13c022b3d09077d",
+    "artifact_commit_sha": "2754d7f492422fa413e7c3a228f5d3829b629a0b",
+    "result_ref": "agent-work/research/runs/2026-12-01-reddit-dnd-comments-172824.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
     "previous_checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
-    "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-wwn-dnd-152903.json",
+    "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-dnd-163539.json",
     "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
     "period_utc": {
       "start": "2025-12-01",
@@ -22836,48 +22836,50 @@
     "registry_verified_total": 293,
     "registry_delta": 0,
     "ranking_changed": false,
-    "next_step": "Продолжить ноябрьские комментарии r/DnD с 2026-11-02T00:00:00Z. Использовать проход и ID из журнала. Все ноябрьские окна постов закрыты. Затем закрыть декабрь–октябрь, сохраняя найденные примеры и проверяя дубли.",
-    "updated_at": "2026-12-01T16:42:55.810Z",
+    "next_step": "Продолжить r/DnD с первого неполного окна 2026-11-03T17:22:19Z — 2026-11-03T17:35:44Z UTC. Переиспользовать ID архива и обе пограничные секунды. После десяти сохранённых разрывов догрузить 2026-11-08T06:00:00Z — 2026-12-01T00:00:00Z UTC, затем открытые окна декабря 2025 — октября 2026. r/ForbiddenLands подготовлен к применению после закрытия r/DnD.",
+    "updated_at": "2026-12-01T17:41:15.209Z",
     "automation_health": [
       {
         "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
         "run": {
-          "id": "9ad7aa02-3884-8331-a66a-ae027a652cf4",
+          "id": "41c66e1c-ecb0-8331-9433-c5a4bf98a1b4",
           "recorded_status": "in_progress",
-          "scheduled_for": "2026-12-01T16:30:00Z",
-          "started_at": "2026-12-01T16:34:44.541114Z",
+          "scheduled_for": "2026-12-01T17:30:00Z",
+          "started_at": "2026-12-01T17:27:30.832104Z",
           "completed_at": null,
           "chat_ref": null
         },
-        "at": "2026-12-01T16:42:24.652Z"
+        "at": "2026-12-01T17:40:02.699Z"
       },
       {
         "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
         "run": {
-          "id": "20e2626f-ee70-8327-8478-71a7369ef9ab",
+          "id": "26b97668-3880-8332-a096-90be72ef9095",
           "recorded_status": "completed",
-          "scheduled_for": "2026-12-01T16:00:00Z",
-          "started_at": "2026-12-01T16:04:56.429808Z",
-          "completed_at": "2026-12-01T16:10:52.586929Z",
+          "scheduled_for": "2026-12-01T17:00:00Z",
+          "started_at": "2026-12-01T16:57:33.400526Z",
+          "completed_at": "2026-12-01T17:06:39.598490Z",
           "chat_ref": {
             "type": "chatgpt",
             "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
           }
         },
-        "at": "2026-12-01T16:42:24.838Z"
+        "at": "2026-12-01T17:40:02.784Z"
       }
     ],
     "research_automation_target_verified": true,
     "team_automation_verified": true,
-    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-evidence.json",
-    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json",
+    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-evidence.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json",
     "subreddit_pair_counts_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
-    "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-comparison.json",
-    "community_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-comparison.json"
+    "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comparison.json",
+    "community_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-comparison.json",
+    "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comments-manifest.json",
+    "staged_next_community_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json"
   },
   "latest_HX_BL_078_inline_minimum_review": {
     "task_id": "HX-BL-078",
