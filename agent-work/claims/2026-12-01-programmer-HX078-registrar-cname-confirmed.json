@@ -8,15 +8,15 @@
   "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "generation": 1264,
   "acquired_at": "2026-12-01T14:58:55.183Z",
-  "heartbeat_at": "2026-12-01T14:58:55.183Z",
-  "status": "active",
+  "heartbeat_at": "2026-12-01T15:03:36.799Z",
+  "status": "completed",
   "programmer_slot": true,
   "scope": "Сверить сохранённые в Рег.ру CNAME/TXT со значениями Sites, проверить внешний DNS и готовность HTTPS без правки зоны.",
   "schema_version": 1,
-  "state": "registrar_and_public_route_verification_in_progress",
-  "execution_running": true,
+  "state": "completed",
+  "execution_running": false,
   "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-cutover-verification-observe-cname.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -24,6 +24,19 @@
       "method": "automations.peek",
       "checked_at": "2026-12-01T14:57:35.985Z",
       "is_enabled": true
-    }
-  }
+    },
+    "end": {
+      "status": "checked",
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T15:02:52.055Z",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "outcome": "registrar_cname_confirmed_public_dns_mixed_sites_tls_pending",
+  "completed_at": "2026-12-01T15:03:36.799Z",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/registrar-confirmed-mixed-dns.json"
 }

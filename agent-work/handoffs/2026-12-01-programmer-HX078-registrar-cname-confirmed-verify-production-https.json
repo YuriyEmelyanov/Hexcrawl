@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "substage": "PRODUCTION-DNS-MIXED-AND-TLS",
+  "run_id": "2026-12-01-programmer-HX078-registrar-cname-confirmed",
+  "role": "programmer",
+  "status": "registrar_cname_confirmed_public_dns_mixed_sites_tls_pending",
+  "pr": 522,
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "site_release": {
+    "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+    "source_commit_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "domain_id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
+    "hostname": "app.hexcrawl.ru",
+    "status": "pending",
+    "provider_status": "active",
+    "ssl_status": "pending_validation",
+    "validation_records": [
+      {
+        "record_type": "TXT",
+        "name": "_openai-site-verification.app.hexcrawl.ru",
+        "value": "openai-site-verification=E5EmZArpQKJvyMG1R9j47jX9F74lgEouT9aBvpeyGmo"
+      },
+      {
+        "record_type": "TXT",
+        "name": "_cf-custom-hostname.app.hexcrawl.ru",
+        "value": "51b268db-b7a5-4f65-910e-599fea76a0c2"
+      }
+    ],
+    "traffic_record": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "custom-domains.chatgpt.site."
+    },
+    "rollback": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "yuriyemelyanov.github.io.",
+      "observed_recursive_ttl_seconds": 21354,
+      "previous_nameservers": [
+        "ns1.reg.ru.",
+        "ns2.reg.ru."
+      ],
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "verified_https_status": 200
+    },
+    "txt_dns_verified": true,
+    "txt_verified_at": "2026-12-01T14:31:06.975Z",
+    "sites_last_checked": "2026-12-01T15:01:55.939114+00:00",
+    "site_public_ready": true,
+    "exact_source_verified": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "anonymous_https_status": 200,
+    "owner_reported_cname_saved": true,
+    "public_resolver_new_cname_observed": true,
+    "existing_prod_https": 200,
+    "registrar_cname_confirmed_by_owner_screenshot": true,
+    "public_dns_routes_mixed": true,
+    "accepted_bundle_on_production_verified": false
+  },
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
+  "previous_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-cutover-verification-observe-cname.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/registrar-confirmed-mixed-dns.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+  "next_role": "programmer",
+  "next_step": "Повторно проверить сертификат Sites и фактическую боевую сборку по HTTPS. Когда HTTPS отдаст точный принятый пакет, провести сквозной сценарий с мастером и двумя гостями, затем передать проверяющему факт выпуска. CNAME уже сохранён и виден у части резолверов.",
+  "next_step_authorization": "authorized_awaiting_production_tls_and_accepted_bundle",
+  "production_release_authorized": true,
+  "release_authorized": true,
+  "owner_decision_required_for_next_step": false,
+  "published": false,
+  "from_role": "programmer",
+  "to_role": "programmer",
+  "production_blocker": {
+    "id": "HX078-PRODUCTION-TLS-AND-BUNDLE-NOT-CURRENT",
+    "summary": "В кабинете Рег.ру CNAME настроен правильно. Новый CNAME виден через Cloudflare, AliDNS, Control D и Cisco OpenDNS. В ходе проверок одновременно видны старые ответы. Sites показывает pending_validation сертификата, обычный браузер и повторные запросы пока получают старую сборку GitHub Pages.",
+    "status": "blocked_external",
+    "awaiting": "Активный HTTPS Sites и точная новая сборка по app.hexcrawl.ru",
+    "proposed_value": "custom-domains.chatgpt.site.",
+    "additional_release_approval_required": false
+  },
+  "preflight_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/registrar-confirmed-mixed-dns.json",
+  "steps": [
+    "Обновить статус Sites и проверить HTTPS, включая путь и хэш новой сборки.",
+    "После появления точной принятой сборки проверить мастерскую комнату, два браузера игроков, ход и восстановление по сохранённой ссылке.",
+    "Сохранить свидетельства выпуска и передать проверяющему учёт. Прежний CNAME сохраняется в утверждённом плане отката."
+  ]
+}
