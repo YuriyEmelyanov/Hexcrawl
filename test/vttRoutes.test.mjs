@@ -22,21 +22,26 @@ test('a legacy room restores the entire ford and keeps unrelated strokes and gam
   const cells = [{q: 0, r: 0}, {q: 0, r: 1}].map(cell => ({...cell, biome: null, height: 1, water: null}));
   const marks = [{kind: 'ford', x: 24, y: 0}];
   const adjacent = {kind: 'road', width: 3, points: [[0, 0], [12, 3]]};
+  const gap = kind => kind === 'road' ? [17, 31] : [22, 26];
+  const approach = (kind, a, b) => ({kind, width: kind === 'road' ? 3 : 2.25,
+    solid: kind === 'road', points: [[a, 0], [b, 0]]});
+  const ford = (kind, a, b) => ({...approach(kind, a, b), solid: true, faded: true, crossing: [24, 0]});
+  const restore = (routes, savedMarks = marks) => restoreRoom({
+    state, cells, history, playerPath, masterKey: 'm'.repeat(32), mapDigest: '0'.repeat(64),
+    crossingArtworkVersion: 3, routes, marks: savedMarks, pois: []
+  }, new Set());
   for (const kind of ['road', 'trail']) {
-    const [near, far] = kind === 'road' ? [17, 31] : [22, 26];
-    const width = kind === 'road' ? 3 : 2.25;
-    const approach = (a, b) => ({kind, width, solid: kind === 'road', points: [[a, 0], [b, 0]]});
-    const ford = (a, b) => ({...approach(a, b), solid: true, faded: true, crossing: [24, 0]});
-    const canonical = readRoutes([approach(0, near), ford(near, far), approach(far, 48), adjacent]);
-    for (const duplicatedCenter of [true, false]) {
+    const [near, far] = gap(kind);
+    const canonical = readRoutes([approach(kind, 0, near), ford(kind, near, far), approach(kind, far, 48), adjacent]);
+    const other = kind === 'road' ? 'trail' : 'road';
+    for (const [copyKind, duplicatedCenter] of [[kind, true], [kind, false], [other, true]]) {
       // Old editor captures have a shared ford direction for both road copies.
       // A room saved by the previous repair may already have lost the second center.
-      const routes = [approach(0, far), ford(far, near), approach(near, 48), adjacent,
-        approach(48, far), ...(duplicatedCenter ? [ford(far, near)] : []), approach(near, 0)];
-      const room = restoreRoom({
-        state, cells, history, playerPath, masterKey: 'm'.repeat(32), mapDigest: '0'.repeat(64),
-        crossingArtworkVersion: 3, routes, marks, pois: []
-      }, new Set());
+      const [copyNear, copyFar] = gap(copyKind);
+      const routes = [approach(kind, 0, far), ford(kind, far, near), approach(kind, near, 48), adjacent,
+        approach(copyKind, 48, copyFar), ...(duplicatedCenter ? [ford(copyKind, copyFar, copyNear)] : []),
+        approach(copyKind, copyNear, 0)];
+      const room = restore(routes);
 
       assert.deepEqual(confirmedMasterView(room).routes, canonical);
       const player = roomView(room, false);
@@ -45,6 +50,13 @@ test('a legacy room restores the entire ford and keeps unrelated strokes and gam
       assert.deepEqual(room.state, state);
       assert.deepEqual(room.history, history);
       assert.equal(room.playerPath, playerPath);
+      if (copyKind !== kind) {
+        // Older artwork has no road IDs. Independent paths must keep their geometry.
+        assert.deepEqual(confirmedMasterView(restore(routes, [...marks, ...marks])).routes, readRoutes(routes));
+        const otherSpan = [...routes.slice(0, 4), approach(copyKind, 49, copyFar),
+          ford(copyKind, copyFar, copyNear), approach(copyKind, copyNear, 0)];
+        assert.deepEqual(confirmedMasterView(restore(otherSpan)).routes, readRoutes(otherSpan));
+      }
     }
   }
 });

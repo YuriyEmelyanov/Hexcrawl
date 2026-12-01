@@ -10,7 +10,7 @@ const samePoint = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < epsilon && Math.ab
 const finitePoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
 const distance = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
 
-export function readRoutes(routes, {deduplicateFords = false} = {}) {
+export function readRoutes(routes, {legacyFordMarks} = {}) {
   if (!Array.isArray(routes)) throw new Error('Invalid routes');
   const strokes = routes.map(route => {
     const {kind, width, points, faded, solid, arrowSize, crossing} = route;
@@ -32,7 +32,7 @@ export function readRoutes(routes, {deduplicateFords = false} = {}) {
       ...(crossing ? {crossing} : {}),
       ...(kind === 'river-arrow' ? {arrowSize} : {})};
   });
-  return deduplicateFords ? restoreLegacyFordStrokes(strokes) : strokes;
+  return legacyFordMarks ? restoreLegacyFordStrokes(strokes, legacyFordMarks) : strokes;
 }
 
 function undirectedEnds([start, end]) {
@@ -54,7 +54,41 @@ function fordApproachKey(before, after) {
     undirectedEnds([start, end]), undirectedEnds([inner1, inner2])]);
 }
 
-function restoreLegacyFordStrokes(strokes) {
+function mergeMixedFordGroups(strokes, groups, loosePairs, marks) {
+  const markCounts = new Map();
+  for (const {kind, x, y} of marks) {
+    if (kind !== 'ford') continue;
+    const key = JSON.stringify([x, y]);
+    markCounts.set(key, (markCounts.get(key) ?? 0) + 1);
+  }
+
+  const spans = new Map();
+  for (const [key, indices] of groups) {
+    const first = indices[0];
+    const {crossing, points: [a, b]} = strokes[first];
+    if (markCounts.get(JSON.stringify(crossing)) !== 1 ||
+        !samePoint(crossing, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) ||
+        indices.some(i => !samePoint(crossing, strokes[i].crossing))) continue;
+    const ends = undirectedEnds([strokes[first - 1].points[0], strokes[first + 1].points[1]]);
+    const span = JSON.stringify([crossing, ends]);
+    const styles = spans.get(span) ?? [];
+    styles.push(key);
+    spans.set(span, styles);
+  }
+
+  // Old captures can have a road and trail copy with different gap lengths.
+  // Match complete groups by their one mark and shared banks; keep first style.
+  for (const [firstKey, copyKey, ...others] of spans.values()) {
+    if (!copyKey || others.length) continue;
+    const first = groups.get(firstKey), copies = groups.get(copyKey);
+    if (strokes[first[0]].kind === strokes[copies[0]].kind) continue;
+    groups.set(firstKey, [...first, ...copies]);
+    groups.delete(copyKey);
+    loosePairs.set(firstKey, [...(loosePairs.get(firstKey) ?? []), ...(loosePairs.get(copyKey) ?? [])]);
+  }
+}
+
+function restoreLegacyFordStrokes(strokes, marks) {
   const groups = new Map();
   const matched = new Set();
   for (let i = 1; i < strokes.length - 1; i++) {
@@ -83,6 +117,7 @@ function restoreLegacyFordStrokes(strokes) {
     loosePairs.set(key, indices);
     i++;
   }
+  mergeMixedFordGroups(strokes, groups, loosePairs, marks);
 
   const replacements = new Map();
   const removed = new Set();
