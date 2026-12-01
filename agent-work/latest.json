@@ -5384,544 +5384,68 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-12-01-reddit-pathfinder2e-062645",
+    "run_id": "2026-12-01-reddit-rollover-070729",
     "role": "research_agent",
-    "status": "checkpoint",
+    "status": "partial_window_rollover",
     "branch": "agent-operations",
-    "base_sha": "7a97c21208e7f8f4cb9067394fbdc05c37f55a9e",
-    "artifact_commit_sha": "287eaef76206e753d2effddfc344c3ef088f618b",
-    "result_ref": "agent-work/research/runs/2026-12-01-reddit-pathfinder2e-062645.json",
-    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-context-062645.json",
-    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-062645.json",
-    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
-    "completed_communities": 12,
-    "partial_communities": 1,
-    "cumulative_unique_author_tool_pairs": 76,
-    "confirmed_pair_candidates": 8,
-    "remaining_tool_unknown_records": 2,
+    "base_sha": "a521693da0cbc40cb0555b867a3838aa5c191ecd",
+    "artifact_commit_sha": "44e78d0b83cedd9b9310af93411c6464cf465778",
+    "result_ref": "agent-work/research/runs/2026-12-01-reddit-rollover-070729.json",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "previous_checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-pathfinder2e-062645.json",
+    "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+    "period_utc": {
+      "start": "2025-12-01",
+      "end_inclusive": "2026-11-30",
+      "start_inclusive_utc": "2025-12-01T00:00:00Z",
+      "end_exclusive_utc": "2026-12-01T00:00:00Z"
+    },
+    "snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
+    "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "community_queue_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/community-queue.csv",
+    "known_pairs_in_partial_snapshot": 269,
     "registry_verified_total": 290,
     "registry_delta": 0,
     "ranking_changed": false,
-    "stop_reason": "Годовой корпус r/Pathfinder2e остаётся открытым. Arctic Shift возвращал тайм-ауты на части окон. Подтверждённые границы и ID сохранены.",
-    "next_step": "Продолжить r/Pathfinder2e по UTC: 2025-11 с 2025-11-25T15:07:24Z, 2026-01 с 2026-01-22T17:53:33Z, 2026-02 с 2026-02-08T15:43:05Z, 2026-03 с 2026-03-05T22:44:52Z, 2026-06 с 2026-06-05T23:20:03Z, 2026-09 с 2026-09-07T13:28:05Z, 2026-10 с 2026-10-07T06:14:45Z. Архив комментариев ещё не начат за 2026-04, 2026-05, 2026-07, 2026-08. Наложение страниц сверять по ID на границах. После проверки годового корпуса внести r/Pathfinder2e, затем уже собранный r/Pathfinder_RPG. Ноябрь 2026 хранить отдельно.",
+    "next_step": "Переиспользовать свидетельства r/osr за декабрь 2025 — октябрь 2026. По ноябрю 2026 собрать посты и комментарии по UTC, выполнить тематический поиск и проход по названиям и доменам. Проверить HexCrawl.ru, дату каждого свидетельства и повторы. Затем продолжить r/MythicBastionland, r/rpg и r/mapmaking. Архивы нескольких соседних сообществ можно готовить параллельно, дедупликацию обновлять в порядке очереди.",
+    "updated_at": "2026-12-01T07:11:02.579Z",
     "automation_health": [
       {
         "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "at": "2026-12-01T07:11:00.115Z",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
         "run": {
           "id": "81916d09-5b74-8321-ac43-e1df75cb1a1a",
-          "recorded_status": "in_progress",
+          "recorded_status": "completed",
           "scheduled_for": "2026-12-01T06:30:00Z",
           "started_at": "2026-12-01T06:25:50.662673Z",
-          "completed_at": null,
-          "chat_ref": null
-        },
-        "at": "2026-12-01T06:39:23.196Z"
+          "completed_at": "2026-12-01T06:41:30.625149Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0d6c22-4e14-83ed-aaf6-9f69e2578c2f"
+          }
+        }
       },
       {
         "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "at": "2026-12-01T07:11:00.115Z",
         "enabled": true,
         "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
         "run": {
-          "id": "118ab1e9-8ba8-832f-aebd-fc43372866ab",
-          "recorded_status": "completed",
-          "scheduled_for": "2026-12-01T06:00:00Z",
-          "started_at": "2026-12-01T05:57:52.849003Z",
-          "completed_at": "2026-12-01T06:13:36.088227Z",
-          "chat_ref": {
-            "type": "chatgpt",
-            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
-          }
-        },
-        "at": "2026-12-01T06:39:23.127Z"
-      }
-    ],
-    "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "updated_at": "2026-12-01T06:40:55.619Z",
-    "archive_pilot_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-pilot-2026-10-25.json",
-    "archive_pilot_counts": {
-      "posts": 173,
-      "comments": 3895,
-      "matching_records": 80,
-      "completed_windows": 62,
-      "failed_windows": 22
-    },
-    "archive_recovery_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-archive-recovery-2026-10-25.json",
-    "week_coverage": {
-      "posts": {
-        "added": 49,
-        "total": 222,
-        "covered_hours": 166,
-        "required_hours": 168,
-        "remaining_intervals": 2
-      },
-      "comments": {
-        "added": 1757,
-        "total": 5652,
-        "covered_hours": 167.25,
-        "required_hours": 168,
-        "remaining_intervals": 2
-      }
-    },
-    "collection_route_ref": "agent-work/research/runs/2026-11-30T17-05-40-863Z-reddit-pathfinder2e-annual-routing.json",
-    "annual_index_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-annual-index-2026-11-30-2130.json",
-    "annual_scan_summary": {
-      "post_index_unique": 15677,
-      "post_months_finished": 12,
-      "comment_trees": 89,
-      "comments_checked_in_targeted_trees": 1109,
-      "additional_comment_trees": 26,
-      "new_comments_since_prior": 343,
-      "registry_external_tools_screened": 283,
-      "owner_product_hits": 0,
-      "confirmed_pairs_pending": 7,
-      "conditional_pairs_pending": 1,
-      "independent_pairs_added": 0,
-      "registry_total": 283,
-      "registry_delta": 0
-    },
-    "parallel_staging_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-staged-index-193506.json",
-    "conditional_pair_candidates": 1,
-    "comment_sweep_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-sweep-193506.json",
-    "parallel_staged_tool_communities": [
-      {
-        "subreddit": "wonderdraft",
-        "status": "annual_posts_complete_comments_partial_staged",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-annual-index-202732.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-evidence-202732.json",
-        "summary": {
-          "annual_posts": 943,
-          "post_months_complete": 12,
-          "targeted_comment_trees": 12,
-          "comments_in_targeted_trees": 95,
-          "extra_term_comment_hits": 23,
-          "post_theme_hits": 38,
-          "post_registry_hits": 407,
-          "registry_external_tools_screened": 283,
-          "owner_product_hits_available_content": 0,
-          "staged_independent_author_tool_pairs": 2,
-          "independent_pairs_added": 0,
-          "registry_delta": 0
-        }
-      },
-      {
-        "subreddit": "inkarnate",
-        "status": "annual_posts_complete_comments_partial_staged",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-annual-index-202732.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-evidence-202732.json",
-        "summary": {
-          "annual_posts": 4847,
-          "post_months_complete": 12,
-          "targeted_comment_trees": 23,
-          "comments_in_targeted_trees": 82,
-          "extra_term_comment_hits": 0,
-          "post_theme_hits": 125,
-          "post_registry_hits": 1857,
-          "registry_external_tools_screened": 283,
-          "owner_product_hits_available_content": 0,
-          "staged_independent_author_tool_pairs": 8,
-          "independent_pairs_added": 0,
-          "registry_delta": 0
+          "id": "5db714c8-5e74-8326-97b6-82b4b10a8f0f",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T07:00:00Z",
+          "started_at": "2026-12-01T06:59:17.790201Z",
+          "completed_at": null,
+          "chat_ref": null
         }
       }
     ],
-    "staged_tool_community_author_tool_pairs": 20,
-    "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-pathfinder-032726.json",
-    "parallel_tool_archive_progress": {
-      "wonderdraft": {
-        "subreddit": "wonderdraft",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-year-212827.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-screen-evidence-212827.json",
-        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-evidence-202732.json",
-        "summary": {
-          "posts": 943,
-          "comments": 5974,
-          "post_months": 12,
-          "comment_months": 12,
-          "registry_dictionary_size": 283,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 0,
-          "previous_staged_pairs": 2,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "inkarnate": {
-        "subreddit": "inkarnate",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-year-223042.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-evidence-223042.json",
-        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-screen-evidence-212827.json",
-        "summary": {
-          "posts": 4847,
-          "comments": 19375,
-          "post_months": 12,
-          "comment_months": 12,
-          "registry_dictionary_size": 286,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 2,
-          "previous_staged_pairs": 8,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "dungeondraft": {
-        "subreddit": "dungeondraft",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dungeondraft-year-212827.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dungeondraft-screen-evidence-212827.json",
-        "previous_evidence_ref": null,
-        "summary": {
-          "posts": 1953,
-          "comments": 5515,
-          "post_months": 12,
-          "comment_months": 12,
-          "registry_dictionary_size": 283,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 3,
-          "previous_staged_pairs": 0,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "legendkeeper": {
-        "subreddit": "legendkeeper",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-legendkeeper-year-212827.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-legendkeeper-screen-evidence-212827.json",
-        "previous_evidence_ref": null,
-        "summary": {
-          "posts": 145,
-          "comments": 563,
-          "post_months": 12,
-          "comment_months": 12,
-          "registry_dictionary_size": 283,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 0,
-          "previous_staged_pairs": 0,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "WorldAnvil": {
-        "subreddit": "WorldAnvil",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldanvil-year-212827.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldanvil-screen-evidence-212827.json",
-        "previous_evidence_ref": null,
-        "summary": {
-          "posts": 326,
-          "comments": 1137,
-          "post_months": 12,
-          "comment_months": 12,
-          "registry_dictionary_size": 283,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 0,
-          "previous_staged_pairs": 0,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "FantasyMapGenerator": {
-        "subreddit": "FantasyMapGenerator",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymapgenerator-year-223042.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymapgenerator-evidence-223042.json",
-        "previous_evidence_ref": null,
-        "summary": {
-          "posts": 481,
-          "comments": 2209,
-          "post_months": 12,
-          "comment_months": 12,
-          "registry_dictionary_size": 286,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 4,
-          "previous_staged_pairs": 0,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "FantasyMaps": {
-        "subreddit": "FantasyMaps",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymaps-year-223042.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymaps-evidence-223042.json",
-        "previous_evidence_ref": null,
-        "summary": {
-          "posts": 3037,
-          "comments": 4141,
-          "post_months": 12,
-          "comment_months": 12,
-          "registry_dictionary_size": 286,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 0,
-          "previous_staged_pairs": 0,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "imaginarymaps": {
-        "subreddit": "imaginarymaps",
-        "status": "annual_posts_complete_comments_partial_staged",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-003151.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-003151.json",
-        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-233008.json",
-        "summary": {
-          "posts": 12307,
-          "comments": 11585,
-          "post_months": 12,
-          "comment_months": 0,
-          "new_posts": 0,
-          "new_comments": 7525,
-          "registry_dictionary_size": 287,
-          "filtered_candidate_posts": 66,
-          "filtered_candidate_comments": 2,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 0,
-          "previous_staged_pairs": 0,
-          "ranking_applied_pairs": 0
-        }
-      },
-      "worldbuilding": {
-        "subreddit": "worldbuilding",
-        "status": "annual_archive_partial_staged_for_ordered_merge",
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-003151.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-003151.json",
-        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-233008.json",
-        "summary": {
-          "posts": 7785,
-          "comments": 6535,
-          "post_months": 2,
-          "comment_months": 0,
-          "new_posts": 3828,
-          "new_comments": 3663,
-          "registry_dictionary_size": 287,
-          "filtered_candidate_posts": 39,
-          "filtered_candidate_comments": 1,
-          "owner_product_hits_available_content": 0,
-          "new_unique_pairs_this_run": 0,
-          "previous_staged_pairs": 1,
-          "ranking_applied_pairs": 0
-        }
-      }
-    },
-    "staged_complete_annual_archives": 7,
-    "november_2026_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/november-2026/r-hexcrawl-003151.json",
-    "november_2026_summary": {
-      "posts": 4,
-      "comments": 54,
-      "regional_l1_independent_pairs": 4,
-      "author_count": 4,
-      "external_tools_ranked": 1,
-      "hexcrawl_ru_authors": 0,
-      "new_registry_tools": 0,
-      "verified_registry_total": 287,
-      "activity": {
-        "trial": 4,
-        "confirmed_campaign_preparation": 0,
-        "confirmed_play_usage": 0,
-        "qualified_recommendation_only": 0
-      },
-      "campaign_context_trial_count": 1
-    },
-    "comment_page_progress": {
-      "Pathfinder2e": {
-        "subreddit": "Pathfinder2e",
-        "status": "annual_post_index_complete_comments_partial",
-        "posts": 15677,
-        "post_months": 12,
-        "comments_page_pass": 124143,
-        "new_comments_page_pass": 49402,
-        "comment_months_complete": 1,
-        "closed_comment_months": [
-          {
-            "month": "2025-12",
-            "comments": 33013
-          }
-        ],
-        "closed_this_pass": [
-          {
-            "month": "2025-12",
-            "comments": 33013
-          }
-        ],
-        "registry_names_domains_screened": 290,
-        "hexcrawl_ru_hits": 0,
-        "new_confirmed_pairs": 0,
-        "confirmed_pairs_for_ordered_merge": 8,
-        "prior_confirmed_pairs_for_ordered_merge": 8,
-        "ranking_applied_pairs": 0,
-        "registry_delta": 0,
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-062645.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-context-062645.json",
-        "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-062645.json",
-        "cursors": [
-          {
-            "month": "2025-11",
-            "after_utc": "2025-11-25T15:07:24Z",
-            "dedup_ids_at_boundary": [
-              "nqppxrs"
-            ],
-            "rows": 30504,
-            "started": true,
-            "pages": 311
-          },
-          {
-            "month": "2026-01",
-            "after_utc": "2026-01-22T17:53:33Z",
-            "dedup_ids_at_boundary": [
-              "o133lb1"
-            ],
-            "rows": 27271,
-            "started": true,
-            "pages": 277
-          },
-          {
-            "month": "2026-02",
-            "after_utc": "2026-02-08T15:43:05Z",
-            "dedup_ids_at_boundary": [
-              "o49mp07"
-            ],
-            "rows": 9261,
-            "started": true,
-            "pages": 95
-          },
-          {
-            "month": "2026-03",
-            "after_utc": "2026-03-05T22:44:52Z",
-            "dedup_ids_at_boundary": [
-              "o8v5vxp"
-            ],
-            "rows": 6139,
-            "started": true,
-            "pages": 62
-          },
-          {
-            "month": "2026-06",
-            "after_utc": "2026-06-05T23:20:03Z",
-            "dedup_ids_at_boundary": [
-              "opzvfpr"
-            ],
-            "rows": 6173,
-            "started": true,
-            "pages": 66
-          },
-          {
-            "month": "2026-09",
-            "after_utc": "2026-09-07T13:28:05Z",
-            "dedup_ids_at_boundary": [
-              "p8cl1yk"
-            ],
-            "rows": 5940,
-            "started": true,
-            "pages": 60
-          },
-          {
-            "month": "2026-10",
-            "after_utc": "2026-10-07T06:14:45Z",
-            "dedup_ids_at_boundary": [
-              "pedm8sv"
-            ],
-            "rows": 5842,
-            "started": true,
-            "pages": 59
-          }
-        ],
-        "remaining_unstarted_comment_months": [
-          "2026-04",
-          "2026-05",
-          "2026-07",
-          "2026-08"
-        ],
-        "archive_source_estimate": 430018
-      },
-      "Pathfinder_RPG": {
-        "subreddit": "Pathfinder_RPG",
-        "status": "annual_archive_complete_staged_for_ordered_merge",
-        "posts": 4613,
-        "post_months": 12,
-        "comments_page_pass": 68831,
-        "new_comments_page_pass": 3801,
-        "comment_months_complete": 12,
-        "closed_comment_months": [
-          {
-            "month": "2025-11",
-            "comments": 7110
-          },
-          {
-            "month": "2025-12",
-            "comments": 6920
-          },
-          {
-            "month": "2026-01",
-            "comments": 6613
-          },
-          {
-            "month": "2026-02",
-            "comments": 5071
-          },
-          {
-            "month": "2026-03",
-            "comments": 4325
-          },
-          {
-            "month": "2026-04",
-            "comments": 5055
-          },
-          {
-            "month": "2026-05",
-            "comments": 6170
-          },
-          {
-            "month": "2026-06",
-            "comments": 5443
-          },
-          {
-            "month": "2026-07",
-            "comments": 6969
-          },
-          {
-            "month": "2026-08",
-            "comments": 5398
-          },
-          {
-            "month": "2026-09",
-            "comments": 5056
-          },
-          {
-            "month": "2026-10",
-            "comments": 4701
-          }
-        ],
-        "closed_this_pass": [
-          {
-            "month": "2026-07",
-            "comments": 6969
-          },
-          {
-            "month": "2026-09",
-            "comments": 5056
-          },
-          {
-            "month": "2026-10",
-            "comments": 4701
-          }
-        ],
-        "registry_names_domains_screened": 289,
-        "hexcrawl_ru_hits": 0,
-        "new_confirmed_pairs": 0,
-        "confirmed_pairs_for_ordered_merge": 1,
-        "prior_confirmed_pairs_for_ordered_merge": 1,
-        "ranking_applied_pairs": 0,
-        "registry_delta": 0,
-        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-comment-windows-053109.json",
-        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-context-053109.json",
-        "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-053109.json",
-        "cursors": [],
-        "remaining_unstarted_comment_months": []
-      }
-    },
-    "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-pathfinder-062645.json",
-    "archive_access_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/archive-access-022953.json",
-    "november_staged_addendum_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/november-2026/kumori-022953.json",
-    "latest_registry_discovery_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-foundryvtt-ultimateforge-discovery-053109.json",
-    "latest_context_review_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-context-062645.json",
-    "off_queue_confirmed_discovery_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dnd-roll20-discovery-062645.json"
+    "research_automation_target_verified": true,
+    "team_automation_verified": true
   },
   "latest_ranking_activation": {
     "run_id": "2026-11-06-strategist-rating14-activation",

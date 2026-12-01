@@ -18,5 +18,43 @@
     "agent-work/latest.json#research_agent"
   ],
   "generation": 1199,
-  "status": "active"
+  "status": "completed",
+  "released_at": "2026-12-01T07:11:02.579Z",
+  "completed_at": "2026-12-01T07:11:02.579Z",
+  "outcome": "scope_rollover_new_window_partial",
+  "artifact_commit_sha": "44e78d0b83cedd9b9310af93411c6464cf465778",
+  "result_ref": "agent-work/research/runs/2026-12-01-reddit-rollover-070729.json",
+  "automation_end_checks": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "at": "2026-12-01T07:11:00.115Z",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "81916d09-5b74-8321-ac43-e1df75cb1a1a",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T06:30:00Z",
+        "started_at": "2026-12-01T06:25:50.662673Z",
+        "completed_at": "2026-12-01T06:41:30.625149Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0d6c22-4e14-83ed-aaf6-9f69e2578c2f"
+        }
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "at": "2026-12-01T07:11:00.115Z",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "5db714c8-5e74-8326-97b6-82b4b10a8f0f",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T07:00:00Z",
+        "started_at": "2026-12-01T06:59:17.790201Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  ]
 }
