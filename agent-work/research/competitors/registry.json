@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-01T09:39:49.656Z",
+  "as_of": "2026-12-01T11:53:33.919Z",
   "target": 200,
-  "confirmed": 291,
+  "confirmed": 292,
   "remaining": 0,
   "direct": 180,
-  "partial": 111,
+  "partial": 112,
   "also_L2": 104,
-  "with_popularity_observation": 195,
+  "with_popularity_observation": 196,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
   "entries": [
@@ -11331,6 +11331,58 @@
         "decision": "keep_L1",
         "basis": "Официальная демонстрация регионального болота показывает рельеф, лес, реку, дорогу и гексы. Инструмент позволяет менять местность и содержимое гексов."
       }
+    },
+    {
+      "id": "bernhardposselt-pf2e-kingmaker-tools",
+      "name": "Kingdom Building, Camping & Weather (PF2e Kingmaker Tools)",
+      "aliases": [
+        "pf2e-kingmaker-tools",
+        "PF2e Kingmaker Tools (Bernhard Posselt)",
+        "Kingdom Building, Camping & Weather",
+        "Edit Realm Tile"
+      ],
+      "project_dedup_key": "github:bernhardposselt/pf2e-kingmaker-tools",
+      "publisher": "Bernhard Posselt",
+      "url": "https://github.com/BernhardPosselt/pf2e-kingmaker-tools",
+      "sources": [
+        "https://github.com/BernhardPosselt/pf2e-kingmaker-tools",
+        "https://github.com/BernhardPosselt/pf2e-kingmaker-tools/blob/78708c750d8f308e7b28263a8eb05caa33772934/module.json",
+        "https://github.com/BernhardPosselt/pf2e-kingmaker-tools/blob/78708c750d8f308e7b28263a8eb05caa33772934/src/jsMain/kotlin/at/posselt/pfrpg2e/macros/EditRealmTile.kt#L41-L117",
+        "https://github.com/BernhardPosselt/pf2e-kingmaker-tools/blob/78708c750d8f308e7b28263a8eb05caa33772934/src/jsMain/kotlin/at/posselt/pfrpg2e/kingdom/Realm.kt#L93-L159",
+        "https://www.reddit.com/r/Pathfinder2e/comments/1vqrvnt/_/p4edcgn/"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "На существующей региональной гекс-карте в Foundry выбрать рисунок или тайл. Через Edit Realm Tile присвоить тип участка, например шахта, ферма, карьер или лесозаготовки, и связать его с королевством. Модуль сохраняет тип в данных объекта карты и относит объект к охватывающему гексу сценария.",
+      "l2_action": null,
+      "l2_status": "not_assessed",
+      "checked_on": "2026-12-01",
+      "popularity": {
+        "value": 30,
+        "unit": "звёзды GitHub",
+        "scope": "Репозиторий BernhardPosselt/pf2e-kingmaker-tools, все версии.",
+        "source": "https://api.github.com/repos/BernhardPosselt/pf2e-kingmaker-tools",
+        "observed_on": "2026-12-01",
+        "observed_at": "2026-12-01T11:44:34.482Z"
+      },
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "functional_module",
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-12-01",
+        "source": "https://github.com/BernhardPosselt/pf2e-kingmaker-tools/blob/78708c750d8f308e7b28263a8eb05caa33772934/src/jsMain/kotlin/at/posselt/pfrpg2e/macros/EditRealmTile.kt",
+        "locator": "v6.4.1, EditRealmTile.kt 41–117 и Realm.kt 93–159",
+        "source_revision": "78708c750d8f308e7b28263a8eb05caa33772934",
+        "manifest_blob_sha": "d81be1b8584b1e973736297991ac8fa4a3c0c7ed",
+        "source_blob_sha": "e7704b280c5eaff2f1d458e716e243e40152ca66",
+        "decision": "keep_L1",
+        "basis": "Действие классифицирует объекты карты и сохраняет наполнение региональных гексов. Связь с гексом подтверждена обработкой GridType.HEX и принадлежности выбранному региональному гексу. Собственный идентификатор модуля отличается от официального pf2e-kingmaker. Комментарий Reddit подтверждает применение модуля для автоматизации Kingmaker. Применение Edit Realm Tile этим автором пока не подтверждено."
+      }
     }
   ],
   "pending_verification": [],
@@ -11479,12 +11531,13 @@
       "ranking_period": true
     },
     "latest_discovery": {
-      "ref": "agent-work/research/runs/2026-11-30-reddit-archive-223042.json",
+      "ref": "agent-work/research/runs/2026-12-01-reddit-pathfinder2e-112750.json",
       "added": [
-        "anthropic-claude"
+        "bernhardposselt-pf2e-kingmaker-tools"
       ],
-      "verified_registry_total": 287,
-      "prior_registry_sha": "19c3a2b99b53efa2482f93fd9a7c354f8d9182f5"
+      "verified_registry_total": 292,
+      "prior_registry_sha": "1a7d9e3cea4977098da595363ff579fc7d04a78b",
+      "ranked_reddit_pairs_added_for_tool": 0
     },
     "pending_reconciliation": {
       "ref": "agent-work/research/runs/2026-11-24-rpg-october-0130.json",
