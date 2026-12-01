@@ -65,7 +65,7 @@
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-11-30-programmer-HX078-F11-fixes-1000.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Программисту на app.hexcrawl.ru переключать «Hexcrawl» внутри той же карты и панели. Сквозная приёмка: открыть сайт, включить игровые действия, изменить карту штатным инструментом прямо в комнате, подтвердить один ход и показать результат двум игрокам по прежней ссылке.",
+  "next_step": "Программисту встроить переключатель «Hexcrawl» в штатную карту app.hexcrawl.ru. Сквозная проверка: мастер прямо в комнате возвращает интерфейс создания карты, добавляет регион и точку интереса, возвращает игровые действия и подтверждает ход. Два игрока по прежней ссылке получают разрешённые изменения и позицию.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,15 +172,15 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-01T05:30:37.892Z",
-      "status": "checked",
+      "checked_at": "2026-12-01T05:37:23.546Z",
       "is_enabled": true,
+      "status": "checked",
       "method": "automations.peek"
     },
     "end": {
-      "checked_at": "2026-12-01T05:35:48.596Z",
-      "is_enabled": true,
       "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T05:37:51.566Z",
       "method": "automations.peek"
     },
     "recovery_performed": false,
@@ -790,7 +790,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T05:35:48.596Z",
+  "updated_at": "2026-12-01T05:37:51.566Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -10071,7 +10071,7 @@
     }
   },
   "source_branch": "feature/hx-bl-061-smooth-bends",
-  "claim_completed_ref": "agent-work/claims/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+  "claim_completed_ref": "agent-work/claims/2026-12-01-reviewer-HX078-live-map-editing-clarification.json",
   "actual_full_UI_pending": false,
   "latest_DETAIL1_grid_focus": {
     "run_id": "2026-11-11T0804-programmer-DETAIL1-focus",
@@ -16645,7 +16645,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "execution_lock_release_commit": "63ac1803a7d85dafe12d2f45d6623c675d33a804",
+  "execution_lock_release_commit": "45c1759fbd3bc688c3c254051a497ecd7948a871",
   "ci_checkout": "e5a1f57c7ea8f45a4c61a06a5a39c50ba8d59b55",
   "measurements_ref": "agent-work/results/2026-11-22T2258-reviewer-HX061.json",
   "visual_ref": "agent-work/evidence/HX-BL-061-F1/a9253b2/bridge-mouth.jpg",
@@ -21596,9 +21596,9 @@
     "handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
-  "claim_generation": 1188,
+  "claim_generation": 1191,
   "claim_status": "completed",
-  "execution_registry_revision": 1190,
+  "execution_registry_revision": 1192,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
     "verdict": "changes_requested",
@@ -23337,12 +23337,19 @@
   "prior_review_ready_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
   "owner_ui_clarification_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
   "owner_ui_feedback_id": "HX-FB-025",
-  "owner_ui_contract": "app.hexcrawl.ru сразу открывает единый VTT. «Hexcrawl» меняет доступные действия с текущей картой в штатной панели. Адрес, документ, камера и активная комната сохраняются. Штатные инструменты редактирования доступны мастеру во время игры.",
+  "owner_ui_contract": "app.hexcrawl.ru сразу открывает единый VTT. «Hexcrawl» меняет доступные действия с текущей картой в штатной панели. Адрес, документ, камера и активная комната сохраняются. Штатные инструменты редактирования доступны мастеру во время игры. Во время игры мастер возвращает штатный интерфейс создания карты. Он может добавить регион и точку интереса и пользоваться остальными действующими инструментами текущей карты. Игра в той же комнате продолжается, токен, история и ссылка сохраняются.",
   "latest_HX_BL_078_existing_editor_layout": {
     "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
     "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
     "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
     "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-shared-editor-layout-programmer.json",
     "status": "changes_requested_existing_editor_layout"
+  },
+  "latest_HX_BL_078_live_editing_clarification": {
+    "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-live-map-editing-clarification.json",
+    "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
+    "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-shared-editor-layout-programmer.json",
+    "status": "clarification_recorded"
   }
 }
