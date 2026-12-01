@@ -1,0 +1,172 @@
+{
+  "status": "checkpoint",
+  "run_id": "2026-12-01-reddit-dnd-recovery-203005",
+  "stage": "ноябрьский архив r/DnD",
+  "last_successful_step": "Проверено 14876 дополнительных комментариев без дублей; в тематическом подмножестве проверено 19 из 19 доступных деревьев.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "Поиск страницы комментариев по временному окну UTC",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "HTTP 422",
+  "stop_reason": "Неполные интервалы крупного корпуса ноября, часть запросов возвращала таймауты.",
+  "cause_status": "unknown",
+  "saved_refs": [
+    "agent-work/research/automation-health/2026-12-01-reddit-dnd-recovery-203005-started.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-comments-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/runs/2026-12-01-reddit-dnd-recovery-203005.json"
+  ],
+  "next_step": "r/DnD: 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z (верхняя граница исключена), UTC. Переиспользовать манифесты и навигацию по обеим границам. Чередовать повторы старых пропусков с окнами конца ноября: пробный запрос за 30 ноября вернул 25 комментариев. Осталось 39 неполных интервалов и хвост с 2026-11-24T18:00:00Z до 2026-12-01T00:00:00Z. Затем декабрь 2025 — октябрь 2026; после r/DnD учесть r/ForbiddenLands, r/HexCrawl и r/OSE по очереди.",
+  "needs_owner_action": false,
+  "task_id": "HX-RSR-001",
+  "branch": "agent-operations",
+  "started_at": "2026-12-01T20:30:05.017Z",
+  "ended_at": "2026-12-01T20:39:30.521Z",
+  "base_sha": "17e3a6ae8605cf1ced4993dc119a007788254f4b",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+  "selected": "Продолжение r/DnD (#19), первый открытый приоритетный срез. Соседние r/ForbiddenLands, r/HexCrawl, r/OSE уже подготовлены. Топ-20 остаётся следующим направлением после Reddit.",
+  "completion_condition": "Закрыть ноябрьский архив либо сохранить новые результаты и точные оставшиеся интервалы при внешних ошибках. Проверить отдельно доступные ответы в ноябрьских тематических ветках.",
+  "result": {
+    "new_unique_comments": 14876,
+    "retained_november_comments": 66893,
+    "archive_aggregate_reference": 102058,
+    "duplicate_ids_removed": 9,
+    "old_gaps_closed": 10,
+    "new_windows_closed": 1,
+    "new_windows_attempted": 4,
+    "incomplete_intervals": 39,
+    "first_open": {
+      "start_inclusive": "2026-11-03T22:49:22Z",
+      "end_exclusive": "2026-11-03T22:54:22Z",
+      "window_start": "2026-11-03T18:00:00Z",
+      "window_end_exclusive": "2026-11-04T00:00:00Z",
+      "kind": "comments",
+      "resume_after_utc": "2026-11-03T22:49:21Z",
+      "resume_overlap_ids": [
+        "19s3ljskzb5ur"
+      ],
+      "reverse_overlap_ids": [
+        "19s3lrshszmzp"
+      ],
+      "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-comments-manifest.json"
+    },
+    "unattempted_tail": {
+      "start_inclusive": "2026-11-24T18:00:00Z",
+      "end_exclusive": "2026-12-01T00:00:00Z",
+      "kind": "comments"
+    },
+    "topic_posts": 19,
+    "topic_trees_available_reviewed": 19,
+    "target_trees_this_run": 16,
+    "supplementary_comment_ids": 343,
+    "new_review_records": 15,
+    "additional_dnd_pairs": 0,
+    "lexical_pass": {
+      "rows": 14885,
+      "theme": 10,
+      "registry": 38,
+      "both": 0,
+      "owner": 0,
+      "retained": 48
+    },
+    "future_source_test": {
+      "status": "200",
+      "returned": 25
+    }
+  },
+  "comparison": {
+    "annual": 308,
+    "november": 18,
+    "conditional_annual": 311,
+    "conditional_november": 19,
+    "owner": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      2,
+      25,
+      36
+    ]
+  },
+  "registry": {
+    "external": 293,
+    "delta": 0
+  },
+  "automation_health_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "a2b9de08-f3f0-832d-a7c2-93a067a60e2d",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T20:30:00Z",
+        "started_at": "2026-12-01T20:29:14.808957Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T20:29:54.381Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "39bde7b8-c990-832d-bd93-d0bb870c7615",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T20:00:00Z",
+        "started_at": "2026-12-01T20:00:14.254717Z",
+        "completed_at": "2026-12-01T20:06:20.259907Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+        }
+      },
+      "at": "2026-12-01T20:29:55.179Z"
+    }
+  ],
+  "automation_health_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "a2b9de08-f3f0-832d-a7c2-93a067a60e2d",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T20:30:00Z",
+        "started_at": "2026-12-01T20:29:14.808957Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T20:38:23.821Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "39bde7b8-c990-832d-bd93-d0bb870c7615",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T20:00:00Z",
+        "started_at": "2026-12-01T20:00:14.254717Z",
+        "completed_at": "2026-12-01T20:06:20.259907Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+        }
+      },
+      "at": "2026-12-01T20:38:23.732Z"
+    }
+  ]
+}

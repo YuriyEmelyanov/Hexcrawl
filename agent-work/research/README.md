@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — проверено ещё 14 876 уникальных комментариев ноября; дополнительно сверены тематические деревья (19 из 19). Закрыто прежних разрывов 10 и новых окон 1. Первый пробел — 2026-11-03T22:49:22Z. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-evidence.json) · [Деревья](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json).
+
 r/DnD — проверено ещё 12 273 уникальных ноябрьских комментариев. Закрыто 6 прежних разрывов и 6 новых окон. Первый пробел — 2026-11-03 22:49:22 UTC. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-comparison.json).
 
 r/HexCrawl и r/OSE подготовлены к учёту по очереди. В архиве r/HexCrawl за 29–30 ноября нет новых записей. В ноябре r/OSE просмотрено 48 постов и 272 комментариев. [r/HexCrawl](reddit-map-tools/expansion-2025-12_2026-11/r-hexcrawl-193410-staged.json) · [r/OSE](reddit-map-tools/expansion-2025-12_2026-11/r-ose-193410-staged.json).
