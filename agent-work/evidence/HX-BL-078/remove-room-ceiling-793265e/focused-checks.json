@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "baseline": {
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "room": 65,
+    "http": 503
+  },
+  "candidate": {
+    "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+    "worker_activated_rooms": 67,
+    "preview_persisted_rooms": 67,
+    "master_state_and_link_preserved": true,
+    "preview_restart_preserved_beyond_64": true,
+    "worker_concurrent_direct_and_deferred_creation": true,
+    "worker_expired_launch_cleanup": true,
+    "browser": {
+      "scenario": "stale-open-master",
+      "guest_contexts": 2,
+      "status": "passed"
+    },
+    "vtt_model_checks": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "accepted_base": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "integration_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
+  "test_environment": "Локальный Node 24, Worker из полного build:vtt-sites с SQLite и обеими миграциями, отдельный предпросмотр со временным файловым сохранением.",
+  "script_ref": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verify-room-creation.mjs",
+  "run_command": "Из корня собранного исходника: npm run build:vtt-sites, затем node /path/to/verify-room-creation.mjs.",
+  "diagnostic": "Переиспользует принятую карту Classic и нормальные обработчики. После 65 проверяет параллельные создания и прежний ход. Сохранён как evidence, в набор постоянных тестов не входит.",
+  "owner_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-remove-room-ceiling.json"
+}
