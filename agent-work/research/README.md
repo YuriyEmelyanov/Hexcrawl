@@ -2,6 +2,10 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — проверено ещё 12 273 уникальных ноябрьских комментариев. Закрыто 6 прежних разрывов и 6 новых окон. Первый пробел — 2026-11-03 22:49:22 UTC. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-comparison.json).
+
+r/HexCrawl и r/OSE подготовлены к учёту по очереди. В архиве r/HexCrawl за 29–30 ноября нет новых записей. В ноябре r/OSE просмотрено 48 постов и 272 комментариев. [r/HexCrawl](reddit-map-tools/expansion-2025-12_2026-11/r-hexcrawl-193410-staged.json) · [r/OSE](reddit-map-tools/expansion-2025-12_2026-11/r-ose-193410-staged.json).
+
 r/DnD — +17 552 уникальных комментариев ноября, закрыто старых разрывов 2 и новых окон 12. Первый пробел — 2026-11-03 21:05:19 UTC. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-183451-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-183451-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-183451-comparison.json).
 
 r/DnD — проверено ещё 20043 ноябрьских комментариев. Закрыты 15 шестичасовых окон. Первый открытый промежуток — 3 ноября, 17:22:19–17:35:44 UTC. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-evidence.json) · [Помесячное и годовое сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comparison.json).
