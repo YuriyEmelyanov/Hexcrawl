@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
+  "final_independent_scope_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
+  "parent_decision_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json#VTT-Q05",
+  "status": "open_for_terrain_only",
+  "questions": [
+    {
+      "question_id": "VTT2-Q01",
+      "topic": "Граница выпуска для перекрытия обзора рельефом",
+      "decision": "Когда вводить влияние промежуточного гекса?",
+      "options": [
+        {
+          "id": "A",
+          "user_effect": "Память и рельеф выйдут вместе после двух согласований и совместной приёмки."
+        },
+        {
+          "id": "B",
+          "user_effect": "Память получает отдельный выпуск, рельеф проверяется следующим пакетом HX-BL-078."
+        }
+      ],
+      "recommendation": {
+        "option_id": "B",
+        "basis": "Раньше доступна уже определённая функция памяти."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_scope": "production package containing terrain feature"
+    },
+    {
+      "question_id": "VTT2-Q02",
+      "topic": "Высота преграды и неоднозначная линия через границу",
+      "decision": "Как высота промежуточного гекса закрывает цель, включая случай двух равноценных линий?",
+      "options": [
+        {
+          "id": "A",
+          "user_effect": "Закрываются только цели ниже преграды."
+        },
+        {
+          "id": "B",
+          "user_effect": "Равные по высоте цели тоже закрываются."
+        }
+      ],
+      "recommendation": {
+        "option_id": "A",
+        "basis": "Плавнее переход с выпущенной формулы. Для двух равноценных линий предпочтительно оставить цель, если одна из них свободна."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_scope": "intermediate-terrain visibility, compatible examples and AC extension"
+    }
+  ],
+  "open_question_ids": [
+    "VTT2-Q01",
+    "VTT2-Q02"
+  ],
+  "independent_scope_authorized": "VTT2-R01–R06, VTT-AC04/06/07",
+  "created_at": "2026-12-01T20:04:48.569Z",
+  "presentation_status": "prepared_for_current_chat"
+}

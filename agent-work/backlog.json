@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T19:10:00.401Z",
+  "updated_at": "2026-12-01T20:04:48.569Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3986,25 +3986,25 @@
         "На одной реальной карте сравнить редактор, мастера и игрока при одинаковом масштабе, центре и повороте. Видимые фрагменты совпадают по картографическому стилю. Мастер различает на карте все три состояния, включая случай видимого биома со скрытой точкой интереса. После хода ранее видимый фрагмент визуально меняет состояние у мастера. У игрока он исчезает в «Сейчас» и возвращается в «Сейчас и ранее» с исходным оформлением. Сверить на широком и узком экранах.",
         "После подтверждённого перехода обновить страницу мастера без экспорта или импорта JSON. Сверить восстановленные карту, позицию отряда, открытия, ручные скрытия и выбранный режим. У игрока проверить актуальный ограниченный вид в уже открытой вкладке и при открытии прежней ссылки."
       ],
-      "ready_for_development": false,
+      "ready_for_development": true,
       "implementation_authorized": true,
-      "release_authorized": true,
-      "next_step": "Подготовить спецификацию второго выпуска VTT. На базе опубликованного main отделить уже выпущенный текущий обзор от памяти карты, общего переключателя и ручного управления видимостью, затем зафиксировать критерии VTT-AC04/06/07 и оставшиеся существенные вопросы по ранее данным ответам.",
+      "release_authorized": false,
+      "next_step": "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T19:10:00.401Z",
+      "updated_at": "2026-12-01T20:04:48.569Z",
       "stage_id": "VTT-RELEASE-2",
-      "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
-      "draft_spec_version": "D1.2",
-      "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
-      "ui_preview_version": "F1-ui",
+      "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
+      "draft_spec_version": "D2.1",
+      "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/visibility-preview-v1.png",
+      "ui_preview_version": "v1",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "release_1_score_accounted_release_2_analysis_ready",
+      "execution_state": "release_2_core_ready_for_development",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
-      "ui_preview_pending": false,
-      "ui_preview_owner": "business_analyst",
-      "next_role": "business-analyst",
+      "ui_preview_pending": true,
+      "ui_preview_owner": "business-analyst",
+      "next_role": "programmer",
       "result_ref": "agent-work/results/2026-12-01-programmer-HX078-remove-room-ceiling.json",
       "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-remove-room-ceiling-reviewer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4015,12 +4015,15 @@
       "interview_round_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.json",
       "interview_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json",
       "interview_summary_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.md",
-      "open_question_ids": [],
+      "open_question_ids": [
+        "VTT2-Q01",
+        "VTT2-Q02"
+      ],
       "next_role_after_answers": "business_analyst",
       "implementation_slice_id": "VTT-RELEASE-1",
-      "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
-      "spec_version": "F1.1",
-      "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
+      "spec_version": "F2.0",
+      "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
       "release_plan": [
         {
           "id": "VTT-RELEASE-1",
@@ -4048,12 +4051,14 @@
             8,
             13
           ],
-          "state": "analyst_ready",
+          "state": "core_ready_for_development",
           "acceptance": [
             "VTT-AC04",
             "VTT-AC06",
             "VTT-AC07"
-          ]
+          ],
+          "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
+          "terrain_questions_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json"
         },
         {
           "id": "VTT-RELEASE-3",
@@ -4302,7 +4307,7 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "completed",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "authorized_existing_HX078_release_2_analysis",
+      "next_step_authorization": "authorized_existing_HX078_release_2_F2_core_only",
       "owner_sites_publication_and_audience_pending": false,
       "confirmed_publication_blocker": "HX078-PRODUCTION-TLS-AND-BUNDLE-NOT-CURRENT",
       "visible_progress": "Выпуск 1 опубликован из main. Учёт PR №522 и №523 закрыт по действующей модели.",
@@ -4333,7 +4338,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -5620,7 +5625,7 @@
       "release_approval": false,
       "review_request_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
       "score_evidence_ref": "agent-work/evidence/HX-BL-078/map-write-guards-a8fa77f/score-evidence.json",
-      "release_approved": true,
+      "release_approved": false,
       "owner_ui_clarification_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
       "owner_ui_feedback_id": "HX-FB-025",
       "owner_ui_contract": "app.hexcrawl.ru сразу открывает единый VTT. «Hexcrawl» меняет доступные действия с текущей картой в штатной панели. Адрес, документ, камера и активная комната сохраняются. Штатные инструменты редактирования доступны мастеру во время игры. Во время игры мастер возвращает штатный интерфейс создания карты. Он может добавить регион и точку интереса и пользоваться остальными действующими инструментами текущей карты. Игра в той же комнате продолжается, токен, история и ссылка сохраняются.",
@@ -5950,8 +5955,8 @@
       "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
       "review_readiness": "accepted_locally",
       "remaining_work": [
-        "Подготовить спецификацию второго выпуска VTT. На базе опубликованного main отделить уже выпущенный текущий обзор от памяти карты, общего переключателя и ручного управления видимостью, затем зафиксировать критерии VTT-AC04/06/07 и оставшиеся существенные вопросы по ранее данным ответам.",
-        "Выпуск 3. Журнал и перенос игры по F1.1."
+        "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
+        "Уточнить рельеф и состав пакета по VTT2-Q01/Q02 до зависимой работы."
       ],
       "room_count_limit": null,
       "local_acceptance_ref": "agent-work/results/2026-12-01-reviewer-HX078-room-ceiling-793265e.json",
@@ -6011,7 +6016,7 @@
       "temporary_sites_guest_review_ref": "agent-work/results/2026-12-01-reviewer-HX078-sites-release-1-guests.json",
       "temporary_sites_guest_evidence_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/verification.json",
       "temporary_sites_guest_window_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-temporary-Sites-guest-access.json",
-      "release_ready_for_owner_decision": true,
+      "release_ready_for_owner_decision": false,
       "current_cutover_decision": {
         "status": "approved",
         "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json"
@@ -6127,7 +6132,15 @@
       "score_update_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json",
       "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-01/assessment.json",
       "score_update_completed_at": "2026-12-01T19:10:00.401Z",
-      "score_update_delta": 0
+      "score_update_delta": 0,
+      "latest_release_2_analysis": {
+        "result_ref": "agent-work/results/2026-12-01-analyst-HX078-release-2.json",
+        "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+        "terrain_interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
+        "terrain_status": "awaiting_owner_for_terrain_and_release_composition",
+        "core_implementation_authorized": true,
+        "publication_authorized": false
+      }
     }
   ],
   "retired_pr_packages": {
