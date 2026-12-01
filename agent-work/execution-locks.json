@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1256,
+  "revision": 1257,
   "state": "active",
   "owners": [
     {
@@ -24,21 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-DNS-TXT-validation",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1256,
-      "acquired_at": "2026-12-01T14:27:38.577Z",
-      "heartbeat_at": "2026-12-01T14:27:38.577Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Подтвердить добавленные владельцем TXT, обновить статус привязки и сертификата Sites и подготовить согласованное переключение app."
     }
   ],
   "history": [
@@ -11580,6 +11565,28 @@
       "result_ref": "agent-work/results/2026-12-01-analyst-HX078-DNS-zone-handoff.json",
       "working_spec_ref": "agent-work/specs/HX-BL-078-reserve-draft.md",
       "artifact_commit_sha": "fd625e7e994f5e148fad3bcafd0ec13b680e3daf"
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-DNS-TXT-validation",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
+      "branch": "agent/hx078-f11-resume",
+      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "generation": 1256,
+      "acquired_at": "2026-12-01T14:27:38.577Z",
+      "heartbeat_at": "2026-12-01T14:27:38.577Z",
+      "status": "completed",
+      "programmer_slot": true,
+      "scope": "Подтвердить добавленные владельцем TXT, обновить статус привязки и сертификата Sites и подготовить согласованное переключение app.",
+      "state": "completed",
+      "completed_at": "2026-12-01T14:31:06.975Z",
+      "released_at": "2026-12-01T14:31:33.953Z",
+      "outcome": "production_txt_verified_hostname_active_tls_pending_cutover",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-DNS-TXT-validation-cname-cutover.json",
+      "artifact_commit_sha": "d9b3625a986ff442385f4073df157d28fc0eac2f"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11601,37 +11608,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T14:27:38.577Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-01-programmer-HX078-DNS-TXT-validation",
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
-    "branch": "agent/hx078-f11-resume",
-    "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "generation": 1256,
-    "acquired_at": "2026-12-01T14:27:38.577Z",
-    "heartbeat_at": "2026-12-01T14:27:38.577Z",
-    "status": "active",
-    "programmer_slot": true,
-    "scope": "Подтвердить добавленные владельцем TXT, обновить статус привязки и сертификата Sites и подготовить согласованное переключение app."
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-DNS-TXT-validation",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1256,
-      "acquired_at": "2026-12-01T14:27:38.577Z",
-      "heartbeat_at": "2026-12-01T14:27:38.577Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Подтвердить добавленные владельцем TXT, обновить статус привязки и сертификата Sites и подготовить согласованное переключение app."
-    }
-  ]
+  "updated_at": "2026-12-01T14:31:33.953Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
