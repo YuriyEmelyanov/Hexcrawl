@@ -1,0 +1,358 @@
+// Development fixture only. Explicitly bound to loopback, outside the Pages build.
+import {createServer} from 'node:http';
+import {stripTypeScriptTypes} from 'node:module';
+import {createHash, randomBytes} from 'node:crypto';
+import {readdir, readFile} from 'node:fs/promises';
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView} from './room-model.mjs';
+import {roomStorage} from './room-storage.mjs';
+
+const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
+const masterKeyFrom = headers => headers.authorization?.match(/^Bearer ([\w-]{32})$/)?.[1];
+const activeRoom = room => room && room.activationExpiresAt === undefined;
+
+function roomAccess(rooms, headers, playerOnly) {
+  if (!playerOnly) {
+    const room = rooms.get(masterKeyFrom(headers));
+    if (activeRoom(room)) return {room, role: 'master'};
+  }
+  const playerPath = headers['x-preview-room'];
+  if (typeof playerPath !== 'string') return null;
+  for (const room of rooms.values()) {
+    if (activeRoom(room) && room.playerPath === playerPath) return {room, role: 'player'};
+  }
+  return null;
+}
+
+function playerLinkOrigin(value) {
+  const url = new URL(value);
+  const loopback = ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname);
+  if (url.username || url.password || url.pathname !== '/' || url.search || url.hash ||
+      (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))) {
+    throw new Error('Use an HTTPS origin for player links outside loopback');
+  }
+  return url.origin;
+}
+
+export async function startPreview({port = 0, playerPort, playerOrigin, editorOrigin, storagePath, maxRooms} = {}) {
+  if (playerOrigin !== undefined && playerPort === undefined) throw new Error('Configure a separate player port');
+  if (maxRooms !== undefined && (!Number.isSafeInteger(maxRooms) || maxRooms < 1 || maxRooms > 10000)) {
+    throw new Error('Use a bounded room capacity');
+  }
+  let linkOrigin = playerOrigin === undefined ? undefined : playerLinkOrigin(playerOrigin);
+  const storage = storagePath ? await roomStorage(storagePath) : null;
+  const assets = new Map(await Promise.all([
+    ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
+    ['/vtt-map-cache.mjs', 'text/javascript; charset=utf-8', '../../src/vttMapCache.ts'],
+    ['/style.css', 'text/css; charset=utf-8', './style.css'],
+    ['/base-hex-artwork.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/baseHexArtwork.ts'],
+    ['/terrain-blend.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/terrainBlend.ts'],
+    ['/engraving-catalog.json', 'application/json; charset=utf-8', '../../src/rendering/engravingCatalog.json']
+  ].map(async ([path, type, file]) => {
+    const source = await readFile(new URL(file, import.meta.url), 'utf8');
+    return [path, {type, body: file.endsWith('.ts') ? stripTypeScriptTypes(source) : source}];
+  })));
+  // The preview origin only serves built-in art. It never serves editor saves or arbitrary files.
+  const catalog = JSON.parse(assets.get('/engraving-catalog.json').body);
+  const engravingPaths = new Set(Object.keys(catalog).map(id => '/terrain/engravings/' + id + '.png'));
+  const poiPaths = new Set(['/poi/v2/unknown.svg']);
+  for (const layer of ['land', 'water']) {
+    const prefix = `/poi/v2/${layer}/`;
+    for (const file of await readdir(new URL('../../public' + prefix, import.meta.url), {withFileTypes: true})) {
+      if (file.isFile() && file.name.endsWith('.svg')) poiPaths.add(prefix + file.name);
+    }
+  }
+  assets.set('/waterfall-color.svg', {type: 'image/svg+xml',
+    body: await readFile(new URL('../../public/waterfall-color.svg', import.meta.url))});
+  const page = await readFile(new URL('./index.html', import.meta.url));
+  const rooms = new Map();
+  const snapshot = await storage?.load();
+  if (snapshot) {
+    const savedRooms = snapshot.version === 2 ? snapshot.rooms : [snapshot];
+    if (!Array.isArray(savedRooms) || (maxRooms !== undefined && savedRooms.length > maxRooms)) {
+      throw new Error('Invalid VTT room registry');
+    }
+    for (const saved of savedRooms) {
+      const restored = restoreRoom(saved, poiPaths);
+      if (rooms.has(restored.masterKey)) throw new Error('Duplicate VTT room authority');
+      rooms.set(restored.masterKey, restored);
+    }
+  }
+
+  // Check revisions and publish changes in the same order as durable writes.
+  let lastMutation = Promise.resolve();
+  let stopping;
+  function mutate(change) {
+    if (stopping) return;
+    const completion = lastMutation.then(change);
+    lastMutation = completion.catch(() => {});
+    return completion;
+  }
+  async function saveRooms(saved) {
+    await storage?.saveMany([...saved.values()]);
+    rooms.clear();
+    for (const [masterKey, room] of saved) rooms.set(masterKey, room);
+  }
+  const saveRoom = next => saveRooms(new Map(rooms).set(next.masterKey, next));
+
+  const send = (res, status, type, body) => {
+    res.writeHead(status, {'content-type': type, 'cache-control': 'no-store'});
+    res.end(body);
+  };
+  const json = (res, status, body) => send(res, status, 'application/json; charset=utf-8', JSON.stringify(body));
+  function denyRoom(req, res) {
+    const playerPath = req.headers['x-preview-room'];
+    const retiredKey = typeof playerPath === 'string' && /^\/play\/[\w-]{22}$/.test(playerPath)
+      ? digestMap(playerPath) : null;
+    const revoked = retiredKey !== null && [...rooms.values()].some(room => room.retiredPlayerKeys.includes(retiredKey));
+    return json(res, 404, {error: 'Room unavailable', ...(revoked ? {revoked: true} : {})});
+  }
+  async function handle(req, res, playerOnly) {
+    const path = new URL(req.url, 'http://localhost').pathname;
+    if (playerOnly && (path === '/open' || path === '/master' || path === '/activate')) return json(res, 404, {error: 'Room unavailable'});
+    if (!playerOnly && (path === '/activate' || path === '/state') && req.headers.origin &&
+        req.headers.origin === editorOrigin?.()) {
+      res.setHeader('access-control-allow-origin', req.headers.origin);
+      res.setHeader('vary', 'Origin');
+      if (req.method === 'OPTIONS') {
+        res.setHeader('access-control-allow-headers', 'authorization, content-type');
+        res.setHeader('access-control-allow-methods', 'GET, POST');
+        return send(res, 204, 'text/plain', '');
+      }
+    }
+    if (path === '/activate') {
+      const key = masterKeyFrom(req.headers);
+      if (req.method !== 'POST' || !key) return json(res, 404, {error: 'Room unavailable'});
+      return mutate(async () => {
+        const room = rooms.get(key);
+        if (!room || (room.activationExpiresAt !== undefined && room.activationExpiresAt <= Date.now())) {
+          return json(res, 404, {error: 'Room unavailable'});
+        }
+        try {
+          if (!activeRoom(room)) await saveRoom({...room, activationExpiresAt: undefined});
+          return send(res, 204, 'text/plain', '');
+        } catch {
+          return json(res, 503, {error: 'Room could not be saved'});
+        }
+      });
+    }
+    if (path === '/open') {
+      if (!editorOrigin?.() || req.headers.origin !== editorOrigin()) return json(res, 404, {error: 'Unavailable'});
+      res.setHeader('access-control-allow-origin', req.headers.origin);
+      res.setHeader('vary', 'Origin');
+      if (req.method === 'OPTIONS') {
+        res.setHeader('access-control-allow-headers', 'authorization, content-type');
+        res.setHeader('access-control-allow-methods', 'GET, HEAD, POST, DELETE');
+        return send(res, 204, 'text/plain', '');
+      }
+      if (req.method === 'GET') {
+        const authority = roomAccess(rooms, req.headers, false);
+        return authority?.role === 'master' ? json(res, 200, confirmedRoomSnapshot(authority.room))
+          : json(res, 404, {error: 'Room unavailable'});
+      }
+      if (req.method === 'HEAD') {
+        const room = rooms.get(masterKeyFrom(req.headers));
+        const status = activeRoom(room) ? 204 : room?.activationExpiresAt > Date.now() ? 202 : 404;
+        return send(res, status, 'text/plain', '');
+      }
+      if (req.method === 'DELETE') {
+        const key = masterKeyFrom(req.headers);
+        if (!key) return json(res, 404, {error: 'Room unavailable'});
+        return mutate(async () => {
+          const room = rooms.get(key);
+          try {
+            if (room && !activeRoom(room)) {
+              const remaining = new Map(rooms);
+              remaining.delete(key);
+              await saveRooms(remaining);
+            }
+            return send(res, 204, 'text/plain', '');
+          } catch {
+            return json(res, 503, {error: 'Room could not be saved'});
+          }
+        });
+      }
+      if (req.method !== 'POST') return json(res, 404, {error: 'Unavailable'});
+      let input, candidate;
+      try {
+        input = await readJson(req, 16 * 1024 * 1024);
+        const {save, resume, verifyOnly, editRevision, editId, editBase, resolveEdit} = input;
+        if (resolveEdit !== undefined) {
+          if (!isEditRecovery(resolveEdit)) return json(res, 400, {error: 'Invalid edit recovery'});
+        } else {
+          if (editRevision !== undefined && (!Number.isSafeInteger(editRevision) || resume !== true ||
+              verifyOnly === true || !isEditId(editId) || !isRoomMapVersion(editBase))) {
+            return json(res, 400, {error: 'Invalid map revision'});
+          }
+          if (verifyOnly === true && resume !== true) return json(res, 400, {error: 'A room is required'});
+          candidate = candidateRoom(input, poiPaths);
+          candidate.mapDigest = digestMap([candidate.state.mapMode, save.map]);
+        }
+      } catch (error) {
+        const message = error.message === 'Select a 5–6 mile map and starting hex' ? error.message : 'Invalid map';
+        return json(res, 400, {error: message});
+      }
+      return mutate(async () => {
+        const {resume, verifyOnly, editRevision, editId, editBase, resolveEdit, deferActivation} = input;
+        let room;
+        let legacyMatch = false;
+        if (resume === true || resolveEdit !== undefined) {
+          const authority = roomAccess(rooms, req.headers, false);
+          if (authority?.role !== 'master') return json(res, 404, {error: 'Room unavailable'});
+          room = authority.room;
+          if (resolveEdit !== undefined) {
+            const resolved = resolveRoomEdit(room, resolveEdit);
+            if (!resolved) return json(res, 409, {code: 'room-changed', error: 'Room changed'});
+            try {
+              if (resolved.room !== room) await saveRoom(resolved.room);
+              return json(res, 200, {masterPath: '/master#' + room.masterKey,
+                applied: resolved.applied, view: roomView(resolved.room, true, linkOrigin)});
+            } catch {
+              return json(res, 503, {error: 'Room could not be saved'});
+            }
+          }
+          if (editRevision !== undefined) {
+            if (editBase !== roomMapVersion(room)) return json(res, 409, {code: 'map-changed', error: 'Room map changed'});
+            const edited = editedRoom(room, candidate, editRevision, editId);
+            if (!edited) return json(res, 409, {code: 'room-changed', error: 'Map edit not applied'});
+            try {
+              await saveRoom(edited);
+            } catch {
+              return json(res, 503, {error: 'Room could not be saved'});
+            }
+            return json(res, 200, {masterPath: '/master#' + room.masterKey, view: roomView(edited, true, linkOrigin)});
+          }
+          // Earlier snapshots included the original orientation in their digest.
+          legacyMatch = room.mapDigest !== candidate.mapDigest &&
+            room.mapDigest === digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
+          if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
+            return json(res, 409, {error: 'The room belongs to another map'});
+          }
+        }
+        if (room && verifyOnly === true) {
+          return json(res, 200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room)});
+        }
+        try {
+          if (!room) {
+            if (!hasStartingHex(candidate)) return json(res, 400, {error: 'Select an existing hex'});
+            const now = Date.now();
+            const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
+            if (maxRooms !== undefined && remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
+            room = {...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
+              activationExpiresAt: deferActivation === true ? now + roomLaunchLifetimeMs : undefined};
+            await saveRooms(remaining.set(room.masterKey, room));
+          } else {
+            const updated = reopenedRoom(room, candidate, legacyMatch);
+            if (updated !== room) {
+              await saveRoom(updated);
+              room = updated;
+            }
+          }
+        } catch {
+          return json(res, 503, {error: 'Room could not be saved'});
+        }
+        // A saved editor map can exist before the master window finishes connecting.
+        return json(res, 200, {masterPath: '/master#' + room.masterKey,
+          revision: room.state.revision, mapVersion:roomMapVersion(room), activationExpiresAt: room.activationExpiresAt});
+      });
+    }
+    if (req.method === 'GET') {
+      if (path === '/master' || [...rooms.values()].some(room => activeRoom(room) && path === room.playerPath)) {
+        return send(res, 200, 'text/html; charset=utf-8', page);
+      }
+      if (path.startsWith('/play/')) return send(res, 404, 'text/html; charset=utf-8', page);
+      const asset = assets.get(path);
+      if (asset) return send(res, 200, asset.type, asset.body);
+      if (engravingPaths.has(path) || poiPaths.has(path)) {
+        try {
+          const body = await readFile(new URL('../../public' + path, import.meta.url));
+          return send(res, 200, poiPaths.has(path) ? 'image/svg+xml' : 'image/png', body);
+        } catch {
+          return json(res, 404, {error: 'Artwork unavailable'});
+        }
+      }
+    }
+    const access = roomAccess(rooms, req.headers, playerOnly);
+    if (path !== '/state') return json(res, 404, {error: 'Room unavailable'});
+    if (!access) return denyRoom(req, res);
+    const {room, role} = access;
+    if (req.method === 'GET') {
+      return json(res, 200, roomView(room, role === 'master', linkOrigin));
+    }
+    if (req.method !== 'POST') return json(res, 405, {error: 'Method unavailable'});
+    let action;
+    try {
+      action = await readJson(req, 2048);
+      if (!action || typeof action !== 'object') return json(res, 400, {error: 'Invalid action'});
+    } catch {
+      return json(res, 400, {error: 'Invalid action'});
+    }
+    return mutate(async () => {
+      // The link may have been revoked while this request was waiting to write.
+      const current = roomAccess(rooms, req.headers, playerOnly);
+      if (!current || current.room.masterKey !== room.masterKey) return denyRoom(req, res);
+      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath, digestMap});
+      if (!next) return json(res, 409, {error: 'Action not applied'});
+      try {
+        await saveRoom(next);
+      } catch {
+        return json(res, 503, {error: 'Room could not be saved'});
+      }
+      return json(res, 200, {ok: true, view: roomView(next, current.role === 'master', linkOrigin)});
+    });
+  }
+  const server = createServer((req, res) => handle(req, res, false));
+  const playerServer = playerPort === undefined ? null : createServer((req, res) => handle(req, res, true));
+  const listen = (listener, port) => new Promise((resolve, reject) =>
+    listener.listen(port, '127.0.0.1', pipeError(resolve, reject, listener)));
+  await listen(server, port);
+  const base = 'http://127.0.0.1:' + server.address().port;
+  let playerBase;
+  if (playerServer) {
+    try {
+      await listen(playerServer, playerPort);
+      playerBase = 'http://127.0.0.1:' + playerServer.address().port;
+      linkOrigin ??= playerBase;
+    } catch (error) {
+      await close();
+      throw error;
+    }
+  }
+  function close() {
+    if (!stopping) {
+      const listeners = [server, playerServer].filter(listener => listener?.listening);
+      const closed = listeners.map(listener => new Promise(resolve => listener.close(resolve)));
+      // Polling sockets must release the port before a restart. Finish accepted
+      // mutations before another service instance opens the snapshot.
+      stopping = Promise.all([...closed, lastMutation]);
+      for (const listener of listeners) listener.closeAllConnections();
+    }
+    return stopping;
+  }
+  return {server, base, playerBase, close};
+}
+
+function digestMap(identity) {
+  return createHash('sha256').update(JSON.stringify(identity)).digest('hex');
+}
+
+async function readJson(req, maxBytes) {
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of req.iterator({destroyOnReturn: false})) {
+    bytes += chunk.length;
+    if (bytes > maxBytes) {
+      req.resume();
+      throw new Error('Request too large');
+    }
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+function pipeError(resolve, reject, server) {
+  server.once('error', reject);
+  return () => {
+    server.off('error', reject);
+    resolve();
+  };
+}
