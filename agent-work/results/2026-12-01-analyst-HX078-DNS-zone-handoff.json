@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "business_analyst",
+  "run_id": "2026-12-01-analyst-HX078-DNS-zone-handoff",
+  "status": "reserve_dns_validation_and_continuity_prepared",
+  "selection_reason": "Штатный выпуск открывает форма входа Рег.ру. По решению владельца остальные штатные задачи отложены до VTT.",
+  "draft_ref": "agent-work/specs/HX-BL-078-reserve-draft.md",
+  "source_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "accepted_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "result": "Подготовлен точный ввод двух TXT в Рег.ру без переключения трафика и добавлена проверка сохранности обычной карты в том же браузере при смене маршрута.",
+  "read_only_evidence": {
+    "checked_at": "2026-12-01T14:01:22.733Z",
+    "nameservers": [
+      {
+        "name": "hexcrawl.ru.",
+        "type": 2,
+        "TTL": 21600,
+        "data": "ns1.reg.ru."
+      },
+      {
+        "name": "hexcrawl.ru.",
+        "type": 2,
+        "TTL": 21600,
+        "data": "ns2.reg.ru."
+      }
+    ],
+    "current_cname": [
+      {
+        "name": "app.hexcrawl.ru.",
+        "type": 5,
+        "TTL": 21600,
+        "data": "yuriyemelyanov.github.io."
+      }
+    ],
+    "txt_dns_statuses": [
+      3,
+      3
+    ],
+    "production_https": 200,
+    "sites_status": "pending",
+    "ssl_status": "pending_validation"
+  },
+  "score_forecast": "score-neutral",
+  "completed_at": "2026-12-01T14:01:22.733Z",
+  "claim_ref": "agent-work/claims/2026-12-01-analyst-HX078-DNS-zone-handoff.json",
+  "generation": 1254,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T13:58:20.243Z",
+      "method": "automations.peek"
+    },
+    "end": {
+      "status": "checked",
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T14:00:39.450Z",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "active_route_unchanged": true,
+  "next_step": "После появления TXT подтвердить оба значения и актуальное состояние сертификата Sites. Смена CNAME следует по согласованной передаче программиста."
+}
