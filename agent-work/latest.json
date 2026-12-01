@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-programmer-HX078-registrar-cname-confirmed",
+  "run_id": "2026-12-01-programmer-HX078-production-room-smoke",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "registrar_cname_confirmed_public_dns_mixed_sites_tls_pending",
+  "status": "production_verified_score_update_pending",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Повторно проверить сертификат Sites и фактическую боевую сборку по HTTPS. Когда HTTPS отдаст точный принятый пакет, провести сквозной сценарий с мастером и двумя гостями, затем передать проверяющему факт выпуска. CNAME уже сохранён и виден у части резолверов.",
+  "next_step": "Проверяющему сверить опубликованную сборку с принятым пакетом и закрыть учёт HX-BL-078 по 1.3-rc8, включая нулевую дельту при её подтверждении.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -154,14 +154,14 @@
       "source": "Идентичные Git-деревья принятого SHA и squash-коммита"
     }
   },
-  "score_update_status": "completed",
-  "score_update_task_id": "HX-BL-074",
-  "score_update_release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "score_update_status": "pending",
+  "score_update_task_id": "HX-BL-078",
+  "score_update_release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
   "role_selection_reason": "Скриншот владельца подтвердил CNAME, проверяем появление новой сборки и TLS на боевом домене.",
-  "score_update_result_ref": "agent-work/results/2026-11-27-reviewer-PR520-score-1446.json",
-  "score_update_completed_at": "2026-11-27T11:48:51.340Z",
-  "score_update_delta": 0.4938271604938272,
+  "score_update_result_ref": null,
+  "score_update_completed_at": null,
+  "score_update_delta": null,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-078",
@@ -172,16 +172,16 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
+      "checked_at": "2026-12-01T16:58:07.958Z",
       "status": "checked",
-      "method": "automations.peek",
-      "checked_at": "2026-12-01T14:57:35.985Z",
-      "is_enabled": true
+      "is_enabled": true,
+      "method": "automations.peek"
     },
     "end": {
       "status": "checked",
-      "method": "automations.peek",
-      "checked_at": "2026-12-01T15:02:52.055Z",
-      "is_enabled": true
+      "is_enabled": true,
+      "checked_at": "2026-12-01T17:03:40.711Z",
+      "method": "automations.peek"
     },
     "restoration_attempted": false,
     "restoration_performed": false,
@@ -789,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T15:04:28.447Z",
+  "updated_at": "2026-12-01T17:04:25.223Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1045,7 +1045,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/registrar-confirmed-mixed-dns.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/production-room-smoke.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1421,8 +1421,8 @@
   "historical_confirmed_points": 193.75,
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
-  "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+  "score_update_awarded_points": null,
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2245,7 +2245,7 @@
   },
   "full_editor_ready": false,
   "current_task_score_assessment_status": "accepted_pre_release",
-  "published": false,
+  "published": true,
   "main_changed": false,
   "ui_actual": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -2296,7 +2296,7 @@
     "full_editor_ready": false
   },
   "release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-  "score_update_handoff_ref": "agent-work/handoffs/2026-11-27-programmer-PR520-publication-score.json",
+  "score_update_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
   "latest_feedback_event": {
     "feedback_id": "HX-FB-014",
     "task_id": "HX-BL-051",
@@ -2540,7 +2540,7 @@
     "manifest_ref": "agent-work/evidence/PR496-finish-f677629/ui-manifest.json",
     "head_sha": "f677629c4c1c3a84656ad88a6e118c56da3c7eb3"
   },
-  "score_update_stage_id": "MANUAL-DELTA",
+  "score_update_stage_id": "VTT-FIRST",
   "previous_owner_pause": {
     "decision_ref": "owner-decision-2026-10-30-team-pause",
     "active": false,
@@ -5387,7 +5387,7 @@
     "approval_ref": "owner-decision-2026-11-06-rating-v1.4-approved",
     "vision_pointer_status": "blocked_auto_review; historical pointer remains"
   },
-  "publication_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45988560236",
+  "publication_ref": "https://app.hexcrawl.ru/",
   "spec_amendment_ref": "agent-work/approvals/2026-11-06-HX-FB-010.json",
   "latest_HX_FB_010": {
     "task_id": "HX-BL-023",
@@ -6017,7 +6017,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-room-smoke.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6451,7 +6451,7 @@
     "handoff_ref": "agent-work/handoffs/2026-11-08-PR493-release-score.json",
     "completed_at": "2026-11-08T03:08:13.760Z"
   },
-  "published_scope": "MYTH-CARD1 full72RU reference slice; overall041 has remaining categories",
+  "published_scope": "VTT · первый выпуск",
   "public_book_corpus_approval_scope": "Only exact72MC1 corpus/tree98970e; NATURE2/other corpora excluded",
   "previous_run_id": "2026-11-28-reviewer-HX078-integration-dry-run-1000",
   "next_role_after_approval": "business_analyst",
@@ -7835,7 +7835,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -10092,8 +10092,8 @@
     "product_routing_unchanged": true
   },
   "latest_PR496_CI_retry_claim_ref": "agent-work/claims/2026-11-11T1803-programmer-PR496-CI-retry.json",
-  "next_actor": "programmer",
-  "publication_authorized": false,
+  "next_actor": "reviewer",
+  "publication_authorized": true,
   "previous_root_release_approval_before_PR496": {
     "task_id": "HX-BL-054",
     "stage_id": "PF2-BATCH1",
@@ -11255,7 +11255,7 @@
     "head_sha": "33b362caeb536a265f30323fdf0e942b481306b1",
     "status": "checkpoint_saved_GEO2_finite_water_in_progress"
   },
-  "next_step_authorization": "authorized_awaiting_production_tls_and_accepted_bundle",
+  "next_step_authorization": "reviewer_authorized_after_verified_production",
   "activation": false,
   "latest_GEO2_storage_verification": {
     "source_head": "cea2f93266913303833ef09477bc8f0c33be63d3",
@@ -13542,7 +13542,7 @@
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
   "result_commit": "e823b579930210e507043f619f4d33cfb98f07cc",
-  "score_update_pending": false,
+  "score_update_pending": true,
   "latest_automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -14058,7 +14058,7 @@
     "artifact_id": 14678345645,
     "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/44833781688/artifacts/14678345645"
   },
-  "publication": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45407027946",
+  "publication": "https://app.hexcrawl.ru/",
   "owner_backlog_intake": {
     "run_id": "2026-11-16-owner-one-mile-river-edges-1794832763267",
     "task_id": "HX-BL-059",
@@ -16573,7 +16573,7 @@
     "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45389795216",
     "evidence_ref": "agent-work/evidence/HX-BL-067/review-c82e4c1/browser-and-ci.json"
   },
-  "published_at": "2026-11-24T14:14:00Z",
+  "published_at": "2026-12-01T17:04:25.223Z",
   "latest_strategist_result_ref": "agent-work/results/2026-11-28-strategist-HX078-https-pilot-0800.json",
   "waiting_interviews": [
     {
@@ -17206,10 +17206,10 @@
     "execution_running": false,
     "completed_at": "2026-11-25T15:08:38Z"
   },
-  "score_update_pr": 520,
+  "score_update_pr": 522,
   "score_update_level": "L1",
   "score_update_level_points": 212.79061577987846,
-  "published_score_assessment_ref": "agent-work/evidence/HX-BL-076/poi-open/79a6df4/review/score-assessment.json",
+  "published_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
   "current_review_preliminary_score_delta": null,
   "current_task_has_product_pr": true,
   "current_task_base_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
@@ -23281,17 +23281,10 @@
   },
   "production_cutover_authorized": true,
   "production_cutover_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
-  "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
-  "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/registrar-confirmed-mixed-dns.json",
-  "production_cutover_status": "cname_configured_mixed_resolution_tls_pending",
-  "production_blocker": {
-    "id": "HX078-PRODUCTION-TLS-AND-BUNDLE-NOT-CURRENT",
-    "summary": "В кабинете Рег.ру CNAME настроен правильно. Новый CNAME виден через Cloudflare, AliDNS, Control D и Cisco OpenDNS. В ходе проверок одновременно видны старые ответы. Sites показывает pending_validation сертификата, обычный браузер и повторные запросы пока получают старую сборку GitHub Pages.",
-    "status": "blocked_external",
-    "awaiting": "Активный HTTPS Sites и точная новая сборка по app.hexcrawl.ru",
-    "proposed_value": "custom-domains.chatgpt.site.",
-    "additional_release_approval_required": false
-  },
+  "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-room-smoke.json",
+  "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/production-room-smoke.json",
+  "production_cutover_status": "production_browser_verified",
+  "production_blocker": null,
   "latest_analyst_reserve": {
     "run_id": "2026-12-01-analyst-HX064-marine-map-continuity",
     "task_id": "HX-BL-064",
@@ -23362,5 +23355,10 @@
     "next_role": "business_analyst",
     "next_step": "Зафиксировать ответы MARINE-R03. После завершения VTT подготовить согласованную спецификацию прибрежного этапа.",
     "execution_gate_task_id": "HX-BL-078"
-  }
+  },
+  "publication_verified_at": "2026-12-01T17:04:25.223Z",
+  "production_release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+  "production_release_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "production_site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+  "production_site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54"
 }
