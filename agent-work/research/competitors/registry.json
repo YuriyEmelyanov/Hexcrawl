@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-01T11:53:33.919Z",
+  "as_of": "2026-12-01",
   "target": 200,
-  "confirmed": 292,
+  "confirmed": 293,
   "remaining": 0,
   "direct": 180,
-  "partial": 112,
-  "also_L2": 104,
-  "with_popularity_observation": 196,
+  "partial": 113,
+  "also_L2": 105,
+  "with_popularity_observation": 197,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
   "entries": [
@@ -11383,6 +11383,55 @@
         "decision": "keep_L1",
         "basis": "Действие классифицирует объекты карты и сохраняет наполнение региональных гексов. Связь с гексом подтверждена обработкой GridType.HEX и принадлежности выбранному региональному гексу. Собственный идентификатор модуля отличается от официального pf2e-kingmaker. Комментарий Reddit подтверждает применение модуля для автоматизации Kingmaker. Применение Edit Realm Tile этим автором пока не подтверждено."
       }
+    },
+    {
+      "id": "dolmen-spot",
+      "name": "Dolmen Spot",
+      "aliases": [
+        "Dolmen Spot Character Sheet",
+        "dolmen.spot",
+        "dolmenwood-character-sheet-owl.vercel.app",
+        "TheBeege/dolmen-spot"
+      ],
+      "project_dedup_key": "github:thebeege/dolmen-spot",
+      "publisher": "TheBeege",
+      "url": "https://www.dolmen.spot/",
+      "sources": [
+        "https://www.dolmen.spot/changelog",
+        "https://github.com/TheBeege/dolmen-spot/pull/4",
+        "https://github.com/TheBeege/dolmen-spot/pull/31"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Выбрать шестимильный гекс на региональной карте Dolmenwood. Добавить собственную точку интереса или дверь в Фею. Можно связать две двери и провести именованный маршрут по нескольким гексам. Карта отображает добавленные объекты и сохраняет правки в браузере.",
+      "l2_action": "Во время путешествия выбрать текущий гекс. Карта ставит маркер положения, а журнал привязывает новую запись к этому гексу.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-01",
+      "popularity": {
+        "value": 2,
+        "unit": "звёзды GitHub",
+        "scope": "Репозиторий TheBeege/dolmen-spot, все версии.",
+        "source": "https://api.github.com/repos/TheBeege/dolmen-spot",
+        "observed_on": "2026-12-01"
+      },
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "functional_module",
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-12-01",
+        "source": "https://www.dolmen.spot/changelog",
+        "locator": "Релиз 2026-11-21, Hex map и Journal. GitHub PR #4, слит 2026-11-20T18:22:25Z.",
+        "source_revision": "af40b8d34675cfaaa20264b459fc1ac078783e88",
+        "decision": "keep_L1",
+        "basis": "Функциональный модуль позволяет непосредственно наполнять шестимильные гексы существующего региона собственными объектами и маршрутами. География задаётся подложкой Dolmenwood. Найден параллельным поиском по цифровым картам Dolmenwood. Независимого действия пользователей Reddit в исследуемом корпусе не обнаружено.",
+        "reddit_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json"
+      }
     }
   ],
   "pending_verification": [],
@@ -11531,13 +11580,16 @@
       "ranking_period": true
     },
     "latest_discovery": {
-      "ref": "agent-work/research/runs/2026-12-01-reddit-pathfinder2e-112750.json",
+      "run_id": "2026-12-01-reddit-communities-133028",
+      "ref": "agent-work/research/runs/2026-12-01-reddit-communities-133028.json",
+      "community_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json",
+      "as_of": "2026-12-01",
       "added": [
-        "bernhardposselt-pf2e-kingmaker-tools"
+        "dolmen-spot"
       ],
-      "verified_registry_total": 292,
-      "prior_registry_sha": "1a7d9e3cea4977098da595363ff579fc7d04a78b",
-      "ranked_reddit_pairs_added_for_tool": 0
+      "provenance": "supplementary_primary_source_search",
+      "active_count": 293,
+      "reddit_pair_delta": 0
     },
     "pending_reconciliation": {
       "ref": "agent-work/research/runs/2026-11-24-rpg-october-0130.json",
