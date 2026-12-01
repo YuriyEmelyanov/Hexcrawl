@@ -3979,24 +3979,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "После отдельного разрешения на временный анонимный доступ проверяющему пройти на версии 2 один браузерный сценарий с двумя гостями, штатной правкой карты, ходом и восстановлением. Вернуть доступ только владельцу и подтвердить закрытие.",
+      "next_step": "Стратегу подготовить один вариант боевого подключения проверенного Worker/D1 к app.hexcrawl.ru с сохранением редактора, анонимной ссылкой, проверкой на целевом адресе и откатом. После согласования передать на настройку и повторить короткий сценарий перед разрешением выпуска.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T10:33:04.326Z",
+      "updated_at": "2026-12-01T10:56:02.963Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "sites_pilot_deployed_guest_access_blocked",
+      "execution_state": "sites_pilot_accepted_production_route_pending",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "reviewer",
-      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
-      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f-reviewer.json",
+      "next_role": "strategist_manager",
+      "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2-production-route.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4019,7 +4019,7 @@
             1,
             1
           ],
-          "state": "sites_pilot_deployed_guest_access_blocked",
+          "state": "sites_pilot_accepted_production_route_pending",
           "acceptance": [
             "VTT-AC01",
             "VTT-AC02",
@@ -4060,19 +4060,16 @@
       ],
       "forecast": {
         "scope": "Первый сквозной проход, затем доведение поддержанных вариантов и независимая приёмка",
-        "confidence": "medium",
+        "confidence": "low",
         "development_runs_first_candidate": [
           2,
           4
         ],
-        "remaining": "После отдельного разрешения на временный анонимный доступ проверяющему пройти на версии 2 один браузерный сценарий с двумя гостями, штатной правкой карты, ходом и восстановлением. Вернуть доступ только владельцу и подтвердить закрытие.",
-        "next_visible_result": "Вход без аккаунта двух гостей и подтверждённый ход с восстановлением на размещённой версии 2.",
-        "remaining_runs": [
-          1,
-          1
-        ],
+        "remaining": "Стратегу подготовить один вариант боевого подключения проверенного Worker/D1 к app.hexcrawl.ru с сохранением редактора, анонимной ссылкой, проверкой на целевом адресе и откатом. После согласования передать на настройку и повторить короткий сценарий перед разрешением выпуска.",
+        "next_visible_result": "Размещение VTT с постоянным гостевым входом и короткая проверка на боевом домене",
+        "remaining_runs": null,
         "excludes_owner_wait": true,
-        "external_dependency": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
+        "external_dependency": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
         "prior_result_ref": "agent-work/results/2026-12-01-programmer-HX078-editor-minimum.json",
         "includes": "Размещение точной проверенной сборки и независимая проверка целевого HTTPS. Отдельные этапы выпуска и учёта следуют после готовности и разрешения."
       },
@@ -4081,7 +4078,7 @@
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
       "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4099,8 +4096,8 @@
       },
       "checks_status": "passed",
       "review_submission": "local_accepted_hosted_validation_pending",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/score-assessment.json",
-      "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-safe-map-writes.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
+      "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
       "review_findings": [
         {
           "id": "HX078-RV-STALE-EDITOR-MAP",
@@ -4135,19 +4132,14 @@
       "addressed_findings_pending_review": [],
       "publication_authorized": false,
       "external_dependency": {
-        "id": "HX078-SITES-ANON-GUEST-ACCESS",
-        "type": "host_access_policy",
-        "status": "confirmed",
-        "http_statuses": [
-          401,
-          401
-        ],
-        "cause": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
-        "impact": "На размещённой сборке недоступен вход двух браузеров без аккаунта и следующий сквозной проход. Сервисная проверка не заменяет вход гостя или работу интерфейса в браузере.",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
+        "id": "HX078-PRODUCTION-WORKER-ROUTE",
+        "status": "pending",
+        "origin": "app.hexcrawl.ru",
+        "observed": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
+        "needs": "Выбрать способ выпустить проверенный редактор и Worker/D1 на боевом домене и подтвердить маршрут. Отдельно согласовать точный боевой пакет."
       },
       "local_review_completed": true,
-      "review_completed": false,
+      "review_completed": true,
       "verified_findings": [
         "F522-F11-010",
         "F522-F11-011",
@@ -4183,15 +4175,15 @@
         ],
         "reuse_or_new_reason": "В существующих наборах добавлены разные граничные исходы, которых раньше не было; модель расширена в действующем тесте. Отдельные диагностические прогоны Worker не входят в постоянное изменение тестов."
       },
-      "review_status": "local_accepted_hosted_validation_pending",
-      "review_verdict": "accepted_locally",
-      "review_evidence_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/verification.json",
+      "review_status": "sites_pilot_accepted_production_route_pending",
+      "review_verdict": "accepted_on_pilot",
+      "review_evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
       "score_assessment": {
         "schema_version": 1,
         "task_id": "HX-BL-078",
-        "pr": 522,
         "role": "reviewer",
+        "pr": 522,
         "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
         "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
         "model_version": "1.3-rc8",
@@ -4199,10 +4191,11 @@
         "status": "insufficient_evidence",
         "delta": null,
         "confirmed_increment": 0,
-        "publication_accounting": "not_due_unpublished",
-        "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+        "publication_accounting": "not_due_pilot_only",
+        "previous_assessment_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/score-assessment.json",
         "baseline_ref": "agent-work/score/current-score.json#levels.L2",
-        "method": "Приёмка только затронутого сценария первого выпуска. Локальный HTTPS подтверждает безопасный частичный вклад. У L2 нет утверждённого значения до этого пакета, целевой собранный пакет пока не размещён, численный результат не выводится.",
+        "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+        "method": "Независимая сверка затронутого сценария первого выпуска на точной локальной сборке и размещённом пилоте. Подтверждена часть обоих критериев. У L2 нет утверждённого численного среза, а проверка одного пилотного сценария не закрывает полные критерии.",
         "criteria": [
           {
             "criterion_id": "S02-C05",
@@ -4211,8 +4204,9 @@
             "grade_after": null,
             "points_after": null,
             "delta": null,
-            "observed": "Сверка версии карты, отклонение конфликтующей записи и подтверждённое восстановление после отказа и потери ответа. Общий валидатор мира и порог модели всей строкой не подтверждены.",
-            "evidence_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/verification.json"
+            "observed": "Сохранение правок, версии комнаты, ссылки, положения после приёма одного хода и повторного входа. Защита от устаревшей записи и потерянного отказа подтверждена прежним локальным evidence.",
+            "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
+            "limitations": "Не подтверждён общий валидатор и порог модели."
           },
           {
             "criterion_id": "S04-C03",
@@ -4221,17 +4215,18 @@
             "grade_after": null,
             "points_after": null,
             "delta": null,
-            "observed": "Два гостя видят разрешённую проекцию карты и ход. Мастер может редактировать штатными инструментами и вернуться к актуальной карте. Локальная сверка не закрывает весь критерий представлений и экспорта.",
-            "evidence_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/verification.json"
+            "observed": "Два гостя без аккаунта получают одинаковый разрешённый участок и ход. Скрыты мастерские поля. Штатный редактор сохраняет комнату и точку. Отзыв приглашения очищает карту у гостей.",
+            "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
+            "limitations": "Пилотный сценарий не закрывает все способы отображения и экспорта."
           }
         ]
       },
       "score_assessment_status": "insufficient_evidence",
       "tree_sha": "4d655f939c30a8ea6082ae9d3893d8bc47c19315",
-      "evidence_path": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json",
-      "result_path": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
+      "evidence_path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
+      "result_path": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
       "handoff_path": "agent-work/handoffs/2026-12-01-reviewer-HX078-safe-map-writes-hosted.json",
-      "accepted_sha": null,
+      "accepted_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
       "implementation_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
       "review_ready_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
@@ -4272,7 +4267,7 @@
       "delivery_proposal_ref": "agent-work/handoffs/2026-11-28-HX078-sites-room-pilot.md",
       "delivery_proposal_status": "local_resume_fix_ready_for_review",
       "strategy_result_ref": "agent-work/results/2026-11-28-strategist-HX078-https-pilot-0800.json",
-      "owner_decision_required_for_next_step": true,
+      "owner_decision_required_for_next_step": false,
       "integrated_review_accepted": true,
       "integration_review_completed": true,
       "integration_review_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
@@ -4287,10 +4282,10 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_pilot_only",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "awaiting_owner_guest_smoke_audience_approval",
-      "owner_sites_publication_and_audience_pending": true,
-      "confirmed_publication_blocker": "HX078-SITES-ANON-GUEST-ACCESS",
-      "visible_progress": "Версия 2 с согласованным пакетом размещена на закрытом пилоте. Подтверждены байтовое совпадение клиентского файла, запуск и активация комнаты, ход (0,1) → (0,0) и сохранение позиции и прежней ссылки через новый запрос. После прогона приглашение закрыто.",
+      "next_step_authorization": "release_preparation_only",
+      "owner_sites_publication_and_audience_pending": false,
+      "confirmed_publication_blocker": "HX078-PRODUCTION-WORKER-ROUTE",
+      "visible_progress": "На точной версии 2 в браузере подтвердились штатный редактор и та же комната, правки региона и точки, два анонимных игрока, ход и восстановление прежней ссылки. Тестовая ссылка отозвана, доступ Sites возвращён владельцу.",
       "reviewed_at": "2026-12-01T09:09:38.964Z",
       "parent_pr_acceptance": {
         "pr": 519,
@@ -4315,10 +4310,10 @@
       "pilot_tree_sha": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
       "publication_pending": false,
       "current_review_preliminary_score_delta": null,
-      "availability_blocker": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
+      "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
-      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f-reviewer.json",
+      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2-production-route.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -5360,7 +5355,7 @@
         "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
         "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_24d40b20d940819193b3d826013a172f",
         "version_number": 2,
-        "deployment_id": "appgdep_6b0ea16c94dc8191898edbd52d836b4a",
+        "deployment_id": "appgdep_6b0ea71de6bc8191a214f55c5565d19e",
         "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
         "source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
         "source_tree_sha": "6b8bac8bb5011da3cee8a02edc14cb18747d354d",
@@ -5369,20 +5364,21 @@
         "accepted_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
         "site_access_mode": "custom",
         "access_policy_revision_before": 19,
-        "access_policy_revision_after": 19,
+        "access_policy_revision_after": 21,
         "owner_only": true,
-        "acceptance_scope": "existing_pilot"
+        "acceptance_scope": "existing_pilot",
+        "accepted_for_pilot": true
       },
-      "pilot_verification_status": "sites_pilot_deployed_guest_access_blocked",
+      "pilot_verification_status": "accepted_browser_verified_private_restored",
       "latest_sites_pilot": {
-        "status": "sites_pilot_deployed_guest_access_blocked",
+        "status": "sites_pilot_accepted_production_route_pending",
         "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
         "deployment": {
           "status": "succeeded",
           "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
           "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_24d40b20d940819193b3d826013a172f",
           "version_number": 2,
-          "deployment_id": "appgdep_6b0ea16c94dc8191898edbd52d836b4a",
+          "deployment_id": "appgdep_6b0ea71de6bc8191a214f55c5565d19e",
           "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
           "source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
           "source_tree_sha": "6b8bac8bb5011da3cee8a02edc14cb18747d354d",
@@ -5391,54 +5387,24 @@
           "accepted_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
           "site_access_mode": "custom",
           "access_policy_revision_before": 19,
-          "access_policy_revision_after": 19,
+          "access_policy_revision_after": 21,
           "owner_only": true,
-          "acceptance_scope": "existing_pilot"
+          "acceptance_scope": "existing_pilot",
+          "accepted_for_pilot": true
         },
-        "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
+        "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json"
       },
       "latest_hosted_review": {
         "task_id": "HX-BL-078",
-        "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
-        "status": "sites_pilot_browser_activation_unverified",
-        "run_id": "2026-11-30-reviewer-HX078-PR522-hosted-2000",
-        "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-PR522-hosted-2000.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-0b2081b/verification.json",
-        "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-PR522-hosted-2000-reviewer.json",
-        "previous_ref": "agent-work/results/2026-11-30-programmer-HX078-Sites-pilot-manual.json",
-        "next_role": "reviewer",
-        "next_step": "Проверяющему изолировать первый запрос вкладки мастера к /state и переход к /activate на PR №522. Сначала подтвердить гостевой доступ на отдельном запросе к Worker, затем сравнить с тем же пользовательским действием в локальной уже принятой сборке. Причину фиксировать на конкретном запросе; после устранения повторить один сквозной сценарий двух гостей, хода и восстановления.",
-        "release_authorized": false,
-        "pilot_verified": false,
-        "pilot_deployment": {
-          "status": "succeeded",
-          "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-          "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
-          "active_private_deployment_id": "appgdep_6b0dae0b00e88191bb391a770b3a3d08",
-          "access_mode": "custom",
-          "anonymous_access_after_private_redeploy": 401,
-          "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-          "source_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
-          "integrated_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91"
-        },
-        "pilot_verification_status": "sites_pilot_browser_activation_unverified",
-        "automation_health": {
-          "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-          "start": {
-            "at": "2026-11-30T17:00:03.493Z",
-            "status": "checked",
-            "is_enabled": true,
-            "method": "automations.peek"
-          },
-          "end": {
-            "at": "2026-11-30T17:11:23.968Z",
-            "status": "checked",
-            "is_enabled": true,
-            "method": "automations.peek"
-          },
-          "restoration_performed": false
-        }
+        "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+        "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
+        "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2-production-route.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
+        "status": "sites_pilot_accepted_production_route_pending",
+        "next_role": "strategist_manager",
+        "next_step": "Стратегу подготовить один вариант боевого подключения проверенного Worker/D1 к app.hexcrawl.ru с сохранением редактора, анонимной ссылкой, проверкой на целевом адресе и откатом. После согласования передать на настройку и повторить короткий сценарий перед разрешением выпуска.",
+        "authorization": "release_preparation_only"
       },
       "owner_feedback_ref": "agent-work/feedback.json#HX-FB-024",
       "next_review": {
@@ -5678,7 +5644,7 @@
         "HX078-RV-STALE-EDITOR-MAP",
         "HX078-RV-REJECTED-EDIT-RECOVERY"
       ],
-      "hosted_verified": false,
+      "hosted_verified": true,
       "release_preview_pending": true,
       "latest_map_write_guard_review": {
         "task_id": "HX-BL-078",
@@ -5701,21 +5667,10 @@
       },
       "integration_review_base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
       "hosted_validation": {
-        "status": "sites_pilot_deployed_guest_access_blocked",
-        "hosted_verified": false,
-        "blocker": {
-          "id": "HX078-SITES-ANON-GUEST-ACCESS",
-          "type": "host_access_policy",
-          "status": "confirmed",
-          "http_statuses": [
-            401,
-            401
-          ],
-          "cause": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
-          "impact": "На размещённой сборке недоступен вход двух браузеров без аккаунта и следующий сквозной проход. Сервисная проверка не заменяет вход гостя или работу интерфейса в браузере.",
-          "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
-        },
-        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
+        "status": "passed",
+        "hosted_verified": true,
+        "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
+        "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-PR522-temporary-guest-access.json"
       },
       "known_review_limitations": [
         {
@@ -5736,45 +5691,55 @@
       "user_walkthrough": {
         "package_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
         "integration_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
-        "scenarios": [
-          "В устаревшей вкладке сообщение подсказывает сохранить локальные правки в JSON. Кнопка загрузки возвращает текущую карту комнаты, добавленный регион и POI.",
-          "При потерянном отказе крупной правки перезагрузка восстанавливает исходную комнату. Два гостя остаются на прежней ссылке."
-        ],
+        "site_version": 2,
         "images": [
           {
-            "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-conflict.jpg",
-            "size": "1120×720",
-            "scenario": "Устаревшая вкладка мастера. Предупреждение и кнопка загрузки подтверждённой карты.",
-            "url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/a25e4041c7f0b6657edaad9f1e85090e1f0dde63/agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-conflict.jpg",
+            "file": "01-editor-before.jpg",
+            "viewport": "1120×720",
+            "caption": "Штатный редактор до правки в активной комнате.",
+            "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/01-editor-before.jpg",
+            "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/01-editor-before.jpg",
             "http_status": 200,
-            "media_type": "image/jpeg"
+            "mime": "image/jpeg"
           },
           {
-            "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/confirmed-map-restored.jpg",
-            "size": "1120×720",
-            "scenario": "После загрузки принятая карта, точка интереса, токен и прежняя комната в штатном интерфейсе.",
-            "url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/a25e4041c7f0b6657edaad9f1e85090e1f0dde63/agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/confirmed-map-restored.jpg",
+            "file": "02-master-edited.jpg",
+            "viewport": "1120×720",
+            "caption": "Мастер вернулся к игровым действиям после добавления региона и точки интереса.",
+            "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/02-master-edited.jpg",
+            "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/02-master-edited.jpg",
             "http_status": 200,
-            "media_type": "image/jpeg"
+            "mime": "image/jpeg"
           },
           {
-            "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-mobile.jpg",
-            "size": "412×780",
-            "scenario": "Кнопка восстановления в узком окне.",
-            "url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/a25e4041c7f0b6657edaad9f1e85090e1f0dde63/agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-mobile.jpg",
+            "file": "03-guest-narrow.jpg",
+            "viewport": "420×740",
+            "caption": "Гость по прежней ссылке видит только разрешённый участок после правки.",
+            "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/03-guest-narrow.jpg",
+            "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/03-guest-narrow.jpg",
             "http_status": 200,
-            "media_type": "image/jpeg"
+            "mime": "image/jpeg"
+          },
+          {
+            "file": "04-master-restored.jpg",
+            "viewport": "1120×720",
+            "caption": "Вернувшийся в комнату мастер видит подтверждённый ход и сохранённую карту.",
+            "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/04-master-restored.jpg",
+            "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/04-master-restored.jpg",
+            "http_status": 200,
+            "mime": "image/jpeg"
           }
         ],
         "shown_in_chat": false,
-        "local_presentation": "Снимки предназначены для встроенного показа в итоговом сообщении текущего запуска.",
         "release_preview_pending": true,
-        "release_preview_owner": "reviewer",
-        "known_limitations": [
-          "HX078-RV-LOST-REJECTION-SAME-TAB"
+        "presentation_note": "После записи результата текущий запуск предъявляет снимки пилота в чате. Перед боевым выпуском требуется подтвердить точную целевую сборку.",
+        "limitations": [
+          "Конкретный браузерный проход на Sites относится к Classic 5–6 миль. Другие поддержанные режимы и восстановление приватного JSON покрываются прежними проверками точного пакета, в этом запуске на пилоте не повторялись.",
+          "GitHub Pages workflow делает статический dist и не передаёт URL VTT. Боевому app.hexcrawl.ru требуется согласованный способ обслужить редактор вместе с Worker/D1."
         ]
       },
-      "pilot_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-PR522-pilot-a8fa77f.json"
+      "pilot_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-PR522-pilot-a8fa77f.json",
+      "published_to_pilot": true
     }
   ],
   "retired_pr_packages": {
