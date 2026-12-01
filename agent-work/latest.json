@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-analyst-HX078-terrain-owner-answer",
+  "run_id": "2026-12-01-analyst-HX078-batch-visibility-token",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "owner_release_composition_recorded",
+  "status": "release_2_f21_ready_for_development",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -65,7 +65,7 @@
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
+  "next_step": "Реализовать F2.1 от main 38b83127. Добавить «Перемещение» с кликами по соседним гексам и подтверждением маршрута, «Выделить объекты» с единым показом или скрытием и контур токена над видимой точкой. Сквозная проверка двумя гостями по AC02/04/06/07.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-01T20:11:33.075Z",
+      "checked_at": "2026-12-01T20:28:16.682Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "checked_at": "2026-12-01T20:12:51.179Z",
+      "checked_at": "2026-12-01T20:30:55.876Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
@@ -789,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T20:13:37.742Z",
+  "updated_at": "2026-12-01T20:34:42.880Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2461,7 +2461,7 @@
   },
   "next_approved_stage_handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
   "authorization_status": "Approved F1 implemented; independent review of exact SHA is next.",
-  "completed_at": "2026-12-01T20:12:51.179Z",
+  "completed_at": "2026-12-01T20:32:03.245Z",
   "score_changed": false,
   "next_stage_id": "VTT-RELEASE-2",
   "score_evidence_updated": true,
@@ -6017,7 +6017,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-analyst-HX078-terrain-owner-answer.json",
+  "result_ref": "agent-work/results/2026-12-01-analyst-HX078-batch-visibility-token.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -13693,7 +13693,7 @@
     "role": "programmer",
     "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
     "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
-    "step": "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07."
+    "step": "Реализовать F2.1 от main 38b83127. Добавить «Перемещение» с кликами по соседним гексам и подтверждением маршрута, «Выделить объекты» с единым показом или скрытием и контур токена над видимой точкой. Сквозная проверка двумя гостями по AC02/04/06/07."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -23435,10 +23435,10 @@
     "verification_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json"
   },
   "latest_vtt_release_2_analysis": {
-    "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
     "draft_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
-    "spec_version": "F2.0",
-    "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/visibility-preview-v1.png",
+    "spec_version": "F2.1",
+    "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
     "ui_preview_status": "prepared_for_current_chat",
     "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
     "open_question_ids": [
@@ -23447,6 +23447,8 @@
     "core_scope_ready": true,
     "terrain_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
     "terrain_status": "same_release_detailed_rule_deferred",
-    "combined_release_requires_terrain_rule_and_joint_acceptance": true
+    "combined_release_requires_terrain_rule_and_joint_acceptance": true,
+    "scope_update_ref": "agent-work/decisions/owner-2026-12-01-HX078-batch-visibility-and-token.json",
+    "movement_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/movement-route-v1.png"
   }
 }
