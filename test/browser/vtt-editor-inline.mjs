@@ -52,7 +52,10 @@ try {
   const after=await state();
   assert.ok(after.revision>before.revision);
   assert.ok(after.pois.length>before.pois.length);
+  await guests[0].waitForFunction(count => document.querySelectorAll('[data-poi]').length === count, after.pois.length);
+  const applied = guests[0].waitForResponse(response => new URL(response.url()).pathname === '/state' && response.request().method() === 'POST');
   await clickVttNeighbor(guests[0], 0);
+  assert.equal((await applied).status(), 200);
   await editor.getByRole('button',{name:/Подтвердить ход|Confirm move/}).click();
   for(const guest of guests) await guest.waitForFunction(()=>document.querySelector('#position')?.value==='0,1');
   assert.equal(editor.url(),originalUrl);

@@ -702,7 +702,7 @@ async function verifyEditorRestore(browser) {
     assert.notEqual(direction, -1, 'the generated map has a traversable adjacent hex');
     const propose = async dir => {
       await clickVttNeighbor(player, dir);
-      await master.locator(`[data-vtt-proposal="${dir}"]`).waitFor();
+      await master.locator(`[data-vtt-proposal="${dir}"]`).waitFor({state:'attached'});
     };
     await propose(direction);
     await master.locator('[data-vtt-confirm]').click();
