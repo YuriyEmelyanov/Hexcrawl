@@ -58,7 +58,42 @@
       "failure": "The worldContinuation.test.mjs worker failed at file level without an individual assertion diagnostic in spec reporter.",
       "next": "See isolated TAP run and exact PR CI in end-of-run record."
     },
-    "github_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46703584689"
+    "github_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46703584689",
+    "isolated_world_continuation": {
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "reporter": "TAP",
+      "method": "node --test --test-reporter=tap test/worldContinuation.test.mjs"
+    },
+    "local_check_resume": {
+      "status": "verified_in_parts",
+      "unit_cases_completed": 464,
+      "definition": "445 passing logical cases in original run + 19 in isolated suite. tsc completed before the initial test run, regular build and Sites build each verified separately."
+    },
+    "github_jobs_at_checkpoint": [
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
   },
   "independent_review": {
     "scope_verdict": "passed_on_exact_head",
