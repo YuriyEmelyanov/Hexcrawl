@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 1221,
-  "state": "active",
+  "revision": 1222,
+  "state": "free",
   "owners": [
     {
       "task_id": "HX-RSR-001",
@@ -24,22 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-guard-map-writes",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-guard-map-writes.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
-      "current_head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
-      "generation": 1216,
-      "started_at": "2026-12-01T09:32:41.406Z",
-      "acquired_at": "2026-12-01T09:32:41.406Z",
-      "heartbeat_at": "2026-12-01T09:32:41.406Z",
-      "status": "active",
-      "state": "active",
-      "programmer_slot": true
     }
   ],
   "history": [
@@ -11195,6 +11179,27 @@
       "result_ref": "agent-work/research/runs/2026-12-01-reddit-solo-093156.json",
       "result_commit_sha": "d544b8f5e72770c073ef4c17e439131754589020",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-guard-map-writes",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-guard-map-writes.json",
+      "branch": "agent/hx078-f11-resume",
+      "base_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+      "current_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+      "generation": 1216,
+      "started_at": "2026-12-01T09:32:41.406Z",
+      "acquired_at": "2026-12-01T09:32:41.406Z",
+      "heartbeat_at": "2026-12-01T09:32:41.406Z",
+      "status": "completed",
+      "state": "completed",
+      "programmer_slot": true,
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-guard-map-writes.json",
+      "outcome": "review_ready_safe_vtt_map_writes",
+      "artifact_commit_sha": "a9eec5628d5e40ee424af2ba1cf2c3d7d795136f",
+      "completed_at": "2026-12-01T09:57:55.874Z",
+      "released_at": "2026-12-01T09:58:29.540Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11216,30 +11221,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T09:43:49.234Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-01-programmer-HX078-guard-map-writes",
-    "generation": 1216,
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-guard-map-writes.json"
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-guard-map-writes",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-guard-map-writes.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
-      "current_head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
-      "generation": 1216,
-      "started_at": "2026-12-01T09:32:41.406Z",
-      "acquired_at": "2026-12-01T09:32:41.406Z",
-      "heartbeat_at": "2026-12-01T09:32:41.406Z",
-      "status": "active",
-      "state": "active",
-      "programmer_slot": true
-    }
-  ]
+  "updated_at": "2026-12-01T09:58:29.540Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
