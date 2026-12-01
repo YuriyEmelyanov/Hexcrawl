@@ -10,7 +10,7 @@
   "acquired_at": "2026-12-01T15:08:34.529Z",
   "heartbeat_at": "2026-12-01T15:08:34.529Z",
   "lease_expires_at": "2026-12-01T17:08:34.529Z",
-  "status": "active",
+  "status": "completed",
   "stage": "Резерв аналитика. Сценарий входа гостя при частичном переключении домена.",
   "programmer_slot": false,
   "scope": [
@@ -20,6 +20,30 @@
     "agent-work/latest.json#latest_analyst_reserve"
   ],
   "schema_version": 1,
-  "execution_running": true,
-  "next_step": "Подготовить отдельный сквозной сценарий с той же ссылкой игрока после сходимости маршрута."
+  "execution_running": false,
+  "next_step": "После появления принятой версии по валидному HTTPS пройти боевой сценарий с мастером и двумя гостями, включая повторный вход по исходной ссылке, затем передать факт выпуска проверяющему.",
+  "state": "completed",
+  "completed_at": "2026-12-01T15:10:05.325Z",
+  "result_ref": "agent-work/results/2026-12-01-analyst-HX078-split-route-acceptance.json",
+  "result_commit_sha": "5d1d360db3c18805b472365fb5e667c587e675e2",
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T15:05:10.307Z",
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T15:09:47.041Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
 }
