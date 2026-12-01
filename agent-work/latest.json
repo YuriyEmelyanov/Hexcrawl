@@ -22812,16 +22812,16 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-12-01-reddit-dnd-gaps-223408",
+    "run_id": "2026-12-01-reddit-dnd-archive-context-232929",
     "role": "research_agent",
     "status": "partial_rolling_year_research",
     "branch": "agent-operations",
-    "base_sha": "4919a9d2d014ab023495c163c44999c3b8eb670b",
-    "artifact_commit_sha": "8f74f4b3a93d3d315990263455f7bf0f47ee3f83",
-    "result_ref": "agent-work/research/runs/2026-12-01-reddit-dnd-gaps-223408.json",
+    "base_sha": "77d2d69507174372f6d1e63fe97dd76895a9bc72",
+    "artifact_commit_sha": "604f09351000fcbe95e759eaae6ff63de324bba9",
+    "result_ref": "agent-work/research/runs/2026-12-01-reddit-dnd-archive-context-232929.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
     "previous_checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
-    "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-dnd-tail-212556.json",
+    "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-dnd-gaps-223408.json",
     "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
     "period_utc": {
       "start": "2025-12-01",
@@ -22834,36 +22834,49 @@
     "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
     "community_queue_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/community-queue.csv",
     "known_pairs_in_partial_snapshot": 308,
-    "registry_verified_total": 293,
-    "registry_delta": 0,
+    "registry_verified_total": 294,
+    "registry_delta": 1,
     "ranking_changed": false,
-    "next_step": "r/DnD: 52 неполных ноябрьских интервалов, первый 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC (правая граница исключена). Проверить появление официального дампа 2026_11. При повторном лимите API выполнить поиски по конкретным тематическим веткам и повторить ограниченные ещё не проверенные интервалы после восстановления доступа. Затем закрыть декабрь 2025 — октябрь 2026 и применить r/ForbiddenLands, r/HexCrawl и r/OSE по очереди.",
-    "updated_at": "2026-12-01T22:42:33.199Z",
+    "next_step": "r/DnD: остаётся 52 неполных ноябрьских окон. Проверить тег Arctic Shift 2026_11. При появлении архива сверить первые и последние интервалы: 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC и 2026-11-30T19:58:49Z — 2026-11-30T23:27:00Z UTC. Пока дамп недоступен, продолжить отдельный архивный проход по постам декабря 2025 и тематическим ответам исторического периода, используя девять уже проверенных деревьев и сохраняя ноябрьские разрывы. Затем применить r/ForbiddenLands, r/HexCrawl и r/OSE последовательно.",
+    "updated_at": "2026-12-01T23:36:34.541Z",
     "automation_health": {
       "start": [
-        true,
-        true
+        {
+          "enabled": true,
+          "last_run": "in_progress"
+        },
+        {
+          "enabled": true,
+          "last_run": "completed"
+        }
       ],
       "end": [
-        true,
-        true
+        {
+          "enabled": true,
+          "last_run": "in_progress"
+        },
+        {
+          "enabled": true,
+          "last_run": "completed"
+        }
       ],
       "changes_made": false
     },
     "research_automation_target_verified": true,
     "team_automation_verified": true,
-    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-evidence.json",
-    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-coverage.json",
+    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-evidence.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-coverage.json",
     "subreddit_pair_counts_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
-    "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-comparison.json",
+    "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comparison.json",
     "community_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-comparison.json",
-    "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-comments-manifest.json",
+    "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comments-manifest.json",
     "staged_next_community_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
     "staged_additional_community_refs": [
       "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexcrawl-193410-staged.json",
       "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-ose-193410-staged.json"
     ],
-    "topic_trees_audit_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json"
+    "topic_trees_audit_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json",
+    "targeted_context_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-targeted-context.json"
   },
   "latest_HX_BL_078_inline_minimum_review": {
     "task_id": "HX-BL-078",
