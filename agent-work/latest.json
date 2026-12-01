@@ -23293,28 +23293,28 @@
     "additional_release_approval_required": false
   },
   "latest_analyst_reserve": {
-    "run_id": "2026-12-01-analyst-HX078-split-route-acceptance",
-    "task_id": "HX-BL-078",
+    "run_id": "2026-12-01-analyst-HX064-marine-map-continuity",
+    "task_id": "HX-BL-064",
     "role": "business_analyst",
-    "status": "reserve_invite_continuity_acceptance_prepared",
-    "draft_ref": "agent-work/specs/HX-BL-078-reserve-draft.md",
-    "result_ref": "agent-work/results/2026-12-01-analyst-HX078-split-route-acceptance.json",
-    "artifact_commit_sha": "92d76a32fd61645439a92f398e1013f6be15b7ba",
-    "claim_ref": "agent-work/claims/2026-12-01-analyst-HX078-split-route-acceptance.json",
-    "claim_generation": 1266,
-    "execution_lock_release_commit": "4f697cd11d8852df01b19232d4e9d0d44c1c8bb0",
-    "completed_at": "2026-12-01T15:10:05.325Z",
+    "status": "reserve_marine_map_continuity_spec_prepared",
+    "draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+    "result_ref": "agent-work/results/2026-12-01-analyst-HX064-marine-map-continuity.json",
+    "artifact_commit_sha": "bba71e7b3416a01233cae66500c0c55cb6521509",
+    "claim_ref": "agent-work/claims/2026-12-01-analyst-HX064-marine-map-continuity.json",
+    "claim_generation": 1270,
+    "execution_lock_release_commit": "e77e40290575b20d30e7494234f895a8e113dce9",
+    "completed_at": "2026-12-01T16:09:52.530Z",
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
+        "checked_at": "2026-12-01T16:05:52.116Z",
         "status": "checked",
         "is_enabled": true,
-        "checked_at": "2026-12-01T15:05:10.307Z",
         "method": "automations.peek"
       },
       "end": {
-        "checked_at": "2026-12-01T15:09:47.041Z",
         "status": "checked",
+        "checked_at": "2026-12-01T16:09:32.493Z",
         "is_enabled": true,
         "method": "automations.peek"
       },
@@ -23322,9 +23322,8 @@
       "restoration_performed": false,
       "errors": []
     },
-    "next_role": "programmer",
-    "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
-    "next_step": "После появления принятой версии по валидному HTTPS пройти боевой сценарий с мастером и двумя гостями, включая повторный вход по исходной ссылке, затем передать факт выпуска проверяющему."
+    "next_role": "business_analyst",
+    "next_step": "После завершения HX-BL-078 и ответов MARINE-Q01–Q06 перенести уточнения из резервного черновика в чистовую спецификацию."
   },
   "site_public_ready": true
 }
