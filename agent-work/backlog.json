@@ -3975,27 +3975,27 @@
         "На одной реальной карте сравнить редактор, мастера и игрока при одинаковом масштабе, центре и повороте. Видимые фрагменты совпадают по картографическому стилю. Мастер различает на карте все три состояния, включая случай видимого биома со скрытой точкой интереса. После хода ранее видимый фрагмент визуально меняет состояние у мастера. У игрока он исчезает в «Сейчас» и возвращается в «Сейчас и ранее» с исходным оформлением. Сверить на широком и узком экранах.",
         "После подтверждённого перехода обновить страницу мастера без экспорта или импорта JSON. Сверить восстановленные карту, позицию отряда, открытия, ручные скрытия и выбранный режим. У игрока проверить актуальный ограниченный вид в уже открытой вкладке и при открытии прежней ссылки."
       ],
-      "ready_for_development": true,
+      "ready_for_development": false,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "После согласования программист на отдельном адресе Sites готовит пакет на базе принятого PR №522, проверяет ёмкость и доступность комнат, откат на Pages и отдаёт на независимую проверку до боевого переключения DNS.",
+      "next_step": "Независимый локальный замер ёмкости на принятом пакете и синтетических данных. Действие «Завершить игру» ждёт ответа по формату копии.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T11:04:04.048Z",
+      "updated_at": "2026-12-01T11:55:12.714Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "production_route_proposed_awaiting_owner",
-      "interview_status": "completed",
+      "execution_state": "room_capacity_baseline_ready_finish_game_choice_pending",
+      "interview_status": "awaiting_owner_answer",
       "interview_completed": true,
-      "ui_preview_status": "prepared_for_presentation_in_current_chat",
+      "ui_preview_status": "prepared_for_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
       "next_role": "programmer",
-      "result_ref": "agent-work/results/2026-12-01-strategist-HX078-production-route.json",
-      "handoff_ref": "agent-work/handoffs/2026-12-01-strategist-HX078-production-route-programmer.json",
+      "result_ref": "agent-work/results/2026-12-01-analyst-HX078-room-lifecycle-capacity.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-room-lifecycle-capacity-programmer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4004,7 +4004,9 @@
       "interview_round_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.json",
       "interview_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json",
       "interview_summary_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.md",
-      "open_question_ids": [],
+      "open_question_ids": [
+        "VTT-END-Q01"
+      ],
       "next_role_after_answers": "business_analyst",
       "implementation_slice_id": "VTT-RELEASE-1",
       "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
@@ -4231,7 +4233,7 @@
       "score_assessment_status": "insufficient_evidence",
       "tree_sha": "4d655f939c30a8ea6082ae9d3893d8bc47c19315",
       "evidence_path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
-      "result_path": "agent-work/results/2026-12-01-strategist-HX078-production-route.json",
+      "result_path": "agent-work/results/2026-12-01-analyst-HX078-room-lifecycle-capacity.json",
       "handoff_path": "agent-work/handoffs/2026-12-01-reviewer-HX078-safe-map-writes-hosted.json",
       "accepted_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
       "implementation_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
@@ -4274,7 +4276,7 @@
       "delivery_proposal_ref": "agent-work/handoffs/2026-11-28-HX078-sites-room-pilot.md",
       "delivery_proposal_status": "local_resume_fix_ready_for_review",
       "strategy_result_ref": "agent-work/results/2026-11-28-strategist-HX078-https-pilot-0800.json",
-      "owner_decision_required_for_next_step": true,
+      "owner_decision_required_for_next_step": false,
       "integrated_review_accepted": true,
       "integration_review_completed": true,
       "integration_review_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
@@ -4289,7 +4291,7 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_pilot_only",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "awaiting_owner_approval_production_preparation",
+      "next_step_authorization": "approved_independent_capacity_measurement",
       "owner_sites_publication_and_audience_pending": false,
       "confirmed_publication_blocker": "HX078-PRODUCTION-WORKER-ROUTE",
       "visible_progress": "Проверены фактические DNS и исходники. Подготовлен конкретный вариант перевода только app на Sites с проверкой и откатом. Подтверждено, почему текущая статическая выкладка не запускает VTT и что надо устранить в лимите комнат.",
@@ -4320,7 +4322,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-strategist-HX078-production-route-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-room-lifecycle-capacity-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -5773,7 +5775,46 @@
             "HX-FB-025"
           ]
         }
-      ]
+      ],
+      "room_lifecycle_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-room-release-and-capacity.json",
+      "room_lifecycle_draft_ref": "agent-work/specs/HX-BL-078-room-lifecycle-capacity-draft-v1.md",
+      "room_lifecycle_round_ref": "agent-work/interviews/HX-BL-078/ROOM-LIFECYCLE/round-001.json",
+      "room_capacity_evidence_ref": "agent-work/evidence/HX-BL-078/room-capacity-v1/measurement.json",
+      "room_lifecycle_next_role_after_answer": "business_analyst",
+      "room_lifecycle_capacity": {
+        "status": "room_capacity_baseline_ready_finish_game_choice_pending",
+        "configured_pilot_count": 64,
+        "initial_proposed_stored_room_ceiling": 1000,
+        "storage_budget_bytes": 2147483648,
+        "raw_snapshot_ceiling_for_target_bytes": 1048576000,
+        "raw_with_conservative_2x_budget_bytes": 2097152000,
+        "documented_platform_database_upper_bound": "10 GB per Site, account shared limits also apply",
+        "official_ref": "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+        "active_acceptance_target_rooms": 5,
+        "active_acceptance_target_tabs": 15,
+        "nominal_request_ceiling_per_second_at_target": 60,
+        "local_measured_one_room_request_rate": 11.333333333333334,
+        "full_response_network_model_per_room_bytes_per_second": 196662,
+        "full_response_network_model_five_rooms_bytes_per_second": 983310,
+        "production_simultaneous_capacity": null,
+        "limitations": [
+          "Это расчётный стартовый потолок хранения, не подтверждение доступной квоты аккаунта или полного хостингового бюджета.",
+          "Нагрузка активных комнат и реальный трафик зависят от карты, платформы, интервала и сжатия. Число одновременных игр подтверждается отдельным замером на целевом временном стенде."
+        ],
+        "score_forecast": {
+          "version": "1.3-rc8",
+          "level": "L2",
+          "criterion_id": "S02-C05",
+          "secondary_criterion_id": "S04-C03",
+          "baseline": {
+            "grade": null,
+            "points": null,
+            "ref": "agent-work/score/current-score.json#levels.L2"
+          },
+          "expected": "unknown",
+          "measure": "Сохранность текущих и ранее созданных комнат, атомарность, доступ игроков, контроль при заполнении. Общие критерии полностью одной функцией не закрываются."
+        }
+      }
     }
   ],
   "retired_pr_packages": {
