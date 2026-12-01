@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "substage": "PRODUCTION-SITES-PUBLIC-PREFLIGHT",
+  "run_id": "2026-12-01-programmer-HX078-public-Sites-cutover-preflight",
+  "role": "programmer",
+  "status": "production_sites_public_verified_awaiting_reg_ru_cname",
+  "pr": 522,
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "site_release": {
+    "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+    "source_commit_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "domain_id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
+    "hostname": "app.hexcrawl.ru",
+    "status": "pending",
+    "provider_status": "active",
+    "ssl_status": "pending_validation",
+    "validation_records": [
+      {
+        "record_type": "TXT",
+        "name": "_openai-site-verification.app.hexcrawl.ru",
+        "value": "openai-site-verification=E5EmZArpQKJvyMG1R9j47jX9F74lgEouT9aBvpeyGmo"
+      },
+      {
+        "record_type": "TXT",
+        "name": "_cf-custom-hostname.app.hexcrawl.ru",
+        "value": "51b268db-b7a5-4f65-910e-599fea76a0c2"
+      }
+    ],
+    "traffic_record": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "custom-domains.chatgpt.site."
+    },
+    "rollback": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "yuriyemelyanov.github.io.",
+      "observed_recursive_ttl_seconds": 21354,
+      "previous_nameservers": [
+        "ns1.reg.ru.",
+        "ns2.reg.ru."
+      ],
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "verified_https_status": 200
+    },
+    "txt_dns_verified": true,
+    "txt_verified_at": "2026-12-01T14:31:06.975Z",
+    "sites_last_checked": "2026-12-01T14:38:49.293620+00:00",
+    "site_public_ready": true,
+    "exact_source_verified": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "anonymous_https_status": 200
+  },
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
+  "previous_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-DNS-TXT-validation-cname-cutover.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/public-sites-preflight.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-public-Sites-cutover-preflight-manual-cname.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-public-Sites-cutover-preflight-manual-cname.json",
+  "next_role": "programmer",
+  "next_step": "В Рег.ру заменить цель существующей CNAME-записи app на custom-domains.chatgpt.site., сохранив две TXT. После изменения подтвердить DNS и сертификат Sites, HTTPS боевого адреса, точную сборку и сквозной игровой сценарий. При сбое использовать сохранённое значение yuriyemelyanov.github.io. для отката.",
+  "next_step_authorization": "authorized_awaiting_reg_ru_cname_write",
+  "production_release_authorized": true,
+  "release_authorized": true,
+  "owner_decision_required_for_next_step": false,
+  "published": false,
+  "recorded_at": "2026-12-01T14:39:50.677Z",
+  "checks": {
+    "old_cname": {
+      "Status": 0,
+      "Question": [
+        {
+          "name": "app.hexcrawl.ru.",
+          "type": 5
+        }
+      ],
+      "Answer": [
+        {
+          "name": "app.hexcrawl.ru.",
+          "type": 5,
+          "TTL": 21600,
+          "data": "yuriyemelyanov.github.io."
+        }
+      ]
+    },
+    "verified_txt": [
+      {
+        "Status": 0,
+        "Question": [
+          {
+            "name": "_openai-site-verification.app.hexcrawl.ru.",
+            "type": 16
+          }
+        ],
+        "Answer": [
+          {
+            "name": "_openai-site-verification.app.hexcrawl.ru.",
+            "type": 16,
+            "TTL": 21600,
+            "data": "openai-site-verification=E5EmZArpQKJvyMG1R9j47jX9F74lgEouT9aBvpeyGmo"
+          }
+        ]
+      },
+      {
+        "Status": 0,
+        "Question": [
+          {
+            "name": "_cf-custom-hostname.app.hexcrawl.ru.",
+            "type": 16
+          }
+        ],
+        "Answer": [
+          {
+            "name": "_cf-custom-hostname.app.hexcrawl.ru.",
+            "type": 16,
+            "TTL": 21600,
+            "data": "51b268db-b7a5-4f65-910e-599fea76a0c2"
+          }
+        ]
+      }
+    ],
+    "existing_prod_https": 200,
+    "sites_audience": {
+      "access_mode": "public",
+      "role": "owner",
+      "url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site",
+      "change": {
+        "mode": "public",
+        "revision": 4,
+        "at": "2026-12-01T14:38:15.720Z",
+        "error": null
+      }
+    },
+    "sites_source": {
+      "id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+      "commit": "d3deb290e63e156513815b449d55a69eb92a27f9",
+      "deployment": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54"
+    },
+    "sites_binding": {
+      "id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
+      "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+      "hostname": "app.hexcrawl.ru",
+      "worker_name": "release---6b0ec17d3bc88191a5b86241d824726d",
+      "status": "pending",
+      "provider_status": "active",
+      "ssl_status": "pending_validation",
+      "cname_target": "custom-domains.chatgpt.site.",
+      "apex_proxy_ipv4_targets": [
+        "162.159.143.30",
+        "172.66.3.26"
+      ],
+      "validation_records": [
+        {
+          "record_type": "TXT",
+          "name": "_openai-site-verification.app.hexcrawl.ru",
+          "value": "openai-site-verification=E5EmZArpQKJvyMG1R9j47jX9F74lgEouT9aBvpeyGmo"
+        },
+        {
+          "record_type": null,
+          "name": null,
+          "value": null
+        }
+      ],
+      "last_error": null,
+      "created_at": "2026-12-01T13:32:55.273448+00:00",
+      "updated_at": "2026-12-01T14:38:49.293620+00:00"
+    },
+    "sites_public_probe": "anonymous_index_http=200\nanonymous_client_http=200\nclient_path=/assets/index-CoqWiqho.js\nclient_sha256=cebea6f1b0bc20a6d5cc4ca3d86ccd1c63cd3ff4da2db0d2937edfc013521d99\ncurrent_prod_https=200\n"
+  },
+  "limitation": "Публичный HTTPS пройден на адресе проекта Sites. Боевой сертификат пока проверяется, CNAME остался прежним. Принятый гостевой сценарий повторяется на боевом домене после изменения DNS."
+}
