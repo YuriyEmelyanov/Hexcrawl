@@ -32,19 +32,93 @@ export function readRoutes(routes, {deduplicateFords = false} = {}) {
       ...(crossing ? {crossing} : {}),
       ...(kind === 'river-arrow' ? {arrowSize} : {})};
   });
-  if (!deduplicateFords) return strokes;
+  return deduplicateFords ? restoreLegacyFordStrokes(strokes) : strokes;
+}
 
-  // Old room snapshots could contain the same ford stroke twice.
+function undirectedEnds([start, end]) {
+  const ordered = start[0] < end[0] || (start[0] === end[0] && start[1] <= end[1]);
+  return ordered ? [start, end] : [end, start];
+}
+
+function fordApproachKey(before, after) {
+  if (before.crossing || after.crossing || before.faded || after.faded ||
+      (before.kind !== 'road' && before.kind !== 'trail') ||
+      before.kind !== after.kind || before.width !== after.width || before.solid !== after.solid ||
+      before.points.length !== 2 || after.points.length !== 2) return;
+  const [start, inner1] = before.points;
+  const [inner2, end] = after.points;
+  const length = distance(start, end);
+  if (samePoint(inner1, inner2) || length < epsilon ||
+      [inner1, inner2].some(point => Math.abs(distance(start, point) + distance(point, end) - length) > epsilon)) return;
+  return JSON.stringify([before.kind, before.width, before.solid,
+    undirectedEnds([start, end]), undirectedEnds([inner1, inner2])]);
+}
+
+function restoreLegacyFordStrokes(strokes) {
+  const groups = new Map();
+  const matched = new Set();
+  for (let i = 1; i < strokes.length - 1; i++) {
+    const [before, ford, after] = [strokes[i - 1], strokes[i], strokes[i + 1]];
+    if (!ford.crossing || !ford.faded || (ford.kind !== 'road' && ford.kind !== 'trail') ||
+        matched.has(i - 1) ||
+        ford.points.length !== 2 || ford.kind !== before.kind || ford.width !== before.width ||
+        !samePoint(before.points[1], ford.points[0]) || !samePoint(after.points[0], ford.points[1])) continue;
+    const key = fordApproachKey(before, after);
+    if (!key) continue;
+    const indices = groups.get(key) ?? [];
+    indices.push(i);
+    groups.set(key, indices);
+    matched.add(i - 1).add(i).add(i + 1);
+  }
+
+  // Some snapshots were resaved after an earlier fix dropped the second center.
+  // In that form its two approaches still follow one another in the saved array.
+  const loosePairs = new Map();
+  for (let i = 0; i < strokes.length - 1; i++) {
+    if (matched.has(i) || matched.has(i + 1)) continue;
+    const key = fordApproachKey(strokes[i], strokes[i + 1]);
+    if (!groups.has(key)) continue;
+    const indices = loosePairs.get(key) ?? [];
+    indices.push(i);
+    loosePairs.set(key, indices);
+    i++;
+  }
+
+  const replacements = new Map();
+  const removed = new Set();
+  for (const [key, [first, ...copies]] of groups) {
+    const peers = loosePairs.get(key) ?? [];
+    const ford = strokes[first];
+    if ((!copies.length && !peers.length) ||
+        copies.some(i => !samePoint(ford.crossing, strokes[i].crossing))) continue;
+    const before = strokes[first - 1], after = strokes[first + 1];
+    const start = before.points[0], end = after.points[1];
+    const [a, b] = ford.points;
+    // Keep the first road direction so a trail approaches from the same ends
+    // as in the editor. Order the gap endpoints along that direction.
+    const [near, far] = distance(start, a) <= distance(start, b) ? [a, b] : [b, a];
+    replacements.set(first - 1, {...before, points: [start, near]});
+    replacements.set(first, {...ford, points: [near, far]});
+    replacements.set(first + 1, {...after, points: [far, end]});
+    for (const i of copies) removed.add(i - 1).add(i).add(i + 1);
+    for (const i of peers) removed.add(i).add(i + 1);
+  }
+
+  // Keep the earlier center-only repair for snapshots missing full approaches.
   const seen = new Set();
-  return strokes.filter(({kind, width, faded, solid, crossing, points}) => {
-    if (!crossing || (kind !== 'road' && kind !== 'trail') || points.length !== 2) return true;
-    const [start, end] = points;
-    const ordered = start[0] < end[0] || (start[0] === end[0] && start[1] <= end[1]);
-    const key = JSON.stringify([kind, width, faded, solid, crossing, ordered ? points : [end, start]]);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const restored = [];
+  for (const [index, stroke] of strokes.entries()) {
+    if (removed.has(index)) continue;
+    const route = replacements.get(index) ?? stroke;
+    const {kind, width, faded, solid, crossing, points} = route;
+    if (crossing && (kind === 'road' || kind === 'trail') && points.length === 2) {
+      const key = JSON.stringify([kind, width, faded, solid, crossing, undirectedEnds(points)]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+    }
+    restored.push(route);
+  }
+  return restored;
 }
 
 export function readMarks(marks) {
