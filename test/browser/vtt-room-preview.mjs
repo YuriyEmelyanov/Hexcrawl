@@ -377,6 +377,9 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       const freshPlayer = await openPage({width: 420, height: 700});
       assert.equal((await freshPlayer.goto(playerUrl)).status(), 200);
       await freshPlayer.waitForFunction(() => document.querySelector('#position').value === '0,0');
+      // The server snapshot is available before existing tabs finish polling after a restart.
+      await waitPosition('0,0');
+      await verifyPoi(after, '0,0');
       assert.deepEqual(await readIcons(freshPlayer), await readIcons(first));
       assert.equal((await freshPlayer.request.get(roomUrl + '/room.json')).status(), 404);
       const editorFile = await freshPlayer.request.get(editorUrl + '/@fs' + storagePath);
