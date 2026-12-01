@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/wonderdraft — годовой доступный архив проверен. В ноябре 59 постов и 282 комментариев. Подтверждено 4 локальных пар за год и 0 за ноябрь, годовой прирост общей сводки 1. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-evidence.json).
+
 r/dungeondraft — годовой доступный архив проверен. В ноябре 144 постов и 268 комментариев. Подтверждено 8 локальных пар за год и 3 за ноябрь, годовой прирост общей сводки 6. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dungeondraft-123142-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dungeondraft-123142-evidence.json).
 
 r/Pathfinder2e — исчерпан доступный архив за 01.12.2025–30.11.2026 UTC. Проверено 415 227 комментариев, за последний проход 230 897. Подтверждено 8 независимых пар сообщества, годовой прирост 8. В общей сводке 296 пар, за ноябрь 14. У HexCrawl.ru 2 автора и места 25–34. В реестр добавлено 1, всего 292. Следующее сообщество — r/dungeondraft. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json), [сравнение](reddit-map-tools/expansion-2025-12_2026-11/comparison.csv).
