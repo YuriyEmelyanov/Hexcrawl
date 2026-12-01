@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1264,
+  "revision": 1265,
   "state": "active",
   "owners": [
     {
@@ -24,21 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-registrar-cname-confirmed",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1264,
-      "acquired_at": "2026-12-01T14:58:55.183Z",
-      "heartbeat_at": "2026-12-01T14:58:55.183Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Сверить сохранённые в Рег.ру CNAME/TXT со значениями Sites, проверить внешний DNS и готовность HTTPS без правки зоны."
     }
   ],
   "history": [
@@ -11674,6 +11659,28 @@
       "result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-cutover-verification.json",
       "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-cutover-verification-observe-cname.json",
       "artifact_commit_sha": "50667eae9c450384ca7b636b7ef5235b50788edf"
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-registrar-cname-confirmed",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
+      "branch": "agent/hx078-f11-resume",
+      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "generation": 1264,
+      "acquired_at": "2026-12-01T14:58:55.183Z",
+      "heartbeat_at": "2026-12-01T14:58:55.183Z",
+      "status": "completed",
+      "programmer_slot": true,
+      "scope": "Сверить сохранённые в Рег.ру CNAME/TXT со значениями Sites, проверить внешний DNS и готовность HTTPS без правки зоны.",
+      "state": "completed",
+      "completed_at": "2026-12-01T15:03:36.799Z",
+      "released_at": "2026-12-01T15:04:02.976Z",
+      "outcome": "registrar_cname_confirmed_public_dns_mixed_sites_tls_pending",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+      "artifact_commit_sha": "c820e8c5ee7eb83610c3c19dc359f9a967beda6b"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11695,37 +11702,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T14:58:55.183Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-01-programmer-HX078-registrar-cname-confirmed",
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
-    "branch": "agent/hx078-f11-resume",
-    "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "generation": 1264,
-    "acquired_at": "2026-12-01T14:58:55.183Z",
-    "heartbeat_at": "2026-12-01T14:58:55.183Z",
-    "status": "active",
-    "programmer_slot": true,
-    "scope": "Сверить сохранённые в Рег.ру CNAME/TXT со значениями Sites, проверить внешний DNS и готовность HTTPS без правки зоны."
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-registrar-cname-confirmed",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1264,
-      "acquired_at": "2026-12-01T14:58:55.183Z",
-      "heartbeat_at": "2026-12-01T14:58:55.183Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Сверить сохранённые в Рег.ру CNAME/TXT со значениями Sites, проверить внешний DNS и готовность HTTPS без правки зоны."
-    }
-  ]
+  "updated_at": "2026-12-01T15:04:02.976Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
