@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — +17 552 уникальных комментариев ноября, закрыто старых разрывов 2 и новых окон 12. Первый пробел — 2026-11-03 21:05:19 UTC. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-183451-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-183451-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-183451-comparison.json).
+
 r/DnD — проверено ещё 20043 ноябрьских комментариев. Закрыты 15 шестичасовых окон. Первый открытый промежуток — 3 ноября, 17:22:19–17:35:44 UTC. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-evidence.json) · [Помесячное и годовое сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comparison.json).
 
 r/ForbiddenLands — просмотры доступного годового архива подготовлены к включению по очереди. Ноябрь: 27 постов и 248 комментариев. Зафиксирована демонстрация редактора Confluence его создателем. [Архив и свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json).
