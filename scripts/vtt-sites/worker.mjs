@@ -2,7 +2,6 @@ import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, h
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 
-const maxRooms = 64;
 const maxWriteAttempts = 3;
 const maxMapBytes = 4 * 1024 * 1024;
 const maxSnapshotBytes = 1024 * 1024;
@@ -163,15 +162,14 @@ async function openRoom(request, env, url) {
   if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
   const room = {...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []};
   const now = Date.now();
-  const capacity = '(SELECT count(*) FROM vtt_rooms) + (SELECT count(*) FROM vtt_room_launches) < ?';
   const save = snapshotOf(room);
   const insert = input.deferActivation === true
-    ? db.prepare('INSERT INTO vtt_room_launches (master_key, player_path, snapshot, expires_at) SELECT ?, ?, ?, ? WHERE ' + capacity)
-      .bind(room.masterKey, room.playerPath, save, now + roomLaunchLifetimeMs, maxRooms)
-    : db.prepare('INSERT INTO vtt_rooms (master_key, player_path, revision, snapshot) SELECT ?, ?, 0, ? WHERE ' + capacity)
-      .bind(room.masterKey, room.playerPath, save, maxRooms);
+    ? db.prepare('INSERT INTO vtt_room_launches (master_key, player_path, snapshot, expires_at) VALUES (?, ?, ?, ?)')
+      .bind(room.masterKey, room.playerPath, save, now + roomLaunchLifetimeMs)
+    : db.prepare('INSERT INTO vtt_rooms (master_key, player_path, revision, snapshot) VALUES (?, ?, 0, ?)')
+      .bind(room.masterKey, room.playerPath, save);
   const [, result] = await db.batch([db.prepare('DELETE FROM vtt_room_launches WHERE expires_at <= ?').bind(now), insert]);
-  if (result.meta.changes !== 1) return json(503, {error: 'Room capacity reached'});
+  if (result.meta.changes !== 1) return json(503, {error: 'Room storage unavailable'});
   return json(200, {masterPath: '/master#' + room.masterKey, mapVersion:roomMapVersion(room),
     ...(input.deferActivation === true ? {activationExpiresAt: now + roomLaunchLifetimeMs} : {})});
 }

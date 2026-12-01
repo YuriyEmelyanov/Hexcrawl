@@ -33,9 +33,11 @@ function playerLinkOrigin(value) {
   return url.origin;
 }
 
-export async function startPreview({port = 0, playerPort, playerOrigin, editorOrigin, storagePath, maxRooms = 64} = {}) {
+export async function startPreview({port = 0, playerPort, playerOrigin, editorOrigin, storagePath, maxRooms} = {}) {
   if (playerOrigin !== undefined && playerPort === undefined) throw new Error('Configure a separate player port');
-  if (!Number.isSafeInteger(maxRooms) || maxRooms < 1 || maxRooms > 10000) throw new Error('Use a bounded room capacity');
+  if (maxRooms !== undefined && (!Number.isSafeInteger(maxRooms) || maxRooms < 1 || maxRooms > 10000)) {
+    throw new Error('Use a bounded room capacity');
+  }
   let linkOrigin = playerOrigin === undefined ? undefined : playerLinkOrigin(playerOrigin);
   const storage = storagePath ? await roomStorage(storagePath) : null;
   const assets = new Map(await Promise.all([
@@ -66,7 +68,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const snapshot = await storage?.load();
   if (snapshot) {
     const savedRooms = snapshot.version === 2 ? snapshot.rooms : [snapshot];
-    if (!Array.isArray(savedRooms) || savedRooms.length > maxRooms) throw new Error('Invalid VTT room registry');
+    if (!Array.isArray(savedRooms) || (maxRooms !== undefined && savedRooms.length > maxRooms)) {
+      throw new Error('Invalid VTT room registry');
+    }
     for (const saved of savedRooms) {
       const restored = restoreRoom(saved, poiPaths);
       if (rooms.has(restored.masterKey)) throw new Error('Duplicate VTT room authority');
@@ -232,7 +236,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
             if (!hasStartingHex(candidate)) return json(res, 400, {error: 'Select an existing hex'});
             const now = Date.now();
             const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
-            if (remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
+            if (maxRooms !== undefined && remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
             room = {...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
               activationExpiresAt: deferActivation === true ? now + roomLaunchLifetimeMs : undefined};
             await saveRooms(remaining.set(room.masterKey, room));
