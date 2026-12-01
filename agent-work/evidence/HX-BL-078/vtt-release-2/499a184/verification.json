@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-12-02-programmer-HX078-click-only-movement",
+  "status": "release_2_click_only_movement_verified",
+  "stage_id": "VTT-RELEASE-2",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "previous_head_sha": "6f6640b0c47c05c484f80e827abdce63c994c436",
+  "head_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
+  "branch": "agent/hx078-vtt-f21",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "completed_at": "2026-12-01T21:29:37.805Z",
+  "owner_clarification": {
+    "source": "existing task chat",
+    "quote": "Перемещение не стрелками, а кликом на чоседний гекс. Можно подсветить соседние гексы, доступные для клика.",
+    "requirement": "Без отдельных стрелок направления. Соседи подсвечиваются от конца текущего маршрута. Мастеру доступны существующие соседние гексы, игроку подсвечивается только известная часть карты. Стрелка показывает собранный маршрут."
+  },
+  "checks": {
+    "production_https": "passed",
+    "room_profiles": "passed: Classic, Knave 2e, Crows, Mythic and room recovery",
+    "inline_editor": "passed",
+    "tsc": "passed",
+    "vtt_unit_cases": {
+      "executed": 4,
+      "passed": 4
+    },
+    "ci": "not awaited",
+    "site": "local test preview"
+  },
+  "test_change_summary": {
+    "base_sha": "6f6640b0c47c05c484f80e827abdce63c994c436",
+    "head_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
+    "added": 0,
+    "removed": 0,
+    "modified": 10,
+    "suites": [
+      {
+        "suite": "production HTTPS",
+        "modified": 1
+      },
+      {
+        "suite": "room preview",
+        "modified": 8
+      },
+      {
+        "suite": "inline editor",
+        "modified": 1
+      }
+    ],
+    "reason": "Существующие браузерные маршруты перенесены на клики по карте. Добавлены утверждения к тем же сценариям для подсветки и отсутствия кнопок направлений; общий помощник не является тестом."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/499a184/verification.json",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-click-only-movement.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-route-first-pass-continue.json",
+  "next_role": "programmer",
+  "next_step": "Продолжить PR №524 от 499a184. Добавить смешанное выделение гексов, дорог, рек и точек и единый показ или скрытие на карте двух гостей. Затем завершить снимки памяти, режимы и гостевой вид мастера.",
+  "publication_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T21:16:50.552Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T21:29:37.805Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/499a184/route-master.jpg"
+}
