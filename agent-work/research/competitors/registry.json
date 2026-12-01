@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-01T09:39:49.656Z",
   "target": 200,
-  "confirmed": 290,
+  "confirmed": 291,
   "remaining": 0,
-  "direct": 179,
+  "direct": 180,
   "partial": 111,
-  "also_L2": 103,
+  "also_L2": 104,
   "with_popularity_observation": 195,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -11291,6 +11291,45 @@
         "source_blob_sha": "0e60ffc6ee2d44a6e197058a9305d1cc36cf33db",
         "decision": "keep_L1",
         "basis": "Отдельный модуль Foundry сохраняет регион, биом и особенности по координатам гексов. Авторская публикация показывает назначение для региональных кампаний и описывает игровой триггер. HexForge и JourneyForge относятся к одному семейству модуля UltimateForge."
+      }
+    },
+    {
+      "id": "eremite-ios",
+      "name": "Eremite",
+      "aliases": [
+        "Eremite: A Solo RPG Companion",
+        "Eremite – Solo RPG Companion"
+      ],
+      "project_dedup_key": "app-store:6820559775",
+      "publisher": "Patryk Szczypien",
+      "url": "https://eremite.app/",
+      "sources": [
+        "https://eremite.app/",
+        "https://apps.apple.com/us/app/eremite/id6820559775",
+        "https://www.reddit.com/r/osr/comments/1xrrsrg/selfpromo_eremite_a_solo_roleplaying_app_for_ipad/"
+      ],
+      "fit": "direct",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "В Maps рисовать биомы на гексах, заливать области, прокладывать дороги и реки, добавлять подписи, значки и связи с записями кампании.",
+      "l2_action": "В ходе исследования перемещать жетон героя по карте и открывать связанные записи кампании из гекса.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-01",
+      "popularity": null,
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "editor",
+        "functional_module"
+      ],
+      "digital_review": {
+        "date": "2026-12-01",
+        "source": "https://eremite.app/",
+        "locator": "Maps → Hex maps you can draw on, Hex details → Name and mark every hex",
+        "decision": "keep_L1",
+        "basis": "Официальная демонстрация регионального болота показывает рельеф, лес, реку, дорогу и гексы. Инструмент позволяет менять местность и содержимое гексов."
       }
     }
   ],
