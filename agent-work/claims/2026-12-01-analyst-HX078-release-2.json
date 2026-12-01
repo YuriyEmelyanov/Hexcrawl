@@ -10,7 +10,7 @@
   "acquired_at": "2026-12-01T20:02:05.380Z",
   "heartbeat_at": "2026-12-01T20:02:05.380Z",
   "lease_expires_at": "2026-12-01T22:02:05.380Z",
-  "status": "active",
+  "status": "completed",
   "programmer_slot": false,
   "stage": "VTT-RELEASE-2 analysis",
   "scope": [
@@ -19,7 +19,7 @@
     "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/",
     "agent-work/backlog.json#HX-BL-078"
   ],
-  "execution_running": true,
+  "execution_running": false,
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -27,12 +27,25 @@
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
-    }
+    },
+    "end": {
+      "checked_at": "2026-12-01T20:04:48.569Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
   },
   "reconciliation": {
     "claims_checked": 937,
     "active_labels": 12,
     "generation_1034": "superseded_by_owner_direction",
     "research_owner": "independent"
-  }
+  },
+  "completed_at": "2026-12-01T20:04:48.569Z",
+  "result_ref": "agent-work/results/2026-12-01-analyst-HX078-release-2.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
+  "result_commit": "a63d4728e007361bb46eaf7e4468c7f43151c45f"
 }
