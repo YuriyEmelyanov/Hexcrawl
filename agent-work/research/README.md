@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — проверено 987 ноябрьских постов и 15 найденных тематическим поиском комментариев. Подтверждены подготовка региональных карт в GIMP и Roll20. Архив открыт. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-evidence.json).
+
 r/WWN — доступный годовой архив проверен. Ноябрь: 12 постов и 96 комментариев. За год подтверждены 3 локальные пары. Новая пара: GeminiFactor пробовал наполнение карты в WWN World Builder. [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-evidence.json) · [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-coverage.json).
 
 r/PirateBorg — проверен доступный годовой архив. В ноябре просмотрено 39 постов и 102 комментариев. Подтверждено 2 пар за год и 0 за ноябрь. Прирост общей годовой выборки 0. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-evidence.json).

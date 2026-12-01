@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-01T15:33:19.289Z",
+  "as_of": "2026-12-01T15:37:12.230Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -614,8 +614,15 @@
       "prior_period_source_partial": true,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_archive_pending",
-      "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dnd-roll20-discovery-062645.json"
+      "new_period_status": "archive_partial_ordered_checkpoint",
+      "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dnd-roll20-discovery-062645.json",
+      "annual_work_status": "coverage_partial",
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json",
+      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-evidence.json",
+      "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-comparison.json",
+      "confirmed_local_pairs_lower_bound": 2,
+      "november_confirmed_pairs_lower_bound": 1,
+      "status_detail": "Два подтверждённых независимых случая, ожидают полного прохода сообщества; точные курсоры сохранены."
     },
     {
       "subreddit": "ForbiddenLands",
@@ -843,18 +850,21 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-crowsrpg-143150-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-coverage.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-coverage.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json"
   ],
   "next": {
     "queue": 19,
     "subreddit": "DnD",
-    "procedure": "Продолжить r/DnD (№19): архив ноября по незакрытым окнам, затем архив декабря–октября. Сопоставить подтверждённые записи перед переносом в общую сводку.",
+    "procedure": "Продолжить r/DnD (№19) с первого незакрытого окна постов 2026-11-03T18:00:00Z и ноября комментариев. Использовать ID и курсоры из журнала. После ноября закрыть недостающий архив декабря–октября, затем применить сохранённые пары и перейти к r/ForbiddenLands.",
     "first_open_month": "2026-11",
     "first_open_window": {
-      "start_inclusive": "2026-11-01T00:00:00Z",
-      "end_exclusive": "2026-12-01T00:00:00Z",
-      "resume_overlap_ids": []
-    }
+      "start_inclusive": "2026-11-03T18:00:00Z",
+      "end_exclusive": "2026-11-05T00:00:00Z",
+      "resume_overlap_ids": [],
+      "reuse_manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json"
+    },
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1120,5 +1130,7 @@
   "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
   "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
-  "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json"
+  "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
+  "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json",
+  "current_dnd_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-evidence.json"
 }
