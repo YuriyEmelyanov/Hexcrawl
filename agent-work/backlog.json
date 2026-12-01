@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T14:31:06.975Z",
+  "updated_at": "2026-12-01T14:39:50.677Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-next-step-and-analyst-reserve.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3978,16 +3978,16 @@
       "ready_for_development": false,
       "implementation_authorized": true,
       "release_authorized": true,
-      "next_step": "В согласованное окно получить авторизованный доступ к Рег.ру, ещё раз сверить статус сертификата и точную версию Sites. Открыть игровой доступ в Sites и изменить CNAME только у app на выданную цель. Если сертификат завершает валидацию при смене CNAME, проверять HTTPS и принятый пакет до успешного браузерного сценария. При сбое вернуть сохранённый CNAME GitHub Pages.",
+      "next_step": "В Рег.ру заменить цель существующей CNAME-записи app на custom-domains.chatgpt.site., сохранив две TXT. После изменения подтвердить DNS и сертификат Sites, HTTPS боевого адреса, точную сборку и сквозной игровой сценарий. При сбое использовать сохранённое значение yuriyemelyanov.github.io. для отката.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T14:31:06.975Z",
+      "updated_at": "2026-12-01T14:39:50.677Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "production_txt_verified_hostname_active_tls_pending_cutover",
+      "execution_state": "production_sites_public_verified_awaiting_reg_ru_cname",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
@@ -4289,9 +4289,9 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_before_publication",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "authorized_awaiting_dns_cname_cutover",
+      "next_step_authorization": "authorized_awaiting_reg_ru_cname_write",
       "owner_sites_publication_and_audience_pending": false,
-      "confirmed_publication_blocker": "HX078-PRODUCTION-CNAME-CUTOVER",
+      "confirmed_publication_blocker": "HX078-PRODUCTION-CNAME-REG-RU-WRITE",
       "visible_progress": "Локально подтверждены 5 одновременных комнат с 15 вкладками и хранение 1 000 снимков по 1 МиБ в пределах 2 ГиБ. Пилотный предел 64 воспроизведён. Граница одновременных комнат на Sites остаётся для замера в целевой среде.",
       "reviewed_at": "2026-12-01T12:58:31.512Z",
       "parent_pr_acceptance": {
@@ -4320,7 +4320,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-DNS-TXT-validation-cname-cutover.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-public-Sites-cutover-preflight-manual-cname.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6044,21 +6044,28 @@
         },
         "txt_dns_verified": true,
         "txt_verified_at": "2026-12-01T14:31:06.975Z",
-        "sites_last_checked": "2026-12-01T14:30:16.529228+00:00"
+        "sites_last_checked": "2026-12-01T14:38:49.293620+00:00",
+        "site_public_ready": true,
+        "exact_source_verified": "d3deb290e63e156513815b449d55a69eb92a27f9",
+        "anonymous_https_status": 200
       },
       "production_cutover_authorized": true,
       "production_cutover_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
-      "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
-      "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/txt-validation.json",
-      "production_cutover_status": "txt_verified_cname_cutover_pending",
+      "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
+      "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/public-sites-preflight.json",
+      "production_cutover_status": "sites_public_ready_cname_pending",
       "production_blocker": {
-        "id": "HX078-PRODUCTION-CNAME-CUTOVER",
+        "id": "HX078-PRODUCTION-CNAME-REG-RU-WRITE",
+        "summary": "Доступ игроков к принятой версии Sites открыт и проверен. app ещё указывает на GitHub Pages. Для последней правки CNAME нужен авторизованный DNS-кабинет Рег.ру.",
         "status": "blocked_external",
-        "summary": "Две TXT подтверждены владельцем и публичными резолверами. Для смены CNAME нужен кабинет Рег.ру, в доступной сессии открыта форма входа. Сертификат Sites ещё в состоянии pending_validation, гостевой доступ для текущего проекта закрыт до согласованного переключения.",
-        "target": "custom-domains.chatgpt.site.",
-        "rollback": "yuriyemelyanov.github.io.",
-        "no_additional_release_approval_required": true
-      }
+        "registrar": "Рег.ру",
+        "subdomain": "app",
+        "record_type": "CNAME",
+        "current_value": "yuriyemelyanov.github.io.",
+        "target_value": "custom-domains.chatgpt.site.",
+        "additional_release_approval_required": false
+      },
+      "site_public_ready": true
     }
   ],
   "retired_pr_packages": {
