@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-analyst-HX064-island-geography-D3",
+  "task_id": "HX-BL-064",
+  "role": "business_analyst",
+  "status": "marine_owner_answers_recorded_island_geography_d3_prepared",
+  "claim_ref": "agent-work/claims/2026-12-01-analyst-HX064-island-geography-D3.json",
+  "claim_generation": 1276,
+  "started_at": "2026-12-01T16:50:54.049Z",
+  "completed_at": "2026-12-01T16:54:48.141Z",
+  "scope_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D3.md",
+  "spec_version": "D3",
+  "round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
+  "interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/decisions.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX064-island-geography-D3.json",
+  "ui_preview": {
+    "kind": "proposal",
+    "map_asset_ref": "agent-work/evidence/HX-BL-064/coastal-sea-D3/map-proposal.png",
+    "version": "D3",
+    "pending_controls": true
+  },
+  "artifact_commit_sha": "cf1a0d0fd58df596aaabb2df9ae34a6adb276b9a",
+  "outcome": "Записаны ответы MARINE-R02. В D3 уточнены морское Авто 51–60 как рабочее направление, название «Море», смешанный морской кандидат, крайний остров и случайные POI. Подготовлены варианты островной генерации и географии по действующим правилам Classic и новая схема края.",
+  "verification": {
+    "spec_and_operational_records_verified_on_branch": true,
+    "source_references_checked": [
+      "docs/region-generation.md",
+      "docs/sea-names.md",
+      "docs/river-model.md",
+      "docs/road-model.md",
+      "src/App.tsx#L9018-L9098"
+    ],
+    "product_changes": false,
+    "runtime_evidence": false
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T16:49:45.889Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T16:54:36.057Z",
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "business_analyst",
+  "next_step": "Зафиксировать ответы MARINE-R03. После завершения VTT подготовить согласованную спецификацию прибрежного этапа.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX064-island-geography-D3.json",
+  "standard_execution_gate_task_id": "HX-BL-078",
+  "implementation_ready": false,
+  "publication_authorized": false
+}
