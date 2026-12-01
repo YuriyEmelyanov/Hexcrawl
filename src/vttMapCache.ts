@@ -4,7 +4,11 @@ const roomStore = 'confirmed-rooms';
 const roomHandoff = 'hexcrawl-vtt-confirmed-room-handoff';
 type ConfirmedSnapshot = {schema: 1; revision: number};
 type VttLaunchDraft = {save: unknown; vttLaunch: {masterKey: string; activationExpiresAt: number}};
-type VttMapEdit = {id: string; save: unknown; revision: number; position: {q: number; r: number}};
+type VttMapEdit = {
+  id: string;
+  save: unknown;
+  before: ConfirmedSnapshot & {position: {q: number; r: number}; rotated: boolean; mapMode: string; history: string[]};
+};
 
 export function readVttRoomHandoff(key: string): ConfirmedSnapshot | undefined {
   try {
@@ -143,6 +147,13 @@ export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: 
 
 export function readVttMapEdit(origin: string, key: string): Promise<VttMapEdit | undefined> {
   return cacheTransaction(mapStore, 'readonly', store => store.get(editKey(origin, key)));
+}
+
+export async function withVttMapEditLock<T>(origin: string, key: string, work: () => Promise<T>): Promise<T> {
+  // Reloading a copied editor tab must not settle an edit its opener is
+  // still sending. A closed tab releases the lock, so recovery can proceed.
+  if (!navigator.locks) return work();
+  return await navigator.locks.request(`hexcrawl-vtt-edit:${origin}:${key}`, work);
 }
 
 export async function stageVttMapEdit(origin: string, key: string, edit: VttMapEdit): Promise<boolean> {

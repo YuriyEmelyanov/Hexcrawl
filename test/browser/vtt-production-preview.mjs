@@ -376,7 +376,7 @@ try {
       }));
     };
 
-    for (const fault of ['lost-reply', 'lost-request', 'stale-revision']) {
+    for (const fault of ['lost-reply', 'lost-request', 'stale-revision', 'second-master-tab']) {
       const context = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
       const roomEditor = await context.newPage();
       const guests = await Promise.all([playerContext.newPage(), peerContext.newPage()]);
@@ -406,7 +406,7 @@ try {
             return route.continue();
           }
           if (fault === 'lost-request') return route.abort();
-          if (fault === 'stale-revision') {
+          if (fault === 'stale-revision' || fault === 'second-master-tab') {
             await continueEdit.promise;
             return route.continue();
           }
@@ -414,11 +414,11 @@ try {
           forwardedStatus = response.status();
           return route.abort();
         });
-        const failure = fault === 'stale-revision'
-          ? roomEditor.waitForResponse(response => isEdit(response.request()) && response.status() === 409)
+        const editResult = fault === 'stale-revision' || fault === 'second-master-tab'
+          ? roomEditor.waitForResponse(response => isEdit(response.request()))
           : roomEditor.waitForEvent('requestfailed', {predicate: isEdit});
         const submitted = roomEditor.waitForRequest(isEdit);
-        void failure.catch(() => {});
+        void editResult.catch(() => {});
         void submitted.catch(() => {});
         await gameEntry(roomEditor).click();
         const request = await submitted;
@@ -433,16 +433,45 @@ try {
           assert.equal(view.revision, revision + 1);
           continueEdit.resolve();
         }
-        await failure;
+        if (fault === 'second-master-tab') {
+          const second = await context.newPage();
+          await second.goto(editorOrigin);
+          await second.waitForFunction(async () => (await navigator.locks.query()).pending.length > 0);
+          await assertProjection(guests, link, revision, null, null);
+          continueEdit.resolve();
+          assert.equal((await editResult).status(), 200);
+          await second.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await openRoom(second);
+          await waitPosition(second, start);
+          assert.equal(await invite(second).getAttribute('href'), link);
+          assert.equal(await masterPoi(second).getAttribute('href'), icon);
+          await assertProjection(guests, link, revision + 1, icon, null);
+          continue;
+        }
+        const result = await editResult;
+        if (fault === 'stale-revision') assert.equal(result.status(), 409);
         await gameEntry(roomEditor).and(roomEditor.locator('button:enabled')).waitFor();
         if (fault === 'lost-reply') assert.equal(forwardedStatus, 200);
         const proposal = fault === 'stale-revision' ? 0 : null;
         const observedRevision = fault === 'lost-request' ? revision : revision + 1;
         await assertProjection(guests, link, observedRevision, fault === 'lost-reply' ? icon : null, proposal);
-        await roomEditor.unroute('**/open');
-
-        await reopen(roomEditor);
+        if (fault === 'lost-reply') {
+          await roomEditor.reload();
+          await roomEditor.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await gameEntry(roomEditor).click();
+          await roomEditor.getByText(/Показано последнее сохранённое положение|Showing the last saved position/).waitFor();
+          await waitPosition(roomEditor, start);
+          assert.equal(await invite(roomEditor).count(), 0);
+          assert.equal(await mapCell(roomEditor).count(), 0);
+          assert.ok(await roomEditor.locator('[data-vtt-confirm]').isDisabled());
+          await roomEditor.unroute('**/open');
+          await roomEditor.locator('.vtt-game-controls').getByRole('button', {name: /Повторить подключение|Retry connection/}).click();
+        } else {
+          await roomEditor.unroute('**/open');
+          await reopen(roomEditor);
+        }
         await waitPosition(roomEditor, start);
+        await invite(roomEditor).waitFor();
         assert.equal(await invite(roomEditor).getAttribute('href'), link);
         if (fault === 'lost-reply') {
           await mapCell(roomEditor).waitFor({state: 'attached'});
@@ -691,7 +720,8 @@ try {
     explicitGameOutranksEarlierFailedRecovery: true,
     firstExpiredReservationKeepsMapAcrossTabs: true,
     lostEditReplyRestoresCommittedMap: true, lostEditRequestKeepsConfirmedMap: true,
-    competingProposalSurvivesRejectedEdit: true, olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
+    competingProposalSurvivesRejectedEdit: true, secondEditorWaitsForActiveEdit: true,
+    pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
