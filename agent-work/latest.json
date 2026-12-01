@@ -23293,35 +23293,38 @@
     "additional_release_approval_required": false
   },
   "latest_analyst_reserve": {
-    "run_id": "2026-12-01-analyst-HX078-DNS-zone-handoff",
+    "run_id": "2026-12-01-analyst-HX078-split-route-acceptance",
     "task_id": "HX-BL-078",
     "role": "business_analyst",
-    "status": "reserve_dns_validation_and_continuity_prepared",
+    "status": "reserve_invite_continuity_acceptance_prepared",
     "draft_ref": "agent-work/specs/HX-BL-078-reserve-draft.md",
-    "result_ref": "agent-work/results/2026-12-01-analyst-HX078-DNS-zone-handoff.json",
-    "artifact_commit_sha": "fd625e7e994f5e148fad3bcafd0ec13b680e3daf",
-    "claim_ref": "agent-work/claims/2026-12-01-analyst-HX078-DNS-zone-handoff.json",
-    "claim_generation": 1254,
-    "execution_lock_release_commit": "8d097a7297bf74797e5c007d47ea2ee6c1d3a24e",
-    "completed_at": "2026-12-01T14:01:22.733Z",
+    "result_ref": "agent-work/results/2026-12-01-analyst-HX078-split-route-acceptance.json",
+    "artifact_commit_sha": "92d76a32fd61645439a92f398e1013f6be15b7ba",
+    "claim_ref": "agent-work/claims/2026-12-01-analyst-HX078-split-route-acceptance.json",
+    "claim_generation": 1266,
+    "execution_lock_release_commit": "4f697cd11d8852df01b19232d4e9d0d44c1c8bb0",
+    "completed_at": "2026-12-01T15:10:05.325Z",
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
         "status": "checked",
         "is_enabled": true,
-        "checked_at": "2026-12-01T13:58:20.243Z",
+        "checked_at": "2026-12-01T15:05:10.307Z",
         "method": "automations.peek"
       },
       "end": {
+        "checked_at": "2026-12-01T15:09:47.041Z",
         "status": "checked",
-        "method": "automations.peek",
-        "checked_at": "2026-12-01T14:00:39.450Z",
-        "is_enabled": true
+        "is_enabled": true,
+        "method": "automations.peek"
       },
       "restoration_attempted": false,
       "restoration_performed": false,
       "errors": []
-    }
+    },
+    "next_role": "programmer",
+    "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json",
+    "next_step": "После появления принятой версии по валидному HTTPS пройти боевой сценарий с мастером и двумя гостями, включая повторный вход по исходной ссылке, затем передать факт выпуска проверяющему."
   },
   "site_public_ready": true
 }
