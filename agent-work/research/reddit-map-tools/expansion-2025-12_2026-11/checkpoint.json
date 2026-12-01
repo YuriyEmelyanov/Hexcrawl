@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-01T08:46:07.462Z",
+  "as_of": "2026-12-01T08:46:36.635Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -184,7 +184,13 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 23,
       "overlap_source_ref": "agent-work/research/reddit-map-tools/coverage.json",
-      "new_period_status": "november_archive_pending"
+      "new_period_status": "november_archive_screened",
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-coverage.json",
+      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-comparison.json",
+      "accepted_pairs_in_november_available": 4,
+      "new_pairs_in_rolling_comparison": 4,
+      "status_detail": "Закрыт доступный архив, декабрь–октябрь переиспользованы"
     },
     {
       "subreddit": "Solo_Roleplaying",
@@ -682,17 +688,19 @@
   "completed": [
     "osr",
     "MythicBastionland",
-    "rpg"
+    "rpg",
+    "mapmaking"
   ],
   "community_log_refs": [
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-coverage.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-coverage.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-coverage.json"
   ],
   "next": {
-    "queue": 4,
-    "subreddit": "mapmaking",
-    "procedure": "Закрыть недостающие архивные окна в r/mapmaking. Переиспользовать проверенные данные декабря 2025 — октября 2026, выполнить тематический и реестровый проход за ноябрь 2026, затем обновить дедупликацию и диапазоны мест."
+    "queue": 5,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Закрыть недостающие архивные окна в r/Solo_Roleplaying. Переиспользовать проверенные данные декабря 2025 — октября 2026, выполнить тематический и реестровый проход за ноябрь 2026, затем обновить дедупликацию и диапазоны мест."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -887,11 +895,11 @@
     ]
   },
   "progress": {
-    "communities_reviewed_for_new_window": 3,
+    "communities_reviewed_for_new_window": 4,
     "planned_communities": 37,
     "initial_pair_count": 269,
     "verified_registry_total": 290,
-    "current_pair_count": 274
+    "current_pair_count": 278
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -921,7 +929,6 @@
     "next_subreddits": [
       "osr",
       "MythicBastionland",
-      "mapmaking",
       "Solo_Roleplaying",
       "shadowdark",
       "inkarnate",
@@ -969,5 +976,5 @@
     ]
   },
   "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
-  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-comparison.json"
+  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-comparison.json"
 }
