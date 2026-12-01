@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "status": "completed_bounded_slice",
+  "run_id": "2026-12-01-reddit-communities-133028",
+  "base_sha": "2850c6b4e011677c1f7ee9471c405dbb0474cb2a",
+  "started_at": "2026-12-01T13:30:28.526Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-communities-133028-started.json",
+  "completed_at": "2026-12-01T13:42:34.158Z",
+  "stage": "Проверка и применение трёх соседних сообществ",
+  "selected_task": "Исследовать доступный годовой корпус r/Mausritter, r/Dolmentown и r/Pathfinder_RPG и закрыть ноябрьские окна.",
+  "selection_rationale": "Это три следующих сообщества в контрольной точке. Декабрь–октябрь уже выгружены, поэтому проверка закрывает целый год в каждом срезе. r/crowsrpg следует по очереди после них. Формализация топ-20 уступает действующему приоритету Reddit.",
+  "completion_condition": "Проверены 24 доступных ноябрьских окна публикаций и комментариев, выполнены тематический и реестровый проходы, подставлены декабрь–октябрь и пересчитаны год и месяцы. Изменения сохранены последовательно через три CAS.",
+  "last_successful_step": "Перечитаны итоговые таблицы и контрольная точка. Семь локальных пар уже присутствовали в годовой сводке, два новых прямых свидетельства r/Pathfinder_RPG добавлены к существующим парам.",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "sources": {
+    "coverage": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-coverage.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-coverage.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-coverage.json"
+    ],
+    "evidence": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-evidence.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-evidence.json"
+    ],
+    "comparison_checks": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-comparison.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-comparison.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-comparison.json"
+    ],
+    "baseline_preserved_ref": "agent-work/research/reddit-map-tools/hex-only/evidence.csv",
+    "annual": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "monthly": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "community_counts": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
+    "evidence_table": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv"
+  },
+  "communities": [
+    {
+      "commit_sha": "1a0df1a6600979575a9e3868d52ed721024536ad",
+      "subreddit": "Mausritter",
+      "priority": 12,
+      "annual_archive_complete": true,
+      "annual_local": 2,
+      "november_local": 0,
+      "annual_delta": 0,
+      "november_delta": 0,
+      "annual_total": 307,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        36
+      ],
+      "posts": 7,
+      "comments": 25,
+      "previous_months_rows": 1286,
+      "records": 17,
+      "new_evidence_csv_rows": 0,
+      "archive_counter": {
+        "posts": {
+          "status": "200",
+          "data": [],
+          "listing_minus_counter": null
+        },
+        "comments": {
+          "status": "200",
+          "data": [],
+          "listing_minus_counter": null
+        }
+      },
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-comparison.json"
+    },
+    {
+      "commit_sha": "5af61a0f628ab2e401d2412745a019e02f6d73da",
+      "subreddit": "Dolmentown",
+      "priority": 13,
+      "annual_archive_complete": true,
+      "annual_local": 3,
+      "november_local": 0,
+      "annual_delta": 0,
+      "november_delta": 0,
+      "annual_total": 307,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        36
+      ],
+      "posts": 31,
+      "comments": 219,
+      "previous_months_rows": 5352,
+      "records": 40,
+      "new_evidence_csv_rows": 0,
+      "archive_counter": {
+        "posts": {
+          "status": "200",
+          "data": [],
+          "listing_minus_counter": null
+        },
+        "comments": {
+          "status": "200",
+          "data": [],
+          "listing_minus_counter": null
+        }
+      },
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-comparison.json"
+    },
+    {
+      "commit_sha": "40d994c0dcf9487aae7b1367a31559ab31b57ce4",
+      "subreddit": "Pathfinder_RPG",
+      "priority": 14,
+      "annual_archive_complete": true,
+      "annual_local": 2,
+      "november_local": 0,
+      "annual_delta": 0,
+      "november_delta": 0,
+      "annual_total": 307,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        36
+      ],
+      "posts": 294,
+      "comments": 4774,
+      "previous_months_rows": 65915,
+      "records": 32,
+      "new_evidence_csv_rows": 2,
+      "archive_counter": {
+        "posts": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 294
+            }
+          ],
+          "listing_minus_counter": 0
+        },
+        "comments": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 4637
+            }
+          ],
+          "listing_minus_counter": 137
+        }
+      },
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-comparison.json"
+    }
+  ],
+  "screening": {
+    "november_records": 5350,
+    "reused_overlap_records": 72553,
+    "november_windows": 24,
+    "theme_and_registry_search": true,
+    "hexcrawl_ru_domain_hits_in_november_slice": 0,
+    "eligible_local_pairs_without_global_increment": 7
+  },
+  "reddit_snapshot": {
+    "communities_reviewed": 14,
+    "communities_planned": 37,
+    "annual_total": 307,
+    "annual_delta": 0,
+    "november_total": 17,
+    "november_delta": 0,
+    "hexcrawl_ru_annual": {
+      "authors": 2,
+      "rank_min": 25,
+      "rank_max": 36
+    }
+  },
+  "registry": {
+    "ref": "agent-work/research/competitors/registry.json",
+    "verified_external": 293,
+    "delta": 1,
+    "remaining_to_historical_target": 0,
+    "added": [
+      {
+        "id": "dolmen-spot",
+        "name": "Dolmen Spot",
+        "reason": "Добавление собственных точек интереса, межгексовых маршрутов и дверей в Фею на шестимильной карте Dolmenwood. Подтверждено по журналу разработчика и PR #4.",
+        "primary_sources": [
+          "https://www.dolmen.spot/changelog",
+          "https://github.com/TheBeege/dolmen-spot/pull/4"
+        ],
+        "reddit_pair_delta": 0
+      }
+    ],
+    "under_review": [
+      {
+        "id": "gamescape",
+        "reason": "Автор Reddit сообщил об использовании для карт, региональные гексы в его результате неизвестны. В журнале разработчика Hex maps — идея.",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json"
+      }
+    ]
+  },
+  "observed_recovered_archive_errors": {
+    "operation": "Arctic Shift API, posts/comments search with pagination",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/",
+    "errors": [
+      {
+        "status": "422",
+        "observed_error": "Timeout. Maybe slow down a bit"
+      },
+      {
+        "status": "000",
+        "observed_error": "curl: (28) Operation timed out after 13001 milliseconds with 0 bytes received"
+      }
+    ],
+    "recovery": "Завершено после смены ширины окна и передачи границ в ISO UTC; в покрытии сохранены попытки и проверенные курсоры."
+  },
+  "coverage_limits": [
+    "Архивный курсор исчерпан в каждом окне. Это охват доступного архива, а полнота всего Reddit неизвестна.",
+    "Агрегатор Arctic Shift за ноябрь вернул 4637 комментариев r/Pathfinder_RPG, листинг дал 4774 уникальных ID. Причина расхождения unknown. Для r/Mausritter и r/Dolmentown агрегатор не вернул значений."
+  ],
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "b2e75ada-d264-8331-bbe8-bd83a905d75e",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T13:30:00Z",
+          "started_at": "2026-12-01T13:29:25.021026Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T13:30:16.531Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "bbd15072-726c-832e-8ab6-976d4fbc6433",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T13:00:00Z",
+          "started_at": "2026-12-01T12:57:14.569765Z",
+          "completed_at": "2026-12-01T13:00:42.367717Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0e9a99-0c68-83eb-8142-fe44ccd3fc25"
+          }
+        },
+        "at": "2026-12-01T13:30:16.489Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "b2e75ada-d264-8331-bbe8-bd83a905d75e",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T13:30:00Z",
+          "started_at": "2026-12-01T13:29:25.021026Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T13:42:32.087Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "bbd15072-726c-832e-8ab6-976d4fbc6433",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T13:00:00Z",
+          "started_at": "2026-12-01T12:57:14.569765Z",
+          "completed_at": "2026-12-01T13:00:42.367717Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0e9a99-0c68-83eb-8142-fe44ccd3fc25"
+          }
+        },
+        "at": "2026-12-01T13:42:32.203Z"
+      }
+    ]
+  },
+  "ranking_changed": false,
+  "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-mapping-123142.json",
+  "next": {
+    "queue": 15,
+    "subreddit": "crowsrpg",
+    "procedure": "Продолжить с r/crowsrpg (№15). Переиспользовать годовые материалы декабря–октября и закрыть ноябрьские окна. Затем взять следующие сообщества по контрольной точке.",
+    "first_open_month": "2026-11",
+    "first_open_window": {
+      "start_inclusive": "2026-11-01T00:00:00Z",
+      "end_exclusive": "2026-12-01T00:00:00Z",
+      "resume_overlap_ids": []
+    },
+    "following": [
+      "FantasyMaps",
+      "PirateBorg"
+    ]
+  },
+  "needs_owner_action": false
+}
