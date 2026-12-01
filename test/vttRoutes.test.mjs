@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readRoutes, routesAt} from '../scripts/vtt-preview/routes.mjs';
+import {confirmedMasterView, editedRoom, nextRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+
+test('editing an active room updates its map without replacing the turn or invitation', async () => {
+  const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
+  const cells = new Map(['0,0', '0,1'].map((key, r) =>
+    [key, {q: 0, r, biome: null, height: 1, water: null}]));
+  const room = {state, cells, history: ['0,0'], masterKey: 'm'.repeat(32),
+    playerPath: '/play/' + 'p'.repeat(22), retiredPlayerKeys: [], mapDigest: '0'.repeat(64),
+    routes: [], marks: [], pois: new Map(), crossingArtworkVersion: 4};
+  const candidate = {...room, mapDigest: '1'.repeat(64), pois: new Map([
+    ['0,0', [{q: 0, r: 0, discovery: 'passage', fill: '#111111', icon: null, label: 'New marker'}]],
+    ['0,1', [{q: 0, r: 1, discovery: 'secret', fill: '#111111', icon: null, label: 'Secret'}]]
+  ])};
+  const id = '66e686f7-917b-4bb3-841c-5f5c22726724';
+  const recovery = {id, revision:7};
+  const next = editedRoom(room, candidate, 7, id);
+  assert.deepEqual(next.state, {...state, revision: 8});
+  assert.equal(next.playerPath, room.playerPath);
+  assert.equal(next.mapDigest, candidate.mapDigest);
+  assert.deepEqual(next.history, ['0,0', '0,1']);
+  const restored = restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(next))), new Set());
+  assert.deepEqual(restored.state, next.state);
+  assert.equal(restored.lastEditId, id);
+  assert.deepEqual(roomView(next, false).pois.map(point => point.label), ['New marker']);
+  assert.equal(roomView(next, false).mapVersion, undefined);
+  assert.equal(roomView(next, true).mapVersion, roomMapVersion(next));
+  assert.equal(editedRoom(room, candidate, 6), null);
+  assert.equal(editedRoom(room, {...candidate, cells: new Map([['0,1', cells.get('0,1')]])}, 7), null);
+
+  const proposed = await nextRoom(restored, {kind:'propose', direction:2}, false, {});
+  assert.equal(roomMapVersion(proposed), roomMapVersion(restored), 'guest proposals do not change the map version');
+  assert.deepEqual(resolveRoomEdit(proposed, recovery), {room:proposed, applied:true});
+  const superseded = editedRoom(next, candidate, 8, 'a909299e-1e7a-495e-b0e6-8479238946e4');
+  assert.equal(resolveRoomEdit(superseded, recovery).applied, false);
+  const rejected = resolveRoomEdit(room, recovery);
+  assert.deepEqual(rejected, {room: {...room, state: {...state, revision: 8}}, applied: false});
+  assert.equal(editedRoom(rejected.room, candidate, 7), null, 'a late edit cannot apply after rejection was confirmed');
+  assert.deepEqual(resolveRoomEdit(rejected.room, recovery), rejected, 'repeated checks are read-only');
+});
+
+test('a clipped trail retains its visible dash pattern without exposing its hidden geometry', () => {
+  const trail = {kind: 'trail', width: 2.25, solid: false, points: [[0, -40], [0, 0], [0, 40]]};
+  const [visible] = routesAt([trail], {q: 0, r: 0}, []);
+  assert.deepEqual(visible.points.map(point => point.map(Math.round)), [[0, -28], [0, 0], [0, 28]]);
+  // The fragment starts 12 units into the editor stroke. Pass only the
+  // remainder within one dash cycle, never the hidden distance or points.
+  assert.ok(Math.abs(visible.dashOffset - 5.93783) < 1e-6);
+  assert.equal(visible.distance, undefined);
+  const [solid] = routesAt([{...trail, solid: true}], {q: 0, r: 0}, []);
+  assert.equal(solid.dashOffset, undefined);
+});
+
+test('a legacy room restores the entire ford and keeps unrelated strokes and game state', () => {
+  const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
+  const history = ['0,0', '0,1'];
+  const playerPath = '/play/' + 'p'.repeat(22);
+  const cells = [{q: 0, r: 0}, {q: 0, r: 1}].map(cell => ({...cell, biome: null, height: 1, water: null}));
+  const marks = [{kind: 'ford', x: 24, y: 0}];
+  const adjacent = {kind: 'road', width: 3, points: [[0, 0], [12, 3]]};
+  const gap = kind => kind === 'road' ? [17, 31] : [22, 26];
+  const approach = (kind, a, b) => ({kind, width: kind === 'road' ? 3 : 2.25,
+    solid: kind === 'road', points: [[a, 0], [b, 0]]});
+  const ford = (kind, a, b) => ({...approach(kind, a, b), solid: true, faded: true, crossing: [24, 0]});
+  const restore = (routes, savedMarks = marks) => restoreRoom({
+    state, cells, history, playerPath, masterKey: 'm'.repeat(32), mapDigest: '0'.repeat(64),
+    crossingArtworkVersion: 3, routes, marks: savedMarks, pois: []
+  }, new Set());
+  for (const kind of ['road', 'trail']) {
+    const [near, far] = gap(kind);
+    const canonical = readRoutes([approach(kind, 0, near), ford(kind, near, far), approach(kind, far, 48), adjacent]);
+    const other = kind === 'road' ? 'trail' : 'road';
+    for (const [copyKind, duplicatedCenter] of [[kind, true], [kind, false], [other, true]]) {
+      // Old editor captures have a shared ford direction for both road copies.
+      // A room saved by the previous repair may already have lost the second center.
+      const [copyNear, copyFar] = gap(copyKind);
+      const routes = [approach(kind, 0, far), ford(kind, far, near), approach(kind, near, 48), adjacent,
+        approach(copyKind, 48, copyFar), ...(duplicatedCenter ? [ford(copyKind, copyFar, copyNear)] : []),
+        approach(copyKind, copyNear, 0)];
+      const room = restore(routes);
+
+      assert.deepEqual(confirmedMasterView(room).routes, canonical);
+      const player = roomView(room, false);
+      assert.deepEqual(player.routes, routesAt(canonical, state.position, marks));
+      assert.equal(player.marks.length, 1);
+      assert.deepEqual(room.state, state);
+      assert.deepEqual(room.history, history);
+      assert.equal(room.playerPath, playerPath);
+      if (copyKind !== kind) {
+        // Older artwork has no road IDs. Independent paths must keep their geometry.
+        assert.deepEqual(confirmedMasterView(restore(routes, [...marks, ...marks])).routes, readRoutes(routes));
+        const otherSpan = [...routes.slice(0, 4), approach(copyKind, 49, copyFar),
+          ford(copyKind, copyFar, copyNear), approach(copyKind, copyNear, 0)];
+        assert.deepEqual(confirmedMasterView(restore(otherSpan)).routes, readRoutes(otherSpan));
+
+        // Three legacy groups for two roads: the reversed copy of the first
+        // road inherits its ford direction, while the second road has its own.
+        const separateRoad = [approach(kind, 0, near), ford(kind, near, far), approach(kind, far, 48)];
+        const coincidentMarks = [...marks, ...marks];
+        const overlapping = [...routes, ...separateRoad];
+        const expected = [...canonical, ...readRoutes(separateRoad)];
+        const restored = restore(overlapping, coincidentMarks);
+        assert.deepEqual(confirmedMasterView(restored).routes, expected);
+        assert.deepEqual(roomView(restored, false).routes, routesAt(expected, state.position, coincidentMarks));
+        assert.deepEqual(confirmedMasterView(restore(expected, coincidentMarks)).routes, expected);
+
+        const reverse = [approach(kind, 48, far), ford(kind, far, near), approach(kind, near, 0)];
+        const independent = [...separateRoad, ...reverse];
+        assert.deepEqual(confirmedMasterView(restore(independent, coincidentMarks)).routes, readRoutes(independent));
+      }
+    }
+  }
+});
