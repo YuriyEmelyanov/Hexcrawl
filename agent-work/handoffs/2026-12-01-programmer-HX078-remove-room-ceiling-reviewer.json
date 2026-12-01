@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "substage": "ROOM-CEILING",
+  "run_id": "2026-12-01-programmer-HX078-remove-room-ceiling",
+  "role": "programmer",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "source_tree_sha": "6c6bfe535b30999e903ef3de01d95eb62daa50a4",
+  "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "pr_check_merge_sha": "98d386f5c965eefa94cf4b8205c22790f3621dfa",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "integrated_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46643651476",
+  "status": "review_ready_fixed_room_limit_removed",
+  "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-remove-room-ceiling.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verification.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-remove-room-ceiling.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-remove-room-ceiling-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-remove-room-ceiling-reviewer.json",
+  "next_role": "reviewer",
+  "next_step": "Проверяющему на точном новом SHA сверить снятие предела в Worker и штатном предпросмотре. Подтвердить создание и активацию 65-й комнаты, сохранность первой комнаты и её ссылки, чистку просроченной резервации и восстановление предпросмотра. Публикация ждёт отдельного разрешения.",
+  "next_step_authorization": "approved_existing_task_independent_review",
+  "review_ready": true,
+  "release_authorized": false,
+  "production_release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T12:09:08.748Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T12:26:21.638Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "scope": [
+    "Убедиться, что штатное создание и отложенная активация работают за прежним порогом 64, включая параллельное создание.",
+    "Проверить ранее созданную комнату и ссылку после 65-й комнаты и перезапуска предпросмотра. Проверить очистку просроченной резервации и действующий контроль размера.",
+    "Убедиться, что последний подтверждённый снимок и две гостевые сессии переживают устаревшую вкладку мастера и отказ при избыточной правке."
+  ],
+  "inputs": {
+    "previous_reviewed_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "previous_review_ref": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
+    "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-remove-room-ceiling.json",
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verification.json",
+    "diagnostic_ref": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verify-room-creation.mjs",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46643651476"
+  },
+  "completion": "Запись независимой приёмки и предварительной оценки на точном SHA с результатами по затронутым сценариям и ограничениями хостинга.",
+  "active_owner_questions": [],
+  "room_lifecycle_wait": {
+    "question_id": "VTT-END-Q01",
+    "stage_id": "ROOM-LIFECYCLE",
+    "status": "deferred_by_owner_for_current_release",
+    "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-remove-room-ceiling.json",
+    "round_ref": "agent-work/interviews/HX-BL-078/ROOM-LIFECYCLE/round-001.json"
+  },
+  "limitations": [
+    "Результат создания 67 комнат получен на локальном Worker с SQLite и файловом предпросмотре. Квота и нагрузочная ёмкость целевого хостинга этим не подтверждены.",
+    "Выпуск требует отдельного разрешения на принятый пакет."
+  ]
+}
