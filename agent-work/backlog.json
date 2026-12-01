@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T20:12:51.179Z",
+  "updated_at": "2026-12-01T20:32:03.245Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3989,16 +3989,16 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
+      "next_step": "Реализовать F2.1 от main 38b83127. Добавить «Перемещение» с кликами по соседним гексам и подтверждением маршрута, «Выделить объекты» с единым показом или скрытием и контур токена над видимой точкой. Сквозная проверка двумя гостями по AC02/04/06/07.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T20:12:51.179Z",
+      "updated_at": "2026-12-01T20:32:03.245Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
-      "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/visibility-preview-v1.png",
-      "ui_preview_version": "v1",
+      "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
+      "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "release_2_core_ready_for_development",
+      "execution_state": "release_2_f21_ready_for_development",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
@@ -4020,9 +4020,9 @@
       ],
       "next_role_after_answers": "business_analyst",
       "implementation_slice_id": "VTT-RELEASE-1",
-      "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
-      "spec_version": "F2.0",
-      "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+      "spec_version": "F2.1",
+      "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
       "release_plan": [
         {
           "id": "VTT-RELEASE-1",
@@ -4056,10 +4056,11 @@
             "VTT-AC06",
             "VTT-AC07"
           ],
-          "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
+          "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
           "terrain_questions_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
           "terrain_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
-          "combined_release_requires_terrain_rule_and_joint_acceptance": true
+          "combined_release_requires_terrain_rule_and_joint_acceptance": true,
+          "visibility_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-batch-visibility-and-token.json"
         },
         {
           "id": "VTT-RELEASE-3",
@@ -5956,7 +5957,7 @@
       "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
       "review_readiness": "accepted_locally",
       "remaining_work": [
-        "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
+        "Реализовать F2.1 от main 38b83127. Добавить «Перемещение» с кликами по соседним гексам и подтверждением маршрута, «Выделить объекты» с единым показом или скрытием и контур токена над видимой точкой. Сквозная проверка двумя гостями по AC02/04/06/07.",
         "Уточнить правило VTT2-Q02 до реализации промежуточной преграды. После этого проверить и выпустить память и рельеф вместе по VTT2-Q01 A."
       ],
       "room_count_limit": null,
@@ -6142,7 +6143,10 @@
         "core_implementation_authorized": true,
         "publication_authorized": false,
         "terrain_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
-        "combined_release_requires_terrain_rule_and_joint_acceptance": true
+        "combined_release_requires_terrain_rule_and_joint_acceptance": true,
+        "visibility_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-batch-visibility-and-token.json",
+        "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+        "scope_update_result_ref": "agent-work/results/2026-12-01-analyst-HX078-batch-visibility-token.json"
       }
     }
   ],
