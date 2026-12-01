@@ -2806,11 +2806,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Возобновить после завершения HX-BL-078 по сохранённым вопросам интервью и ранее утверждённым границам.",
+      "next_step": "После завершения HX-BL-078 аналитик продолжает HX-BL-064 по D2 и зафиксированным ответам MARINE-R02. Если развилки ещё открыты, аналитик согласует их перед чистовой спецификацией.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-11-30T12:41:40.140Z",
+      "updated_at": "2026-12-01T16:29:52.696Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2900,22 +2900,24 @@
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
       "execution_state": "deferred_behind_vtt",
-      "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-marine-start-D1.md",
-      "draft_spec_version": "D1",
+      "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D2.md",
+      "draft_spec_version": "D2",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
       "interview_status": "awaiting_owner_answers",
       "interview_completed": false,
       "interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/decisions.json",
-      "interview_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-001.json",
+      "interview_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
       "open_question_ids": [
-        "MARINE-Q01",
-        "MARINE-Q02",
         "MARINE-Q03",
         "MARINE-Q04",
+        "MARINE-Q07",
+        "MARINE-Q08",
+        "MARINE-Q09",
+        "MARINE-Q01",
         "MARINE-Q05",
         "MARINE-Q06"
       ],
-      "ui_preview_pending": false,
+      "ui_preview_pending": true,
       "ui_preview_owner": "business_analyst",
       "next_role_after_answers": "business_analyst",
       "ui_preview_status": "presented_proposal",
@@ -2926,14 +2928,24 @@
       "resume_after_priority": {
         "execution_state": "awaiting_owner_answers",
         "next_role": "business_analyst",
-        "next_step": "После ответов владельца по MARINE-Q01–Q06 аналитик фиксирует решения, согласует оставшиеся зависимые вопросы и готовит чистовую спецификацию."
+        "next_step": "После завершения HX-BL-078 аналитик продолжает HX-BL-064 по D2 и зафиксированным ответам MARINE-R02. Если развилки ещё открыты, аналитик согласует их перед чистовой спецификацией.",
+        "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX064-coastal-sea-D2.json"
       },
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
-      "execution_deferred": true
+      "execution_deferred": true,
+      "scope_clarification_ref": "agent-work/decisions/owner-2026-12-01-HX064-coastal-sea-scope.json",
+      "conditional_question_ids": [
+        "MARINE-Q02"
+      ],
+      "map_preview_ref": "agent-work/evidence/HX-BL-064/coastal-sea-D2/map-proposal.png",
+      "map_preview_version": "D2",
+      "ui_preview_pending_scope": "Обновление макета управления по вариантам Q01/Q07.",
+      "current_release_scope": "Прибрежное продолжение карты Classic 5–6 миль. Морские кандидаты у берега, более тёмные глубокие гексы, кандидаты около глубокого моря скрыты. Размер, создание и наполнение островов — по текущему раунду. Рост глубокого моря в последующих этапах.",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX064-coastal-sea-D2.json"
     },
     {
       "task_id": "HX-BL-065",

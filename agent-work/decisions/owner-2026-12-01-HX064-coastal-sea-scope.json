@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "decision_id": "owner-2026-12-01-HX064-coastal-sea-scope",
+  "recorded_at": "2026-12-01T16:29:52.696Z",
+  "date_local": "2026-12-01",
+  "status": "active",
+  "source": "Прямое сообщение владельца в текущем чате команды HexCrawl",
+  "owner_quote": "По 064. Сейчас у морских гексов нет кандидатов. Надо сделать. Добавить гегсы глубокого моря - более тёмные, которые не рядом с сушей. Нужно определить, как определять размер создаваемой области моря. Нужно определить подход к созданию островов в этой прибрежной области. Подход к тому, что на островах этой области может быть. Гексы кандидаты около глубокого моря пока не показывать. Следуюшими этапами разберёмся с глубоким морем.",
+  "previous_scope_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
+  "confirmed": [
+    {
+      "id": "MARINE-SCOPE-02",
+      "requirement": "Добавить морские кандидаты для продолжения карты.",
+      "refs": [
+        "D2-R02",
+        "D2-AC01"
+      ]
+    },
+    {
+      "id": "MARINE-SCOPE-03",
+      "requirement": "Гексы глубокого моря показывать темнее, глубина соответствует отсутствию суши рядом.",
+      "refs": [
+        "D2-R01",
+        "D2-AC01"
+      ]
+    },
+    {
+      "id": "MARINE-SCOPE-04",
+      "requirement": "Морские кандидаты около глубокого моря в текущем выпуске скрыты. Расширение и остальные правила работы с глубоким морем выделены в последующие этапы.",
+      "refs": [
+        "D2-R02",
+        "D2-AC01",
+        "D2-AC04"
+      ]
+    },
+    {
+      "id": "MARINE-SCOPE-05",
+      "requirement": "Проработать размер области, создание прибрежных островов и их возможное содержимое.",
+      "refs": [
+        "MARINE-Q03",
+        "MARINE-Q07",
+        "MARINE-Q08"
+      ]
+    }
+  ],
+  "open_interpretations": [
+    "MARINE-Q04",
+    "MARINE-Q09"
+  ],
+  "scope_note": "Сценарий D1 с повторным расширением чистого открытого моря ждёт следующего этапа с глубоким морем. Решение о поведении на пустой карте сохранено в Q09. Согласованные Classic 5–6 миль и сохранность карты применяются.",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D2.md",
+  "round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
+  "execution_gate_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+  "implementation_ready": false,
+  "publication_authorized": false
+}
