@@ -4,6 +4,7 @@ const roomStore = 'confirmed-rooms';
 const roomHandoff = 'hexcrawl-vtt-confirmed-room-handoff';
 type ConfirmedSnapshot = {schema: 1; revision: number};
 type VttLaunchDraft = {save: unknown; vttLaunch: {masterKey: string; activationExpiresAt: number}};
+type VttMapEdit = {id: string; save: unknown; revision: number; position: {q: number; r: number}};
 
 export function readVttRoomHandoff(key: string): ConfirmedSnapshot | undefined {
   try {
@@ -60,6 +61,8 @@ async function cacheTransaction<T>(name: string, mode: IDBTransactionMode, opera
 }
 
 const tabRoomKey = (roomOrigin: string) => `hexcrawl-vtt-editor-room:${roomOrigin}`;
+const roomMapKey = (origin: string, key: string) => [origin, 'room', key];
+const editKey = (origin: string, key: string) => [origin, 'pending-edit', key];
 
 export function rememberVttMap(roomOrigin: string, masterKey: string): void {
   // A new tab may inherit the initial session storage. Later writes are
@@ -92,17 +95,21 @@ export async function readVttMap(roomOrigin: string, profileOnly = false): Promi
     // Fall back to the durable latest entry.
   }
   if (remembered === '') return undefined;
-  if (remembered) return cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'room', remembered]));
+  if (remembered) return readVttRoomMap(roomOrigin, remembered);
   const current = legacySession
     ? await cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'tab', legacySession]))
     : undefined;
   const entry = current ?? await cacheTransaction(mapStore, 'readonly', store => store.get(roomOrigin));
   if (typeof entry !== 'string') return entry; // Older browsers stored the map at the origin key.
-  return cacheTransaction(mapStore, 'readonly', store => store.get([roomOrigin, 'room', entry]));
+  return readVttRoomMap(roomOrigin, entry);
+}
+
+export function readVttRoomMap(origin: string, key: string): Promise<unknown> {
+  return cacheTransaction(mapStore, 'readonly', store => store.get(roomMapKey(origin, key)));
 }
 
 export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: string, isCurrent: () => boolean,
-  selection: 'launch' | 'explicit' = 'launch'): Promise<void> {
+  selection: 'launch' | 'explicit' = 'launch', revision?: number): Promise<void> {
   await cacheTransaction(mapStore, 'readwrite', store => {
     const launches = store.get(launchIndex(roomOrigin));
     launches.onsuccess = () => {
@@ -119,11 +126,55 @@ export async function writeVttMap(roomOrigin: string, save: unknown, masterKey: 
         store.put(keys.slice(0, index), launchIndex(roomOrigin));
         store.put(masterKey, roomOrigin);
       }
-      store.put({save, masterKey}, [roomOrigin, 'room', masterKey]);
+      const current = store.get(roomMapKey(roomOrigin, masterKey));
+      current.onsuccess = () => {
+        if (!isCurrent()) return;
+        const savedRevision = current.result?.revision;
+        // An older reopen response cannot replace a map promoted by an edit.
+        if (savedRevision === undefined || (revision !== undefined && savedRevision <= revision)) {
+          store.put({save, masterKey, revision}, roomMapKey(roomOrigin, masterKey));
+        }
+      };
     };
     return launches;
   });
   if (isCurrent()) rememberVttMap(roomOrigin, masterKey);
+}
+
+export function readVttMapEdit(origin: string, key: string): Promise<VttMapEdit | undefined> {
+  return cacheTransaction(mapStore, 'readonly', store => store.get(editKey(origin, key)));
+}
+
+export async function stageVttMapEdit(origin: string, key: string, edit: VttMapEdit): Promise<boolean> {
+  const previous = await cacheTransaction(mapStore, 'readwrite', store => {
+    const request = store.get(editKey(origin, key));
+    request.onsuccess = () => {
+      if (!request.result) store.put(edit, editKey(origin, key));
+    };
+    return request;
+  });
+  return !previous;
+}
+
+export async function finishVttMapEdit(origin: string, key: string, id: string, revision?: number): Promise<boolean> {
+  const previous = await cacheTransaction(mapStore, 'readwrite', store => {
+    const request = store.get(editKey(origin, key));
+    request.onsuccess = () => {
+      if (request.result?.id !== id) return;
+      if (revision !== undefined) {
+        const save = request.result.save;
+        const current = store.get(roomMapKey(origin, key));
+        current.onsuccess = () => {
+          if (current.result?.revision === undefined || current.result.revision <= revision) {
+            store.put({save, masterKey: key, revision}, roomMapKey(origin, key));
+          }
+        };
+      }
+      store.delete(editKey(origin, key));
+    };
+    return request;
+  });
+  return previous?.id === id;
 }
 
 // Preserve the storage key used by builds that cached a draft before sign-in.

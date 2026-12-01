@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readRoutes, routesAt} from '../scripts/vtt-preview/routes.mjs';
-import {confirmedMasterView, editedRoom, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {confirmedMasterView, editedRoom, resolveRoomEdit, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 
 test('editing an active room updates its map without replacing the turn or invitation', () => {
   const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
@@ -23,6 +23,14 @@ test('editing an active room updates its map without replacing the turn or invit
   assert.deepEqual(roomView(next, false).pois.map(point => point.label), ['New marker']);
   assert.equal(editedRoom(room, candidate, 6), null);
   assert.equal(editedRoom(room, {...candidate, cells: new Map([['0,1', cells.get('0,1')]])}, 7), null);
+
+  assert.deepEqual(resolveRoomEdit(next, candidate, 7, true), {room: next, applied: true});
+  const rotated = {...candidate, state: {...candidate.state, rotated: true}};
+  assert.equal(resolveRoomEdit(next, rotated, 7, true).applied, false);
+  const rejected = resolveRoomEdit(room, candidate, 7, false);
+  assert.deepEqual(rejected, {room: {...room, state: {...state, revision: 8}}, applied: false});
+  assert.equal(editedRoom(rejected.room, candidate, 7), null, 'a late edit cannot apply after rejection was confirmed');
+  assert.deepEqual(resolveRoomEdit(rejected.room, candidate, 7, false), rejected, 'repeated checks are read-only');
 });
 
 test('a clipped trail retains its visible dash pattern without exposing its hidden geometry', () => {

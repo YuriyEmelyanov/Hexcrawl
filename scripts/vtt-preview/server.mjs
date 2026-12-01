@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomLaunchLifetimeMs, roomView} from './room-model.mjs';
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomView} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -168,18 +168,23 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         });
       }
       if (req.method !== 'POST') return json(res, 404, {error: 'Unavailable'});
-      let candidate, editorMap, reopening, verifyOnly, deferActivation, editRevision;
+      let candidate, editorMap, reopening, verifyOnly, deferActivation, editRevision, resolveEditRevision;
       try {
         const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines, verifyOnly: verify,
-          deferActivation: defer, editRevision: revision} = await readJson(req, 16 * 1024 * 1024);
+          deferActivation: defer, editRevision: revision, resolveEditRevision: resolveRevision} = await readJson(req, 16 * 1024 * 1024);
         reopening = resume === true;
         verifyOnly = verify === true;
         deferActivation = defer === true;
         editRevision = revision;
+        resolveEditRevision = resolveRevision;
         if (editRevision !== undefined && (!Number.isSafeInteger(editRevision) || !reopening || verifyOnly)) {
           return json(res, 400, {error: 'Invalid map revision'});
         }
         if (verifyOnly && !reopening) return json(res, 400, {error: 'A room is required'});
+        if (resolveEditRevision !== undefined &&
+            (!Number.isSafeInteger(resolveEditRevision) || resolveEditRevision < 0 || !verifyOnly)) {
+          return json(res, 400, {error: 'Invalid edit recovery revision'});
+        }
         editorMap = save?.map;
         candidate = candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths);
         candidate.mapDigest = digestMap([candidate.state.mapMode, editorMap]);
@@ -208,6 +213,17 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           // Earlier snapshots included the original orientation in their digest.
           legacyMatch = room.mapDigest !== candidate.mapDigest &&
             room.mapDigest === digestMap([mapMode, room.state.rotated, editorMap]);
+          if (resolveEditRevision !== undefined) {
+            const resolved = resolveRoomEdit(room, candidate, resolveEditRevision, room.mapDigest === candidate.mapDigest || legacyMatch);
+            if (!resolved) return json(res, 409, {code: 'room-changed', error: 'Room changed'});
+            try {
+              if (resolved.room !== room) await saveRoom(resolved.room);
+              return json(res, 200, {masterPath: '/master#' + room.masterKey,
+                applied: resolved.applied, view: roomView(resolved.room, true, linkOrigin)});
+            } catch {
+              return json(res, 503, {error: 'Room could not be saved'});
+            }
+          }
           if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
             return json(res, 409, {error: 'The room belongs to another map'});
           }
@@ -235,7 +251,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           return json(res, 503, {error: 'Room could not be saved'});
         }
         // A saved editor map can exist before the master window finishes connecting.
-        return json(res, 200, {masterPath: '/master#' + room.masterKey, activationExpiresAt: room.activationExpiresAt});
+        return json(res, 200, {masterPath: '/master#' + room.masterKey,
+          revision: room.state.revision, activationExpiresAt: room.activationExpiresAt});
       });
     }
     if (req.method === 'GET') {

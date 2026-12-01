@@ -39,6 +39,17 @@ export function editedRoom(room, candidate, revision) {
     state: {...room.state, rotated: candidate.state.rotated, revision: revision + 1}};
 }
 
+export function resolveRoomEdit(room, candidate, expectedRevision, sameMap) {
+  const {revision, rotated} = room.state;
+  if (revision < expectedRevision) return null;
+  if (revision > expectedRevision) {
+    return {room, applied: sameMap && rotated === candidate.state.rotated};
+  }
+  // The missing request may still arrive. Close its revision without
+  // changing the position, proposal, map or invitation.
+  return {room: {...room, state: {...room.state, revision: revision + 1}}, applied: false};
+}
+
 export function reopenedRoom(room, candidate, legacyMatch) {
   const {rotated} = candidate.state;
   const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;

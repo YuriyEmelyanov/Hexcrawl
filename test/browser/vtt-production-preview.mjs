@@ -331,6 +331,149 @@ try {
 
   await testPrivateRecovery();
   await testExpiredFirstReservation();
+  await testMapEditRecovery();
+
+  async function testMapEditRecovery() {
+    const start = '-1,1';
+    const added = '-2,1';
+    const mapCell = page => page.locator(`polygon.hex[data-hex-key="${added}"]:not(.candidate)`);
+    const guestCell = page => page.locator(`[data-cell="${added}"]`);
+    const guestPoi = page => page.locator(`[data-poi="${start}"] image`);
+    const masterPoi = page => page.locator(`[data-vtt-poi-owner="poi:1:${start}"] image`);
+    const readGuest = page => page.evaluate(async () => {
+      const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
+      if (!response.ok) throw new Error(`Guest room unavailable (${response.status})`);
+      return response.json();
+    });
+    const isEdit = request => new URL(request.url()).pathname === '/open' && request.method() === 'POST' &&
+      Number.isSafeInteger(request.postDataJSON()?.editRevision);
+    const addMapAndPoi = async page => {
+      await page.bringToFront();
+      await tools(page).click();
+      await page.locator(`polygon.hex.candidate[data-hex-key="${added}"]`).dispatchEvent('click');
+      await mapCell(page).waitFor({state: 'attached', timeout: 35000});
+      await page.locator(`polygon.hex[data-hex-key="${start}"]`).dispatchEvent('click');
+      await page.locator('[data-poi-done]').click();
+      await page.getByRole('button', {name: /^(Редактировать точку интереса|Edit point of interest)$/}).click();
+      await page.getByRole('combobox', {name: /^(Выберите точку интереса|Choose a point of interest)$/}).selectOption({index: 1});
+      await page.locator('[data-poi-done]').click();
+      return masterPoi(page).getAttribute('href');
+    };
+    const assertProjection = async (guests, link, expectedRevision, icon, proposal) => {
+      await Promise.all(guests.map(async guest => {
+        await waitPosition(guest, start);
+        assert.equal(guest.url(), link);
+        const state = await readGuest(guest);
+        assert.equal(state.revision, expectedRevision);
+        assert.deepEqual(state.position, {q: -1, r: 1});
+        assert.equal(state.proposal, proposal);
+        assert.equal(state.cells.some(cell => `${cell.q},${cell.r}` === added), icon !== null);
+        assert.equal(state.pois.find(poi => `${poi.q},${poi.r}` === start)?.icon ?? null, icon);
+        for (const locator of [guestCell(guest), guestPoi(guest)]) {
+          await locator.waitFor({state: icon ? 'attached' : 'detached'});
+        }
+        if (icon) assert.equal(await guestPoi(guest).getAttribute('href'), icon);
+      }));
+    };
+
+    for (const fault of ['lost-reply', 'lost-request', 'stale-revision']) {
+      const context = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
+      const roomEditor = await context.newPage();
+      const guests = await Promise.all([playerContext.newPage(), peerContext.newPage()]);
+      const continueEdit = Promise.withResolvers();
+      let forwardedStatus;
+      try {
+        const map = structuredClone(fixture);
+        map.ui.selectedHex = {q: -1, r: 1};
+        await roomEditor.goto(editorOrigin);
+        await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
+        await roomEditor.locator('input[type=file]').setInputFiles({name: 'edit-recovery-map.json',
+          mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(map))});
+        await roomEditor.locator('[data-selected-hex="-1,1"]').waitFor({state: 'attached'});
+        await openRoom(roomEditor);
+        const link = await invite(roomEditor).getAttribute('href');
+        await Promise.all(guests.map(guest => guest.goto(link)));
+        const {revision} = await readGuest(guests[0]);
+        await assertProjection(guests, link, revision, null, null);
+        const icon = await addMapAndPoi(roomEditor);
+        assert.ok(icon);
+
+        await roomEditor.route('**/open', async route => {
+          const request = route.request();
+          if (!isEdit(request)) {
+            // Make the first reconciliation impossible after the server commits.
+            if (fault === 'lost-reply' && forwardedStatus === 200) return route.abort();
+            return route.continue();
+          }
+          if (fault === 'lost-request') return route.abort();
+          if (fault === 'stale-revision') {
+            await continueEdit.promise;
+            return route.continue();
+          }
+          const response = await route.fetch();
+          forwardedStatus = response.status();
+          return route.abort();
+        });
+        const failure = fault === 'stale-revision'
+          ? roomEditor.waitForResponse(response => isEdit(response.request()) && response.status() === 409)
+          : roomEditor.waitForEvent('requestfailed', {predicate: isEdit});
+        const submitted = roomEditor.waitForRequest(isEdit);
+        void failure.catch(() => {});
+        void submitted.catch(() => {});
+        await gameEntry(roomEditor).click();
+        const request = await submitted;
+        assert.equal(request.postDataJSON().editRevision, revision);
+        if (fault === 'stale-revision') {
+          const [proposal] = await Promise.all([
+            guests[0].waitForResponse(response => isState(response) && response.request().method() === 'POST'),
+            guests[0].locator('[data-direction="0"]').click()
+          ]);
+          assert.equal(proposal.status(), 200);
+          const {view} = await proposal.json();
+          assert.equal(view.revision, revision + 1);
+          continueEdit.resolve();
+        }
+        await failure;
+        await gameEntry(roomEditor).and(roomEditor.locator('button:enabled')).waitFor();
+        if (fault === 'lost-reply') assert.equal(forwardedStatus, 200);
+        const proposal = fault === 'stale-revision' ? 0 : null;
+        const observedRevision = fault === 'lost-request' ? revision : revision + 1;
+        await assertProjection(guests, link, observedRevision, fault === 'lost-reply' ? icon : null, proposal);
+        await roomEditor.unroute('**/open');
+
+        await reopen(roomEditor);
+        await waitPosition(roomEditor, start);
+        assert.equal(await invite(roomEditor).getAttribute('href'), link);
+        if (fault === 'lost-reply') {
+          await mapCell(roomEditor).waitFor({state: 'attached'});
+          assert.equal(await masterPoi(roomEditor).getAttribute('href'), icon);
+        } else {
+          assert.equal(await mapCell(roomEditor).count(), 0);
+          assert.equal(await masterPoi(roomEditor).count(), 0);
+          if (fault === 'lost-request') {
+            // Replay the original bytes as a request delayed until after recovery.
+            const {authorization} = await request.allHeaders();
+            const delayed = await context.request.post(request.url(), {
+              headers: {origin: editorOrigin, authorization, 'content-type': 'application/json'},
+              data: request.postDataBuffer()
+            });
+            assert.equal(delayed.status(), 409, 'the prior revision no longer accepts the delayed edit');
+          }
+          await assertProjection(guests, link, revision + 1, null, proposal);
+          assert.equal(await addMapAndPoi(roomEditor), icon);
+          await openRoom(roomEditor);
+          await mapCell(roomEditor).waitFor({state: 'attached'});
+          assert.equal(await masterPoi(roomEditor).getAttribute('href'), icon);
+        }
+        await waitPosition(roomEditor, start);
+        assert.equal(await invite(roomEditor).getAttribute('href'), link);
+        await assertProjection(guests, link, revision + (fault === 'lost-reply' ? 1 : 2), icon, proposal);
+      } finally {
+        continueEdit.resolve();
+        await Promise.all([context.close(), ...guests.map(guest => guest.close())]);
+      }
+    }
+  }
 
   async function testPrivateRecovery() {
     const upload = (page, name, save) => page.locator('input[type=file]').setInputFiles({
@@ -547,7 +690,8 @@ try {
     copiedTabPreservesPendingPrivateImport: true, freshEditorFollowsExplicitImport: true,
     explicitGameOutranksEarlierFailedRecovery: true,
     firstExpiredReservationKeepsMapAcrossTabs: true,
-    olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
+    lostEditReplyRestoresCommittedMap: true, lostEditRequestKeepsConfirmedMap: true,
+    competingProposalSurvivesRejectedEdit: true, olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
