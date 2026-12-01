@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-01-reddit-osr-072931",
+  "status": "completed_two_community_batch",
+  "branch": "agent-operations",
+  "base_sha": "627c37f6e956cfdaeabbcf35d69c8d9adc0d16ed",
+  "claim_ref": "agent-work/claims/2026-12-01-reddit-osr-072931.json",
+  "stage": "Ноябрь 2026 в r/osr и r/MythicBastionland",
+  "last_successful_step": "Архивные диапазоны и свидетельства проверены, годовой и помесячный подсчёты пересчитаны по автору и инструменту.",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "selected_task": "Закрыть ноябрьский архив двух верхних сообществ приоритетной очереди с переиспользованием декабрь–октябрь.",
+  "selection_rationale": "В этих сообществах больше всего ранее подтверждённых подходящих пар; следующее r/rpg уже в очереди. Ревизия правил остаётся за Reddit.",
+  "community_summaries": [
+    {
+      "subreddit": "osr",
+      "posts": 538,
+      "comments": 6586,
+      "local_pairs": 3,
+      "annual_delta": 3,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-comparison.json"
+    },
+    {
+      "subreddit": "MythicBastionland",
+      "posts": 34,
+      "comments": 222,
+      "local_pairs": 2,
+      "annual_delta": 2,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-comparison.json"
+    }
+  ],
+  "results": {
+    "year_pairs_before": 269,
+    "year_pairs_after": 274,
+    "new_november_pairs": 5,
+    "registry_added": 0,
+    "registry_total": 290,
+    "hexcrawl_ru": {
+      "authors": 2,
+      "place_range": [
+        24,
+        32
+      ]
+    },
+    "game_ranking_changed": false,
+    "tool_comparison_status": "partial"
+  },
+  "coverage_gap": {
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-evidence.json",
+    "description": "Не верифицированы ID, автор и точное время одной ноябрьской реплики из внешнего индекса."
+  },
+  "recovered_archive_failures": [
+    {
+      "tool": "Arctic Shift / curl",
+      "operation": "comments/search",
+      "locator": {
+        "subreddit": "osr",
+        "after_utc": "2026-11-02T15:59:59.000Z",
+        "before_utc": "2026-11-03T00:00:00.000Z"
+      },
+      "observed_error": "Timeout. Maybe slow down a bit",
+      "http_status": "422",
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift / curl",
+      "operation": "comments/search",
+      "locator": {
+        "subreddit": "MythicBastionland",
+        "after_utc": "2026-11-07T10:59:59.000Z",
+        "before_utc": "2026-11-07T19:00:00.000Z"
+      },
+      "observed_error": "curl: (28) Connection timed out after 13003 milliseconds",
+      "http_status": "000",
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift / curl",
+      "operation": "comments/search",
+      "locator": {
+        "subreddit": "MythicBastionland",
+        "after_utc": "2026-11-20T08:59:59.000Z",
+        "before_utc": "2026-11-20T12:00:00.000Z"
+      },
+      "observed_error": "curl: (28) Connection timed out after 13002 milliseconds",
+      "http_status": "000",
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "Arctic Shift / curl",
+      "operation": "comments/search",
+      "locator": {
+        "subreddit": "MythicBastionland",
+        "after_utc": "2026-11-30T21:59:59.000Z",
+        "before_utc": "2026-12-01T00:00:00.000Z"
+      },
+      "observed_error": "curl: (56) CONNECT tunnel failed, response 403",
+      "http_status": "000",
+      "cause_status": "unknown"
+    }
+  ],
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv"
+  ],
+  "next": {
+    "queue": 3,
+    "subreddit": "rpg",
+    "procedure": "Догрузить недостающие окна ноября 2026 r/rpg, переиспользовать декабрь 2025 — октябрь 2026 и проверить тематический и реестровый поиск, включая HexCrawl.ru. Затем сверить дубли и сохранить в порядке очереди."
+  },
+  "needs_owner_action": false,
+  "automation_start_checks": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "427f9648-7c7c-8321-a84d-915a28101acd",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T07:30:00Z",
+        "started_at": "2026-12-01T07:28:44.616189Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T07:29:21.704Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "5db714c8-5e74-8326-97b6-82b4b10a8f0f",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T07:00:00Z",
+        "started_at": "2026-12-01T06:59:17.790201Z",
+        "completed_at": "2026-12-01T07:27:21.383761Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+        }
+      },
+      "at": "2026-12-01T07:29:21.743Z"
+    }
+  ],
+  "automation_end_checks": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "427f9648-7c7c-8321-a84d-915a28101acd",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T07:30:00Z",
+        "started_at": "2026-12-01T07:28:44.616189Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T07:38:41.748Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "5db714c8-5e74-8326-97b6-82b4b10a8f0f",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T07:00:00Z",
+        "started_at": "2026-12-01T06:59:17.790201Z",
+        "completed_at": "2026-12-01T07:27:21.383761Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+        }
+      },
+      "at": "2026-12-01T07:38:41.421Z"
+    }
+  ],
+  "main_at_start": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "main_at_end": "3858b059ec940cc77c63b99c29ca17825268ab38"
+}

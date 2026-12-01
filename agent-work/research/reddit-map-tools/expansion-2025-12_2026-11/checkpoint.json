@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-01T07:35:46.192Z",
+  "as_of": "2026-12-01T07:38:07.635Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -152,7 +152,13 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 43,
       "overlap_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-mythicbastionland-coverage.json",
-      "new_period_status": "november_archive_pending"
+      "new_period_status": "november_archive_screened",
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-coverage.json",
+      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-comparison.json",
+      "accepted_pairs_in_november_available": 2,
+      "new_pairs_in_rolling_comparison": 2,
+      "status_detail": "Закрыт доступный архив, декабрь–октябрь переиспользованы"
     },
     {
       "subreddit": "rpg",
@@ -668,15 +674,17 @@
     }
   ],
   "completed": [
-    "osr"
+    "osr",
+    "MythicBastionland"
   ],
   "community_log_refs": [
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-coverage.json"
   ],
   "next": {
-    "queue": 2,
-    "subreddit": "MythicBastionland",
-    "procedure": "Догрузить недостающие окна ноября 2026 r/MythicBastionland, переиспользовать декабрь 2025 — октябрь 2026 и проверить тематический и реестровый поиск, включая HexCrawl.ru. Затем сверить дубли и сохранить в порядке очереди."
+    "queue": 3,
+    "subreddit": "rpg",
+    "procedure": "Догрузить недостающие окна ноября 2026 r/rpg, переиспользовать декабрь 2025 — октябрь 2026 и проверить тематический и реестровый поиск, включая HexCrawl.ru. Затем сверить дубли и сохранить в порядке очереди."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -871,11 +879,11 @@
     ]
   },
   "progress": {
-    "communities_reviewed_for_new_window": 1,
+    "communities_reviewed_for_new_window": 2,
     "planned_communities": 37,
     "initial_pair_count": 269,
     "verified_registry_total": 290,
-    "current_pair_count": 272
+    "current_pair_count": 274
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -954,5 +962,5 @@
     ]
   },
   "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
-  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-comparison.json"
+  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-comparison.json"
 }
