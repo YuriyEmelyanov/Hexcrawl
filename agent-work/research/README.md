@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — подтверждены два независимых апрельских применения Inkarnate. В пересчёте с r/DnD за год 315 пар. В ноябре 82918 уникальных архивных комментариев и 52 неполных окон. CartoVox добавлен в реестр по документации 1.1 (внешних программ 294). [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comparison.json).
+
 r/DnD — добавлено 21 уникальных ноябрьских комментариев, закрыто 1 архивных интервалов. В январе подтверждена проба Photoshop для создания элементов региональной гекс-карты. В условном годовом пересчёте 313 пар. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-comparison.json).
 
 r/DnD — проверено ещё 15 954 уникальных комментариев ноября. Закрыто 3 прежних разрывов и 8 окон конца месяца. Подтверждён августовский случай применения GIMP для региональной гекс-карты (Serbaayuu). [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-comparison.json).

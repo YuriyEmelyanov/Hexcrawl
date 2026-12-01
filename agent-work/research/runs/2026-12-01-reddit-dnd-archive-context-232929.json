@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "base_sha": "77d2d69507174372f6d1e63fe97dd76895a9bc72",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-dnd-archive-context-232929-started.json",
+  "generated_at": "2026-12-01T23:36:02.070Z",
+  "status": "checkpoint",
+  "run_id": "2026-12-01-reddit-dnd-archive-context-232929",
+  "stage": "r/DnD — ноябрьский архив и атрибуция исторических карт",
+  "last_successful_step": "Выгружено 50 новых уникальных ноябрьских комментариев. Проверено девять тематических деревьев. Два автора подтвердили использование Inkarnate.",
+  "failed_operation": {
+    "tool": "Arctic Shift public API",
+    "action": "Пагинация неполных интервалов комментариев по UTC",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": 422,
+  "cause_status": "unknown",
+  "stop_reason": "Крупный корпус, таймауты архивного запроса. Проба установила, что отдельные комментарии и деревья по ID доступны. Тег дампа 2026_11 вернул HTTP 404.",
+  "needs_owner_action": false,
+  "exact_continuation": "r/DnD: остаётся 52 неполных ноябрьских окон. Проверить тег Arctic Shift 2026_11. При появлении архива сверить первые и последние интервалы: 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC и 2026-11-30T19:58:49Z — 2026-11-30T23:27:00Z UTC. Пока дамп недоступен, продолжить отдельный архивный проход по постам декабря 2025 и тематическим ответам исторического периода, используя девять уже проверенных деревьев и сохраняя ноябрьские разрывы. Затем применить r/ForbiddenLands, r/HexCrawl и r/OSE последовательно.",
+  "selected_task": "Сократить разрывы ноября r/DnD и завершить проверку атрибуции в девяти доступных годовых ветках.",
+  "selection_rationale": {
+    "selected": "Первый незакрытый пункт очереди; ранее отложенные деревья теперь читаются и могут дать точные свидетельства.",
+    "alternatives": [
+      "Следующие три сообщества ожидают применения по заданному порядку.",
+      "Формализация L1 топ-20 отложена в пользу Reddit."
+    ]
+  },
+  "completion_condition": "Архивные окна закрыты или задокументирован конкретный остаток; тематические ветки проверены и результат дедуплицирован по месяцу и году.",
+  "result": {
+    "attempted_gaps": 18,
+    "closed_gaps": 0,
+    "previously_untried_gap_checks": 9,
+    "new_unique_comments": 50,
+    "retained_november_comments": 82918,
+    "overlap_ids_removed": 1,
+    "open_intervals": 52,
+    "first_open": {
+      "start_inclusive": "2026-11-03T22:49:22Z",
+      "end_exclusive": "2026-11-03T22:54:22Z",
+      "window_start": "2026-11-03T18:00:00Z",
+      "window_end_exclusive": "2026-11-04T00:00:00Z",
+      "kind": "comments",
+      "resume_after_utc": "2026-11-03T22:49:21Z",
+      "resume_overlap_ids": [
+        "19s3ljskzb5ur"
+      ],
+      "reverse_overlap_ids": [
+        "19s3lrshszmzp"
+      ],
+      "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comments-manifest.json"
+    },
+    "last_open": {
+      "start_inclusive": "2026-11-30T19:58:49Z",
+      "end_exclusive": "2026-11-30T23:27:00Z",
+      "window_start": "2026-11-30T18:00:00Z",
+      "window_end_exclusive": "2026-12-01T00:00:00Z",
+      "kind": "comments",
+      "resume_after_utc": "2026-11-30T19:58:48Z",
+      "resume_overlap_ids": [
+        "19tfk3g2k28jk"
+      ],
+      "reverse_overlap_ids": [],
+      "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comments-manifest.json"
+    },
+    "branch_audit_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-targeted-context.json",
+    "new_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-evidence.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-coverage.json",
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comments-manifest.json",
+    "new_independent_author_tool_pairs": [
+      "parky336|inkarnate",
+      "krkthor|inkarnate"
+    ],
+    "errors": {
+      "422 Timeout. Maybe slow down a bit": 70,
+      "000 curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received": 1,
+      "000 curl: (56) CONNECT tunnel failed, response 403": 8
+    },
+    "secondary_operation_errors": [
+      {
+        "tool": "functions.write_stdin",
+        "action": "Проверка состояния локального сборщика",
+        "observed_error": "Unified exec process failed: network approval was cancelled before a decision was returned",
+        "cause_status": "unknown",
+        "recovery": "Состояние восстановлено по локальным атомарным файлам окон и журналу."
+      }
+    ],
+    "registry": {
+      "before": 293,
+      "after": 294,
+      "added": [
+        "cartovox"
+      ],
+      "reddit_independent_pairs_for_new_tools": 0
+    }
+  },
+  "ranking": {
+    "source": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comparison.json",
+    "published_annual": 308,
+    "published_november": 18,
+    "conditional_annual": 315,
+    "conditional_november": 19,
+    "inkarnate": {
+      "april_prior_conditional": [
+        "inkarnate",
+        "Inkarnate",
+        3,
+        1,
+        3
+      ],
+      "april_new_conditional": [
+        "inkarnate",
+        "Inkarnate",
+        5,
+        1,
+        1
+      ],
+      "annual_prior_conditional": [
+        "inkarnate",
+        "Inkarnate",
+        26,
+        3,
+        3
+      ],
+      "annual_new_conditional": [
+        "inkarnate",
+        "Inkarnate",
+        28,
+        3,
+        3
+      ]
+    }
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "changes_made": false
+  },
+  "active_game_ranking_or_product_queue_changed": false
+}

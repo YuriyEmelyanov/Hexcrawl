@@ -2,11 +2,11 @@
   "schema_version": 1,
   "as_of": "2026-12-01",
   "target": 200,
-  "confirmed": 293,
+  "confirmed": 294,
   "remaining": 0,
-  "direct": 180,
+  "direct": 181,
   "partial": 113,
-  "also_L2": 105,
+  "also_L2": 106,
   "with_popularity_observation": 197,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -11432,6 +11432,46 @@
         "basis": "Функциональный модуль позволяет непосредственно наполнять шестимильные гексы существующего региона собственными объектами и маршрутами. География задаётся подложкой Dolmenwood. Найден параллельным поиском по цифровым картам Dolmenwood. Независимого действия пользователей Reddit в исследуемом корпусе не обнаружено.",
         "reddit_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json"
       }
+    },
+    {
+      "id": "cartovox",
+      "name": "CartoVox",
+      "aliases": [
+        "Atlas Studio (CartoVox до 0.8.2)"
+      ],
+      "project_dedup_key": "domain:cartovox.org",
+      "url": "https://cartovox.org/",
+      "sources": [
+        "https://cartovox.org/releases/v1.1/",
+        "https://cartovox.org/releases/v0.9.17/",
+        "https://cartovox.org/releases/v1.0.0/",
+        "https://cartovox.org/releases/v0.8.3/"
+      ],
+      "fit": "direct",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Открыть гекс-карту региона, поставить точку интереса в гекс и переопределить его рельеф. Отменить правку при необходимости. Точки и правки рельефа сохраняются при пересборке карты. Названия и заметки отдельных гексов входят в экспорт ключа.",
+      "l2_action": "На общей карте кампании принять предложенный игроком маршрут. Модуль открывает Travel с начальной и конечной точками и ограничивает ввод под туманом войны.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-01",
+      "popularity": null,
+      "product_types": [
+        "editor",
+        "generator"
+      ],
+      "hex_scope": "confirmed_from_documented_workflow",
+      "access_level": "public_primary_description",
+      "digital_review": {
+        "date": "2026-12-01",
+        "source": "https://cartovox.org/releases/v1.1/",
+        "source_revision": "1.1, 2026-11-28",
+        "locator": "Full notes, абзац Stamp points of interest and terrain on a hexcrawl map. Delta V16, A hex key booklet. Release 1.0, Invite players.",
+        "decision": "keep_L1",
+        "basis": "Специализированный редактор допускает ручное наполнение и редактирование региональной гекс-карты поверх генерации. Официальные примечания к 0.8.3 подтверждают прежнее имя Atlas Studio. Случаев независимого применения на Reddit в проверенных результатах поиска не подтверждено."
+      }
     }
   ],
   "pending_verification": [],
@@ -11580,15 +11620,15 @@
       "ranking_period": true
     },
     "latest_discovery": {
-      "run_id": "2026-12-01-reddit-communities-133028",
-      "ref": "agent-work/research/runs/2026-12-01-reddit-communities-133028.json",
-      "community_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-evidence.json",
+      "run_id": "2026-12-01-reddit-dnd-archive-context-232929",
+      "ref": "agent-work/research/runs/2026-12-01-reddit-dnd-archive-context-232929.json",
+      "community_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-evidence.json",
       "as_of": "2026-12-01",
       "added": [
-        "dolmen-spot"
+        "cartovox"
       ],
-      "provenance": "supplementary_primary_source_search",
-      "active_count": 293,
+      "provenance": "Дополнительный поиск в ходе проверки r/DnD; подтверждённый первоисточник продукта. В рейтинге Reddit инструмент без подтверждённой пары.",
+      "active_count": 294,
       "reddit_pair_delta": 0
     },
     "pending_reconciliation": {
