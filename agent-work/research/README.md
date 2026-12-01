@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/Mausritter — годовой доступный архив проверен. В ноябре архив вернул 7 постов и 25 комментариев. Подтверждённые локальные пары за год — 2, за ноябрь — 0. Прирост общей сводки — 0. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-evidence.json).
+
 r/FantasyMapGenerator — годовой доступный архив проверен. В ноябре 44 постов и 252 комментариев. Подтверждено 4 локальных пар за год и 0 за ноябрь, годовой прирост общей сводки 4. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-fantasymapgenerator-123142-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-fantasymapgenerator-123142-evidence.json).
 
 r/wonderdraft — годовой доступный архив проверен. В ноябре 59 постов и 282 комментариев. Подтверждено 4 локальных пар за год и 0 за ноябрь, годовой прирост общей сводки 1. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-coverage.json), [свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-evidence.json).
