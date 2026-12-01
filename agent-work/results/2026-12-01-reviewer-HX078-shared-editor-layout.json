@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-shared-editor-layout",
+  "role": "reviewer",
+  "role_selection_reason": "Прямое уточнение владельца к готовому кандидату PR №522 и действующий контракт общего отображения. Свободный слот задачи.",
+  "status": "changes_requested_existing_editor_layout",
+  "execution_state": "changes_requested_existing_editor_layout",
+  "review_status": "changes_requested_existing_editor_layout",
+  "review_ready": false,
+  "review_verdict": "changes_requested",
+  "next_role": "programmer",
+  "next_step": "Программисту сделать один сквозной проход на штатной карте: открыть игру в левой панели, наложить токен отряда, штатным инструментом отредактировать эту же карту и продолжить из неё ход в той же комнате. Подключить гостевой вид к общему оформлению на разрешённой серверной проекции. Передать точный SHA и кадры редактор → игра → редактирование в игре.",
+  "release_approved": false,
+  "publication_authorized": false,
+  "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T05:30:37.892Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T05:34:24.078Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "recovery_performed": false,
+    "errors": []
+  },
+  "published": false,
+  "reviewed_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "review_completed": true,
+  "claim_ref": "agent-work/claims/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+  "claim_generation": 1188,
+  "pr": 522,
+  "completion": "Подтверждена отдельная игровая страница и отсутствие штатных инструментов редактирования на экране игры. Направление исправления: игровой режим и редактирование на общей карте редактора.",
+  "feedback_id": "HX-FB-025",
+  "finding": {
+    "id": "HX078-AC01-EDITOR-MODE",
+    "severity": "P2",
+    "status": "open",
+    "criteria": [
+      "VTT-AC01",
+      "VTT-AC03",
+      "VTT-AC08",
+      "VTT-UI-AC01"
+    ],
+    "summary": "VTT открывает отдельный игровой экран, вместо режима существующей карты",
+    "details": "Кнопка «Гекскроул» из штатного редактора выводит мастера на отдельную страницу. У комнаты свои разметка, панель, вид карты и код отрисовки. На одном участке брод может совпадать, однако правку оформления приходится поддерживать в обоих местах. Владелец отдельно уточнил, что в VTT мастер сохраняет возможность редактировать карту. Штатные инструменты редактора должны быть доступны в той же комнате и на той же карте.",
+    "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "proof": [
+      {
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L16122",
+        "observation": "Открывает временную вкладку при запуске комнаты."
+      },
+      {
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L16253",
+        "observation": "После связывания игры переводит вкладку на /master. Приватный JSON также открывает это представление."
+      },
+      {
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-sites/worker.mjs#L201",
+        "observation": "/master и /play/* отдают отдельную игровую страницу."
+      },
+      {
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-preview/index.html#L8",
+        "observation": "Отдельные aside и SVG."
+      },
+      {
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-preview/ui.mjs#L150",
+        "observation": "Другой путь расчёта кадра, рендер биомов, дорог, объектов и тумана."
+      },
+      {
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L18802",
+        "observation": "Штатная карта, камера и SVG уже находятся в общем редакторе."
+      }
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
+    "owner_feedback_id": "HX-FB-025"
+  },
+  "open_review_findings": [
+    "HX078-AC01-EDITOR-MODE",
+    "HX078-AC03-FORD-LEGACY-RESUME"
+  ],
+  "addressed_findings_pending_review": [
+    "HX078-AC03-FORD-LEGACY-RESUME"
+  ],
+  "review_scope": "owner_editor_layout_specific",
+  "publication_blocker": "HX078-AC01-EDITOR-MODE",
+  "prior_checks_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-shared-editor-layout-programmer.json",
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "criterion_id": [
+      "S02-C05",
+      "S04-C03"
+    ],
+    "before_grade": null,
+    "after_grade": null,
+    "delta": null,
+    "score_awarded_points": 0,
+    "baseline_ref": "agent-work/score/current-score.json",
+    "method": "Независимая сверка существующего интерфейсного контракта, VTT-AC01/03/08 и уточнения VTT-UI-AC01. Общий интерфейс и редактирование в игре на точном SHA не подтверждены.",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
+    "published": false,
+    "current_candidate_score_update_status": "not_due_unpublished"
+  },
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
+  "test_change_summary": {
+    "base_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "source review",
+    "count_source": "Read-only review of the unchanged SHA",
+    "candidate_prior_result_ref": "agent-work/results/2026-12-01-programmer-HX078-overlapping-ford-0800.json"
+  },
+  "limitations": [
+    "Архитектурная приёмка по исходникам точного SHA и заключению отдельного агента со свежим контекстом. Браузер текущего пакета уже прошёл проверки прежней комнаты. Полный сценарий редактирования внутри игры требует реализации и приёмки.",
+    "Сквозной первый шаг начинается на Classic. Действующий набор карт 5–6 миль сохраняется. Пилот и выпуск требуют отдельного решения по принятой сборке."
+  ],
+  "completed_at": "2026-12-01T05:34:24.078Z"
+}

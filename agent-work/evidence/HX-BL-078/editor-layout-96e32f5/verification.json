@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-shared-editor-layout",
+  "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "pr": 522,
+  "method": "Сверка исходников конкретного SHA с решением о едином оформлении и обратной связью владельца.",
+  "role": "reviewer",
+  "independent_reader": "vtt_layout_read — отдельный агент со свежим контекстом проверил точный SHA и три точки расхождения.",
+  "findings": [
+    {
+      "id": "HX078-AC01-EDITOR-MODE",
+      "severity": "P2",
+      "status": "open",
+      "criteria": [
+        "VTT-AC01",
+        "VTT-AC03",
+        "VTT-AC08",
+        "VTT-UI-AC01"
+      ],
+      "summary": "VTT открывает отдельный игровой экран, вместо режима существующей карты",
+      "details": "Кнопка «Гекскроул» из штатного редактора выводит мастера на отдельную страницу. У комнаты свои разметка, панель, вид карты и код отрисовки. На одном участке брод может совпадать, однако правку оформления приходится поддерживать в обоих местах. Владелец отдельно уточнил, что в VTT мастер сохраняет возможность редактировать карту. Штатные инструменты редактора должны быть доступны в той же комнате и на той же карте.",
+      "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "proof": [
+        {
+          "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L16122",
+          "observation": "Открывает временную вкладку при запуске комнаты."
+        },
+        {
+          "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L16253",
+          "observation": "После связывания игры переводит вкладку на /master. Приватный JSON также открывает это представление."
+        },
+        {
+          "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-sites/worker.mjs#L201",
+          "observation": "/master и /play/* отдают отдельную игровую страницу."
+        },
+        {
+          "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-preview/index.html#L8",
+          "observation": "Отдельные aside и SVG."
+        },
+        {
+          "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-preview/ui.mjs#L150",
+          "observation": "Другой путь расчёта кадра, рендер биомов, дорог, объектов и тумана."
+        },
+        {
+          "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L18802",
+          "observation": "Штатная карта, камера и SVG уже находятся в общем редакторе."
+        }
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
+      "owner_feedback_id": "HX-FB-025"
+    }
+  ],
+  "source_checks": [
+    {
+      "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L16122",
+      "observation": "Открывает временную вкладку при запуске комнаты."
+    },
+    {
+      "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L16253",
+      "observation": "После связывания игры переводит вкладку на /master. Приватный JSON также открывает это представление."
+    },
+    {
+      "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-sites/worker.mjs#L201",
+      "observation": "/master и /play/* отдают отдельную игровую страницу."
+    },
+    {
+      "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-preview/index.html#L8",
+      "observation": "Отдельные aside и SVG."
+    },
+    {
+      "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/scripts/vtt-preview/ui.mjs#L150",
+      "observation": "Другой путь расчёта кадра, рендер биомов, дорог, объектов и тумана."
+    },
+    {
+      "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/96e32f537ae2dede0fc84b95b63ed07a069f0539/src/App.tsx#L18802",
+      "observation": "Штатная карта, камера и SVG уже находятся в общем редакторе."
+    }
+  ],
+  "existing_editor_visual_reference": "agent-work/evidence/HX-BL-078/reconnect-map-775cb6c/mythic-editor.jpg",
+  "separate_vtt_visual_reference": "agent-work/evidence/HX-BL-078/reconnect-map-775cb6c/mythic-master-full-map.jpg",
+  "prior_checks_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "criterion_id": [
+      "S02-C05",
+      "S04-C03"
+    ],
+    "before_grade": null,
+    "after_grade": null,
+    "delta": null,
+    "score_awarded_points": 0,
+    "baseline_ref": "agent-work/score/current-score.json",
+    "method": "Независимая сверка существующего интерфейсного контракта, VTT-AC01/03/08 и уточнения VTT-UI-AC01. Общий интерфейс и редактирование в игре на точном SHA не подтверждены.",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
+    "published": false,
+    "current_candidate_score_update_status": "not_due_unpublished"
+  },
+  "limitations": [
+    "Архитектурная приёмка по исходникам точного SHA и заключению отдельного агента со свежим контекстом. Браузер текущего пакета уже прошёл проверки прежней комнаты. Полный сценарий редактирования внутри игры требует реализации и приёмки.",
+    "Сквозной первый шаг начинается на Classic. Действующий набор карт 5–6 миль сохраняется. Пилот и выпуск требуют отдельного решения по принятой сборке."
+  ]
+}

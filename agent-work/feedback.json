@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-11-14",
+  "updated_on": "2026-12-01",
   "purpose": "Единый реестр замечаний и багов после доработок; связан с backlog, не дублирует reviewer findings на конкретном SHA.",
   "records": [
     {
@@ -1438,7 +1438,29 @@
       "next_role": "programmer",
       "next_step": "Программисту продолжить уже утверждённый AC03: сравнить карту комнаты с редактором на одном масштабе и повороте, добавить отсутствующие разрешённые подписи POI, не раскрывая игрокам скрытые поля. Отдельно предложить владельцу обновить закрытый пилот Sites точным принятым SHA; после разрешения измерить открытие, ход и отклик двух гостей и проверить восстановление по прежней ссылке.",
       "latest_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-turn-latency-manual.json"
+    },
+    {
+      "id": "HX-FB-025",
+      "type": "owner_feedback",
+      "related_task_id": "HX-BL-078",
+      "stage_id": "VTT-FIRST",
+      "reported_by": "owner",
+      "reported_on": "2026-12-01",
+      "source": "existing task chat",
+      "title": "VTT открывает отдельный игровой экран, вместо режима существующей карты",
+      "description": "Кнопка «Гекскроул» из штатного редактора выводит мастера на отдельную страницу. У комнаты свои разметка, панель, вид карты и код отрисовки. На одном участке брод может совпадать, однако правку оформления приходится поддерживать в обоих местах. Владелец отдельно уточнил, что в VTT мастер сохраняет возможность редактировать карту. Штатные инструменты редактора должны быть доступны в той же комнате и на той же карте.",
+      "observed_pr": 522,
+      "observed_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "requirements_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
+      "status": "confirmed_changes_requested",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
+      "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+      "production_fixed": false,
+      "release_ready": false,
+      "next_role": "programmer",
+      "next_step": "Программисту сделать один сквозной проход на штатной карте: открыть игру в левой панели, наложить токен отряда, штатным инструментом отредактировать эту же карту и продолжить из неё ход в той же комнате. Подключить гостевой вид к общему оформлению на разрешённой серверной проекции. Передать точный SHA и кадры редактор → игра → редактирование в игре."
     }
   ],
-  "updated_at": "2026-11-30T17:44:45.727Z"
+  "updated_at": "2026-12-01T05:34:24.078Z"
 }
