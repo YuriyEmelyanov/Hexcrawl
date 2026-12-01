@@ -220,6 +220,46 @@ try {
   await master.locator('[data-vtt-confirm]').click();
   await Promise.all([waitPosition(master, '0,0'), waitPosition(player, '0,0')]);
 
+  // Extend the same room in a second guest profile, using clicks on the map.
+  const routeGuestContext = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
+  try {
+    const routeGuest = await routeGuestContext.newPage();
+    await routeGuest.goto(playerLink);
+    await waitPosition(routeGuest, '0,0');
+    await master.getByRole('button', {name: /^(Перемещение|Movement)$/}).click();
+    const playerRoutes = [player, routeGuest].map(page => page.locator('polyline[data-proposal]'));
+    for (const [index, cell] of ['0,1', '1,0', '0,0'].entries()) {
+      const hex = master.locator(`polygon.hex[data-hex-key="${cell}"]:not(.candidate)`).first();
+      await hex.scrollIntoViewIfNeeded();
+      const bounds = await hex.boundingBox();
+      assert.ok(bounds);
+      await master.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      const count = index + 2;
+      await Promise.all([master, player, routeGuest].map(page => page.waitForFunction(size => {
+        const line = document.querySelector('[data-vtt-proposal] polyline, polyline[data-proposal]');
+        return line?.getAttribute('points')?.trim().split(/\s+/).length === size;
+      }, count)));
+    }
+    await Promise.all([master, player, routeGuest].map(page => waitPosition(page, '0,0')));
+    await mkdir(evidenceDir, {recursive: true});
+    await Promise.all([
+      master.screenshot({path: join(evidenceDir, 'route-master.jpg'), quality: 76}),
+      player.screenshot({path: join(evidenceDir, 'route-player.jpg'), quality: 76})
+    ]);
+    await master.locator('[data-vtt-confirm]').click();
+    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
+    await Promise.all([master, player, routeGuest].map(page => waitPosition(page, '0,0')));
+    await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();
+    const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
+    assert.ok(target);
+    await routeGuest.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+    await master.locator('[data-vtt-proposal="5"]').waitFor();
+    await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
+    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
+  } finally {
+    await routeGuestContext.close();
+  }
+
   // A tab opened from the existing editor starts with a copy of its session
   // state. A second game must keep its binding separate after both reload.
   const [secondEditor] = await Promise.all([

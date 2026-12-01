@@ -15985,12 +15985,13 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
-    position: AxialHex; revision: number; proposal: number | null; rotated: boolean; mapMode: string; mapVersion: string;
+    position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[]; pois?: AxialHex[]; rotated: boolean; mapMode: string; mapVersion: string;
     currentKeys: string[]; history: string[]; playerPath: string | null; playerUrl?: string;
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPlay, setVttPlay] = useState(false);
+  const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttView, setVttView] = useState<LiveRoomView>();
   const [vttConnected, setVttConnected] = useState(false);
   const [vttOffline, setVttOffline] = useState<VttRoomSnapshot>();
@@ -16019,6 +16020,7 @@ export function App() {
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
+      setVttRouteMode(false);
       setVttView(undefined);
       setVttOffline(undefined);
       setVttConnected(false);
@@ -18543,6 +18545,28 @@ export function App() {
     const {x, y} = toPixel(q, r);
     return Math.atan2(y, x) * 180 / Math.PI;
   };
+  const vttRoute = vttView?.proposedRoute ?? (vttView?.proposal != null ? [vttView.proposal] : []);
+  const vttRouteEnd = vttView ? vttRoute.reduce(({q, r}, direction) => {
+    const [dq, dr] = vttDirections[direction];
+    return {q: q + dq, r: r + dr};
+  }, vttView.position) : undefined;
+  const vttRoutePoints = vttPartyHex ? vttRoute.reduce((points, direction) => {
+    const [q, r] = vttDirections[direction];
+    const {x, y} = toPixel(q, r), previous = points[points.length - 1];
+    points.push({x: previous.x + x, y: previous.y + y});
+    return points;
+  }, [{x: vttPartyHex.x, y: vttPartyHex.y}]) : [];
+  const vttPartyHasPoi = Boolean(vttPartyHex && vttView?.pois?.some(point => hexKey(point) === vttPartyHex.key));
+  const extendVttRoute = (event: MouseEvent<HTMLDivElement>) => {
+    if (!vttRouteMode || !vttReady || !vttRouteEnd || riverDraftGesture.current?.moved) return;
+    const polygon = (event.target as Element).closest('polygon.hex[data-hex-key]') ??
+      document.elementsFromPoint(event.clientX, event.clientY).find(element => element.matches('polygon.hex[data-hex-key]'));
+    const key = polygon?.getAttribute('data-hex-key');
+    if (!key) return;
+    const [q, r] = key.split(',').map(Number);
+    const direction = vttDirections.findIndex(([dq, dr]) => q === vttRouteEnd.q + dq && r === vttRouteEnd.r + dr);
+    if (direction >= 0) void sendVttAction('propose-route', {route: [...vttRoute, direction]});
+  };
   const vttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
@@ -18585,6 +18609,8 @@ export function App() {
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
+      <button type="button" className="secondary" aria-pressed={vttRouteMode} disabled={!vttReady}
+        onClick={() => setVttRouteMode(active => !active)}>{language === 'ru' ? 'Перемещение' : 'Movement'}</button>
       <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Направление хода' : 'Move direction'}>
         {vttDirections.map((_, direction) => <button type="button" className="secondary" key={direction}
           data-vtt-direction={direction} aria-label={(language === 'ru' ? 'Предложить ход ' : 'Propose move ') + (direction + 1)}
@@ -19205,7 +19231,12 @@ export function App() {
             className="map-viewport"
             tabIndex={0}
             aria-label={t.mapAria}
-            onClickCapture={event => { if (vttPlay) { event.preventDefault(); event.stopPropagation(); } }}
+            onClickCapture={event => {
+              if (!vttPlay) return;
+              event.preventDefault();
+              event.stopPropagation();
+              extendVttRoute(event);
+            }}
             onKeyDownCapture={event => {
               if (vttPlay && event.target !== event.currentTarget && ['Enter', ' '].includes(event.key)) {
                 event.preventDefault(); event.stopPropagation();
@@ -19308,9 +19339,15 @@ export function App() {
               <g transform={mapRotationTransform} pointerEvents="none">
                 {vttPlay && vttReady && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
                   <polygon key={h.key} points={hexPoints(h.x, h.y, HEX_SIZE)} fill="#192934" fillOpacity={vttSeen.has(h.key) ? .24 : .52}/>)}
-                {vttReady && vttView?.proposal != null && <path data-vtt-proposal={vttView.proposal} d="M12 0h25m-9 -7 9 7-9 7" fill="none" stroke="#ffdc85" strokeWidth={3}
-                  transform={`translate(${vttPartyHex.x} ${vttPartyHex.y}) rotate(${vttAngle(vttView.proposal)})`}/>}
-                <circle data-vtt-party={vttPartyHex.key} cx={vttPartyHex.x} cy={vttPartyHex.y} r={9} fill="#ffdc85" stroke="#654918" strokeWidth={2}/>
+                {vttReady && vttView?.proposal != null && <g data-vtt-proposal={vttView.proposal}>
+                  <defs><marker id="vtt-route-tip" viewBox="0 0 10 10" refX={10} refY={5}
+                    markerWidth={4} markerHeight={4} orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffdc85"/></marker></defs>
+                  <polyline points={vttRoutePoints.map(({x, y}) => `${x},${y}`).join(' ')}
+                    fill="none" stroke="#ffdc85" strokeWidth={3} markerEnd="url(#vtt-route-tip)"/>
+                </g>}
+                <circle data-vtt-party={vttPartyHex.key} cx={vttPartyHex.x} cy={vttPartyHex.y}
+                  r={vttPartyHasPoi ? HEX_SIZE * .65 : 9} fill={vttPartyHasPoi ? 'none' : '#ffdc85'}
+                  stroke={vttPartyHasPoi ? '#ffdc85' : '#654918'} strokeWidth={vttPartyHasPoi ? 2.5 : 2}/>
               </g>
             </svg>}
             {poiDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="poi-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}><g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&(h.key===poiDraft.source.hexKey||h.key===`${poiDraft.q},${poiDraft.r}`)).map(h=><polygon key={h.key} data-poi-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill="none" stroke={h.key===poiDraft.source.hexKey?'#7dd3fc':'#facc15'} strokeWidth={3/mapScaleRef.current} strokeDasharray={h.key===poiDraft.source.hexKey?'5 4':undefined}/>)}</g></svg>}

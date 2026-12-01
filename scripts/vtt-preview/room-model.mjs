@@ -1,4 +1,4 @@
-import {applyAction, directions, mapCells, viewOf, visibleAt} from './room.mjs';
+import {applyAction, directions, isProposedRoute, mapCells, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines} from './routes.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
@@ -133,7 +133,8 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
   const state = applyAction(room.cells, room.state, action, master);
   if (!state) return null;
   const history = action.kind === 'confirm'
-    ? [...new Set([...room.history, ...visibleAt(room.cells, state.position).map(key)])]
+    ? [...new Set([...room.history, ...routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal])
+      .flatMap(position => visibleAt(room.cells, position).map(key))])]
     : room.history;
   return {...room, state, history};
 }
@@ -153,6 +154,7 @@ export function restoreRoom(snapshot, poiPaths) {
       !Number.isSafeInteger(state.revision) || state.revision < 0 || (lastEditId !== undefined && !isEditId(lastEditId)) ||
       (activationExpiresAt !== undefined && (!Number.isSafeInteger(activationExpiresAt) || activationExpiresAt <= 0)) ||
       (state.proposal !== null && (!Number.isInteger(state.proposal) || !directions[state.proposal])) ||
+      (state.proposedRoute !== undefined && (!isProposedRoute(state.proposedRoute) || state.proposedRoute[0] !== state.proposal)) ||
       !Array.isArray(history) || !history.every(coord => cells.has(coord))) {
     throw new Error('Invalid saved VTT room');
   }

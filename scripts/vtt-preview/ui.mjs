@@ -15,6 +15,7 @@ const position = get('position');
 const progress = get('progress');
 const confirm = get('confirm');
 const cancel = get('cancel');
+const movement = get('movement');
 const join = get('join');
 const rotateLink = get('rotate-link');
 const closeAccess = get('close-access');
@@ -125,15 +126,19 @@ if (master) {
     panCamera(direction[0] * width / 8, direction[1] * height / 8);
   });
   let drag;
+  let moved = false;
+  map.addEventListener('click', event => { if (moved) event.stopImmediatePropagation(); }, true);
   map.addEventListener('pointerdown', event => {
     if (!view || !event.isPrimary || event.button !== 0) return;
     const scale = map.getScreenCTM()?.a;
     if (!scale) return;
+    moved = false;
     drag = {id: event.pointerId, x: event.clientX, y: event.clientY, scale};
     map.setPointerCapture(event.pointerId);
   });
   map.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
+    if (drag.x !== event.clientX || drag.y !== event.clientY) moved = true;
     panCamera((drag.x - event.clientX) / drag.scale, (drag.y - event.clientY) / drag.scale);
     drag.x = event.clientX;
     drag.y = event.clientY;
@@ -169,7 +174,7 @@ function draw(next) {
   if (fit) camera = wholeMapFrame();
   drawCamera();
   const {defs, terrain} = drawTerrain(next);
-  const layer = shape('g', next.rotated ? {transform: 'rotate(90)'} : {});
+  const layer = shape('g', {'data-room-layer': '', ...(next.rotated && {transform: 'rotate(90)'})});
   layer.append(...terrain, drawRoutes(next.routes, defs));
   if (master && next.masterLines?.length) layer.append(...drawMasterLines(next.masterLines));
   layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois, next.rotated));
@@ -179,9 +184,18 @@ function draw(next) {
     'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none'}));
   if (master) layer.append(drawMasterFog(next));
   if (next.proposal !== null) {
-    layer.append(shape('path', {d: 'M12 0h25m-9 -7 9 7-9 7',
-      transform: `translate(${x} ${y}) rotate(${directionAngle(next.proposal)})`,
-      stroke: '#ffdc85', fill: 'none', 'stroke-width': 3, 'data-proposal': next.proposal}));
+    const marker = shape('marker', {id: 'route-tip', viewBox: '0 0 10 10', refX: 10, refY: 5,
+      markerWidth: 4, markerHeight: 4, orient: 'auto'});
+    marker.append(shape('path', {d: 'M0 0L10 5L0 10Z', fill: '#ffdc85'}));
+    const routeDefs = shape('defs', {});
+    routeDefs.append(marker);
+    layer.append(routeDefs, shape('polyline', {
+      points: [next.position, ...routePositions(next)].map(({q, r}) => {
+        const {x, y} = toPixel(q, r);
+        return `${x},${y}`;
+      }).join(' '),
+      stroke: '#ffdc85', fill: 'none', 'stroke-width': 3, 'data-proposal': next.proposal, 'marker-end': 'url(#route-tip)'
+    }));
   }
   const hasPoi = next.pois.some(point => key(point) === key(next.position));
   layer.append(shape('circle', {cx: x, cy: y, r: hasPoi ? HEX_SIZE * .65 : 9,
@@ -334,6 +348,7 @@ function directionAngle(direction) {
 }
 
 function setMoveEnabled(enabled) {
+  movement.disabled = !enabled;
   for (const button of get('choices').querySelectorAll('button')) button.disabled = !enabled;
 }
 
@@ -437,6 +452,35 @@ async function action(kind, details = {}) {
   }
 }
 
+const roomRoute = state => state.proposedRoute ?? (state.proposal === null ? [] : [state.proposal]);
+
+function routePositions(state) {
+  let position = state.position;
+  return roomRoute(state).map(direction => {
+    const [dq, dr] = vectors[direction];
+    position = {q: position.q + dq, r: position.r + dr};
+    return position;
+  });
+}
+
+movement.addEventListener('click', () => {
+  movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
+});
+
+map.addEventListener('click', event => {
+  if (!view || !connected || pendingActions || movement.getAttribute('aria-pressed') !== 'true') return;
+  const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
+  if (!matrix) return;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  const last = routePositions(view).at(-1) ?? view.position;
+  const direction = vectors.findIndex(([dq, dr]) => {
+    const {x, y} = toPixel(last.q + dq, last.r + dr);
+    const dx = Math.abs(point.x - x), dy = Math.abs(point.y - y);
+    return dx <= getHexWidth(HEX_SIZE) / 2 && dy <= HEX_SIZE - dx / Math.sqrt(3);
+  });
+  if (direction >= 0) void action('propose-route', {route: [...roomRoute(view), direction]});
+});
+
 vectors.forEach((_, direction) => {
   const button = document.createElement('button');
   button.type = 'button';
@@ -473,7 +517,7 @@ async function followRoom() {
         const cache = await masterCache;
         if (!connected) {
           const current = view ?? cache?.stored;
-          if (current && (wasConnected || !view)) draw({...current, proposal: null, playerPath: null});
+          if (current && (wasConnected || !view)) draw({...current, proposal: null, proposedRoute: undefined, playerPath: null});
         }
       }
       if (!master) hidePlayerView('Связь с комнатой потеряна');

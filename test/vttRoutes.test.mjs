@@ -41,6 +41,34 @@ test('editing an active room updates its map without replacing the turn or invit
   assert.deepEqual(resolveRoomEdit(rejected.room, recovery), rejected, 'repeated checks are read-only');
 });
 
+test('a confirmed route observes every stop and rejects stale or invalid routes without moving', async () => {
+  const cells = new Map([[0, 0], [1, 0], [2, 0], [3, 0], [1, 1]].map(([q, r]) =>
+    [`${q},${r}`, {q, r, biome: null, height: 1, water: null}]));
+  const room = {
+    cells, state: {position: {q: 0, r: 0}, proposal: null, revision: 1, mapMode: 'classic', rotated: false},
+    history: ['0,0'], masterKey: 'm'.repeat(32), playerPath: '/play/' + 'p'.repeat(22),
+    mapDigest: '0'.repeat(64), routes: [], marks: [], pois: new Map()
+  };
+  const propose = await nextRoom(room, {kind: 'propose-route', revision: 1, route: [0, 0, 0]}, false, {});
+  const reopened = restoreRoom(serialiseRoom(propose), new Set());
+  assert.deepEqual(reopened.state.proposedRoute, [0, 0, 0]);
+  assert.deepEqual(roomView(reopened, false).proposedRoute, [0, 0, 0]);
+  assert.deepEqual(reopened.history, room.history);
+  assert.equal(await nextRoom(reopened, {kind: 'confirm', revision: 2}, false, {}), null);
+  assert.equal(await nextRoom(reopened, {kind: 'confirm', revision: 1}, true, {}), null);
+  assert.equal(await nextRoom(reopened, {kind: 'propose-route', revision: 1, route: [0]}, false, {}), null);
+
+  const confirmed = await nextRoom(reopened, {kind: 'confirm', revision: 2}, true, {});
+  assert.deepEqual(confirmed.state.position, {q: 3, r: 0});
+  assert.ok(confirmed.history.includes('1,1'), 'an intermediate-only observation is retained');
+  assert.equal(confirmed.state.proposal, null);
+  assert.equal(confirmed.state.proposedRoute, undefined);
+  const changedMap = {...reopened, cells: new Map([...cells].filter(([key]) => key !== '2,0'))};
+  assert.equal(await nextRoom(changedMap, {kind: 'confirm', revision: 2}, true, {}), null);
+  assert.deepEqual(changedMap.state.position, room.state.position);
+  assert.deepEqual(changedMap.history, room.history);
+});
+
 test('a clipped trail retains its visible dash pattern without exposing its hidden geometry', () => {
   const trail = {kind: 'trail', width: 2.25, solid: false, points: [[0, -40], [0, 0], [0, 40]]};
   const [visible] = routesAt([trail], {q: 0, r: 0}, []);
