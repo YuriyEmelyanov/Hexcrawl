@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1262,
+  "revision": 1263,
   "state": "active",
   "owners": [
     {
@@ -24,21 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-production-cutover-verification",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-production-cutover-verification.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1262,
-      "acquired_at": "2026-12-01T14:48:21.334Z",
-      "heartbeat_at": "2026-12-01T14:48:21.334Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "После сообщения владельца о смене CNAME сверить авторитетный и публичный DNS, статус TLS, принятый пакет и боевой сценарий. DNS изменяет владелец."
     }
   ],
   "history": [
@@ -11652,6 +11637,28 @@
       "result_ref": "agent-work/results/2026-12-01-programmer-HX078-public-Sites-cutover-preflight.json",
       "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-public-Sites-cutover-preflight-manual-cname.json",
       "artifact_commit_sha": "3109718b0189679be80b511e093b662daa6cb266"
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-production-cutover-verification",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-production-cutover-verification.json",
+      "branch": "agent/hx078-f11-resume",
+      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "generation": 1262,
+      "acquired_at": "2026-12-01T14:48:21.334Z",
+      "heartbeat_at": "2026-12-01T14:48:21.334Z",
+      "status": "completed",
+      "programmer_slot": true,
+      "scope": "После сообщения владельца о смене CNAME сверить авторитетный и публичный DNS, статус TLS, принятый пакет и боевой сценарий. DNS изменяет владелец.",
+      "state": "completed",
+      "completed_at": "2026-12-01T14:52:30.127Z",
+      "released_at": "2026-12-01T14:52:56.046Z",
+      "outcome": "owner_cname_saved_public_resolution_still_old",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-cutover-verification.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-cutover-verification-observe-cname.json",
+      "artifact_commit_sha": "50667eae9c450384ca7b636b7ef5235b50788edf"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11673,37 +11680,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T14:48:21.334Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-01-programmer-HX078-production-cutover-verification",
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-production-cutover-verification.json",
-    "branch": "agent/hx078-f11-resume",
-    "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "generation": 1262,
-    "acquired_at": "2026-12-01T14:48:21.334Z",
-    "heartbeat_at": "2026-12-01T14:48:21.334Z",
-    "status": "active",
-    "programmer_slot": true,
-    "scope": "После сообщения владельца о смене CNAME сверить авторитетный и публичный DNS, статус TLS, принятый пакет и боевой сценарий. DNS изменяет владелец."
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-production-cutover-verification",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-production-cutover-verification.json",
-      "branch": "agent/hx078-f11-resume",
-      "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "generation": 1262,
-      "acquired_at": "2026-12-01T14:48:21.334Z",
-      "heartbeat_at": "2026-12-01T14:48:21.334Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "После сообщения владельца о смене CNAME сверить авторитетный и публичный DNS, статус TLS, принятый пакет и боевой сценарий. DNS изменяет владелец."
-    }
-  ]
+  "updated_at": "2026-12-01T14:52:56.046Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
