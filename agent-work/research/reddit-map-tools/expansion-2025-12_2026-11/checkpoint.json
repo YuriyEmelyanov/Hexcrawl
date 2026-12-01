@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-01T16:42:26.352Z",
+  "as_of": "2026-12-01T17:40:02.804Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -617,12 +617,13 @@
       "new_period_status": "november_posts_complete_comments_partial",
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dnd-roll20-discovery-062645.json",
       "annual_work_status": "coverage_partial",
-      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json",
-      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-evidence.json",
-      "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-comparison.json",
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json",
+      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-evidence.json",
+      "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comparison.json",
       "confirmed_local_pairs_lower_bound": 3,
       "november_confirmed_pairs_lower_bound": 1,
-      "status_detail": "Все ноябрьские окна постов закрыты. Комментарии и исторические окна остаются открытыми."
+      "status_detail": "Посты ноября закрыты. Сохранены 20043 дополнительных комментариев и точные разрывы. Декабрь–октябрь открыт.",
+      "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comments-manifest.json"
     },
     {
       "subreddit": "ForbiddenLands",
@@ -632,7 +633,11 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-forbiddenlands-coverage.json",
-      "new_period_status": "november_archive_pending"
+      "new_period_status": "available_year_archive_reviewed_staged_in_queue",
+      "annual_work_status": "awaiting_prior_community",
+      "staged_november_archive_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
+      "staged_confirmed_independent_pairs": 0,
+      "staged_creator_projects": 1
     },
     {
       "subreddit": "HexCrawl",
@@ -852,21 +857,32 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json"
   ],
   "next": {
     "queue": 19,
     "subreddit": "DnD",
-    "procedure": "Продолжить ноябрьские комментарии r/DnD с 2026-11-02T00:00:00Z. Использовать проход и ID из журнала. Все ноябрьские окна постов закрыты. Затем закрыть декабрь–октябрь, сохраняя найденные примеры и проверяя дубли.",
+    "procedure": "Продолжить r/DnD с первого неполного окна 2026-11-03T17:22:19Z — 2026-11-03T17:35:44Z UTC. Переиспользовать ID архива и обе пограничные секунды. После десяти сохранённых разрывов догрузить 2026-11-08T06:00:00Z — 2026-12-01T00:00:00Z UTC, затем открытые окна декабря 2025 — октября 2026. r/ForbiddenLands подготовлен к применению после закрытия r/DnD.",
     "first_open_month": "2026-11",
     "first_open_window": {
-      "start_inclusive": "2026-11-02T00:00:00Z",
-      "end_exclusive": "2026-12-01T00:00:00Z",
+      "start_inclusive": "2026-11-03T17:22:19Z",
+      "end_exclusive": "2026-11-03T17:35:44Z",
+      "window_start": "2026-11-03T12:00:00Z",
+      "window_end_exclusive": "2026-11-03T18:00:00Z",
       "kind": "comments",
-      "resume_overlap_ids": [],
-      "reuse_manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json"
+      "resume_after_utc": "2026-11-03T17:22:18Z",
+      "resume_overlap_ids": [
+        "19s36ynp42jyc"
+      ],
+      "reverse_overlap_ids": [
+        "19s37k663h400"
+      ],
+      "reuse_manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comments-manifest.json"
     },
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json"
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json",
+    "next_community_prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1126,6 +1142,15 @@
         "rolling_status": "applied_deduplicated",
         "rolling_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-evidence.json",
         "rolling_unique_pair_delta": 0
+      },
+      {
+        "subreddits": [
+          "ForbiddenLands"
+        ],
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
+        "rolling_status": "staged_after_DnD",
+        "independent_author_tool_pairs_pending": 0,
+        "november_creator_projects": 1
       }
     ]
   },
@@ -1133,6 +1158,8 @@
   "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
-  "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json",
-  "current_dnd_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-evidence.json"
+  "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json",
+  "current_dnd_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-evidence.json",
+  "current_dnd_comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comments-manifest.json",
+  "current_dnd_conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comparison.json"
 }

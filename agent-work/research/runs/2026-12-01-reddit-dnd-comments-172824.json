@@ -1,0 +1,181 @@
+{
+  "status": "checkpoint",
+  "run_id": "2026-12-01-reddit-dnd-comments-172824",
+  "stage": "r/DnD, доступный архив комментариев ноября, неполное покрытие",
+  "last_successful_step": "Добавлено 20043 уникальных комментариев в просмотренный срез. Архив r/ForbiddenLands за ноябрь полностью собран и сверен с перекрытием декабря–октября.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "Поиск страницы комментариев r/DnD по временному окну",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "HTTP 422",
+  "stop_reason": "Ноябрьский корпус r/DnD большой. На нескольких интервалах повторились таймауты; после повтора часть окон закрыта, остаток имеет точные границы.",
+  "cause_status": "unknown",
+  "saved_refs": [
+    "agent-work/research/automation-health/2026-12-01-reddit-dnd-comments-172824-started.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comments-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-172824-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/runs/2026-12-01-reddit-dnd-comments-172824.json"
+  ],
+  "next_step": "Продолжить r/DnD с первого неполного окна 2026-11-03T17:22:19Z — 2026-11-03T17:35:44Z UTC. Переиспользовать ID архива и обе пограничные секунды. После десяти сохранённых разрывов догрузить 2026-11-08T06:00:00Z — 2026-12-01T00:00:00Z UTC, затем открытые окна декабря 2025 — октября 2026. r/ForbiddenLands подготовлен к применению после закрытия r/DnD.",
+  "needs_owner_action": false,
+  "task_id": "HX-RSR-001",
+  "branch": "agent-operations",
+  "started_at": "2026-12-01T17:28:24.812Z",
+  "ended_at": "2026-12-01T17:40:02.804Z",
+  "base_sha": "5835e7a57c7a4743f5ab0560c13c022b3d09077d",
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "selected": "Ровно один следующий открытый крупный срез r/DnD (#19). Ноябрьская выгрузка r/ForbiddenLands (#20) подготовлена параллельно, поскольку значительно меньше и доступна. Топ-20 отложен согласно приоритету владельца.",
+  "completion_condition": "Закрыть ноябрьские комментарии и сверить добавленные свидетельства; сохранить точный остаток при внешних таймаутах или крупном корпусе.",
+  "result": {
+    "DnD": {
+      "november_posts_reused": 4091,
+      "comments_new": 20043,
+      "november_archive_comments_retained": 22192,
+      "november_6h_windows_attempted": 25,
+      "november_6h_windows_closed": 15,
+      "first_open": {
+        "start_inclusive": "2026-11-03T17:22:19Z",
+        "end_exclusive": "2026-11-03T17:35:44Z",
+        "window_start": "2026-11-03T12:00:00Z",
+        "window_end_exclusive": "2026-11-03T18:00:00Z",
+        "kind": "comments",
+        "resume_after_utc": "2026-11-03T17:22:18Z",
+        "resume_overlap_ids": [
+          "19s36ynp42jyc"
+        ],
+        "reverse_overlap_ids": [
+          "19s37k663h400"
+        ]
+      },
+      "november_never_attempted": {
+        "start_inclusive": "2026-11-08T06:00:00Z",
+        "end_exclusive": "2026-12-01T00:00:00Z",
+        "kind": "comments"
+      },
+      "qualified_pair_count": 3,
+      "new_qualified_pairs": 0,
+      "all_screened_candidates": 83,
+      "supplementary_records": 18,
+      "registry_names_and_domain_pass": true,
+      "topic_pass": true,
+      "owner_domain_matches_in_acquired_rows": 0
+    },
+    "ForbiddenLands": {
+      "status": "staged_in_queue",
+      "annual_posts": 343,
+      "annual_comments": 3336,
+      "november_posts": 27,
+      "november_comments": 248,
+      "confirmed_independent_pairs": 0,
+      "november_creator_projects": 1
+    }
+  },
+  "comparison": {
+    "closed_communities": 18,
+    "planned_communities": 37,
+    "annual_pairs": 308,
+    "november_pairs": 18,
+    "annual_pairs_with_partial_DnD": 311,
+    "november_pairs_with_partial_DnD": 19,
+    "owner_product": {
+      "tool_id": "hexcrawl-ru",
+      "annual_current": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        2,
+        25,
+        36
+      ],
+      "annual_conditional": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        2,
+        25,
+        36
+      ]
+    }
+  },
+  "registry": {
+    "verified_external_total": 293,
+    "delta": 0
+  },
+  "automation_health_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "41c66e1c-ecb0-8331-9433-c5a4bf98a1b4",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T17:30:00Z",
+        "started_at": "2026-12-01T17:27:30.832104Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T17:28:14.534Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "26b97668-3880-8332-a096-90be72ef9095",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T17:00:00Z",
+        "started_at": "2026-12-01T16:57:33.400526Z",
+        "completed_at": "2026-12-01T17:06:39.598490Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+        }
+      },
+      "at": "2026-12-01T17:28:14.464Z"
+    }
+  ],
+  "automation_health_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "41c66e1c-ecb0-8331-9433-c5a4bf98a1b4",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T17:30:00Z",
+        "started_at": "2026-12-01T17:27:30.832104Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T17:40:02.699Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "26b97668-3880-8332-a096-90be72ef9095",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T17:00:00Z",
+        "started_at": "2026-12-01T16:57:33.400526Z",
+        "completed_at": "2026-12-01T17:06:39.598490Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+        }
+      },
+      "at": "2026-12-01T17:40:02.784Z"
+    }
+  ],
+  "active_game_ranking_change": false
+}
