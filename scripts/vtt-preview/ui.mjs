@@ -20,7 +20,6 @@ const join = get('join');
 const rotateLink = get('rotate-link');
 const closeAccess = get('close-access');
 const vectors = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
-const directionButtons = [];
 const key = ({q, r}) => `${q},${r}`;
 const catalog = await fetch('/engraving-catalog.json').then(response => response.json());
 const onboard = location.hash.slice(1);
@@ -197,14 +196,24 @@ function draw(next) {
       stroke: '#ffdc85', fill: 'none', 'stroke-width': 3, 'data-proposal': next.proposal, 'marker-end': 'url(#route-tip)'
     }));
   }
+  if (movement.getAttribute('aria-pressed') === 'true') {
+    const last = routePositions(next).at(-1) ?? next.position;
+    const visibleCells = new Set(next.cells.map(key));
+    for (const [dq, dr] of vectors) {
+      const q = last.q + dq, r = last.r + dr;
+      if (!visibleCells.has(key({q, r}))) continue;
+      const {x, y} = toPixel(q, r);
+      layer.append(shape('polygon', {points: hexPoints(x, y, HEX_SIZE - 2), fill: 'none',
+        stroke: '#f7dc6f', 'stroke-width': 2, 'stroke-dasharray': '4 3',
+        'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', 'data-vtt-next-hex': key({q, r})}));
+    }
+  }
   const hasPoi = next.pois.some(point => key(point) === key(next.position));
   layer.append(shape('circle', {cx: x, cy: y, r: hasPoi ? HEX_SIZE * .65 : 9,
     fill: hasPoi ? 'none' : '#ffdc85', stroke: hasPoi ? '#ffdc85' : '#654918',
     'stroke-width': hasPoi ? 2.5 : 1, 'data-party': ''}));
   map.replaceChildren(defs, layer);
-  directionButtons.forEach((icon, direction) => {
-    icon.setAttribute('transform', `rotate(${directionAngle(direction) + (next.rotated ? 90 : 0)} 10 10)`);
-  });
+
 }
 
 function drawTerrain(next) {
@@ -341,15 +350,8 @@ function drawPois(points, rotated) {
   return layer;
 }
 
-function directionAngle(direction) {
-  const [q, r] = vectors[direction];
-  const {x, y} = toPixel(q, r);
-  return Math.atan2(y, x) * 180 / Math.PI;
-}
-
 function setMoveEnabled(enabled) {
   movement.disabled = !enabled;
-  for (const button of get('choices').querySelectorAll('button')) button.disabled = !enabled;
 }
 
 async function isRevoked(response) {
@@ -465,6 +467,7 @@ function routePositions(state) {
 
 movement.addEventListener('click', () => {
   movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
+  if (view) draw(view);
 });
 
 map.addEventListener('click', event => {
@@ -481,23 +484,6 @@ map.addEventListener('click', event => {
   if (direction >= 0) void action('propose-route', {route: [...roomRoute(view), direction]});
 });
 
-vectors.forEach((_, direction) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.disabled = true;
-  button.dataset.direction = direction;
-  button.setAttribute('aria-label', `Предложить ход, направление ${direction + 1}`);
-  const icon = shape('svg', {viewBox: '0 0 20 20', width: 18, height: 18, 'aria-hidden': true});
-  const arrow = shape('path', {d: 'M3 10h13m-5 -5 5 5-5 5',
-    fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8,
-    'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-    transform: `rotate(${directionAngle(direction)} 10 10)`});
-  icon.append(arrow);
-  directionButtons.push(arrow);
-  button.append(icon);
-  button.addEventListener('click', () => void action('propose', {direction}));
-  get('choices').append(button);
-});
 confirm.addEventListener('click', () => void action('confirm'));
 cancel.addEventListener('click', () => void action('cancel'));
 rotateLink.addEventListener('click', () => void action('rotate-player-link', {expectedPlayerPath: view?.playerPath}));

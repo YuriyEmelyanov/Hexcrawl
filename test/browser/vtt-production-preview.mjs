@@ -1,3 +1,4 @@
+import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {buffer} from 'node:stream/consumers';
@@ -197,7 +198,7 @@ try {
     const applied = player.waitForResponse(response =>
       isState(response) && response.request().method() === 'POST');
     void applied.catch(() => {});
-    await player.locator('[data-direction="2"]').click();
+    await clickVttNeighbor(player, 2);
     await player.locator('#progress').filter({hasText: 'Отправка…'}).waitFor();
     assert.equal(await player.locator('#position').textContent(), '0,1');
     sendProposal();
@@ -227,6 +228,8 @@ try {
     await routeGuest.goto(playerLink);
     await waitPosition(routeGuest, '0,0');
     await master.getByRole('button', {name: /^(Перемещение|Movement)$/}).click();
+    assert.equal(await master.locator('[data-vtt-direction]').count(), 0);
+    assert.ok(await master.locator('[data-vtt-next-hex="0,1"]').count());
     const playerRoutes = [player, routeGuest].map(page => page.locator('polyline[data-proposal]'));
     for (const [index, cell] of ['0,1', '1,0', '0,0'].entries()) {
       const hex = master.locator(`polygon.hex[data-hex-key="${cell}"]:not(.candidate)`).first();
@@ -235,6 +238,7 @@ try {
       assert.ok(bounds);
       await master.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       const count = index + 2;
+      if (index === 0) await master.locator('[data-vtt-next-hex="1,0"]').waitFor();
       await Promise.all([master, player, routeGuest].map(page => page.waitForFunction(size => {
         const line = document.querySelector('[data-vtt-proposal] polyline, polyline[data-proposal]');
         return line?.getAttribute('points')?.trim().split(/\s+/).length === size;
@@ -341,7 +345,7 @@ try {
   assert.equal(Object.hasOwn(ordinaryFile, 'vttMaster'), false, 'ordinary map export has no master authority');
 
   await openRoom(restoredMaster);
-  await restoredMaster.locator('[data-vtt-direction="5"]').click();
+  await clickVttNeighbor(restoredMaster, 5);
   await restoredMaster.locator('[data-vtt-proposal="5"]').waitFor();
   await restoredMaster.locator('[data-vtt-confirm]').click();
   await Promise.all([waitPosition(restoredMaster, '0,1'), waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
@@ -567,7 +571,7 @@ try {
         if (fault === 'stale-revision') {
           const [proposal] = await Promise.all([
             guests[0].waitForResponse(response => isState(response) && response.request().method() === 'POST'),
-            guests[0].locator('[data-direction="0"]').click()
+            clickVttNeighbor(guests[0], 0)
           ]);
           assert.equal(proposal.status(), 200);
           const {view} = await proposal.json();

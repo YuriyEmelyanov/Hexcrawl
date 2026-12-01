@@ -18540,11 +18540,6 @@ export function App() {
   const vttPartyHex = !fineActive && confirmedVtt && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(confirmedVtt.position));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
-  const vttAngle = (direction: number) => {
-    const [q, r] = vttDirections[direction];
-    const {x, y} = toPixel(q, r);
-    return Math.atan2(y, x) * 180 / Math.PI;
-  };
   const vttRoute = vttView?.proposedRoute ?? (vttView?.proposal != null ? [vttView.proposal] : []);
   const vttRouteEnd = vttView ? vttRoute.reduce(({q, r}, direction) => {
     const [dq, dr] = vttDirections[direction];
@@ -18556,13 +18551,17 @@ export function App() {
     points.push({x: previous.x + x, y: previous.y + y});
     return points;
   }, [{x: vttPartyHex.x, y: vttPartyHex.y}]) : [];
+  const vttNextHexes = vttPlay && vttRouteMode && vttReady && vttRouteEnd
+    ? positionedHexes.hexes.filter(hex => hex.kind !== 'candidate' && vttDirections.some(([dq, dr]) =>
+      hex.key === hexKey({q: vttRouteEnd.q + dq, r: vttRouteEnd.r + dr})))
+    : [];
   const vttPartyHasPoi = Boolean(vttPartyHex && vttView?.pois?.some(point => hexKey(point) === vttPartyHex.key));
   const extendVttRoute = (event: MouseEvent<HTMLDivElement>) => {
     if (!vttRouteMode || !vttReady || !vttRouteEnd || riverDraftGesture.current?.moved) return;
     const polygon = (event.target as Element).closest('polygon.hex[data-hex-key]') ??
       document.elementsFromPoint(event.clientX, event.clientY).find(element => element.matches('polygon.hex[data-hex-key]'));
     const key = polygon?.getAttribute('data-hex-key');
-    if (!key) return;
+    if (!key || !vttNextHexes.some(hex => hex.key === key)) return;
     const [q, r] = key.split(',').map(Number);
     const direction = vttDirections.findIndex(([dq, dr]) => q === vttRouteEnd.q + dq && r === vttRouteEnd.r + dr);
     if (direction >= 0) void sendVttAction('propose-route', {route: [...vttRoute, direction]});
@@ -18609,16 +18608,8 @@ export function App() {
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
-      <button type="button" className="secondary" aria-pressed={vttRouteMode} disabled={!vttReady}
+      <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady}
         onClick={() => setVttRouteMode(active => !active)}>{language === 'ru' ? 'Перемещение' : 'Movement'}</button>
-      <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Направление хода' : 'Move direction'}>
-        {vttDirections.map((_, direction) => <button type="button" className="secondary" key={direction}
-          data-vtt-direction={direction} aria-label={(language === 'ru' ? 'Предложить ход ' : 'Propose move ') + (direction + 1)}
-          aria-pressed={vttReady && vttView?.proposal === direction} disabled={!vttReady || vttCommandBusy}
-          onClick={() => void sendVttAction('propose', {direction})}>
-          <span style={{display: 'inline-block', transform: `rotate(${vttAngle(direction) + (isMapRotated ? 90 : 0)}deg)`}}>→</span>
-        </button>)}
-      </div>
       <div className="control-block controls">
         <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
@@ -19339,6 +19330,9 @@ export function App() {
               <g transform={mapRotationTransform} pointerEvents="none">
                 {vttPlay && vttReady && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
                   <polygon key={h.key} points={hexPoints(h.x, h.y, HEX_SIZE)} fill="#192934" fillOpacity={vttSeen.has(h.key) ? .24 : .52}/>)}
+                {vttNextHexes.map(hex => <polygon key={hex.key} data-vtt-next-hex={hex.key}
+                  points={hexPoints(hex.x, hex.y, HEX_SIZE - 2)} fill="none" stroke="#f7dc6f"
+                  strokeWidth={2} vectorEffect="non-scaling-stroke" strokeDasharray="4 3"/>)}
                 {vttReady && vttView?.proposal != null && <g data-vtt-proposal={vttView.proposal}>
                   <defs><marker id="vtt-route-tip" viewBox="0 0 10 10" refX={10} refY={5}
                     markerWidth={4} markerHeight={4} orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffdc85"/></marker></defs>

@@ -1,3 +1,4 @@
+import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -51,7 +52,7 @@ try {
   const after=await state();
   assert.ok(after.revision>before.revision);
   assert.ok(after.pois.length>before.pois.length);
-  await guests[0].locator('[data-direction="0"]').click();
+  await clickVttNeighbor(guests[0], 0);
   await editor.getByRole('button',{name:/Подтвердить ход|Confirm move/}).click();
   for(const guest of guests) await guest.waitForFunction(()=>document.querySelector('#position')?.value==='0,1');
   assert.equal(editor.url(),originalUrl);
