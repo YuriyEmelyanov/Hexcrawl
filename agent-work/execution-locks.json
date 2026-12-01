@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 1231,
-  "state": "active",
+  "revision": 1232,
+  "state": "free",
   "owners": [
     {
       "task_id": "HX-RSR-001",
@@ -24,20 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "strategist_manager",
-      "run_id": "2026-12-01-strategist-HX078-production-route",
-      "claim_ref": "agent-work/claims/2026-12-01-strategist-HX078-production-route.json",
-      "branch": "agent-operations",
-      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "status": "active",
-      "generation": 1231,
-      "acquired_at": "2026-12-01T11:02:14.128Z",
-      "heartbeat_at": "2026-12-01T11:02:14.128Z",
-      "scope": "Предложение о боевом размещении принятого VTT, с DNS, проверкой и откатом."
     }
   ],
   "history": [
@@ -11304,6 +11290,27 @@
       "result_ref": "agent-work/research/runs/2026-12-01-reddit-pathfinder2e-103444.json",
       "result_commit_sha": "2b3bdf01f0d17a81f086de465e4cc6bf79cd5cf5",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "strategist_manager",
+      "run_id": "2026-12-01-strategist-HX078-production-route",
+      "claim_ref": "agent-work/claims/2026-12-01-strategist-HX078-production-route.json",
+      "branch": "agent-operations",
+      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "status": "completed",
+      "generation": 1231,
+      "acquired_at": "2026-12-01T11:02:14.128Z",
+      "heartbeat_at": "2026-12-01T11:02:14.128Z",
+      "scope": "Предложение о боевом размещении принятого VTT, с DNS, проверкой и откатом.",
+      "state": "completed",
+      "result_ref": "agent-work/results/2026-12-01-strategist-HX078-production-route.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-strategist-HX078-production-route-programmer.json",
+      "artifact_commit_sha": "b5baae2f0faa523761d6bedb4ca767a227ff92e6",
+      "completed_at": "2026-12-01T11:04:04.048Z",
+      "released_at": "2026-12-01T11:04:36.800Z",
+      "outcome": "production_route_proposed_awaiting_owner"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11325,22 +11332,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T11:02:14.128Z",
+  "updated_at": "2026-12-01T11:04:36.800Z",
   "programmer_slot": null,
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "strategist_manager",
-      "run_id": "2026-12-01-strategist-HX078-production-route",
-      "claim_ref": "agent-work/claims/2026-12-01-strategist-HX078-production-route.json",
-      "branch": "agent-operations",
-      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "status": "active",
-      "generation": 1231,
-      "acquired_at": "2026-12-01T11:02:14.128Z",
-      "heartbeat_at": "2026-12-01T11:02:14.128Z",
-      "scope": "Предложение о боевом размещении принятого VTT, с DNS, проверкой и откатом."
-    }
-  ]
+  "active_owners": []
 }
