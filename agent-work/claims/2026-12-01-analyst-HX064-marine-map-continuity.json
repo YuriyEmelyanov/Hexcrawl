@@ -9,7 +9,7 @@
   "acquired_at": "2026-12-01T16:08:31.249Z",
   "heartbeat_at": "2026-12-01T16:08:31.249Z",
   "lease_expires_at": "2026-12-01T18:08:31.249Z",
-  "status": "active",
+  "status": "completed",
   "stage": "Резерв аналитика. Сохранность существующей карты при морском продолжении.",
   "programmer_slot": false,
   "scope": [
@@ -19,5 +19,28 @@
     "agent-work/latest.json#latest_analyst_reserve"
   ],
   "schema_version": 1,
-  "execution_running": true
+  "execution_running": false,
+  "state": "completed",
+  "completed_at": "2026-12-01T16:09:52.530Z",
+  "result_ref": "agent-work/results/2026-12-01-analyst-HX064-marine-map-continuity.json",
+  "result_commit_sha": "4de32754e125c4f2de6064d8cbadd8d97b1809dc",
+  "next_step": "После завершения HX-BL-078 и ответов MARINE-Q01–Q06 перенести уточнения из резервного черновика в чистовую спецификацию.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T16:05:52.116Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "status": "checked",
+      "checked_at": "2026-12-01T16:09:32.493Z",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
 }
