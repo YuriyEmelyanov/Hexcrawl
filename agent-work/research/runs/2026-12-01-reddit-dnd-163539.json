@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "run_id": "2026-12-01-reddit-dnd-163539",
+  "stage": "r/DnD: ноябрьский архив постов закрыт, архив комментариев открыт",
+  "last_successful_step": "Догружены 3104 постов. Закрыты все 15 окон постов ноября. Проверено 2149 комментариев по датам. Подтверждён исторический случай Wonderdraft с фото.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "Поиск очередной страницы комментариев r/DnD по времени",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "HTTP 422",
+  "stop_reason": "Ноябрьские комментарии составляют крупный корпус. Текущий отрезок и деревья сохранены. Были повторные таймауты; дальнейшее окно имеет точный курсор.",
+  "cause_status": "unknown",
+  "saved_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-comparison.json"
+  ],
+  "next_step": "Продолжить ноябрьские комментарии r/DnD с 2026-11-02T00:00:00Z. Использовать проход и ID из журнала. Все ноябрьские окна постов закрыты. Затем закрыть декабрь–октябрь, сохраняя найденные примеры и проверяя дубли.",
+  "needs_owner_action": false,
+  "base_sha": "13b6fca7d762069d229a70a3b61472fd25979e42",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-dnd-163539-started.json",
+  "started_at": "2026-12-01T16:35:39.645Z",
+  "completed_at": "2026-12-01T16:42:26.352Z",
+  "previous_result_ref": "agent-work/research/runs/2026-12-01-reddit-wwn-dnd-152903.json",
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "selected_task": "Закрыть ноябрьские посты r/DnD и продвинуть проверку большого корпуса комментариев.",
+  "selection_rationale": "r/DnD остаётся первым открытым сообществом. Переиспользованы 987 постов и прошлые проверенные пары. Перенос следующего сообщества и формализация топ-20 уступают этому архивному проходу.",
+  "scope": {
+    "posts": 4091,
+    "posts_reused": 987,
+    "posts_new": 3104,
+    "closed_post_windows": 15,
+    "comments_contiguous": 2149,
+    "comment_window_closed": true,
+    "comment_context_unique": 314,
+    "comment_context_unique_outside_contiguous": 314,
+    "november_post_aggregate": 4087,
+    "november_comment_aggregate": 102058
+  },
+  "coverage_limits": [
+    "Посты за ноябрь: покрыты все 15 архивных окон по датам публикации. В листинге 4091 уникальных ID, агрегатор вернул 4087. Агрегатор приблизителен; причина расхождения не установлена.",
+    "Комментарии: исчерпание подтверждается только для диапазонов с закрытым курсором. Деревья пяти веток не заменяют сплошную выгрузку. В 1xseun9 есть свёрнутые ответы.",
+    "Декабрь–октябрь пока охвачен отдельными ветками. Исторические локаторы переиспользуются. Ноябрь 2025 исключён из рабочего периода.",
+    "Реестровый и тематический поиски выполнены по тексту доступного ноябрьского листинга. Удалённые записи и карты без текста/названия инструмента могут не атрибутироваться."
+  ],
+  "new_confirmed_historical_locator": {
+    "subreddit": "DnD",
+    "reddit_id": "1s65gkz",
+    "thread_id": "1s65gkz",
+    "parent_id": null,
+    "kind": "posts",
+    "author": "vincependrell",
+    "published_utc": "2026-03-28T16:48:45.000Z",
+    "month_utc": "2026-03",
+    "publication_epoch_utc": 1774716525,
+    "permalink": "https://www.reddit.com/r/DnD/comments/1s65gkz/",
+    "tool_id": "wonderdraft",
+    "tool_role": "Цифровая подготовка подложки региональной шестимильной гекс-карты",
+    "use_stage": "campaign_preparation",
+    "action": "В Wonderdraft сделал регион своей кампании: напечатал полотно с гексами, рельефом, дорогами и поселениями. Магнитные заслонки использовал в игре, автор сообщает о 50 сессиях. Сохранена UTC-дата публикации, изготовление было раньше.",
+    "l1_fit": "confirmed",
+    "independent": true,
+    "pair_key": "vincependrell|wonderdraft",
+    "access_level": "public_archive",
+    "supporting_sources": [
+      "https://i.redd.it/i9p0gw7eftrg1.jpeg",
+      "https://wonderdraft.net/"
+    ],
+    "counted_in_expansion": false,
+    "project_dedup_key": "vincependrell|verdant-homebrew-magnetic-map",
+    "in_game_use": "Печатная гекс-карта и съёмные магнитные крышки. Действия в редакторе во время игры не установлены.",
+    "current_snapshot_duplicate_of": null
+  },
+  "observations_outside_ranking": [
+    "Quest Cartographer оставлен на проверку, гекс-сценарий не доказан.",
+    "Toril Explorer сопоставлен с действующей записью Geospatial Grimoire."
+  ],
+  "totals": {
+    "annual": 308,
+    "november": 18,
+    "communities_reviewed": 18,
+    "communities_planned": 37,
+    "owner_rank": [
+      2,
+      25,
+      36
+    ],
+    "registry_total": 293,
+    "registry_delta": 0
+  },
+  "conditional": {
+    "annual": 311,
+    "november": 19,
+    "local_pairs": 3,
+    "new_known_pairs": [
+      "deedumdim|roll20-vtt",
+      "shadowpledge|gimp",
+      "vincependrell|wonderdraft"
+    ],
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-comparison.json"
+  },
+  "ranking_games_changed": false,
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "9ad7aa02-3884-8331-a66a-ae027a652cf4",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T16:30:00Z",
+          "started_at": "2026-12-01T16:34:44.541114Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T16:35:29.272Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "20e2626f-ee70-8327-8478-71a7369ef9ab",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T16:00:00Z",
+          "started_at": "2026-12-01T16:04:56.429808Z",
+          "completed_at": "2026-12-01T16:10:52.586929Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+          }
+        },
+        "at": "2026-12-01T16:35:29.105Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "9ad7aa02-3884-8331-a66a-ae027a652cf4",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T16:30:00Z",
+          "started_at": "2026-12-01T16:34:44.541114Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T16:42:24.652Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "20e2626f-ee70-8327-8478-71a7369ef9ab",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T16:00:00Z",
+          "started_at": "2026-12-01T16:04:56.429808Z",
+          "completed_at": "2026-12-01T16:10:52.586929Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+          }
+        },
+        "at": "2026-12-01T16:42:24.838Z"
+      }
+    ]
+  }
+}

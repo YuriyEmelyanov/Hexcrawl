@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — закрыты ноябрьские окна постов (4091 уникальных записей). Проверка комментариев продолжается с 2026-11-02T00:00:00Z. Подтверждены три локальные пары: GIMP, Roll20 и Wonderdraft. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-evidence.json) · [Условные места](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-163539-comparison.json).
+
 r/DnD — проверено 987 ноябрьских постов и 15 найденных тематическим поиском комментариев. Подтверждены подготовка региональных карт в GIMP и Roll20. Архив открыт. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-152903-evidence.json).
 
 r/WWN — доступный годовой архив проверен. Ноябрь: 12 постов и 96 комментариев. За год подтверждены 3 локальные пары. Новая пара: GeminiFactor пробовал наполнение карты в WWN World Builder. [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-evidence.json) · [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-coverage.json).
