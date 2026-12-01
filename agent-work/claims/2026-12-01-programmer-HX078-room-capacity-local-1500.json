@@ -10,11 +10,11 @@
   "generation": 1238,
   "acquired_at": "2026-12-01T12:01:00.136Z",
   "heartbeat_at": "2026-12-01T12:01:00.136Z",
-  "status": "active",
+  "status": "completed",
   "programmer_slot": true,
   "scope": "Только локальный замер точного пакета, покрытие 1 и 5 комнат, границы хранения и отдельный результат.",
-  "state": "capacity_measurement_in_progress",
-  "execution_running": true,
+  "state": "completed",
+  "execution_running": false,
   "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-room-release-and-capacity.json",
   "handoff_input_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-room-lifecycle-capacity-programmer.json",
   "automation_health": {
@@ -26,7 +26,17 @@
       "method": "automations.peek"
     },
     "end": {
-      "status": "pending"
-    }
-  }
+      "checked_at": "2026-12-01T12:06:08.566Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "outcome": "room_capacity_local_verified_waiting_finish_export_choice",
+  "completed_at": "2026-12-01T12:07:04.559Z",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-room-capacity-local-1500-analyst.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/room-capacity-local-a8fa77f/verification.json"
 }
