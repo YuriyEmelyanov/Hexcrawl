@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-programmer-HX078-PR522-production-cutover",
+  "run_id": "2026-12-01-programmer-HX078-DNS-TXT-validation",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "production_domain_binding_prepared_awaiting_reg_ru_sign_in",
+  "status": "production_txt_verified_hostname_active_tls_pending_cutover",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -63,9 +63,9 @@
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
-  "result_path": "agent-work/results/2026-12-01-programmer-HX078-PR522-production-cutover.json",
+  "result_path": "agent-work/results/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Войти в кабинет Рег.ру с правом редактирования зоны hexcrawl.ru. Внести две TXT-записи для валидации, сверить результат в DNS и Sites, затем выполнить согласованный публичный выпуск и смену только CNAME app с проверкой HTTPS и игрового сценария. При сбое вернуть сохранённый CNAME GitHub Pages.",
+  "next_step": "В согласованное окно получить авторизованный доступ к Рег.ру, ещё раз сверить статус сертификата и точную версию Sites. Открыть игровой доступ в Sites и изменить CNAME только у app на выданную цель. Если сертификат завершает валидацию при смене CNAME, проверять HTTPS и принятый пакет до успешного браузерного сценария. При сбое вернуть сохранённый CNAME GitHub Pages.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,7 +158,7 @@
   "score_update_task_id": "HX-BL-074",
   "score_update_release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
-  "role_selection_reason": "Прямое разрешение владельца на выпуск принятого PR №522 на app.hexcrawl.ru.",
+  "role_selection_reason": "Прямое сообщение владельца о добавленных TXT открыло штатную проверку выданной привязки.",
   "score_update_result_ref": "agent-work/results/2026-11-27-reviewer-PR520-score-1446.json",
   "score_update_completed_at": "2026-11-27T11:48:51.340Z",
   "score_update_delta": 0.4938271604938272,
@@ -173,14 +173,14 @@
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
       "status": "checked",
-      "is_enabled": true,
-      "checked_at": "2026-12-01T13:30:28.453Z",
-      "method": "automations.peek"
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T14:26:16.408Z",
+      "is_enabled": true
     },
     "end": {
       "status": "checked",
       "method": "automations.peek",
-      "checked_at": "2026-12-01T13:35:12.554Z",
+      "checked_at": "2026-12-01T14:30:19.976Z",
       "is_enabled": true
     },
     "restoration_attempted": false,
@@ -789,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T13:37:13.424Z",
+  "updated_at": "2026-12-01T14:32:52.557Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1045,7 +1045,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/preflight.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/txt-validation.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1422,7 +1422,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-production-cutover-registrar-access.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-DNS-TXT-validation-cname-cutover.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2461,7 +2461,7 @@
   },
   "next_approved_stage_handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
   "authorization_status": "Approved F1 implemented; independent review of exact SHA is next.",
-  "completed_at": "2026-12-01T13:36:17.016Z",
+  "completed_at": "2026-12-01T14:31:06.975Z",
   "score_changed": false,
   "next_stage_id": "POI-OPEN-COARSE",
   "score_evidence_updated": true,
@@ -6017,7 +6017,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-production-cutover.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7374,7 +7374,7 @@
       }
     ]
   },
-  "current_role_result": "Разрешение владельца записано. Привязка app.hexcrawl.ru к принятой версии Sites создана и ожидает DNS. Получены точные CNAME и две TXT-записи. Сохранено значение CNAME для отката. Редактирование зоны остановилось на форме входа Рег.ру.",
+  "current_role_result": "Обе TXT-записи владельца проверены. Провайдер Sites подтвердил имя хоста, сертификат ожидает валидации. app продолжает работать через Pages. Для последнего этапа нужны доступ в Рег.ру и согласованная смена CNAME вместе с открытием гостевого доступа.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
   "execution_running": false,
@@ -7835,7 +7835,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-production-cutover-registrar-access.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-DNS-TXT-validation-cname-cutover.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -10045,7 +10045,7 @@
     }
   },
   "updated_on": "2026-11-20",
-  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-PR522-production-cutover.json",
+  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
   "latest_programmer_result_ref": "agent-work/results/2026-11-29-programmer-HX078-sites-signin-0400.json",
   "source_sha": "3c577a034125d2c3d117347a0fdebe1b2f212ae7",
   "source_pr": 519,
@@ -10490,7 +10490,7 @@
     "release_approved": false,
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-unified-grid-correction.json"
   },
-  "completed_claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-PR522-production-cutover.json",
+  "completed_claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
   "actual_UI": {
     "head_sha": "3344159406c3619bc3903e7185f7b0a5c4d13de5",
     "shown_in_chat": true,
@@ -10794,7 +10794,7 @@
     "result_path": "agent-work/results/2026-11-12T2302-analyst-ONE-MILE1-C02-C05.json",
     "next_step": "Программист в следующем штатном запуске исправляет только визуальные типы переходов OM-C02 и тип перед именем POI OM-C05 по OM-C-PRESENT1 в PR503/отдельной ветке отd419. Без изменения русел/ширины/размеров/якорей/сохранений. Не закрывать весь HX-FB-023: C01/03/04/06/07/08 и геометрическая частьC02 остаются на отдельном аналитическом этапе; публикация запрещена. После новогоSHA — независимая проверка."
   },
-  "substage": "PRODUCTION-DOMAIN-BINDING",
+  "substage": "PRODUCTION-DNS-TXT-VALIDATION",
   "bounded_implementation_complete": true,
   "score_evidence_ref": "agent-work/evidence/HX-BL-078/map-write-guards-a8fa77f/score-evidence.json",
   "ui_actual_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
@@ -11255,7 +11255,7 @@
     "head_sha": "33b362caeb536a265f30323fdf0e942b481306b1",
     "status": "checkpoint_saved_GEO2_finite_water_in_progress"
   },
-  "next_step_authorization": "authorized_awaiting_registrar_authenticated_session",
+  "next_step_authorization": "authorized_awaiting_dns_cname_cutover",
   "activation": false,
   "latest_GEO2_storage_verification": {
     "source_head": "cea2f93266913303833ef09477bc8f0c33be63d3",
@@ -13493,7 +13493,7 @@
   "source_work_remaining_confirmed_blockers": [],
   "scope_interview_gate": "Not required for the existing approved GEO2-v2 implementation under explicit owner direction; new release-boundary drafts were not adopted as a mandatory gate.",
   "release_ready": false,
-  "confirmed_publication_blocker": "HX078-PRODUCTION-REG-RU-SIGN-IN",
+  "confirmed_publication_blocker": "HX078-PRODUCTION-CNAME-CUTOVER",
   "remaining_forecast": {
     "runs": [
       2,
@@ -13596,7 +13596,7 @@
     "old_queues_superseded": true,
     "updated_at": "2026-11-15T20:46:38.231Z"
   },
-  "execution_state": "production_domain_binding_prepared_awaiting_reg_ru_sign_in",
+  "execution_state": "production_txt_verified_hostname_active_tls_pending_cutover",
   "latest_PR503_score": {
     "result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json",
     "release_sha": "b7d0a5637ac5980efc8b91ed425dd7bab5577c8f",
@@ -14598,12 +14598,12 @@
       "release_authorized": false
     }
   ],
-  "task_status": "production_domain_bound_pending_dns",
-  "current_result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-production-cutover.json",
-  "result_commit_sha": "43b5007d24ea91ad6349cbabdde10fe534b832bd",
+  "task_status": "production_txt_verified_cname_pending",
+  "current_result_ref": "agent-work/results/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
+  "result_commit_sha": "d9b3625a986ff442385f4073df157d28fc0eac2f",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
-  "execution_lock_generation": 1251,
+  "execution_lock_generation": 1256,
   "execution_lock_released": true,
   "acceptance_trace_ref": "agent-work/evidence/HX-BL-021-F1/review-7b6f908/review.json",
   "accepted_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
@@ -16078,7 +16078,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "execution_lock_release_commit": "088758ea443bdaf4e6bf066a21905d6ae9409d19",
+  "execution_lock_release_commit": "002cdb8031e92478cb173df4f7731af84265f451",
   "ci_checkout": "e5a1f57c7ea8f45a4c61a06a5a39c50ba8d59b55",
   "measurements_ref": "agent-work/results/2026-11-22T2258-reviewer-HX061.json",
   "visual_ref": "agent-work/evidence/HX-BL-061-F1/a9253b2/bridge-mouth.jpg",
@@ -21027,7 +21027,7 @@
   },
   "claim_generation": 1216,
   "claim_status": "completed",
-  "execution_registry_revision": 1252,
+  "execution_registry_revision": 1258,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
     "verdict": "changes_requested",
@@ -23235,8 +23235,8 @@
     "domain_id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
     "hostname": "app.hexcrawl.ru",
     "status": "pending",
-    "provider_status": "pending",
-    "ssl_status": "initializing",
+    "provider_status": "active",
+    "ssl_status": "pending_validation",
     "validation_records": [
       {
         "record_type": "TXT",
@@ -23265,21 +23265,23 @@
       ],
       "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
       "verified_https_status": 200
-    }
+    },
+    "txt_dns_verified": true,
+    "txt_verified_at": "2026-12-01T14:31:06.975Z",
+    "sites_last_checked": "2026-12-01T14:30:16.529228+00:00"
   },
   "production_cutover_authorized": true,
   "production_cutover_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
-  "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-production-cutover.json",
-  "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/preflight.json",
-  "production_cutover_status": "binding_pending_reg_ru_sign_in",
+  "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-DNS-TXT-validation.json",
+  "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/txt-validation.json",
+  "production_cutover_status": "txt_verified_cname_cutover_pending",
   "production_blocker": {
-    "id": "HX078-PRODUCTION-REG-RU-SIGN-IN",
+    "id": "HX078-PRODUCTION-CNAME-CUTOVER",
     "status": "blocked_external",
-    "summary": "Доступ к редактированию DNS-зоны hexcrawl.ru требует входа владельца в Рег.ру. В доступной сессии открылась форма с логином и паролем, авторизованного кабинета нет.",
-    "registrar": "Рег.ру",
-    "access_page": "https://www.reg.ru/user/account/",
-    "required_capability": "Авторизованная сессия владельца с правом управления зоной hexcrawl.ru",
-    "separate_release_approval_required": false
+    "summary": "Две TXT подтверждены владельцем и публичными резолверами. Для смены CNAME нужен кабинет Рег.ру, в доступной сессии открыта форма входа. Сертификат Sites ещё в состоянии pending_validation, гостевой доступ для текущего проекта закрыт до согласованного переключения.",
+    "target": "custom-domains.chatgpt.site.",
+    "rollback": "yuriyemelyanov.github.io.",
+    "no_additional_release_approval_required": true
   },
   "latest_analyst_reserve": {
     "run_id": "2026-12-01-analyst-HX078-DNS-zone-handoff",
