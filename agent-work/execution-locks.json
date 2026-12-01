@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 1225,
-  "state": "active",
+  "revision": 1226,
+  "state": "free",
   "owners": [
     {
       "task_id": "HX-RSR-001",
@@ -24,21 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-PR522-pilot-a8fa77f",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-      "generation": 1225,
-      "acquired_at": "2026-12-01T10:25:46.732Z",
-      "heartbeat_at": "2026-12-01T10:25:46.732Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Выкладка согласованного пакета в существующий пилот Sites с текущей аудиторией и проверка доступных этапов."
     }
   ],
   "history": [
@@ -11236,6 +11221,28 @@
       "artifact_commit_sha": "11f6f410b685b45ff930326de31284784ece0c15",
       "completed_at": "2026-12-01T10:17:03.708Z",
       "released_at": "2026-12-01T10:17:42.702Z"
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-PR522-pilot-a8fa77f",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
+      "branch": "agent/hx078-f11-resume",
+      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+      "generation": 1225,
+      "acquired_at": "2026-12-01T10:25:46.732Z",
+      "heartbeat_at": "2026-12-01T10:25:46.732Z",
+      "status": "completed",
+      "programmer_slot": true,
+      "scope": "Выкладка согласованного пакета в существующий пилот Sites с текущей аудиторией и проверка доступных этапов.",
+      "state": "completed",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f-reviewer.json",
+      "artifact_commit_sha": "0de3ca8d29e44e861083ee85695239e5c1e06a62",
+      "completed_at": "2026-12-01T10:33:04.326Z",
+      "released_at": "2026-12-01T10:33:35.291Z",
+      "outcome": "sites_pilot_deployed_guest_access_blocked"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11257,37 +11264,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T10:25:46.732Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-01-programmer-HX078-PR522-pilot-a8fa77f",
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
-    "branch": "agent/hx078-f11-resume",
-    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-    "generation": 1225,
-    "acquired_at": "2026-12-01T10:25:46.732Z",
-    "heartbeat_at": "2026-12-01T10:25:46.732Z",
-    "status": "active",
-    "programmer_slot": true,
-    "scope": "Выкладка согласованного пакета в существующий пилот Sites с текущей аудиторией и проверка доступных этапов."
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-PR522-pilot-a8fa77f",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-      "generation": 1225,
-      "acquired_at": "2026-12-01T10:25:46.732Z",
-      "heartbeat_at": "2026-12-01T10:25:46.732Z",
-      "status": "active",
-      "programmer_slot": true,
-      "scope": "Выкладка согласованного пакета в существующий пилот Sites с текущей аудиторией и проверка доступных этапов."
-    }
-  ]
+  "updated_at": "2026-12-01T10:33:35.291Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
