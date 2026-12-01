@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "run_id": "2026-12-02-programmer-HX078-mixed-visibility",
+  "status": "release_2_mixed_visibility_verified",
+  "stage_id": "VTT-RELEASE-2",
+  "selection_reason": "Штатный готовый этап по приоритету владельца для VTT. Свободное владение подтверждено перед CAS claim; вопрос о рельефе от этапа не зависит.",
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-mixed-visibility.json",
+    "generation": 1306,
+    "previous_head_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
+    "tree_sha": "7f2a45a8cabc78ca334391447cc73882e142fe57"
+  },
+  "completed_at": "2026-12-01T22:11:44.246Z",
+  "result": "Мастер выделяет гексы, дороги, реки и точки интереса на карте и показывает или скрывает весь выбор одной командой. Результат проверен у двух гостей; повторный показ по умолчанию восстанавливает «Авто».",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-mixed-visibility.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/85619e7/verification.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-mixed-visibility-continue.json",
+  "next_role": "programmer",
+  "next_step": "Продолжить PR №524 от 85619e7: реализовать сохранение последнего видимого состояния и режимы «Сейчас» / «Сейчас и ранее». Затем проверить гостевой вид мастера и восстановление комнаты. VTT2-Q02 относится к промежуточному рельефу.",
+  "test_change_summary": {
+    "base_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
+    "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node VTT routes",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Атомарность, полномочия мастера, сохранение overrides и отсутствие внутренних ключей в гостевых данных",
+        "reuse_or_new_reason": "Отдельный контракт групповой команды; существующие тесты перемещения и восстановления проверяют другие операции"
+      },
+      {
+        "suite": "production HTTPS browser",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Общий сеанс мастера и двух гостей на существующей карте",
+        "reuse_or_new_reason": "Расширен существующий сквозной сценарий комнаты"
+      }
+    ],
+    "count_source": "Сравнение 499a184..85619e7 по логическим Node cases и верхнеуровневому сквозному сценарию HTTPS"
+  },
+  "checks_status": "local_https_and_sites_build_passed",
+  "review_ready": false,
+  "publication_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T22:02:27.588Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T22:11:44.246Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}
