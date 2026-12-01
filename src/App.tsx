@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -15955,14 +15955,14 @@ export function App() {
 
   const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
-  const vttCachedRoom = useRef<{identity: string; masterKey: string}>();
+  const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
   const vttRecoveryTarget = useRef<{
     sourceIdentity: string; save: HexcrawlSaveData; masterKey: string; stagedKeyAtSelection?: string;
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
-    position: AxialHex; revision: number; proposal: number | null; rotated: boolean; mapMode: string;
+    position: AxialHex; revision: number; proposal: number | null; rotated: boolean; mapMode: string; mapVersion: string;
     currentKeys: string[]; history: string[]; playerPath: string | null; playerUrl?: string;
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -15984,7 +15984,7 @@ export function App() {
     }
   };
   const [vttCommandBusy, setVttCommandBusy] = useState(false);
-  const [vttCommandError, setVttCommandError] = useState(false);
+  const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit'>(false);
   const vttCommand = useRef(false);
   const acceptVttView = (key: string, view: LiveRoomView) => {
     if (activeVttKey.current !== key) return;
@@ -16043,6 +16043,12 @@ export function App() {
   };
   const vttMapIdentity = (save: ReturnType<typeof createSaveData>) =>
     JSON.stringify([save.ui.generationMode, !!save.ui.knaveEnabled, !!save.ui.crowsEnabled, vttNativeSave(save).map]);
+  const vttMapVersion = async (save: HexcrawlSaveData) => {
+    const {generationMode, crowsEnabled, knaveEnabled, isMapRotated} = save.ui;
+    const mode = generationMode === 'mythic' ? 'mythic' : crowsEnabled ? 'crows' : knaveEnabled ? 'knave' : 'classic';
+    const digest = await vttDigest(JSON.stringify([mode, save.map]));
+    return digest + ':' + Number(isMapRotated === true);
+  };
   const vttAvailable = vttPreview && !fineActive && !automaticFinePreparing && (!editMode || !!vttKey);
   const vttStartHex = vttAvailable && selectedHex && positionedHexes.hexes.some(h => h.key === hexKey(selectedHex) && h.kind !== 'candidate')
     ? selectedHex : null;
@@ -16112,8 +16118,10 @@ export function App() {
   };
 
   const cacheVttMap = async (save: HexcrawlSaveData, masterKey: string, isCurrent = () => true,
-    selection: Parameters<typeof writeVttMap>[4] = 'launch', revision?: number) => {
+    selection: Parameters<typeof writeVttMap>[4] = 'launch', revision?: number, mapVersion?: string) => {
     if (!vttPreview || !isCurrent()) return false;
+    const binding = {identity:vttMapIdentity(save), masterKey, mapVersion:mapVersion ?? await vttMapVersion(save)};
+    if (!isCurrent()) return false;
     let saved = true;
     try {
       await writeVttMap(vttPreview.url, save, masterKey, isCurrent, selection, revision);
@@ -16125,19 +16133,19 @@ export function App() {
       saved = false;
     }
     if (!isCurrent()) return false;
-    vttCachedRoom.current = {identity: vttMapIdentity(save), masterKey};
+    vttCachedRoom.current = binding;
     setVttCacheStatus(saved ? 'idle' : 'write-error');
     return saved;
   };
 
   const requestVttRoom = (url: string, save: HexcrawlSaveData, position: AxialHex, masterKey?: string,
-    {verifyOnly, editRevision, resolveEditRevision}: {verifyOnly?: boolean; editRevision?: number; resolveEditRevision?: number} = {}) =>
+    {verifyOnly, editRevision, editBase, editId}: {verifyOnly?: boolean; editRevision?: number; editBase?: string; editId?: string} = {}) =>
     fetch(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
-      ...(resolveEditRevision !== undefined || editRevision !== undefined ? {signal: AbortSignal.timeout(8000)} : {}),
+      ...(editRevision !== undefined ? {signal: AbortSignal.timeout(8000)} : {}),
       body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
-        editRevision, resolveEditRevision,
+        editRevision, editBase, editId,
         ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
         crossingArtworkVersion: 4, routes: captureVttRoutes(), marks: captureVttMarks(),
         pois: captureVttPois(), masterLines: captureVttMasterLines()
@@ -16149,12 +16157,15 @@ export function App() {
     if (!edit || !isCurrent()) return;
     const {save} = edit;
     assertHexcrawlSaveData(save);
-    const response = await requestVttRoom(url, save, edit.before.position, masterKey,
-      {verifyOnly:true, resolveEditRevision:edit.before.revision});
+    const resolveEdit = {revision:edit.before.revision, ...(edit.hasReceipt ? {id:edit.id} : {legacyMapVersion:await vttMapVersion(save)})};
+    const response = await fetch(new URL('/open', url), {
+      method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
+      signal:AbortSignal.timeout(8000), body:JSON.stringify({resolveEdit})
+    });
     if (!response.ok) throw new Error('Unable to check pending map edit');
     const {masterPath, applied, view} = await response.json() as {masterPath: string; applied: boolean; view: LiveRoomView};
     if (masterPath !== '/master#' + masterKey || typeof applied !== 'boolean' ||
-      !Number.isSafeInteger(view?.revision) || view.revision <= edit.before.revision ||
+      typeof view?.mapVersion !== 'string' || !Number.isSafeInteger(view.revision) || view.revision <= edit.before.revision ||
       (applied && view.rotated !== (save.ui.isMapRotated === true))) throw new Error('Unexpected map edit outcome');
     if (!isCurrent()) return;
     const finished = await finishVttMapEdit(url, masterKey, edit.id, applied ? view.revision : undefined);
@@ -16210,6 +16221,7 @@ export function App() {
 
   const sendVttAction = async (kind: string, options = {}) => {
     if (!vttPreview || !vttKey || !vttView || !vttConnected || vttCommand.current) return;
+    if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
     vttCommand.current = true;
     setVttCommandBusy(true);
     setVttCommandError(false);
@@ -16247,34 +16259,51 @@ export function App() {
           acceptVttView(vttKey, recovered.view);
           if (recovered.applied) {
             const confirmed = vttMapIdentity(recovered.save);
-            vttCachedRoom.current = {identity:confirmed, masterKey:vttKey};
             if (confirmed !== identity || recovered.view.rotated !== (save.ui.isMapRotated === true)) {
-              setVttCommandError(true);
+              setVttCommandError('map-changed');
               return;
             }
+            vttCachedRoom.current = {identity:confirmed, masterKey:vttKey, mapVersion:recovered.view.mapVersion};
           }
         }
         const view = recovered?.view ?? vttView;
+        const editBase = vttCachedRoom.current?.mapVersion;
+        if (view && view.mapVersion !== editBase) {
+          setVttPlay(false);
+          setVttCommandError('map-changed');
+          return;
+        }
         if (vttCachedRoom.current?.identity === identity && (!view || save.ui.isMapRotated === view.rotated)) {
           setVttPlay(true);
           return;
         }
-        if ((!vttConnected && !recovered) || !view) return;
+        if ((!vttConnected && !recovered) || !view || !editBase) return;
         const {revision: roomRevision, position, rotated, mapMode, history} = view;
-        const edit = {id:crypto.randomUUID(), save, before:{schema:1 as const, revision:roomRevision, position, rotated, mapMode, history}};
+        const edit = {id:crypto.randomUUID(), hasReceipt:true as const, save,
+          before:{schema:1 as const, revision:roomRevision, position, rotated, mapMode, history}};
         if (!await stageVttMapEdit(url, vttKey, edit)) throw new Error('Another map edit is awaiting confirmation');
         if (!isCurrent()) {
           await finishVttMapEdit(url, vttKey, edit.id);
           return;
         }
-        const reply = await requestVttRoom(url, save, position, vttKey, {editRevision:roomRevision});
-        if (!reply.ok) throw new Error('Map edit not applied');
+        const reply = await requestVttRoom(url, save, position, vttKey, {editRevision:roomRevision, editBase, editId:edit.id});
+        if (!reply.ok) {
+          if ([400, 409, 413].includes(reply.status)) {
+            await finishVttMapEdit(url, vttKey, edit.id);
+            if (activeVttKey.current !== vttKey) return;
+            const failure = await reply.json().catch(() => undefined);
+            setVttCommandError(failure?.code === 'map-changed' ? 'map-changed' : reply.status === 409 ? true : 'invalid-edit');
+            return;
+          }
+          throw new Error('Map edit confirmation unavailable');
+        }
         const {masterPath, view: confirmedView} = await reply.json() as {masterPath: string; view: LiveRoomView};
         if (masterPath !== '/master#' + vttKey || confirmedView?.revision !== roomRevision + 1 ||
+            typeof confirmedView.mapVersion !== 'string' ||
             confirmedView.rotated !== (save.ui.isMapRotated === true)) throw new Error('Unexpected map edit confirmation');
         if (!await finishVttMapEdit(url, vttKey, edit.id, confirmedView.revision)) throw new Error('Map edit was checked in another tab');
         acceptVttView(vttKey, confirmedView);
-        if (activeVttKey.current === vttKey) vttCachedRoom.current = {identity, masterKey:vttKey};
+        if (activeVttKey.current === vttKey) vttCachedRoom.current = {identity, masterKey:vttKey, mapVersion:confirmedView.mapVersion};
         if (isCurrent()) setVttPlay(true);
       });
     } catch {
@@ -16408,7 +16437,7 @@ export function App() {
           return;
         }
         if (recovered?.applied) {
-          vttCachedRoom.current = {identity:vttMapIdentity(recovered.save), masterKey};
+          vttCachedRoom.current = {identity:vttMapIdentity(recovered.save), masterKey, mapVersion:recovered.view.mapVersion};
           vttRecoveryTarget.current = undefined;
           applySavedDocument(prepareSavedDocument(recovered.save), false);
           attachVttRoom(masterKey);
@@ -16455,7 +16484,7 @@ export function App() {
         return;
       }
       if (!response?.ok) throw new Error('Unable to open room');
-      const {masterPath, activationExpiresAt, revision: roomRevision, snapshot} = await response.json();
+      const {masterPath, activationExpiresAt, revision: roomRevision, snapshot, mapVersion} = await response.json();
       const openedKey = typeof masterPath === 'string' && /^\/master#([A-Za-z0-9_-]{32})$/.exec(masterPath)?.[1];
       if (!openedKey || (masterKey && openedKey !== masterKey)) throw new Error('Unexpected master room');
       if (!masterKey) unclaimedKey = openedKey;
@@ -16477,11 +16506,22 @@ export function App() {
       unclaimedKey = undefined;
       const immediateCreation = !masterKey && !Number.isSafeInteger(activationExpiresAt);
       if (pinned || profileRecovery) vttStagedRoom.current = undefined;
+      const boundVersion = isVttSnapshot(snapshot) && 'mapVersion' in snapshot ? snapshot.mapVersion : mapVersion;
+      const roomRotated = typeof boundVersion === 'string' ? boundVersion.endsWith(':1') : save.ui.isMapRotated;
+      if (save.ui.isMapRotated !== roomRotated) {
+        save = {...save, ui:{...save.ui, isMapRotated:roomRotated}};
+        if (replacement) {
+          assertHexcrawlSaveData(save);
+          replacement = prepareSavedDocument(save);
+        }
+      }
       await cacheVttMap(save, openedKey, isCurrent, immediateCreation ? 'explicit' : 'launch',
-        isVttSnapshot(snapshot) ? snapshot.revision : Number.isSafeInteger(roomRevision) ? roomRevision : undefined);
+        isVttSnapshot(snapshot) ? snapshot.revision : Number.isSafeInteger(roomRevision) ? roomRevision : undefined,
+        typeof boundVersion === 'string' ? boundVersion : undefined);
       if (discardSupersededLaunch()) return;
       vttRecoveryTarget.current = undefined;
       if (replacement) applySavedDocument(replacement, false);
+      else if (typeof roomRotated === 'boolean') setIsMapRotated(roomRotated);
       attachVttRoom(openedKey);
       setVttImportIsOlder(false);
       setVttLaunchStatus('idle');
@@ -16515,7 +16555,11 @@ export function App() {
       if (!response.ok) throw new Error('Room snapshot unavailable');
       const snapshot: unknown = await response.json();
       if (!isVttSnapshot(snapshot)) throw new Error('Invalid room snapshot');
-      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot}};
+      const {mapVersion, ...confirmed} = snapshot as VttRoomSnapshot & {mapVersion?: string};
+      if (mapVersion !== room.mapVersion || snapshot.rotated !== (save.ui.isMapRotated === true)) {
+        throw new Error('Room map is out of date');
+      }
+      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot:confirmed}};
       const blob = new Blob([JSON.stringify(privateSave, null, 2)], {type: 'application/json;charset=utf-8'});
       downloadBlob(blob, `${EXPORT_FILE_PREFIX}-vtt-master-${getTimestampForFilename()}.json`);
     } catch {
@@ -16539,13 +16583,49 @@ export function App() {
       if (masterPath !== '/master#' + layer.masterKey || !isVttSnapshot(snapshot)) throw new Error('Unexpected master room');
 
       await saveConfirmedVtt(layer.masterKey, snapshot);
-      await cacheVttMap(save, layer.masterKey, undefined, 'explicit', snapshot.revision);
+      const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
+      const version = 'mapVersion' in snapshot && typeof snapshot.mapVersion === 'string' ? snapshot.mapVersion : undefined;
+      await cacheVttMap(aligned, layer.masterKey, undefined, 'explicit', snapshot.revision, version);
+      setIsMapRotated(snapshot.rotated);
       vttPendingImport.current = undefined;
       attachVttRoom(layer.masterKey);
       setVttImportIsOlder(snapshot.revision > layer.snapshot.revision);
       setVttLaunchStatus('idle');
     } catch {
       setVttLaunchStatus('restore-unavailable');
+    }
+  };
+
+  const loadLatestVttMap = async () => {
+    if (!vttPreview || !vttKey || !vttView || vttCommand.current || mutationBlocked()) return;
+    const url = vttPreview.url;
+    const revision = documentRevision.current;
+    const isCurrent = () => activeVttKey.current === vttKey && documentRevision.current === revision;
+    vttCommand.current = true;
+    setVttCommandBusy(true);
+    try {
+      await withVttMapEditLock(url, vttKey, async () => {
+        const binding = parseVttMapBinding(await readVttRoomMap(url, vttKey));
+        if (!binding || !isCurrent()) return;
+        const {save} = binding;
+        assertHexcrawlSaveData(save);
+        const version = await vttMapVersion(save);
+        const response = await requestVttRoom(url, save, vttView.position, vttKey, {verifyOnly:true});
+        if (!response.ok) throw new Error('Room map does not match the saved copy');
+        const {masterPath, snapshot} = await response.json();
+        if (masterPath !== '/master#' + vttKey || !isVttSnapshot(snapshot) ||
+            !('mapVersion' in snapshot) || snapshot.mapVersion !== version) throw new Error('Room map does not match the saved copy');
+        if (!isCurrent()) return;
+        applySavedDocument(prepareSavedDocument(save), false);
+        vttCachedRoom.current = {identity:vttMapIdentity(save), masterKey:vttKey, mapVersion:version};
+        setVttCommandError(false);
+        setVttPlay(true);
+      });
+    } catch {
+      if (isCurrent()) setVttCommandError('map-changed');
+    } finally {
+      vttCommand.current = false;
+      setVttCommandBusy(false);
     }
   };
 
@@ -16726,7 +16806,9 @@ export function App() {
           try {
             const roomSave = record.save;
             assertHexcrawlSaveData(roomSave);
-            vttCachedRoom.current = {identity: vttMapIdentity(roomSave), masterKey: record.masterKey};
+            const mapVersion = await vttMapVersion(vttNativeSave(roomSave));
+            if (cancelled) return;
+            vttCachedRoom.current = {identity:vttMapIdentity(roomSave), masterKey:record.masterKey, mapVersion};
             rememberVttMap(vttPreview.url, record.masterKey);
           } catch {
             // A stale confirmed map must not prevent recovery of the current draft.
@@ -18404,7 +18486,9 @@ export function App() {
 
   const engravingLoading = useMemo(() => ({attempts:engravingAttempts, failed:visibleEngravingFailures}),
     [engravingAttempts, visibleEngravingFailures]);
-  const confirmedVtt = vttView ?? vttOffline;
+  const vttMapOutdated = Boolean(vttView && vttView.mapVersion !== vttCachedRoom.current?.mapVersion);
+  const vttReady = vttConnected && !vttMapOutdated;
+  const confirmedVtt = vttMapOutdated ? undefined : vttView ?? vttOffline;
   const vttPartyHex = !fineActive && confirmedVtt && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(confirmedVtt.position));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
@@ -18418,6 +18502,21 @@ export function App() {
     : undefined;
   const vttCurrent = new Set(vttView?.currentKeys);
   const vttSeen = new Set(vttView?.history);
+  const vttMapChanged = vttCommandError === 'map-changed' || (vttMapOutdated && !vttCommandBusy);
+  const vttReloadButton = (vttMapChanged || vttCommandError === 'invalid-edit') && vttKey && (
+    <button type="button" className="secondary" disabled={vttCommandBusy} onClick={() => void loadLatestVttMap()}>
+      {language === 'ru' ? 'Загрузить карту комнаты' : 'Load room map'}
+    </button>
+  );
+  const vttMapWarning = vttMapChanged ? (language === 'ru'
+    ? 'Карта комнаты уже изменилась. Сохраните локальные правки в JSON перед загрузкой карты комнаты.'
+    : 'The room map changed. Export your local edits as JSON before loading the room map.')
+    : vttCommandError === 'invalid-edit' ? (language === 'ru'
+      ? 'Сервис отклонил правку карты. Сохраните её в JSON или вернитесь к карте комнаты.'
+      : 'The service rejected the map edit. Export it as JSON or return to the room map.')
+    : vttCommandError ? (language === 'ru'
+      ? 'Не удалось подтвердить изменение в комнате. Проверьте соединение и повторите.'
+      : 'Could not confirm the change in the room. Check your connection and retry.') : undefined;
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       <div className="vtt-game-controls__header"><strong>Hexcrawl</strong>
@@ -18428,6 +18527,8 @@ export function App() {
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
         : (language === 'ru' ? 'Подключение к комнате…' : 'Connecting to room…')}</p>}
+      {vttMapWarning && <p role="alert">{vttMapWarning}</p>}
+      {vttReloadButton}
       {!vttKey && vttOffline && <button type="button" className="secondary"
         disabled={vttLaunchStatus === 'pending'} onClick={() => void openVttPreview()}>
         {language === 'ru' ? 'Повторить подключение' : 'Retry connection'}
@@ -18435,24 +18536,24 @@ export function App() {
       {vttImportIsOlder && <p data-vtt-import-notice role="status">{language === 'ru'
         ? 'Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.'
         : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
-      {vttConnected && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
+      {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
       <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Направление хода' : 'Move direction'}>
         {vttDirections.map((_, direction) => <button type="button" className="secondary" key={direction}
           data-vtt-direction={direction} aria-label={(language === 'ru' ? 'Предложить ход ' : 'Propose move ') + (direction + 1)}
-          aria-pressed={vttView?.proposal === direction} disabled={!vttConnected || vttCommandBusy}
+          aria-pressed={vttReady && vttView?.proposal === direction} disabled={!vttReady || vttCommandBusy}
           onClick={() => void sendVttAction('propose', {direction})}>
           <span style={{display: 'inline-block', transform: `rotate(${vttAngle(direction) + (isMapRotated ? 90 : 0)}deg)`}}>→</span>
         </button>)}
       </div>
       <div className="control-block controls">
-        <button type="button" data-vtt-confirm disabled={!vttConnected || vttCommandBusy || vttView?.proposal == null}
+        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
-        <button type="button" className="secondary" disabled={!vttConnected || vttCommandBusy || vttView?.proposal == null}
+        <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttView?.proposal == null}
           onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
       </div>
-      {vttConnected && vttView && <div className="control-block controls">
+      {vttReady && vttView && <div className="control-block controls">
         <button type="button" className="secondary" disabled={vttCommandBusy}
           onClick={() => void sendVttAction('rotate-player-link', {expectedPlayerPath: vttView.playerPath})}>
           {language === 'ru' ? 'Обновить ссылку' : 'Renew link'}
@@ -19159,9 +19260,9 @@ export function App() {
               aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`}
               style={{width: `${displayMapWidth}px`, height: `${displayMapHeight}px`, transform: `translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform} pointerEvents="none">
-                {vttPlay && vttConnected && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
+                {vttPlay && vttReady && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
                   <polygon key={h.key} points={hexPoints(h.x, h.y, HEX_SIZE)} fill="#192934" fillOpacity={vttSeen.has(h.key) ? .24 : .52}/>)}
-                {vttConnected && vttView?.proposal != null && <path data-vtt-proposal={vttView.proposal} d="M12 0h25m-9 -7 9 7-9 7" fill="none" stroke="#ffdc85" strokeWidth={3}
+                {vttReady && vttView?.proposal != null && <path data-vtt-proposal={vttView.proposal} d="M12 0h25m-9 -7 9 7-9 7" fill="none" stroke="#ffdc85" strokeWidth={3}
                   transform={`translate(${vttPartyHex.x} ${vttPartyHex.y}) rotate(${vttAngle(vttView.proposal)})`}/>}
                 <circle data-vtt-party={vttPartyHex.key} cx={vttPartyHex.x} cy={vttPartyHex.y} r={9} fill="#ffdc85" stroke="#654918" strokeWidth={2}/>
               </g>
@@ -19228,8 +19329,8 @@ export function App() {
               onClick={() => vttPlay ? setVttPlay(false) : vttKey ? void returnToVtt() : void openVttPreview()}>
               {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
             </button>
-            {vttCommandError && <p role="alert">{language === 'ru'
-              ? 'Не удалось подтвердить изменение в комнате. Проверьте соединение и повторите.' : 'Could not confirm the change in the room. Check your connection and retry.'}</p>}
+            {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
+            {!vttPlay && vttReloadButton}
             {vttCachedRoom.current && <button type="button" disabled={vttCommandBusy || !vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
               onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
           </div>}

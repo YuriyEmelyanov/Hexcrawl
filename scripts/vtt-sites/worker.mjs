@@ -1,4 +1,4 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomView, serialiseRoom}
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 
@@ -108,24 +108,35 @@ async function openRoom(request, env, url) {
   let input, candidate;
   try {
     input = await readJson(request, maxMapBytes);
-    if (input.editRevision !== undefined && (!Number.isSafeInteger(input.editRevision) ||
-        input.resume !== true || input.verifyOnly === true)) return json(400, {error: 'Invalid map revision'});
-    if (input.verifyOnly === true && input.resume !== true) return json(400, {error: 'A room is required'});
-    if (input.resolveEditRevision !== undefined && (!Number.isSafeInteger(input.resolveEditRevision) ||
-        input.resolveEditRevision < 0 || input.verifyOnly !== true)) return json(400, {error: 'Invalid edit recovery revision'});
-    candidate = candidateRoom(input, poiPaths);
-    candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
+    if (input.resolveEdit !== undefined) {
+      if (!isEditRecovery(input.resolveEdit)) return json(400, {error: 'Invalid edit recovery'});
+    } else {
+      if (input.editRevision !== undefined && (!Number.isSafeInteger(input.editRevision) ||
+          input.resume !== true || input.verifyOnly === true || !isEditId(input.editId) ||
+          !isRoomMapVersion(input.editBase))) return json(400, {error: 'Invalid map revision'});
+      if (input.verifyOnly === true && input.resume !== true) return json(400, {error: 'A room is required'});
+      candidate = candidateRoom(input, poiPaths);
+      candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
+    }
   } catch {
     return json(400, {error: 'Invalid map'});
   }
 
-  if (input.resume === true) {
+  if (input.resume === true || input.resolveEdit !== undefined) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const current = await access(request, db, true);
       if (!current) return json(404, {error: 'Room unavailable'});
       const {room} = current;
+      if (input.resolveEdit !== undefined) {
+        const resolved = resolveRoomEdit(room, input.resolveEdit);
+        if (!resolved) return json(409, {code: 'room-changed', error: 'Room changed'});
+        if (resolved.room !== room && !await updateRoom(db, room, resolved.room)) continue;
+        return json(200, {masterPath: '/master#' + room.masterKey,
+          applied: resolved.applied, view: roomView(resolved.room, true, url.origin)});
+      }
       if (input.editRevision !== undefined) {
-        const edited = editedRoom(room, candidate, input.editRevision);
+        if (input.editBase !== roomMapVersion(room)) return json(409, {code: 'map-changed', error: 'Room map changed'});
+        const edited = editedRoom(room, candidate, input.editRevision, input.editId);
         if (edited && await updateRoom(db, room, edited)) {
           return json(200, {masterPath: '/master#' + room.masterKey, view: roomView(edited, true, url.origin)});
         }
@@ -133,13 +144,6 @@ async function openRoom(request, env, url) {
       }
       const legacyMatch = room.mapDigest !== candidate.mapDigest &&
         room.mapDigest === await digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
-      if (input.resolveEditRevision !== undefined) {
-        const resolved = resolveRoomEdit(room, candidate, input.resolveEditRevision, room.mapDigest === candidate.mapDigest || legacyMatch);
-        if (!resolved) return json(409, {code: 'room-changed', error: 'Room changed'});
-        if (resolved.room !== room && !await updateRoom(db, room, resolved.room)) continue;
-        return json(200, {masterPath: '/master#' + room.masterKey,
-          applied: resolved.applied, view: roomView(resolved.room, true, url.origin)});
-      }
       if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
         return json(409, {code: 'different-map', error: 'The room belongs to another map'});
       }
@@ -150,7 +154,7 @@ async function openRoom(request, env, url) {
       // artwork update from the latest room so the pending move survives.
       const updated = reopenedRoom(room, candidate, legacyMatch);
       if (updated === room || await updateRoom(db, room, updated)) {
-        return json(200, {masterPath: '/master#' + room.masterKey, revision: updated.state.revision});
+        return json(200, {masterPath: '/master#' + room.masterKey, revision: updated.state.revision, mapVersion:roomMapVersion(updated)});
       }
     }
     return json(409, {code: 'room-changed', error: 'Room changed'});
@@ -168,7 +172,7 @@ async function openRoom(request, env, url) {
       .bind(room.masterKey, room.playerPath, save, maxRooms);
   const [, result] = await db.batch([db.prepare('DELETE FROM vtt_room_launches WHERE expires_at <= ?').bind(now), insert]);
   if (result.meta.changes !== 1) return json(503, {error: 'Room capacity reached'});
-  return json(200, {masterPath: '/master#' + room.masterKey,
+  return json(200, {masterPath: '/master#' + room.masterKey, mapVersion:roomMapVersion(room),
     ...(input.deferActivation === true ? {activationExpiresAt: now + roomLaunchLifetimeMs} : {})});
 }
 

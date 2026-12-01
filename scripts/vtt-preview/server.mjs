@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomView} from './room-model.mjs';
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -168,40 +168,47 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         });
       }
       if (req.method !== 'POST') return json(res, 404, {error: 'Unavailable'});
-      let candidate, editorMap, reopening, verifyOnly, deferActivation, editRevision, resolveEditRevision;
+      let input, candidate;
       try {
-        const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines, verifyOnly: verify,
-          deferActivation: defer, editRevision: revision, resolveEditRevision: resolveRevision} = await readJson(req, 16 * 1024 * 1024);
-        reopening = resume === true;
-        verifyOnly = verify === true;
-        deferActivation = defer === true;
-        editRevision = revision;
-        resolveEditRevision = resolveRevision;
-        if (editRevision !== undefined && (!Number.isSafeInteger(editRevision) || !reopening || verifyOnly)) {
-          return json(res, 400, {error: 'Invalid map revision'});
+        input = await readJson(req, 16 * 1024 * 1024);
+        const {save, resume, verifyOnly, editRevision, editId, editBase, resolveEdit} = input;
+        if (resolveEdit !== undefined) {
+          if (!isEditRecovery(resolveEdit)) return json(res, 400, {error: 'Invalid edit recovery'});
+        } else {
+          if (editRevision !== undefined && (!Number.isSafeInteger(editRevision) || resume !== true ||
+              verifyOnly === true || !isEditId(editId) || !isRoomMapVersion(editBase))) {
+            return json(res, 400, {error: 'Invalid map revision'});
+          }
+          if (verifyOnly === true && resume !== true) return json(res, 400, {error: 'A room is required'});
+          candidate = candidateRoom(input, poiPaths);
+          candidate.mapDigest = digestMap([candidate.state.mapMode, save.map]);
         }
-        if (verifyOnly && !reopening) return json(res, 400, {error: 'A room is required'});
-        if (resolveEditRevision !== undefined &&
-            (!Number.isSafeInteger(resolveEditRevision) || resolveEditRevision < 0 || !verifyOnly)) {
-          return json(res, 400, {error: 'Invalid edit recovery revision'});
-        }
-        editorMap = save?.map;
-        candidate = candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths);
-        candidate.mapDigest = digestMap([candidate.state.mapMode, editorMap]);
       } catch (error) {
         const message = error.message === 'Select a 5–6 mile map and starting hex' ? error.message : 'Invalid map';
         return json(res, 400, {error: message});
       }
       return mutate(async () => {
-        const {mapMode} = candidate.state;
+        const {resume, verifyOnly, editRevision, editId, editBase, resolveEdit, deferActivation} = input;
         let room;
         let legacyMatch = false;
-        if (reopening) {
+        if (resume === true || resolveEdit !== undefined) {
           const authority = roomAccess(rooms, req.headers, false);
           if (authority?.role !== 'master') return json(res, 404, {error: 'Room unavailable'});
           room = authority.room;
+          if (resolveEdit !== undefined) {
+            const resolved = resolveRoomEdit(room, resolveEdit);
+            if (!resolved) return json(res, 409, {code: 'room-changed', error: 'Room changed'});
+            try {
+              if (resolved.room !== room) await saveRoom(resolved.room);
+              return json(res, 200, {masterPath: '/master#' + room.masterKey,
+                applied: resolved.applied, view: roomView(resolved.room, true, linkOrigin)});
+            } catch {
+              return json(res, 503, {error: 'Room could not be saved'});
+            }
+          }
           if (editRevision !== undefined) {
-            const edited = editedRoom(room, candidate, editRevision);
+            if (editBase !== roomMapVersion(room)) return json(res, 409, {code: 'map-changed', error: 'Room map changed'});
+            const edited = editedRoom(room, candidate, editRevision, editId);
             if (!edited) return json(res, 409, {code: 'room-changed', error: 'Map edit not applied'});
             try {
               await saveRoom(edited);
@@ -212,23 +219,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           }
           // Earlier snapshots included the original orientation in their digest.
           legacyMatch = room.mapDigest !== candidate.mapDigest &&
-            room.mapDigest === digestMap([mapMode, room.state.rotated, editorMap]);
-          if (resolveEditRevision !== undefined) {
-            const resolved = resolveRoomEdit(room, candidate, resolveEditRevision, room.mapDigest === candidate.mapDigest || legacyMatch);
-            if (!resolved) return json(res, 409, {code: 'room-changed', error: 'Room changed'});
-            try {
-              if (resolved.room !== room) await saveRoom(resolved.room);
-              return json(res, 200, {masterPath: '/master#' + room.masterKey,
-                applied: resolved.applied, view: roomView(resolved.room, true, linkOrigin)});
-            } catch {
-              return json(res, 503, {error: 'Room could not be saved'});
-            }
-          }
+            room.mapDigest === digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
           if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
             return json(res, 409, {error: 'The room belongs to another map'});
           }
         }
-        if (room && verifyOnly) {
+        if (room && verifyOnly === true) {
           return json(res, 200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room)});
         }
         try {
@@ -238,7 +234,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
             const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
             if (remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
             room = {...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
-              activationExpiresAt: deferActivation ? now + roomLaunchLifetimeMs : undefined};
+              activationExpiresAt: deferActivation === true ? now + roomLaunchLifetimeMs : undefined};
             await saveRooms(remaining.set(room.masterKey, room));
           } else {
             const updated = reopenedRoom(room, candidate, legacyMatch);
@@ -252,7 +248,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         }
         // A saved editor map can exist before the master window finishes connecting.
         return json(res, 200, {masterPath: '/master#' + room.masterKey,
-          revision: room.state.revision, activationExpiresAt: room.activationExpiresAt});
+          revision: room.state.revision, mapVersion:roomMapVersion(room), activationExpiresAt: room.activationExpiresAt});
       });
     }
     if (req.method === 'GET') {

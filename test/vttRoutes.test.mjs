@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readRoutes, routesAt} from '../scripts/vtt-preview/routes.mjs';
-import {confirmedMasterView, editedRoom, resolveRoomEdit, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {confirmedMasterView, editedRoom, nextRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 
-test('editing an active room updates its map without replacing the turn or invitation', () => {
+test('editing an active room updates its map without replacing the turn or invitation', async () => {
   const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
   const cells = new Map(['0,0', '0,1'].map((key, r) =>
     [key, {q: 0, r, biome: null, height: 1, water: null}]));
@@ -14,23 +14,31 @@ test('editing an active room updates its map without replacing the turn or invit
     ['0,0', [{q: 0, r: 0, discovery: 'passage', fill: '#111111', icon: null, label: 'New marker'}]],
     ['0,1', [{q: 0, r: 1, discovery: 'secret', fill: '#111111', icon: null, label: 'Secret'}]]
   ])};
-  const next = editedRoom(room, candidate, 7);
+  const id = '66e686f7-917b-4bb3-841c-5f5c22726724';
+  const recovery = {id, revision:7};
+  const next = editedRoom(room, candidate, 7, id);
   assert.deepEqual(next.state, {...state, revision: 8});
   assert.equal(next.playerPath, room.playerPath);
   assert.equal(next.mapDigest, candidate.mapDigest);
   assert.deepEqual(next.history, ['0,0', '0,1']);
-  assert.deepEqual(restoreRoom(serialiseRoom(next), new Set()).state, next.state);
+  const restored = restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(next))), new Set());
+  assert.deepEqual(restored.state, next.state);
+  assert.equal(restored.lastEditId, id);
   assert.deepEqual(roomView(next, false).pois.map(point => point.label), ['New marker']);
+  assert.equal(roomView(next, false).mapVersion, undefined);
+  assert.equal(roomView(next, true).mapVersion, roomMapVersion(next));
   assert.equal(editedRoom(room, candidate, 6), null);
   assert.equal(editedRoom(room, {...candidate, cells: new Map([['0,1', cells.get('0,1')]])}, 7), null);
 
-  assert.deepEqual(resolveRoomEdit(next, candidate, 7, true), {room: next, applied: true});
-  const rotated = {...candidate, state: {...candidate.state, rotated: true}};
-  assert.equal(resolveRoomEdit(next, rotated, 7, true).applied, false);
-  const rejected = resolveRoomEdit(room, candidate, 7, false);
+  const proposed = await nextRoom(restored, {kind:'propose', direction:2}, false, {});
+  assert.equal(roomMapVersion(proposed), roomMapVersion(restored), 'guest proposals do not change the map version');
+  assert.deepEqual(resolveRoomEdit(proposed, recovery), {room:proposed, applied:true});
+  const superseded = editedRoom(next, candidate, 8, 'a909299e-1e7a-495e-b0e6-8479238946e4');
+  assert.equal(resolveRoomEdit(superseded, recovery).applied, false);
+  const rejected = resolveRoomEdit(room, recovery);
   assert.deepEqual(rejected, {room: {...room, state: {...state, revision: 8}}, applied: false});
   assert.equal(editedRoom(rejected.room, candidate, 7), null, 'a late edit cannot apply after rejection was confirmed');
-  assert.deepEqual(resolveRoomEdit(rejected.room, candidate, 7, false), rejected, 'repeated checks are read-only');
+  assert.deepEqual(resolveRoomEdit(rejected.room, recovery), rejected, 'repeated checks are read-only');
 });
 
 test('a clipped trail retains its visible dash pattern without exposing its hidden geometry', () => {

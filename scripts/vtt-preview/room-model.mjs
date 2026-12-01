@@ -28,22 +28,33 @@ export function hasStartingHex({cells, state}) {
   return cells.has(key(state.position));
 }
 
-export function editedRoom(room, candidate, revision) {
+export const roomMapVersion = room => `${room.mapDigest}:${Number(room.state.rotated)}`;
+export const isRoomMapVersion = value => typeof value === 'string' && /^[0-9a-f]{64}:[01]$/.test(value);
+export const isEditId = value => typeof value === 'string' && /^[0-9a-f-]{36}$/.test(value);
+
+export function editedRoom(room, candidate, revision, editId) {
   if (revision !== room.state.revision || candidate.state.mapMode !== room.state.mapMode ||
       !candidate.cells.has(key(room.state.position))) return null;
   const current = visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
   return {...room, cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
     pois: candidate.pois, masterLines: candidate.masterLines, mapDigest: candidate.mapDigest,
-    crossingArtworkVersion: candidate.crossingArtworkVersion, history,
+    crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId,
     state: {...room.state, rotated: candidate.state.rotated, revision: revision + 1}};
 }
 
-export function resolveRoomEdit(room, candidate, expectedRevision, sameMap) {
-  const {revision, rotated} = room.state;
-  if (revision < expectedRevision) return null;
-  if (revision > expectedRevision) {
-    return {room, applied: sameMap && rotated === candidate.state.rotated};
+export function isEditRecovery(recovery) {
+  return recovery && Number.isSafeInteger(recovery.revision) && recovery.revision >= 0 &&
+    (recovery.id === undefined ? isRoomMapVersion(recovery.legacyMapVersion) : isEditId(recovery.id));
+}
+
+export function resolveRoomEdit(room, recovery) {
+  const {revision} = room.state;
+  if (revision < recovery.revision) return null;
+  if (revision > recovery.revision) {
+    return {room, applied: recovery.id !== undefined
+      ? recovery.id === room.lastEditId
+      : recovery.legacyMapVersion === roomMapVersion(room)};
   }
   // The missing request may still arrive. Close its revision without
   // changing the position, proposal, map or invitation.
@@ -51,18 +62,18 @@ export function resolveRoomEdit(room, candidate, expectedRevision, sameMap) {
 }
 
 export function reopenedRoom(room, candidate, legacyMatch) {
-  const {rotated} = candidate.state;
   const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;
   const upgradeMasterLines = room.masterLines === undefined && candidate.masterLines !== undefined;
   const pois = upgradeArtwork ? candidate.pois : refreshPoiLabels(room.pois, candidate.pois);
-  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois && room.state.rotated === rotated) return room;
+  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois) return room;
 
-  const state = {...room.state, rotated, revision: room.state.revision + 1};
+  const state = {...room.state, revision: room.state.revision + 1};
   const artwork = upgradeArtwork ? {
     cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
     mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion
   } : {};
-  return {...room, ...artwork, state, pois, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
+  const lastEditId = legacyMatch ? undefined : room.lastEditId;
+  return {...room, ...artwork, state, pois, lastEditId, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
 }
 
 function refreshPoiLabels(previous, candidate) {
@@ -91,19 +102,19 @@ export function roomView(room, master, linkOrigin) {
   const routes = master ? room.routes : routesAt(room.routes, state.position, marks);
   const view = {...viewOf(cells, state, master), routes, marks, pois: drawings};
   const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
-  return master ? {...view, playerPath, playerUrl, history, masterLines: room.masterLines ?? []} : view;
+  return master ? {...view, playerPath, playerUrl, history, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []} : view;
 }
 
 // The private editor export contains confirmed gameplay only. The map is
 // exported by the editor and proposals stay in the live room.
 export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
-  return {schema: 1, position, revision, rotated, mapMode, history: room.history};
+  return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room)};
 }
 
 export function confirmedMasterView(room) {
-  const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines} = roomView(room, true);
-  return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines};
+  const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion} = roomView(room, true);
+  return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion};
 }
 
 export const roomLaunchLifetimeMs = 5 * 60 * 1000;
@@ -128,7 +139,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
 }
 
 export function restoreRoom(snapshot, poiPaths) {
-  const {state, history, masterKey, playerPath, mapDigest, retiredPlayerKeys = [], activationExpiresAt} = snapshot;
+  const {state, history, masterKey, playerPath, mapDigest, retiredPlayerKeys = [], activationExpiresAt, lastEditId} = snapshot;
   const cells = new Map(snapshot.cells.map(({q, r, biome, height, water}) => {
     if (!Number.isSafeInteger(q) || !Number.isSafeInteger(r) ||
         (biome !== null && typeof biome !== 'string') || ![1, 2, 3].includes(height) ||
@@ -139,7 +150,7 @@ export function restoreRoom(snapshot, poiPaths) {
       !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.has(key(state.position)) ||
       !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
       !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
-      !Number.isSafeInteger(state.revision) || state.revision < 0 ||
+      !Number.isSafeInteger(state.revision) || state.revision < 0 || (lastEditId !== undefined && !isEditId(lastEditId)) ||
       (activationExpiresAt !== undefined && (!Number.isSafeInteger(activationExpiresAt) || activationExpiresAt <= 0)) ||
       (state.proposal !== null && (!Number.isInteger(state.proposal) || !directions[state.proposal])) ||
       !Array.isArray(history) || !history.every(coord => cells.has(coord))) {
@@ -148,7 +159,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const crossingArtworkVersion = readCrossingArtworkVersion(snapshot.crossingArtworkVersion);
   const marks = readMarks(snapshot.marks);
   const legacyFordMarks = crossingArtworkVersion < 4 ? marks : undefined;
-  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt,
+  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId,
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,
     routes: readRoutes(snapshot.routes, {legacyFordMarks}), marks,

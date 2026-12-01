@@ -6,9 +6,15 @@ type ConfirmedSnapshot = {schema: 1; revision: number};
 type VttLaunchDraft = {save: unknown; vttLaunch: {masterKey: string; activationExpiresAt: number}};
 type VttMapEdit = {
   id: string;
+  hasReceipt?: true;
   save: unknown;
   before: ConfirmedSnapshot & {position: {q: number; r: number}; rotated: boolean; mapMode: string; history: string[]};
 };
+
+export async function vttDigest(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
 
 export function readVttRoomHandoff(key: string): ConfirmedSnapshot | undefined {
   try {
@@ -320,8 +326,7 @@ export async function clearVttMapDraft(roomOrigin: string): Promise<void> {
 }
 
 export async function vttRoomCacheKey(masterKey: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterKey));
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  return vttDigest(masterKey);
 }
 
 export function readVttRoom(cacheKey: string): Promise<unknown> {

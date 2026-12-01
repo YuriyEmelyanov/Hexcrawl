@@ -376,7 +376,8 @@ try {
       }));
     };
 
-    for (const fault of ['lost-reply', 'lost-request', 'stale-revision', 'second-master-tab']) {
+    for (const fault of ['lost-reply', 'lost-request', 'stale-revision', 'second-master-tab',
+      'stale-open-master', 'rejected-edit', 'lost-rejection']) {
       const context = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
       const roomEditor = await context.newPage();
       const guests = await Promise.all([playerContext.newPage(), peerContext.newPage()]);
@@ -395,8 +396,93 @@ try {
         await Promise.all(guests.map(guest => guest.goto(link)));
         const {revision} = await readGuest(guests[0]);
         await assertProjection(guests, link, revision, null, null);
+        if (fault === 'stale-open-master') {
+          const second = await context.newPage();
+          await second.goto(editorOrigin);
+          await second.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await openRoom(second);
+          assert.equal(await invite(second).getAttribute('href'), link);
+          const nextPoll = second.waitForResponse(async response =>
+            isState(response) && response.request().method() === 'GET' && response.ok() &&
+            (await response.json()).revision === revision + 1);
+          void nextPoll.catch(() => {});
+
+          const icon = await addMapAndPoi(roomEditor);
+          assert.ok(icon);
+          const submitted = roomEditor.waitForRequest(isEdit);
+          await openRoom(roomEditor);
+          const sent = await submitted;
+          await nextPoll;
+          await assertProjection(guests, link, revision + 1, icon, null);
+          assert.equal(await mapCell(second).count(), 0, 'polling advances the room view while the editor map stays stale');
+
+          await tools(second).click();
+          await second.locator('button.rotate-map-button').click();
+          await gameEntry(second).click();
+          const staleAlert = second.getByRole('alert').filter({hasText: /Карта комнаты уже изменилась|The room map changed/});
+          await staleAlert.or(invite(second)).first().waitFor();
+          assert.ok(await staleAlert.isVisible(), 'editing from the stale map must be rejected');
+          await assertProjection(guests, link, revision + 1, icon, null);
+          const {authorization} = await sent.allHeaders();
+          const staleWrite = await context.request.post(sent.url(), {
+            headers: {origin: editorOrigin, authorization},
+            data: {...sent.postDataJSON(), editRevision:revision + 1, editId:randomBytes(18).toString('hex')}
+          });
+          assert.equal(staleWrite.status(), 409);
+          assert.equal((await staleWrite.json()).code, 'map-changed');
+
+          await second.getByRole('button', {name: /Загрузить карту комнаты|Load room map/}).click();
+          await invite(second).waitFor();
+          assert.equal(await invite(second).getAttribute('href'), link);
+          await mapCell(second).waitFor({state: 'attached'});
+          assert.equal(await masterPoi(second).getAttribute('href'), icon);
+          await assertProjection(guests, link, revision + 1, icon, null);
+
+          await tools(second).click();
+          await second.locator('button.rotate-map-button').click();
+          await openRoom(second);
+          assert.equal(await invite(second).getAttribute('href'), link);
+          await assertProjection(guests, link, revision + 2, icon, null);
+          for (const guest of guests) assert.equal((await readGuest(guest)).rotated, true);
+          continue;
+        }
+
         const icon = await addMapAndPoi(roomEditor);
         assert.ok(icon);
+
+        if (fault === 'rejected-edit' || fault === 'lost-rejection') {
+          let recovered;
+          await roomEditor.route('**/open', route => {
+            const request = route.request();
+            if (isEdit(request)) {
+              return fault === 'rejected-edit' ? route.fulfill({status:400,
+                headers:{'access-control-allow-origin':editorOrigin}, json:{error:'Invalid map'}}) : route.abort();
+            }
+            if (request.method() === 'POST' && request.postDataJSON()?.resolveEdit) {
+              recovered = request.postDataJSON();
+            }
+            return route.continue();
+          });
+          await gameEntry(roomEditor).click();
+          const failure = roomEditor.getByRole('alert').filter({hasText: fault === 'rejected-edit'
+            ? /Сервис отклонил правку карты|The service rejected the map edit/
+            : /Не удалось подтвердить изменение|Could not confirm the change/});
+          await failure.waitFor();
+          await assertProjection(guests, link, revision, null, null);
+          if (fault === 'rejected-edit') {
+            await roomEditor.getByRole('button', {name: /Загрузить карту комнаты|Load room map/}).click();
+            await invite(roomEditor).waitFor();
+          } else {
+            await reopen(roomEditor);
+            assert.deepEqual(Object.keys(recovered ?? {}), ['resolveEdit'], 'recovery does not resend the rejected map');
+            assert.ok(Buffer.byteLength(JSON.stringify(recovered)) < 128);
+          }
+          assert.equal(await invite(roomEditor).getAttribute('href'), link);
+          await waitPosition(roomEditor, start);
+          assert.equal(await mapCell(roomEditor).count(), 0);
+          await assertProjection(guests, link, revision + (fault === 'lost-rejection' ? 1 : 0), null, null);
+          continue;
+        }
 
         await roomEditor.route('**/open', async route => {
           const request = route.request();
@@ -721,6 +807,7 @@ try {
     firstExpiredReservationKeepsMapAcrossTabs: true,
     lostEditReplyRestoresCommittedMap: true, lostEditRequestKeepsConfirmedMap: true,
     competingProposalSurvivesRejectedEdit: true, secondEditorWaitsForActiveEdit: true,
+    staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
