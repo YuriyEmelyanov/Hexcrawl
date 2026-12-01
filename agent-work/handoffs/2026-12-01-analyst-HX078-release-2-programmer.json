@@ -22,7 +22,6 @@
   "ui_preview_pending": true,
   "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
   "open_question_ids": [
-    "VTT2-Q01",
     "VTT2-Q02"
   ],
   "terrain_scope_blocked": true,
@@ -67,8 +66,17 @@
   ],
   "authorization": "Existing HX-BL-078 F1.1 approved scope",
   "exclusions": [
-    "Intermediate terrain (only Q01/Q02 block that behavior and the final release composition)",
+    "Intermediate terrain implementation is deferred until VTT2-Q02 is resolved. Owner selected same publication package for memory and terrain.",
     "Release 3 and room lifecycle"
   ],
-  "done_when": "Exact head with AC04/06/07 evidence, existing map and room behavior preserved, initial visual evidence ready for independent review"
+  "done_when": "Exact head with AC04/06/07 evidence, existing map and room behavior preserved, initial visual evidence ready for independent review",
+  "updated_at": "2026-12-01T20:12:51.179Z",
+  "composition_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
+  "terrain_status": "same_release_detailed_rule_deferred",
+  "combined_release_requires_terrain_rule_and_joint_acceptance": true,
+  "production_visibility_baseline": {
+    "verified_on": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "source_path": "scripts/vtt-preview/room.mjs#L25-L29",
+    "result": "Текущая видимость проверяет расстояние до цели против высоты цели. Высота 1, 2 или 3 даёт до 1, 2 или 3 гексов. Промежуточные гексы в расчёте не участвуют."
+  }
 }

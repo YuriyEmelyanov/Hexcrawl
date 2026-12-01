@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T20:04:48.569Z",
+  "updated_at": "2026-12-01T20:12:51.179Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3991,7 +3991,7 @@
       "release_authorized": false,
       "next_step": "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T20:04:48.569Z",
+      "updated_at": "2026-12-01T20:12:51.179Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
@@ -4016,7 +4016,6 @@
       "interview_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json",
       "interview_summary_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.md",
       "open_question_ids": [
-        "VTT2-Q01",
         "VTT2-Q02"
       ],
       "next_role_after_answers": "business_analyst",
@@ -4058,7 +4057,9 @@
             "VTT-AC07"
           ],
           "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
-          "terrain_questions_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json"
+          "terrain_questions_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
+          "terrain_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
+          "combined_release_requires_terrain_rule_and_joint_acceptance": true
         },
         {
           "id": "VTT-RELEASE-3",
@@ -5956,7 +5957,7 @@
       "review_readiness": "accepted_locally",
       "remaining_work": [
         "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
-        "Уточнить рельеф и состав пакета по VTT2-Q01/Q02 до зависимой работы."
+        "Уточнить правило VTT2-Q02 до реализации промежуточной преграды. После этого проверить и выпустить память и рельеф вместе по VTT2-Q01 A."
       ],
       "room_count_limit": null,
       "local_acceptance_ref": "agent-work/results/2026-12-01-reviewer-HX078-room-ceiling-793265e.json",
@@ -6137,9 +6138,11 @@
         "result_ref": "agent-work/results/2026-12-01-analyst-HX078-release-2.json",
         "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
         "terrain_interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
-        "terrain_status": "awaiting_owner_for_terrain_and_release_composition",
+        "terrain_status": "same_release_detailed_rule_deferred",
         "core_implementation_authorized": true,
-        "publication_authorized": false
+        "publication_authorized": false,
+        "terrain_owner_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
+        "combined_release_requires_terrain_rule_and_joint_acceptance": true
       }
     }
   ],

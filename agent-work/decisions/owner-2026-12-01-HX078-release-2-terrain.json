@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "recorded_at": "2026-12-01T20:12:51.179Z",
+  "owner_quote": "1 A 2 С видимостью детальней позже поработаем.",
+  "owner_observation": "Рельеф, похоже в первом видео был. Горы на 3 гекса видны были, холмы на 2",
+  "source": {
+    "kind": "owner_chat",
+    "date": "2026-12-01",
+    "channel": "existing_task_chat",
+    "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json"
+  },
+  "decisions": [
+    {
+      "question_id": "VTT2-Q01",
+      "status": "answered",
+      "selected_option_id": "A",
+      "decision": "Память карты и влияние промежуточного рельефа входят в один выпуск VTT."
+    },
+    {
+      "question_id": "VTT2-Q02",
+      "status": "deferred_by_owner",
+      "selected_option_id": null,
+      "decision": "Подробное правило перекрытия обзора и линии на границе гексов будет уточнено позже. Ни один вариант не выбран."
+    }
+  ],
+  "published_behavior": {
+    "verified_on": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "source_path": "scripts/vtt-preview/room.mjs#L25-L29",
+    "result": "Текущая видимость проверяет расстояние до цели против высоты цели. Высота 1, 2 или 3 даёт до 1, 2 или 3 гексов. Промежуточные гексы в расчёте не участвуют."
+  },
+  "action": "Программист продолжает F2.0 в утверждённых границах. Аналитик вернётся к VTT2-Q02 до реализации промежуточной преграды. Пакет выпуска 2 требует согласованного правила, совместной приёмки и отдельного разрешения публикации."
+}
