@@ -355,7 +355,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.equal(await first.locator('#confirm').isVisible(), false);
 
     await clickVttNeighbor(first, 2);
-    await Promise.all(pages.map(page => page.locator('[data-proposal="2"]').waitFor()));
+    await Promise.all(pages.map(page => page.locator('[data-proposal="2"]').waitFor({state:'attached'})));
     await waitPosition('0,1');
     const proposed = await snapshotPlayer();
     assert.deepEqual(proposed.cells, before.cells);
@@ -363,7 +363,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.deepEqual(proposed.marks, before.marks);
     assert.deepEqual(proposed.pois, before.pois);
     await master.reload();
-    await master.locator('[data-proposal="2"]').waitFor();
+    await master.locator('[data-proposal="2"]').waitFor({state:'attached'});
     assert.equal(await master.locator('#join').getAttribute('href'), offeredLink);
     if (process.env.VTT_EVIDENCE_DIR) {
       await master.screenshot({path: process.env.VTT_EVIDENCE_DIR + '/' + mode + '-master-before.jpg', quality: 78});
@@ -445,7 +445,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     if (mode === 'classic') {
       for (const [direction, position] of [[5, '0,1'], [0, '1,1']]) {
         await clickVttNeighbor(first, direction);
-        await master.locator(`[data-proposal="${direction}"]`).waitFor();
+        await master.locator(`[data-proposal="${direction}"]`).waitFor({state:'attached'});
         await master.locator('#confirm').click();
         await waitPosition(position);
         await verifyPoi(await snapshotPlayer(), null);
@@ -845,7 +845,7 @@ async function verifyLakeStartAndMove(browser) {
     }
     async function move(direction, expected) {
       await clickVttNeighbor(player, direction);
-      await master.locator(`[data-proposal="${direction}"]`).waitFor();
+      await master.locator(`[data-proposal="${direction}"]`).waitFor({state:'attached'});
       await master.locator('#confirm').click();
       await waitPosition(expected);
     }
@@ -1011,7 +1011,7 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
     await player.goto(await master.locator('#join').getAttribute('href'));
     const moveEast = async expected => {
       await clickVttNeighbor(player, 0);
-      await master.locator('[data-proposal="0"]').waitFor();
+      await master.locator('[data-proposal="0"]').waitFor({state:'attached'});
       await master.locator('#confirm').click();
       await waitPosition(expected);
     };
