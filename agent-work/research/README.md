@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — проверено ещё 15 954 уникальных комментариев ноября. Закрыто 3 прежних разрывов и 8 окон конца месяца. Подтверждён августовский случай применения GIMP для региональной гекс-карты (Serbaayuu). [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-comparison.json).
+
 r/DnD — проверено ещё 14 876 уникальных комментариев ноября; дополнительно сверены тематические деревья (19 из 19). Закрыто прежних разрывов 10 и новых окон 1. Первый пробел — 2026-11-03T22:49:22Z. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-evidence.json) · [Деревья](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json).
 
 r/DnD — проверено ещё 12 273 уникальных ноябрьских комментариев. Закрыто 6 прежних разрывов и 6 новых окон. Первый пробел — 2026-11-03 22:49:22 UTC. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-193410-comparison.json).

@@ -1,0 +1,462 @@
+{
+  "status": "checkpoint",
+  "run_id": "2026-12-01-reddit-dnd-tail-212556",
+  "stage": "r/DnD, ноябрьские комментарии",
+  "last_successful_step": "Проверено 15954 новых уникальных комментариев после совмещения с манифестами, закрыто 3 прежних и 8 новых окон.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "Поиск страницы комментариев по UTC",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "HTTP 422",
+  "stop_reason": "Ноябрьские окна большого архива прочитаны частично. Сохранены фактические пропуски.",
+  "cause_status": "unknown",
+  "saved_refs": [
+    "agent-work/research/automation-health/2026-12-01-reddit-dnd-tail-212556-started.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-comments-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/runs/2026-12-01-reddit-dnd-tail-212556.json"
+  ],
+  "next_step": "r/DnD: повторить оставшиеся 53 открытых интервалов, начиная с 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC (правая граница исключена). Для дедупликации переиспользовать всю цепочку архивных манифестов. Затем проверить декабрь 2025 — октябрь 2026 и применить r/ForbiddenLands, r/HexCrawl и r/OSE по очереди.",
+  "needs_owner_action": false,
+  "task_id": "HX-RSR-001",
+  "branch": "agent-operations",
+  "started_at": "2026-12-01T21:25:56.679Z",
+  "ended_at": "2026-12-01T21:35:42.638Z",
+  "base_sha": "679fab001acbfc1cf15bb77853277a83c0258e66",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
+  "selected": "r/DnD (#19) — ближайшее открытое сообщество по утверждённой очереди. Сузить незакрытый ноябрьский архив, сохраняя ранее проверенные тематические ветки. Следующие три сообщества уже подготовлены, топ-20 отложен по более низкому приоритету.",
+  "completion_condition": "Выгрузить доступный остаток ноябрьских интервалов, проверить подтверждения и пересчитать расстановку. При внешних ошибках сохранить точный остаток.",
+  "result": {
+    "new_unique_comments": 15954,
+    "retained_november_comments": 82847,
+    "archive_aggregate_reference": 102058,
+    "duplicate_ids_removed": 6,
+    "old_gaps_closed": 3,
+    "tail_windows_attempted": 25,
+    "tail_windows_closed": 8,
+    "incomplete_intervals": 53,
+    "first_open": {
+      "start_inclusive": "2026-11-03T22:49:22Z",
+      "end_exclusive": "2026-11-03T22:54:22Z",
+      "window_start": "2026-11-03T18:00:00Z",
+      "window_end_exclusive": "2026-11-04T00:00:00Z",
+      "kind": "comments",
+      "resume_after_utc": "2026-11-03T22:49:21Z",
+      "resume_overlap_ids": [
+        "19s3ljskzb5ur"
+      ],
+      "reverse_overlap_ids": [
+        "19s3lrshszmzp"
+      ],
+      "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-212556-comments-manifest.json"
+    },
+    "unattempted_tail": null,
+    "new_review_records": 8,
+    "registry_and_topic_screen": {
+      "rows": 15960,
+      "theme": 6,
+      "registry": 87,
+      "both": 0,
+      "owner": 0,
+      "retained": 93
+    },
+    "source_errors": {
+      "422": 133,
+      "000": 9
+    },
+    "source_volume_check": {
+      "route": "https://arctic-shift.photon-reddit.com/api/time_series",
+      "november_count": 102058,
+      "annual_count": 1446293,
+      "calendar_month_counts": [
+        {
+          "month_utc": "2025-12",
+          "count": 128722
+        },
+        {
+          "month_utc": "2026-01",
+          "count": 112844
+        },
+        {
+          "month_utc": "2026-02",
+          "count": 106576
+        },
+        {
+          "month_utc": "2026-03",
+          "count": 94045
+        },
+        {
+          "month_utc": "2026-04",
+          "count": 112153
+        },
+        {
+          "month_utc": "2026-05",
+          "count": 114607
+        },
+        {
+          "month_utc": "2026-06",
+          "count": 135210
+        },
+        {
+          "month_utc": "2026-07",
+          "count": 142400
+        },
+        {
+          "month_utc": "2026-08",
+          "count": 146941
+        },
+        {
+          "month_utc": "2026-09",
+          "count": 125314
+        },
+        {
+          "month_utc": "2026-10",
+          "count": 125423
+        },
+        {
+          "month_utc": "2026-11",
+          "count": 102058
+        }
+      ],
+      "day_comparison": [
+        {
+          "day_utc": "2026-11-01",
+          "source_time_series_count": 2097,
+          "retained_distinct_rows": 2149,
+          "delta_count": 52,
+          "has_open_interval": false
+        },
+        {
+          "day_utc": "2026-11-02",
+          "source_time_series_count": 2660,
+          "retained_distinct_rows": 2737,
+          "delta_count": 77,
+          "has_open_interval": false
+        },
+        {
+          "day_utc": "2026-11-03",
+          "source_time_series_count": 3574,
+          "retained_distinct_rows": 3623,
+          "delta_count": 49,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-04",
+          "source_time_series_count": 4672,
+          "retained_distinct_rows": 4719,
+          "delta_count": 47,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-05",
+          "source_time_series_count": 3226,
+          "retained_distinct_rows": 3297,
+          "delta_count": 71,
+          "has_open_interval": false
+        },
+        {
+          "day_utc": "2026-11-06",
+          "source_time_series_count": 5433,
+          "retained_distinct_rows": 5269,
+          "delta_count": -164,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-07",
+          "source_time_series_count": 2826,
+          "retained_distinct_rows": 2887,
+          "delta_count": 61,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-08",
+          "source_time_series_count": 2726,
+          "retained_distinct_rows": 2710,
+          "delta_count": -16,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-09",
+          "source_time_series_count": 2531,
+          "retained_distinct_rows": 2602,
+          "delta_count": 71,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-10",
+          "source_time_series_count": 4077,
+          "retained_distinct_rows": 4140,
+          "delta_count": 63,
+          "has_open_interval": false
+        },
+        {
+          "day_utc": "2026-11-11",
+          "source_time_series_count": 4605,
+          "retained_distinct_rows": 4544,
+          "delta_count": -61,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-12",
+          "source_time_series_count": 3308,
+          "retained_distinct_rows": 3360,
+          "delta_count": 52,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-13",
+          "source_time_series_count": 4736,
+          "retained_distinct_rows": 4602,
+          "delta_count": -134,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-14",
+          "source_time_series_count": 3095,
+          "retained_distinct_rows": 3146,
+          "delta_count": 51,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-15",
+          "source_time_series_count": 2407,
+          "retained_distinct_rows": 2469,
+          "delta_count": 62,
+          "has_open_interval": false
+        },
+        {
+          "day_utc": "2026-11-16",
+          "source_time_series_count": 3466,
+          "retained_distinct_rows": 3522,
+          "delta_count": 56,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-17",
+          "source_time_series_count": 2865,
+          "retained_distinct_rows": 2884,
+          "delta_count": 19,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-18",
+          "source_time_series_count": 4826,
+          "retained_distinct_rows": 4674,
+          "delta_count": -152,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-19",
+          "source_time_series_count": 3422,
+          "retained_distinct_rows": 1431,
+          "delta_count": -1991,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-20",
+          "source_time_series_count": 3960,
+          "retained_distinct_rows": 3090,
+          "delta_count": -870,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-21",
+          "source_time_series_count": 2458,
+          "retained_distinct_rows": 1921,
+          "delta_count": -537,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-22",
+          "source_time_series_count": 2481,
+          "retained_distinct_rows": 491,
+          "delta_count": -1990,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-23",
+          "source_time_series_count": 3632,
+          "retained_distinct_rows": 0,
+          "delta_count": -3632,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-24",
+          "source_time_series_count": 4459,
+          "retained_distinct_rows": 2310,
+          "delta_count": -2149,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-25",
+          "source_time_series_count": 3812,
+          "retained_distinct_rows": 2346,
+          "delta_count": -1466,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-26",
+          "source_time_series_count": 2225,
+          "retained_distinct_rows": 2191,
+          "delta_count": -34,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-27",
+          "source_time_series_count": 5076,
+          "retained_distinct_rows": 1416,
+          "delta_count": -3660,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-28",
+          "source_time_series_count": 3248,
+          "retained_distinct_rows": 893,
+          "delta_count": -2355,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-29",
+          "source_time_series_count": 2280,
+          "retained_distinct_rows": 2193,
+          "delta_count": -87,
+          "has_open_interval": true
+        },
+        {
+          "day_utc": "2026-11-30",
+          "source_time_series_count": 1875,
+          "retained_distinct_rows": 1231,
+          "delta_count": -644,
+          "has_open_interval": true
+        }
+      ],
+      "method_note": "Агрегаты описывают индекс Arctic Shift. Количество результатов по ID может превышать отдельный суточный агрегат. Совпадение или расхождение не закрывает окно: границы проверяются по страницам и манифестам."
+    },
+    "verified_new_evidence": [
+      {
+        "reddit_id": "p3cxuit",
+        "author": "Serbaayuu",
+        "tool_id": "gimp",
+        "published_utc": "2026-08-13T01:28:40Z",
+        "permalink": "https://www.reddit.com/r/DnD/comments/1vmutkt/_/p3cxuit/"
+      }
+    ],
+    "august_gimp": {
+      "baseline": [
+        "gimp",
+        "GIMP",
+        1,
+        6,
+        16
+      ],
+      "with_dnd": [
+        "gimp",
+        "GIMP",
+        2,
+        3,
+        6
+      ]
+    },
+    "net_additional_dnd_pairs": 1,
+    "reused_topic_trees_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json",
+    "staged_followers": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexcrawl-193410-staged.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-ose-193410-staged.json"
+    ]
+  },
+  "comparison": {
+    "annual": 308,
+    "november": 18,
+    "conditional_annual": 312,
+    "conditional_november": 19,
+    "owner": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      2,
+      25,
+      36
+    ]
+  },
+  "registry": {
+    "external": 293,
+    "delta": 0
+  },
+  "automation_health_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "8a295624-e96c-832d-a0b0-9bab68aeab0e",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T21:30:00Z",
+        "started_at": "2026-12-01T21:25:02.543538Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T21:25:46.080Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "879be7d3-f0d4-8324-aae5-6466fde1f866",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T21:00:00Z",
+        "started_at": "2026-12-01T20:59:49.043976Z",
+        "completed_at": "2026-12-01T21:09:35.042490Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+        }
+      },
+      "at": "2026-12-01T21:25:46.123Z"
+    }
+  ],
+  "automation_health_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "8a295624-e96c-832d-a0b0-9bab68aeab0e",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-01T21:30:00Z",
+        "started_at": "2026-12-01T21:25:02.543538Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "at": "2026-12-01T21:33:39.233Z"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "run": {
+        "id": "879be7d3-f0d4-8324-aae5-6466fde1f866",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-01T21:00:00Z",
+        "started_at": "2026-12-01T20:59:49.043976Z",
+        "completed_at": "2026-12-01T21:09:35.042490Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0ee20a-0174-83ed-93d9-733984bc8913"
+        }
+      },
+      "at": "2026-12-01T21:33:39.331Z"
+    }
+  ]
+}
