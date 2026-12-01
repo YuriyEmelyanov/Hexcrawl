@@ -10,7 +10,7 @@
   "heartbeat_at": "2026-12-01T17:25:19.076Z",
   "lease_expires_at": "2026-12-01T19:25:19.076Z",
   "generation": 1280,
-  "status": "active",
+  "status": "completed",
   "stage": "Подготовить VTT к слиянию в main и подтвердить боевой маршрут из main.",
   "programmer_slot": true,
   "scope": [
@@ -22,5 +22,29 @@
     "agent-work/claims/2026-12-01-programmer-HX078-main-only-release.json"
   ],
   "schema_version": 1,
-  "execution_running": true
+  "execution_running": false,
+  "state": "completed",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-main-only-release.json",
+  "result_commit_sha": "5c950057c3a5bd9e9d55c192352beeb147f0fe52",
+  "completed_at": "2026-12-01T17:48:35.840Z",
+  "next_role": "programmer",
+  "next_step": "Получить отдельное разрешение на PR №523, SHA 41cd333c. Слить точный пакет в main, сверить дерево и исходный SHA. Выложить сборку из main в текущий Sites и перепроверить боевой адрес и сохранение состояния комнат.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T17:24:13.607Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "status": "checked",
+      "is_enabled": true,
+      "checked_at": "2026-12-01T17:48:03.429Z",
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
 }
