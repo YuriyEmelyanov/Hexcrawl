@@ -10,10 +10,10 @@
   "acquired_at": "2026-12-01T20:29:26.114Z",
   "heartbeat_at": "2026-12-01T20:29:26.114Z",
   "lease_expires_at": "2026-12-01T22:29:26.114Z",
-  "status": "active",
+  "status": "completed",
   "programmer_slot": false,
   "stage": "Record owner changes for mixed map selection and POI visibility",
-  "execution_running": true,
+  "execution_running": false,
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -21,11 +21,23 @@
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
-    }
+    },
+    "end": {
+      "checked_at": "2026-12-01T20:30:55.876Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
   },
   "reconciliation": {
     "claim_files": 939,
     "active_labels": 12,
     "old_HX078_generation_1034": "superseded_by_owner_direction"
-  }
+  },
+  "completed_at": "2026-12-01T20:32:03.245Z",
+  "result_ref": "agent-work/results/2026-12-01-analyst-HX078-batch-visibility-token.json",
+  "result_commit": "1d58a2c5951a8c8cfdb8667b14f1c33a68cd0edd"
 }
