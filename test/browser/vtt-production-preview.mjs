@@ -160,17 +160,28 @@ try {
   await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
   const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
   assert.ok(await launch.isVisible(), 'production build exposes the VTT entry');
-  const [master] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
-  await master.locator('#join').waitFor();
-  assert.equal(new URL(master.url()).origin, roomOrigin);
-  const playerLink = await master.locator('#join').getAttribute('href');
+  const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+  const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
+  const tools = page => page.getByRole('button', {name: /^(Создание карты|Map tools)$/});
+  const game = page => page.locator('.vtt-game-controls');
+  const openRoom = async (page, trigger = gameEntry(page)) => {
+    const url = page.url();
+    await trigger.click();
+    await invite(page).waitFor();
+    assert.equal(page.url(), url, 'the game opens in the current editor tab');
+    return page;
+  };
+  const master = await openRoom(editor, launch);
+  assert.equal(new URL(master.url()).origin, editorOrigin);
+  const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
   await player.goto(playerLink);
   const waitPosition = (page, expected) => page.waitForFunction(position =>
-    document.querySelector('#position')?.value === position, expected);
+    (document.querySelector('[data-vtt-position]')?.textContent ??
+      document.querySelector('#position')?.value) === position, expected);
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
   const beforeCells = await player.locator('[data-cell]').count();
-  assert.ok(beforeCells > 0 && beforeCells < await master.locator('[data-cell]').count());
+  assert.ok(beforeCells > 0 && beforeCells < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count());
   const isState = response => new URL(response.url()).pathname === '/state';
   const previous = await player.waitForResponse(response =>
     isState(response) && response.request().method() === 'GET' && response.ok());
@@ -205,8 +216,8 @@ try {
     sendProposal();
     await player.unrouteAll({behavior:'wait'});
   }
-  await master.locator('[data-proposal="2"]').waitFor();
-  await master.locator('#confirm').click();
+  await master.locator('[data-vtt-proposal="2"]').waitFor();
+  await master.locator('[data-vtt-confirm]').click();
   await Promise.all([waitPosition(master, '0,0'), waitPosition(player, '0,0')]);
 
   // A tab opened from the existing editor starts with a copy of its session
@@ -222,12 +233,8 @@ try {
   await secondEditor.locator('input[type=file]').setInputFiles({name: 'second-map.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(secondFixture))});
   await secondEditor.locator('[data-selected-hex="1,1"]').waitFor({state: 'attached'});
-  const [secondMaster] = await Promise.all([
-    secondEditor.waitForEvent('popup'),
-    secondEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
-  ]);
-  await secondMaster.locator('#join').waitFor();
-  const secondPlayerLink = await secondMaster.locator('#join').getAttribute('href');
+  const secondMaster = await openRoom(secondEditor);
+  const secondPlayerLink = await invite(secondMaster).getAttribute('href');
   assert.notEqual(secondPlayerLink, playerLink, 'two games on the same map receive independent rooms');
   const secondPlayer = await playerContext.newPage();
   await secondPlayer.goto(secondPlayerLink);
@@ -236,31 +243,25 @@ try {
 
   await service.close();
   service = await startRoom();
-  await Promise.all([master.reload(), player.reload(), secondMaster.reload(), secondPlayer.reload()]);
+  await Promise.all([reopen(master), player.reload(), reopen(secondMaster), secondPlayer.reload()]);
   await Promise.all([
     waitPosition(master, '0,0'), waitPosition(player, '0,0'),
     waitPosition(secondMaster, '1,1'), waitPosition(secondPlayer, '1,1')
   ]);
   assert.equal(player.url(), playerLink, 'the player keeps the same HTTPS room link after restart');
   assert.equal(secondPlayer.url(), secondPlayerLink, 'the second room keeps its own player link after restart');
-  assert.ok(await player.locator('[data-cell]').count() < await master.locator('[data-cell]').count(),
+  assert.ok(await player.locator('[data-cell]').count() < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count(),
     'the player still receives only the authorised projection');
 
-  await Promise.all([master.close(), secondMaster.close()]);
-  const reopen = async page => {
+  async function reopen(page) {
     await page.reload();
     await page.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
-    await page.bringToFront();
-    const [room] = await Promise.all([
-      page.waitForEvent('popup'), page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
-    ]);
-    await room.locator('#join').waitFor();
-    return room;
-  };
+    return openRoom(page);
+  }
   let restoredMaster = await reopen(editor);
   const restoredSecond = await reopen(secondEditor);
-  assert.ok(await restoredMaster.locator('#join').getAttribute('href') === playerLink, 'first editor keeps its own invitation');
-  assert.ok(await restoredSecond.locator('#join').getAttribute('href') === secondPlayerLink, 'second editor keeps its own invitation');
+  assert.ok(await invite(restoredMaster).getAttribute('href') === playerLink, 'first editor keeps its own invitation');
+  assert.ok(await invite(restoredSecond).getAttribute('href') === secondPlayerLink, 'second editor keeps its own invitation');
   await Promise.all([waitPosition(restoredMaster, '0,0'), waitPosition(restoredSecond, '1,1')]);
 
   await editor.route('**/open', async route => {
@@ -272,10 +273,9 @@ try {
   await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
   await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
   await editor.unroute('**/open');
-  await restoredMaster.close();
   restoredMaster = await reopen(editor);
   await waitPosition(restoredMaster, '0,0');
-  assert.equal(await restoredMaster.locator('#join').getAttribute('href'), playerLink,
+  assert.equal(await invite(restoredMaster).getAttribute('href'), playerLink,
     'a failed new game does not detach the existing room after editor reload');
   await waitPosition(player, '0,0');
 
@@ -285,6 +285,7 @@ try {
   await waitPosition(peer, '0,0');
 
   await editor.bringToFront();
+  await tools(editor).click();
   await editor.locator('.export-menu summary').click();
   const [privateDownload] = await Promise.all([
     editor.waitForEvent('download'), editor.getByRole('button', {name: /^(JSON игры мастера|Master game JSON)$/}).click()
@@ -299,9 +300,10 @@ try {
   const ordinaryFile = JSON.parse(await buffer(await ordinaryDownload.createReadStream()));
   assert.equal(Object.hasOwn(ordinaryFile, 'vttMaster'), false, 'ordinary map export has no master authority');
 
-  await restoredMaster.locator('[data-direction="5"]').click();
-  await restoredMaster.locator('[data-proposal="5"]').waitFor();
-  await restoredMaster.locator('#confirm').click();
+  await openRoom(restoredMaster);
+  await restoredMaster.locator('[data-vtt-direction="5"]').click();
+  await restoredMaster.locator('[data-vtt-proposal="5"]').waitFor();
+  await restoredMaster.locator('[data-vtt-confirm]').click();
   await Promise.all([waitPosition(restoredMaster, '0,1'), waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
   const freshContext = await browser.newContext({ignoreHTTPSErrors: true});
   const imported = await freshContext.newPage();
@@ -309,13 +311,23 @@ try {
   await imported.locator('.controls--transfer > button:not([disabled])').waitFor();
   await imported.locator('input[type=file]').setInputFiles({name: 'master-game.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file))});
-  await imported.waitForURL(url => url.origin === roomOrigin && url.pathname === '/master');
+  await game(imported).waitFor();
+  assert.equal(new URL(imported.url()).origin, editorOrigin);
   await waitPosition(imported, '0,1');
-  await imported.locator('#resume-notice').waitFor();
-  assert.equal(await imported.locator('#join').getAttribute('href'), playerLink);
+  await imported.locator('[data-vtt-import-notice]').waitFor();
+  assert.equal(await invite(imported).getAttribute('href'), playerLink);
   assert.equal(player.url(), playerLink);
   assert.equal(peer.url(), playerLink);
   await waitPosition(restoredSecond, '1,1');
+
+  await mkdir(evidenceDir, {recursive: true});
+  await restoredSecond.screenshot({path: join(evidenceDir, 'second-master-after-restart.jpg'), quality: 76});
+  await restoredSecond.close();
+  await secondPlayer.close();
+  await imported.screenshot({path: join(evidenceDir, 'master-after-private-import.jpg'), quality: 80});
+  await imported.close();
+  await restoredMaster.screenshot({path: join(evidenceDir, 'master-after-restart.jpg'), quality: 76});
+  await player.screenshot({path: join(evidenceDir, 'player-after-restart.jpg'), quality: 76});
 
   await testPrivateRecovery();
   await testExpiredFirstReservation();
@@ -349,7 +361,7 @@ try {
     await importEditor.unroute('**/open', unavailable);
     await importEditor.getByRole('button', {name: /Повторить подключение|Reconnect/}).click();
     await waitPosition(importEditor, '0,1');
-    assert.equal(await importEditor.locator('#join').getAttribute('href'), playerLink,
+    assert.equal(await invite(importEditor).getAttribute('href'), playerLink,
       'editing the copied tab leaves the pending private import available in the original');
     await importEditor.close();
 
@@ -357,28 +369,22 @@ try {
     await nextEditor.goto(editorOrigin);
     await nextEditor.getByRole('button', {name: /^(Новая игра|New game)$/}).waitFor();
     await nextEditor.route('**/open', route => route.request().method() === 'HEAD' ? unavailable(route) : route.continue());
-    const [stagedRoom] = await Promise.all([
-      nextEditor.waitForEvent('popup'),
-      nextEditor.getByRole('button', {name: /^(Новая игра|New game)$/}).click()
-    ]);
-    await stagedRoom.locator('#join').waitFor();
-    assert.notEqual(await stagedRoom.locator('#join').getAttribute('href'), playerLink);
+    const stagedRoom = await openRoom(nextEditor, nextEditor.getByRole('button', {name: /^(Новая игра|New game)$/}));
+    assert.notEqual(await invite(stagedRoom).getAttribute('href'), playerLink);
+    await tools(nextEditor).click();
     await upload(nextEditor, 'chosen-game.json', file);
     await waitPosition(nextEditor, '0,1');
-    assert.equal(await nextEditor.locator('#join').getAttribute('href'), playerLink);
-    await Promise.all([stagedRoom.close(), nextEditor.close()]);
+    assert.equal(await invite(nextEditor).getAttribute('href'), playerLink);
+    await nextEditor.close();
 
     const resumedEditor = await freshContext.newPage();
     await resumedEditor.goto(editorOrigin);
     await resumedEditor.getByText(/^(Карта игры восстановлена.|Game map restored.)$/).waitFor();
-    const [resumedRoom] = await Promise.all([
-      resumedEditor.waitForEvent('popup'),
-      resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
-    ]);
+    const resumedRoom = await openRoom(resumedEditor);
     await waitPosition(resumedRoom, '0,1');
-    assert.equal(await resumedRoom.locator('#join').getAttribute('href'), playerLink,
+    assert.equal(await invite(resumedRoom).getAttribute('href'), playerLink,
       'the next fresh editor follows the explicitly imported game');
-    await resumedRoom.close();
+    await tools(resumedRoom).click();
 
     // The editor can lose confirmation while a later explicit game goes live.
     const anotherMap = JSON.parse(await readFile(new URL('../fixtures/engraved-classic-map.json', import.meta.url), 'utf8'));
@@ -386,16 +392,15 @@ try {
     await upload(resumedEditor, 'another-map.json', anotherMap);
     await resumedEditor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
     await freshContext.route('**/activate', unavailable);
-    const [abandoned, reserved] = await Promise.all([
-      resumedEditor.waitForEvent('popup'),
+    const [reserved] = await Promise.all([
       resumedEditor.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
         response.request().method() === 'POST' && response.ok()),
       resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
     ]);
-    await abandoned.getByText(/Связь с комнатой потеряна|Connection to the room lost/).waitFor();
+    await resumedEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     const abandonedKey = (await reserved.json()).masterPath.split('#')[1];
     assert.ok(abandonedKey);
-    await Promise.all([abandoned.close(), resumedEditor.close()]);
+    await resumedEditor.close();
     await freshContext.unroute('**/activate', unavailable);
 
     const recoveringEditor = await freshContext.newPage();
@@ -418,22 +423,18 @@ try {
     await recoveringEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     await recoveringEditor.unroute('**/open', failRecovery);
     await recoveringEditor.route('**/open', failConfirmation);
-    const [explicitRoom] = await Promise.all([
-      recoveringEditor.waitForEvent('popup'),
-      recoveringEditor.getByRole('button', {name: /^(Новая игра|New game)$/}).click()
-    ]);
+    const explicitRoom = await openRoom(recoveringEditor, recoveringEditor.getByRole('button', {name: /^(Новая игра|New game)$/}));
     await waitPosition(explicitRoom, '-3,5');
-    const explicitLink = await explicitRoom.locator('#join').getAttribute('href');
+    const explicitLink = await invite(explicitRoom).getAttribute('href');
     assert.notEqual(explicitLink, playerLink);
-    await explicitRoom.close();
+    await tools(explicitRoom).click();
     await retry.and(recoveringEditor.locator('button:enabled')).waitFor();
     await recoveringEditor.unroute('**/open', failConfirmation);
-    const [retryRoom] = await Promise.all([recoveringEditor.waitForEvent('popup'), retry.click()]);
-    await retryRoom.locator('#join').waitFor();
-    assert.equal(await retryRoom.locator('#join').getAttribute('href'), explicitLink,
+    const retryRoom = await openRoom(recoveringEditor, retry);
+    assert.equal(await invite(retryRoom).getAttribute('href'), explicitLink,
       'ordinary recovery in the earlier tab keeps the later explicitly activated game');
     await waitPosition(retryRoom, '-3,5');
-    await Promise.all([retryRoom.close(), recoveringEditor.close()]);
+    await recoveringEditor.close();
   }
 
   async function testExpiredFirstReservation() {
@@ -448,13 +449,11 @@ try {
       await initial.locator('input[type=file]').setInputFiles({name: 'unlinked-map.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(ordinaryFile))});
       await context.route('**/activate', route => route.fulfill({status: 503}));
-      const [pending, reservation] = await Promise.all([
-        initial.waitForEvent('popup'), startResponse(initial), start(initial).click()
-      ]);
-      await pending.getByText(/Связь с комнатой потеряна|Connection to the room lost/).waitFor();
+      const [reservation] = await Promise.all([startResponse(initial), start(initial).click()]);
+      await initial.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
       const expiredRoom = (await reservation.json()).masterPath;
       assert.ok(expiredRoom);
-      await Promise.all([pending.close(), initial.close()]);
+      await initial.close();
       await context.unroute('**/activate');
       // Simulate the service reporting this unactivated reservation expired.
       let expiryChecks = 0;
@@ -474,11 +473,8 @@ try {
       await reopened.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
       assert.equal(expiryChecks, 1, 'later tabs recover the map without retrying the expired reservation');
       await context.unroute('**/open');
-      const [master, reservationAfterExpiry] = await Promise.all([
-        reopened.waitForEvent('popup'), startResponse(reopened), start(reopened).click()
-      ]);
-      await waitPosition(master, '0,1');
-      await master.locator('#join').waitFor();
+      const [reservationAfterExpiry] = await Promise.all([startResponse(reopened), openRoom(reopened)]);
+      await waitPosition(reopened, '0,1');
       assert.notEqual((await reservationAfterExpiry.json()).masterPath, expiredRoom);
     } finally {
       await context.close();
@@ -496,13 +492,7 @@ try {
   assert.equal(new URL(invalid.url()).origin, editorOrigin, 'invalid authority leaves the map in the editor');
   await invalid.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
 
-  await mkdir(evidenceDir, {recursive: true});
-  await Promise.all([
-    restoredMaster.screenshot({path: join(evidenceDir, 'master-after-restart.jpg'), quality: 76}),
-    restoredSecond.screenshot({path: join(evidenceDir, 'second-master-after-restart.jpg'), quality: 76}),
-    player.screenshot({path: join(evidenceDir, 'player-after-restart.jpg'), quality: 76}),
-    imported.screenshot({path: join(evidenceDir, 'master-after-private-import.jpg'), quality: 80})
-  ]);
+  await invalidContext.close();
 
   const replacementMap = JSON.parse(await readFile(new URL('../fixtures/engraved-classic-map.json', import.meta.url), 'utf8'));
   replacementMap.ui.selectedHex = {q: -3, r: 5};
@@ -525,20 +515,17 @@ try {
   await editor.bringToFront();
   const cancellation = editor.waitForResponse(response =>
     new URL(response.url()).pathname === '/open' && response.request().method() === 'DELETE');
-  const [replacementTab] = await Promise.all([
-    editor.waitForEvent('popup'), editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click()
-  ]);
-  const staleTabClosed = replacementTab.waitForEvent('close');
+  await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
   try {
     const reply = await serverReply;
     assert.equal(reply.status, 200, reply.error?.message);
+    await tools(editor).click();
     await editor.locator('input[type=file]').setInputFiles({name: 'another-map.json',
       mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(replacementMap))});
     await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
   } finally {
     releaseOpen();
   }
-  await staleTabClosed;
   assert.equal((await cancellation).status(), 204, 'the aborted launch reservation is released');
   await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
   await editor.unroute('**/open');

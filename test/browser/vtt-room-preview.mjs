@@ -74,6 +74,29 @@ function verifyRouteBounds(view) {
   }
 }
 
+const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
+const mapTools = page => page.getByRole('button', {name: /^(Создание карты|Map tools)$/});
+
+// The inline panel proves entry and cache ownership. The older room view is
+// opened explicitly here to compare the stored guest artwork with its paired
+// master projection, including snapshots written before the editor mode.
+async function openArtworkComparison(editor, roomOrigin, launch = gameEntry(editor)) {
+  const initialUrl = editor.url();
+  const state = editor.waitForResponse(reply => reply.url() === roomOrigin + '/state' &&
+    reply.request().method() === 'GET' && reply.ok());
+  const [response] = await Promise.all([state, launch.click()]);
+  await invite(editor).waitFor();
+  assert.equal(editor.url(), initialUrl, 'room entry keeps the editor URL');
+  const authorization = (await response.request().allHeaders()).authorization;
+  assert.match(authorization, /^Bearer [A-Za-z0-9_-]{32}$/);
+  const master = await editor.context().newPage();
+  await master.goto(roomOrigin + '/master#' + authorization.slice(7));
+  await master.locator('#join').waitFor();
+  await mapTools(editor).click();
+  return master;
+}
+
 async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-regions-seed42.json'}) {
   const privateDir = mode === 'classic' ? await mkdtemp(join(tmpdir(), 'hexcrawl-vtt-')) : null;
   const storagePath = privateDir ? join(privateDir, 'room.json') : undefined;
@@ -111,7 +134,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     if (process.env.VTT_EVIDENCE_DIR) {
       await editor.screenshot({path: process.env.VTT_EVIDENCE_DIR + '/' + mode + '-editor-entry.jpg', quality: 78});
     }
-    const [master] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
+    const master = await openArtworkComparison(editor, preview.roomUrl, launch);
     await master.locator('#join').waitFor();
     const offeredLink = await master.locator('#join').getAttribute('href');
     const playerUrl = new URL(offeredLink, roomUrl).href;
@@ -398,7 +421,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       await editor.getByRole('button', {name: /Вернуть исходный поворот|Restore original map rotation/}).click();
       await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
     }
-    const [reopened] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
+    const reopened = await openArtworkComparison(editor, preview.roomUrl, launch);
     await reopened.waitForFunction(() => document.querySelector('#position').value === '0,0');
     assert.equal(await reopened.locator('#join').getAttribute('href'), offeredLink);
     if (mode === 'mythic') {
@@ -518,14 +541,20 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         ? route.fulfill({status: 503, headers: {'access-control-allow-origin': editorUrl}})
         : route.continue();
       await editor.route('**/open', pendingEditorCheck);
-      const [legacyMaster] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
-      await legacyMaster.locator('#join').waitFor();
-      await legacyMaster.waitForFunction(() => document.querySelector('#position').value === '0,0');
-      const previousLink = await legacyMaster.locator('#join').getAttribute('href');
+      await editor.route('**/activate', async route => {
+        if (route.request().method() !== 'POST') return route.continue();
+        const activated = await route.fetch();
+        assert.equal(activated.status(), 204);
+        await route.fulfill({status: 503, headers: {'access-control-allow-origin': editorUrl}});
+      });
+      await launch.click();
+      await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
+      await editor.unroute('**/activate');
+      const stored = JSON.parse(await readFile(storagePath, 'utf8'));
+      const previousLink = stored.playerPath ?? stored.rooms.at(-1).playerPath;
       const cameraZoom = () => editor.locator('svg[data-render-phase]').evaluate(svg =>
         new DOMMatrix(getComputedStyle(svg).transform).a);
       const nativeZoom = await cameraZoom();
-      await legacyMaster.close();
       // The master already entered, but the editor could not confirm it
       // during reload, even past the original reservation deadline.
       await editor.clock.setFixedTime(new Date(Date.now() + 6 * 60 * 1000));
@@ -546,7 +575,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       await reopenedEditor.getByRole('alert').filter({hasText:/Не удалось проверить комнату|Unable to check the room/}).waitFor();
       await reopenedEditor.unroute('**/open', pendingEditorCheck);
       const continueGame = reopenedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
-      const [restoredLegacyMaster] = await Promise.all([reopenedEditor.waitForEvent('popup'), continueGame.click()]);
+      const restoredLegacyMaster = await openArtworkComparison(reopenedEditor, preview.roomUrl, continueGame);
       await restoredLegacyMaster.locator('#join').waitFor();
       assert.equal(await restoredLegacyMaster.locator('#join').getAttribute('href'), previousLink);
       assert.equal(await restoredLegacyMaster.locator('#position').textContent(), '0,0');
@@ -604,25 +633,25 @@ async function verifyEditorRestore(browser) {
     };
     await screenshot(editor, 'editor-before');
     const openRoom = async (live = true) => {
-      const [page] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
-      if (live) await page.locator('#join').waitFor();
-      return page;
+      const location = editor.url();
+      await launch.click();
+      await editor.locator('.vtt-game-controls').waitFor();
+      if (live) await invite(editor).waitFor();
+      assert.equal(editor.url(), location);
+      return editor;
     };
-    const masterScript = preview.roomUrl + '/ui.mjs';
-    let interrupted = false;
-    await masterContext.route(masterScript, async route => {
-      interrupted = true;
-      await route.abort('connectionfailed');
-    });
-    const [firstOpen, firstWindow] = await Promise.all([
+    const activate = preview.roomUrl + '/activate';
+    const interruptedActivation = route => route.request().method() === 'POST'
+      ? route.fulfill({status: 503, headers: {'access-control-allow-origin': preview.editorUrl}})
+      : route.continue();
+    await masterContext.route(activate, interruptedActivation);
+    const [firstOpen] = await Promise.all([
       editor.waitForRequest(request => request.url() === preview.roomUrl + '/open' && request.method() === 'POST'),
-      openRoom(false)
+      launch.click()
     ]);
-    await firstWindow.waitForURL(url => url.origin === preview.roomUrl && url.pathname === '/master', {waitUntil: 'load'});
-    assert.equal(interrupted, true);
-    assert.equal(await firstWindow.evaluate(() => sessionStorage.getItem('vtt-preview-master')), null);
-    await firstWindow.close();
-    await masterContext.unroute(masterScript);
+    await editor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
+    assert.equal(await editor.locator('.vtt-game-controls').count(), 0);
+    await masterContext.unroute(activate);
     const firstRoom = JSON.parse(await readFile(storagePath, 'utf8'));
     await editor.reload();
     await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
@@ -633,10 +662,10 @@ async function verifyEditorRestore(browser) {
     ]);
     assert.equal(retry.postDataJSON().resume, true);
     let master = revivedMaster;
-    const originalLink = await master.locator('#join').getAttribute('href');
+    const originalLink = await invite(master).getAttribute('href');
     const playerUrl = new URL(originalLink).href;
     assert.equal(new URL(playerUrl).pathname, firstRoom.playerPath);
-    assert.equal(await master.locator('#position').textContent(), selection);
+    assert.equal(await master.locator('[data-vtt-position]').textContent(), selection);
     assert.equal(new URL(playerUrl).origin, preview.playerUrl);
     assert.notEqual(preview.playerUrl, preview.roomUrl);
     assert.equal((await player.request.get(preview.playerUrl + '/master')).status(), 404);
@@ -645,7 +674,7 @@ async function verifyEditorRestore(browser) {
     assert.equal((await player.request.post(preview.playerUrl + '/open', {
       headers: {origin: preview.editorUrl}, data: firstOpen.postData()
     })).status(), 404);
-    const masterKey = await master.evaluate(() => sessionStorage.getItem('vtt-preview-master'));
+    const masterKey = firstRoom.masterKey;
     assert.equal((await player.request.get(preview.playerUrl + '/state', {
       headers: {authorization: 'Bearer ' + masterKey}
     })).status(), 404);
@@ -659,17 +688,17 @@ async function verifyEditorRestore(browser) {
     });
     const initial = await state();
     assert.deepEqual(await state(second), initial);
-    assert.ok(initial.cells.length < await master.locator('[data-cell]').count());
+    assert.ok(initial.cells.length < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count());
     const directions = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
     const direction = directions.findIndex(([dq, dr]) =>
       initial.cells.some(cell => cell.q === initial.position.q + dq && cell.r === initial.position.r + dr));
     assert.notEqual(direction, -1, 'the generated map has a traversable adjacent hex');
     const propose = async dir => {
       await player.locator(`[data-direction="${dir}"]`).click();
-      await master.locator(`[data-proposal="${dir}"]`).waitFor();
+      await master.locator(`[data-vtt-proposal="${dir}"]`).waitFor();
     };
     await propose(direction);
-    await master.locator('#confirm').click();
+    await master.locator('[data-vtt-confirm]').click();
     const [dq, dr] = directions[direction];
     const destination = `${initial.position.q + dq},${initial.position.r + dr}`;
     await player.waitForFunction(value => document.querySelector('#position').value === value, destination);
@@ -677,7 +706,6 @@ async function verifyEditorRestore(browser) {
     await screenshot(player, 'player-before-service-restart');
 
     const restoreEditor = async (live = true) => {
-      await master.close();
       await editor.reload();
       await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
       assert.equal(await selected.getAttribute('data-selected-hex'), selection);
@@ -685,8 +713,8 @@ async function verifyEditorRestore(browser) {
       assert.deepEqual(await editor.evaluate(terrainSnapshot), geography);
       master = await openRoom(live);
       if (!live) return;
-      assert.equal(await master.locator('#join').getAttribute('href'), originalLink);
-      assert.equal(await master.locator('#position').textContent(), destination);
+      assert.equal(await invite(master).getAttribute('href'), originalLink);
+      assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
       assert.equal(player.url(), playerUrl);
     };
     await preview.restartRoom();
@@ -696,7 +724,7 @@ async function verifyEditorRestore(browser) {
     await propose((direction + 3) % 6);
     const pending = await state();
     await restoreEditor();
-    assert.equal(await master.locator('[data-proposal]').getAttribute('data-proposal'), String(pending.proposal));
+    assert.equal(await master.locator('[data-vtt-proposal]').getAttribute('data-vtt-proposal'), String(pending.proposal));
     assert.deepEqual(await state(), pending);
     await second.reload();
     await second.waitForFunction(value => document.querySelector('#position').value === value, destination);
@@ -705,7 +733,7 @@ async function verifyEditorRestore(browser) {
     await screenshot(master, 'master-after-reopen');
     await screenshot(player, 'player-original-link');
 
-    const offlineNotice = 'Комната недоступна. Показано последнее сохранённое положение.';
+    const offlineNotice = /Комната недоступна\. Показано последнее сохранённое положение\.|Room unavailable\. Showing the last saved position\./;
     const savedRevision = await master.waitForFunction(async expected => {
       const db = await new Promise((resolve, reject) => {
         const request = indexedDB.open('hexcrawl-vtt', 2);
@@ -729,27 +757,30 @@ async function verifyEditorRestore(browser) {
     assert.equal(Object.hasOwn(savedRevision, 'proposal'), false, 'unconfirmed arrow stays in the live room');
     assert.equal(Object.hasOwn(savedRevision, 'playerPath'), false, 'browser fallback does not offer a stale link');
     await rename(storagePath, storagePath + '.held');
+    const failedOpen = route => route.request().method() === 'POST' ? route.abort('connectionrefused') : route.continue();
     try {
       await preview.restartRoom();
+      await editor.route('**/open', failedOpen);
       await restoreEditor(false);
-      await master.getByText(offlineNotice, {exact: true}).waitFor();
-      assert.equal(await master.locator('#position').textContent(), destination);
-      assert.equal(await master.locator('#share-controls').isVisible(), false);
-      assert.equal(await master.locator('#confirm').isDisabled(), true);
-      assert.equal(await master.locator('#choices button:disabled').count(), 6);
-      assert.equal(await master.locator('[data-proposal]').count(), 0);
+      await master.getByText(offlineNotice).waitFor();
+      assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
+      assert.equal(await invite(master).isVisible(), false);
+      assert.equal(await master.locator('[data-vtt-confirm]').isDisabled(), true);
+      assert.equal(await master.locator('[data-vtt-direction]:disabled').count(), 6);
+      assert.equal(await master.locator('[data-vtt-proposal]').count(), 0);
       assert.equal((await master.request.get(playerUrl)).status(), 404, 'resume does not silently create a room');
       await player.getByText('Связь с комнатой потеряна', {exact: true}).waitFor({timeout: 5000});
       assert.equal(await player.locator('[data-cell]').count(), 0);
       assert.equal(await player.locator('#choices button:disabled').count(), 6);
       await screenshot(master, 'master-saved-position');
     } finally {
+      await editor.unroute('**/open', failedOpen);
       await rename(storagePath + '.held', storagePath);
     }
     await preview.restartRoom();
-    await master.locator('#join').waitFor();
-    assert.equal(await master.locator('#join').getAttribute('href'), originalLink);
-    assert.equal(await master.locator('[data-proposal]').getAttribute('data-proposal'), String(pending.proposal));
+    await invite(master).waitFor();
+    assert.equal(await invite(master).getAttribute('href'), originalLink);
+    assert.equal(await master.locator('[data-vtt-proposal]').getAttribute('data-vtt-proposal'), String(pending.proposal));
     await player.waitForFunction(value => document.querySelector('#position').value === value, destination);
     assert.equal(await player.locator('#choices button:enabled').count(), 6);
     assert.deepEqual(await state(), pending);
@@ -791,7 +822,7 @@ async function verifyLakeStartAndMove(browser) {
       buffer: Buffer.from(JSON.stringify(save))});
     await editor.locator(`[data-selected-hex="${lake}"]`).waitFor({state: 'attached'});
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
-    const [master] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
+    const master = await openArtworkComparison(editor, preview.roomUrl, launch);
     await master.locator('#join').waitFor();
     const playerUrl = await master.locator('#join').getAttribute('href');
     await player.goto(playerUrl);
@@ -890,8 +921,7 @@ async function verifyPairedPois(browser) {
         const [editorMarker] = editorMarkers;
         assert.deepEqual(editorMarker.marker, [hut, 'Hut']);
         assert.equal(editorMarker.centered, true);
-        const [master] = await Promise.all([editor.waitForEvent('popup'),
-          editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()]);
+        const master = await openArtworkComparison(editor, preview.roomUrl);
         const invite = master.locator('#join');
         await invite.waitFor();
         const playerUrl = await invite.getAttribute('href');
@@ -950,7 +980,7 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
       buffer: Buffer.from(JSON.stringify(fixture))});
     await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
-    const [master] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
+    const master = await openArtworkComparison(editor, preview.roomUrl, launch);
     await master.locator('#join').waitFor();
     const native = editor.locator('.river-crossing--ferry');
     assert.equal(await native.locator('line.trail-line').count(), 2, 'editor shows one trail approach per bank');
@@ -1032,7 +1062,7 @@ async function verifyLegacyFord(browser) {
           buffer: Buffer.from(JSON.stringify(fixture))});
         await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
         const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
-        const [master] = await Promise.all([editor.waitForEvent('popup'), launch.click()]);
+        const master = await openArtworkComparison(editor, preview.roomUrl, launch);
         const invite = master.locator('#join');
         await invite.waitFor();
         await player.goto(await invite.getAttribute('href'));

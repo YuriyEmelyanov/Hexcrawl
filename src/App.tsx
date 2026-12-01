@@ -3,7 +3,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, rememberVttLaunchDraft, rememberVttMap, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttRoom, rememberVttLaunchDraft, rememberVttMap, vttRoomCacheKey, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -15962,7 +15962,7 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
-    position: AxialHex; revision: number; proposal: number | null; rotated: boolean;
+    position: AxialHex; revision: number; proposal: number | null; rotated: boolean; mapMode: string;
     currentKeys: string[]; history: string[]; playerPath: string | null; playerUrl?: string;
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -15970,6 +15970,19 @@ export function App() {
   const [vttPlay, setVttPlay] = useState(false);
   const [vttView, setVttView] = useState<LiveRoomView>();
   const [vttConnected, setVttConnected] = useState(false);
+  const [vttOffline, setVttOffline] = useState<VttRoomSnapshot>();
+  const [vttImportIsOlder, setVttImportIsOlder] = useState(false);
+  const persistedVtt = useRef<{key: string; revision: number}>();
+  const saveConfirmedVtt = async (key: string, snapshot: VttRoomSnapshot) => {
+    if (persistedVtt.current?.key === key && persistedVtt.current.revision >= snapshot.revision) return;
+    const pending = {key, revision: snapshot.revision};
+    persistedVtt.current = pending;
+    try {
+      await writeVttRoom(await vttRoomCacheKey(key), snapshot);
+    } catch {
+      if (persistedVtt.current === pending) persistedVtt.current = undefined;
+    }
+  };
   const [vttCommandBusy, setVttCommandBusy] = useState(false);
   const [vttCommandError, setVttCommandError] = useState(false);
   const vttCommand = useRef(false);
@@ -15977,11 +15990,14 @@ export function App() {
     if (activeVttKey.current !== key) return;
     setVttView(previous => previous && previous.revision >= view.revision ? previous : view);
     setVttConnected(true);
+    const {position, revision, rotated, mapMode, history} = view;
+    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history});
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
       setVttView(undefined);
+      setVttOffline(undefined);
       setVttConnected(false);
       setVttKey(key);
     }
@@ -15992,6 +16008,9 @@ export function App() {
     if (!vttPreview || !vttKey) return;
     const controller = new AbortController();
     const url = new URL('/state', vttPreview.url);
+    void vttRoomCacheKey(vttKey).then(readVttRoom).then(snapshot => {
+      if (!controller.signal.aborted && isVttSnapshot(snapshot)) setVttOffline(snapshot);
+    }).catch(() => {});
     let retry: ReturnType<typeof setTimeout>;
     const refresh = async () => {
       try {
@@ -16191,14 +16210,14 @@ export function App() {
   };
 
   const returnToVtt = async () => {
-    if (!vttPreview || !vttKey || !vttView || !renderDetails || vttCommand.current || mutationBlocked()) return;
+    if (!vttPreview || !vttKey || !renderDetails || vttCommand.current || mutationBlocked()) return;
     const save = vttNativeSave(createSaveData());
     const identity = vttMapIdentity(save);
-    if (vttCachedRoom.current?.identity === identity && save.ui.isMapRotated === vttView.rotated) {
+    if (vttCachedRoom.current?.identity === identity && (!vttView || save.ui.isMapRotated === vttView.rotated)) {
       setVttPlay(true);
       return;
     }
-    if (!vttConnected) return;
+    if (!vttConnected || !vttView) return;
     const revision = documentRevision.current;
     const isCurrent = () => activeVttKey.current === vttKey && documentRevision.current === revision;
     vttCommand.current = true;
@@ -16320,8 +16339,8 @@ export function App() {
         });
       }
       if (discardSupersededLaunch()) return;
-      const response = await requestVttRoom(vttPreview.url, save, position, masterKey, Boolean(replacement));
-      if (response.status === 409) {
+      const response = await requestVttRoom(vttPreview.url, save, position, masterKey, Boolean(replacement)).catch(() => undefined);
+      if (response?.status === 409) {
         if (discardSupersededLaunch()) return;
         const conflict = await response.json().catch(() => null);
         if (discardSupersededLaunch()) return;
@@ -16334,7 +16353,18 @@ export function App() {
         }
         return;
       }
-      if (masterKey && response.status === 404 && pendingUntil !== undefined) {
+      if (masterKey && !replacement && pendingUntil === undefined &&
+        (!response || response.status === 404 || response.status === 503)) {
+        if (discardSupersededLaunch()) return;
+        const saved = await vttRoomCacheKey(masterKey).then(readVttRoom).catch(() => undefined);
+        if (discardSupersededLaunch()) return;
+        if (!isVttSnapshot(saved)) throw new Error('No confirmed room snapshot');
+        attachVttRoom(masterKey);
+        setVttOffline(saved);
+        setVttLaunchStatus('idle');
+        return;
+      }
+      if (masterKey && response?.status === 404 && pendingUntil !== undefined) {
         if (discardSupersededLaunch()) return;
         await activateVttRoom(vttPreview.url, masterKey);
         if (discardSupersededLaunch()) return;
@@ -16346,20 +16376,23 @@ export function App() {
         setVttLaunchStatus('idle');
         return;
       }
-      if (!response.ok) throw new Error('Unable to open room');
+      if (!response?.ok) throw new Error('Unable to open room');
       const {masterPath, activationExpiresAt} = await response.json();
       const openedKey = typeof masterPath === 'string' && /^\/master#([A-Za-z0-9_-]{32})$/.exec(masterPath)?.[1];
       if (!openedKey || (masterKey && openedKey !== masterKey)) throw new Error('Unexpected master room');
       if (!masterKey) unclaimedKey = openedKey;
       if (discardSupersededLaunch()) return;
       if (!masterKey && Number.isSafeInteger(activationExpiresAt)) {
-        // Persist before opening the master tab, so a fresh editor can
-        // verify this launch after both original tabs have closed.
+        // Persist before activation, so a fresh editor can recover the
+        // reservation if the page or connection closes mid-launch.
         await writeVttLaunchDraft(vttPreview.url, {save, vttLaunch:{masterKey:openedKey, activationExpiresAt}}, isCurrent).catch(() => {
           if (isCurrent()) setVttCacheStatus('write-error');
         });
         if (discardSupersededLaunch()) return;
         vttStagedRoom.current = {identity, masterKey:openedKey, expiresAt:activationExpiresAt};
+        // A missing activation reply cannot tell us whether the room went live.
+        // Keep its durable reservation for the next open to reconcile.
+        unclaimedKey = undefined;
         await activateVttRoom(vttPreview.url, openedKey);
         if (discardSupersededLaunch()) return;
       }
@@ -16371,6 +16404,7 @@ export function App() {
       vttRecoveryTarget.current = undefined;
       if (replacement) applySavedDocument(replacement, false);
       attachVttRoom(openedKey);
+      setVttImportIsOlder(false);
       setVttLaunchStatus('idle');
     } catch {
       if (discardSupersededLaunch()) return;
@@ -16425,9 +16459,11 @@ export function App() {
       const {masterPath, snapshot} = await response.json();
       if (masterPath !== '/master#' + layer.masterKey || !isVttSnapshot(snapshot)) throw new Error('Unexpected master room');
 
+      await saveConfirmedVtt(layer.masterKey, snapshot);
       await cacheVttMap(save, layer.masterKey, undefined, 'explicit');
       vttPendingImport.current = undefined;
       attachVttRoom(layer.masterKey);
+      setVttImportIsOlder(snapshot.revision > layer.snapshot.revision);
       setVttLaunchStatus('idle');
     } catch {
       setVttLaunchStatus('restore-unavailable');
@@ -16636,6 +16672,8 @@ export function App() {
       activeVttKey.current = undefined;
       setVttKey(undefined);
       setVttView(undefined);
+      setVttOffline(undefined);
+      setVttImportIsOlder(false);
       setVttConnected(false);
       setVttPlay(false);
       vttCachedRoom.current = undefined;
@@ -18272,8 +18310,9 @@ export function App() {
 
   const engravingLoading = useMemo(() => ({attempts:engravingAttempts, failed:visibleEngravingFailures}),
     [engravingAttempts, visibleEngravingFailures]);
-  const vttPartyHex = !fineActive && vttView && positionedHexes.hexes.find(h =>
-    h.kind !== 'candidate' && h.key === hexKey(vttView.position));
+  const confirmedVtt = vttView ?? vttOffline;
+  const vttPartyHex = !fineActive && confirmedVtt && positionedHexes.hexes.find(h =>
+    h.kind !== 'candidate' && h.key === hexKey(confirmedVtt.position));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
   const vttAngle = (direction: number) => {
     const [q, r] = vttDirections[direction];
@@ -18291,9 +18330,13 @@ export function App() {
       <button type="button" className="secondary" onClick={() => setVttPlay(false)}>
         {language === 'ru' ? 'Создание карты' : 'Map tools'}
       </button></div>
-      <p role="status">{vttConnected && vttView
-        ? (language === 'ru' ? 'Отряд: ' : 'Party: ') + hexKey(vttView.position)
-        : language === 'ru' ? 'Подключение к комнате…' : 'Connecting to room…'}</p>
+      {confirmedVtt && <p role="status">{language === 'ru' ? 'Отряд: ' : 'Party: '}<output data-vtt-position>{hexKey(confirmedVtt.position)}</output></p>}
+      {!vttConnected && <p role="status">{confirmedVtt
+        ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
+        : (language === 'ru' ? 'Подключение к комнате…' : 'Connecting to room…')}</p>}
+      {vttImportIsOlder && <p data-vtt-import-notice role="status">{language === 'ru'
+        ? 'Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.'
+        : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
       {vttConnected && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
@@ -18306,7 +18349,7 @@ export function App() {
         </button>)}
       </div>
       <div className="control-block controls">
-        <button type="button" disabled={!vttConnected || vttCommandBusy || vttView?.proposal == null}
+        <button type="button" data-vtt-confirm disabled={!vttConnected || vttCommandBusy || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
         <button type="button" className="secondary" disabled={!vttConnected || vttCommandBusy || vttView?.proposal == null}
           onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
@@ -19014,13 +19057,13 @@ export function App() {
             </g>}
             </svg>
             <canvas ref={mapMotionCanvasRef} className="map-motion-buffer" aria-hidden="true" />
-            {vttPartyHex && vttView && <svg ref={vttOverlayRef} className="selected-hex-overlay"
+            {vttPartyHex && confirmedVtt && <svg ref={vttOverlayRef} className="selected-hex-overlay"
               aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`}
               style={{width: `${displayMapWidth}px`, height: `${displayMapHeight}px`, transform: `translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform} pointerEvents="none">
-                {vttPlay && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
+                {vttPlay && vttConnected && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
                   <polygon key={h.key} points={hexPoints(h.x, h.y, HEX_SIZE)} fill="#192934" fillOpacity={vttSeen.has(h.key) ? .24 : .52}/>)}
-                {vttView.proposal != null && <path d="M12 0h25m-9 -7 9 7-9 7" fill="none" stroke="#ffdc85" strokeWidth={3}
+                {vttConnected && vttView?.proposal != null && <path data-vtt-proposal={vttView.proposal} d="M12 0h25m-9 -7 9 7-9 7" fill="none" stroke="#ffdc85" strokeWidth={3}
                   transform={`translate(${vttPartyHex.x} ${vttPartyHex.y}) rotate(${vttAngle(vttView.proposal)})`}/>}
                 <circle data-vtt-party={vttPartyHex.key} cx={vttPartyHex.x} cy={vttPartyHex.y} r={9} fill="#ffdc85" stroke="#654918" strokeWidth={2}/>
               </g>
