@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T08:39:37.406Z",
+  "updated_at": "2026-12-01T09:06:06.622Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3979,24 +3979,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Проверяющему принять исправление HX078-RV-EDIT-ACK-LOSS на точном SHA fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9 и дереве ffe5672027845ff5fbe2a97a5b1e782c24b82c7a. Повторить обрыв после записи, обрыв до записи и опоздавший запрос, конкурирующий ход и вторую вкладку. Подтвердить прежнюю комнату, ссылку и актуальную правку на двух гостях. Целевой HTTPS-проход и отдельное разрешение выпуска сохраняются.",
+      "next_step": "Программисту устранить HX078-RV-STALE-EDITOR-MAP. При записи правки сверять версию карты, с которой работает мастер, отдельно от текущей игровой ревизии. Устаревшей вкладке дать безопасный отказ с возможностью обновить карту. Повторная приёмка проверит две уже открытые вкладки, сохранение региона и POI, обе гостевые вкладки и пройденные сценарии потери ответа.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T08:39:37.406Z",
+      "updated_at": "2026-12-01T09:06:06.622Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "review_ready_map_edit_recovery",
+      "execution_state": "review_changes_requested_stale_editor_map",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "reviewer",
-      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-recover-map-edit.json",
-      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-recover-map-edit-reviewer.json",
+      "next_role": "programmer",
+      "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-map-edit-recovery.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-map-edit-recovery-programmer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4080,8 +4080,8 @@
       "head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
-      "review_ready": true,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/map-edit-recovery-fb2ee8f/verification.json",
+      "review_ready": false,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4097,39 +4097,45 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "passed",
+      "checks_status": "recovery_fix_passed_stale_editor_loss_reproduced",
       "review_submission": "review_ready",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/score-assessment.json",
-      "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-inline-minimum.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/score-assessment.json",
+      "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-map-edit-recovery.json",
       "review_findings": [
         {
-          "id": "HX078-RV-EDIT-ACK-LOSS",
+          "id": "HX078-RV-STALE-EDITOR-MAP",
           "severity": "release_blocker",
           "status": "confirmed",
           "criteria": [
             "VTT-R07",
-            "VTT-AC08",
+            "VTT-R09",
             "VTT-UI-AC01"
           ],
-          "title": "Потеря ответа после принятой правки блокирует возврат мастера в живую комнату",
-          "trigger": "Сервер сохраняет отредактированную карту, но его ответ на POST /open с editRevision не доходит до мастера. Затем мастер обновляет страницу.",
-          "observed": "В комнате гости продолжают по прежней ссылке и получают правку. Браузер мастера восстанавливает старую карту из кэша, затем штатный вход получает HTTP 409 different-map. Мастер не может продолжить эту комнату через автосохранение.",
-          "expected": "Мастер открывает ту же комнату с подтверждённой картой и позицией. Если сервер не успел принять правку, мастер безопасно восстанавливает прежнее подтверждённое состояние и может повторить свою правку.",
-          "sources": [
-            "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5ffbca495fd841cef55eb16dafd2af7613fc63c5/src/App.tsx#L16227",
-            "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5ffbca495fd841cef55eb16dafd2af7613fc63c5/scripts/vtt-sites/worker.mjs#L125"
+          "title": "Отправка из уже открытой устаревшей вкладки мастера стирает подтверждённые правки",
+          "repro": [
+            "Открыть одну комнату Classic в двух вкладках мастера и подключить двух гостей.",
+            "В первой добавить регион и точку интереса, применить. У обоих гостей виден доступный гекс и точка.",
+            "Во второй дождаться обновления игрового состояния без перезагрузки карты. Повернуть карту и применить. Второе воспроизведение меняло точку интереса вместо поворота."
           ],
-          "evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json"
+          "observed": "Сервис принимает старую карту, поскольку проверяется обновившаяся игровая ревизия. Регион, уже подтверждённый в первой вкладке, исчезает у обоих гостей по той же ссылке. В проходе с поворотом также исчезла точка интереса.",
+          "expected": "Сохранить ранее подтверждённые регион, POI и игровое состояние. Устаревшей вкладке показать понятный конфликт и путь к обновлению карты. Поздняя команда не должна незаметно заменять принятые данные.",
+          "attribution": {
+            "is_new_regression_from_ack_fix": false,
+            "also_reproduced_on": "5ffbca495fd841cef55eb16dafd2af7613fc63c5"
+          },
+          "code_refs": [
+            "https://github.com/YuriyEmelyanov/Hexcrawl/blob/fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9/src/App.tsx#L16257-L16275",
+            "https://github.com/YuriyEmelyanov/Hexcrawl/blob/fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9/scripts/vtt-preview/room-model.mjs#L31-L39"
+          ],
+          "evidence_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/verification.json"
         }
       ],
-      "reviewed_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
-      "previous_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-inline-minimum.json",
+      "reviewed_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+      "previous_result_ref": "agent-work/results/2026-12-01-programmer-HX078-recover-map-edit.json",
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
-      "addressed_findings_pending_review": [
-        "HX078-RV-EDIT-ACK-LOSS"
-      ],
+      "addressed_findings_pending_review": [],
       "publication_authorized": false,
       "external_dependency": {
         "status": "sites_deployment_validation_pending",
@@ -4138,8 +4144,8 @@
         "remote_review_completed": false,
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
-      "local_review_completed": false,
-      "review_completed": false,
+      "local_review_completed": true,
+      "review_completed": true,
       "verified_findings": [
         "F522-F11-010",
         "F522-F11-011",
@@ -4155,28 +4161,32 @@
         "added": 4,
         "removed": 0,
         "modified": 1,
-        "count_source": "Git diff 5ffbca4..fb2ee8f -- test/; 4 отдельных параметризованных браузерных случая и 1 существующий Node test.",
+        "current_reviewer_changes": {
+          "added": 0,
+          "removed": 0,
+          "modified": 0
+        },
+        "count_source": "Git diff от 5ffbca4 до fb2ee8f и четыре значения параметра fault в testMapEditRecovery.",
+        "assessment": "Четыре варианта испытывают разные наблюдаемые сбои. Существующий сценарий двух вкладок проверяет открытие второй после отправки первой. Для следующего исправления использовать тот же сценарий и добавить вариант, где обе были открыты заранее.",
         "suites": [
           {
-            "suite": "test/browser/vtt-production-preview.mjs",
+            "suite": "Chromium production and Worker fault variants",
             "added": 4,
-            "removed": 0,
-            "modified": 0,
-            "scenario": "Независимые браузерные случаи: потеря ответа после записи с автономным чтением, потеря запроса до записи с поздним повтором, конфликт с предложением гостя, перезагрузка второй вкладки мастера во время записи."
+            "executed": 4,
+            "passed": 4,
+            "skipped": 0
           },
           {
-            "suite": "test/vttRoutes.test.mjs",
-            "added": 0,
-            "removed": 0,
+            "suite": "room model Node",
             "modified": 1,
-            "scenario": "Существующий тест правки комнаты проверяет подтверждение и отказ, сохранность позиции и предложения, закрытие старой ревизии и безопасный повтор сверки."
+            "ci": "passed"
           }
         ],
-        "reuse_or_new_reason": "В текущий HTTPS-сценарий добавлены новые развилки сетевого сбоя и параллельной работы. Существующая проверка модели комнаты дополнена инвариантами той же операции."
+        "diagnostics": "Самостоятельные диагностические сценарии проверяющего не изменяли исходники."
       },
-      "review_status": "pending_independent_review",
-      "review_verdict": "pending",
-      "review_evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json",
+      "review_status": "changes_requested",
+      "review_verdict": "changes_requested",
+      "review_evidence_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
       "score_assessment": {
         "task_id": "HX-BL-078",
@@ -4232,11 +4242,11 @@
       "score_assessment_status": "insufficient_evidence",
       "tree_sha": "0573cd453064341bcc79b0db7cf91379d5cbf136",
       "evidence_path": "agent-work/evidence/HX-BL-078/map-edit-recovery-fb2ee8f/verification.json",
-      "result_path": "agent-work/results/2026-12-01-programmer-HX078-recover-map-edit.json",
+      "result_path": "agent-work/results/2026-12-01-reviewer-HX078-map-edit-recovery.json",
       "handoff_path": "agent-work/handoffs/2026-12-01-programmer-HX078-recover-map-edit-reviewer.json",
       "accepted_sha": null,
       "implementation_head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
-      "review_ready_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+      "review_ready_sha": null,
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
       "local_review_accepted": false,
       "local_accepted_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
@@ -4277,26 +4287,26 @@
       "strategy_result_ref": "agent-work/results/2026-11-28-strategist-HX078-https-pilot-0800.json",
       "owner_decision_required_for_next_step": false,
       "integrated_review_accepted": false,
-      "integration_review_completed": false,
+      "integration_review_completed": true,
       "integration_review_tree_sha": "e20e04d07ca5a6162ee6f125c1d1046998101b14",
       "integration_review_sha": "6142d162011c6c422e31d2d12cafd77420a05115",
       "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
       "integration_tree_sha": "ffe5672027845ff5fbe2a97a5b1e782c24b82c7a",
       "integration_sha": null,
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
-      "reviewed_head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+      "reviewed_head_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
       "published": false,
       "open_review_findings": [
-        "HX078-RV-EDIT-ACK-LOSS"
+        "HX078-RV-STALE-EDITOR-MAP"
       ],
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_unpublished",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "approved_existing_task_independent_review",
+      "next_step_authorization": "approved_existing_HX078_review_fixes",
       "owner_sites_publication_and_audience_pending": true,
       "confirmed_publication_blocker": "HX078-AC01-EDITOR-MODE",
-      "visible_progress": "Сервер подтвердил правку после потери ответа. Мастер вернулся с правильной картой и прежней ссылкой, оба гостя увидели правку. При обрыве до записи мастер восстановил прежнюю карту, поздняя отправка отклонена, а правку можно повторить. Конкурирующее предложение гостя сохранено. Пока состояние нельзя проверить, мастер видит подтверждённую карту только для чтения. Вторая вкладка ждёт отправку из первой.",
-      "reviewed_at": "2026-12-01T08:04:40.456Z",
+      "visible_progress": "Исправление потери ответа подтверждено на точном пакете. После обрыва мастер вернулся к принятой карте по прежней ссылке и подтвердил следующий ход для двух гостей. Отдельно воспроизведена потеря сохранённого региона при записи из второй, давно открытой вкладки мастера.",
+      "reviewed_at": "2026-12-01T09:06:06.622Z",
       "parent_pr_acceptance": {
         "pr": 519,
         "accepted_head_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
@@ -4322,8 +4332,8 @@
       "current_review_preliminary_score_delta": null,
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
-      "current_score_assessment_ref": null,
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-recover-map-edit-reviewer.json",
+      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-map-edit-fb2ee8f/score-assessment.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-map-edit-recovery-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -5635,7 +5645,7 @@
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46502455346",
         "review_status": "implementation_done_waiting_ci"
       },
-      "current_review_score_assessment_status": "pending_independent_acceptance",
+      "current_review_score_assessment_status": "insufficient_evidence_for_numeric_delta",
       "release_approval": false,
       "review_request_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
       "score_evidence_ref": "agent-work/evidence/HX-BL-078/map-edit-recovery-fb2ee8f/score-evidence.json",
@@ -5662,7 +5672,10 @@
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46606807179",
         "next_role": "reviewer",
         "next_step": "Проверяющему принять исправление HX078-RV-EDIT-ACK-LOSS на точном SHA fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9 и дереве ffe5672027845ff5fbe2a97a5b1e782c24b82c7a. Повторить обрыв после записи, обрыв до записи и опоздавший запрос, конкурирующий ход и вторую вкладку. Подтвердить прежнюю комнату, ссылку и актуальную правку на двух гостях. Целевой HTTPS-проход и отдельное разрешение выпуска сохраняются."
-      }
+      },
+      "resolved_findings": [
+        "HX078-RV-EDIT-ACK-LOSS"
+      ]
     }
   ],
   "retired_pr_packages": {
