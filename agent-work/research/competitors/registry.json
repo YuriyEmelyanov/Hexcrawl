@@ -2,12 +2,12 @@
   "schema_version": 1,
   "as_of": "2026-12-01",
   "target": 200,
-  "confirmed": 289,
+  "confirmed": 290,
   "remaining": 0,
-  "direct": 178,
+  "direct": 179,
   "partial": 111,
-  "also_L2": 102,
-  "with_popularity_observation": 194,
+  "also_L2": 103,
+  "with_popularity_observation": 195,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
   "entries": [
@@ -11240,6 +11240,57 @@
         "locator": "World Mapping in Roll20, ответ Stephen S. о географии Overland Map",
         "decision": "keep_L1",
         "basis": "Автор карты прямо сообщает, что собрал ландшафт региональной гекс-карты в MapTool. Ветка Sky отдельно описывает работу с этим приложением над картами для гекскроула D&D 4e. Оба примера старше периода годовой выборки. Reddit-реплика wdmartin подтверждает знание MapTool, но не подтверждает его применение к конкретной 35-гексовой долине."
+      }
+    },
+    {
+      "id": "ultimateforge-hexforge",
+      "name": "UltimateForge (HexForge for Foundry VTT)",
+      "aliases": [
+        "UltimateForge",
+        "UltimateForge - Worldbuilding Suite",
+        "Projet_UltimateForge",
+        "HexForge (UltimateForge)"
+      ],
+      "project_dedup_key": "github:gilshyran/projet_ultimateforge",
+      "publisher": "Ours_glace (UltimateForge)",
+      "url": "https://github.com/gilshyran/Projet_UltimateForge",
+      "sources": [
+        "https://github.com/gilshyran/Projet_UltimateForge",
+        "https://github.com/gilshyran/Projet_UltimateForge/blob/main/ultimateforge/module.json",
+        "https://github.com/gilshyran/Projet_UltimateForge/blob/main/ultimateforge/scripts/hexforge-app.mjs",
+        "https://www.reddit.com/r/FoundryVTT/comments/1t15oxc/system_agnostic_ultimateforge_v10_i_built_a/"
+      ],
+      "fit": "direct",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Кистью HexForge назначать гексам сцены регион, биом и особенность местности. В редакторе отдельного гекса задавать ресурсы и объекты, включая руины и аванпосты, и сохранять данные в сцене Foundry.",
+      "l2_action": "При перемещении фишки отряда в гекс JourneyForge читает признаки местности, время и погоду для формирования сцены путешествия в чате.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-01",
+      "popularity": {
+        "value": 1,
+        "unit": "звёзды GitHub",
+        "scope": "Публичный репозиторий Projet_UltimateForge, все версии.",
+        "source": "https://api.github.com/repos/gilshyran/Projet_UltimateForge",
+        "observed_on": "2026-12-01",
+        "observed_at": "2026-12-01T05:36:20.908Z"
+      },
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "module",
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-12-01",
+        "source": "https://github.com/gilshyran/Projet_UltimateForge/blob/main/ultimateforge/scripts/hexforge-app.mjs",
+        "locator": "_handleBrushPaint, строки 640–669. HexForgeEditor, строки 452–465.",
+        "manifest_blob_sha": "572894281848a050a09642d8b66b1ef8890b25b9",
+        "source_blob_sha": "0e60ffc6ee2d44a6e197058a9305d1cc36cf33db",
+        "decision": "keep_L1",
+        "basis": "Отдельный модуль Foundry сохраняет регион, биом и особенности по координатам гексов. Авторская публикация показывает назначение для региональных кампаний и описывает игровой триггер. HexForge и JourneyForge относятся к одному семейству модуля UltimateForge."
       }
     }
   ],
