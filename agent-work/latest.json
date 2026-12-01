@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-reviewer-HX078-safe-map-writes",
+  "run_id": "2026-12-01-programmer-HX078-PR522-pilot-a8fa77f",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "local_accepted_hosted_validation_pending",
+  "status": "sites_pilot_deployed_guest_access_blocked",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,32 +58,28 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
-  "next_role": "programmer",
+  "current_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
-  "result_path": "agent-work/results/2026-12-01-reviewer-HX078-safe-map-writes.json",
+  "result_path": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После разрешения разместить точную интегрированную сборку PR №522 на существующем пилоте Sites. Проверяющему повторить вход двух гостей без аккаунта, редактирование одной карты мастером, подтверждение хода и восстановление по прежней ссылке на целевом HTTPS.",
+  "next_step": "После отдельного разрешения на временный анонимный доступ проверяющему пройти на версии 2 один браузерный сценарий с двумя гостями, штатной правкой карты, ходом и восстановлением. Вернуть доступ только владельцу и подтвердить закрытие.",
   "owner_decisions_needed": [
     {
-      "type": "exact_sites_pilot_authorization",
+      "type": "owner_guest_smoke_audience_approval",
       "task_id": "HX-BL-078",
-      "pr": 522,
       "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-      "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
-      "question": "Согласовать тестовое размещение точного пакета PR №522 a8fa77f на существующем ChatGPT Sites без изменения аудитории или расходов.",
-      "scope": "Одна тестовая карта Classic 5–6 миль, существующий пилот Sites, два гостя, один ход и восстановление.",
-      "main_merge_authorized": false,
-      "production_rollout_authorized": false,
-      "paid_services_authorized": false,
-      "audience_change_authorized": false
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_24d40b20d940819193b3d826013a172f",
+      "question": "Разрешить временно открыть этот пилот для проверки двух гостей без аккаунта и сразу после теста восстановить закрытый доступ?",
+      "scope": "Только существующий пилот и одна тестовая карта. На время проверки URL доступен без аккаунта. Вернуть доступ только владельцу и перепроверить анонимные 401 после закрытия.",
+      "production_release_authorized": false
     }
   ],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
-  "evidence_path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/verification.json",
+  "evidence_path": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json",
   "branch_name": "agent/hx078-f11-resume",
   "pr": 522,
   "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
@@ -172,7 +168,7 @@
   "score_update_task_id": "HX-BL-074",
   "score_update_release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
-  "role_selection_reason": "Владелец оставил приоритет за VTT. По точному SHA переданы исправления двух замечаний. Предыдущее выполнение закрыто, согласование чужого раннего поколения найдено в реестре.",
+  "role_selection_reason": "Прямое разрешение на размещение принятого пакета; доступный следующий этап программиста.",
   "score_update_result_ref": "agent-work/results/2026-11-27-reviewer-PR520-score-1446.json",
   "score_update_completed_at": "2026-11-27T11:48:51.340Z",
   "score_update_delta": 0.4938271604938272,
@@ -180,28 +176,25 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-078",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "independent_local_review",
+  "last_completed_stage": "authorized_sites_pilot_deployment",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-01T10:00:31.524Z",
+      "checked_at": "2026-12-01T10:24:24.134Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "checked_at": "2026-12-01T10:16:21.829Z",
+      "checked_at": "2026-12-01T10:32:02.828Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek",
-      "timezone": "Europe/Moscow",
-      "display_schedule": null,
-      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT"
+      "timezone": "Europe/Moscow"
     },
     "restoration_attempted": false,
-    "restored": false,
     "errors": []
   },
   "open_findings": [
@@ -640,7 +633,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 520,
-  "last_material_result_path": "agent-work/results/2026-12-01-reviewer-HX078-safe-map-writes.json",
+  "last_material_result_path": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -1062,7 +1055,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1439,7 +1432,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0.4938271604938272,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-safe-map-writes-hosted.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -6034,7 +6027,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-safe-map-writes.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6837,7 +6830,7 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
-  "role": "reviewer",
+  "role": "programmer",
   "latest_result_ref": "agent-work/results/2026-11-30-programmer-HX078-ford-dedup-2300.json",
   "checks": {
     "status": "passed",
@@ -7852,7 +7845,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-safe-map-writes-hosted.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -11263,7 +11256,7 @@
     "head_sha": "33b362caeb536a265f30323fdf0e942b481306b1",
     "status": "checkpoint_saved_GEO2_finite_water_in_progress"
   },
-  "next_step_authorization": "awaiting_exact_sites_pilot_authorization",
+  "next_step_authorization": "awaiting_owner_guest_smoke_audience_approval",
   "activation": false,
   "latest_GEO2_storage_verification": {
     "source_head": "cea2f93266913303833ef09477bc8f0c33be63d3",
@@ -13501,7 +13494,7 @@
   "source_work_remaining_confirmed_blockers": [],
   "scope_interview_gate": "Not required for the existing approved GEO2-v2 implementation under explicit owner direction; new release-boundary drafts were not adopted as a mandatory gate.",
   "release_ready": false,
-  "confirmed_publication_blocker": "blocked_awaiting_exact_pilot_authorization",
+  "confirmed_publication_blocker": "HX078-SITES-ANON-GUEST-ACCESS",
   "remaining_forecast": {
     "runs": [
       2,
@@ -13604,7 +13597,7 @@
     "old_queues_superseded": true,
     "updated_at": "2026-11-15T20:46:38.231Z"
   },
-  "execution_state": "local_accepted_hosted_validation_pending",
+  "execution_state": "sites_pilot_deployed_guest_access_blocked",
   "latest_PR503_score": {
     "result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json",
     "release_sha": "b7d0a5637ac5980efc8b91ed425dd7bab5577c8f",
@@ -16115,7 +16108,7 @@
     "open_question_ids": []
   },
   "last_result_commit_sha": "80523c0316e26dd46013b2cb48d4871b35e32112",
-  "visible_progress": "В проверенной сборке мастер добавляет регион и точку интереса через штатный редактор. Устаревшая вкладка принимает актуальную карту, а после потери отказа крупной правки обновление страницы возвращает ту же комнату, гостевую ссылку и ход.",
+  "visible_progress": "Версия 2 с согласованным пакетом размещена на закрытом пилоте. Подтверждены байтовое совпадение клиентского файла, запуск и активация комнаты, ход (0,1) → (0,0) и сохранение позиции и прежней ссылки через новый запрос. После прогона приглашение закрыто.",
   "latest_HX_BL_062_bounded_review": {
     "run_id": "2026-11-22T1433-reviewer-HX062",
     "head_sha": "449e6fe4871f3148da0fbd3bcd573be997890557",
@@ -19857,15 +19850,16 @@
   "candidate_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
   "fix_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
   "external_dependency": {
-    "status": "blocked_awaiting_exact_pilot_authorization",
-    "platform": "ChatGPT Sites",
-    "package_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
-    "package_integration_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
-    "local_review_blocked": false,
-    "remote_review_completed": false,
-    "prior_approved_head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
-    "currently_deployed_head_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
-    "required": "Разрешение на размещение данного пакета с текущей аудиторией. Привязки DB и ASSETS, контроль мастера, два чистых гостевых контекста."
+    "id": "HX078-SITES-ANON-GUEST-ACCESS",
+    "type": "host_access_policy",
+    "status": "confirmed",
+    "http_statuses": [
+      401,
+      401
+    ],
+    "cause": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
+    "impact": "На размещённой сборке недоступен вход двух браузеров без аккаунта и следующий сквозной проход. Сервисная проверка не заменяет вход гостя или работу интерфейса в браузере.",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
   },
   "review_submission": "local_accepted_hosted_validation_pending",
   "latest_HX_BL_078_reconnect_map": {
@@ -20896,7 +20890,7 @@
     "integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
     "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json"
   },
-  "current_candidate_score_update_status": "not_due_unpublished",
+  "current_candidate_score_update_status": "not_due_pilot_only",
   "preliminary_score_delta": null,
   "integration_review_accepted": true,
   "latest_HX_BL_078_ferry_review": {
@@ -20969,7 +20963,7 @@
     "player_screenshot_ref": "agent-work/evidence/HX-BL-078/sites-review-27a2be1/player-new-invite.jpg",
     "finding_id": "F521-RESUME-REVISION-001"
   },
-  "availability_blocker": "Согласовать тестовое размещение точного пакета PR №522 a8fa77f на существующем ChatGPT Sites без изменения аудитории или расходов.",
+  "availability_blocker": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
   "latest_HX_BL_078_resume_fix": {
     "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
     "result_ref": "agent-work/results/2026-11-28-programmer-HX078-resume-conflict-2000.json",
@@ -22440,19 +22434,26 @@
       "errors": []
     }
   },
-  "pilot_authorized": false,
+  "pilot_authorized": true,
   "pilot_deployment": {
     "status": "succeeded",
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
-    "active_private_deployment_id": "appgdep_6b0dae0b00e88191bb391a770b3a3d08",
-    "access_mode": "custom",
-    "anonymous_access_after_private_redeploy": 401,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_24d40b20d940819193b3d826013a172f",
+    "version_number": 2,
+    "deployment_id": "appgdep_6b0ea16c94dc8191898edbd52d836b4a",
     "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "source_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
-    "integrated_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91"
+    "source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
+    "source_tree_sha": "6b8bac8bb5011da3cee8a02edc14cb18747d354d",
+    "accepted_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "accepted_base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "accepted_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "site_access_mode": "custom",
+    "access_policy_revision_before": 19,
+    "access_policy_revision_after": 19,
+    "owner_only": true,
+    "acceptance_scope": "existing_pilot"
   },
-  "pilot_verification_status": "sites_pilot_browser_activation_unverified",
+  "pilot_verification_status": "sites_pilot_deployed_guest_access_blocked",
   "latest_HX_BL_078_PR522_sites_pilot": {
     "task_id": "HX-BL-078",
     "status": "sites_pilot_deployed_http_verified_browser_pending",
@@ -22980,5 +22981,51 @@
       "currently_deployed_head_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
       "required": "Разрешение на размещение данного пакета с текущей аудиторией. Привязки DB и ASSETS, контроль мастера, два чистых гостевых контекста."
     }
+  },
+  "pilot_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-PR522-pilot-a8fa77f.json",
+  "hosted_validation": {
+    "status": "sites_pilot_deployed_guest_access_blocked",
+    "hosted_verified": false,
+    "blocker": {
+      "id": "HX078-SITES-ANON-GUEST-ACCESS",
+      "type": "host_access_policy",
+      "status": "confirmed",
+      "http_statuses": [
+        401,
+        401
+      ],
+      "cause": "Действующий доступ custom только владельцу. Платформа Sites возвращает 401 по действительной ссылке игроков до выдачи страницы комнаты.",
+      "impact": "На размещённой сборке недоступен вход двух браузеров без аккаунта и следующий сквозной проход. Сервисная проверка не заменяет вход гостя или работу интерфейса в браузере.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
+    },
+    "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json"
+  },
+  "published_to_pilot": true,
+  "production_release_authorized": false,
+  "latest_HX_BL_078_PR522_sites_pilot_a8fa77f": {
+    "status": "sites_pilot_deployed_guest_access_blocked",
+    "deployment": {
+      "status": "succeeded",
+      "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_24d40b20d940819193b3d826013a172f",
+      "version_number": 2,
+      "deployment_id": "appgdep_6b0ea16c94dc8191898edbd52d836b4a",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
+      "source_tree_sha": "6b8bac8bb5011da3cee8a02edc14cb18747d354d",
+      "accepted_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+      "accepted_base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "accepted_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+      "site_access_mode": "custom",
+      "access_policy_revision_before": 19,
+      "access_policy_revision_after": 19,
+      "owner_only": true,
+      "acceptance_scope": "existing_pilot"
+    },
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f.json",
+    "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-pilot-a8fa77f-reviewer.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/sites-pilot-a8fa77f/verification.json",
+    "record_commit_sha": "0de3ca8d29e44e861083ee85695239e5c1e06a62"
   }
 }
