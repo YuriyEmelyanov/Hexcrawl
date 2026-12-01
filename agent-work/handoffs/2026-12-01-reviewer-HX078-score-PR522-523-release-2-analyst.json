@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "from_role": "reviewer",
+  "to_role": "business-analyst",
+  "role": "business-analyst",
+  "stage_id": "VTT-RELEASE-2",
+  "created_at": "2026-12-01T19:10:00.401Z",
+  "status": "analyst_ready",
+  "next_step": "Подготовить спецификацию второго выпуска VTT. На базе опубликованного main отделить уже выпущенный текущий обзор от памяти карты, общего переключателя и ручного управления видимостью, затем зафиксировать критерии VTT-AC04/06/07 и оставшиеся существенные вопросы по ранее данным ответам.",
+  "scope_authorization": "Existing owner-approved HX-BL-078 F1.1 scope",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "publication_ref": "agent-work/evidence/HX-BL-078/main-only-release-2026-12-01/production.json",
+  "score_accounting_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json",
+  "baseline_main_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "baseline_reviewed_head_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+  "released_pr": 523,
+  "acceptance_ids": [
+    "VTT-AC04",
+    "VTT-AC06",
+    "VTT-AC07"
+  ],
+  "scope": [
+    "Последний виденный участок карты и общий режим текущий обзор или текущий плюс видели ранее",
+    "Ручное открытие и скрытие и просмотр от лица игрока",
+    "Проверяемый сценарий на одной рабочей карте, с прежней комнатой и двумя гостями"
+  ],
+  "dependencies": [
+    "Штатный редактор и действующая комната на main",
+    "ROOM-LIFECYCLE отложен владельцем; выпуск 3 идёт отдельно",
+    "Другие задачи ждут завершения HX-BL-078"
+  ],
+  "next_step_condition": "На основе F1.1 и сохранённых ответов выделить границы и критерии второго выпуска, согласовать только реально открытые развилки.",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json"
+}
