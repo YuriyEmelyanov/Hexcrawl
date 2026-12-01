@@ -1,13 +1,14 @@
 {
   "task_id": "HX-BL-064",
   "stage_id": "MARINE-START",
-  "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D2.md",
-  "draft_spec_version": "D2",
+  "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D3.md",
+  "draft_spec_version": "D3",
   "interview_status": "awaiting_owner_answers",
   "interview_completed": false,
   "round_refs": [
     "agent-work/interviews/HX-BL-064/MARINE-START/round-001.json",
-    "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json"
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json"
   ],
   "confirmed_decisions": [
     {
@@ -65,24 +66,136 @@
     "Остров за проливом и архипелаг — следующие самостоятельные этапы родительской задачи."
   ],
   "open_question_ids": [
-    "MARINE-Q03",
-    "MARINE-Q04",
     "MARINE-Q07",
-    "MARINE-Q08",
-    "MARINE-Q09",
+    "MARINE-Q10",
+    "MARINE-Q11",
     "MARINE-Q01",
     "MARINE-Q05",
     "MARINE-Q06"
   ],
-  "owner_answers": [],
-  "decisions": [],
+  "owner_answers": [
+    {
+      "question_id": "MARINE-Q03",
+      "topic": "размер моря в «Авто»",
+      "owner_quote": "Q-03 размеры суши разные, чообы были разные пятна биомов. Для моря такого не надо. Чтоб острова поместились, наверное в режиме авто пусть используется самый большой регион. Вручную мастер может выбрать иной. Но все регионы будут называться Море.",
+      "status": "working_direction",
+      "interpretation": "В «Авто» брать существующий максимальный диапазон «Обширный край» (51–60), а не сухопутное распределение размеров. Ручной выбор доступен. Морские регионы отображаются как «Море» при любом размере.",
+      "requirement_refs": [
+        "D3-R01",
+        "D3-AC01"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q04",
+      "topic": "смешанная граница",
+      "owner_quote": "Q04 кандидат с прибрежным морем должен быть.",
+      "status": "resolved",
+      "interpretation": "Один сосед по ребру из прибрежного моря достаточен, включая совместное соседство с глубиной. Только глубокие морские соседи кандидата не дают.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-AC02"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "topic": "подход к островам",
+      "owner_quote": "Q-07 предлагаю также как озера на суше. Нужно подумать над биомами, реками и точками интереса на островах. В целом, точки интереса создавать как обычно рэндомно. Надо прдумать как соединять тропами, озерами.",
+      "status": "partial_resolved",
+      "interpretation": "Острова автоматически создаются в прибрежном море по аналогии с генерацией озёр на суше. Вероятность, гарантия появления и правило внешнего края остаются открыты.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "topic": "содержимое острова",
+      "owner_quote": "Нужно подумать над биомами, реками и точками интереса на островах. В целом, точки интереса создавать как обычно рэндомно. Надо прдумать как соединять тропами, озерами.",
+      "status": "partial_resolved",
+      "interpretation": "Обычные случайные POI Classic. Биомы, озёра, реки и правила соединения путями требуют уточнения. Ручные инструменты сохраняются.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q09",
+      "topic": "границы первого этапа и остров на краю",
+      "owner_quote": "Q09 ок. Только не все гексы будут глубокими. Гексы у островов не глубокие, и если остров на краю, то можно и морем можно продолжить и даже сушей - продолжение крайнего острова.",
+      "status": "resolved",
+      "interpretation": "Начинаем с карты с берегом, также островным. Море с общей стороной с островом мелкое. Внешняя свободная клетка может продолжать остров сушей, прибрежная вода даёт морское продолжение. Отдельный старт на пустой карте и рост только от глубины отложены.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-R03",
+        "D3-AC02"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    }
+  ],
+  "decisions": [
+    {
+      "question_id": "MARINE-Q03",
+      "status": "working_direction",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "В «Авто» брать существующий максимальный диапазон «Обширный край» (51–60), а не сухопутное распределение размеров. Ручной выбор доступен. Морские регионы отображаются как «Море» при любом размере.",
+      "requirement_refs": [
+        "D3-R01",
+        "D3-AC01"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q04",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Один сосед по ребру из прибрежного моря достаточен, включая совместное соседство с глубиной. Только глубокие морские соседи кандидата не дают.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-AC02"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "status": "partial_resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Острова автоматически создаются в прибрежном море по аналогии с генерацией озёр на суше. Вероятность, гарантия появления и правило внешнего края остаются открыты.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "status": "partial_resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Обычные случайные POI Classic. Биомы, озёра, реки и правила соединения путями требуют уточнения. Ручные инструменты сохраняются.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q09",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Начинаем с карты с берегом, также островным. Море с общей стороной с островом мелкое. Внешняя свободная клетка может продолжать остров сушей, прибрежная вода даёт морское продолжение. Отдельный старт на пустой карте и рост только от глубины отложены.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-R03",
+        "D3-AC02"
+      ]
+    }
+  ],
   "ui_preview_pending": true,
   "ui_preview_owner": "business_analyst",
   "ready_for_development": false,
   "next_role": "business_analyst",
   "next_role_after_answers": "business_analyst",
-  "next_step": "Зафиксировать ответы текущего раунда и применимые прежние ответы. После разрешения развилок и условия завершения VTT подготовить чистовую спецификацию.",
-  "updated_at": "2026-12-01T16:29:52.696Z",
+  "next_step": "Зафиксировать ответы MARINE-R03, затем после завершения VTT подготовить чистовую спецификацию.",
+  "updated_at": "2026-12-01T16:52:38.579Z",
   "ui_preview_status": "presented_proposal",
   "ui_preview": {
     "version": "D1.1-ui",
@@ -98,16 +211,17 @@
     "app_sha": "6a1bebc61fbb401c5491bea98c6471486a7bbc47"
   },
   "ui_preview_handoff_ref": "agent-work/handoffs/2026-11-26T0800-analyst-HX064-marine-ui-interviewer.json",
-  "current_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
-  "conditional_question_ids": [
-    "MARINE-Q02"
-  ],
+  "current_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
+  "conditional_question_ids": [],
   "map_preview": {
-    "version": "D2",
-    "ref": "agent-work/evidence/HX-BL-064/coastal-sea-D2/map-proposal.png",
+    "version": "D3",
+    "ref": "agent-work/evidence/HX-BL-064/coastal-sea-D3/map-proposal.png",
     "kind": "proposal",
     "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38"
   },
-  "ui_preview_pending_scope": "Варианты управления после Q01/Q07; исходный D1.1-ui показан ранее, D2 изображает только карту.",
-  "draft_spec_blob_sha": "060517fb88f2c465197222b379e682ccc0e2e70b"
+  "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
+  "deferred_question_ids": [
+    "MARINE-Q02"
+  ],
+  "draft_spec_blob_sha": "9ef9f7e44d1db03ae6ee6a4df4c33d80519e6036"
 }
