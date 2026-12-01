@@ -8,15 +8,15 @@
   "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
   "generation": 1262,
   "acquired_at": "2026-12-01T14:48:21.334Z",
-  "heartbeat_at": "2026-12-01T14:48:21.334Z",
-  "status": "active",
+  "heartbeat_at": "2026-12-01T14:52:30.127Z",
+  "status": "completed",
   "programmer_slot": true,
   "scope": "После сообщения владельца о смене CNAME сверить авторитетный и публичный DNS, статус TLS, принятый пакет и боевой сценарий. DNS изменяет владелец.",
   "schema_version": 1,
-  "state": "production_cutover_verification_in_progress",
-  "execution_running": true,
+  "state": "completed",
+  "execution_running": false,
   "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
-  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-public-Sites-cutover-preflight-manual-cname.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-cutover-verification-observe-cname.json",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -24,6 +24,19 @@
       "method": "automations.peek",
       "checked_at": "2026-12-01T14:46:49.527Z",
       "is_enabled": true
-    }
-  }
+    },
+    "end": {
+      "status": "checked",
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T14:51:45.040Z",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "outcome": "owner_cname_saved_public_resolution_still_old",
+  "completed_at": "2026-12-01T14:52:30.127Z",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-cutover-verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/cname-propagation-initial.json"
 }
