@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-01",
   "target": 200,
-  "confirmed": 287,
+  "confirmed": 288,
   "remaining": 0,
   "direct": 178,
-  "partial": 109,
-  "also_L2": 100,
+  "partial": 110,
+  "also_L2": 101,
   "with_popularity_observation": 193,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -11150,6 +11150,46 @@
           "published_map_legend": "https://i.redd.it/i45k4x6m4dvh1.png",
           "access": "public"
         }
+      }
+    },
+    {
+      "id": "foundry-pf2e-kingmaker-hex-exploration",
+      "name": "Pathfinder: Kingmaker — Hex Exploration (Foundry VTT)",
+      "aliases": [
+        "pf2e-kingmaker",
+        "Pathfinder 2e Kingmaker Module"
+      ],
+      "project_dedup_key": "foundry:pf2e-kingmaker:hex-exploration",
+      "publisher": "Foundry Virtual Tabletop",
+      "url": "https://foundryvtt.com/packages/pf2e-kingmaker",
+      "sources": [
+        "https://foundryvtt.com/packages/pf2e-kingmaker",
+        "https://github.com/foundryvtt/foundryvtt-premium-content/issues/427",
+        "https://www.reddit.com/r/Pathfinder2e/comments/1upey25/",
+        "https://www.reddit.com/r/FoundryVTT/comments/1upewus/"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Мастер меняет содержание гексов региональной карты Stolen Lands средствами специализированного редактора модуля. Применимость к созданию произвольных регионов не подтверждена.",
+      "l2_action": "Мастер открывает игрокам выбранные сведения о гексах карты Stolen Lands во время исследования.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-01",
+      "popularity": null,
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "module",
+        "editor"
+      ],
+      "digital_review": {
+        "date": "2026-12-01",
+        "source": "https://foundryvtt.com/packages/pf2e-kingmaker",
+        "locator": "Features → Custom Hex Exploration tools. FAQs → Can the hex editing and kingdom features be made core?",
+        "decision": "keep_L1",
+        "basis": "Документация издателя описывает изменение характеристик гексов. Модуль поставляется отдельным пакетом и содержит специализированную операцию, отсутствующую как общая функция базового Foundry. Официальный трекер дополнительно подтверждает форму правки гексов."
       }
     }
   ],
