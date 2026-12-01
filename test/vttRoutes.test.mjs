@@ -141,3 +141,35 @@ test('a legacy room restores the entire ford and keeps unrelated strokes and gam
     }
   }
 });
+
+test('a mixed visibility update applies atomically and only exposes selected artwork', async () => {
+  const state = {position: {q: 0, r: 0}, proposal: null, revision: 0, rotated: false, mapMode: 'classic'};
+  const cells = new Map([0, 3, 4].map(q => [
+    `${q},0`, {q, r: 0, biome: 'plains', height: 1, water: null}
+  ]));
+  const icon = '/poi/v2/land/village.svg';
+  const point = (q, visibilityKey) => ({q, r: 0, icon, fill: '#112233', label: 'Point ' + q, visibilityKey});
+  const stroke = (kind, visibilityKey, x) => ({kind, width: 2, points: [[x, 0], [x + 10, 0]], visibilityKey});
+  const room = {state, cells, history: ['0,0'], masterKey: 'm'.repeat(32), playerPath: '/play/' + 'p'.repeat(22),
+    mapDigest: '0'.repeat(64), pois: new Map([['3,0', [point(3, 'poi:3')]], ['4,0', [point(4, 'poi:4')]]]),
+    routes: [stroke('road', 'road:1', 145), stroke('river', 'river:2', 175), stroke('road', 'road:3', 200)],
+    marks: [], crossingArtworkVersion: 5};
+  const targets = ['hex:3,0', 'poi:3', 'road:1', 'river:2'];
+  const action = {kind: 'set-object-visibility', revision: 0, visibility: 'show', targets};
+  assert.equal(await nextRoom(room, action, false, {}), null);
+  assert.equal(await nextRoom(room, {...action, targets: [...targets, 'road:9']}, true, {}), null);
+  assert.equal(roomView(room, false).cells.length, 1);
+  const opened = await nextRoom(room, action, true, {});
+  const reopened = restoreRoom(serialiseRoom(opened), new Set([icon]));
+  const view = roomView(reopened, false);
+  assert.equal(view.revision, 1);
+  assert.deepEqual(view.cells.map(cell => cell.q), [0, 3]);
+  assert.deepEqual(view.pois.map(point => point.label), ['Point 3']);
+  assert.deepEqual(view.routes.map(route => route.kind), ['road', 'river']);
+  assert.ok(!JSON.stringify(view).includes('visibilityKey'));
+  const hidden = await nextRoom(reopened, {...action, revision: 1, visibility: 'hide', targets: [...targets, 'hex:0,0']}, true, {});
+  assert.equal(roomView(hidden, false).cells.length, 0);
+  assert.equal(roomView(hidden, false).pois.length, 0);
+  assert.equal(roomView(hidden, false).routes.length, 0);
+  assert.deepEqual(roomView(hidden, false).position, state.position);
+});

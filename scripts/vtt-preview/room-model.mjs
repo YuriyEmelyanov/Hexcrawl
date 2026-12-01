@@ -1,5 +1,5 @@
 import {applyAction, directions, isProposedRoute, mapCells, routePositions, viewOf, visibleAt} from './room.mjs';
-import {readRoutes, routesAt, readMarks, marksAt, readMasterLines} from './routes.mjs';
+import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey} from './routes.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
 
@@ -37,7 +37,10 @@ export function editedRoom(room, candidate, revision, editId) {
       !candidate.cells.has(key(room.state.position))) return null;
   const current = visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
-  return {...room, cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
+  const allowed = visibilityTargets(candidate);
+  const visibilityOverrides = room.visibilityOverrides &&
+    Object.fromEntries(Object.entries(room.visibilityOverrides).filter(([key]) => allowed.has(key)));
+  return {...room, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
     pois: candidate.pois, masterLines: candidate.masterLines, mapDigest: candidate.mapDigest,
     crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId,
     state: {...room.state, rotated: candidate.state.rotated, revision: revision + 1}};
@@ -76,6 +79,16 @@ export function reopenedRoom(room, candidate, legacyMatch) {
   return {...room, ...artwork, state, pois, lastEditId, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
 }
 
+function visibilityTargets(room) {
+  return new Set([
+    ...Array.from(room.cells.keys(), coord => 'hex:' + coord),
+    ...[...room.pois.values()].flat().map(point => point.visibilityKey),
+    ...room.routes.map(route => route.visibilityKey)
+  ]);
+}
+
+const stripVisibilityKey = ({visibilityKey, ...publicArtwork}) => publicArtwork;
+
 function refreshPoiLabels(previous, candidate) {
   let updated;
   for (const [cell, points] of previous) {
@@ -97,10 +110,34 @@ export function roomView(room, master, linkOrigin) {
   const {state, cells, pois, history, playerPath} = room;
   const points = master ? [...pois.values()].flat()
     : (pois.get(key(state.position)) ?? []).filter(point => point.discovery === 'passage');
-  const drawings = points.map(({q, r, icon, fill, label}) => ({q, r, icon, fill, ...(label && {label})}));
-  const marks = master ? room.marks : marksAt(room.marks, state.position);
-  const routes = master ? room.routes : routesAt(room.routes, state.position, marks);
-  const view = {...viewOf(cells, state, master), routes, marks, pois: drawings};
+  const overrides = room.visibilityOverrides ?? {};
+  const shown = key => overrides[key] === 'show';
+  const hidden = key => overrides[key] === 'hide';
+  const playerPoints = master ? points : [...pois.values()].flat().filter(point =>
+    !hidden(point.visibilityKey) && (shown(point.visibilityKey) || points.includes(point)));
+  const drawings = playerPoints.map(({q, r, icon, fill, label, visibilityKey}) => ({
+    q, r, icon, fill, ...(label && {label}), ...(master && visibilityKey && {visibilityKey})
+  }));
+  const openMarks = master ? room.marks : room.marks.filter(mark => !hidden(mark.visibilityKey));
+  const marksHere = master ? openMarks : marksAt(openMarks, state.position);
+  const openRoutes = master ? room.routes : room.routes.filter(route => !hidden(route.visibilityKey));
+  const routesHere = master ? openRoutes : routesAt(openRoutes.filter(route => !shown(route.visibilityKey)), state.position, marksHere);
+  const view = {...viewOf(cells, state, master), pois: drawings,
+    marks: master ? marksHere : [...new Set([...marksHere, ...openMarks.filter(mark => shown(mark.visibilityKey))])].map(stripVisibilityKey),
+    routes: master ? routesHere : [...routesHere, ...openRoutes.filter(route => shown(route.visibilityKey))].map(stripVisibilityKey)};
+  if (!master && room.visibilityOverrides) {
+    const visible = new Map(view.cells.map(cell => [key(cell), cell]));
+    for (const [visibilityKey, mode] of Object.entries(room.visibilityOverrides)) {
+      if (!visibilityKey.startsWith('hex:')) continue;
+      const coord = visibilityKey.slice(4), cell = cells.get(coord);
+      if (mode === 'hide') visible.delete(coord);
+      if (mode === 'show' && cell) {
+        const {q, r, height, water} = cell;
+        visible.set(coord, water ? {q, r, height, water} : cell);
+      }
+    }
+    view.cells = [...visible.values()];
+  }
   const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
   return master ? {...view, playerPath, playerUrl, history, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []} : view;
 }
@@ -117,6 +154,7 @@ export function confirmedMasterView(room) {
   return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion};
 }
 
+export const maxRoomActionBytes = 64 * 1024;
 export const roomLaunchLifetimeMs = 5 * 60 * 1000;
 
 export function serialiseRoom(room) {
@@ -129,6 +167,19 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     const playerPath = action.kind === 'rotate-player-link' ? newPlayerPath() : null;
     const retiredPlayerKeys = room.playerPath === null ? room.retiredPlayerKeys : [...room.retiredPlayerKeys, await digestMap(room.playerPath)];
     return {...room, playerPath, retiredPlayerKeys, state: {...room.state, revision: room.state.revision + 1}};
+  }
+  if (action.kind === 'set-object-visibility') {
+    if (!master || action.revision !== room.state.revision ||
+        !['show', 'hide', 'auto'].includes(action.visibility) ||
+        !Array.isArray(action.targets) || !action.targets.length) return null;
+    const allowed = visibilityTargets(room);
+    if (action.targets.some(key => !isVisibilityKey(key) || !allowed.has(key))) return null;
+    const visibilityOverrides = {...room.visibilityOverrides};
+    for (const key of action.targets) {
+      if (action.visibility === 'auto') delete visibilityOverrides[key];
+      else visibilityOverrides[key] = action.visibility;
+    }
+    return {...room, visibilityOverrides, state: {...room.state, revision: room.state.revision + 1}};
   }
   const state = applyAction(room.cells, room.state, action, master);
   if (!state) return null;
@@ -161,7 +212,9 @@ export function restoreRoom(snapshot, poiPaths) {
   const crossingArtworkVersion = readCrossingArtworkVersion(snapshot.crossingArtworkVersion);
   const marks = readMarks(snapshot.marks);
   const legacyFordMarks = crossingArtworkVersion < 4 ? marks : undefined;
-  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId,
+  const visibilityOverrides = Object.fromEntries(Object.entries(snapshot.visibilityOverrides ?? {})
+    .filter(([key, value]) => isVisibilityKey(key) && ['show', 'hide'].includes(value)));
+  return {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,
     routes: readRoutes(snapshot.routes, {legacyFordMarks}), marks,
@@ -169,7 +222,7 @@ export function restoreRoom(snapshot, poiPaths) {
 }
 
 function readCrossingArtworkVersion(value) {
-  return value === 1 || value === 2 || value === 3 || value === 4 ? value : 0;
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 ? value : 0;
 }
 
 function readPois(supplied, cells, paths) {
@@ -177,13 +230,13 @@ function readPois(supplied, cells, paths) {
   if (!Array.isArray(supplied)) return points;
   for (const point of supplied) {
     if (!point || !Number.isSafeInteger(point.q) || !Number.isSafeInteger(point.r)) continue;
-    const {q, r, icon, fill, discovery} = point;
+    const {q, r, icon, fill, discovery, visibilityKey} = point;
     const key = `${q},${r}`;
     if (!cells.has(key) || typeof icon !== 'string' || !paths.has(icon) ||
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
-    atHex.push({q, r, icon, fill, discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    atHex.push({q, r, icon, fill, ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView} from './room-model.mjs';
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -281,7 +281,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (req.method !== 'POST') return json(res, 405, {error: 'Method unavailable'});
     let action;
     try {
-      action = await readJson(req, 2048);
+      action = await readJson(req, maxRoomActionBytes);
       if (!action || typeof action !== 'object') return json(res, 400, {error: 'Invalid action'});
     } catch {
       return json(res, 400, {error: 'Invalid action'});

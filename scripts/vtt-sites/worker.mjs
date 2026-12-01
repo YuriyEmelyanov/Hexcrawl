@@ -1,4 +1,4 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom}
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 
@@ -200,7 +200,7 @@ async function roomState(request, db, origin) {
   if (request.method !== 'POST') return json(405, {error: 'Method unavailable'});
   let action;
   try {
-    action = await readJson(request, 2048);
+    action = await readJson(request, maxRoomActionBytes);
     if (!action || typeof action !== 'object') return json(400, {error: 'Invalid action'});
   } catch {
     return json(400, {error: 'Invalid action'});

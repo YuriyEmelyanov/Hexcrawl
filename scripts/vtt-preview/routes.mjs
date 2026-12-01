@@ -10,10 +10,12 @@ const samePoint = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < epsilon && Math.ab
 const finitePoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
 const distance = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
 
+export const isVisibilityKey = value => typeof value === 'string' && /^(?:hex|poi|road|river):[a-z0-9:,_-]{1,100}$/i.test(value);
+
 export function readRoutes(routes, {legacyFordMarks} = {}) {
   if (!Array.isArray(routes)) throw new Error('Invalid routes');
   const strokes = routes.map(route => {
-    const {kind, width, points, faded, solid, arrowSize, crossing} = route;
+    const {kind, width, points, faded, solid, arrowSize, crossing, visibilityKey} = route;
     if (!kinds.has(kind) || !Number.isFinite(width) || width <= 0 || width > HEX_SIZE ||
         !Array.isArray(points) || points.length < 2 || !points.every(finitePoint)) {
       throw new Error('Invalid route stroke');
@@ -28,7 +30,7 @@ export function readRoutes(routes, {legacyFordMarks} = {}) {
         point[0] - crossing[0], point[1] - crossing[1]) > HEX_SIZE))) {
       throw new Error('Invalid crossing artwork');
     }
-    return {kind, width, points, faded: faded === true, solid: solid === true,
+    return {kind, width, points, ...(isVisibilityKey(visibilityKey) && {visibilityKey}), faded: faded === true, solid: solid === true,
       ...(crossing ? {crossing} : {}),
       ...(kind === 'river-arrow' ? {arrowSize} : {})};
   });
@@ -205,9 +207,9 @@ function restoreLegacyFordStrokes(strokes, marks) {
 
 export function readMarks(marks) {
   if (!Array.isArray(marks)) throw new Error('Invalid marks');
-  return marks.map(({kind, x, y}) => {
+  return marks.map(({kind, x, y, visibilityKey}) => {
     if (!markKinds.has(kind) || !Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Invalid map mark');
-    return {kind, x, y};
+    return {kind, x, y, ...(isVisibilityKey(visibilityKey) && {visibilityKey})};
   });
 }
 

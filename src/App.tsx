@@ -12833,7 +12833,7 @@ export function App() {
     const offsetX = (HEX_SIZE * SQRT3) / 2 - minBaseX;
     const offsetY = HEX_SIZE - minBaseY;
     const crossingEdges = new Set(crossings.map(crossing => crossing.riverEdgeKey));
-    return rivers.flatMap((river) => renderRiverDirectionArrows(river, offsetX, offsetY, hiddenRiverEdgeKeys))
+    return rivers.flatMap((river) => renderRiverDirectionArrows(river, offsetX, offsetY, hiddenRiverEdgeKeys).map(arrow => ({...arrow, riverId: river.id})))
       .filter(arrow => !rapidRiverEdgeKeys.has(arrow.edgeKey) && !crossingEdges.has(arrow.edgeKey));
   }, [positionedHexes, rivers, hiddenRiverEdgeKeys, rapidRiverEdgeKeys, crossings]);
   const riverRapidMarks = useMemo(() => {
@@ -12843,7 +12843,7 @@ export function App() {
     const minBaseY = Math.min(...all.map((h) => toPixel(h.q, h.r).y));
     const offsetX = (HEX_SIZE * SQRT3) / 2 - minBaseX;
     const offsetY = HEX_SIZE - minBaseY;
-    return rivers.flatMap((river) => renderRiverRapidMarks(river, offsetX, offsetY, hiddenRiverEdgeKeys, rapidRiverEdgeKeys));
+    return rivers.flatMap((river) => renderRiverRapidMarks(river, offsetX, offsetY, hiddenRiverEdgeKeys, rapidRiverEdgeKeys).map(mark => ({...mark, riverId: river.id})));
   }, [positionedHexes, rivers, hiddenRiverEdgeKeys, rapidRiverEdgeKeys]);
   const riverWaterfalls = useMemo(() => deriveWaterfalls({rivers,regions,riverFeatures:riverFeatureOverrides},positionedHexes,lakeVertices), [positionedHexes,rivers,regions,lakeVertices,riverFeatureOverrides]);
   const roadSegments = useMemo(() => {
@@ -15985,13 +15985,22 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
-    position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[]; pois?: AxialHex[]; rotated: boolean; mapMode: string; mapVersion: string;
+    position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
+    routes?: {visibilityKey?: string; points: [number, number][]}[];
+    pois?: (AxialHex & {visibilityKey?: string; label?: string})[]; rotated: boolean; mapMode: string; mapVersion: string;
     currentKeys: string[]; history: string[]; playerPath: string | null; playerUrl?: string;
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPlay, setVttPlay] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
+  const [vttSelectionMode, setVttSelectionMode] = useState(false);
+  const [vttSelection, setVttSelection] = useState<string[]>([]);
+  const [vttSelectionChoices, setVttSelectionChoices] = useState<string[]>([]);
+  const clearVttSelection = () => {
+    setVttSelection([]);
+    setVttSelectionChoices([]);
+  };
   const [vttView, setVttView] = useState<LiveRoomView>();
   const [vttConnected, setVttConnected] = useState(false);
   const [vttOffline, setVttOffline] = useState<VttRoomSnapshot>();
@@ -16021,6 +16030,8 @@ export function App() {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
       setVttRouteMode(false);
+      setVttSelectionMode(false);
+      clearVttSelection();
       setVttView(undefined);
       setVttOffline(undefined);
       setVttConnected(false);
@@ -16096,8 +16107,11 @@ export function App() {
       const crossing = (kind === 'rail' || kind === 'ferry' || stroke.classList.contains('road-line--ford') ||
         stroke.classList.contains('trail-line--ford')) && stroke.closest('[data-vtt-crossing-anchor]')
         ?.getAttribute('data-vtt-crossing-anchor')?.split(',').map(Number);
+      const riverId = stroke.getAttribute('data-river-id');
+      const roadId = stroke.closest('[data-road-id]')?.getAttribute('data-road-id');
       return {
         kind,
+        ...(riverId ? {visibilityKey: 'river:' + riverId} : roadId ? {visibilityKey: 'road:' + roadId} : {}),
         width: Number.parseFloat(style.strokeWidth),
         faded: Number(style.opacity) < 1,
         solid: style.strokeDasharray === 'none',
@@ -16119,8 +16133,12 @@ export function App() {
   };
 
   const captureVttMarks = () => [
-    ...renderedCrossings.map(({kind, x, y}) => ({kind, x: x - riverOffset.x, y: y - riverOffset.y})),
-    ...riverWaterfalls.map(({x, y}) => ({kind: 'waterfall', x: x - riverOffset.x, y: y - riverOffset.y}))
+    ...renderedCrossings.map(({kind, x, y, roadId}) => ({kind, x: x - riverOffset.x, y: y - riverOffset.y, visibilityKey: 'road:' + roadId})),
+    ...riverWaterfalls.map(({x, y, vertexKey}) => {
+      const river = rivers.find(river => river.vertexPath.some(vertex => vertex.key === vertexKey));
+      return {kind: 'waterfall', x: x - riverOffset.x, y: y - riverOffset.y,
+        ...(river && {visibilityKey: 'river:' + river.id})};
+    })
   ];
 
   const captureVttPois = () => {
@@ -16131,6 +16149,7 @@ export function App() {
       const owner = marker.getAttribute('data-vtt-poi-owner')!;
       const fill = marker.querySelector('circle')!.getAttribute('fill');
       const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
+        visibilityKey: `poi:${key}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`,
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
       const image = marker.querySelector('image')!;
       const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];
@@ -16172,7 +16191,7 @@ export function App() {
       body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
         editRevision, editBase, editId,
         ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
-        crossingArtworkVersion: 4, routes: captureVttRoutes(), marks: captureVttMarks(),
+        crossingArtworkVersion: 5, routes: captureVttRoutes(), marks: captureVttMarks(),
         pois: captureVttPois(), masterLines: captureVttMasterLines()
       })})
     });
@@ -16258,6 +16277,7 @@ export function App() {
       if (!reply.ok) throw new Error('Action not applied');
       const {view} = await reply.json() as {view: LiveRoomView};
       acceptVttView(vttKey, view);
+      return true;
     } catch {
       if (activeVttKey.current === vttKey) setVttCommandError(true);
     } finally {
@@ -18250,7 +18270,7 @@ export function App() {
                   y1={arrow.y1}
                   x2={arrow.x2}
                   y2={arrow.y2}
-                  className="river-direction-arrow"
+                  className="river-direction-arrow" data-river-id={arrow.riverId}
                   data-vtt-arrow-size={5 * getRiverArrowScale(arrow.fullness)}
                   strokeWidth={1.2 * getRiverArrowScale(arrow.fullness)}
                   markerEnd={`url(#river-arrowhead-${arrow.fullness})`}
@@ -18263,7 +18283,7 @@ export function App() {
                   y1={mark.y1}
                   x2={mark.x2}
                   y2={mark.y2}
-                  className="river-rapid-mark"
+                  className="river-rapid-mark" data-river-id={mark.riverId}
                   strokeWidth={1.2 * getRiverArrowScale(mark.fullness)}
                 />
               ))}
@@ -18281,7 +18301,7 @@ export function App() {
                 const afterY = crossing.y + crossing.uy * gap;
                 if (crossing.kind === 'ferry') return (
                   <g key={segment.key} className="river-crossing river-crossing--ferry"
-                    data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     <line x1={segment.x1} y1={segment.y1} x2={beforeX} y2={beforeY} className={lineClass} />
                     <line x1={afterX} y1={afterY} x2={segment.x2} y2={segment.y2} className={lineClass} />
                     {segment.kind === 'trail' && <polyline className="trail-ferry-mark" points={svgPoints(
@@ -18295,7 +18315,7 @@ export function App() {
                 );
                 if (crossing.kind === 'ford') return (
                   <g key={segment.key} className="river-crossing river-crossing--ford"
-                    data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     {segment.kind === 'trail' ? (
                       <>
                         <line
@@ -18331,7 +18351,7 @@ export function App() {
                 const railLength = 11;
                 return (
                   <g key={segment.key} className="river-crossing river-crossing--bridge"
-                    data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     {paintedRoad}
                     {[-1, 1].map((side) => {
                       const offset = side * railOffset;
@@ -18566,6 +18586,58 @@ export function App() {
     const direction = vttDirections.findIndex(([dq, dr]) => q === vttRouteEnd.q + dq && r === vttRouteEnd.r + dr);
     if (direction >= 0) void sendVttAction('propose-route', {route: [...vttRoute, direction]});
   };
+  const vttFeatureLabel = (key: string) => {
+    const [kind, id] = key.split(':');
+    if (kind === 'poi') return vttView?.pois?.find(point => point.visibilityKey === key)?.label || (language === 'ru' ? 'Точка интереса' : 'Point of interest');
+    const names = language === 'ru' ? {hex: 'Гекс', road: 'Дорога', river: 'Река'} : {hex: 'Hex', road: 'Road', river: 'River'};
+    return `${names[kind as keyof typeof names]} ${id}`;
+  };
+  const toggleVttSelection = (key: string) => {
+    setVttSelection(current => current.includes(key) ? current.filter(target => target !== key) : [...current, key]);
+    setVttSelectionChoices([]);
+  };
+  const pickVttFeature = (event: MouseEvent<HTMLDivElement>) => {
+    if (!vttReady || vttCommandBusy || riverDraftGesture.current?.moved) return;
+    const hits = document.elementsFromPoint(event.clientX, event.clientY);
+    const matrix = mapSvgRef.current?.querySelector<SVGGElement>('.map-rotation-layer')?.getScreenCTM();
+    if (!matrix) return;
+    const screen = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const x = screen.x - riverOffset.x, y = screen.y - riverOffset.y;
+    const choices = new Set<string>();
+    const pointMarker = hits.map(element => element.closest('[data-engraved-poi]')).find(Boolean) ??
+      Array.from(mapSvgRef.current?.querySelectorAll<SVGGElement>('[data-engraved-poi]') ?? []).find(marker => {
+        const bounds = marker.querySelector('circle')?.getBoundingClientRect();
+        return bounds && event.clientX >= bounds.left && event.clientX <= bounds.right &&
+          event.clientY >= bounds.top && event.clientY <= bounds.bottom;
+      });
+    const coord = pointMarker?.getAttribute('data-engraved-poi');
+    for (const point of vttView?.pois ?? []) {
+      if (point.visibilityKey && hexKey(point) === coord) choices.add(point.visibilityKey);
+    }
+    for (const route of vttView?.routes ?? []) {
+      const target = route.visibilityKey;
+      if (!target || choices.has(target)) continue;
+      const tolerance = 8 / mapScaleRef.current;
+      if (route.points.some(([bx, by], index) => {
+        if (!index) return false;
+        const [ax, ay] = route.points[index - 1];
+        const dx = bx - ax, dy = by - ay;
+        const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(x - ax - along * dx, y - ay - along * dy) <= tolerance;
+      })) choices.add(target);
+    }
+    const hex = hits.find(element => element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
+    if (hex) choices.add('hex:' + hex.getAttribute('data-hex-key'));
+    if (choices.size === 1) toggleVttSelection([...choices][0]);
+    else {
+      setVttSelectionChoices([...choices]);
+      if (choices.size) setIsSidePanelCollapsed(false);
+    }
+  };
+  const applyVttSelection = async (visibility: 'show' | 'hide' | 'auto') => {
+    if (!vttSelection.length) return;
+    if (await sendVttAction('set-object-visibility', {visibility, targets: vttSelection})) clearVttSelection();
+  };
   const vttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
@@ -18609,7 +18681,34 @@ export function App() {
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
       <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady}
-        onClick={() => setVttRouteMode(active => !active)}>{language === 'ru' ? 'Перемещение' : 'Movement'}</button>
+        onClick={() => {
+          setVttRouteMode(active => !active);
+          setVttSelectionMode(false);
+          clearVttSelection();
+        }}>{language === 'ru' ? 'Перемещение' : 'Movement'}</button>
+      <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
+        disabled={!vttReady || vttCommandBusy} onClick={() => {
+          setVttSelectionMode(active => !active);
+          setVttRouteMode(false);
+          clearVttSelection();
+        }}>{language === 'ru' ? 'Выделить объекты' : 'Select objects'}</button>
+      {vttSelectionMode && <div className="control-block">
+        <output data-vtt-selection-count aria-live="polite">{language === 'ru' ? 'Выбрано: ' : 'Selected: '}{vttSelection.length}</output>
+        {vttSelectionChoices.length > 0 && <div role="group" aria-label={language === 'ru' ? 'Объекты под указателем' : 'Objects at this point'}>
+          {vttSelectionChoices.map(key => <button key={key} type="button" className="secondary"
+            data-vtt-visibility-choice={key} aria-pressed={vttSelection.includes(key)}
+            onClick={() => toggleVttSelection(key)}>{vttFeatureLabel(key)}</button>)}
+        </div>}
+        <div className="controls">
+          <button data-vtt-visibility-show disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('show')}>{language === 'ru' ? 'Показать' : 'Show'}</button>
+          <button data-vtt-visibility-hide disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('hide')}>{language === 'ru' ? 'Скрыть' : 'Hide'}</button>
+          <button disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('auto')}>{language === 'ru' ? 'Авто' : 'Auto'}</button>
+          <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
+        </div>
+      </div>}
       <div className="control-block controls">
         <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
@@ -19226,7 +19325,8 @@ export function App() {
               if (!vttPlay) return;
               event.preventDefault();
               event.stopPropagation();
-              extendVttRoute(event);
+              if (vttSelectionMode) pickVttFeature(event);
+              else extendVttRoute(event);
             }}
             onKeyDownCapture={event => {
               if (vttPlay && event.target !== event.currentTarget && ['Enter', ' '].includes(event.key)) {
@@ -19330,6 +19430,19 @@ export function App() {
               <g transform={mapRotationTransform} pointerEvents="none">
                 {vttPlay && vttReady && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
                   <polygon key={h.key} points={hexPoints(h.x, h.y, HEX_SIZE)} fill="#192934" fillOpacity={vttSeen.has(h.key) ? .24 : .52}/>)}
+                {vttPlay && vttSelectionMode && vttReady && <>
+                  {positionedHexes.hexes.filter(hex => vttSelection.includes('hex:' + hex.key)).map(hex =>
+                    <polygon key={hex.key} data-vtt-selected={`hex:${hex.key}`} points={hexPoints(hex.x, hex.y, HEX_SIZE - 2)} fill="none" stroke="#ffdc85" strokeWidth={3}/>)}
+                  {vttView?.routes?.filter(route => route.visibilityKey && vttSelection.includes(route.visibilityKey)).map((route, index) =>
+                    <polyline key={index} data-vtt-selected={route.visibilityKey}
+                      points={route.points.map(([x, y]) => `${x + riverOffset.x},${y + riverOffset.y}`).join(' ')}
+                      fill="none" stroke="#ffdc85" strokeOpacity={0.75} strokeWidth={5}/>)}
+                  {vttView?.pois?.filter(point => point.visibilityKey && vttSelection.includes(point.visibilityKey)).map(point => {
+                    const {x, y} = toPixel(point.q, point.r);
+                    return <circle key={point.visibilityKey} data-vtt-selected={point.visibilityKey}
+                      cx={x + riverOffset.x} cy={y + riverOffset.y} r={14} fill="none" stroke="#ffdc85" strokeWidth={3}/>;
+                  })}
+                </>}
                 {vttNextHexes.map(hex => <polygon key={hex.key} data-vtt-next-hex={hex.key}
                   points={hexPoints(hex.x, hex.y, HEX_SIZE - 2)} fill="none" stroke="#f7dc6f"
                   strokeWidth={2} vectorEffect="non-scaling-stroke" strokeDasharray="4 3"/>)}

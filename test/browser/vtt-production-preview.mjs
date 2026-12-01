@@ -260,6 +260,73 @@ try {
     await master.locator('[data-vtt-proposal="5"]').waitFor();
     await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
+
+    const guestState = page => page.evaluate(async () => {
+      const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
+      return response.json();
+    });
+    const beforeBatch = await guestState(player);
+    await master.locator('[data-vtt-visibility-select]').click();
+    assert.equal(await master.locator('[data-vtt-movement]').getAttribute('aria-pressed'), 'false');
+    const selectors = [
+      'polygon.hex[data-hex-key="0,0"]:not(.candidate)',
+      '.rivers-layer > polyline[data-river-id]',
+      '.roads-layer polyline[data-road-id]',
+      '.emoji-layer > [data-vtt-poi-owner]:not([data-engraved-poi="0,0"])'
+    ];
+    const families = ['hex:', 'river:', 'road:', 'poi:'];
+    const pickMapTargets = async () => {
+      for (const [index, selector] of selectors.entries()) {
+        const geometry = master.locator(selector).first();
+        await geometry.scrollIntoViewIfNeeded();
+        const point = await geometry.evaluate(element => {
+          const shape = element instanceof SVGGeometryElement ? element : element.querySelector('circle');
+          const matrix = shape.getScreenCTM();
+          if (shape instanceof SVGPolylineElement) {
+            const {x, y} = shape.getPointAtLength(shape.getTotalLength()/2).matrixTransform(matrix);
+            return {x, y};
+          }
+          const bounds = shape.getBBox();
+          const {x, y} = new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2).matrixTransform(matrix);
+          return {x, y};
+        });
+        await master.mouse.click(point.x, point.y);
+        const choice = master.locator(`[data-vtt-visibility-choice^="${families[index]}"]`).first();
+        if (await choice.count()) await choice.click();
+        assert.match(await master.locator('[data-vtt-selection-count]').textContent(), new RegExp(`${index + 1}$`));
+      }
+    };
+    await pickMapTargets();
+    await master.screenshot({path: join(evidenceDir, 'mixed-selection-master.jpg'), quality: 78});
+    const changeVisibility = async button => {
+      const [reply] = await Promise.all([
+        master.waitForResponse(response => isState(response) && response.request().method() === 'POST'),
+        button.click()
+      ]);
+      assert.equal(reply.status(), 200);
+      return (await reply.json()).view.revision;
+    };
+    const shownRevision = await changeVisibility(master.locator('[data-vtt-visibility-show]'));
+    assert.equal(shownRevision, beforeBatch.revision + 1);
+    const shown = await guestState(player);
+    assert.deepEqual(await guestState(routeGuest), shown);
+    assert.ok(shown.pois.length > beforeBatch.pois.length);
+    assert.ok(shown.routes.length > beforeBatch.routes.length);
+    assert.ok(!JSON.stringify(shown).includes('visibilityKey'));
+    await routeGuest.waitForFunction(n => document.querySelectorAll('[data-poi]').length >= n, shown.pois.length);
+    await routeGuest.screenshot({path: join(evidenceDir, 'mixed-selection-player.jpg'), quality: 76});
+    await pickMapTargets();
+    const hiddenRevision = await changeVisibility(master.locator('[data-vtt-visibility-hide]'));
+    assert.equal(hiddenRevision, shownRevision + 1);
+    const hidden = await guestState(player);
+    assert.deepEqual(await guestState(routeGuest), hidden);
+    assert.ok(hidden.pois.length < shown.pois.length);
+    assert.ok(hidden.routes.length < shown.routes.length);
+    assert.ok(!hidden.cells.some(({q, r}) => q === 0 && r === 0));
+    assert.deepEqual(hidden.position, shown.position);
+    await pickMapTargets();
+    await changeVisibility(master.getByRole('button', {name: /^(Авто|Auto)$/}));
+    await master.locator('[data-vtt-visibility-select]').click();
   } finally {
     await routeGuestContext.close();
   }
