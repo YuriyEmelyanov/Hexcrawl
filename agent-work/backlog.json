@@ -3950,7 +3950,7 @@
       },
       "owner_priority_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
       "title": "VTT HexCrawl.ru · первый этап: движение отряда и туман войны",
-      "status": "спецификация",
+      "status": "review_ready_first_slice_ac03",
       "source": {
         "kind": "owner",
         "decision_ref": "Запрос владельца от 26.11.2026 на добавление первого этапа VTT в бэклог HexCrawl.ru"
@@ -3979,7 +3979,7 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Программисту исправить восстановление двух отдельных дорог с совпадающим бродом: сохранить оба дорожных пути, восстановить стиль первой записи смешанного пути и подтвердить совпадение рисунка с редактором при обоих способах восстановления. Передать новый SHA на независимую проверку.",
+      "next_step": "Проверяющему независимо принять точный SHA 96e32f5 по спецификации первого выпуска. За один проход сверить восстановление обеих дорог, оба порядка одиночного брода, соседний рисунок, комнату двух игроков и сводную приёмку пакета. После приёмки показать фактический результат и подготовить отдельное согласование проверки обновлённого пилота Sites.",
       "approved_at": "2026-11-26T10:33:08.573Z",
       "updated_at": "2026-11-30T20:07:04.819Z",
       "stage_id": "VTT-FIRST",
@@ -3988,15 +3988,15 @@
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "changes_requested_first_slice_ac03",
+      "execution_state": "review_ready_first_slice_ac03",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "programmer",
-      "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-mixed-ford-81bba41.json",
-      "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-mixed-ford-81bba41-programmer.json",
+      "next_role": "reviewer",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-overlapping-ford-0800.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4064,14 +4064,21 @@
           4
         ],
         "confidence": "low",
-        "basis": "Повторная приёмка и проверка площадки при доступных привязках. Время ожидания решения об аудитории и выпуске отдельно."
+        "scope": "первый выпуск",
+        "next_visible": "Игроки продолжают по прежней ссылке, рисунок совпадает с редактором после перезапуска комнаты.",
+        "remaining": [
+          "независимая приёмка первого выпуска и предварительная оценка L2",
+          "после согласования точного пакета — тест двух гостей и измерение задержки на Sites",
+          "отдельное согласование и проверка выпуска"
+        ],
+        "excludes_owner_wait": true
       },
       "branch": "agent/hx078-f11-resume",
-      "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+      "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
-      "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release1-81bba41/verification.json",
+      "review_ready": true,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4093,11 +4100,13 @@
       "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-mixed-ford-81bba41.json",
       "review_findings": [],
       "reviewed_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
-      "previous_result_ref": "agent-work/results/2026-12-01-programmer-HX078-mixed-ford-0600.json",
+      "previous_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-mixed-ford-81bba41.json",
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
-      "addressed_findings_pending_review": [],
+      "addressed_findings_pending_review": [
+        "HX078-AC03-FORD-LEGACY-RESUME"
+      ],
       "publication_authorized": false,
       "external_dependency": {
         "status": "sites_deployment_validation_pending",
@@ -4107,7 +4116,7 @@
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
       "local_review_completed": true,
-      "review_completed": true,
+      "review_completed": false,
       "verified_findings": [
         "F522-F11-010",
         "F522-F11-011",
@@ -4115,8 +4124,8 @@
         "F522-F11-013"
       ],
       "delivery_validation_plan_ref": "agent-work/results/2026-11-27-HX078-vtt-https-ci-plan.json",
-      "candidate_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
-      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46566253580",
+      "candidate_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46580291000",
       "test_change_summary": {
         "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
         "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
@@ -4129,8 +4138,8 @@
         "count_source": "git diff 3637af5..0b2081b — test/browser/vtt-production-preview.mjs::testPrivateRecovery, самостоятельная цепочка отказ → новая игра → повтор",
         "temporary_worker_controls": 10
       },
-      "review_status": "changes_requested_first_slice_ac03",
-      "review_verdict": "changes_requested",
+      "review_status": "review_ready_first_slice_ac03",
+      "review_verdict": "pending",
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-mixed-ford-81bba41-programmer.json",
       "score_assessment": {
@@ -4190,9 +4199,9 @@
       "result_path": "agent-work/results/2026-11-28-programmer-HX078-ferry-duplicates-1200.json",
       "handoff_path": "agent-work/handoffs/2026-11-28-programmer-HX078-ferry-duplicates-1200-review.json",
       "accepted_sha": null,
-      "implementation_head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
-      "review_ready_sha": null,
-      "fix_evidence_ref": "agent-work/evidence/HX-BL-078/f11-consistent-recovery-c1784f9/verification.json",
+      "implementation_head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "review_ready_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "fix_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
       "local_review_accepted": true,
       "local_accepted_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
       "release_ready": false,
@@ -4236,7 +4245,7 @@
       "integration_review_tree_sha": "e20e04d07ca5a6162ee6f125c1d1046998101b14",
       "integration_review_sha": "6142d162011c6c422e31d2d12cafd77420a05115",
       "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "integration_tree_sha": "bada744caeb377279583837f6cf008ba92822f9b",
+      "integration_tree_sha": "03759e8f4e090ec7fa131bddba22f2ec87d3cbd4",
       "integration_sha": null,
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
       "reviewed_head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
@@ -4249,7 +4258,7 @@
       "preliminary_score_delta": 0,
       "next_step_authorization": "approved_existing_HX078_local_review_fixes",
       "owner_sites_publication_and_audience_pending": true,
-      "confirmed_publication_blocker": "HX078-AC03-FORD-LEGACY-RESUME",
+      "confirmed_publication_blocker": null,
       "visible_progress": "Три исходных сценария воспроизведены успешно на c1784f9 и в связном пакете. Проверка смежных переходов выявила, что актуальный неактивированный резерв может скрыть правильную игру, истёкший первый резерв теряет карту в новой вкладке, а повтор после сбоя резервного подключения может создать лишнюю комнату.",
       "reviewed_at": "2026-11-30T14:06:45.627Z",
       "parent_pr_acceptance": {
@@ -4259,14 +4268,14 @@
       },
       "current_review_package": {
         "pr": 522,
-        "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
-        "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+        "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+        "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+        "head_tree_sha": "f5b0c22af335cc2886c03b301110fe51594f6e58",
         "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
         "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-        "tree_sha": "9ee32bc8920519964ac9f201cbc73eba9abf002b",
-        "integrated_tree_sha": "9ee32bc8920519964ac9f201cbc73eba9abf002b",
-        "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46566253580"
+        "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+        "integrated_tree_sha": "03759e8f4e090ec7fa131bddba22f2ec87d3cbd4",
+        "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46580291000"
       },
       "pilot_pr_number": 521,
       "pilot_pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
@@ -4277,7 +4286,7 @@
       "current_review_preliminary_score_delta": null,
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
-      "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release1-81bba41/score-assessment.json",
+      "current_score_assessment_ref": null,
       "next_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-013-manual-sites-pilot.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
@@ -5675,8 +5684,10 @@
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46502455346",
         "review_status": "implementation_done_waiting_ci"
       },
-      "current_review_score_assessment_status": "insufficient_evidence",
-      "release_approval": false
+      "current_review_score_assessment_status": "pending_independent_acceptance",
+      "release_approval": false,
+      "review_request_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
+      "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/score-evidence.json"
     }
   ],
   "retired_pr_packages": {
