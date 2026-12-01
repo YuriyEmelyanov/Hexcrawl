@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-01-reviewer-HX078-score-PR522-523",
+  "run_id": "2026-12-01-analyst-HX078-release-2",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "release_1_score_accounted_release_2_analysis_ready",
+  "status": "release_2_core_ready_for_development",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "business-analyst",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
   "result_path": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Подготовить спецификацию второго выпуска VTT. На базе опубликованного main отделить уже выпущенный текущий обзор от памяти карты, общего переключателя и ручного управления видимостью, затем зафиксировать критерии VTT-AC04/06/07 и оставшиеся существенные вопросы по ранее данным ответам.",
+  "next_step": "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,18 +172,16 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-01T19:04:32.471Z",
-      "method": "automations.peek",
+      "checked_at": "2026-12-01T20:00:41.587Z",
       "status": "checked",
       "is_enabled": true,
-      "error": null
+      "method": "automations.peek"
     },
     "end": {
-      "checked_at": "2026-12-01T19:10:00.401Z",
-      "method": "automations.peek",
+      "checked_at": "2026-12-01T20:04:48.569Z",
       "status": "checked",
       "is_enabled": true,
-      "error": null
+      "method": "automations.peek"
     },
     "restoration_attempted": false,
     "restoration_performed": false,
@@ -791,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T19:10:53.305Z",
+  "updated_at": "2026-12-01T20:05:57.941Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1047,7 +1045,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-01/assessment.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/visibility-preview-v1.png",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1424,7 +1422,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2463,7 +2461,7 @@
   },
   "next_approved_stage_handoff_ref": "agent-work/handoffs/2026-11-29-programmer-HX078-sites-signin-0400-review.json",
   "authorization_status": "Approved F1 implemented; independent review of exact SHA is next.",
-  "completed_at": "2026-12-01T19:10:00.401Z",
+  "completed_at": "2026-12-01T20:04:48.569Z",
   "score_changed": false,
   "next_stage_id": "VTT-RELEASE-2",
   "score_evidence_updated": true,
@@ -4289,7 +4287,7 @@
     "materials_commit_sha": "317189e45278245dfced11645c528b5bff8320a9",
     "result_ref": "agent-work/results/2026-11-04-developer-HX-BL-023-E5-solver.json"
   },
-  "stage_id": "VTT-FIRST-POST-RELEASE-SCORE",
+  "stage_id": "VTT-RELEASE-2",
   "release_approved": true,
   "ui_actual_shown": true,
   "ui_actual_responsible": "programmer",
@@ -6019,7 +6017,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json",
+  "result_ref": "agent-work/results/2026-12-01-analyst-HX078-release-2.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6822,7 +6820,7 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
-  "role": "reviewer",
+  "role": "business-analyst",
   "latest_result_ref": "agent-work/results/2026-11-30-programmer-HX078-ford-dedup-2300.json",
   "checks": {
     "status": "passed",
@@ -7837,7 +7835,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -10094,7 +10092,7 @@
     "product_routing_unchanged": true
   },
   "latest_PR496_CI_retry_claim_ref": "agent-work/claims/2026-11-11T1803-programmer-PR496-CI-retry.json",
-  "next_actor": "business-analyst",
+  "next_actor": "programmer",
   "publication_authorized": true,
   "previous_root_release_approval_before_PR496": {
     "task_id": "HX-BL-054",
@@ -11257,7 +11255,7 @@
     "head_sha": "33b362caeb536a265f30323fdf0e942b481306b1",
     "status": "checkpoint_saved_GEO2_finite_water_in_progress"
   },
-  "next_step_authorization": "authorized_existing_HX078_release_2_analysis",
+  "next_step_authorization": "authorized_existing_HX078_release_2_F2_core_only",
   "activation": false,
   "latest_GEO2_storage_verification": {
     "source_head": "cea2f93266913303833ef09477bc8f0c33be63d3",
@@ -13692,11 +13690,10 @@
   },
   "next_ready_work": {
     "task_id": "HX-BL-078",
-    "role": "business-analyst",
-    "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
-    "step": "Подготовить спецификацию второго выпуска VTT. На базе опубликованного main отделить уже выпущенный текущий обзор от памяти карты, общего переключателя и ручного управления видимостью, затем зафиксировать критерии VTT-AC04/06/07 и оставшиеся существенные вопросы по ранее данным ответам.",
-    "branch": "main",
-    "head_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1"
+    "role": "programmer",
+    "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
+    "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "step": "Реализовать согласованный объём F2.0 на main от 38b83127: сначала сквозной проход с двумя гостями, ходом, памятью и сменой режима на карте seed 42. Затем завершить ручную видимость, гостевой вид мастера и восстановление комнаты для AC04/06/07."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -23436,5 +23433,18 @@
     "verified_at": "2026-12-01T19:10:00.401Z",
     "verified_by": "reviewer",
     "verification_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json"
+  },
+  "latest_vtt_release_2_analysis": {
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
+    "draft_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
+    "spec_version": "F2.0",
+    "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/visibility-preview-v1.png",
+    "ui_preview_status": "prepared_for_current_chat",
+    "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
+    "open_question_ids": [
+      "VTT2-Q01",
+      "VTT2-Q02"
+    ],
+    "core_scope_ready": true
   }
 }
