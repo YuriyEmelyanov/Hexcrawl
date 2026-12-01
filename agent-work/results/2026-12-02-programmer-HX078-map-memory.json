@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+  "tree_sha": "1854c6951fcd4e60b88f08244e793bfc7de5c320",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "status": "release_2_map_memory_verified",
+  "run_id": "2026-12-02-programmer-HX078-map-memory",
+  "completed_at": "2026-12-01T23:15:53.948Z",
+  "result": "В одной комнате мастер переключает гостям «Сейчас» и «Сейчас и ранее». Участки и объекты сохраняют вид, который игроки реально получили. Проверены изменения вне обзора и повторное наблюдение, две гостевые вкладки, отказ изменения режима и восстановление прежней ссылки.",
+  "selection_reason": "Эксклюзивный утверждённый приоритет HX-BL-078, явная готовая передача после групповой видимости. Слот свободен, старые claims без активного владения сверены, VTT2-Q02 не влияет на этот этап.",
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-map-memory.json",
+    "generation": 1310,
+    "previous_head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e"
+  },
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-map-memory.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/7c057a6/verification.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-map-memory-continue.json",
+  "next_role": "programmer",
+  "next_step": "Продолжить PR №524 от 7c057a6. Добавить вид «Глазами игроков» на текущей карте мастера и обозначения видимости по объектам. Сверить с обоими гостями, затем проверить восстановление из старого приватного JSON и запас до лимита снимка на большой карте.",
+  "test_change_summary": {
+    "base_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+    "head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "count_source": "Логические проверки в diff предыдущей и текущей головы PR",
+    "suites": [
+      {
+        "suite": "Node VTT room model",
+        "added": 1,
+        "scenario": "Маршрут, память дозволенных объектов и отсечение старых координат без снимков; замена точки при возвращении, перезапуск",
+        "reuse_or_new_reason": "Тесты VTT проверяли перемещение и ручной показ по отдельности; нужен контракт сохранённых наблюдений между ними"
+      },
+      {
+        "suite": "Chromium production HTTPS",
+        "modified": 1,
+        "scenario": "Переключатель, отказ записи, два гостя и сохранение по прежней ссылке при перезапуске",
+        "reuse_or_new_reason": "Дополнен действующий сквозной проход комнаты"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "command": "node --test test/vttRoutes.test.mjs",
+      "result": "passed",
+      "executed": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:browser:vtt-production",
+      "result": "passed",
+      "executed": 1,
+      "passed": 1,
+      "assertions": [
+        "Мастер переключает режим, оба гостя обновляются по прежним ссылкам",
+        "Ранее показанная точка сохраняется после Авто и исчезает в Сейчас",
+        "HTTP 503 не меняет режим и ревизию; повтор проходит",
+        "Гость не получает внутренний снимок или полномочия",
+        "Режим и точка переживают перезапуск сервиса; другая комната остаётся в своём режиме"
+      ]
+    },
+    {
+      "command": "tsc --noEmit",
+      "result": "passed"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed (as part of the HTTPS browser run)"
+    },
+    {
+      "command": "npm run build:vtt-sites",
+      "result": "passed"
+    },
+    {
+      "command": "built Sites Worker with local SQLite D1-interface adapter and both migrations",
+      "result": "passed",
+      "evidence": {
+        "worker": "built Sites entry",
+        "storage": "SQLite with the actual migrations via D1 interface adapter",
+        "persistedModeAndPoi": true,
+        "guestCannotSwitch": true,
+        "exactRoomPathAfterRestart": true,
+        "size": 4794,
+        "limit": 1048576,
+        "browserFixtureExample": {
+          "hexCount": 52,
+          "bytes": 144992,
+          "mapMemoryBytes": 62000,
+          "mode": "current after recovery and switching back",
+          "method": "One serialized room sampled from the browser test storage after the shared-mode scenario"
+        }
+      }
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "result": "not completed"
+    }
+  ],
+  "limitations": [
+    "В этом пакете ещё нет вида «Глазами игроков» в редакторе мастера и показа статусов отдельных объектов.",
+    "Сохранение в Worker проверено локально через SQLite с D1-интерфейсом; размер снимка большого населённого мира и его запас до ограничения пилота 1 МиБ требуют измерения.",
+    "Ручной показ отправляет полную выбранную геометрию, память разрезает её на участки существующих гексов. Для штрихов вне карты полнота последнего наблюдения пока не подтверждена.",
+    "Промежуточный рельеф ждёт VTT2-Q02 для совместного выпуска. PR остаётся draft, публикация не согласована."
+  ],
+  "review_ready": false,
+  "publication_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T23:02:07.424Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T23:15:53.948Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

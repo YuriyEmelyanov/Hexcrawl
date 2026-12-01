@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+  "tree_sha": "1854c6951fcd4e60b88f08244e793bfc7de5c320",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "previous_head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+  "profile": "Classic, seed 42, 5–6 миль, HTTPS, мастер и два гостевых профиля",
+  "criteria": {
+    "VTT_AC04": "часть про общие режимы, сохранённый показ и реакцию двух гостей",
+    "VTT_AC06": "перезапуск комнаты, прежняя ссылка и отказ записи; старый приватный файл со снимком памяти ещё предстоит проверить",
+    "VTT_AC07": "на уровне модели подтверждены старая точка вне обзора и её обновление при новом наблюдении"
+  },
+  "checks": [
+    {
+      "command": "node --test test/vttRoutes.test.mjs",
+      "result": "passed",
+      "executed": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:browser:vtt-production",
+      "result": "passed",
+      "executed": 1,
+      "passed": 1,
+      "assertions": [
+        "Мастер переключает режим, оба гостя обновляются по прежним ссылкам",
+        "Ранее показанная точка сохраняется после Авто и исчезает в Сейчас",
+        "HTTP 503 не меняет режим и ревизию; повтор проходит",
+        "Гость не получает внутренний снимок или полномочия",
+        "Режим и точка переживают перезапуск сервиса; другая комната остаётся в своём режиме"
+      ]
+    },
+    {
+      "command": "tsc --noEmit",
+      "result": "passed"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed (as part of the HTTPS browser run)"
+    },
+    {
+      "command": "npm run build:vtt-sites",
+      "result": "passed"
+    },
+    {
+      "command": "built Sites Worker with local SQLite D1-interface adapter and both migrations",
+      "result": "passed",
+      "evidence": {
+        "worker": "built Sites entry",
+        "storage": "SQLite with the actual migrations via D1 interface adapter",
+        "persistedModeAndPoi": true,
+        "guestCannotSwitch": true,
+        "exactRoomPathAfterRestart": true,
+        "size": 4794,
+        "limit": 1048576,
+        "browserFixtureExample": {
+          "hexCount": 52,
+          "bytes": 144992,
+          "mapMemoryBytes": 62000,
+          "mode": "current after recovery and switching back",
+          "method": "One serialized room sampled from the browser test storage after the shared-mode scenario"
+        }
+      }
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "result": "not completed"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+    "head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "count_source": "Логические проверки в diff предыдущей и текущей головы PR",
+    "suites": [
+      {
+        "suite": "Node VTT room model",
+        "added": 1,
+        "scenario": "Маршрут, память дозволенных объектов и отсечение старых координат без снимков; замена точки при возвращении, перезапуск",
+        "reuse_or_new_reason": "Тесты VTT проверяли перемещение и ручной показ по отдельности; нужен контракт сохранённых наблюдений между ними"
+      },
+      {
+        "suite": "Chromium production HTTPS",
+        "modified": 1,
+        "scenario": "Переключатель, отказ записи, два гостя и сохранение по прежней ссылке при перезапуске",
+        "reuse_or_new_reason": "Дополнен действующий сквозной проход комнаты"
+      }
+    ]
+  },
+  "limitations": [
+    "В этом пакете ещё нет вида «Глазами игроков» в редакторе мастера и показа статусов отдельных объектов.",
+    "Сохранение в Worker проверено локально через SQLite с D1-интерфейсом; размер снимка большого населённого мира и его запас до ограничения пилота 1 МиБ требуют измерения.",
+    "Ручной показ отправляет полную выбранную геометрию, память разрезает её на участки существующих гексов. Для штрихов вне карты полнота последнего наблюдения пока не подтверждена.",
+    "Промежуточный рельеф ждёт VTT2-Q02 для совместного выпуска. PR остаётся draft, публикация не согласована."
+  ],
+  "source_blob_shas": {
+    "scripts/vtt-preview/room-model.mjs": "7fab58ff94e2caf068174cb59504f8cdd476718f",
+    "scripts/vtt-preview/routes.mjs": "bac0943d2788c610e585a282402288316cc475e9",
+    "scripts/vtt-preview/ui.mjs": "8ab018247a0d0282f8c75aa4e6cc3f92a6b5e02b",
+    "src/App.tsx": "1b176dabf0c252300b9a00b50b76196b0ac8c885",
+    "test/browser/vtt-production-preview.mjs": "7d8fee4a91559f046aff19be32659de0745e555b",
+    "test/vttRoutes.test.mjs": "3f681bf56c47de83c500ff5b981dca50e30f210c",
+    "scripts/vtt-preview/map-memory.mjs": "dd06d745304373c48d8c3d0bcba7bce3b6687362"
+  },
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/7c057a6/memory-mode-master.jpg",
+      "blob_sha": "65e52424c6c6c341b2d1d5c3361f8cc08f928a75"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/7c057a6/memory-mode-player.jpg",
+      "blob_sha": "09b7cacb92be0a9b464170185f660a080d2d034b"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T22:11:44.246Z",
+  "updated_at": "2026-12-01T23:15:53.948Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3989,16 +3989,16 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Продолжить PR №524 от 85619e7: реализовать сохранение последнего видимого состояния и режимы «Сейчас» / «Сейчас и ранее». Затем проверить гостевой вид мастера и восстановление комнаты. VTT2-Q02 относится к промежуточному рельефу.",
+      "next_step": "Продолжить PR №524 от 7c057a6. Добавить вид «Глазами игроков» на текущей карте мастера и обозначения видимости по объектам. Сверить с обоими гостями, затем проверить восстановление из старого приватного JSON и запас до лимита снимка на большой карте.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T22:11:44.246Z",
+      "updated_at": "2026-12-01T23:15:53.948Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "release_2_mixed_visibility_verified",
+      "execution_state": "release_2_map_memory_verified",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
@@ -4064,8 +4064,8 @@
           "draft_pr": 524,
           "head_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
           "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-route-first-pass-continue.json",
-          "latest_head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
-          "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX078-mixed-visibility.json"
+          "latest_head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+          "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX078-map-memory.json"
         },
         {
           "id": "VTT-RELEASE-3",
@@ -4345,7 +4345,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-mixed-visibility-continue.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-map-memory-continue.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6154,13 +6154,13 @@
         "scope_update_result_ref": "agent-work/results/2026-12-01-analyst-HX078-batch-visibility-token.json"
       },
       "release_2_programmer_progress": {
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-mixed-visibility.json",
-        "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-map-memory.json",
+        "head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
         "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
         "branch": "agent/hx078-vtt-f21",
         "pr_number": 524,
         "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/85619e7/verification.json"
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/7c057a6/verification.json"
       }
     }
   ],
