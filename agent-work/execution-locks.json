@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 1200,
-  "state": "active",
+  "revision": 1201,
+  "state": "idle",
   "owners": [
     {
       "task_id": "HX-RSR-001",
@@ -24,22 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-inline-regressions",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-inline-regressions.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
-      "current_head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
-      "generation": 1198,
-      "acquired_at": "2026-12-01T07:00:40.171Z",
-      "started_at": "2026-12-01T07:00:40.171Z",
-      "heartbeat_at": "2026-12-01T07:00:40.171Z",
-      "status": "active",
-      "state": "active",
-      "programmer_slot": true
     }
   ],
   "history": [
@@ -11003,6 +10987,32 @@
           }
         }
       ]
+    },
+    {
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "run_id": "2026-12-01-programmer-HX078-inline-regressions",
+      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-inline-regressions.json",
+      "branch": "agent/hx078-f11-resume",
+      "base_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
+      "current_head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+      "generation": 1198,
+      "acquired_at": "2026-12-01T07:00:40.171Z",
+      "started_at": "2026-12-01T07:00:40.171Z",
+      "heartbeat_at": "2026-12-01T07:00:40.171Z",
+      "status": "completed",
+      "state": "completed",
+      "programmer_slot": true,
+      "execution_running": false,
+      "completed_at": "2026-12-01T07:26:15.933Z",
+      "released_at": "2026-12-01T07:26:46.960Z",
+      "outcome": "review_ready_inline_editor_minimum",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-078/inline-regressions-5ffbca4/verification.json",
+        "agent-work/handoffs/2026-12-01-programmer-HX078-inline-regressions-reviewer.json"
+      ],
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-inline-regressions.json",
+      "artifact_commit_sha": "c152a7a0163f79d2357f3a039fd2eb372c15e5b5"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11024,30 +11034,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-01T07:11:02.579Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-078",
-    "run_id": "2026-12-01-programmer-HX078-inline-regressions",
-    "role": "programmer",
-    "generation": 1198,
-    "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-inline-regressions.json"
-  },
-  "active_owners": [
-    {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "run_id": "2026-12-01-programmer-HX078-inline-regressions",
-      "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-inline-regressions.json",
-      "branch": "agent/hx078-f11-resume",
-      "base_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
-      "current_head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
-      "generation": 1198,
-      "acquired_at": "2026-12-01T07:00:40.171Z",
-      "started_at": "2026-12-01T07:00:40.171Z",
-      "heartbeat_at": "2026-12-01T07:00:40.171Z",
-      "status": "active",
-      "state": "active",
-      "programmer_slot": true
-    }
-  ]
+  "updated_at": "2026-12-01T07:26:46.960Z",
+  "programmer_slot": null,
+  "active_owners": []
 }
