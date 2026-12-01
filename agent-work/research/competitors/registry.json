@@ -2,12 +2,12 @@
   "schema_version": 1,
   "as_of": "2026-12-01",
   "target": 200,
-  "confirmed": 288,
+  "confirmed": 289,
   "remaining": 0,
   "direct": 178,
-  "partial": 110,
-  "also_L2": 101,
-  "with_popularity_observation": 193,
+  "partial": 111,
+  "also_L2": 102,
+  "with_popularity_observation": 194,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
   "entries": [
@@ -11190,6 +11190,56 @@
         "locator": "Features → Custom Hex Exploration tools. FAQs → Can the hex editing and kingdom features be made core?",
         "decision": "keep_L1",
         "basis": "Документация издателя описывает изменение характеристик гексов. Модуль поставляется отдельным пакетом и содержит специализированную операцию, отсутствующую как общая функция базового Foundry. Официальный трекер дополнительно подтверждает форму правки гексов."
+      }
+    },
+    {
+      "id": "rp-tools-maptool",
+      "name": "MapTool (RPTools)",
+      "aliases": [
+        "MapTool",
+        "RPTools MapTool",
+        "RPTools/maptool"
+      ],
+      "project_dedup_key": "github:rptools/maptool",
+      "publisher": "RPTools",
+      "url": "https://www.rptools.net/toolbox/maptool/",
+      "sources": [
+        "https://www.rptools.net/toolbox/maptool/",
+        "https://app.roll20.net/forum/post/1245626/world-mapping-in-roll20/?pageforid=1272985",
+        "https://app.roll20.net/forum/post/2291019/hex-mapping-in-roll20-again-dot-dot-dot/?pageforid=2298994",
+        "https://wiki.rptools.info/index.php/Introduction_to_Mapping",
+        "https://wiki.rptools.info/index.php/Fog_of_War",
+        "https://github.com/RPTools/maptool"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Собрать географию региональной гекс-карты из тайлов местности и редактировать её в MapTool. В опубликованном примере ориентиры городов добавлены в другой программе.",
+      "l2_action": "В ходе игры раскрывать области карты выбранными фигурами и сохранять различие между исследованным и видимым сейчас через hard/soft fog of war.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-01",
+      "popularity": {
+        "value": 939,
+        "unit": "звёзды GitHub",
+        "scope": "Публичный репозиторий RPTools/maptool, все версии.",
+        "source": "https://api.github.com/repos/RPTools/maptool",
+        "observed_on": "2026-12-01",
+        "observed_at": "2026-12-01T04:35:50.519Z"
+      },
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "editor",
+        "vtt"
+      ],
+      "digital_review": {
+        "date": "2026-12-01",
+        "source": "https://app.roll20.net/forum/post/1245626/world-mapping-in-roll20/?pageforid=1272985",
+        "locator": "World Mapping in Roll20, ответ Stephen S. о географии Overland Map",
+        "decision": "keep_L1",
+        "basis": "Автор карты прямо сообщает, что собрал ландшафт региональной гекс-карты в MapTool. Ветка Sky отдельно описывает работу с этим приложением над картами для гекскроула D&D 4e. Оба примера старше периода годовой выборки. Reddit-реплика wdmartin подтверждает знание MapTool, но не подтверждает его применение к конкретной 35-гексовой долине."
       }
     }
   ],
