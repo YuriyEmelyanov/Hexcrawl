@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-02-programmer-HX078-click-only-movement",
+  "run_id": "2026-12-02-programmer-HX078-mixed-visibility",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "release_2_click_only_movement_verified",
+  "status": "release_2_mixed_visibility_verified",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -63,16 +63,16 @@
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
   "spec_version": "F1.1",
-  "result_path": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
+  "result_path": "agent-work/results/2026-12-02-programmer-HX078-mixed-visibility.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Продолжить PR №524 от 499a184. Добавить смешанное выделение гексов, дорог, рек и точек и единый показ или скрытие на карте двух гостей. Затем завершить снимки памяти, режимы и гостевой вид мастера.",
+  "next_step": "Продолжить PR №524 от 85619e7: реализовать сохранение последнего видимого состояния и режимы «Сейчас» / «Сейчас и ранее». Затем проверить гостевой вид мастера и восстановление комнаты. VTT2-Q02 относится к промежуточному рельефу.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verification.json",
   "branch_name": "agent/hx078-f11-resume",
-  "pr": 522,
-  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "pr": 524,
+  "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
   "tree_sha": "6c6bfe535b30999e903ef3de01d95eb62daa50a4",
   "checks_status": "passed",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46643651476",
@@ -158,7 +158,7 @@
   "score_update_task_id": "HX-BL-078",
   "score_update_release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
-  "role_selection_reason": "Скриншот владельца подтвердил CNAME, проверяем появление новой сборки и TLS на боевом домене.",
+  "role_selection_reason": "Штатный этап групповой видимости HX-BL-078 по приоритету владельца. На старте слот свободен; вопрос о промежуточном рельефе не блокирует работу.",
   "score_update_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json",
   "score_update_completed_at": "2026-12-01T19:10:00.401Z",
   "score_update_delta": 0,
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-01T21:16:50.552Z",
+      "checked_at": "2026-12-01T22:02:27.588Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "checked_at": "2026-12-01T21:29:37.805Z",
+      "checked_at": "2026-12-01T22:11:44.246Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
@@ -789,7 +789,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-01T21:30:27.116Z",
+  "updated_at": "2026-12-01T22:13:11.779Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1422,7 +1422,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-release-2-programmer.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-mixed-visibility-continue.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -13693,9 +13693,9 @@
     "role": "programmer",
     "branch": "agent/hx078-vtt-f21",
     "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
-    "head_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
-    "step": "Продолжить PR №524 от 499a184. Добавить смешанное выделение гексов, дорог, рек и точек и единый показ или скрытие на карте двух гостей. Затем завершить снимки памяти, режимы и гостевой вид мастера.",
-    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-route-first-pass-continue.json"
+    "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+    "step": "Продолжить PR №524 от 85619e7: реализовать сохранение последнего видимого состояния и режимы «Сейчас» / «Сейчас и ранее». Затем проверить гостевой вид мастера и восстановление комнаты. VTT2-Q02 относится к промежуточному рельефу.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-mixed-visibility-continue.json"
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -14600,8 +14600,8 @@
     }
   ],
   "task_status": "cname_configured_mixed_resolution_tls_pending",
-  "current_result_ref": "agent-work/results/2026-12-01-programmer-HX078-registrar-cname-confirmed.json",
-  "result_commit_sha": "c820e8c5ee7eb83610c3c19dc359f9a967beda6b",
+  "current_result_ref": "agent-work/results/2026-12-02-programmer-HX078-mixed-visibility.json",
+  "result_commit_sha": "17a6335e952106eb6d3211c2b962ac6534de4c06",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
   "execution_lock_generation": 1264,
@@ -23456,11 +23456,11 @@
   },
   "latest_vtt_release_2_implementation": {
     "pr": 524,
-    "head_sha": "499a184155b91bee087ed845ec7a993fcfe63829",
+    "head_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
     "branch": "agent/hx078-vtt-f21",
-    "scope": "click-only routes with adjacent highlights and party outline",
-    "status": "release_2_click_only_movement_verified",
-    "result_ref": "agent-work/results/2026-12-02-programmer-HX078-click-only-movement.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/499a184/verification.json"
+    "scope": "mixed manual Show/Hide for hexes, roads, rivers and POIs; verified in one room with two guests",
+    "status": "release_2_mixed_visibility_verified",
+    "result_ref": "agent-work/results/2026-12-02-programmer-HX078-mixed-visibility.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/85619e7/verification.json"
   }
 }
