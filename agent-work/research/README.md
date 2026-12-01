@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/WWN — доступный годовой архив проверен. Ноябрь: 12 постов и 96 комментариев. За год подтверждены 3 локальные пары. Новая пара: GeminiFactor пробовал наполнение карты в WWN World Builder. [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-evidence.json) · [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-coverage.json).
+
 r/PirateBorg — проверен доступный годовой архив. В ноябре просмотрено 39 постов и 102 комментариев. Подтверждено 2 пар за год и 0 за ноябрь. Прирост общей годовой выборки 0. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-evidence.json).
 
 r/FantasyMaps — проверен доступный годовой архив. В ноябре просмотрено 207 постов и 206 комментариев. Подтверждено 5 пар за год и 3 за ноябрь. Прирост общей годовой выборки 0. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-evidence.json).
