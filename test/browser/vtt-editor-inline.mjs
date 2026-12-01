@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import {mkdir, readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {startEditorPreview} from '../../scripts/vtt-preview/editor.mjs';
+const externalUrl = process.env.VTT_EDITOR_TEST_ORIGIN;
+const preview = externalUrl ? undefined : await startEditorPreview({playerPort: 0});
+const editorUrl = externalUrl ?? preview.editorUrl;
+const evidence = process.env.VTT_EVIDENCE_DIR;
+if (evidence) await mkdir(evidence, {recursive: true});
+const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const options = {ignoreHTTPSErrors: Boolean(externalUrl), locale: 'ru-RU', viewport: {width: 1120, height: 720}};
+const editor = await browser.newPage(options);
+const faults = [];
+editor.on('pageerror', error => faults.push(error.message));
+try {
+  const save = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+  save.ui.selectedHex = {q:-1,r:1};
+  await editor.goto(editorUrl);
+  await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await editor.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
+  await editor.locator('[data-selected-hex="-1,1"]').waitFor({state:'attached'});
+  const launch = editor.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+  const originalUrl = editor.url();
+  await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
+  await launch.click();
+  await editor.locator('[data-vtt-party="-1,1"]').waitFor({state:'attached'});
+  assert.equal(editor.url(),originalUrl);
+  assert.ok(await editor.evaluate(()=>window.heldMap === document.querySelector('.map-viewport .map-stage > svg')));
+  const invite=editor.getByRole('link',{name:/Ссылка игроков|Player link/});
+  const link=await invite.getAttribute('href');
+  const guests=[await browser.newPage(options),await browser.newPage(options)];
+  for(const guest of guests){await guest.goto(link);await guest.waitForFunction(()=>document.querySelector('#position')?.value==='-1,1');}
+  if (evidence) await editor.screenshot({path: join(evidence, 'play.jpg'), quality: 80});
+  await editor.getByRole('button',{name:/Создание карты|Map tools/}).click();
+  assert.ok(await editor.locator('[data-vtt-party="-1,1"]').isVisible());
+  const state=async()=>guests[0].evaluate(async()=> (await fetch('/state',{headers:{'x-preview-room':location.pathname}})).json());
+  const before=await state();
+  const count=await editor.locator('.hex[data-hex-key]:not(.candidate)').count();
+  await editor.locator('polygon.hex.candidate').first().dispatchEvent('click');
+  await editor.waitForFunction(n=>document.querySelectorAll('.hex[data-hex-key]:not(.candidate)').length > n,count,{timeout:35000});
+  await editor.locator('polygon.hex[data-hex-key="-1,1"]').dispatchEvent('click');
+  await editor.locator('[data-poi-done]').click();
+  await editor.getByRole('button',{name:/Редактировать точку интереса|Edit point/,exact:true}).click();
+  await editor.getByRole('combobox', {name: /Выберите точку интереса|Choose a point/, exact: true}).selectOption({index: 1});
+  await editor.locator('[data-poi-done]').click();
+  if (evidence) await editor.screenshot({path: join(evidence, 'edit.jpg'), quality: 80});
+  await launch.click();
+  await invite.waitFor();
+  assert.equal(await invite.getAttribute('href'),link);
+  const after=await state();
+  assert.ok(after.revision>before.revision);
+  assert.ok(after.pois.length>before.pois.length);
+  await guests[0].locator('[data-direction="0"]').click();
+  await editor.getByRole('button',{name:/Подтвердить ход|Confirm move/}).click();
+  for(const guest of guests) await guest.waitForFunction(()=>document.querySelector('#position')?.value==='0,1');
+  assert.equal(editor.url(),originalUrl);
+  await editor.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
+  const committedCount = await editor.locator('.hex[data-hex-key]:not(.candidate)').count();
+  await editor.reload();
+  await launch.click();
+  await editor.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
+  assert.equal(await invite.getAttribute('href'), link);
+  assert.equal(await editor.locator('.hex[data-hex-key]:not(.candidate)').count(), committedCount);
+
+  await editor.getByRole('button', {name: /Создание карты|Map tools/}).click();
+  await editor.locator('details.export-menu summary').click();
+  const [contents] = await Promise.all([
+    editor.waitForEvent('download'),
+    editor.getByRole('button', {name: /JSON игры мастера|Master game JSON/}).click()
+  ]);
+  const restored = await browser.newPage(options);
+  await restored.goto(editorUrl);
+  await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await restored.locator('input[type=file]').setInputFiles(await contents.path());
+  await restored.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
+  assert.equal(restored.url(), originalUrl);
+  assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
+  assert.deepEqual(faults, []);
+  console.log('Classic: same map, added region and point, two guests, shared move, cache and private JSON restoration.');
+} finally {await browser.close();await preview?.close();}

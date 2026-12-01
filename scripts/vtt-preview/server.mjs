@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomLaunchLifetimeMs, roomView} from './room-model.mjs';
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomLaunchLifetimeMs, roomView} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -105,6 +105,16 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   async function handle(req, res, playerOnly) {
     const path = new URL(req.url, 'http://localhost').pathname;
     if (playerOnly && (path === '/open' || path === '/master' || path === '/activate')) return json(res, 404, {error: 'Room unavailable'});
+    if (!playerOnly && (path === '/activate' || path === '/state') && req.headers.origin &&
+        req.headers.origin === editorOrigin?.()) {
+      res.setHeader('access-control-allow-origin', req.headers.origin);
+      res.setHeader('vary', 'Origin');
+      if (req.method === 'OPTIONS') {
+        res.setHeader('access-control-allow-headers', 'authorization, content-type');
+        res.setHeader('access-control-allow-methods', 'GET, POST');
+        return send(res, 204, 'text/plain', '');
+      }
+    }
     if (path === '/activate') {
       const key = masterKeyFrom(req.headers);
       if (req.method !== 'POST' || !key) return json(res, 404, {error: 'Room unavailable'});
@@ -158,13 +168,17 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         });
       }
       if (req.method !== 'POST') return json(res, 404, {error: 'Unavailable'});
-      let candidate, editorMap, reopening, verifyOnly, deferActivation;
+      let candidate, editorMap, reopening, verifyOnly, deferActivation, editRevision;
       try {
         const {save, position, routes, marks, pois, resume, crossingArtworkVersion, masterLines, verifyOnly: verify,
-          deferActivation: defer} = await readJson(req, 16 * 1024 * 1024);
+          deferActivation: defer, editRevision: revision} = await readJson(req, 16 * 1024 * 1024);
         reopening = resume === true;
         verifyOnly = verify === true;
         deferActivation = defer === true;
+        editRevision = revision;
+        if (editRevision !== undefined && (!Number.isSafeInteger(editRevision) || !reopening || verifyOnly)) {
+          return json(res, 400, {error: 'Invalid map revision'});
+        }
         if (verifyOnly && !reopening) return json(res, 400, {error: 'A room is required'});
         editorMap = save?.map;
         candidate = candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths);
@@ -181,6 +195,16 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           const authority = roomAccess(rooms, req.headers, false);
           if (authority?.role !== 'master') return json(res, 404, {error: 'Room unavailable'});
           room = authority.room;
+          if (editRevision !== undefined) {
+            const edited = editedRoom(room, candidate, editRevision);
+            if (!edited) return json(res, 409, {code: 'room-changed', error: 'Map edit not applied'});
+            try {
+              await saveRoom(edited);
+            } catch {
+              return json(res, 503, {error: 'Room could not be saved'});
+            }
+            return json(res, 200, {masterPath: '/master#' + room.masterKey, view: roomView(edited, true, linkOrigin)});
+          }
           // Earlier snapshots included the original orientation in their digest.
           legacyMatch = room.mapDigest !== candidate.mapDigest &&
             room.mapDigest === digestMap([mapMode, room.state.rotated, editorMap]);

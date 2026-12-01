@@ -1,7 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readRoutes, routesAt} from '../scripts/vtt-preview/routes.mjs';
-import {confirmedMasterView, restoreRoom, roomView} from '../scripts/vtt-preview/room-model.mjs';
+import {confirmedMasterView, editedRoom, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+
+test('editing an active room updates its map without replacing the turn or invitation', () => {
+  const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
+  const cells = new Map(['0,0', '0,1'].map((key, r) =>
+    [key, {q: 0, r, biome: null, height: 1, water: null}]));
+  const room = {state, cells, history: ['0,0'], masterKey: 'm'.repeat(32),
+    playerPath: '/play/' + 'p'.repeat(22), retiredPlayerKeys: [], mapDigest: '0'.repeat(64),
+    routes: [], marks: [], pois: new Map(), crossingArtworkVersion: 4};
+  const candidate = {...room, mapDigest: '1'.repeat(64), pois: new Map([
+    ['0,0', [{q: 0, r: 0, discovery: 'passage', fill: '#111111', icon: null, label: 'New marker'}]],
+    ['0,1', [{q: 0, r: 1, discovery: 'secret', fill: '#111111', icon: null, label: 'Secret'}]]
+  ])};
+  const next = editedRoom(room, candidate, 7);
+  assert.deepEqual(next.state, {...state, revision: 8});
+  assert.equal(next.playerPath, room.playerPath);
+  assert.equal(next.mapDigest, candidate.mapDigest);
+  assert.deepEqual(next.history, ['0,0', '0,1']);
+  assert.deepEqual(restoreRoom(serialiseRoom(next), new Set()).state, next.state);
+  assert.deepEqual(roomView(next, false).pois.map(point => point.label), ['New marker']);
+  assert.equal(editedRoom(room, candidate, 6), null);
+  assert.equal(editedRoom(room, {...candidate, cells: new Map([['0,1', cells.get('0,1')]])}, 7), null);
+});
 
 test('a clipped trail retains its visible dash pattern without exposing its hidden geometry', () => {
   const trail = {kind: 'trail', width: 2.25, solid: false, points: [[0, -40], [0, 0], [0, 40]]};

@@ -1,4 +1,4 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomLaunchLifetimeMs, roomView, serialiseRoom}
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, nextRoom, reopenedRoom, restoreRoom, roomLaunchLifetimeMs, roomView, serialiseRoom}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 
@@ -108,6 +108,8 @@ async function openRoom(request, env, url) {
   let input, candidate;
   try {
     input = await readJson(request, maxMapBytes);
+    if (input.editRevision !== undefined && (!Number.isSafeInteger(input.editRevision) ||
+        input.resume !== true || input.verifyOnly === true)) return json(400, {error: 'Invalid map revision'});
     if (input.verifyOnly === true && input.resume !== true) return json(400, {error: 'A room is required'});
     candidate = candidateRoom(input, poiPaths);
     candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
@@ -120,6 +122,13 @@ async function openRoom(request, env, url) {
       const current = await access(request, db, true);
       if (!current) return json(404, {error: 'Room unavailable'});
       const {room} = current;
+      if (input.editRevision !== undefined) {
+        const edited = editedRoom(room, candidate, input.editRevision);
+        if (edited && await updateRoom(db, room, edited)) {
+          return json(200, {masterPath: '/master#' + room.masterKey, view: roomView(edited, true, url.origin)});
+        }
+        return json(409, {code: 'room-changed', error: 'Map edit not applied'});
+      }
       const legacyMatch = room.mapDigest !== candidate.mapDigest &&
         room.mapDigest === await digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
       if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {

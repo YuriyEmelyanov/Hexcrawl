@@ -15,6 +15,9 @@ body { margin: 0; overflow: hidden; }
 .map-card.is-panel-collapsed .map-toolbar { transform:translateX(-100%); opacity:0; visibility:hidden; pointer-events:none; }
 .controls { position:relative; z-index:10; display:flex; align-items:center; gap:.5rem; min-width:0; }
 .control-block { width:100%; padding:.75rem; border:1px solid rgba(55,83,134,.62); background:rgba(12,20,35,.38); border-radius:10px; }
+.vtt-game-controls { width:100%; min-width:0; }
+.vtt-game-controls__header { display:flex; align-items:center; gap:.6rem; }
+.vtt-game-controls__invite { color:#a5d6f8; text-underline-offset:.2em; }
 .map-toolbar__prompt { width:100%; margin:0; }
 .controls:has(.export-menu[open]) { z-index:1000; }
 button { border:1px solid #375386; background:#365792; color:#eef4ff; padding:.55rem .85rem; border-radius:8px; cursor:pointer; }

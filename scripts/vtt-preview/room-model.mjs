@@ -28,6 +28,17 @@ export function hasStartingHex({cells, state}) {
   return cells.has(key(state.position));
 }
 
+export function editedRoom(room, candidate, revision) {
+  if (revision !== room.state.revision || candidate.state.mapMode !== room.state.mapMode ||
+      !candidate.cells.has(key(room.state.position))) return null;
+  const current = visibleAt(candidate.cells, room.state.position).map(key);
+  const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
+  return {...room, cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
+    pois: candidate.pois, masterLines: candidate.masterLines, mapDigest: candidate.mapDigest,
+    crossingArtworkVersion: candidate.crossingArtworkVersion, history,
+    state: {...room.state, rotated: candidate.state.rotated, revision: revision + 1}};
+}
+
 export function reopenedRoom(room, candidate, legacyMatch) {
   const {rotated} = candidate.state;
   const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;
