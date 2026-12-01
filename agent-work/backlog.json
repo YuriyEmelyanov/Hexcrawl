@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-01T12:58:31.512Z",
+  "updated_at": "2026-12-01T13:36:17.016Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-next-step-and-analyst-reserve.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3977,17 +3977,17 @@
       ],
       "ready_for_development": false,
       "implementation_authorized": true,
-      "release_authorized": false,
-      "next_step": "После отдельного разрешения владельца подготовить переключение app.hexcrawl.ru на принятую версию Sites. Сверить текущие DNS, доступность привязки домена и возможность отката, затем по согласованному объёму выпустить точный пакет и проверить редактор, двух гостей и сохранность комнаты на боевом адресе.",
+      "release_authorized": true,
+      "next_step": "Войти в кабинет Рег.ру с правом редактирования зоны hexcrawl.ru. Внести две TXT-записи для валидации, сверить результат в DNS и Sites, затем выполнить согласованный публичный выпуск и смену только CNAME app с проверкой HTTPS и игрового сценария. При сбое вернуть сохранённый CNAME GitHub Pages.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-01T12:58:31.512Z",
+      "updated_at": "2026-12-01T13:36:17.016Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "temporary_sites_guest_accepted_production_authorization_pending",
+      "execution_state": "production_domain_binding_prepared_awaiting_reg_ru_sign_in",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
@@ -4274,7 +4274,7 @@
       "delivery_proposal_ref": "agent-work/handoffs/2026-11-28-HX078-sites-room-pilot.md",
       "delivery_proposal_status": "local_resume_fix_ready_for_review",
       "strategy_result_ref": "agent-work/results/2026-11-28-strategist-HX078-https-pilot-0800.json",
-      "owner_decision_required_for_next_step": true,
+      "owner_decision_required_for_next_step": false,
       "integrated_review_accepted": false,
       "integration_review_completed": false,
       "integration_review_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
@@ -4289,9 +4289,9 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_before_publication",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "awaiting_owner_exact_production_cutover",
+      "next_step_authorization": "authorized_awaiting_registrar_authenticated_session",
       "owner_sites_publication_and_audience_pending": false,
-      "confirmed_publication_blocker": "HX078-PRODUCTION-WORKER-ROUTE",
+      "confirmed_publication_blocker": "HX078-PRODUCTION-REG-RU-SIGN-IN",
       "visible_progress": "Локально подтверждены 5 одновременных комнат с 15 вкладками и хранение 1 000 снимков по 1 МиБ в пределах 2 ГиБ. Пилотный предел 64 воспроизведён. Граница одновременных комнат на Sites остаётся для замера в целевой среде.",
       "reviewed_at": "2026-12-01T12:58:31.512Z",
       "parent_pr_acceptance": {
@@ -4320,7 +4320,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-sites-release-1-guests-production-approval.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-PR522-production-cutover-registrar-access.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -5607,7 +5607,7 @@
       "release_approval": false,
       "review_request_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
       "score_evidence_ref": "agent-work/evidence/HX-BL-078/map-write-guards-a8fa77f/score-evidence.json",
-      "release_approved": false,
+      "release_approved": true,
       "owner_ui_clarification_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
       "owner_ui_feedback_id": "HX-FB-025",
       "owner_ui_contract": "app.hexcrawl.ru сразу открывает единый VTT. «Hexcrawl» меняет доступные действия с текущей картой в штатной панели. Адрес, документ, камера и активная комната сохраняются. Штатные инструменты редактирования доступны мастеру во время игры. Во время игры мастер возвращает штатный интерфейс создания карты. Он может добавить регион и точку интереса и пользоваться остальными действующими инструментами текущей карты. Игра в той же комнате продолжается, токен, история и ссылка сохраняются.",
@@ -5749,7 +5749,7 @@
       "published_to_pilot": true,
       "proposal_ref": "agent-work/proposals/2026-12-01-HX-BL-078-production-sites-route.json",
       "production_route_proposal_ref": "agent-work/proposals/2026-12-01-HX-BL-078-production-sites-route.json",
-      "production_release_authorized": false,
+      "production_release_authorized": true,
       "production_route_decision": {
         "type": "approve_HX078_production_preparation_on_Sites",
         "task_id": "HX-BL-078",
@@ -6000,30 +6000,62 @@
       "temporary_sites_guest_window_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-temporary-Sites-guest-access.json",
       "release_ready_for_owner_decision": true,
       "current_cutover_decision": {
-        "type": "approve_HX078_exact_VTT_production_cutover",
-        "task_id": "HX-BL-078",
-        "status": "awaiting_owner_decision",
-        "scope": "Выпуск точной проверенной версии Sites первого выпуска на app.hexcrawl.ru, подготовка привязки, переключение DNS и тест с возможностью отката.",
-        "target": "app.hexcrawl.ru",
-        "package": {
-          "pr": 522,
-          "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
-          "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-          "source_tree_sha": "6c6bfe535b30999e903ef3de01d95eb62daa50a4",
-          "integrated_tree_sha": "15374b18eac933a551a0610e1ed2bc8427459eba",
-          "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-          "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
-          "temporary_url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site",
-          "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
-          "site_source_commit_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
-          "tested_deployment_id": "appgdep_6b0ec17d3bc88191a5b86241d824726d",
-          "closed_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
-          "target_hostname": "app.hexcrawl.ru"
+        "status": "approved",
+        "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json"
+      },
+      "production_domain_binding": {
+        "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+        "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+        "source_commit_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+        "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+        "domain_id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
+        "hostname": "app.hexcrawl.ru",
+        "status": "pending",
+        "provider_status": "pending",
+        "ssl_status": "initializing",
+        "validation_records": [
+          {
+            "record_type": "TXT",
+            "name": "_openai-site-verification.app.hexcrawl.ru",
+            "value": "openai-site-verification=E5EmZArpQKJvyMG1R9j47jX9F74lgEouT9aBvpeyGmo"
+          },
+          {
+            "record_type": "TXT",
+            "name": "_cf-custom-hostname.app.hexcrawl.ru",
+            "value": "51b268db-b7a5-4f65-910e-599fea76a0c2"
+          }
+        ],
+        "traffic_record": {
+          "host": "app.hexcrawl.ru",
+          "type": "CNAME",
+          "value": "custom-domains.chatgpt.site."
         },
-        "approval_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-sites-release-1-guests-production-approval.json",
-        "public_prod_release_authorized": false,
-        "dns_switch_authorized": false,
-        "additional_spend_authorized": false
+        "rollback": {
+          "host": "app.hexcrawl.ru",
+          "type": "CNAME",
+          "value": "yuriyemelyanov.github.io.",
+          "observed_recursive_ttl_seconds": 21354,
+          "previous_nameservers": [
+            "ns1.reg.ru.",
+            "ns2.reg.ru."
+          ],
+          "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+          "verified_https_status": 200
+        }
+      },
+      "production_cutover_authorized": true,
+      "production_cutover_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
+      "production_cutover_result_ref": "agent-work/results/2026-12-01-programmer-HX078-PR522-production-cutover.json",
+      "production_cutover_evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/preflight.json",
+      "production_cutover_status": "binding_pending_reg_ru_sign_in",
+      "production_blocker": {
+        "id": "HX078-PRODUCTION-REG-RU-SIGN-IN",
+        "status": "blocked_external",
+        "summary": "Доступ к редактированию DNS-зоны hexcrawl.ru требует входа владельца в Рег.ру. В доступной сессии открылась форма с логином и паролем, авторизованного кабинета нет.",
+        "registrar": "Рег.ру",
+        "access_page": "https://www.reg.ru/user/account/",
+        "required_capability": "Авторизованная сессия владельца с правом управления зоной hexcrawl.ru",
+        "separate_release_approval_required": false
       }
     }
   ],
