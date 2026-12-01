@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30T20:07:04.819Z",
+  "updated_at": "2026-12-01T07:26:15.933Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-11-15-backlog-reset.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3950,7 +3950,7 @@
       },
       "owner_priority_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
       "title": "VTT HexCrawl.ru · первый этап: движение отряда и туман войны",
-      "status": "review_ready_first_slice_ac03",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "Запрос владельца от 26.11.2026 на добавление первого этапа VTT в бэклог HexCrawl.ru"
@@ -3979,24 +3979,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Программисту перенести действующие браузерные сценарии VTT с ожидания отдельной вкладки на штатную панель и проверить точный интегрированный пакет. Затем передать проверяющему минимальный сценарий на Classic 5–6 миль и проверить фактическую HTTPS-площадку. Приёмка и разрешение публикации конкретного пакета обязательны.",
+      "next_step": "Проверяющему независимо принять минимальный сценарий Classic на PR №522 SHA 5ffbca495fd841cef55eb16dafd2af7613fc63c5 и дереве интеграции 13888f4ee30fea27b1c55ba8bfecfb64819a7ddc. Подтвердить вход двух гостей, ход, правку карты и восстановление на точной сборке на согласованной HTTPS-площадке. Приложить фактические снимки и предварительную оценку 1.3-rc8. Затем предъявить точный пакет владельцу на отдельное согласование выпуска.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-11-30T20:07:04.819Z",
+      "updated_at": "2026-12-01T07:26:15.933Z",
       "stage_id": "VTT-FIRST",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-D1.2.md",
       "draft_spec_version": "D1.2",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-F1/preview.json",
       "ui_preview_version": "F1-ui",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "implementation_checkpoint_inline_editor_classic_verified",
+      "execution_state": "review_ready_inline_editor_minimum",
       "interview_status": "completed",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_presentation_in_current_chat",
       "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "next_role": "programmer",
-      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-editor-minimum.json",
-      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
+      "next_role": "reviewer",
+      "result_ref": "agent-work/results/2026-12-01-programmer-HX078-inline-regressions.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-inline-regressions-reviewer.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4065,14 +4065,22 @@
           2,
           4
         ],
-        "remaining": "Следующий видимый результат — мастер редактирует открытую в VTT карту и продолжает живой ход для двух игроков. Прогноз выпуска уточнить после первого прохода, включая подтверждение Sites и согласование."
+        "remaining": "Независимая приёмка точной сборки Classic по сценарию мастера и двух гостей",
+        "next_visible_result": "Независимая приёмка точной сборки Classic по сценарию мастера и двух гостей",
+        "remaining_runs": [
+          1,
+          3
+        ],
+        "excludes_owner_wait": true,
+        "external_dependency": "Доступ к согласованной HTTPS-площадке для точного пакета",
+        "prior_result_ref": "agent-work/results/2026-12-01-programmer-HX078-editor-minimum.json"
       },
       "branch": "agent/hx078-f11-resume",
-      "head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
+      "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
-      "review_ready": false,
-      "evidence_ref": "agent-work/evidence/HX-BL-078/inline-editor-dd4bbc7/verification.json",
+      "review_ready": true,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/inline-regressions-5ffbca4/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
         "generation_modes": [
@@ -4088,18 +4096,19 @@
         ],
         "decision_ref": "agent-work/decisions/owner-2026-11-26-HX078-vtt-map-modes.json"
       },
-      "checks_status": "legacy_harness_requires_migration",
+      "checks_status": "passed",
       "review_submission": "review_ready",
       "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/score-assessment.json",
       "review_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
       "review_findings": [],
       "reviewed_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
-      "previous_result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+      "previous_result_ref": "agent-work/results/2026-12-01-programmer-HX078-editor-minimum.json",
       "previous_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
       "previous_reviewed_sha": "2bf312d80d8fbed6a9a8cd9fc20927d414070d60",
       "previous_review_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
       "addressed_findings_pending_review": [
-        "HX078-AC01-EDITOR-MODE"
+        "HX078-AC01-EDITOR-MODE",
+        "HX078-AC03-FORD-LEGACY-RESUME"
       ],
       "publication_authorized": false,
       "external_dependency": {
@@ -4109,7 +4118,7 @@
         "remote_review_completed": false,
         "required": "Привязки DB и ASSETS, авторизация мастера и отдельно согласованный гостевой вход."
       },
-      "local_review_completed": true,
+      "local_review_completed": false,
       "review_completed": false,
       "verified_findings": [
         "F522-F11-010",
@@ -4118,21 +4127,40 @@
         "F522-F11-013"
       ],
       "delivery_validation_plan_ref": "agent-work/results/2026-11-27-HX078-vtt-https-ci-plan.json",
-      "candidate_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
-      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46588261870",
+      "candidate_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46596085510",
       "test_change_summary": {
-        "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
-        "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
-        "added": 1,
+        "base_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
+        "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+        "added": 0,
         "removed": 0,
-        "modified": 0,
-        "suite": "test:browser:vtt-production",
-        "scenario": "Явная активация новой игры между двумя попытками восстановления, позиция и приглашение после повтора в прежней вкладке",
-        "reuse_or_new_reason": "Новый логический случай в имеющемся HTTPS-тесте, задействующий фактическую активацию комнаты. Прежний тест проверял таймаут подтверждения и импорт отдельно; новая проверка падает на предыдущем SHA из-за ошибочной ссылки.",
-        "count_source": "git diff 3637af5..0b2081b — test/browser/vtt-production-preview.mjs::testPrivateRecovery, самостоятельная цепочка отказ → новая игра → повтор",
-        "temporary_worker_controls": 10
+        "modified": 11,
+        "suites": [
+          {
+            "suite": "Chromium test/browser/vtt-production-preview.mjs",
+            "added": 0,
+            "removed": 0,
+            "modified": 1,
+            "executed": 1,
+            "passed": 1,
+            "skipped": 0,
+            "scenario": "Готовая сборка по HTTPS, та же вкладка, раздельные комнаты, устаревший приватный файл, восстановление после перезапуска и отмена незавершённого запуска."
+          },
+          {
+            "suite": "Chromium test/browser/vtt-room-preview.mjs",
+            "added": 0,
+            "removed": 0,
+            "modified": 10,
+            "executed": 10,
+            "passed": 10,
+            "skipped": 0,
+            "scenario": "Четыре профиля карты, восстановление Classic, озеро, парные POI, два варианта переправы и старый брод. Восстановление Classic покрывает потерю связи, позицию только для чтения и возврат в прежнюю комнату."
+          }
+        ],
+        "reuse_or_new_reason": "Изменены действующие браузерные сценарии, чтобы сначала проверить вход через редактор и сохранить прежние проверки комнат, доступа и рисунка. Отдельные новые исполнения в этом исправлении не добавлены.",
+        "count_source": "git diff dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577..5ffbca495fd841cef55eb16dafd2af7613fc63c5 -- test/; именованные прогоны Chromium по JSON результата."
       },
-      "review_status": "programmer_checks_pending",
+      "review_status": "pending_independent_review",
       "review_verdict": "pending",
       "review_evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/verification.json",
       "fix_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
@@ -4188,15 +4216,15 @@
         ]
       },
       "score_assessment_status": "insufficient_evidence",
-      "tree_sha": "57e725aa4e99580fc0a80762040f34f0aee10c49",
-      "evidence_path": "agent-work/evidence/HX-BL-078/ferry-duplicates-1512a15/verification.json",
-      "result_path": "agent-work/results/2026-11-28-programmer-HX078-ferry-duplicates-1200.json",
-      "handoff_path": "agent-work/handoffs/2026-11-28-programmer-HX078-ferry-duplicates-1200-review.json",
+      "tree_sha": "4a7e16237db9f31572252cfdb0f486284bc749d0",
+      "evidence_path": "agent-work/evidence/HX-BL-078/inline-regressions-5ffbca4/verification.json",
+      "result_path": "agent-work/results/2026-12-01-programmer-HX078-inline-regressions.json",
+      "handoff_path": "agent-work/handoffs/2026-12-01-programmer-HX078-inline-regressions-reviewer.json",
       "accepted_sha": null,
-      "implementation_head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
-      "review_ready_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "implementation_head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+      "review_ready_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
-      "local_review_accepted": true,
+      "local_review_accepted": false,
       "local_accepted_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
       "release_ready": false,
       "prior_review_result_ref": "agent-work/results/2026-11-28-reviewer-HX078-integration-dry-run-1000.json",
@@ -4239,7 +4267,7 @@
       "integration_review_tree_sha": "e20e04d07ca5a6162ee6f125c1d1046998101b14",
       "integration_review_sha": "6142d162011c6c422e31d2d12cafd77420a05115",
       "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "integration_tree_sha": "03759e8f4e090ec7fa131bddba22f2ec87d3cbd4",
+      "integration_tree_sha": "13888f4ee30fea27b1c55ba8bfecfb64819a7ddc",
       "integration_sha": null,
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
       "reviewed_head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
@@ -4251,10 +4279,10 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "not_due_unpublished",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "approved_existing_HX078_local_review_fixes",
+      "next_step_authorization": "approved_existing_task_independent_review",
       "owner_sites_publication_and_audience_pending": true,
       "confirmed_publication_blocker": "HX078-AC01-EDITOR-MODE",
-      "visible_progress": "Три исходных сценария воспроизведены успешно на c1784f9 и в связном пакете. Проверка смежных переходов выявила, что актуальный неактивированный резерв может скрыть правильную игру, истёкший первый резерв теряет карту в новой вкладке, а повтор после сбоя резервного подключения может создать лишнюю комнату.",
+      "visible_progress": "На той же карте Classic 5–6 миль мастер включает игру, открывает штатные инструменты и добавляет регион и точку интереса. Два гостя остаются по той же ссылке, видят доступную правку и подтверждённый ход. После перезагрузки и импорта приватного JSON мастер продолжает игру в своей вкладке. При недоступности комнаты показывается последняя подтверждённая позиция, после восстановления связи возвращаются приглашение и команды.",
       "reviewed_at": "2026-11-30T14:06:45.627Z",
       "parent_pr_acceptance": {
         "pr": 519,
@@ -4264,11 +4292,13 @@
       "current_review_package": {
         "pr": 522,
         "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
-        "head_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
-        "source_tree_sha": "971c36ab6196adb059c84ac31c171aa8ae286249",
+        "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+        "source_tree_sha": "4a7e16237db9f31572252cfdb0f486284bc749d0",
+        "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+        "pr_check_merge_sha": "0b3732d7dacccb11c7147cbd027736f0b47ae95f",
         "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-        "integrated_tree_sha": "08750145e89994e9d4ee0cbf9d7838645c3ccfeb",
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46588261870"
+        "integrated_tree_sha": "13888f4ee30fea27b1c55ba8bfecfb64819a7ddc",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46596085510"
       },
       "pilot_pr_number": 521,
       "pilot_pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
@@ -4280,7 +4310,7 @@
       "availability_blocker": "Проверка размещённого Worker, D1 и входа",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-013-manual-sites-pilot.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-inline-regressions-reviewer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -4310,7 +4340,7 @@
           "F521-SITES-SIGNIN-ROOM-BINDING-003"
         ]
       },
-      "programmer_score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/score-evidence.json",
+      "programmer_score_evidence_ref": "agent-work/evidence/HX-BL-078/inline-regressions-5ffbca4/score-evidence.json",
       "latest_sites_signin_fix": {
         "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
         "result_ref": "agent-work/results/2026-11-29-programmer-HX078-sites-signin-0400.json",
@@ -5412,101 +5442,16 @@
       },
       "owner_feedback_ref": "agent-work/feedback.json#HX-FB-024",
       "next_review": {
-        "schema_version": 1,
+        "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+        "result_ref": "agent-work/results/2026-12-01-programmer-HX078-inline-regressions.json",
+        "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-inline-regressions-reviewer.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/inline-regressions-5ffbca4/verification.json",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46596085510",
+        "status": "review_ready_inline_editor_minimum",
+        "review_ready": true,
         "from": "programmer",
         "to": "reviewer",
-        "task_id": "HX-BL-078",
-        "pr": 522,
-        "head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
-        "branch": "agent/hx078-f11-resume",
-        "tree_sha": "3157bf6e9a55eb163d4ab0c8f8ac93e4079b3e05",
-        "integrated_tree_sha": "366cb93f0d18e898df5c66c0f90275db33e997ee",
-        "previous_hosted_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
-        "result_ref": "agent-work/results/2026-11-30-programmer-HX078-turn-latency-manual.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/turn-latency-010fe41/verification.json",
-        "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-turn-latency-manual-reviewer.json",
-        "status": "review_pending_general_node_checks",
-        "next_step": "Независимо сверить PR522 и локальный браузерный результат. До приёмки завершить непройденные общие Node-проверки и затем измерить на согласованной сборке Sites отдельно вход, ход и обновление двух гостей.",
-        "coverage": {
-          "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
-          "delivered_pilot_baseline": "Basic authorized movement, current-area projection and recovery were implemented. Two anonymous guests and one movement verified by prior live HTTP evidence; browser-hosted first master activation still incomplete.",
-          "release_1_remaining": [
-            {
-              "criteria": [
-                "VTT-AC03"
-              ],
-              "finding": "Room rendering reuses map art but lacks full label parity with editor (e.g. POI captions). Validate on the same real map and authorized projection, at matching scale, center and rotation."
-            },
-            {
-              "criteria": [
-                "VTT-AC01",
-                "VTT-AC02",
-                "VTT-AC06",
-                "VTT-AC08",
-                "VTT-AC12"
-              ],
-              "finding": "Complete the hosted editor→master→two guests browser path, measured proposal/confirmation and reopen. Include private-JSON recovery on the same room/link; local acceptance is distinct from hosted evidence."
-            }
-          ],
-          "release_2_remaining": [
-            {
-              "criteria": [
-                "VTT-AC04",
-                "VTT-AC06",
-                "VTT-AC07"
-              ],
-              "finding": "Shared current/previous view mode, last-seen snapshots, player eye view, manual element reveal or hide, per-element visual state."
-            }
-          ],
-          "release_3_remaining": [
-            {
-              "criteria": [
-                "VTT-AC05",
-                "VTT-AC06",
-                "VTT-AC11"
-              ],
-              "finding": "Per-field disclosure, shared party journal, complete-state transfer including history and controls, explicit old snapshot action."
-            }
-          ],
-          "projection_corrected": "Basic private JSON recovery AC12 is Release 1 under F1.1. Full journal/history/disclosure transfer remains Release 3 under AC05."
-        },
-        "release_authorized": false,
-        "checks": {
-          "browser_https": {
-            "status": "passed",
-            "details": [
-              "visible pending message while POST delayed",
-              "proposal came from successful POST while polling returned old revision",
-              "stale poll did not remove the arrow",
-              "existing confirmed movement, restart, recovery and guest restriction checks passed"
-            ]
-          },
-          "worker_d1": {
-            "status": "passed",
-            "details": [
-              "old deployed Worker ACK-only baseline verified",
-              "candidate command response equal to canonical caller view",
-              "guest role restriction, stale confirm, revocation verified",
-              "final Workers byte-for-byte equal to executable used in the compare"
-            ]
-          },
-          "typescript": "passed",
-          "production_build": "passed",
-          "sites_worker_build": "passed",
-          "node": {
-            "parallel_exit": 130,
-            "parallel_status": "incomplete_interrupted",
-            "observed_passed_lines": 419,
-            "observed_failed_files": [
-              "test/geometryPlan.test.mjs",
-              "test/riverIntegration.test.mjs"
-            ],
-            "retry_exit": 0,
-            "retry_status": "passed_in_serial",
-            "retry_count": 20,
-            "limit": "Parallel all-files run was stopped while one of its long test files was still running; no full-suite pass claimed. Both files that reported failures passed in the separate serial retry."
-          }
-        }
+        "next_step": "Проверяющему независимо принять минимальный сценарий Classic на PR №522 SHA 5ffbca495fd841cef55eb16dafd2af7613fc63c5 и дереве интеграции 13888f4ee30fea27b1c55ba8bfecfb64819a7ddc. Подтвердить вход двух гостей, ход, правку карты и восстановление на точной сборке на согласованной HTTPS-площадке. Приложить фактические снимки и предварительную оценку 1.3-rc8. Затем предъявить точный пакет владельцу на отдельное согласование выпуска."
       },
       "release_scope_correction": {
         "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
@@ -5680,12 +5625,21 @@
       "current_review_score_assessment_status": "pending_independent_acceptance",
       "release_approval": false,
       "review_request_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-overlapping-ford-0800-reviewer.json",
-      "score_evidence_ref": "agent-work/evidence/HX-BL-078/inline-editor-dd4bbc7/score-evidence.json",
+      "score_evidence_ref": "agent-work/evidence/HX-BL-078/inline-regressions-5ffbca4/score-evidence.json",
       "release_approved": false,
       "owner_ui_clarification_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
       "owner_ui_feedback_id": "HX-FB-025",
       "owner_ui_contract": "app.hexcrawl.ru сразу открывает единый VTT. «Hexcrawl» меняет доступные действия с текущей картой в штатной панели. Адрес, документ, камера и активная комната сохраняются. Штатные инструменты редактирования доступны мастеру во время игры. Во время игры мастер возвращает штатный интерфейс создания карты. Он может добавить регион и точку интереса и пользоваться остальными действующими инструментами текущей карты. Игра в той же комнате продолжается, токен, история и ссылка сохраняются.",
-      "owner_minimum_scope_ref": "agent-work/decisions/owner-2026-12-01-HX078-minimum-production-slice.json"
+      "owner_minimum_scope_ref": "agent-work/decisions/owner-2026-12-01-HX078-minimum-production-slice.json",
+      "latest_inline_editor_regressions": {
+        "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+        "result_ref": "agent-work/results/2026-12-01-programmer-HX078-inline-regressions.json",
+        "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-inline-regressions-reviewer.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/inline-regressions-5ffbca4/verification.json",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46596085510",
+        "status": "review_ready_inline_editor_minimum",
+        "review_ready": true
+      }
     }
   ],
   "retired_pr_packages": {
