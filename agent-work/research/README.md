@@ -16,7 +16,7 @@ D&D 5e и OSE: сохраняются имя и тип перенесённог�
 
 ## Reddit — расширение годового исследования
 
-В отдельном пересчёте **197 подтверждённых пар за год и 18 за ноябрь**. Это минимум по типизированной части архива. Новая сверка отделила собственную работу в Hexographer в ветке Karameikos от советов и намерений. У HexCrawl.ru одна независимая проба. [Месяцы и год](reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-advice-attribution-112942-summary.json) · [Условный срез с частичным r/DnD — 205 за год и 19 за ноябрь](reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-advice-attribution-112942-conditional-summary.json).
+В отдельном пересчёте **203 подтверждённых пар за год и 18 за ноябрь**. Это минимум по типизированной части архива. Сверены собственные действия в исторических публикациях r/osr, повторы и случаи с доступной только датой. У HexCrawl.ru одна независимая проба. [Месяцы и год](reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-legacy-residual-113259-summary.json) · [Условный срез с частичным r/DnD — 211 за год и 19 за ноябрь](reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-legacy-residual-113259-conditional-summary.json).
 
 При переносе исторических событий потерялась роль автора. Из 308 пар 21 относится к создателям инструментов. После поправки на аффилированность остаётся 287 пар до проверки советов и неоднозначных строк. HexCrawl.ru — 1 независимая проба. [Сверка строк](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-baseline-provenance-103237-audit.json) · [Месяцы и год](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-baseline-provenance-103237-ranks.json).
 
