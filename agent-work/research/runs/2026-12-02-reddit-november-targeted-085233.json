@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "run_id": "2026-12-02-reddit-november-targeted-085233",
+  "stage": "Ноябрьский Reddit — независимая проверка r/worldbuilding, r/hexroll и r/KnaveRPG по открытым свидетельствам",
+  "last_successful_step": "Переиспользованы исторические источники и выполнена тематическая и реестровая проверка общедоступного индекса трёх сообществ. Сохранена ветка с недостающей атрибуцией.",
+  "failed_operation": {
+    "tool": "web search open",
+    "action": "Получить датированный архив Arctic Shift для r/KnaveRPG и временной ряд r/hexroll",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/"
+  },
+  "observed_error": "Internal Error",
+  "stop_reason": "Поисковый индекс не предоставляет полную выгрузку, автора, идентификатор и UTC-время найденного ответа. Повтор того же архивного окна r/DnD после восстановления среды также завершился таймаутом.",
+  "cause_status": "unknown",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-evidence.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Для ноябрьского r/worldbuilding начать с 1y3lp5f после возвращения архива, потом продолжить 01.11–30.11 UTC. r/hexroll и r/KnaveRPG требуют интервального подтверждения за ноябрь.",
+  "needs_owner_action": false,
+  "base_sha": "3242cec82d8126c3ad3ebf3cdefbc3375cd6dc5a",
+  "execution_started_at": "2026-12-02T08:33:31Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-november-targeted-085233-started.json",
+  "generated_at": "2026-12-02T08:55:07Z",
+  "selected_task": "Ноябрьский Reddit — независимая проверка r/worldbuilding, r/hexroll и r/KnaveRPG по открытым свидетельствам",
+  "selection_rationale": {
+    "selected": "После таймаута отдельный этап открытого Reddit-поиска по первым трём сообществам без ноябрьского прохода; группы 20–22 уже подготовлены в очереди.",
+    "alternatives": [
+      "Январский r/DnD блокирован таймаутом; следующий диапазон сохраняется первым.",
+      "Формализация L1 топ-20 уступает достижимому поиску Reddit."
+    ]
+  },
+  "completion_condition": "Проверить тематические сигналы и названия или домены за ноябрь, сохранить кандидат и проверяемый план полного архива.",
+  "ranking": {
+    "current_annual": 308,
+    "conditional_annual": 316,
+    "conditional_annual_delta": 0,
+    "conditional_month_totals": {
+      "2025-12": 23,
+      "2026-01": 54,
+      "2026-02": 34,
+      "2026-03": 38,
+      "2026-04": 35,
+      "2026-05": 26,
+      "2026-06": 15,
+      "2026-07": 28,
+      "2026-08": 29,
+      "2026-09": 24,
+      "2026-10": 32,
+      "2026-11": 19
+    },
+    "confirmed_dnd_pairs": 8,
+    "hex_crawl_ru": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      2,
+      25,
+      36
+    ]
+  },
+  "result": {
+    "communities": [
+      "worldbuilding",
+      "hexroll",
+      "KnaveRPG"
+    ],
+    "new_confirmed_pairs": 0,
+    "pending_thread": "1y3lp5f",
+    "registry_delta": 0,
+    "registry_total": 294
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "changes_made": false
+  }
+}

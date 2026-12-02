@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+Дополнительная проверка ноября в r/worldbuilding, r/hexroll и r/KnaveRPG. Одна ветка r/worldbuilding осталась без точной атрибуции, новые пары не зачтены. Архив открытых интервалов ждёт продолжения. [Охват](reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-evidence.json).
+
 r/DnD — январь 2026: 7850 постов, 58537 архивных комментариев. Предварительно 316 уникальных пар за год. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-comparison.json).
 
 r/DnD — январь 2026: 7850 постов, 49372 архивных комментариев. Предварительно 316 уникальных пар за год. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-comparison.json).
