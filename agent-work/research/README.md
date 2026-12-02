@@ -1,5 +1,11 @@
 # Исследователь HexCrawl
 
+## Reddit · r/DnDBehindTheScreen: постовый архив не открылся
+
+Первая страница постов с before=1796083200 не получена: Arctic Shift ответил «Timeout. Maybe slow down a bit», клиентский таймаут не задавался. Комментарии сообщества уже закрыты; курсор постов сохранён, очередь переходит к r/dndnext. Рейтинг 203/18, реестр 296; r/DnD остаётся последним.
+
+[Проверка источника](reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-resume-150050-source-check.json)
+
 ## Reddit · r/DMAcademy: устойчивый блокер курсора
 
 Повтор точного comment cursor before=1795875799 не вернул ни одной страницы: Arctic Shift снова ответил «Timeout. Maybe slow down a bit», клиентский таймаут не задавался. Курсор сохранён для возврата; текущая очередь освобождена и переходит к постам r/DnDBehindTheScreen. Рейтинг 203/18, реестр 296; r/DnD остаётся последним.
