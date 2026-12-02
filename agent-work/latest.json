@@ -7389,7 +7389,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": false,
+  "execution_running": true,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -14599,7 +14599,7 @@
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
   "execution_lock_generation": 1361,
-  "execution_lock_released": true,
+  "execution_lock_released": false,
   "acceptance_trace_ref": "agent-work/evidence/HX-BL-021-F1/review-7b6f908/review.json",
   "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
   "release_approval_request_id": null,
@@ -19451,7 +19451,22 @@
       "errors": []
     }
   },
-  "active_claim": null,
+  "active_claim": {
+    "task_id": "HX-BL-078",
+    "role": "programmer",
+    "run_id": "2026-12-02-programmer-HX078-F31-point-identity",
+    "branch": "agent/hx078-vtt-f31",
+    "stage": "VTT-RELEASE-3",
+    "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+    "starting_head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+    "generation": 1492,
+    "acquired_at": "2026-12-02T15:18:46.540Z",
+    "heartbeat_at": "2026-12-02T15:18:46.540Z",
+    "status": "active",
+    "execution_running": true,
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-point-identity.json",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json"
+  },
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -21021,7 +21036,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 1216,
-  "claim_status": "completed",
+  "claim_status": "active",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -23583,7 +23598,13 @@
       "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
       "pr": 526,
       "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json",
-      "status": "vtt_release_3_programmer_continuation_ready"
+      "status": "vtt_release_3_programmer_continuation_ready",
+      "time_gate": {
+        "checked_at": "2026-12-02T15:18:46.540Z",
+        "remaining_ms": 2215864,
+        "required_more_than_minutes": 30,
+        "outcome": "started"
+      }
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
