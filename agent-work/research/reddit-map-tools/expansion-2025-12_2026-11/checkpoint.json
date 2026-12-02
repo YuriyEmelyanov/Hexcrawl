@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T07:38:18Z",
+  "as_of": "2026-12-02T08:49:07Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -618,15 +618,15 @@
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dnd-roll20-discovery-062645.json",
       "annual_work_status": "coverage_partial",
       "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-coverage.json",
-      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-evidence.json",
-      "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-comparison.json",
-      "confirmed_local_pairs_lower_bound": 7,
+      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-evidence.json",
+      "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-comparison.json",
+      "confirmed_local_pairs_lower_bound": 8,
       "november_confirmed_pairs_lower_bound": 1,
-      "status_detail": "Декабрь 2025: 128718 уникальных комментариев, 0 открытых окон. Ноябрь 2026: 52 открытых окон.",
+      "status_detail": "январь 2026: 7850 постов и 49372 архивных комментариев, 70 открытых окон комментариев. Ноябрь 2026: 52 открытых окон.",
       "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-november-comment-patch-manifest.json",
       "topic_trees_audit_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json",
       "confirmed_november_pairs_lower_bound": 1,
-      "updated_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-coverage.json",
+      "updated_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-coverage.json",
       "historical_december_posts_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-post-manifest.json",
       "historical_december_comments_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-december-comment-manifest.json"
     },
@@ -888,12 +888,13 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-052739-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-063445-coverage.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-coverage.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-coverage.json"
   ],
   "next": {
     "queue": 19,
     "subreddit": "DnD",
-    "procedure": "r/DnD: декабрьские архивные окна закрыты. Январь–октябрь пока представлены выборочными свидетельствами. Следующий исторический срез — посты и комментарии 2026-01-01T00:00:00Z — 2026-01-01T06:00:00Z UTC. Ноябрь: 52 открытых интервалов. Первый 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC. Повторить по дампу 2026_11 при его доступности. Дальше r/ForbiddenLands, r/HexCrawl и r/OSE по очереди.",
+    "procedure": "r/DnD: продолжить комментарии с 2026-01-14T12:00:00Z — 2026-01-14T18:00:00Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE.",
     "first_open_month": "2026-11",
     "first_open_window": {
       "start_inclusive": "2026-11-03T22:49:22Z",
@@ -913,21 +914,27 @@
         "19s3ljskzb5ur"
       ]
     },
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-coverage.json",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-coverage.json",
     "next_community_prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
     "additionally_staged_refs": [
       "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexcrawl-193410-staged.json",
       "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-ose-193410-staged.json"
     ],
-    "first_historical_comment_window": null,
+    "first_historical_comment_window": {
+      "start_inclusive": "2026-01-14T12:00:00Z",
+      "end_exclusive": "2026-01-14T18:00:00Z",
+      "kind": "comments",
+      "status": "pending",
+      "window_start": "2026-01-14T12:00:00Z",
+      "window_end_exclusive": "2026-01-14T18:00:00Z"
+    },
     "first_uncovered_historical_period": {
-      "status": "targeted_evidence_only_until_archive_pass",
-      "start_inclusive": "2026-01-01T00:00:00Z",
-      "end_exclusive": "2026-01-01T06:00:00Z",
-      "kinds": [
-        "posts",
-        "comments"
-      ]
+      "start_inclusive": "2026-01-14T12:00:00Z",
+      "end_exclusive": "2026-01-14T18:00:00Z",
+      "kind": "comments",
+      "status": "pending",
+      "window_start": "2026-01-14T12:00:00Z",
+      "window_end_exclusive": "2026-01-14T18:00:00Z"
     }
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
@@ -1220,12 +1227,31 @@
   "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
-  "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-coverage.json",
-  "current_dnd_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-evidence.json",
+  "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-coverage.json",
+  "current_dnd_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-evidence.json",
   "current_dnd_comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-november-comment-patch-manifest.json",
-  "current_dnd_conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-comparison.json",
+  "current_dnd_conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-comparison.json",
   "current_dnd_topic_trees_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json",
   "current_dnd_targeted_context_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-targeted-context.json",
   "current_dnd_historical_posts_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-post-manifest.json",
-  "current_dnd_historical_comments_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-december-comment-manifest.json"
+  "current_dnd_historical_comments_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-december-comment-manifest.json",
+  "historical_dnd_stage": {
+    "month": "2026-01",
+    "posts_refs": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-2026-01-post-manifest.json"
+    ],
+    "comments_refs": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-2026-01-comment-manifest.json"
+    ],
+    "context_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-2026-01-context.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-coverage.json",
+    "first_gap": {
+      "start_inclusive": "2026-01-14T12:00:00Z",
+      "end_exclusive": "2026-01-14T18:00:00Z",
+      "kind": "comments",
+      "status": "pending",
+      "window_start": "2026-01-14T12:00:00Z",
+      "window_end_exclusive": "2026-01-14T18:00:00Z"
+    }
+  }
 }
