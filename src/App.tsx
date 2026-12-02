@@ -530,7 +530,7 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
 type VttVisibilityMode = 'current' | 'remembered';
 type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
-type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}};
+type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
@@ -19056,7 +19056,7 @@ export function App() {
       </fieldset>}
       {!!vttView?.detachedRecords?.length && !vttAsPlayer && <details className="control-block" data-vtt-detached-records>
         <summary>{language === 'ru' ? 'Записи без привязки к карте' : 'Notes without a map location'}</summary>
-        <ul>{vttView.detachedRecords.map(record => <li key={record.kind + ':' + record.key}>
+        <ul>{vttView.detachedRecords.map((record, index) => <li key={JSON.stringify([record.kind, record.pointIds ?? [record.key, index]])}>
           {typeof record.value === 'string' ? record.value : record.value[language]}</li>)}</ul>
       </details>}
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">

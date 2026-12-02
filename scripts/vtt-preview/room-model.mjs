@@ -401,9 +401,9 @@ function mapObjectNameKeys(map, room) {
   return keys;
 }
 
-function pointNamesByLocator(room) {
+function pointsByLocator(room) {
   return new Map([...room.pois.values()].flat().filter(point => point.visibilityKey)
-    .map(point => [pointSourceLocator(point.visibilityKey), noteIdOf(point)]));
+    .map(point => [pointSourceLocator(point.visibilityKey), point]));
 }
 
 function samePointBindings(atLiveHex = [], atRestoredHex = []) {
@@ -412,12 +412,21 @@ function samePointBindings(atLiveHex = [], atRestoredHex = []) {
   return liveIds.size === restoredIds.size && [...liveIds].every(id => restoredIds.has(id));
 }
 
+function detachedRecordKey({kind, key, value, pointIds}) {
+  if (pointIds?.length) return JSON.stringify([kind, 'points', pointIds]);
+  // Older backups have no point identity. Match identical records while
+  // preserving distinct texts at the same former location.
+  const contents = typeof value === 'string' ? value : [value?.ru, value?.en];
+  return JSON.stringify([kind, 'contents', key, contents]);
+}
+
 function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached) {
   const next = {...savedMap};
   const latest = liveRoom.authorSave.map;
-  const detached = new Map(firstDetached.map(record => [record.kind + ':' + record.key, record]));
-  const restoredPointLocators = new Map([...pointNamesByLocator(restoredRoom)].map(([locator, id]) => [id, locator]));
-  const livePointIds = pointNamesByLocator(liveRoom);
+  const detached = new Map(firstDetached.map(record => [detachedRecordKey(record), record]));
+  const restoredPointLocators = new Map([...pointsByLocator(restoredRoom)]
+    .map(([locator, point]) => [noteIdOf(point), locator]));
+  const livePoints = pointsByLocator(liveRoom);
   const oldObjects = mapObjectNameKeys(savedMap, restoredRoom);
   const liveObjects = mapObjectNameKeys(latest, liveRoom);
   const namesTransferred = new Set();
@@ -425,20 +434,25 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
     const values = {...savedMap[kind]};
     for (const [locator, value] of Object.entries(latest[kind] ?? {})) {
       const hexNote = kind === 'gmNotesByHexKey';
-      if (hexNote && value === values[locator]) continue;
       const point = locator.startsWith('poi:') || locator.startsWith('waterPoi:');
+      const livePoint = !hexNote && point ? livePoints.get(locator) : undefined;
       // A hex note also supplies the author description of its points. Keep a
       // newer note separate if restoring different points with their old grants.
       const sameLocation = hexNote ? restoredRoom.cells.has(locator) &&
         samePointBindings(liveRoom.pois.get(locator), restoredRoom.pois.get(locator))
         : !point && oldObjects.has(locator) && liveObjects.has(locator);
       const target = sameLocation ? locator :
-        kind === 'editorNames' && point ? restoredPointLocators.get(livePointIds.get(locator)) : undefined;
+        livePoint ? restoredPointLocators.get(noteIdOf(livePoint)) : undefined;
       if (target !== undefined) {
         if (JSON.stringify(value) === JSON.stringify(values[target])) continue;
         values[target] = value;
         if (kind === 'editorNames') namesTransferred.add(target);
-      } else detached.set(kind + ':' + locator, {kind, key:locator, value});
+      } else {
+        const points = hexNote ? liveRoom.pois.get(locator) ?? [] : livePoint ? [livePoint] : [];
+        const pointIds = [...new Set(points.map(point => point.sourceId ?? noteIdOf(point)).filter(Boolean))].sort();
+        const record = {kind, key:locator, value, ...(pointIds.length && {pointIds})};
+        detached.set(detachedRecordKey(record), record);
+      }
     }
     if (Object.keys(values).length) next[kind] = values;
   }

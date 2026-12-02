@@ -172,13 +172,15 @@ test('large point descriptions fit in storage and a signed backup without leakin
   }
 });
 
-test('restore keeps a replacement point description private on the same hex', async () => {
+test('repeated restore keeps replacement point descriptions separate and private on the same hex', async () => {
   const originalDescription = 'Original description shared with the players';
   const replacementDescription = 'Private note about the replacement';
+  const legacyRecord = {kind:'gmNotesByHexKey', key:'0,9', value:'An older detached note'};
   const originalSave = makeSave(initial, {'0,0':originalDescription}, 'original point');
   originalSave.map.vttPoiSourceIds = {[locator]:'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
   const original = {...keyedRoom(originalSave, 'original point'), masterKey:'M'.repeat(32),
-    playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[], visibilityOverrides:{[point.visibilityKey]:'show'}};
+    playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[], detachedMasterRecords:[legacyRecord],
+    visibilityOverrides:{[point.visibilityKey]:'show'}};
   const originalId = original.pois.get('0,0')[0].noteId;
   const shared = await nextRoom(original, {kind:'set-poi-fields', revision:0, noteId:originalId,
     fields:['description'], open:true}, true, {});
@@ -191,13 +193,45 @@ test('restore keeps a replacement point description private on the same hex', as
   assert.notEqual(live.pois.get('0,0')[0].noteId, originalId);
   assert.equal(JSON.stringify(roomView(live, false)).includes(replacementDescription), false);
 
-  for (const policy of ['replace-all', 'keep-newer']) {
-    const {room} = await applyMasterBackup(live, {snapshot, save:originalSave, expectedRevision:2, policy}, digest, poiPaths);
+  const notes = room => currentMasterDocument(room).detachedRecords
+    .filter(entry => entry.kind === 'gmNotesByHexKey').map(entry => entry.value);
+  const assertGuest = room => {
     const player = roomView(room, false);
     assert.equal(player.pois[0].noteId, originalId);
-    assert.equal(player.pois[0].fields.description, originalDescription);
-    assert.equal(JSON.stringify(player).includes(replacementDescription), false);
-    assert.deepEqual(currentMasterDocument(room).detachedRecords.filter(entry => entry.kind === 'gmNotesByHexKey'),
-      policy === 'keep-newer' ? [{kind:'gmNotesByHexKey', key:'0,0', value:replacementDescription}] : []);
-  }
+    assert.deepEqual(player.pois[0].fields, {description:originalDescription});
+    assert.equal(player.detachedRecords, undefined);
+  };
+  const restore = (room, policy, file = snapshot) => applyMasterBackup(room, {
+    snapshot:file, save:originalSave, expectedRevision:room.state.revision, policy
+  }, digest, poiPaths);
+  const {room:replaced} = await restore(live, 'replace-all');
+  assertGuest(replaced);
+  assert.deepEqual(notes(replaced), [legacyRecord.value]);
+  const {room:first} = await restore(live, 'keep-newer');
+  assertGuest(first);
+  assert.deepEqual(notes(first), [legacyRecord.value, replacementDescription]);
+
+  const anotherDescription = 'Independent note about a second replacement';
+  const anotherSave = makeSave(initial, {'0,0':anotherDescription}, 'another point');
+  anotherSave.map.vttPoiSourceIds = {[locator]:'f974c8d8-12ff-4520-a16f-7f8c813d4b8a'};
+  const another = editedRoom(first, keyedRoom(anotherSave, 'another point'), first.state.revision, 'e'.repeat(36));
+  const {room:second} = await restore(another, 'keep-newer');
+  assertGuest(second);
+  assert.deepEqual(notes(second), [legacyRecord.value, replacementDescription, anotherDescription]);
+  assert.deepEqual(currentMasterDocument(second).detachedRecords.filter(entry => entry.kind === 'editorNames')
+    .map(entry => entry.value.en), ['replacement point', 'another point']);
+
+  const backupWithNotes = await confirmedMasterBackup(second, digest);
+  const advanced = await nextRoom(second, {kind:'set-visibility-mode', revision:second.state.revision,
+    mode:'remembered'}, true, {});
+  const {room:again} = await restore(advanced, 'keep-newer', backupWithNotes);
+  assertGuest(again);
+  assert.deepEqual(notes(again), notes(second));
+
+  const correction = 'Corrected note about the first replacement';
+  replacementSave.map.gmNotesByHexKey['0,0'] = correction;
+  const returned = editedRoom(again, keyedRoom(replacementSave, 'replacement point'), again.state.revision, 'f'.repeat(36));
+  const {room:corrected} = await restore(returned, 'keep-newer');
+  assertGuest(corrected);
+  assert.deepEqual(notes(corrected), [legacyRecord.value, correction, anotherDescription]);
 });
