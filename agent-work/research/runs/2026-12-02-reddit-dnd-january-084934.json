@@ -1,0 +1,217 @@
+{
+  "status": "checkpoint",
+  "run_id": "2026-12-02-reddit-dnd-january-084934",
+  "stage": "r/DnD — продолжение архивного месяца 2026-01",
+  "last_successful_step": "Архив 2026-01: 7850 постов и 58537 комментариев. Тематический и реестровый проход с контекстом завершён в выгруженных окнах.",
+  "failed_operation": {
+    "tool": "curl / Arctic Shift",
+    "action": "Повтор временного запроса комментариев r/DnD после восстановления среды",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "curl: (28) Connection timed out after 6002 milliseconds",
+  "stop_reason": "Подхвачены локальные материалы, собранные до прерывания. Повтор запроса завершился таймаутом, остальные интервалы сохранены для возобновления.",
+  "cause_status": "unknown",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-2026-01-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-2026-01-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-2026-01-context.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-comparison.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE.",
+  "needs_owner_action": false,
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "base_sha": "eec7c56135a7d2454c7fcc41b0651f5ece1e4d67",
+  "execution_started_at": "2026-12-02T08:33:31Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-january-084934-started.json",
+  "generated_at": "2026-12-02T08:51:29Z",
+  "selected_task": "r/DnD — продолжение архивного месяца 2026-01",
+  "selection_rationale": {
+    "selected": "r/DnD первое открытое сообщество по действующей очереди. Продолжено первое историческое окно.",
+    "alternatives": [
+      "Переход к r/ForbiddenLands отложен до снятия достижимых пробелов r/DnD.",
+      "Ноябрьский 2026_11 дамп проверен отдельно."
+    ]
+  },
+  "completion_condition": "Закрыть достижимый архивный срез, проверить L1, глобальный дедуп и места по UTC. Сохранить первый незакрытый диапазон.",
+  "result": {
+    "month": "2026-01",
+    "posts": {
+      "rows": 7850,
+      "new_rows": 0,
+      "closed": 31,
+      "closed_this_stage": 0,
+      "open": 0,
+      "first_open": null,
+      "reference_count": 7850,
+      "days_with_exact_reference": 31,
+      "errors": {},
+      "screening": {
+        "rows": 7850,
+        "theme": 34,
+        "registry": 154,
+        "both": 9,
+        "owner": 0,
+        "removed_or_deleted": 1195
+      }
+    },
+    "comments": {
+      "rows": 58537,
+      "new_rows": 9165,
+      "closed": 61,
+      "closed_this_stage": 7,
+      "open": 63,
+      "first_open": {
+        "kind": "comments",
+        "status": "partial",
+        "window_start": "2026-01-15T18:00:00Z",
+        "window_end_exclusive": "2026-01-16T00:00:00Z",
+        "start_inclusive": "2026-01-15T22:20:09Z",
+        "end_exclusive": "2026-01-15T23:26:37Z",
+        "resume_after_utc": "2026-01-15T22:20:08Z",
+        "forward_overlap_ids": [
+          "nzt92f8"
+        ],
+        "reverse_overlap_ids": [
+          "nztm1zq"
+        ]
+      },
+      "reference_count": 112844,
+      "days_with_exact_reference": 12,
+      "errors": {
+        "000 curl: (28) Connection timed out after 9002 milliseconds": 20,
+        "422 Timeout. Maybe slow down a bit": 11,
+        "000 curl: (28) Operation timed out after 9002 milliseconds with 0 bytes received": 1,
+        "000 curl: (28) Connection timed out after 9003 milliseconds": 3
+      },
+      "screening": {
+        "rows": 9794,
+        "temporal_rows": 9165,
+        "context_rows_added": 629,
+        "theme": 38,
+        "registry": 93,
+        "both": 1,
+        "owner": 0,
+        "missing_or_deleted": 92
+      }
+    },
+    "registry_total": 294,
+    "registry_delta": 0,
+    "reviewed_records": 3,
+    "fresh_records": 3,
+    "source_checks": {
+      "monthly_release_for_november": {
+        "url": "https://api.github.com/repos/ArthurHeitmann/arctic_shift/releases/tags/2026_11",
+        "status": "404",
+        "observed": "Not Found"
+      },
+      "alternate_november": {
+        "url": "https://api.pullpush.io/reddit/search/comment/?subreddit=DnD&after=1793746161&before=1793746462&size=100&sort=asc",
+        "status": "200",
+        "returned": 0,
+        "error": null
+      },
+      "alternate_november_controls": [
+        {
+          "label": "known_november_overlap",
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=19s3ljskzb5ur",
+          "status": "400",
+          "returned": 0,
+          "created_utc": [],
+          "error": "Invalid reddit id '19s3ljskzb5ur'"
+        },
+        {
+          "label": "known_january_day",
+          "url": "https://api.pullpush.io/reddit/search/comment/?subreddit=DnD&after=1767225600&before=1767312000&size=1",
+          "status": "200",
+          "returned": 1,
+          "created_utc": [
+            1767311978
+          ],
+          "error": null
+        },
+        {
+          "label": "newest_unbounded",
+          "url": "https://api.pullpush.io/reddit/search/comment/?subreddit=DnD&size=1&sort=desc",
+          "status": "000",
+          "returned": 0,
+          "created_utc": [],
+          "error": "curl: (28) Operation timed out after 8001 milliseconds with 0 bytes received"
+        }
+      ],
+      "january_alt_dump": {
+        "release": "https://github.com/ArthurHeitmann/arctic_shift/releases/tag/2026_01",
+        "torrent": "https://academictorrents.com/details/8412b89151101d88c915334c45d9c223169a1a60",
+        "scope": "Весь Reddit, 61.63 GB; отдельных файлов для r/DnD не найдено в релизе."
+      },
+      "comparison_aggregate_base": "https://arctic-shift.photon-reddit.com/api/time_series?key=r/DnD/{posts,comments}/count&precision=day",
+      "archive_recovery": {
+        "status": "000",
+        "error": "curl: (28) Connection timed out after 6002 milliseconds",
+        "query": "r/DnD comments 2026-01-15T22:20:09Z–2026-01-16T00:00:00Z UTC",
+        "previous_transport_error": "curl: (56) CONNECT tunnel failed, response 403"
+      },
+      "targeted_web_supplement": "Проверен поиск по названию сообщества, теме и инструментам за 15–31 января. Результаты не добавили датированный случай r/DnD; выдача не закрывает архивное окно."
+    },
+    "refs": {
+      "posts": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-083331-2026-01-post-manifest.json",
+      "comments": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-2026-01-comment-manifest.json",
+      "context": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-2026-01-context.json",
+      "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
+      "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-evidence.json",
+      "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-comparison.json"
+    }
+  },
+  "ranking": {
+    "current_annual": 308,
+    "conditional_annual": 316,
+    "conditional_annual_delta": 0,
+    "conditional_month_totals": {
+      "2025-12": 23,
+      "2026-01": 54,
+      "2026-02": 34,
+      "2026-03": 38,
+      "2026-04": 35,
+      "2026-05": 26,
+      "2026-06": 15,
+      "2026-07": 28,
+      "2026-08": 29,
+      "2026-09": 24,
+      "2026-10": 32,
+      "2026-11": 19
+    },
+    "confirmed_dnd_pairs": 8,
+    "hex_crawl_ru": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      2,
+      25,
+      36
+    ]
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "changes_made": false
+  }
+}
