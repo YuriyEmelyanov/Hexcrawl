@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1361,
+  "revision": 1362,
   "state": "active",
   "owners": [
     {
@@ -24,34 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-RSR-001",
-      "run_id": "2026-12-02-reddit-dnd-january-083331",
-      "role": "research_agent",
-      "claimed_by": "research_agent",
-      "base_sha": "ff6814f5a4f3edfa20b3ab92d40de8aedc27c551",
-      "claimed_at": "2026-12-02T08:33:55Z",
-      "expires_at": "2026-12-02T09:33:31.000Z",
-      "scope": [
-        "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
-        "agent-work/research/state.json",
-        "agent-work/research/README.md",
-        "agent-work/research/runs/2026-12-02-reddit-dnd-january-083331.json",
-        "agent-work/research/automation-health/2026-12-02-reddit-dnd-january-083331-started.json",
-        "agent-work/latest.json#research_agent"
-      ],
-      "stage": "r/DnD — январь 2026 UTC, тематический и реестровый проход постов и комментариев",
-      "claim_ref": "agent-work/claims/2026-12-02-reddit-dnd-january-083331.json",
-      "branch": "agent-operations",
-      "head_sha": "d38d242c78a128bce09874fe2a5587eafdf4aac3",
-      "generation": 1357,
-      "acquired_at": "2026-12-02T08:33:55Z",
-      "heartbeat_at": "2026-12-02T08:36:48Z",
-      "execution_started_at": "2026-12-02T08:33:31Z",
-      "status": "active",
-      "programmer_slot": false,
-      "execution_running": true
     },
     {
       "run_id": "2026-12-02-programmer-HX078-publish-PR524",
@@ -12870,43 +12842,7 @@
       "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX065-auto-delta.json",
       "handoff_ref": null,
       "result_commit": "052b1acf68262dbe068c64ff9431873004dafdc3"
-    }
-  ],
-  "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
-  "note": "HX-BL-059 coherent PR505/58b91df saved with full green CI and reviewer handoff; own126 source/check processes ended. No publication.",
-  "reconciled_at": "2026-11-15T10:04:26.398Z",
-  "reconciled_by": "2026-11-15T1257-strategist-visible-delivery",
-  "reconciliation": {
-    "baseline_sha": "8a08233977869201dded7bf182262f1a1d5c9e85",
-    "claim_records_read": 318,
-    "result_records_read": 592,
-    "read_errors": [],
-    "unfinished_claims": 4,
-    "inventory_ref": "agent-work/evidence/execution-reconciliation-20261115/inventory.json",
-    "legacy_programmer_slot": "resolved_by_explicit_owner_direction",
-    "new_product_implementation_allowed": true,
-    "independent_coordination_allowed": true,
-    "unresolved_claims_at_baseline": 1,
-    "owner_resolution_ref": "agent-work/decisions/owner-decision-2026-11-15-PR503-implementation-now.json",
-    "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
-    "inventory_counts_are_historical": true
-  },
-  "updated_at": "2026-12-02T08:43:22.416Z",
-  "programmer_slot": {
-    "run_id": "2026-12-02-programmer-HX078-publish-PR524",
-    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-publish-PR524.json",
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "programmer_slot": true,
-    "branch": "main",
-    "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
-    "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
-    "generation": 1361,
-    "status": "active",
-    "acquired_at": "2026-12-02T08:43:22.416Z",
-    "stage": "Publish accepted PR 524"
-  },
-  "active_owners": [
+    },
     {
       "task_id": "HX-RSR-001",
       "run_id": "2026-12-02-reddit-dnd-january-083331",
@@ -12931,10 +12867,51 @@
       "acquired_at": "2026-12-02T08:33:55Z",
       "heartbeat_at": "2026-12-02T08:36:48Z",
       "execution_started_at": "2026-12-02T08:33:31Z",
-      "status": "active",
+      "status": "checkpoint_released",
       "programmer_slot": false,
-      "execution_running": true
-    },
+      "execution_running": false,
+      "released_at": "2026-12-02T08:49:20Z",
+      "completed_at": "2026-12-02T08:49:20Z",
+      "no_writing_processes_running": true,
+      "result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-january-083331.json",
+      "result_commit_sha": "ef087b87800daabb5ebe08c7c01ad5efa007a546"
+    }
+  ],
+  "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
+  "note": "HX-BL-059 coherent PR505/58b91df saved with full green CI and reviewer handoff; own126 source/check processes ended. No publication.",
+  "reconciled_at": "2026-11-15T10:04:26.398Z",
+  "reconciled_by": "2026-11-15T1257-strategist-visible-delivery",
+  "reconciliation": {
+    "baseline_sha": "8a08233977869201dded7bf182262f1a1d5c9e85",
+    "claim_records_read": 318,
+    "result_records_read": 592,
+    "read_errors": [],
+    "unfinished_claims": 4,
+    "inventory_ref": "agent-work/evidence/execution-reconciliation-20261115/inventory.json",
+    "legacy_programmer_slot": "resolved_by_explicit_owner_direction",
+    "new_product_implementation_allowed": true,
+    "independent_coordination_allowed": true,
+    "unresolved_claims_at_baseline": 1,
+    "owner_resolution_ref": "agent-work/decisions/owner-decision-2026-11-15-PR503-implementation-now.json",
+    "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
+    "inventory_counts_are_historical": true
+  },
+  "updated_at": "2026-12-02T08:49:20Z",
+  "programmer_slot": {
+    "run_id": "2026-12-02-programmer-HX078-publish-PR524",
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-publish-PR524.json",
+    "task_id": "HX-BL-078",
+    "role": "programmer",
+    "programmer_slot": true,
+    "branch": "main",
+    "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+    "generation": 1361,
+    "status": "active",
+    "acquired_at": "2026-12-02T08:43:22.416Z",
+    "stage": "Publish accepted PR 524"
+  },
+  "active_owners": [
     {
       "run_id": "2026-12-02-programmer-HX078-publish-PR524",
       "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-publish-PR524.json",
