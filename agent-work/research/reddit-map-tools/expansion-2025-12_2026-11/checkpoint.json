@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T15:43:35.182Z",
+  "as_of": "2026-12-02T15:45:42.227Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -836,13 +836,13 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "posts_available_archive_complete_comments_partial_source_timeout",
+      "new_period_status": "posts_complete_comments_persistent_timeout",
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-coverage.json",
-      "status_detail": "Посты закрыты; ещё 892 комментария проверены, 6 нерелевантных кандидатов исключены; точный комментарный курсор сохранён.",
+      "status_detail": "Посты закрыты; после 1190 комментариев в двух проходах точный comments cursor повторно заблокирован до первой страницы, сохранён без потери.",
       "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-evidence.json",
       "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-comparison.json",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-coverage.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume4-154509-source-check.json",
       "posts_resume_before_epoch": null,
       "comments_resume_before_epoch": 1794922355
     },
@@ -1108,10 +1108,10 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume4-150951-comparison.json"
   ],
   "next": {
-    "queue": 31,
-    "subreddit": "DungeonMasters",
-    "procedure": "Continue comments only from exact cursor; if the first page blocks, defer and advance. Keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-coverage.json"
+    "queue": 32,
+    "subreddit": "FantasyGrounds",
+    "procedure": "Resume posts only from exact cursor; comments are complete. Keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1667,7 +1667,7 @@
   "latest_small_communities_summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-small-communities-123028-summary.json",
   "latest_imaginarymaps_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-coverage.json",
   "latest_next_available_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-  "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-coverage.json",
+  "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume4-154509-source-check.json",
   "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
   "latest_onednd_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume-140155-coverage.json",
   "latest_roll20_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
