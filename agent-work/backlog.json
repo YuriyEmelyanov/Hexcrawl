@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T15:17:25.079Z",
+  "updated_at": "2026-12-02T15:27:54.025Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4105,9 +4105,9 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Исправить наследование идентификатора точки, которую мастер удалил и снова создал в том же гексе до одной синхронизации карты. Прогнать сценарий со старым разрешением поля и заметкой игрока. После исправления перепроверить обе ветки восстановления, включая большой сохранённый документ и старые комнаты.",
+      "next_step": "Сохранить актуальный документ мастера для карты, которую Worker принимает в пределах действующего лимита запроса, если документ и игровое состояние вместе превышают размер снимка. Затем повторить сценарий старого JSON, оба режима и проверку конфликтующей записи на точном SHA.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T15:17:25.079Z",
+      "updated_at": "2026-12-02T15:27:54.025Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
@@ -4201,7 +4201,7 @@
             "VTT-AC06",
             "VTT-AC11"
           ],
-          "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json",
+          "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-large-master-document.json",
           "baseline_sha": "fd1f90173679a018833c9618a471d9d66241790c",
           "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.1.md",
           "draft_spec_version": "D3.1",
@@ -4214,9 +4214,9 @@
           ],
           "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
           "draft_pr": 526,
-          "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+          "head_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
           "release_authorized": false,
-          "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json"
+          "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-point-identity.json"
         }
       ],
       "forecast": {
@@ -4482,7 +4482,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-large-master-document.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6374,8 +6374,8 @@
         "implementation_authorized": true,
         "publication_authorized": false,
         "ui_preview_pending": true,
-        "programmer_checkpoint_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json",
-        "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+        "programmer_checkpoint_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-point-identity.json",
+        "head_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
         "pr": 526
       },
       "post_release_ux": {
