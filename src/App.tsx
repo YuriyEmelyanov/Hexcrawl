@@ -1298,9 +1298,9 @@ function retainPoiNames(map:EditorObjectMap & {editorNames:EditorNames},current:
   const retained=Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith('sea:')));
   const names={...(map.editorNames??{}),...retained};assertEditorNames({...map,editorNames:names});return names;
 }
-// Keep the current POI state where the generation checkpoint and the live map
-// agree on the retained region's footprint and land support.
-function currentClassicRerollPois(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
+// Reapply current exterior edits to the temporary Classic generation map
+// where the checkpoint still provides the same geometry.
+function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
   const retained = new Map(current.regions.slice(0, -1).map(region => [region.id, region]));
   const retainedPoiKeys = new Set<string>();
   const replacedPoiKeys = new Set<string>();
@@ -1324,7 +1324,15 @@ function currentClassicRerollPois(checkpoint: MapSnapshot, current: MapSnapshot)
       ...Object.entries(live).filter(([key]) => retainedPoiKeys.has(poiKey(key)))
     ]);
   };
-  return {...checkpoint,regions,
+  const exterior = new Set([...retained.values()].flatMap(region => region.hexes.map(hexKey)));
+  const liveCrossings = new Map(current.crossings.map(crossing => [crossing.key, crossing]));
+  const crossings = checkpoint.crossings.map(crossing => {
+    const live = liveCrossings.get(crossing.key);
+    if (!live || live.kind === crossing.kind || live.riverEdgeKey !== crossing.riverEdgeKey ||
+        !crossing.roadSegmentKey.split('|').every(key => exterior.has(key))) return crossing;
+    return {...crossing,kind:live.kind};
+  });
+  return {...checkpoint,regions,crossings,
     editorNames:keepCurrent(checkpoint.editorNames,current.editorNames),
     poiDiscovery:keepCurrent(checkpoint.poiDiscovery??{},current.poiDiscovery??{}),
     vttPoiSourceIds:keepCurrent(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{}),
@@ -14754,6 +14762,7 @@ export function App() {
       if (generationMode === 'classic' && !kingdomJob) {
         savedCheckpoint.biomeOverrideByHexKey = new Map(replaced.biomeOverrideByHexKey);
         savedCheckpoint.regions = structuredClone(replaced.regions);
+        savedCheckpoint.crossings = structuredClone(replaced.crossings);
         savedCheckpoint.editorNames = structuredClone(replaced.editorNames);
         savedCheckpoint.poiDiscovery = structuredClone(replaced.poiDiscovery);
         savedCheckpoint.vttPoiSourceIds = structuredClone(replaced.vttPoiSourceIds);
@@ -15370,7 +15379,7 @@ export function App() {
     const lastKingdom = kingdoms.find(k=>k.regionIds.includes(regions[regions.length-1].id));
     const oldSnapshot = history[history.length - 1];
     const snapshot = !lastKingdom && generationMode === 'classic'
-      ? currentClassicRerollPois(oldSnapshot,captureMap()) : oldSnapshot;
+      ? currentClassicRerollCheckpoint(oldSnapshot,captureMap()) : oldSnapshot;
     const warnings=checkpointWarnings(snapshot);
     if(!warnings)return;
     documentRevision.current++;

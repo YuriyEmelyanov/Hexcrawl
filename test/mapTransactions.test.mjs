@@ -1394,3 +1394,27 @@ test('GEO2 scoped lake growth across empty support replans shoreline in one actu
 
 
 });
+
+test('Classic reroll retains a manually changed exterior crossing when the road seam disappears', () => {
+  const h = createGenerationHarness(1);
+  const app = () => h.render();
+  for (const anchor of [{q:0,r:0},{q:1,r:-1}]) {
+    assert.equal(app().safelyAddRegionToMap(anchor, {targetSize:8,coastalPreference:'mainland',mode:'classic'}).success, true);
+  }
+  const crossing = stable(app()).map.crossings.find(item => item.roadId === 1 && item.roadSegmentKey === '0,0|0,1');
+  assert.ok(crossing);
+  assert.equal(app().editRoadDocument({type:'crossing',roadId:crossing.roadId,segmentKey:crossing.roadSegmentKey,
+    riverId:crossing.riverId,kind:'ferry'}), true);
+  const before = stable(app());
+  const seam = map => map.roads.some(road => road.segments.some(({from,to}) =>
+    [from,to].map(cell => cell.q+','+cell.r).sort().join('|') === '0,0|1,-1'));
+  assert.equal(seam(before.map), true);
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError, null);
+  assert.notDeepEqual(after.map.regions.at(-1), before.map.regions.at(-1));
+  assert.equal(seam(after.map), false);
+  assert.deepEqual(after.map.crossings.filter(item => item.key === crossing.key), [{...crossing,kind:'ferry'}]);
+  assertUndoRedo(h, before, after);
+});
