@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndnext-resume-150229",
+  "status": "checkpoint",
+  "stage": "resume_r_dndnext_archive",
+  "started_at": "2026-12-02T15:02:29.881Z",
+  "completed_at": "2026-12-02T15:03:29.047Z",
+  "objective": "Continue November r/dndnext posts and comments from exact cursors.",
+  "completion_condition": "Screen all returned pages and preserve exact continuations.",
+  "last_successful_step": "Screened 100 posts and 298 comments with thematic and registry passes.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "continue pagination",
+    "safe_locator": "posts before=1795462350; comments before=1795971399"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "source timeouts after productive pages; checkpoint saved",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-comparison.json",
+    "agent-work/research/runs/2026-12-02-reddit-dndnext-resume-150229.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 398,
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 203,
+    "confirmed_november_pairs": 18
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "r/dndnext posts before=1795462350; comments before=1795971399; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dndnext-resume-150229.json"
+}
