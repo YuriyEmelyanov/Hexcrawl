@@ -1,0 +1,33 @@
+✖ repeated restore keeps replacement point descriptions separate and private on the same hex (23.877958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 339.045864
+
+✖ failing tests:
+
+test at test/vttMasterBackup.test.mjs:175:1
+✖ repeated restore keeps replacement point descriptions separate and private on the same hex (23.877958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'An older detached note',
+  -   'Private note about the replacement',
+      'Independent note about a second replacement'
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/hx078-detach-exact/test/vttMasterBackup.test.mjs:220:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'An older detached note', 'Independent note about a second replacement' ],
+    expected: [ 'An older detached note', 'Private note about the replacement', 'Independent note about a second replacement' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
