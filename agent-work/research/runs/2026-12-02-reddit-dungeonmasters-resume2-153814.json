@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dungeonmasters-resume2-153814",
+  "status": "checkpoint_posts_complete_comments_partial",
+  "run_started_at": "2026-12-02T15:26:51.532Z",
+  "stage_started_at": "2026-12-02T15:38:14.266Z",
+  "completed_at": "2026-12-02T15:39:41.263Z",
+  "objective": "Resume both saved r/DungeonMasters archive cursors and complete as much of the annual community slice as the source makes available.",
+  "selection_rationale": {
+    "selected": "DungeonMasters",
+    "over": "later partial communities",
+    "reason": "Fresh checkpoint advanced here after persistent dndnext blocking; r/DnD remains last."
+  },
+  "result": {
+    "records_screened": 578,
+    "posts_complete": true,
+    "comments_pages_completed": 3,
+    "candidates_reviewed": 21,
+    "qualified_independent_pairs": 0,
+    "creator_cases": 2,
+    "new_registry_tools": 0,
+    "ranking_delta": 0,
+    "registry_delta": 0
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-comparison.json",
+    "result": "agent-work/research/runs/2026-12-02-reddit-dungeonmasters-resume2-153814.json"
+  },
+  "source_diagnostic": {
+    "last_successful_step": "Completed all remaining posts and screened 298 more comments.",
+    "failed_operation": {
+      "tool": "Arctic Shift API via paginate_archive.py",
+      "action": "fetch next r/DungeonMasters comments page",
+      "safe_locator": "subreddit=DungeonMasters kind=comments before=1795517204"
+    },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "client_timeout": null
+  },
+  "continuation": {
+    "subreddit": "DungeonMasters",
+    "posts_before_epoch": null,
+    "comments_before_epoch": 1795517204,
+    "procedure": "Continue comments only. If the next comments request blocks before its first page, defer DungeonMasters and advance to the next checkpoint community. Keep r/DnD last."
+  },
+  "needs_owner_action": false
+}
