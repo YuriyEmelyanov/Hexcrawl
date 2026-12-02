@@ -2,6 +2,8 @@
 
 ## Reddit — расширение годового исследования
 
+r/DnD — декабрь 2025: +18904 комментариев, всего 61661, закрыто 16 окон за запуск. Ноябрь 2026: +0 комментариев. В предварительной годовой выборке 315 пар. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-comparison.json).
+
 r/DnD — декабрь 2025. Архив вырос на 16752 комментариев до 42757, закрыто 39 окон. В предварительном пересчёте с r/DnD 315 уникальных пар за год. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-033258-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-033258-evidence.json) · [Сравнение](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-033258-comparison.json).
 
 r/DnD — декабрь 2025: 26005 уникальных комментариев, прирост 8744, закрыто всего 20 архивных окон. [Охват](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023056-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023056-evidence.json).

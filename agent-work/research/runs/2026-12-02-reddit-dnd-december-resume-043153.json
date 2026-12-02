@@ -1,0 +1,217 @@
+{
+  "status": "checkpoint",
+  "run_id": "2026-12-02-reddit-dnd-december-resume-043153",
+  "stage": "Восполнение пропусков r/DnD и проверка применения L1",
+  "last_successful_step": "Сохранены 18904 новых декабрьских и 0 новых ноябрьских ID. Закрыто декабрьских окон 16, ноябрьских 0. Проверены совпадения и пересчитаны места.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "Выбрать архивные комментарии r/DnD по времени",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "422",
+  "stop_reason": "Крупный остаток комментариев. Некоторые запросы завершились таймаутом. Ноябрьский дамп по тегу 2026_11 вернул 404.",
+  "cause_status": "unknown",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-december-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-november-comment-patch-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-december-november-comment-context.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-comparison.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить декабрь с 2025-12-14T21:08:34Z — 2025-12-15T00:00:00Z UTC. Ноябрь: 52 открытых окон, первое 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC. Использовать дамп 2026_11 по готовности. Следующие сообщества применить в порядке контрольной точки.",
+  "needs_owner_action": false,
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "base_sha": "77bf074a80df71e3a48fb8384bc48b183d42052e",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-december-resume-043153-started.json",
+  "generated_at": "2026-12-02T04:40:12Z",
+  "selected_task": "Заполнить недостающие окна r/DnD, проверить применение инструментов и дедуплицировать годовую выборку.",
+  "selection_rationale": {
+    "selected": "Первое незакрытое сообщество по очереди. Повторены ближайшие пропуски ноября и продолжен доступный декабрь.",
+    "alternatives": [
+      "Следующие небольшие сообщества уже частично подготовлены, их применение ждёт очереди.",
+      "Формализация L1 находится ниже по приоритету."
+    ]
+  },
+  "completion_condition": "Закрыть доступные окна, сверить по теме и реестру, сохранить проверенные свидетельства, места и точный остаток.",
+  "result": {
+    "december": {
+      "retained_unique": 61661,
+      "new_unique": 18904,
+      "previous_unique": 42757,
+      "closed_six_hour_windows": 55,
+      "closed_this_run": 16,
+      "open_windows": 69,
+      "first_open": {
+        "start_inclusive": "2025-12-14T21:08:34Z",
+        "end_exclusive": "2025-12-15T00:00:00Z",
+        "window_start": "2025-12-14T18:00:00Z",
+        "window_end_exclusive": "2025-12-15T00:00:00Z",
+        "resume_after_utc": "2025-12-14T21:08:33Z",
+        "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-december-comment-manifest.json",
+        "forward_overlap_ids": [
+          "nu1lqbc"
+        ],
+        "reverse_overlap_ids": []
+      },
+      "daily_reference_total": 128722,
+      "daily_exact_match": [
+        "2025-12-01",
+        "2025-12-02",
+        "2025-12-03",
+        "2025-12-05",
+        "2025-12-06",
+        "2025-12-07",
+        "2025-12-08",
+        "2025-12-09",
+        "2025-12-10",
+        "2025-12-11",
+        "2025-12-12",
+        "2025-12-13"
+      ],
+      "screening_this_run": {
+        "rows": 18911,
+        "theme": 10,
+        "registry": 101,
+        "both": 1,
+        "owner": 0,
+        "missing_or_deleted": 177
+      }
+    },
+    "november": {
+      "retained_unique": 82918,
+      "new_unique": 0,
+      "attempted_this_run": 6,
+      "closed_this_run": 0,
+      "open_windows": 52,
+      "first_open": {
+        "start_inclusive": "2026-11-03T22:49:22Z",
+        "end_exclusive": "2026-11-03T22:54:22Z",
+        "window_start": "2026-11-03T18:00:00Z",
+        "window_end_exclusive": "2026-11-04T00:00:00Z",
+        "kind": "comments",
+        "resume_after_utc": "2026-11-03T22:49:21Z",
+        "resume_overlap_ids": [
+          "19s3ljskzb5ur"
+        ],
+        "reverse_overlap_ids": [
+          "19s3lrshszmzp"
+        ],
+        "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-november-comment-patch-manifest.json",
+        "forward_overlap_ids": [
+          "19s3ljskzb5ur"
+        ]
+      },
+      "screening_this_run": {
+        "rows": 0,
+        "theme": 0,
+        "registry": 0,
+        "both": 0,
+        "owner": 0,
+        "missing_or_deleted": 0
+      }
+    },
+    "registry_total": 294,
+    "registry_delta": 0,
+    "reviewed_records": 77,
+    "archive_errors": {
+      "422 Timeout. Maybe slow down a bit": 43,
+      "000 curl: (28) Connection timed out after 9002 milliseconds": 12,
+      "000 curl: (28) Operation timed out after 9000 milliseconds with 0 bytes received": 2,
+      "000 curl: (28) Operation timed out after 9001 milliseconds with 0 bytes received": 6,
+      "000 curl: (28) Operation timed out after 9002 milliseconds with 0 bytes received": 4
+    },
+    "refs": {
+      "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-coverage.json",
+      "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-evidence.json",
+      "dec": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-december-comment-manifest.json",
+      "nov": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-november-comment-patch-manifest.json",
+      "context": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-december-november-comment-context.json",
+      "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-comparison.json"
+    },
+    "source_checks": {
+      "monthly_release": {
+        "url": "https://api.github.com/repos/ArthurHeitmann/arctic_shift/releases/tags/2026_11",
+        "status": "404",
+        "message": "Not Found"
+      },
+      "alternative_source_probe": [
+        {
+          "site": "https://api.pullpush.io/reddit/search/comment/",
+          "status": "000",
+          "error": "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+          "count": 0,
+          "first_id": null
+        }
+      ],
+      "author_context": [
+        {
+          "author": "Alternative_Claim779",
+          "returned": 12,
+          "status": "200",
+          "error": null,
+          "locators": []
+        },
+        {
+          "author": "gnealhou",
+          "returned": 0,
+          "status": "200",
+          "error": null,
+          "locators": []
+        }
+      ]
+    }
+  },
+  "ranking": {
+    "current_annual": 308,
+    "conditional_annual": 315,
+    "conditional_annual_delta": 0,
+    "conditional_month_totals": {
+      "2025-12": 23,
+      "2026-01": 52,
+      "2026-02": 34,
+      "2026-03": 38,
+      "2026-04": 35,
+      "2026-05": 26,
+      "2026-06": 15,
+      "2026-07": 28,
+      "2026-08": 29,
+      "2026-09": 24,
+      "2026-10": 32,
+      "2026-11": 19
+    },
+    "confirmed_dnd_pairs": 7,
+    "hex_crawl_ru": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      2,
+      25,
+      36
+    ]
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "changes_made": false
+  }
+}
