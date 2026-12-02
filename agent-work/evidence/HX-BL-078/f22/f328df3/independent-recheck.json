@@ -1,0 +1,131 @@
+{
+  "head_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+  "tree_sha": "1dae64f619b1ab6689adff859d0c74c9a4040754",
+  "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "prior_review_ref": "agent-work/results/2026-12-02-reviewer-HX078-F22-5f77e9f.json",
+  "programmer_evidence_ref": "agent-work/evidence/HX-BL-078/f22/f328df3/crossing-dom.json",
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46867954012",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      "check",
+      "browser",
+      "world-random"
+    ]
+  },
+  "independence": "Отдельный проверяющий проверял точный SHA в свежем контексте. Владелец claim отдельно повторил мобильный сценарий.",
+  "mobile": {
+    "suite": "test/browser/vtt-editor-inline.mjs",
+    "viewport": [
+      390,
+      844
+    ],
+    "exit_code": 0,
+    "checks": [
+      "вход и возврат справа сверху",
+      "работа на исходной карте",
+      "добавление региона и POI",
+      "два гостя и общий ход",
+      "восстановление кэша и личного JSON"
+    ]
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/f22/f328df3/mobile-edit.jpg",
+    "agent-work/evidence/HX-BL-078/f22/f328df3/mobile-play.jpg",
+    "agent-work/evidence/HX-BL-078/f22/f328df3/overlap-selected.jpg"
+  ],
+  "accepted": false,
+  "passed_findings": [
+    "F22-R01",
+    "F22-R03",
+    "Отдельные DOM-метки переправ, стрелок и порогов",
+    "Просветы пунктира из F22-R02"
+  ],
+  "independent_checks": [
+    {
+      "suite": "npm run test:browser:vtt-production",
+      "exit_code": 0
+    },
+    {
+      "suite": "node --test test/vttRoutes.test.mjs",
+      "passed": 12,
+      "total": 12
+    },
+    {
+      "suite": "Сверка DOM на road-entry-zigzags",
+      "bridge_sections_unique": 4,
+      "crossing_wrapper_vtt_only": 7,
+      "river_edge_polylines": 53,
+      "decorations_vtt_only": 52,
+      "bend_edge_matches": 2
+    }
+  ],
+  "observations": [
+    "F22-R01: показ и скрытие соседних участков дороги и реки независимы; миграция старых комнат, память, прежняя ссылка и гостевая проекция проверены.",
+    "F22-R03: общий рендер гостевого вида, команды fit/focus, колесо, клавиатура, перетаскивание и жест двумя пальцами проверены на широком и узком экране."
+  ],
+  "limitations": [
+    "Жест двух пальцев проверен эмуляцией браузера; физический телефон и боевой сайт для этого пакета не проверялись.",
+    "Сверена геометрия и состав показанной карты; точное попиксельное равенство кадров отдельно не измерялось."
+  ],
+  "findings": [
+    {
+      "id": "F22-R02",
+      "severity": "release_blocker",
+      "criterion": "VTT-UX-03",
+      "title": "При перекрытии выбирается более дальний штрих",
+      "fixture": "test/fixtures/classic-six-regions-seed42.json",
+      "viewport": [
+        1120,
+        720
+      ],
+      "steps": [
+        "Создать VTT-комнату на контрольной карте с отрядом 0,1.",
+        "Включить «Выделить объекты» и кликнуть в (808,464) на гексе 0,0."
+      ],
+      "observed": "Выбран только более дальний участок дороги (расстояние 1,124 CSS px до оси штриха).",
+      "expected": "Выбрать участок реки (0,503 CSS px); порядок отрисовки применяется при равном расстоянии. Просветы пунктира должны остаться вне выбора.",
+      "root_cause": "src/App.tsx:18798–18812 останавливается на первом painted hit в обратном порядке отрисовки, не сравнивая расстояния.",
+      "regression_criterion": "На той же карте выбрать ближнюю реку, при совпадении расстояний сохранить выбор верхнего штриха. Отдельно повторить клик по штриху и в просвете пунктира на desktop и тап.",
+      "probe": {
+        "strokes": 92,
+        "candidates": 195,
+        "first": {
+          "x": 808,
+          "y": 464,
+          "hex": "0,0",
+          "nearest": {
+            "key": "river:1:0,28_24d249,14",
+            "cssClass": "river-polyline",
+            "paintIndex": 15,
+            "centerlineDistance": 0.5030943420545537
+          },
+          "foremost": {
+            "key": "road:1:0,0_0,1",
+            "cssClass": "road-line",
+            "paintIndex": 74,
+            "centerlineDistance": 1.124478040277726
+          },
+          "hits": [
+            {
+              "key": "river:1:0,28_24d249,14",
+              "cssClass": "river-polyline",
+              "paintIndex": 15,
+              "centerlineDistance": 0.5030943420545537
+            },
+            {
+              "key": "road:1:0,0_0,1",
+              "cssClass": "road-line",
+              "paintIndex": 74,
+              "centerlineDistance": 1.124478040277726
+            }
+          ]
+        },
+        "selected": [
+          "road:1:0,0_0,1"
+        ]
+      }
+    }
+  ]
+}
