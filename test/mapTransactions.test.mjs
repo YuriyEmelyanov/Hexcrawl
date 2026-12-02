@@ -1514,3 +1514,36 @@ test('Classic reroll retries access that misses a city crossing the region bound
   await load(reloaded, after);
   assert.deepEqual(stable(reloaded.render()).map, after.map);
 });
+
+test('Classic reroll keeps a new named trail entirely outside the replacement', async () => {
+  const {h} = setup(1);
+  const app = () => h.render();
+  for (const anchor of [{q:0,r:0},{q:1,r:-1}]) {
+    assert.equal(app().safelyAddRegionToMap(anchor,{targetSize:8,coastalPreference:'mainland',mode:'classic'}).success,true);
+  }
+  const id = app().captureDocument().map.nextRoadId;
+  const nameKey = `road:${id}`;
+  assert.equal(app().editRoadDocument({type:'create',path:[{q:0,r:0},{q:-1,r:1},{q:0,r:1}],kind:'trail'}),true);
+  app().showNameTarget(nameKey);
+  app().changeNameDraft('Тропа дозора',app().nameDraft);
+  app().changeOtherNameDraft('Watch trail',app().nameDraft);
+  assert.equal(app().saveNameDraft(),true);
+  const before = stable(app());
+  const crossings = map => map.crossings.filter(crossing => crossing.roadId === id);
+  assert.equal(crossings(before.map).length,1);
+
+  app().regenerateLastRegion();
+  assert.ok(app().pendingRegen);
+  app().finishPendingRegeneration();
+  assert.equal(app().generationError,null);
+  const after = stable(app());
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assert.deepEqual(after.map.roads.filter(road => road.id === id),before.map.roads.filter(road => road.id === id));
+  assert.deepEqual(crossings(after.map),crossings(before.map));
+  assert.deepEqual(after.map.editorNames[nameKey],before.map.editorNames[nameKey]);
+  assert.ok(after.counters.nextRoadId > id);
+  assertUndoRedo(h,before,after);
+  const fresh = setup(1).h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});

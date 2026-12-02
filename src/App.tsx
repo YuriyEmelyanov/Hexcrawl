@@ -1324,6 +1324,51 @@ function currentClassicRerollRiverFeatures(checkpoint: MapSnapshot, current: Map
       ...live.waterfalls.filter(mark => exteriorWaterfall(mark) && (mark.state === 'off' || eligible.waterfall(mark.vertexKey)))]
   };
 }
+// A new exterior road is already accepted on the current map. Transfer it to
+// the temporary map only if both land support and river contacts still match.
+function exteriorRoadAdditions(checkpoint: MapSnapshot, current: MapSnapshot, exterior: ReadonlySet<string>) {
+  const knownIds = new Set(checkpoint.roads.map(road => road.id));
+  const available = new Set(checkpoint.regions.flatMap(region => region.hexes.map(hexKey)));
+  const onDryExterior = (hex: AxialHex) => {
+    const key = hexKey(hex);
+    return exterior.has(key) && available.has(key) && waterKindAt(checkpoint.hexTerrainByKey,key) === 'land';
+  };
+  const additions = current.roads.filter(road => !knownIds.has(road.id) && road.segments.length > 0 &&
+    road.segments.every(segment => onDryExterior(segment.from) && onDryExterior(segment.to)));
+  if (!additions.length) return {roads:[] as Road[],crossings:[] as RiverCrossing[]};
+
+  const occupied = new Set(checkpoint.roads.flatMap(road => road.segments.map(segment => normalizeRoadSegmentKey(segment.from,segment.to))));
+  const obstacles = new Set((checkpoint.obstacles ?? []).map(obstacle => obstacle.edgeKey));
+  const riverContacts = new Map<string,River[]>();
+  for (const river of checkpoint.rivers) for (let i = 1; i < river.vertexPath.length; i++) {
+    const key = edgeKey(river.vertexPath[i-1],river.vertexPath[i]);
+    const contacts = riverContacts.get(key) ?? [];
+    contacts.push(river);
+    riverContacts.set(key,contacts);
+  }
+
+  const roads: Road[] = [], crossings: RiverCrossing[] = [];
+  for (const road of additions) {
+    const live = current.crossings.filter(crossing => crossing.roadId === road.id);
+    const supported = road.segments.every(segment => {
+      const key = normalizeRoadSegmentKey(segment.from,segment.to);
+      const shared = getSharedHexEdgeVertexKeys(segment.from,segment.to);
+      if (occupied.has(key) || !shared) return false;
+      const riverEdge = [...shared].sort().join('|');
+      if (obstacles.has(riverEdge)) return false;
+      const contacts = riverContacts.get(riverEdge) ?? [];
+      const marks = live.filter(crossing => crossing.roadSegmentKey === key);
+      return contacts.length === marks.length && contacts.every(river =>
+        marks.some(mark => mark.riverId === river.id && mark.riverEdgeKey === riverEdge &&
+          (mark.kind !== 'ford' || (knownRiverEdgeFullness(river,riverEdge) ?? Infinity) < 3)));
+    });
+    if (!supported) continue;
+    roads.push(road);
+    crossings.push(...live);
+    for (const segment of road.segments) occupied.add(normalizeRoadSegmentKey(segment.from,segment.to));
+  }
+  return {roads,crossings};
+}
 // Reapply current exterior edits to the temporary Classic generation map
 // where the checkpoint still provides the same geometry.
 function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
@@ -1366,9 +1411,17 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
         !exteriorRoadSegment(crossing.roadSegmentKey)) return crossing;
     return {...crossing,kind:live.kind};
   });
-  const riverFeatures = currentClassicRerollRiverFeatures({...checkpoint,crossings},current);
-  return {...checkpoint,regions,roads,crossings,riverFeatures,
-    editorNames:keepCurrent(checkpoint.editorNames,current.editorNames),
+  const added = exteriorRoadAdditions(checkpoint,current,exterior);
+  const editorNames = keepCurrent(checkpoint.editorNames,current.editorNames);
+  for (const road of added.roads) {
+    const key = `road:${road.id}`;
+    if (current.editorNames[key]) editorNames[key] = current.editorNames[key];
+  }
+  const retainedCrossings = [...crossings,...added.crossings];
+  const riverFeatures = currentClassicRerollRiverFeatures({...checkpoint,crossings:retainedCrossings},current);
+  return {...checkpoint,regions,roads:[...roads,...added.roads],crossings:retainedCrossings,riverFeatures,
+    nextRoadId:added.roads.length ? Math.max(checkpoint.nextRoadId,current.nextRoadId) : checkpoint.nextRoadId,
+    editorNames,
     poiDiscovery:keepCurrent(checkpoint.poiDiscovery??{},current.poiDiscovery??{}),
     vttPoiSourceIds:keepCurrent(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{}),
     toponyms:keepCurrent(checkpoint.toponyms,current.toponyms,true)};
@@ -14808,6 +14861,7 @@ export function App() {
         savedCheckpoint.biomeOverrideByHexKey = new Map(replaced.biomeOverrideByHexKey);
         savedCheckpoint.regions = structuredClone(replaced.regions);
         savedCheckpoint.roads = cloneRoads(replaced.roads);
+        savedCheckpoint.nextRoadId = replaced.nextRoadId;
         savedCheckpoint.crossings = structuredClone(replaced.crossings);
         savedCheckpoint.riverFeatures = structuredClone(replaced.riverFeatures);
         savedCheckpoint.editorNames = structuredClone(replaced.editorNames);
