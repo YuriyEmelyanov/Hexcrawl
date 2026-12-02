@@ -1,0 +1,494 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+  "tree_sha": "0bfef0722b52e9317efb3cb9dc4fc5830c016293",
+  "role": "reviewer",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "checked_at": "2026-12-02T05:10:10.909Z",
+  "source_tree_verified": true,
+  "independent": {
+    "fresh_context_agent": true,
+    "root_independent_old_client_browser": true,
+    "root_reproduced_overlap_model": true
+  },
+  "confirmed_previous_findings": [
+    "VTT2-REV-05",
+    "VTT2-CI-01"
+  ],
+  "new_findings": [
+    {
+      "id": "VTT2-REV-06",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R05",
+        "VTT2-R06"
+      ],
+      "title": "Поворот карты во вкладке прошлой версии снимает ручное скрытие объектов",
+      "reproduction": "Открыть игру под PR №523, оставить вкладку мастера открытой. Под PR №524 восстановить ту же комнату и скрыть деревню и реку. Вернуться к их гексу. После получения последней версии комнаты в оставшейся старой вкладке повернуть карту и вернуться в игру.",
+      "actual": "Запрос штатного поворота получил 200, карта сохранила прежний дайджест и ссылку. Деревня и река сразу вернулись игроку. Ключи всех 12 точек были потеряны.",
+      "expected": "Поворот карты сохраняет ручные скрытия и управление объектами. Если прежняя вкладка не может применить изменение без потери состояния, действие отклоняется с возможностью обновить вкладку и повторить.",
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:38",
+        "scripts/vtt-sites/worker.mjs:130"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json",
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/after-previous-tab-rotation.jpg"
+    },
+    {
+      "id": "VTT2-REV-07",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R06"
+      ],
+      "title": "На общем броде две части скрытой тропы остаются в памяти игрока",
+      "reproduction": "Открыть допустимую карту с двумя отдельно выделяемыми встречными тропами через один брод и непричастной третьей тропой. Сделать наблюдения в комнате со старым форматом, восстановить её тем же файлом с ключами видимости, включить память и скрыть только первую тропу.",
+      "actual": "После перезапуска гость видит 7 штрихов вместо 5 в контрольной комнате с ключами с самого начала. Оба лишних пунктирных подхода относятся к скрытой тропе. Вторая и независимая третья тропы остаются.",
+      "expected": "После скрытия первой тропы остаются только штрихи второй и третьей, как в комнате с ключами с начала наблюдения.",
+      "source": [
+        "scripts/vtt-preview/map-memory.mjs:25",
+        "scripts/vtt-preview/routes.mjs:352"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json",
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/legacy-ford-after-hide.png"
+    }
+  ],
+  "checks": {
+    "exact_ci": {
+      "run_id": 46806736360,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46806736360",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "world-random",
+          "conclusion": "success",
+          "id": 143206535817
+        },
+        {
+          "name": "browser",
+          "conclusion": "success",
+          "id": 143206536079,
+          "supported_modes_step": "success"
+        },
+        {
+          "name": "check",
+          "conclusion": "success",
+          "id": 143206536173
+        },
+        {
+          "name": "engraved-map-comparison",
+          "conclusion": "skipped",
+          "id": 143206538555
+        }
+      ]
+    },
+    "local": {
+      "node_targeted": "10/10",
+      "room_browser_exact": "10 сценариев из 10",
+      "sites_build": "passed",
+      "mixed_version_rotation": "reproduced_via_real_old_tab",
+      "mirrored_ford": "reproduced_via_valid_import_and_keyed_control"
+    }
+  },
+  "legacy_browser": {
+    "differentMapRefused": true,
+    "turnsBeforeImport": 4,
+    "retainedPosition": {
+      "q": 4,
+      "r": -2
+    },
+    "restoredSameLink": true,
+    "guestProfiles": 2,
+    "poiAndRiverHiddenInRemembered": true,
+    "poiAndRiverHiddenInCurrent": true,
+    "unrelatedMemoryPreserved": true,
+    "hiddenAfterWorkerRestart": true
+  },
+  "old_tab_rotation": {
+    "publishedClientArtworkVersion": 4,
+    "acceptedMapEditStatus": 200,
+    "sameRoomLink": true,
+    "mapDigestUnchanged": true,
+    "position": {
+      "q": 0,
+      "r": 0
+    },
+    "pointBefore": false,
+    "pointAfter": true,
+    "riverBefore": false,
+    "riverAfter": true,
+    "remainingKeyedPois": 0
+  },
+  "overlap_comparison": {
+    "actual": {
+      "routes": [
+        {
+          "x": [
+            0,
+            22.228
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            22.228,
+            0
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            26.2694,
+            48.4974
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            48.4974,
+            26.2694
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            26.2694,
+            22.228
+          ],
+          "faded": true,
+          "ford": true
+        },
+        {
+          "x": [
+            48.4974,
+            72.7461
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            72.7461,
+            96.9948
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        }
+      ],
+      "drawn": [
+        {
+          "points": "0,0 22.22798630596428,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "22.22798630596428,0 0,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "26.269436305964277,0 48.497422611928556,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "48.497422611928556,0 26.269436305964277,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "26.269436305964277,0 22.22798630596428,0",
+          "dash": null
+        },
+        {
+          "points": "48.497422611928556,0 72.74613391789285,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "72.74613391789285,0 96.99484522385711,0",
+          "dash": "stroke-dashoffset:2.0207413059642914"
+        }
+      ],
+      "screenshot": "/tmp/hx524-overlap-fixture-viQvQr/legacy-after-hide.png"
+    },
+    "expected": {
+      "routes": [
+        {
+          "x": [
+            22.228,
+            0
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            48.4974,
+            26.2694
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            26.2694,
+            22.228
+          ],
+          "faded": true,
+          "ford": true
+        },
+        {
+          "x": [
+            48.4974,
+            72.7461
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        },
+        {
+          "x": [
+            72.7461,
+            96.9948
+          ],
+          "dashOffset": 2.0207,
+          "faded": false,
+          "ford": false
+        }
+      ],
+      "drawn": [
+        {
+          "points": "22.22798630596428,0 0,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "48.497422611928556,0 26.269436305964277,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "26.269436305964277,0 22.22798630596428,0",
+          "dash": null
+        },
+        {
+          "points": "48.497422611928556,0 72.74613391789285,0",
+          "dash": "stroke-dashoffset:2.02073"
+        },
+        {
+          "points": "72.74613391789285,0 96.99484522385711,0",
+          "dash": "stroke-dashoffset:2.0207413059642914"
+        }
+      ],
+      "screenshot": "/tmp/hx524-overlap-fixture-viQvQr/keyed-after-hide.png"
+    },
+    "master": {
+      "hex:0,0": "earlier",
+      "hex:1,0": "earlier",
+      "hex:2,0": "earlier",
+      "hex:3,0": "current",
+      "hex:4,0": "current",
+      "hex:5,0": "current",
+      "river:1": "earlier",
+      "road:1": "hidden",
+      "road:2": "earlier",
+      "road:3": "earlier"
+    },
+    "captured": [
+      {
+        "x": [
+          0,
+          22.228
+        ],
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          22.228,
+          26.2694
+        ],
+        "faded": true,
+        "ford": true
+      },
+      {
+        "x": [
+          26.2694,
+          48.4974
+        ],
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          48.4974,
+          26.2694
+        ],
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          26.2694,
+          22.228
+        ],
+        "faded": true,
+        "ford": true
+      },
+      {
+        "x": [
+          22.228,
+          0
+        ],
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          48.4974,
+          96.9948
+        ],
+        "faded": false,
+        "ford": false
+      }
+    ],
+    "upgradedBeforeHide": [
+      {
+        "x": [
+          0,
+          22.228
+        ],
+        "dashOffset": 2.0207,
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          22.228,
+          0
+        ],
+        "dashOffset": 2.0207,
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          22.228,
+          26.2694
+        ],
+        "faded": true,
+        "ford": true
+      },
+      {
+        "x": [
+          26.2694,
+          48.4974
+        ],
+        "dashOffset": 2.0207,
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          48.4974,
+          26.2694
+        ],
+        "dashOffset": 2.0207,
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          26.2694,
+          22.228
+        ],
+        "faded": true,
+        "ford": true
+      },
+      {
+        "x": [
+          48.4974,
+          72.7461
+        ],
+        "dashOffset": 2.0207,
+        "faded": false,
+        "ford": false
+      },
+      {
+        "x": [
+          72.7461,
+          96.9948
+        ],
+        "dashOffset": 2.0207,
+        "faded": false,
+        "ford": false
+      }
+    ],
+    "validMapWithDistinctRoads": [
+      1,
+      2,
+      3
+    ],
+    "evidence": "/tmp/hx524-overlap-fixture-viQvQr"
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/before-previous-tab-rotation.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/after-previous-tab-rotation.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/import-after-hide.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/legacy-ford-after-hide.png",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/keyed-ford-after-hide.png"
+  ],
+  "before_after_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/README.md",
+  "test_change_summary": {
+    "base_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+    "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+    "added": 1,
+    "removed": 0,
+    "modified": 4,
+    "suites": [
+      {
+        "suite": "Node:test",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "coverage": "Legacy visibility migration with prior observations and restart."
+      },
+      {
+        "suite": "Playwright room-preview",
+        "added": 0,
+        "removed": 0,
+        "modified": 4,
+        "modes": [
+          "Classic",
+          "Knave",
+          "Crows",
+          "Mythic"
+        ],
+        "coverage": "Guest camera, visibility field allowlist and complete crossing geometry excluding versioned keys."
+      }
+    ],
+    "diagnostic_tests_counted": false
+  },
+  "limitations": [
+    "Сквозная проверка выполнена в Chromium на собранных пакетах Sites с локальным интерфейсом SQLite/D1. Боевой хостинг не проверялся в этом этапе.",
+    "Рельеф VTT2-Q02 за пределами F2.1.",
+    "Совмещение текущего и старого клиента и общий брод проверены отдельно от штатных браузерных наборов."
+  ]
+}

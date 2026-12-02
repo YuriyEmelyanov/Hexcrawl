@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T04:15:17.350Z",
+  "updated_at": "2026-12-02T05:10:10.909Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3989,24 +3989,24 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Проверяющему повторить VTT2-REV-05 и VTT2-CI-01 на 0c6dd2c: прежняя ссылка и наблюдения после импорта комнаты PR №523, скрытие ранее увиденных объектов у двух игроков в обоих режимах и после перезапуска, полный Check.",
+      "next_step": "Программисту исправить VTT2-REV-06 и VTT2-REV-07 одним пакетом. Сохранить ручное скрытие при правке из открытой вкладки предыдущей версии и убрать только скрытую тропу в наблюдении общего брода. Затем повторить нормальный импорт PR №523 и полный Check на новом SHA.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T04:15:17.350Z",
+      "updated_at": "2026-12-02T05:10:10.909Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "release_2_legacy_memory_review_ready",
+      "execution_state": "release_2_recheck_changes_requested",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
       "ui_preview_pending": true,
       "ui_preview_owner": "business-analyst",
-      "next_role": "reviewer",
+      "next_role": "programmer",
       "result_ref": "agent-work/results/2026-12-01-programmer-HX078-remove-room-ceiling.json",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-legacy-memory-reviewer.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
       "owner_clarification_refs": [
         "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4106,7 +4106,7 @@
       "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
-      "review_ready": true,
+      "review_ready": false,
       "evidence_ref": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
@@ -4347,7 +4347,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-legacy-memory-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6181,19 +6181,17 @@
       },
       "release_2_scoped_review": {
         "verdict": "changes_requested",
-        "head_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
-        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-f21-recheck-c0a3563.json",
-        "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/score-assessment.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/verification.json",
+        "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F21-0c6dd2c.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json",
+        "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/score-assessment.json",
         "findings": [
+          "VTT2-REV-06",
+          "VTT2-REV-07"
+        ],
+        "verified_fixed_findings": [
           "VTT2-REV-05",
           "VTT2-CI-01"
-        ],
-        "original_findings_verified": [
-          "VTT2-REV-01",
-          "VTT2-REV-02",
-          "VTT2-REV-03",
-          "VTT2-REV-04"
         ]
       }
     }
