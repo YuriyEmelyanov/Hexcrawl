@@ -22827,13 +22827,13 @@
   },
   "research_agent": {
     "task_id": "HX-RSR-001",
-    "run_id": "2026-12-02-reddit-worldbuilding-resume12-165821",
+    "run_id": "2026-12-02-reddit-worldbuilding-resume13-170445",
     "role": "research_agent",
-    "status": "checkpoint_worldbuilding_comments_partial",
+    "status": "blocked_checkpoint_worldbuilding_comments_timeout",
     "branch": "agent-operations",
-    "base_sha": "7a4594c8b757628f8fcc391d9e8e7abce08771e8",
-    "artifact_commit_sha": "cd1e41b6d583899961272606a89216fea199f90f",
-    "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume12-165821.json",
+    "base_sha": "35320e7efbe01d721bda3c28c096b946d6c1615e",
+    "artifact_commit_sha": "b6fee578f485b4cb86dd85af4a399286f36c82b6",
+    "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume13-170445.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
     "previous_checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
     "previous_result_ref": "agent-work/research/runs/2026-12-02-reddit-defer-dnd-120503.json",
@@ -22852,8 +22852,8 @@
     "registry_verified_total": 297,
     "registry_delta": 0,
     "ranking_changed": false,
-    "next_step": "Continue r/worldbuilding comments before=1795821345; posts complete. If blocked, continue next deferred non-r/DnD community; keep r/DnD last.",
-    "updated_at": "2026-12-02T17:04:02.603Z",
+    "next_step": "If r/worldbuilding still times out at before=1795821345, continue the next deferred non-r/DnD community; keep r/DnD last.",
+    "updated_at": "2026-12-02T17:07:10.443Z",
     "automation_health": {
       "start": {
         "checked_at": "2026-12-02T15:27:55Z",
@@ -22867,7 +22867,7 @@
         }
       },
       "end": {
-        "checked_at": "2026-12-02T17:02:14.160Z",
+        "checked_at": "2026-12-02T17:05:45.915Z",
         "research": {
           "enabled": true,
           "recorded_status": "in_progress"
@@ -22883,12 +22883,12 @@
     },
     "research_automation_target_verified": true,
     "team_automation_verified": true,
-    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-evidence.json",
-    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-coverage.json",
+    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-evidence.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-coverage.json",
     "subreddit_pair_counts_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
     "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-comparison.json",
-    "community_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-comparison.json",
-    "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-comment-manifest.json",
+    "community_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-comparison.json",
+    "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-comment-manifest.json",
     "staged_next_community_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
     "staged_additional_community_refs": [
       "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexcrawl-193410-staged.json",
@@ -22936,7 +22936,7 @@
       "worldmage"
     ],
     "run_summary": {
-      "new_unique_comments_screened": 100,
+      "new_unique_comments_screened": 0,
       "candidates_reviewed": 0,
       "independent_pair_delta": 0,
       "registry_delta": 0,
@@ -22944,8 +22944,10 @@
       "november_confirmed_minimum": 19,
       "registry_total": 297
     },
-    "release_commit_sha": "08e555e93d5d5c823a3bf013d8e4ff0965e2fb5f",
-    "needs_owner_action": false
+    "release_commit_sha": "e67ea040b0d4c143a40b24d17ef7ebbd22402d7d",
+    "needs_owner_action": false,
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown"
   },
   "latest_HX_BL_078_inline_minimum_review": {
     "task_id": "HX-BL-078",
