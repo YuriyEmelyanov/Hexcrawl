@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "stage_id": "GREAT-LAKE",
+  "round_id": "GL-R01",
+  "created_at": "2026-12-02T21:12:02.914Z",
+  "status": "awaiting_owner_answers",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
+  "questions": [
+    {
+      "question_id": "GL-Q01",
+      "topic": "Куда указывает гекс-кандидат",
+      "situation": "При продолжении карты мастер нажимает соседнюю свободную клетку.",
+      "options": [
+        {
+          "id": "A",
+          "label": "Будущий гекс материкового берега",
+          "user_effect": "Привязка к краю как у обычного хода. Чашу размещает генератор."
+        },
+        {
+          "id": "B",
+          "label": "Будущий гекс воды",
+          "user_effect": "Можно точнее указать место чаши, но сохраняется обязательная проверка связности."
+        }
+      ],
+      "recommendation": {
+        "option_id": "A",
+        "basis": "Сохраняет знакомый географический якорь."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_requirements": [
+        "GL-R01",
+        "GL-AC02"
+      ]
+    },
+    {
+      "question_id": "GL-Q02",
+      "topic": "Размер новой области",
+      "situation": "С выбранным размером и в тесном месте полноценное озеро не помещается.",
+      "options": [
+        {
+          "id": "A",
+          "label": "Сохранить обычный диапазон размера",
+          "user_effect": "При нехватке места выбор сохраняется, карта цела и мастер видит причину."
+        },
+        {
+          "id": "B",
+          "label": "Отдельный минимальный размер для профиля",
+          "user_effect": "Станет меньше отказов, но профиль явно увеличит площадь выбранного размера."
+        }
+      ],
+      "recommendation": {
+        "option_id": "A",
+        "basis": "Сохраняет явное решение мастера о размере."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_requirements": [
+        "GL-R05",
+        "GL-AC04"
+      ]
+    },
+    {
+      "question_id": "GL-Q03",
+      "topic": "Количество островов",
+      "situation": "В чаше помещается несколько сухопутных групп.",
+      "options": [
+        {
+          "id": "A",
+          "label": "Один остров от одного гекса",
+          "user_effect": "Проверяется одна островная группа и полный водный периметр."
+        },
+        {
+          "id": "B",
+          "label": "Разрешать несколько островов",
+          "user_effect": "Больше разнообразия, перед реализацией надо определить правила количества и размеров."
+        }
+      ],
+      "recommendation": {
+        "option_id": "A",
+        "basis": "Достаточно для первого целого сценария."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_requirements": [
+        "GL-R02",
+        "GL-AC01"
+      ]
+    },
+    {
+      "question_id": "GL-Q04",
+      "topic": "Стык со старым озером",
+      "situation": "Новая чаша касается общей стороной пресной воды на старой карте.",
+      "options": [
+        {
+          "id": "A",
+          "label": "Отдельная чаша или отказ",
+          "user_effect": "Существующее озеро сохраняет свой ID и данные."
+        },
+        {
+          "id": "B",
+          "label": "Разрешить объединение",
+          "user_effect": "Необходимо согласовать, какой ID и данные остаются при слиянии."
+        }
+      ],
+      "recommendation": {
+        "option_id": "A",
+        "basis": "Сохраняет именование, привязки и существующую чашу."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_requirements": [
+        "GL-R02",
+        "GL-AC02"
+      ]
+    }
+  ],
+  "open_question_ids": [
+    "GL-Q01",
+    "GL-Q02",
+    "GL-Q03",
+    "GL-Q04"
+  ]
+}
