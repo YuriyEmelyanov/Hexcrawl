@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "run_id": "2026-12-02-reddit-onednd-resume2-162619",
+  "status": "active",
+  "owner": "HX-RSR-001",
+  "branch": "agent-operations",
+  "base_sha": "4b029d8a6f09538fe5a056fd87cc8571022a4621",
+  "lock_commit_sha": "f5aefe4de75a408bc6a7acada8fe4cc4136c17c6",
+  "started_at": "2026-12-02T16:26:19.685Z",
+  "acquired_at": "2026-12-02T16:30:01.989Z",
+  "expires_at": "2026-12-02T17:26:19.685Z",
+  "stage": "Продолжить r/onednd comments с exact before=1795533110; если источник снова не отдаёт страницу, сохранить точный checkpoint и перейти к следующему доступному non-DnD сообществу.",
+  "completion_condition": "Закрытая архивная страница/окно r/onednd с проверкой всех полученных записей либо воспроизводимый внешний блокер с точным курсором и следующим действием.",
+  "scope": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-12-02-reddit-onednd-resume2-162619.json",
+    "agent-work/latest.json#research_agent"
+  ],
+  "selection": {
+    "chosen": "r/onednd comments resume",
+    "alternatives": [
+      {
+        "stage": "r/OwlbearRodeo next available queue item",
+        "reason_not_selected": "Идёт после r/onednd по действующей очереди checkpoint."
+      },
+      {
+        "stage": "top20 L1 formalization",
+        "reason_not_selected": "Reddit expansion has explicit higher current owner priority."
+      }
+    ]
+  },
+  "automation_start_checks": {
+    "researcher": {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "is_enabled": true,
+      "recorded_status": "in_progress",
+      "started_at": "2026-12-02T16:25:56.495020Z"
+    },
+    "team": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": true,
+      "recorded_status": "in_progress",
+      "started_at": "2026-12-02T16:00:53.922037Z"
+    }
+  },
+  "stale_lock_reconciliation": {
+    "run_id": "2026-11-30-reddit-pathfinder2e-1630",
+    "verified_claim_status": "checkpoint_released",
+    "verified_result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1630.json",
+    "preserved_active_other_owner": "2026-12-02-reviewer-HX078-F31-0555231"
+  }
+}
