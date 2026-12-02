@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T13:57:54.774Z",
+  "as_of": "2026-12-02T14:00:28.890Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -863,11 +863,14 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_archive_partial_source_timeout",
+      "new_period_status": "november_posts_partial_comments_timeout",
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-foundryvtt-ultimateforge-discovery-053109.json",
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
-      "status_detail": "Первая страница из 100 постов проверена ранее; продолжение posts before=1795318243 вернуло backend timeout, комментарии ранее дали connection timeout."
+      "status_detail": "Первая страница из 100 постов проверена ранее; продолжение posts before=1795318243 вернуло backend timeout, комментарии ранее дали connection timeout.",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
+      "posts_resume_before_epoch": 1793827002,
+      "comments_resume_before_epoch": 1796083200
     },
     {
       "subreddit": "onednd",
@@ -1046,13 +1049,16 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-comparison.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-evidence.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-comparison.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-comparison.json"
   ],
   "next": {
-    "queue": 33,
-    "subreddit": "FoundryVTT",
-    "procedure": "Resume the next partial community; preserve FantasyGrounds posts cursor; keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-coverage.json"
+    "queue": 34,
+    "subreddit": "onednd",
+    "procedure": "Resume comments at the exact cursor; preserve FoundryVTT cursors; keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1250,7 +1256,7 @@
     "communities_reviewed_for_new_window": 22,
     "planned_communities": 37,
     "initial_pair_count": 269,
-    "verified_registry_total": 294,
+    "verified_registry_total": 295,
     "current_pair_count": 308,
     "pathfinder2e_comment_months_complete": 12
   },
@@ -1344,8 +1350,8 @@
       }
     ]
   },
-  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-evidence.json",
-  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-comparison.json",
+  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-evidence.json",
+  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
   "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
@@ -1557,9 +1563,10 @@
       "cause_status": "unknown"
     },
     "FoundryVTT": {
-      "status": "archive_partial_timeout",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
-      "posts_resume_before_epoch": 1795318243,
+      "status": "posts_partial_comments_timeout",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
+      "posts_resume_before_epoch": 1793827002,
+      "comments_resume_before_epoch": 1796083200,
       "cause_status": "unknown"
     },
     "onednd": {
@@ -1605,7 +1612,7 @@
   "latest_imaginarymaps_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json",
   "latest_next_available_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
   "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-coverage.json",
-  "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
+  "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
   "latest_onednd_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-coverage.json",
   "latest_roll20_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
   "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-coverage.json",
