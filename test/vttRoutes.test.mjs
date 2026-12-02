@@ -41,6 +41,34 @@ test('editing an active room updates its map without replacing the turn or invit
   assert.deepEqual(resolveRoomEdit(rejected.room, recovery), rejected, 'repeated checks are read-only');
 });
 
+test('a stale editor can rotate the same map without restoring hidden artwork', async () => {
+  const icon = '/poi/v2/land/village.svg';
+  const icons = new Set([icon]);
+  const room = restoreRoom({
+    cells:[{q:0, r:0, biome:null, height:1, water:null}],
+    state:{position:{q:0, r:0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
+    history:['0,0'], masterKey:'m'.repeat(32), playerPath:'/play/' + 'p'.repeat(22),
+    mapDigest:'0'.repeat(64), crossingArtworkVersion:5, marks:[],
+    pois:[{q:0, r:0, label:'Village', icon, fill:'#112233', visibilityKey:'poi:village'}],
+    routes:[{kind:'river', width:4, points:[[-20, 0], [20, 0]], visibilityKey:'river:one'}]
+  }, icons);
+  const hidden = await nextRoom(room, {
+    kind:'set-object-visibility', revision:0, visibility:'hide', targets:['poi:village', 'river:one']
+  }, true, {});
+  const stale = {...room, state:{...room.state, rotated:true}, crossingArtworkVersion:4,
+    routes:[{kind:'river', width:4, points:[[-20, 0], [20, 0]]}], pois:new Map()};
+  const id = '66e686f7-917b-4bb3-841c-5f5c22726724';
+  const rotated = editedRoom(hidden, stale, 1, id);
+  const restarted = restoreRoom(serialiseRoom(rotated), icons);
+  assert.deepEqual(restarted.state, {...hidden.state, rotated:true, revision:2});
+  assert.equal(restarted.lastEditId, id);
+  assert.equal(restarted.playerPath, hidden.playerPath);
+  assert.equal(restarted.crossingArtworkVersion, 5);
+  assert.deepEqual(roomView(restarted, true).visibility, roomView(hidden, true).visibility);
+  assert.deepEqual(roomView(restarted, false), {...roomView(hidden, false), rotated:true, revision:2});
+  assert.equal(editedRoom(hidden, {...stale, mapDigest:'1'.repeat(64)}, 1, id), null);
+});
+
 test('a confirmed route observes every stop and rejects stale or invalid routes without moving', async () => {
   const cells = new Map([[0, 0], [1, 0], [2, 0], [3, 0], [1, 1]].map(([q, r]) =>
     [`${q},${r}`, {q, r, biome: null, height: 1, water: null}]));
@@ -303,4 +331,40 @@ test('importing a legacy room binds only the artwork players previously observed
   assert.deepEqual(remembered.marks, []);
   const current = roomView(await step(hidden, 'set-visibility-mode', {mode:'current'}), false);
   assert.deepEqual([current.pois, current.routes, current.marks], [[], [], []]);
+});
+
+test('hiding one remembered trail at a shared ford preserves only the other trail', async () => {
+  const center = 14 * Math.sqrt(3);
+  const crossing = [center, 0];
+  const edge = [[0, 0], [center - 7, 0], [center + 7, 0], [2 * center, 0]];
+  const road = ([start, near, far, end], visibilityKey) => [
+    {points:[start, near]}, {points:[near, far], solid:true, faded:true, crossing}, {points:[far, end]}
+  ].map(row => ({kind:'trail', width:2.25, visibilityKey, ...row}));
+  const routes = [...road(edge, 'road:1'), ...road([...edge].reverse(), 'road:2')];
+  const marks = ['road:1', 'road:2'].map(visibilityKey => ({kind:'ford', x:center, y:0, visibilityKey}));
+  const stripKey = ({visibilityKey, ...row}) => row;
+  const snapshot = {
+    cells:[0, 1, 2, 3, 4].map(q => ({q, r:0, biome:null, height:1, water:null})),
+    state:{position:{q:0, r:0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
+    history:['0,0'], masterKey:'m'.repeat(32), playerPath:'/play/' + 'p'.repeat(22),
+    mapDigest:'0'.repeat(64), crossingArtworkVersion:5, routes, marks, pois:[]
+  };
+  const icons = new Set();
+  const step = (room, kind, options = {}) =>
+    nextRoom(room, {kind, revision:room.state.revision, ...options}, true, {});
+  const walk = async source => {
+    let room = restoreRoom(source, icons);
+    for (let i = 0; i < 4; i++) room = await step(await step(room, 'propose', {direction:0}), 'confirm');
+    return step(restoreRoom(serialiseRoom(room), icons), 'set-visibility-mode', {mode:'remembered'});
+  };
+  const legacy = await walk({...snapshot, crossingArtworkVersion:4, routes:routes.map(stripKey), marks:marks.map(stripKey)});
+  const upgraded = reopenedRoom(legacy, {...legacy, crossingArtworkVersion:5, routes:readRoutes(routes), marks}, false);
+  const fresh = await walk(snapshot);
+  const guestAfterHide = async room => roomView(restoreRoom(serialiseRoom(await step(room, 'set-object-visibility',
+    {visibility:'hide', targets:['road:1']})), icons), false);
+  const actual = await guestAfterHide(upgraded);
+  const expected = await guestAfterHide(fresh);
+  assert.ok(expected.routes.length > 0, 'the other approach remains visible');
+  assert.deepEqual(actual.routes, expected.routes);
+  assert.deepEqual(actual.marks, expected.marks);
 });

@@ -340,18 +340,39 @@ export function routeCovers(route, remembered) {
     return route.points.length === remembered.points.length &&
       route.points.every((point, i) => samePoint(point, remembered.points[i]));
   }
-  const onSegment = (point, from, to) => {
+  const offsetOnSegment = (point, from, to) => {
     const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
     const [px, py] = [point[0] - from[0], point[1] - from[1]];
     const length = Math.hypot(dx, dy);
-    if (length < epsilon) return samePoint(point, from);
+    if (length < epsilon) return samePoint(point, from) ? 0 : NaN;
     const along = (dx * px + dy * py) / length;
     return Math.abs(dx * py - dy * px) / length < epsilon &&
-      along >= -epsilon && along <= length + epsilon;
+      along >= -epsilon && along <= length + epsilon ? along : NaN;
   };
-  return remembered.points.every((point, i) => i === 0 || route.points.some((to, j) =>
-    j > 0 && onSegment(remembered.points[i - 1], route.points[j - 1], to) &&
-    onSegment(point, route.points[j - 1], to)));
+  const dashed = route.kind === 'trail' && !route.solid;
+  let routeLength = route.dashOffset ?? trailInitialDashOffset;
+  const segments = route.points.slice(1).map((to, i) => {
+    const from = route.points[i];
+    const offset = routeLength;
+    routeLength += distance(from, to);
+    return {from, to, offset};
+  });
+  let observedLength = remembered.dashOffset ?? trailInitialDashOffset;
+  for (let i = 1; i < remembered.points.length; i++) {
+    const start = remembered.points[i - 1], end = remembered.points[i];
+    const matches = segments.some(({from, to, offset}) => {
+      const first = offsetOnSegment(start, from, to), last = offsetOnSegment(end, from, to);
+      if (!Number.isFinite(first) || !Number.isFinite(last)) return false;
+      if (!dashed) return true;
+      // Reversed or differently phased dashes can overlap the same line
+      // without being the same observed approach.
+      const delta = offset + first - observedLength;
+      return last > first && Math.abs(delta - Math.round(delta / trailDashPeriod) * trailDashPeriod) < epsilon;
+    });
+    if (!matches) return false;
+    observedLength += distance(start, end);
+  }
+  return true;
 }
 
 // Group explicitly disclosed artwork by hex so revisiting one section can

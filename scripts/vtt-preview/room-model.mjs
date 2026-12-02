@@ -36,6 +36,12 @@ export const isEditId = value => typeof value === 'string' && /^[0-9a-f-]{36}$/.
 export function editedRoom(room, candidate, revision, editId) {
   if (revision !== room.state.revision || candidate.state.mapMode !== room.state.mapMode ||
       !candidate.cells.has(key(room.state.position))) return null;
+  const state = {...room.state, rotated: candidate.state.rotated, revision: revision + 1};
+  if (candidate.crossingArtworkVersion < room.crossingArtworkVersion) {
+    // The editor from an earlier release can still change the orientation of
+    // an identical map. Its artwork cannot replace the newer room's objects.
+    return candidate.mapDigest === room.mapDigest ? {...room, state, lastEditId: editId} : null;
+  }
   const current = visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
   const allowed = visibilityTargets(candidate);
@@ -46,8 +52,7 @@ export function editedRoom(room, candidate, revision, editId) {
   const mapMemory = forgetHiddenTargets(room.mapMemory, removedHidden);
   return remember({...room, mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
     pois: candidate.pois, masterLines: candidate.masterLines, mapDigest: candidate.mapDigest,
-    crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId,
-    state: {...room.state, rotated: candidate.state.rotated, revision: revision + 1}}, room.state.position, shownTargets(room));
+    crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId, state}, room.state.position, shownTargets(room));
 }
 
 export function isEditRecovery(recovery) {
