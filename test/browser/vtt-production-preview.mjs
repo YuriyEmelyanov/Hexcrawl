@@ -188,6 +188,7 @@ try {
   assert.equal(await toolbarColor(player), await toolbarColor(master), 'guest and master use the same map panel style');
   assert.equal(await player.locator('[data-vtt-player-view], [data-vtt-map-edit]').count(), 0);
   assert.equal(await player.locator('#master-controls').isVisible(), false);
+  const playerViewport = player.viewportSize();
   await player.setViewportSize({width: 390, height: 844});
   const viewedWidth = () => player.locator('#map').evaluate(element => element.viewBox.baseVal.width);
   const referenceWidth = await viewedWidth();
@@ -195,7 +196,8 @@ try {
   assert.ok(await viewedWidth() < referenceWidth, 'guest can zoom in at the narrow breakpoint');
   await player.getByRole('button', {name: 'Отдалить карту', exact: true}).click();
   assert.ok(Math.abs(await viewedWidth() - referenceWidth) < .01);
-  await player.setViewportSize({width: 1120, height: 720});
+  await player.locator('#focus-party').click();
+  await player.setViewportSize(playerViewport);
   const beforeCells = await player.locator('[data-cell]').count();
   assert.ok(beforeCells > 0 && beforeCells < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count());
   const isState = response => new URL(response.url()).pathname === '/state';
