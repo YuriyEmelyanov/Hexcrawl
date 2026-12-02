@@ -16122,10 +16122,16 @@ export function App() {
   const vttStartHex = vttAvailable && selectedHex && positionedHexes.hexes.some(h => h.key === hexKey(selectedHex) && h.kind !== 'candidate')
     ? selectedHex : null;
 
+  const vttRouteStrokes = () => mapSvgRef.current?.querySelectorAll<SVGGeometryElement>(
+    '.rivers-layer > polyline.river-polyline, .rivers-layer > .river-direction-arrow, .rivers-layer > .river-rapid-mark, .roads-layer .road-line, .roads-layer .trail-line, .roads-layer .bridge-rail, .roads-layer .trail-ferry-mark'
+  );
+  const vttRouteKey = (stroke: SVGGeometryElement) => {
+    const riverId = stroke.getAttribute('data-river-id');
+    const roadId = stroke.closest('[data-road-id]')?.getAttribute('data-road-id');
+    return riverId ? 'river:' + riverId : roadId ? 'road:' + roadId : undefined;
+  };
   const captureVttRoutes = () => {
-    const renderedRoutes = mapSvgRef.current?.querySelectorAll<SVGPolylineElement | SVGLineElement>(
-      '.rivers-layer > polyline.river-polyline, .rivers-layer > .river-direction-arrow, .rivers-layer > .river-rapid-mark, .roads-layer .road-line, .roads-layer .trail-line, .roads-layer .bridge-rail, .roads-layer .trail-ferry-mark'
-    );
+    const renderedRoutes = vttRouteStrokes();
     return Array.from(renderedRoutes ?? [], stroke => {
       const kind = stroke.classList.contains('river-polyline') ? 'river'
         : stroke.classList.contains('river-direction-arrow') ? 'river-arrow'
@@ -16140,11 +16146,10 @@ export function App() {
       const crossing = (kind === 'rail' || kind === 'ferry' || stroke.classList.contains('road-line--ford') ||
         stroke.classList.contains('trail-line--ford')) && stroke.closest('[data-vtt-crossing-anchor]')
         ?.getAttribute('data-vtt-crossing-anchor')?.split(',').map(Number);
-      const riverId = stroke.getAttribute('data-river-id');
-      const roadId = stroke.closest('[data-road-id]')?.getAttribute('data-road-id');
+      const visibilityKey = vttRouteKey(stroke);
       return {
         kind,
-        ...(riverId ? {visibilityKey: 'river:' + riverId} : roadId ? {visibilityKey: 'road:' + roadId} : {}),
+        ...(visibilityKey && {visibilityKey}),
         width: Number.parseFloat(style.strokeWidth),
         faded: Number(style.opacity) < 1,
         solid: style.strokeDasharray === 'none',
@@ -18748,31 +18753,25 @@ export function App() {
         return;
       }
     }
-    const matrix = mapSvgRef.current?.querySelector<SVGGElement>('.map-rotation-layer')?.getScreenCTM();
-    if (!matrix) return;
-    const screen = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    const x = screen.x - riverOffset.x, y = screen.y - riverOffset.y;
-    const tolerance = 5 / mapScaleRef.current;
-    let closest: {key: string; distance: number} | undefined;
-    for (const route of vttView.routes ?? []) {
-      if (!route.visibilityKey) continue;
-      for (let index = 1; index < route.points.length; index++) {
-        const [ax, ay] = route.points[index - 1];
-        const [bx, by] = route.points[index];
-        const dx = bx - ax, dy = by - ay;
-        const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-        const distance = Math.hypot(x - ax - along * dx, y - ay - along * dy);
-        if (distance <= Math.max(tolerance, route.width / 2) && (!closest || distance <= closest.distance)) {
-          closest = {key: route.visibilityKey, distance};
-        }
+    const pointer = new DOMPoint(event.clientX, event.clientY);
+    const strokes = vttRouteStrokes();
+    // Walk foreground strokes first and let SVG account for dash gaps and transforms.
+    for (const stroke of Array.from(strokes ?? []).reverse()) {
+      const matrix = stroke.getScreenCTM();
+      if (!matrix || !stroke.isPointInStroke(pointer.matrixTransform(matrix.inverse()))) continue;
+      const key = vttRouteKey(stroke);
+      if (key && vttView.routes?.some(route => route.visibilityKey === key)) {
+        toggleVttSelection(key);
+        return;
       }
-    }
-    if (closest) {
-      toggleVttSelection(closest.key);
-      return;
     }
     if (coord) toggleVttSelection('hex:' + coord);
   };
+  const vttRouteStrokeStyle = (route: RoomArtwork['routes'][number]) =>
+    route.kind === 'trail' && !route.solid
+      ? {strokeLinecap: 'butt' as const, strokeDasharray: String(TRAIL_DASH_LENGTH),
+        strokeDashoffset: 2.02073}
+      : {strokeLinecap: 'round' as const};
   const applyVttSelection = async (visibility: 'show' | 'hide' | 'auto') => {
     if (!vttSelection.length) return;
     if (await sendVttAction('set-object-visibility', {visibility, targets: vttSelection})) clearVttSelection();
@@ -19597,7 +19596,7 @@ export function App() {
                     const status = vttObjectVisibility[route.visibilityKey] ?? 'unseen';
                     return <polyline key={index} data-vtt-object={route.visibilityKey} data-vtt-object-visibility={status}
                       points={route.points.map(([x, y]) => `${x + riverOffset.x},${y + riverOffset.y}`).join(' ')}
-                      fill="none" stroke="#192934" strokeLinecap="round" strokeLinejoin="round"
+                      fill="none" stroke="#192934" strokeLinejoin="round" {...vttRouteStrokeStyle(route)}
                       strokeWidth={route.width} strokeOpacity={VTT_FOG_OPACITY[status]}/>;
                   })}
                 </>}
@@ -19607,7 +19606,7 @@ export function App() {
                   {vttView?.routes?.filter(route => route.visibilityKey && vttSelection.includes(route.visibilityKey)).map((route, index) =>
                     <polyline key={index} data-vtt-selected={route.visibilityKey}
                       points={route.points.map(([x, y]) => `${x + riverOffset.x},${y + riverOffset.y}`).join(' ')}
-                      fill="none" stroke="#ffdc85" strokeOpacity={0.75} strokeWidth={5}/>)}
+                      fill="none" stroke="#ffdc85" strokeOpacity={0.75} strokeWidth={5} {...vttRouteStrokeStyle(route)}/>)}
                   {vttView?.pois?.filter(point => point.visibilityKey && vttSelection.includes(point.visibilityKey)).map(point => {
                     const {x, y} = toPixel(point.q, point.r);
                     return <circle key={point.visibilityKey} data-vtt-selected={point.visibilityKey}

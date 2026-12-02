@@ -286,6 +286,38 @@ try {
     const beforeBatch = await guestState(player);
     await master.locator('[data-vtt-visibility-select]').click();
     assert.equal(await master.locator('[data-vtt-movement]').getAttribute('aria-pressed'), 'false');
+    const trail = await master.evaluate(() => {
+      const strokes = [...document.querySelectorAll('.rivers-layer > polyline, .rivers-layer > line, .roads-layer polyline, .roads-layer line')];
+      const hits = (stroke, point) => stroke.isPointInStroke(point.matrixTransform(stroke.getScreenCTM().inverse()));
+      for (const stroke of strokes) {
+        if (!stroke.matches('polyline.trail-line[data-road-id]')) continue;
+        const matrix = stroke.getScreenCTM();
+        const samples = {};
+        for (let distance = 1; distance < stroke.getTotalLength() - 1; distance += .5) {
+          const projected = stroke.getPointAtLength(distance).matrixTransform(matrix);
+          const point = new DOMPoint(Math.round(projected.x), Math.round(projected.y));
+          if (strokes.some(other => other !== stroke && hits(other, point))) continue;
+          const hex = document.elementsFromPoint(point.x, point.y).find(element =>
+            element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
+          if (!hex || document.querySelector(`[data-engraved-poi="${hex.getAttribute('data-hex-key')}"]`)) continue;
+          const type = hits(stroke, point) ? 'paint' : 'gap';
+          samples[type] ??= {x: point.x, y: point.y, hexKey: hex.getAttribute('data-hex-key')};
+          if (samples.paint && samples.gap) return {...samples, roadKey: 'road:' + stroke.dataset.roadId};
+        }
+      }
+      return null;
+    });
+    assert.ok(trail, 'fixture contains an unobstructed dashed trail');
+    await master.mouse.click(trail.gap.x, trail.gap.y);
+    assert.ok(await master.locator(`[data-vtt-selected="hex:${trail.gap.hexKey}"]`).count(), 'gap selects the hex: ' + JSON.stringify(trail) + ' selected=' + await master.locator('[data-vtt-selected]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-vtt-selected'))));
+    assert.equal(await master.locator(`[data-vtt-selected="${trail.roadKey}"]`).count(), 0, 'gap does not select the trail');
+    await master.mouse.click(trail.gap.x, trail.gap.y);
+    await master.mouse.click(trail.paint.x, trail.paint.y);
+    const selectedTrail = master.locator(`[data-vtt-selected="${trail.roadKey}"][stroke-dasharray]`);
+    assert.ok(await selectedTrail.count(), 'a painted dash selects the trail and highlights its dashed stroke');
+    assert.ok(await master.locator(`[data-vtt-object="${trail.roadKey}"][stroke-dasharray]`).count(), 'visibility overlay keeps the dash pattern');
+    await master.mouse.click(trail.paint.x, trail.paint.y);
+
     const selectors = [
       'polygon.hex[data-hex-key="0,0"]:not(.candidate)',
       '.rivers-layer > polyline[data-river-id]',
@@ -301,7 +333,12 @@ try {
           const shape = element instanceof SVGGeometryElement ? element : element.querySelector('circle');
           const matrix = shape.getScreenCTM();
           if (shape instanceof SVGPolylineElement) {
-            const {x, y} = shape.getPointAtLength(shape.getTotalLength()/2).matrixTransform(matrix);
+            const middle = shape.getTotalLength() / 2;
+            let position = shape.getPointAtLength(middle);
+            for (let offset = .25; !shape.isPointInStroke(position) && offset <= 5; offset += .25) {
+              position = shape.getPointAtLength(middle + offset);
+            }
+            const {x, y} = position.matrixTransform(matrix);
             return {x, y};
           }
           const bounds = shape.getBBox();
