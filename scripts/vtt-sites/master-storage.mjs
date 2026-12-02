@@ -1,7 +1,9 @@
 import {encodeRoomSnapshot, SnapshotCapacityError} from './room-snapshot.mjs';
 
 const masterFields = ['authorSave', 'detachedMasterRecords'];
-const chunkSize = 192 * 1024;
+// Base64 keeps each part below the row limit and bounds the statements needed
+// to save a document at the Worker request limit.
+const chunkSize = 512 * 1024;
 const encoder = new TextEncoder();
 
 function encodeParts(value) {

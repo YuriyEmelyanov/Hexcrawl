@@ -6,7 +6,7 @@ CREATE TABLE vtt_master_document_parts (
   body TEXT NOT NULL,
   PRIMARY KEY (master_key, field, document_id, part_index)
 );
-
+--> statement-breakpoint
 CREATE TRIGGER vtt_delete_unactivated_documents
 AFTER DELETE ON vtt_room_launches
 WHEN NOT EXISTS (SELECT 1 FROM vtt_rooms WHERE master_key = OLD.master_key)
