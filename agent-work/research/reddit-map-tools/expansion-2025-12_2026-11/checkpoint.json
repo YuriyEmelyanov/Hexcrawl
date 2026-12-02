@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T14:41:02.053Z",
+  "as_of": "2026-12-02T14:42:57.743Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -1078,10 +1078,10 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-comparison.json"
   ],
   "next": {
-    "queue": 22,
-    "subreddit": "worldbuilding",
-    "procedure": "Continue exact posts/comments cursors next stage; keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-coverage.json"
+    "queue": 27,
+    "subreddit": "imaginarymaps",
+    "procedure": "Retry exact posts/comments cursors; if CONNECT 403 persists, move to DMAcademy. Keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1599,11 +1599,13 @@
       "cause_status": "unknown"
     },
     "worldbuilding": {
-      "status": "archive_partial_timeout",
+      "status": "archive_partial_persistent_timeout",
       "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-coverage.json",
       "posts_resume_before_epoch": 1793967354,
       "comments_resume_before_epoch": 1795942245,
-      "cause_status": "unknown"
+      "cause_status": "unknown",
+      "last_probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume7-144141-source-check.json",
+      "last_probe_at": "2026-12-02T14:42:57.743Z"
     },
     "FantasyGrounds": {
       "status": "posts_timeout_comments_complete",
