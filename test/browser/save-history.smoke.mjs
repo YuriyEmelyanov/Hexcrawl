@@ -537,7 +537,26 @@ try {
  const rerolledAgain=await rerollLastRegion();
  assert.equal(rerolledAgain.map.biomeOverrideByHexKey['0,0'],'open_hills');
  assert.equal(rerolledAgain.map.biomeOverrideByHexKey['1,0'],undefined);
- await load(rerolledAgain);assert.deepEqual((await snapshot()).map,rerolledAgain.map);
+ const exteriorPoiKey='poi:1:1,0';
+ await select('1,0');await poi('ruins');
+ const editExteriorPoiName=async (ru,en)=>{
+   await page.locator(`[data-name-key="${exteriorPoiKey}"]`).click();
+   await page.getByRole('textbox',{name:'Название',exact:true}).fill(ru);
+   const english=page.getByRole('textbox',{name:'Название (English)',exact:true});
+   await english.fill(en);await english.press('Enter');
+ };
+ await editExteriorPoiName('Руины у брода','Ruins by the ford');
+ const beforePoiReroll=await snapshot();
+ const withExteriorPoi=await rerollLastRegion();
+ assert.notDeepEqual(withExteriorPoi.map.regions.at(-1),beforePoiReroll.map.regions.at(-1));
+ assert.equal(withExteriorPoi.map.regions[0].pointOfInterestKinds['1,0'],'ruins');
+ assert.deepEqual(withExteriorPoi.map.editorNames[exteriorPoiKey],beforePoiReroll.map.editorNames[exteriorPoiKey]);
+ assert.deepEqual(withExteriorPoi.map.vttPoiSourceIds?.[exteriorPoiKey],beforePoiReroll.map.vttPoiSourceIds?.[exteriorPoiKey]);
+ await select('1,0');await editExteriorPoiName('','');await poi('');
+ const withoutExteriorPoi=await rerollLastRegion();
+ assert.equal(withoutExteriorPoi.map.regions[0].pointOfInterestKinds?.['1,0'],undefined);
+ assert.equal(withoutExteriorPoi.map.editorNames?.[exteriorPoiKey],undefined);
+ await load(withoutExteriorPoi);assert.deepEqual((await snapshot()).map,withoutExteriorPoi.map);
  // 100 successful mixed UI mutations; navigation happens before each before-snapshot.
  await load(fixture);await button('Сбросить').click();const initial=await snapshot(),befores=[],afters=[];
  for(let i=0;i<100;i++){

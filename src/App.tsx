@@ -1298,6 +1298,38 @@ function retainPoiNames(map:EditorObjectMap & {editorNames:EditorNames},current:
   const retained=Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith('sea:')));
   const names={...(map.editorNames??{}),...retained};assertEditorNames({...map,editorNames:names});return names;
 }
+// Keep the current POI state where the generation checkpoint and the live map
+// agree on the retained region's footprint and land support.
+function currentClassicRerollPois(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
+  const retained = new Map(current.regions.slice(0, -1).map(region => [region.id, region]));
+  const retainedPoiKeys = new Set<string>();
+  const replacedPoiKeys = new Set<string>();
+  const regions = checkpoint.regions.map(region => {
+    const live = retained.get(region.id);
+    if (!live || live.hexes.length !== region.hexes.length || !isSameHex(live.centerHex, region.centerHex)) return region;
+    const keys = new Set(live.hexes.map(hexKey));
+    if (region.hexes.some(cell => !keys.has(hexKey(cell)))) return region;
+    const poiCells = hasCentralPoi(live) ? [live.centerHex, ...live.pointsOfInterest] : live.pointsOfInterest;
+    if (poiCells.some(cell => waterKindAt(checkpoint.hexTerrainByKey, hexKey(cell)) !== 'land')) return region;
+    const poiKeys = (value: Region) => poiNameLocators({regions:[value],waterPoiByKey:new Map()});
+    for (const key of poiKeys(region)) replacedPoiKeys.add(key);
+    for (const key of poiKeys(live)) retainedPoiKeys.add(key);
+    return {...region,centralPoiKind:live.centralPoiKind,suppressCentralPoi:live.suppressCentralPoi,
+      pointsOfInterest:live.pointsOfInterest,pointOfInterestKinds:live.pointOfInterestKinds};
+  });
+  const keepCurrent = <V,>(previous: Record<string,V>, live: Record<string,V>, settlement = false): Record<string,V> => {
+    const poiKey = (key: string) => settlement ? key.replace(/^settlement:/, 'poi:') : key;
+    return Object.fromEntries([
+      ...Object.entries(previous).filter(([key]) => !replacedPoiKeys.has(poiKey(key)) && !retainedPoiKeys.has(poiKey(key))),
+      ...Object.entries(live).filter(([key]) => retainedPoiKeys.has(poiKey(key)))
+    ]);
+  };
+  return {...checkpoint,regions,
+    editorNames:keepCurrent(checkpoint.editorNames,current.editorNames),
+    poiDiscovery:keepCurrent(checkpoint.poiDiscovery??{},current.poiDiscovery??{}),
+    vttPoiSourceIds:keepCurrent(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{}),
+    toponyms:keepCurrent(checkpoint.toponyms,current.toponyms,true)};
+}
 function knaveMapContext(map:Pick<MapSnapshot,'regions'|'hexTerrainByKey'|'waterPoiByKey'>):KnaveContext{
   const hexes=new Set([...map.regions.flatMap(r=>r.hexes.map(hexKey)),...map.hexTerrainByKey.keys()]);
   return {hexes,dryHexes:new Set([...hexes].filter(key=>waterKindAt(map.hexTerrainByKey,key)==='land')),pois:poiNameLocators(map)};
@@ -14717,10 +14749,15 @@ export function App() {
     const replaced = before.generationHistory[checkpoints.length];
     if (replaced) {
       savedCheckpoint.physicalGrid = structuredClone(replaced.physicalGrid);
-      // Biomes copied into the temporary Classic map are current edits, not
-      // part of the pre-addition checkpoint used by Delete Last Region.
+      // The temporary Classic map carries current exterior edits. Keep the
+      // original pre-addition state for Delete Last Region.
       if (generationMode === 'classic' && !kingdomJob) {
         savedCheckpoint.biomeOverrideByHexKey = new Map(replaced.biomeOverrideByHexKey);
+        savedCheckpoint.regions = structuredClone(replaced.regions);
+        savedCheckpoint.editorNames = structuredClone(replaced.editorNames);
+        savedCheckpoint.poiDiscovery = structuredClone(replaced.poiDiscovery);
+        savedCheckpoint.vttPoiSourceIds = structuredClone(replaced.vttPoiSourceIds);
+        savedCheckpoint.toponyms = structuredClone(replaced.toponyms);
       }
     }
     const lakesUnedited = !replaced || (replaced.generatedLakeLayer !== undefined &&
@@ -15330,14 +15367,16 @@ export function App() {
   const regenerateLastRegion = () => {
     if (mutationBlocked()) return;
     if (regions.length === 0 || history.length === 0) return;
-    const warnings=checkpointWarnings(history[history.length-1]);
+    const lastKingdom = kingdoms.find(k=>k.regionIds.includes(regions[regions.length-1].id));
+    const oldSnapshot = history[history.length - 1];
+    const snapshot = !lastKingdom && generationMode === 'classic'
+      ? currentClassicRerollPois(oldSnapshot,captureMap()) : oldSnapshot;
+    const warnings=checkpointWarnings(snapshot);
     if(!warnings)return;
     documentRevision.current++;
     const backup = captureGenerationBackup();
     backup.checkpointWarnings=warnings;
-    const lastKingdom = kingdoms.find(k=>k.regionIds.includes(regions[regions.length-1].id));
     const lastAnchor = lastKingdom?.anchor ?? regions[regions.length - 1].anchorHex;
-    const snapshot = history[history.length - 1];
     generationLog.begin();
     generationProgress.action = 'regenerate';
     generationProgress.stage = 'prepare_regeneration';
