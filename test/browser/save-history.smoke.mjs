@@ -518,10 +518,26 @@ try {
  await page.evaluate(()=>window.__releaseRead());await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  assert.deepEqual((await snapshot()).map.regions,fixture.map.regions);
  // Generation checkpoints retain their meaning after a manual edit.
- await load(fixture);await addRegion();await select('1,0');await biome('open_hills');
+ await load(fixture);
+ await select('1,0');await biome('open_hills');
+ await addRegion();
+ await select('1,0');await biome('');
+ await select('0,0');await biome('snow_plains');
  before=await snapshot();const deleted=await transaction(()=>button('Удалить последний регион').click());assert.equal(deleted.map.regions.length,1);
  await button('Отменить').click();assert.deepEqual(await snapshot(),before);
- await transaction(async()=>{await button('Перегенерировать регион').click();await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);});
+ const rerollLastRegion=()=>transaction(async()=>{
+   await button('Перегенерировать регион').click();
+   await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ });
+ const rerolled=await rerollLastRegion();
+ assert.notDeepEqual(rerolled.map.regions.at(-1),before.map.regions.at(-1));
+ assert.equal(rerolled.map.biomeOverrideByHexKey['0,0'],'snow_plains');
+ assert.equal(rerolled.map.biomeOverrideByHexKey['1,0'],undefined,'reroll does not restore a reset biome');
+ await select('0,0');await biome('open_hills');
+ const rerolledAgain=await rerollLastRegion();
+ assert.equal(rerolledAgain.map.biomeOverrideByHexKey['0,0'],'open_hills');
+ assert.equal(rerolledAgain.map.biomeOverrideByHexKey['1,0'],undefined);
+ await load(rerolledAgain);assert.deepEqual((await snapshot()).map,rerolledAgain.map);
  // 100 successful mixed UI mutations; navigation happens before each before-snapshot.
  await load(fixture);await button('Сбросить').click();const initial=await snapshot(),befores=[],afters=[];
  for(let i=0;i<100;i++){

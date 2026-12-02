@@ -14715,7 +14715,14 @@ export function App() {
     // The reroll starts from a temporary map with its detailed grid detached.
     // Keep the grid from before the region was first added, even across repeated rerolls.
     const replaced = before.generationHistory[checkpoints.length];
-    if (replaced) savedCheckpoint.physicalGrid = structuredClone(replaced.physicalGrid);
+    if (replaced) {
+      savedCheckpoint.physicalGrid = structuredClone(replaced.physicalGrid);
+      // Biomes copied into the temporary Classic map are current edits, not
+      // part of the pre-addition checkpoint used by Delete Last Region.
+      if (generationMode === 'classic' && !kingdomJob) {
+        savedCheckpoint.biomeOverrideByHexKey = new Map(replaced.biomeOverrideByHexKey);
+      }
+    }
     const lakesUnedited = !replaced || (replaced.generatedLakeLayer !== undefined &&
       JSON.stringify(replaced.generatedLakeLayer) === JSON.stringify(before.map.physicalGrid?.smallLakes));
     if (lakesUnedited && map.physicalGrid?.smallLakes) {
@@ -15344,7 +15351,22 @@ export function App() {
         : { ...buildGenerationOptions(), mode: 'classic', previousToponyms: toponyms };
       backup.fineRegeneration=backup.map.physicalGrid?structuredClone(backup.map.physicalGrid):undefined;
       backup.fineRetainedPoiOwners=[...poiNameLocators(snapshot,true)];
-      restoreSnapshot({...snapshot, generation: cloneGenerationState(generationRef.current)},checkpointWaterChanged(snapshot),true);
+      let biomeOverrides = snapshot.biomeOverrideByHexKey;
+      if (!lastKingdom && generationMode === 'classic') {
+        const protectedHexes = new Set(backup.map.regions.slice(0, -1).flatMap(region => region.hexes.map(hexKey)));
+        biomeOverrides = new Map(biomeOverrides);
+        for (const region of snapshot.regions) {
+          for (const cell of region.hexes) {
+            const key = hexKey(cell);
+            if (!protectedHexes.has(key)) continue;
+            const current = backup.map.biomeOverrideByHexKey.get(key);
+            if (current === undefined) biomeOverrides.delete(key);
+            else biomeOverrides.set(key, current);
+          }
+        }
+      }
+      restoreSnapshot({...snapshot, biomeOverrideByHexKey:biomeOverrides,
+        generation: cloneGenerationState(generationRef.current)},checkpointWaterChanged(snapshot),true);
       setHistory(history.slice(0, -1));
       // Wait for React to apply the snapshot before the generation callback reads it.
       setPendingRegen({ backup, anchorHex: lastAnchor, options, actionContext: { action: 'regenerate', inputOptions: captureGenerationInputs() } });
