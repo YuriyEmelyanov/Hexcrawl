@@ -156,6 +156,8 @@ try {
   await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q: 0, r: 1};
+  fixture.map.editorNames['poi:1:0,1'] = {ru: 'Монастырь под аркой', en: 'Monastery under the arch'};
+  fixture.map.gmNotesByHexKey['0,1'] = 'Под плитой в ризнице — ключ';
   await editor.locator('input[type=file]').setInputFiles({name: 'classic-map.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture))});
   await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
@@ -205,6 +207,136 @@ try {
   } finally {
     await masterTouch.send('Emulation.setTouchEmulationEnabled', {enabled: false});
     await masterTouch.detach();
+  }
+  await chooseObjects.click();
+  // F3.1: one private author field and a browser-local note on the same POI.
+  const monastery = master.locator('[data-vtt-poi-owner="poi:1:0,1"] circle');
+  const pickMonastery = async () => {
+    const bounds = await monastery.boundingBox();
+    assert.ok(bounds);
+    await master.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await master.locator('[data-vtt-point-field="name"]').waitFor();
+  };
+  const readGuestPoint = async page => {
+    const response = await page.waitForResponse(r => new URL(r.url()).pathname === '/state' && r.request().method() === 'GET' && r.ok());
+    return response.json();
+  };
+  const assertPrivate = async page => {
+    const guest = await readGuestPoint(page);
+    assert.ok(!JSON.stringify(guest).includes('Под плитой'));
+    assert.ok(!JSON.stringify(guest).includes('У входа разбита ступень'));
+    return guest;
+  };
+  const guestMonastery = page => page.locator('[data-poi="0,1"][data-vtt-note-id]');
+  await chooseObjects.click();
+  await pickMonastery();
+  await master.locator('[data-vtt-visibility-show]').click();
+  await guestMonastery(player).waitFor();
+  await pickMonastery();
+  assert.equal(await master.locator('[data-vtt-point-fields]').getByText('Под плитой в ризнице — ключ', {exact:false}).count(), 1);
+  const closedPoint = await assertPrivate(player);
+  assert.ok(!JSON.stringify(closedPoint).includes('Monastery under the arch'));
+  const [fieldReply] = await Promise.all([
+    master.waitForResponse(r => new URL(r.url()).pathname === '/state' && r.request().method() === 'POST'),
+    master.locator('[data-vtt-point-field="name"]').click(),
+  ]);
+  assert.equal(fieldReply.status(), 200, await fieldReply.text());
+  assert.deepEqual((await fieldReply.json()).view.pois.find(point => point.q === 0 && point.r === 1).openFields, ['name']);
+  await guestMonastery(player).filter({has: player.locator('image[aria-label="Monastery under the arch"]')}).waitFor();
+  await master.screenshot({path: join(evidenceDir, 'personal-notes-master.jpg'), quality: 82});
+  await guestMonastery(player).click();
+  const note = player.locator('#personal-note');
+  await note.fill('У входа разбита ступень');
+  const another = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:844}});
+  try {
+    const second = await another.newPage();
+    await second.goto(playerLink);
+    await guestMonastery(second).click();
+    assert.equal(await second.locator('#personal-note').inputValue(), '');
+    await second.locator('#personal-note').fill('Другая личная запись');
+    assert.ok(!JSON.stringify(await assertPrivate(second)).includes('Другая личная запись'));
+    await master.locator('[data-vtt-visibility-hide]').click();
+    await guestMonastery(player).waitFor({state:'detached'});
+    assert.equal(await player.locator('#point-title').textContent(), 'Личная заметка');
+    assert.equal(await note.inputValue(), 'У входа разбита ступень');
+    assert.equal(await second.locator('#personal-note').inputValue(), 'Другая личная запись');
+    await pickMonastery();
+    await master.locator('[data-vtt-visibility-show]').click();
+    await guestMonastery(player).waitFor();
+    await player.reload();
+    await guestMonastery(player).click();
+    assert.equal(await note.inputValue(), 'У входа разбита ступень');
+    assert.equal(await player.locator('#point-title').textContent(), 'Monastery under the arch');
+    assert.equal(await player.locator('#point-description').textContent(), '');
+    await player.setViewportSize({width:390,height:844});
+    assert.ok(await player.locator('.vtt-camera-tools').evaluate(toolbar =>
+      toolbar.getBoundingClientRect().bottom <= document.querySelector('.side-panel').getBoundingClientRect().top
+    ), 'mobile camera controls stay over the map and outside the notes panel');
+    await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
+    await player.setViewportSize({width:420,height:700});
+    // The same known-map JSON must open on both surfaces without writing a live turn.
+    await player.locator('#player-archive-actions summary').click();
+    const [playerDownload] = await Promise.all([
+      player.waitForEvent('download'), player.locator('#export-player-archive').click()
+    ]);
+    const playerFile = await readFile(await playerDownload.path());
+    const playerData = JSON.parse(playerFile);
+    const viewBeforeArchive = await assertPrivate(player);
+    assert.equal(playerData.schema, 'hexcrawl-player-map');
+    assert.deepEqual(playerData.notes.map(entry => entry.text), ['У входа разбита ступень']);
+    assert.deepEqual(playerData.map.cells.map(cell => [cell.q,cell.r]), viewBeforeArchive.cells.map(cell => [cell.q,cell.r]));
+    assert.equal(playerData.map.pois.find(point => point.q === 0 && point.r === 1).fields.name, 'Monastery under the arch');
+    assert.ok(!playerFile.includes(Buffer.from('Под плитой')));
+    assert.ok(!playerFile.includes(Buffer.from('Другая личная запись')));
+    assert.ok(!('masterKey' in playerData) && !('playerPath' in playerData) && !('generation' in playerData));
+    const transport = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:844}});
+    try {
+      const restoredGuest = await transport.newPage();
+      await restoredGuest.goto(playerLink);
+      await guestMonastery(restoredGuest).waitFor();
+      await restoredGuest.locator('#player-archive-actions summary').click();
+      const fileInput = {name:'player-map.json', mimeType:'application/json', buffer:playerFile};
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await restoredGuest.locator('#import-player-archive').setInputFiles(fileInput);
+        const dialog = restoredGuest.locator('#player-archive-dialog[open]');
+        await dialog.waitFor();
+        assert.equal(await dialog.locator('[data-cell]').count(), playerData.map.cells.length);
+        assert.equal(await dialog.locator('[data-player-archive-fields] li').textContent(), 'Monastery under the arch');
+        assert.equal(await dialog.locator('[data-player-archive-notes] li').textContent(), 'У входа разбита ступень');
+        if (!attempt) await restoredGuest.screenshot({path:join(evidenceDir, 'player-archive-guest.jpg'), quality:82});
+        await dialog.getByRole('button', {name:'Вернуться к игре'}).click();
+      }
+      assert.equal(await restoredGuest.locator('#note-list li').count(), 1);
+      await guestMonastery(restoredGuest).click();
+      assert.equal(await restoredGuest.locator('#personal-note').inputValue(), 'У входа разбита ступень');
+      await restoredGuest.locator('#import-player-archive').setInputFiles({...fileInput, buffer:Buffer.from('{"schema":"hexcrawl-player-map","version":0}')});
+      await restoredGuest.locator('#player-archive-message').waitFor();
+      assert.equal(await restoredGuest.locator('#personal-note').inputValue(), 'У входа разбита ступень');
+      assert.equal((await assertPrivate(restoredGuest)).revision, viewBeforeArchive.revision);
+      const regularEditor = await transport.newPage();
+      await regularEditor.setViewportSize({width:1120,height:720});
+      await regularEditor.goto(editorOrigin);
+      await regularEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await regularEditor.locator('input[type=file]').setInputFiles(fileInput);
+      const snapshot = regularEditor.locator('dialog.vtt-player-archive[open]');
+      await snapshot.waitFor();
+      assert.equal(await snapshot.locator('[data-cell]').count(), playerData.map.cells.length);
+      assert.equal(await snapshot.locator('[data-player-archive-fields] li').textContent(), 'Monastery under the arch');
+      assert.equal(await snapshot.locator('[data-player-archive-notes] li').textContent(), 'У входа разбита ступень');
+      await regularEditor.screenshot({path:join(evidenceDir, 'player-archive-editor.jpg'), quality:82});
+      await snapshot.getByRole('button', {name:'Close', exact:true}).click();
+      await snapshot.waitFor({state:'detached'});
+    } finally {
+      await transport.close();
+    }
+    await note.fill('Ступень отмечена');
+    assert.equal(await note.inputValue(), 'Ступень отмечена');
+    await player.locator('#delete-note').click();
+    assert.equal(await note.inputValue(), '');
+    await pickMonastery();
+    await game(master).getByRole('button', {name:'Auto', exact:true}).click();
+  } finally {
+    await another.close();
   }
   await chooseObjects.click();
   const toolbarColor = page => page.locator('.map-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
@@ -659,6 +791,17 @@ try {
   const file = JSON.parse(await buffer(await privateDownload.createReadStream()));
   assert.deepEqual(file.vttMaster.snapshot.position, {q: 0, r: 0});
   assert.equal(Object.hasOwn(file.vttMaster.snapshot, 'proposal'), false, 'the private file contains confirmed state');
+  const recovery = file.vttMaster.snapshot.recovery;
+  assert.equal(recovery.version, 1);
+  assert.match(recovery.mapDigest, /^[0-9a-f]{64}$/);
+  assert.ok(Object.keys(recovery.mapMemory.cells).length > 0);
+  assert.ok(Object.keys(recovery.mapMemory.areas).length > 0);
+  const monasteryIdentity = Object.entries(recovery.pointIdentities).find(([key]) => key.startsWith('poi:poi:1:0,1:'))?.[1];
+  assert.ok(monasteryIdentity);
+  assert.deepEqual(recovery.fieldPermissions[monasteryIdentity], ['name']);
+  assert.ok(!('playerPath' in recovery) && !('masterKey' in recovery));
+  assert.ok(!JSON.stringify(recovery).includes('У входа разбита ступень'));
+
   assert.equal(/^[A-Za-z0-9_-]{32}$/.test(file.vttMaster.masterKey), true);
   const [ordinaryDownload] = await Promise.all([
     editor.waitForEvent('download'), editor.getByRole('button', {name: 'JSON', exact: true}).click()
@@ -1035,19 +1178,20 @@ try {
       name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))
     });
     const unavailable = route => route.fulfill({status: 503, json: {error: 'Room storage unavailable'}});
+    const readLiveDocument = url => url.pathname === '/open' && url.searchParams.get('document') === '1';
     const pendingMessage = page => page.getByText(/Живая комната недоступна|The live room is unavailable/);
 
     const importEditor = await freshContext.newPage();
     await importEditor.goto(editorOrigin);
     await importEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await importEditor.route('**/open', unavailable);
+    await importEditor.route(readLiveDocument, unavailable);
     await upload(importEditor, 'private-game.json', file);
     await pendingMessage(importEditor).waitFor();
     const [copy] = await Promise.all([
       importEditor.waitForEvent('popup'),
       importEditor.evaluate(() => { window.open('about:blank', '_blank'); })
     ]);
-    await copy.route('**/open', unavailable);
+    await copy.route(readLiveDocument, unavailable);
     await copy.goto(editorOrigin);
     await pendingMessage(copy).waitFor();
     await upload(copy, 'ordinary-map.json', ordinaryFile);
@@ -1056,7 +1200,7 @@ try {
     await copy.close();
     await importEditor.reload();
     await pendingMessage(importEditor).waitFor();
-    await importEditor.unroute('**/open', unavailable);
+    await importEditor.unroute(readLiveDocument, unavailable);
     await importEditor.getByRole('button', {name: /Повторить подключение|Reconnect/}).click();
     await waitPosition(importEditor, '0,1');
     assert.equal(await invite(importEditor).getAttribute('href'), playerLink,
@@ -1235,6 +1379,164 @@ try {
   await Promise.all([waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
   assert.equal(player.url(), playerLink);
   assert.equal(peer.url(), playerLink);
+  for (const policy of ['replace-all', 'keep-newer']) {
+    const keep = policy === 'keep-newer';
+    const restoreContext = await browser.newContext({ignoreHTTPSErrors:true,
+      ...(keep && {viewport:{width:390,height:844}, isMobile:true, hasTouch:true})});
+    const guestContext = await browser.newContext({ignoreHTTPSErrors:true});
+    try {
+      const open = roomOrigin + '/open';
+      const headers = {origin:editorOrigin};
+      const created = await restoreContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false}});
+      assert.equal(created.status(), 200);
+      const {masterPath} = await created.json();
+      const masterKey = masterPath.slice('/master#'.length);
+      const auth = {...headers, authorization:'Bearer ' + masterKey};
+      const get = async path => (await restoreContext.request.get(roomOrigin + path, {headers:auth})).json();
+      const backup = await get('/open?backup=1');
+      const before = await get('/state');
+      const updatedMap = structuredClone(initialArtwork.save);
+      updatedMap.map.gmNotesByHexKey['0,1'] = 'Запись сделана после снимка';
+      updatedMap.map.gmNotesByHexKey['0,0'] = 'Новая запись на соседнем гексе';
+      const edit = await restoreContext.request.post(open, {headers:auth, data:{...initialArtwork, save:updatedMap,
+        resume:true, editRevision:before.revision, editBase:before.mapVersion, editId:'a'.repeat(36)}});
+      assert.equal(edit.status(), 200);
+      const changeTurn = async (kind, revision) => {
+        const response = await restoreContext.request.post(roomOrigin + '/state', {headers:auth,
+          data:{kind, revision, ...(kind === 'propose-route' && {route:[2]})}});
+        assert.equal(response.status(), 200);
+        return (await response.json()).view;
+      };
+      const afterEdit = await get('/state');
+      const proposal = await changeTurn('propose-route', afterEdit.revision);
+      const live = await changeTurn('confirm', proposal.revision);
+      assert.deepEqual(live.position, {q:0,r:0});
+
+      const originalLink = before.playerUrl ?? new URL(before.playerPath, playerOrigin).href;
+      const guest = await guestContext.newPage();
+      await guest.goto(originalLink);
+      await waitPosition(guest, '0,0');
+      const restore = await restoreContext.newPage();
+      await restore.goto(editorOrigin);
+      await restore.locator('.controls--transfer > button:not([disabled])').waitFor();
+      const importBackup = () => restore.locator('input[type=file]').setInputFiles({
+        name:'older-master.json', mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1,masterKey,snapshot:backup}}))
+      });
+      await importBackup();
+      await waitPosition(restore, '0,0');
+      const choice = restore.locator('[data-vtt-backup-choice]');
+      const confirm = restore.locator('[data-vtt-restore-confirm]');
+      await choice.waitFor();
+      assert.equal(await confirm.isDisabled(), true, 'opening an old file requires a choice');
+      assert.equal((await get('/state')).revision, live.revision, 'opening alone does not change the live room');
+      if (!keep) {
+        await restore.locator('[data-vtt-restore-cancel]').click();
+        await choice.waitFor({state:'detached'});
+        assert.equal((await get('/state')).revision, live.revision, 'cancel does not update the room');
+        await tools(restore).click();
+        await importBackup();
+        await choice.waitFor();
+        await changeTurn('propose-route', live.revision);
+        await choice.getByRole('radio', {name:/Восстановить всё из JSON|Restore everything from JSON/}).check();
+        await confirm.click();
+        await restore.locator('[data-vtt-restore-message]').filter({hasText:/Комната обновилась|The room changed/}).waitFor();
+        assert.equal(await confirm.isDisabled(), true, 'a concurrent update requires choosing again');
+        await waitPosition(guest, '0,0');
+      }
+      await choice.getByRole('radio', {name:keep ? /Сохранить более новые записи|Keep newer notes/ :
+        /Восстановить всё из JSON|Restore everything from JSON/}).check();
+      await restore.screenshot({path:join(evidenceDir, keep ? 'master-restore-mobile.jpg' : 'master-restore-desktop.jpg'), quality:82});
+      await confirm.click();
+      await choice.waitFor({state:'detached'});
+      await Promise.all([waitPosition(restore, '0,1'), waitPosition(guest, '0,1')]);
+      const actual = await get('/open?document=1');
+      assert.equal(actual.snapshot.revision, live.revision + (keep ? 1 : 2));
+      assert.equal(actual.save.map.gmNotesByHexKey['0,1'],
+        keep ? updatedMap.map.gmNotesByHexKey['0,1'] : initialArtwork.save.map.gmNotesByHexKey['0,1']);
+      assert.equal(actual.save.map.gmNotesByHexKey['0,0'],
+        keep ? updatedMap.map.gmNotesByHexKey['0,0'] : initialArtwork.save.map.gmNotesByHexKey['0,0']);
+      assert.equal(await invite(restore).getAttribute('href'), originalLink);
+      const after = await changeTurn('propose-route', actual.snapshot.revision);
+      await changeTurn('confirm', after.revision);
+      await Promise.all([waitPosition(restore, '0,0'), waitPosition(guest, '0,0')]);
+    } finally {
+      await Promise.all([restoreContext.close(),guestContext.close()]);
+    }
+  }
+
+  const identityMaster = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:1120,height:720}});
+  const identityGuest = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:700,height:700}});
+  try {
+    const roomEditor = await identityMaster.newPage();
+    const roomGuest = await identityGuest.newPage();
+    const map = structuredClone(fixture);
+    const owner = 'poi:1:0,1';
+    delete map.map.editorNames[owner];
+    await roomEditor.goto(editorOrigin);
+    await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await roomEditor.locator('input[type=file]').setInputFiles({name:'replacement-map.json',
+      mimeType:'application/json', buffer:Buffer.from(JSON.stringify(map))});
+    await roomEditor.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    const roomCreated = roomEditor.waitForResponse(r => new URL(r.url()).pathname === '/open' && r.request().method() === 'POST');
+    await openRoom(roomEditor);
+    const {masterPath} = await (await roomCreated).json();
+    const authorization = 'Bearer ' + masterPath.slice('/master#'.length);
+    const headers = {origin:editorOrigin, authorization};
+    const state = async () => (await identityMaster.request.get(roomOrigin+'/state', {headers})).json();
+    const point = view => view.pois.find(p => p.visibilityKey?.startsWith('poi:' + owner + ':'));
+    const action = async body => {
+      const {revision} = await state();
+      const response = await identityMaster.request.post(roomOrigin+'/state', {headers,data:{...body,revision}});
+      assert.equal(response.status(),200,await response.text());
+    };
+    const oldPoint = point(await state());
+    await action({kind:'set-object-visibility', targets:[oldPoint.visibilityKey], visibility:'show'});
+    await action({kind:'set-poi-fields', noteId:oldPoint.noteId, fields:['description'], open:true});
+    const link = await invite(roomEditor).getAttribute('href');
+    await roomGuest.goto(link);
+    await roomGuest.locator('[data-vtt-note-id="' + oldPoint.noteId + '"]').click();
+    const note = roomGuest.locator('#personal-note');
+    await note.fill('Запись о прежнем монастыре');
+    const oldRevision = (await state()).revision;
+
+    await roomEditor.bringToFront();
+    await tools(roomEditor).click();
+    await roomEditor.locator('polygon.hex[data-hex-key="0,1"]').dispatchEvent('click');
+    await roomEditor.locator('[data-poi-done]').click();
+    const editPoint = roomEditor.getByRole('button', {name:/^(Редактировать точку интереса|Edit point of interest)$/});
+    const type = roomEditor.getByRole('combobox', {name:/^(Выберите точку интереса|Choose a point of interest)$/});
+    await editPoint.click();
+    const previousType = await type.inputValue();
+    assert.ok(previousType);
+    await type.selectOption('');
+    await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'detached'});
+    await editPoint.click();
+    await type.selectOption(previousType);
+    await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'attached'});
+    await roomEditor.locator('[data-poi-done]').click();
+    assert.equal((await state()).revision, oldRevision, 'both editor actions occurred before one room sync');
+    const synced = roomEditor.waitForRequest(r => new URL(r.url()).pathname === '/open' && r.method() === 'POST' &&
+      Number.isSafeInteger(r.postDataJSON()?.editRevision));
+    await openRoom(roomEditor);
+    assert.match((await synced).postDataJSON().save.map.vttPoiSourceIds[owner], /^[0-9a-f-]{36}$/);
+    const updated = await state();
+    const newPoint = point(updated);
+    assert.equal(updated.revision, oldRevision + 1);
+    assert.equal(newPoint.visibilityKey, oldPoint.visibilityKey);
+    assert.notEqual(newPoint.noteId, oldPoint.noteId);
+    assert.equal(newPoint.openFields, undefined);
+    await action({kind:'set-object-visibility', targets:[newPoint.visibilityKey], visibility:'show'});
+    await roomGuest.locator('[data-vtt-note-id="' + newPoint.noteId + '"]').click();
+    assert.equal(await note.inputValue(), '');
+    assert.equal(await roomGuest.locator('#point-description').textContent(), '');
+    assert.equal(await invite(roomEditor).getAttribute('href'), link);
+    await mkdir(evidenceDir, {recursive:true});
+    await roomGuest.screenshot({path:join(evidenceDir,'replacement-point-guest.jpg'),quality:80});
+  } finally {
+    await Promise.all([identityMaster.close(), identityGuest.close()]);
+  }
+
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
@@ -1249,7 +1551,9 @@ try {
     lostEditReplyRestoresCommittedMap: true, lostEditRequestKeepsConfirmedMap: true,
     competingProposalSurvivesRejectedEdit: true, secondEditorWaitsForActiveEdit: true,
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
-    pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
+    pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
+    restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

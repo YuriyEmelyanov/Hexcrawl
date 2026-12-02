@@ -26,6 +26,7 @@ for (const [from, to] of [
   await copyFile(new URL(from, base), new URL(to, client));
 }
 for (const [from, to] of [
+  ['src/vttPlayerArchive.ts', 'vtt-player-archive.mjs'],
   ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],
   ['src/rendering/baseHexArtwork.ts', 'base-hex-artwork.mjs'],
   ['src/rendering/vttMapArtwork.ts', 'vtt-map-artwork.mjs'],

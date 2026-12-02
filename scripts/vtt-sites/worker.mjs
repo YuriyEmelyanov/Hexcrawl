@@ -1,7 +1,8 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
-import {decodeRoomSnapshot, encodeRoomSnapshot} from './room-snapshot.mjs';
+import {decodeRoomSnapshot} from './room-snapshot.mjs';
+import {hydrateMasterStorage, masterPartStatements, packMasterStorage} from './master-storage.mjs';
 
 const maxWriteAttempts = 3;
 const maxMapBytes = 4 * 1024 * 1024;
@@ -46,16 +47,33 @@ function json(status, data) {
 const masterKeyFrom = request => request.headers.get('authorization')?.match(/^Bearer ([\w-]{32})$/)?.[1];
 const emptyReply = () => new Response(null, {status: 204, headers: {'cache-control': 'no-store'}});
 
-async function access(request, db, masterOnly = false) {
+async function storedRoom(row) {
+  const snapshot = await decodeRoomSnapshot(row.snapshot);
+  const room = await withNotesRoomId(restoreRoom(snapshot, poiPaths), digestMap);
+  return snapshot.masterParts ? {...room, masterParts:snapshot.masterParts} : room;
+}
+
+async function access(request, db, masterOnly = false, masterFields = []) {
   const masterKey = masterKeyFrom(request);
   if (masterKey) {
-    const master = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE master_key = ?').bind(masterKey).first();
-    if (master) return {room: restoreRoom(await decodeRoomSnapshot(master.snapshot), poiPaths), master: true};
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const master = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE master_key = ?').bind(masterKey).first();
+      if (!master) break;
+      const room = await storedRoom(master);
+      const descriptions = masterFields.includes('pointDescriptions') && needsPointDescriptions(room);
+      const fields = descriptions ? [...new Set([...masterFields, 'authorSave'])] : masterFields;
+      const hydrated = fields.some(field => room.masterParts?.[field])
+        ? await hydrateMasterStorage(db, room, fields) : room;
+      if (hydrated) return {room:descriptions ? hydratePointDescriptions(hydrated) : hydrated, master:true};
+      // A replacement can remove the parts between the two reads. Re-read the
+      // authoritative row instead of pairing parts from two document versions.
+      if (attempt + 1 === maxWriteAttempts) throw new Error('Master document unavailable');
+    }
   }
   const path = request.headers.get('x-preview-room');
   if (masterOnly || !playerPathPattern.test(path ?? '')) return null;
   const player = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE player_path = ?').bind(path).first();
-  return player ? {room: restoreRoom(await decodeRoomSnapshot(player.snapshot), poiPaths), master: false} : null;
+  return player ? {room:await storedRoom(player), master:false} : null;
 }
 
 async function roomUnavailable(request, db) {
@@ -69,9 +87,12 @@ async function roomUnavailable(request, db) {
 
 async function updateRoom(db, previous, next) {
   // A database revision prevents duplicate writes across Worker instances.
-  const result = await db.prepare(
+  const pack = await packMasterStorage(serialiseRoom(next), previous);
+  const update = db.prepare(
     'UPDATE vtt_rooms SET player_path = ?, revision = ?, snapshot = ? WHERE master_key = ? AND revision = ?'
-  ).bind(next.playerPath, next.state.revision, await encodeRoomSnapshot(serialiseRoom(next)), previous.masterKey, previous.state.revision).run();
+  ).bind(next.playerPath, next.state.revision, pack.snapshot, previous.masterKey, previous.state.revision);
+  const statements = masterPartStatements(db, previous.masterKey, pack);
+  const [result] = statements.length ? await db.batch([update, ...statements]) : [await update.run()];
   return result.meta.changes === 1;
 }
 
@@ -79,8 +100,12 @@ async function openRoom(request, env, url) {
   const origin = request.headers.get('origin');
   const db = env.DB;
   if (request.method === 'GET' && (!origin || origin === url.origin)) {
-    const current = await access(request, db, true);
-    return current ? json(200, confirmedRoomSnapshot(current.room)) : json(404, {error: 'Room unavailable'});
+    const backup = url.searchParams.get('backup') === '1';
+    const document = url.searchParams.get('document') === '1';
+    const fields = backup ? ['detachedMasterRecords'] : document ? ['authorSave', 'detachedMasterRecords'] : [];
+    const current = await access(request, db, true, fields);
+    return current ? json(200, backup ? await confirmedMasterBackup(current.room, digestMap)
+      : document ? currentMasterDocument(current.room) : confirmedRoomSnapshot(current.room)) : json(404, {error: 'Room unavailable'});
   }
   if (request.method === 'HEAD' && (!origin || origin === url.origin)) {
     const key = masterKeyFrom(request);
@@ -101,6 +126,19 @@ async function openRoom(request, env, url) {
   let input, candidate;
   try {
     input = await readJson(request, maxMapBytes);
+    if (Object.hasOwn(input, 'restoreBackup')) {
+      const current = await access(request, db, true, ['authorSave', 'detachedMasterRecords']);
+      if (!current) return json(404, {error:'Room unavailable'});
+      const applied = await applyMasterBackup(current.room, input.restoreBackup, digestMap, poiPaths);
+      if (!applied.room) return json(applied.status, {code:applied.code});
+      try {
+        return await updateRoom(db, current.room, applied.room)
+          ? json(200, currentMasterDocument(applied.room)) : json(409, {code:'room-changed'});
+      } catch {
+        return json(503, {error:'Room could not be saved'});
+      }
+    }
+
     if (input.resolveEdit !== undefined) {
       if (!isEditRecovery(input.resolveEdit)) return json(400, {error: 'Invalid edit recovery'});
     } else {
@@ -117,7 +155,8 @@ async function openRoom(request, env, url) {
 
   if (input.resume === true || input.resolveEdit !== undefined) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
-      const current = await access(request, db, true);
+      const reopen = input.resolveEdit === undefined && input.editRevision === undefined && input.verifyOnly !== true;
+      const current = await access(request, db, true, reopen ? ['authorSave', 'pointDescriptions'] : ['detachedMasterRecords', 'pointDescriptions']);
       if (!current) return json(404, {error: 'Room unavailable'});
       const {room} = current;
       if (input.resolveEdit !== undefined) {
@@ -155,15 +194,20 @@ async function openRoom(request, env, url) {
   }
 
   if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
-  const room = {...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []};
+  const room = await withNotesRoomId({...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
   const now = Date.now();
-  const save = await encodeRoomSnapshot(serialiseRoom(room));
-  const insert = input.deferActivation === true
+  const pack = await packMasterStorage(serialiseRoom(room));
+  const deferred = input.deferActivation === true;
+  const insert = deferred
     ? db.prepare('INSERT INTO vtt_room_launches (master_key, player_path, snapshot, expires_at) VALUES (?, ?, ?, ?)')
-      .bind(room.masterKey, room.playerPath, save, now + roomLaunchLifetimeMs)
+      .bind(room.masterKey, room.playerPath, pack.snapshot, now + roomLaunchLifetimeMs)
     : db.prepare('INSERT INTO vtt_rooms (master_key, player_path, revision, snapshot) VALUES (?, ?, 0, ?)')
-      .bind(room.masterKey, room.playerPath, save);
-  const [, result] = await db.batch([db.prepare('DELETE FROM vtt_room_launches WHERE expires_at <= ?').bind(now), insert]);
+      .bind(room.masterKey, room.playerPath, pack.snapshot);
+  const [, result] = await db.batch([
+    db.prepare('DELETE FROM vtt_room_launches WHERE expires_at <= ?').bind(now),
+    insert,
+    ...masterPartStatements(db, room.masterKey, pack, deferred)
+  ]);
   if (result.meta.changes !== 1) return json(503, {error: 'Room storage unavailable'});
   return json(200, {masterPath: '/master#' + room.masterKey, mapVersion:roomMapVersion(room),
     ...(input.deferActivation === true ? {activationExpiresAt: now + roomLaunchLifetimeMs} : {})});
@@ -187,10 +231,24 @@ async function activateRoom(request, db, origin) {
     : json(404, {error: 'Room unavailable'});
 }
 
+async function guestView(db, room, origin) {
+  const view = roomView(room, false, origin);
+  if (!needsPointDescriptions(room, view)) return view;
+  const hydrated = room.authorSave ? room : await hydrateMasterStorage(db, room, ['authorSave']);
+  return hydrated && roomView(hydratePointDescriptions(hydrated), false, origin);
+}
+
 async function roomState(request, db, origin) {
   if (request.method === 'GET') {
-    const current = await access(request, db);
-    return current ? json(200, roomView(current.room, current.master && new URL(request.url).searchParams.get('view') !== 'player', origin)) : roomUnavailable(request, db);
+    const playerView = new URL(request.url).searchParams.get('view') === 'player';
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const current = await access(request, db, false, playerView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
+      if (!current) return roomUnavailable(request, db);
+      const view = current.master && !playerView ? roomView(current.room, true, origin)
+        : await guestView(db, current.room, origin);
+      if (view) return json(200, view);
+    }
+    return json(503, {error:'Room state unavailable'});
   }
   if (request.method !== 'POST') return json(405, {error: 'Method unavailable'});
   let action;
@@ -201,14 +259,13 @@ async function roomState(request, db, origin) {
     return json(400, {error: 'Invalid action'});
   }
   for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
-    const current = await access(request, db);
+    const current = await access(request, db, false, ['detachedMasterRecords', 'pointDescriptions']);
     if (!current) return roomUnavailable(request, db);
     const {room, master} = current;
     const next = await nextRoom(room, action, master, {newPlayerPath, digestMap});
     if (!next) return json(409, {error: 'Action not applied'});
-    if (await updateRoom(db, room, next)) {
-      return json(200, {ok: true, view: roomView(next, master, origin)});
-    }
+    const view = master ? roomView(next, true, origin) : await guestView(db, next, origin);
+    if (view && await updateRoom(db, room, next)) return json(200, {ok: true, view});
   }
   return json(409, {error: 'Room changed'});
 }

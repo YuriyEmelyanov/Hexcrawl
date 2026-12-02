@@ -25,6 +25,25 @@
         <button id="close-access" type="button">Закрыть доступ</button>
       </div>
     </div>
+    <section id="point-card" aria-label="Карточка точки" hidden>
+      <strong id="point-title"></strong>
+      <p id="point-description" hidden></p>
+      <label for="personal-note">Личная заметка</label>
+      <textarea id="personal-note" rows="3" maxlength="4000"></textarea>
+      <button class="secondary" id="delete-note" type="button" hidden>Удалить заметку</button>
+      <p id="note-status" role="status" hidden>Не удалось сохранить заметку в браузере.</p>
+    </section>
+    <details id="personal-notes" hidden>
+      <summary>Мои заметки</summary>
+      <ul id="note-list"></ul>
+    </details>
+    <details id="player-archive-actions" hidden>
+      <summary>Карта игрока</summary>
+      <button id="export-player-archive" class="secondary" type="button" disabled>Выгрузить JSON</button>
+      <label for="import-player-archive">Открыть JSON игрока</label>
+      <input id="import-player-archive" type="file" accept="application/json,.json">
+      <p id="player-archive-message" role="status" hidden></p>
+    </details>
     <button id="movement" type="button" aria-pressed="false" disabled>Перемещение</button>
     <div id="master-controls" hidden>
       <button id="confirm" disabled>Подтвердить ход</button>
@@ -45,5 +64,13 @@
   </section>
 </main>
 </div>
+<dialog id="player-archive-dialog" class="vtt-player-archive" aria-labelledby="player-archive-title">
+  <header><strong id="player-archive-title">Сохранённая карта игрока</strong>
+    <form method="dialog"><button type="submit" class="secondary">Вернуться к игре</button></form>
+  </header>
+  <svg data-player-archive-map role="img" aria-label="Сохранённая часть карты"></svg>
+  <ul data-player-archive-fields></ul>
+  <ul data-player-archive-notes></ul>
+</dialog>
 <script type="module" src="/ui.mjs"></script>
 </html>

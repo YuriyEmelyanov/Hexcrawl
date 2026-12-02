@@ -3,6 +3,32 @@ import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityK
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
+const pointFields = ['name', 'description'];
+
+function readPointFields(source) {
+  const fields = {};
+  for (const field of pointFields) {
+    const value = source?.[field];
+    if (typeof value === 'string' && value.trim()) fields[field] = value;
+  }
+  return fields;
+}
+
+function identifyPoints(points, previous = new Map()) {
+  const previousBySource = new Map([...previous.values()].flat().filter(p => p.sourceId).map(p => [p.sourceId, p]));
+  return new Map([...points].map(([hex, list]) => [hex, list.map(point => {
+    if (!point.visibilityKey) return point;
+    const prior = point.sourceId ? previousBySource.get(point.sourceId)
+      : previous.get(hex)?.find(old => old.visibilityKey === point.visibilityKey);
+    const sourceId = point.sourceId ?? prior?.sourceId;
+    return {...point, ...(sourceId && {sourceId}), noteId: prior ? noteIdOf(prior) : crypto.randomUUID()};
+  })]));
+}
+
+const noteIdOf = point => point.noteId ?? (point.visibilityKey ? 'legacy:' + point.visibilityKey : undefined);
+const pointSourceLocator = key => key?.startsWith('poi:') ? key.slice(4, key.lastIndexOf(':')) : undefined;
+const pointSourceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 
 export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
   const mapMode = readMapMode(save);
@@ -19,10 +45,16 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
     rotated: save.ui.isMapRotated === true
   };
   return remember({
-    cells, state, routes: readRoutes(routes), marks: readMarks(marks), pois: readPois(pois, cells, poiPaths),
+    cells, state, authorSave: canonicalMasterMap(save), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {}, save.map?.vttPoiSourceIds ?? {})),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   });
+}
+
+// A separate, stable namespace for browser-local notes. Never use the room's
+// master credential or a rotating invitation as a client storage key.
+export async function withNotesRoomId(room, digestMap) {
+  return room.notesRoomId ? room : {...room, notesRoomId: await digestMap(['vtt-notes', room.masterKey])};
 }
 
 export function hasStartingHex({cells, state}) {
@@ -59,19 +91,27 @@ export function editedRoom(room, candidate, revision, editId) {
   }
   const current = visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
+  const candidatePois = identifyPoints(candidate.pois, room.pois);
+  const livePointIds = new Set([...candidatePois.values()].flat().map(noteIdOf));
+  const fieldPermissions = Object.fromEntries(Object.entries(room.fieldPermissions ?? {})
+    .filter(([id]) => livePointIds.has(id)));
   const allowed = visibilityTargets(candidate);
+  const previousPoints = new Map([...room.pois.values()].flat().map(p => [p.visibilityKey, noteIdOf(p)]));
+  const replacedPoints = new Set([...candidatePois.values()].flat().filter(p =>
+    p.visibilityKey && previousPoints.has(p.visibilityKey) && previousPoints.get(p.visibilityKey) !== noteIdOf(p))
+    .map(p => p.visibilityKey));
   const remapRoutes = upgradesRouteSections(room, candidate);
   const oldOverrides = remapRoutes ? inheritRouteOverrides(room.visibilityOverrides, candidate) : room.visibilityOverrides;
   const visibilityOverrides = oldOverrides &&
-    Object.fromEntries(Object.entries(oldOverrides).filter(([key]) => allowed.has(key)));
-  const removedHidden = new Set(Object.entries(oldOverrides ?? {})
-    .filter(([target, mode]) => mode === 'hide' && !allowed.has(target)).map(([target]) => target));
+    Object.fromEntries(Object.entries(oldOverrides).filter(([key]) => allowed.has(key) && !replacedPoints.has(key)));
+  const removedHidden = new Set([...replacedPoints, ...Object.entries(oldOverrides ?? {})
+    .filter(([target, mode]) => mode === 'hide' && !allowed.has(target)).map(([target]) => target)]);
   const memory = remapRoutes
     ? bindLegacyMemory(room.mapMemory, candidate, {remapRoutes, bindUnkeyed: false})
     : room.mapMemory;
   const mapMemory = forgetHiddenTargets(memory, removedHidden);
-  const edited = {...room, mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells,
-    routes: candidate.routes, marks: candidate.marks, pois: candidate.pois, masterLines: candidate.masterLines,
+  const edited = {...room, ...(candidate.authorSave && {authorSave:candidate.authorSave}), mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells,
+    routes: candidate.routes, marks: candidate.marks, pois: candidatePois, fieldPermissions, masterLines: candidate.masterLines,
     mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId, state};
   return remember(edited, room.state.position, new Set([...shownTargets(room), ...shownTargets(edited)]));
 }
@@ -97,8 +137,9 @@ export function resolveRoomEdit(room, recovery) {
 export function reopenedRoom(room, candidate, legacyMatch) {
   const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;
   const upgradeMasterLines = room.masterLines === undefined && candidate.masterLines !== undefined;
-  const pois = upgradeArtwork ? candidate.pois : refreshPoiLabels(room.pois, candidate.pois);
-  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois) return room;
+  const pois = upgradeArtwork ? identifyPoints(candidate.pois, room.pois) : refreshPoiDetails(room.pois, candidate.pois);
+  const authorSave = room.authorSave ?? candidate.authorSave;
+  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois && authorSave === room.authorSave) return room;
 
   const state = {...room.state, revision: room.state.revision + 1};
   const remapRoutes = upgradesRouteSections(room, candidate);
@@ -109,7 +150,7 @@ export function reopenedRoom(room, candidate, legacyMatch) {
     ...(remapRoutes && {visibilityOverrides: inheritRouteOverrides(room.visibilityOverrides, candidate)})
   } : {};
   const lastEditId = legacyMatch ? undefined : room.lastEditId;
-  const reopened = {...room, ...artwork, state, pois, lastEditId,
+  const reopened = {...room, ...artwork, state, pois, authorSave, lastEditId,
     masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
   return remember(reopened, state.position, shownTargets(reopened));
 }
@@ -124,14 +165,18 @@ function visibilityTargets(room) {
 
 const stripVisibilityKey = ({visibilityKey, ...publicArtwork}) => publicArtwork;
 
-function refreshPoiLabels(previous, candidate) {
+function refreshPoiDetails(previous, candidate) {
   let updated;
   for (const [cell, points] of previous) {
     const incoming = candidate.get(cell);
     if (!incoming?.length) continue;
     const relabelled = points.map(point => {
-      const label = incoming.find(p => p.icon === point.icon && p.discovery === point.discovery)?.label;
-      return label && label !== point.label ? {...point, label} : point;
+      const next = incoming.find(p => p.visibilityKey === point.visibilityKey && p.icon === point.icon && p.discovery === point.discovery);
+      if (!next) return point;
+      const label = next.label ?? point.label;
+      const authorFields = next.authorFields ?? point.authorFields;
+      return label !== point.label || JSON.stringify(authorFields) !== JSON.stringify(point.authorFields)
+        ? {...point, label, authorFields} : point;
     });
     if (relabelled.some((point, index) => point !== points[index])) {
       updated ??= new Map(previous);
@@ -141,8 +186,19 @@ function refreshPoiLabels(previous, candidate) {
   return updated ?? previous;
 }
 
-function pointArtwork({q, r, icon, fill, label, visibilityKey}) {
-  return {q, r, icon, fill, ...(label && {label}), ...(visibilityKey && {visibilityKey})};
+function pointArtwork(point) {
+  const {q, r, icon, fill, label, visibilityKey} = point;
+  const noteId = noteIdOf(point);
+  return {q, r, icon, fill, ...(label && {label}), ...(visibilityKey && {visibilityKey}), ...(noteId && {noteId})};
+}
+
+function projectPoint(point, source, permissions, master = false) {
+  const noteId = source ? noteIdOf(source) : point.noteId;
+  const open = (noteId && permissions?.[noteId]) || [];
+  const fields = Object.fromEntries(Object.entries(source?.authorFields ?? {})
+    .filter(([field]) => master || open.includes(field)));
+  return {...point, ...(noteId && {noteId}), ...(Object.keys(fields).length && {fields}),
+    ...(master && open.length && {openFields: open})};
 }
 
 function localArtwork(room, position) {
@@ -217,8 +273,9 @@ export function roomView(room, master, linkOrigin) {
   const view = {...viewOf(cells, state, master), visibilityMode};
   if (master) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
-    return {...view, pois: [...pois.values()].flat().map(pointArtwork), marks: room.marks, routes: room.routes,
-      playerPath, playerUrl, history, visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
+    return {...view, pois: [...pois.values()].flat().map(point =>
+      projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
+      playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey);
@@ -233,10 +290,14 @@ export function roomView(room, master, linkOrigin) {
     view.rememberedKeys = mergeMemory(view, room.mapMemory, room.visibilityOverrides ?? {});
   }
   for (const group of ['pois', 'marks', 'routes']) {
-    const items = view[group].map(stripVisibilityKey);
+    const pointsById = group === 'pois' ? new Map([...pois.values()].flat().map(point => [noteIdOf(point), point])) : null;
+    const items = view[group].map(item => {
+      if (!pointsById) return stripVisibilityKey(item);
+      return stripVisibilityKey(projectPoint(item, item.noteId && pointsById.get(item.noteId), room.fieldPermissions));
+    });
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
-  return view;
+  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId})};
 }
 
 // The private editor export contains confirmed gameplay only. The map is
@@ -244,6 +305,196 @@ export function roomView(room, master, linkOrigin) {
 export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
   return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room), visibilityMode:room.visibilityMode ?? 'current'};
+}
+
+// Full backup is opt-in on the authenticated master endpoint. Keep
+// credentials and the in-flight move out of the recoverable state.
+function canonicalMasterMap({schema, version, generation, map, counters, ui}) {
+  return {schema, version, ...(generation !== undefined && {generation}), map, counters, ui};
+}
+
+// The master document is already stored and exported. Refer to its exact text
+// for matching point descriptions, which can be much larger than the artwork.
+export function compactPointDescriptions(points, save) {
+  const notes = save?.map?.gmNotesByHexKey;
+  if (!notes) return points;
+  return points.map(point => {
+    const {description, ...authorFields} = point.authorFields ?? {};
+    if (description === undefined || notes[key(point)] !== description) return point;
+    return {...point, descriptionFromSave:true, authorFields:Object.keys(authorFields).length ? authorFields : undefined};
+  });
+}
+
+export function needsPointDescriptions(room, guestView) {
+  const visible = guestView && new Set(guestView.pois.map(point => point.noteId));
+  return [...room.pois.values()].some(points => points.some(point => {
+    if (!point.descriptionFromSave || point.authorFields?.description) return false;
+    const id = noteIdOf(point);
+    return !visible || (visible.has(id) && room.fieldPermissions?.[id]?.includes('description'));
+  }));
+}
+
+export function hydratePointDescriptions(room, save = room.authorSave) {
+  if (!needsPointDescriptions(room)) return room;
+  return {...room, pois:new Map([...room.pois].map(([hex, points]) => [hex, points.map(point => {
+    if (!point.descriptionFromSave || point.authorFields?.description) return point;
+    const description = save?.map?.gmNotesByHexKey?.[hex];
+    if (typeof description !== 'string' || !description.trim()) throw new Error('Saved point description unavailable');
+    return {...point, authorFields:{...point.authorFields, description}};
+  })]))};
+}
+
+export async function confirmedMasterBackup(room, digestMap) {
+  const snapshot = {
+    ...confirmedRoomSnapshot(room),
+    recovery: {
+      version: 1,
+      mapDigest: room.mapDigest,
+      mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
+      visibilityOverrides: room.visibilityOverrides ?? {},
+      fieldPermissions: room.fieldPermissions ?? {},
+      pointIdentities: Object.fromEntries([...room.pois.values()].flat()
+        .filter(point => point.visibilityKey).map(point => [point.visibilityKey, noteIdOf(point)])),
+      artwork: {cells: [...room.cells.values()], pois: compactPointDescriptions([...room.pois.values()].flat(), room.authorSave),
+        routes: room.routes, marks: room.marks, masterLines: room.masterLines,
+        crossingArtworkVersion: room.crossingArtworkVersion},
+      detachedRecords: room.detachedMasterRecords ?? []
+    }
+  };
+  return {...snapshot, backupSeal: await backupSeal(room, snapshot, digestMap)};
+}
+
+// Binds the confirmed state to its room and protects against accidental
+// truncation or edits to a backup. Access still requires current master authority.
+const backupSeal = (room, snapshot, digestMap) => digestMap(['vtt-master-backup-v1', room.masterKey, snapshot]);
+
+export function currentMasterDocument(room) {
+  return {
+    snapshot: confirmedRoomSnapshot(room),
+    ...(room.authorSave && {save: {...room.authorSave, ui: {...room.authorSave.ui, isMapRotated:room.state.rotated}}}),
+    detachedRecords: room.detachedMasterRecords ?? []
+  };
+}
+
+function mapObjectNameKeys(map, room) {
+  const keys = new Set(Object.keys(map.editorNames ?? {}).filter(name =>
+    name.startsWith('rapid:') || name.startsWith('waterfall:')));
+  for (const road of map.roads ?? []) {
+    if (road.segments?.length) keys.add('road:' + road.id);
+  }
+  for (const sea of map.seas ?? []) keys.add('sea:' + sea.id);
+  for (const obstacle of map.obstacles ?? []) keys.add('obstacle:' + obstacle.id);
+  for (const crossing of map.crossings ?? []) keys.add('crossing:' + crossing.key);
+  for (const route of room.routes) {
+    if (route.kind !== 'rapid' || !route.visibilityKey) continue;
+    const [, riverId, edge] = route.visibilityKey.split(':');
+    if (edge) keys.add('rapid:' + riverId + ':' + edge.replace(/d/g,'.').replace(/_/g,'|'));
+  }
+  const waterfalls = room.marks.filter(mark => mark.kind === 'waterfall');
+  for (const river of map.rivers ?? []) {
+    for (const vertex of river.vertexPath ?? []) {
+      if (waterfalls.some(mark => Math.hypot(mark.x - vertex.x, mark.y - vertex.y) < 1e-7)) {
+        keys.add('waterfall:' + vertex.key);
+      }
+    }
+  }
+  return keys;
+}
+
+function pointsByLocator(room) {
+  return new Map([...room.pois.values()].flat().filter(point => point.visibilityKey)
+    .map(point => [pointSourceLocator(point.visibilityKey), point]));
+}
+
+function samePointBindings(atLiveHex = [], atRestoredHex = []) {
+  const liveIds = new Set(atLiveHex.map(noteIdOf));
+  const restoredIds = new Set(atRestoredHex.map(noteIdOf));
+  return liveIds.size === restoredIds.size && [...liveIds].every(id => restoredIds.has(id));
+}
+
+function detachedRecordKey({kind, key, value, pointIds}) {
+  if (pointIds?.length) return JSON.stringify([kind, 'points', pointIds]);
+  // Older backups have no point identity. Match identical records while
+  // preserving distinct texts at the same former location.
+  const contents = typeof value === 'string' ? value : [value?.ru, value?.en];
+  return JSON.stringify([kind, 'contents', key, contents]);
+}
+
+function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached) {
+  const next = {...savedMap};
+  const latest = liveRoom.authorSave.map;
+  const detached = new Map(firstDetached.map(record => [detachedRecordKey(record), record]));
+  const restoredPointLocators = new Map([...pointsByLocator(restoredRoom)]
+    .map(([locator, point]) => [noteIdOf(point), locator]));
+  const livePoints = pointsByLocator(liveRoom);
+  const oldObjects = mapObjectNameKeys(savedMap, restoredRoom);
+  const liveObjects = mapObjectNameKeys(latest, liveRoom);
+  const namesTransferred = new Set();
+  for (const kind of ['gmNotesByHexKey', 'editorNames']) {
+    const values = {...savedMap[kind]};
+    for (const [locator, value] of Object.entries(latest[kind] ?? {})) {
+      const hexNote = kind === 'gmNotesByHexKey';
+      const point = locator.startsWith('poi:') || locator.startsWith('waterPoi:');
+      const livePoint = !hexNote && point ? livePoints.get(locator) : undefined;
+      // A hex note also supplies the author description of its points. Keep a
+      // newer note separate if restoring different points with their old grants.
+      const sameLocation = hexNote ? restoredRoom.cells.has(locator) &&
+        samePointBindings(liveRoom.pois.get(locator), restoredRoom.pois.get(locator))
+        : !point && oldObjects.has(locator) && liveObjects.has(locator);
+      const target = sameLocation ? locator :
+        livePoint ? restoredPointLocators.get(noteIdOf(livePoint)) : undefined;
+      if (target !== undefined) {
+        if (JSON.stringify(value) === JSON.stringify(values[target])) continue;
+        values[target] = value;
+        if (kind === 'editorNames') namesTransferred.add(target);
+      } else {
+        const points = hexNote ? liveRoom.pois.get(locator) ?? [] : livePoint ? [livePoint] : [];
+        const pointIds = [...new Set(points.map(point => point.sourceId ?? noteIdOf(point)).filter(Boolean))].sort();
+        const record = {kind, key:locator, value, ...(pointIds.length && {pointIds})};
+        detached.set(detachedRecordKey(record), record);
+      }
+    }
+    if (Object.keys(values).length) next[kind] = values;
+  }
+  return {map:next, detachedMasterRecords:[...detached.values()], namesTransferred};
+}
+
+export async function applyMasterBackup(room, request, digestMap, poiPaths) {
+  const {snapshot, save, expectedRevision, policy} = request ?? {};
+  if (expectedRevision !== room.state.revision) return {status:409, code:'room-changed'};
+  if (!['replace-all', 'keep-newer'].includes(policy) || !snapshot?.recovery || save?.schema !== 'hexcrawl-map' ||
+      !Number.isSafeInteger(snapshot.revision) || snapshot.revision >= expectedRevision || snapshot.mapMode !== room.state.mapMode || readMapMode(save) !== snapshot.mapMode) {
+    return {status:400, code:'invalid-backup'};
+  }
+  const {backupSeal: seal, ...confirmed} = snapshot;
+  const {recovery} = confirmed;
+  if (recovery.version !== 1 || typeof seal !== 'string' || seal !== await backupSeal(room, confirmed, digestMap) ||
+      recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return {status:400, code:'invalid-backup'};
+  if (policy === 'keep-newer' && !room.authorSave) return {status:409, code:'master-document-unavailable'};
+
+  const state = {position:confirmed.position, revision:room.state.revision + 1, rotated:confirmed.rotated,
+    mapMode:confirmed.mapMode, proposal:null};
+  const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
+    playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
+    notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, mapMemory:recovery.mapMemory,
+    visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths), save);
+  let map = save.map;
+  let detachedMasterRecords = recovery.detachedRecords ?? [];
+  if (policy === 'keep-newer') {
+    const merged = mergeNewerMasterRecords(map, room, restored, [...detachedMasterRecords, ...(room.detachedMasterRecords ?? [])]);
+    ({map, detachedMasterRecords} = merged);
+    const currentPoints = new Map([...room.pois.values()].flat().map(point => [noteIdOf(point), point]));
+    restored.pois = new Map([...restored.pois].map(([hex, points]) => [hex, points.map(({descriptionFromSave: _previousDescription, ...point}) => {
+      const locator = pointSourceLocator(point.visibilityKey);
+      const current = currentPoints.get(noteIdOf(point));
+      const name = current && merged.namesTransferred.has(locator) ? current.authorFields?.name : point.authorFields?.name;
+      const authorFields = readPointFields({name, description:map.gmNotesByHexKey?.[hex]});
+      return {...point, authorFields};
+    })]));
+    restored.mapDigest = await digestMap([state.mapMode, map]);
+  }
+  const restoredSave = canonicalMasterMap({...save, map, ui:{...save.ui, isMapRotated:state.rotated}});
+  return {room:{...restored, authorSave:restoredSave, detachedMasterRecords}};
 }
 
 export function confirmedMasterView(room) {
@@ -269,6 +520,21 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     if (!master || action.revision !== room.state.revision ||
         !['current', 'remembered'].includes(action.mode)) return null;
     return {...room, visibilityMode: action.mode, state: {...room.state, revision: room.state.revision + 1}};
+  }
+  if (action.kind === 'set-poi-fields') {
+    if (!master || action.revision !== room.state.revision || !Array.isArray(action.fields) ||
+        action.fields.some(field => !pointFields.includes(field)) || typeof action.open !== 'boolean') return null;
+    const point = [...room.pois.values()].flat().find(point => noteIdOf(point) === action.noteId);
+    if (!point || !action.fields.length || action.fields.some(field => !point.authorFields?.[field])) return null;
+    const fieldPermissions = {...room.fieldPermissions};
+    const fields = new Set(fieldPermissions[action.noteId] ?? []);
+    for (const field of action.fields) {
+      if (action.open) fields.add(field);
+      else fields.delete(field);
+    }
+    if (fields.size) fieldPermissions[action.noteId] = [...fields];
+    else delete fieldPermissions[action.noteId];
+    return {...room, fieldPermissions, state: {...room.state, revision: room.state.revision + 1}};
   }
   if (action.kind === 'set-object-visibility') {
     if (!master || action.revision !== room.state.revision ||
@@ -320,7 +586,10 @@ export function restoreRoom(snapshot, poiPaths) {
   const legacyFordMarks = crossingArtworkVersion < 4 ? marks : undefined;
   const visibilityOverrides = Object.fromEntries(Object.entries(snapshot.visibilityOverrides ?? {})
     .filter(([key, value]) => isVisibilityKey(key) && ['show', 'hide'].includes(value)));
-  const room = {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const notesRoomId = typeof snapshot.notesRoomId === 'string' && /^[0-9a-f]{64}$/.test(snapshot.notesRoomId) ? snapshot.notesRoomId : undefined;
+  const fieldPermissions = Object.fromEntries(Object.entries(snapshot.fieldPermissions ?? {})
+    .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
+  const room = {state, cells, history, notesRoomId, fieldPermissions, authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,
@@ -333,7 +602,7 @@ function readCrossingArtworkVersion(value) {
   return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 0;
 }
 
-function readPois(supplied, cells, paths) {
+function readPois(supplied, cells, paths, descriptions, sourceIds) {
   const points = new Map();
   if (!Array.isArray(supplied)) return points;
   for (const point of supplied) {
@@ -344,7 +613,14 @@ function readPois(supplied, cells, paths) {
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
-    atHex.push({q, r, icon, fill, ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    const descriptionFromSave = descriptions === undefined && point.descriptionFromSave === true;
+    const authorFields = readPointFields(descriptions === undefined ? point.authorFields
+      : {name:point.authorFields?.name, description:descriptions[key]});
+    const source = sourceIds === undefined ? point.sourceId : sourceIds[pointSourceLocator(visibilityKey)];
+    const sourceId = typeof source === 'string' && pointSourceIdPattern.test(source) ? source : undefined;
+    const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
+      ? point.noteId : undefined;
+    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

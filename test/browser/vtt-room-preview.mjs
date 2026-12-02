@@ -213,7 +213,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
     assert.equal(before.mapMode, mode);
     const editorIcons = await editor.locator('[data-engraved-poi]').evaluateAll(markers => markers.map(marker => [
@@ -229,7 +230,11 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const verifyPoi = async (view, expected) => {
       const icons = expected ? editorIcons.filter(([key]) => key === expected) : [];
       assert.equal(icons.length, expected ? 1 : 0);
-      assert.deepEqual(view.pois, icons.map(([key, icon, fill, label]) => {
+      const artwork = view.pois.map(({noteId, ...point}) => {
+        assert.match(noteId, /^[0-9a-f-]{36}$/i);
+        return point;
+      });
+      assert.deepEqual(artwork, icons.map(([key, icon, fill, label]) => {
         const [q, r] = key.split(',').map(Number);
         return {q, r, icon, fill, label};
       }));
@@ -389,6 +394,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     await waitPosition('0,0');
     await Promise.all(pages.map(page => page.locator('[data-proposal]').waitFor({state: 'detached'})));
     const after = await snapshotPlayer();
+    assert.equal(after.notesRoomId, before.notesRoomId);
     const fogAfter = await verifyMasterFog();
     assert.ok(fogAfter.seen > 0, 'the confirmed journey leaves some hexes in past vision');
     await verifyPoi(after, mode === 'mythic' ? null : '0,0');

@@ -465,3 +465,47 @@ test('legacy route overrides survive section upgrade and adjacent sections can c
   assert.equal(await visibility(auto, 'hide', ['river:1']), null, 'the obsolete whole-route key is no longer a target');
   assert.ok(!JSON.stringify(roomView(auto, false)).includes('visibilityKey'));
 });
+
+test('point fields stay private independently of visibility and do not carry over to a replacement', async () => {
+  const icon = '/poi/v2/land/village.svg';
+  const target = 'poi:village';
+  const point = {q:0, r:0, icon, fill:'#112233', visibilityKey:target, discovery:'passage',
+    authorFields:{name:'First village', description:'Private landmark '.repeat(300)}};
+  const fixture = {state:{position:{q:0,r:0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
+    cells:[{q:0,r:0,biome:null,height:1,water:null}], history:['0,0'], masterKey:'m'.repeat(32),
+    playerPath:'/play/' + 'p'.repeat(22), mapDigest:'0'.repeat(64), crossingArtworkVersion:6, routes:[], marks:[], pois:[point]};
+  const original = restoreRoom(fixture, new Set([icon]));
+  const guestPoint = room => roomView(room, false).pois[0];
+  const step = (room, kind, rest, master = true) => nextRoom(room, {kind, revision:room.state.revision, ...rest}, master, {});
+  const noteId = guestPoint(original).noteId;
+  assert.equal(guestPoint(original).fields, undefined);
+  const fields = {noteId, fields:['name'], open:true};
+  assert.equal(await step(original, 'set-poi-fields', fields, false), null);
+  const opened = await step(original, 'set-poi-fields', fields);
+  assert.deepEqual(guestPoint(opened).fields, {name:'First village'});
+  const expanded = await step(opened, 'set-poi-fields', {...fields, fields:['description']});
+  assert.equal(guestPoint(expanded).fields.description, point.authorFields.description);
+  const hidden = await step(opened, 'set-object-visibility', {targets:[target], visibility:'hide'});
+  const remembered = await step(hidden, 'set-visibility-mode', {mode:'remembered'});
+  assert.equal(guestPoint(remembered), undefined);
+  const restored = restoreRoom(serialiseRoom(remembered), new Set([icon]));
+  const shown = await step(restored, 'set-object-visibility', {targets:[target], visibility:'show'});
+  assert.equal(guestPoint(shown).noteId, noteId);
+  assert.deepEqual(guestPoint(shown).fields, {name:'First village'});
+  const deleted = editedRoom(shown, {...shown, pois:new Map()}, shown.state.revision);
+  const recreated = editedRoom(deleted, {...deleted, pois:new Map([['0,0',[point]]])}, deleted.state.revision);
+  assert.notEqual(guestPoint(recreated).noteId, noteId);
+  assert.equal(guestPoint(recreated).fields, undefined);
+
+  const sameSlot = {...point, sourceId:'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
+  const replacedInOneEdit = editedRoom(shown, {...shown, pois:new Map([['0,0',[sameSlot]]])}, shown.state.revision);
+  assert.notEqual(guestPoint(replacedInOneEdit).noteId, noteId);
+  assert.equal(guestPoint(replacedInOneEdit).fields, undefined);
+  assert.equal(replacedInOneEdit.visibilityOverrides[target], undefined, 'new object does not inherit force-show');
+  const storedReplacement = restoreRoom(serialiseRoom(replacedInOneEdit), new Set([icon]));
+  const replacementId = guestPoint(storedReplacement).noteId;
+  assert.equal(guestPoint(storedReplacement).sourceId, undefined, 'the editor placement ID remains private');
+  const renamed = {...sameSlot, authorFields:{name:'Renamed village'}};
+  const renamedRoom = editedRoom(storedReplacement, {...storedReplacement, pois:new Map([['0,0',[renamed]]])}, storedReplacement.state.revision);
+  assert.equal(guestPoint(renamedRoom).noteId, replacementId, 'editing an existing object preserves its identity');
+});

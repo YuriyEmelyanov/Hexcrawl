@@ -54,6 +54,7 @@ import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engrav
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
+import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
 import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 import {forestFamily} from './rendering/forestStyle';
@@ -522,11 +523,15 @@ function VttPlayerArtwork({view, transform}: {view?: RoomArtwork; transform: str
 
 const VTT_FOG_OPACITY = {current: 0, earlier: .24, unseen: .52, hidden: .7} as const;
 type VttVisibilityStatus = keyof typeof VTT_FOG_OPACITY;
+const vttPoiSourceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
+type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRestorePolicy = 'replace-all' | 'keep-newer';
+type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
+type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
@@ -541,7 +546,9 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
 
 function isVttMasterSave(value: unknown): value is VttMasterSave {
   return isRecord(value) && value.version === 1 && typeof value.masterKey === 'string' &&
-    /^[A-Za-z0-9_-]{32}$/.test(value.masterKey) && isVttSnapshot(value.snapshot);
+    /^[A-Za-z0-9_-]{32}$/.test(value.masterKey) && isVttSnapshot(value.snapshot) &&
+    (value.snapshot.recovery === undefined || (isRecord(value.snapshot.recovery) && value.snapshot.recovery.version === 1 &&
+      typeof value.snapshot.backupSeal === 'string' && /^[0-9a-f]{64}$/.test(value.snapshot.backupSeal)));
 }
 
 type HexcrawlSaveData = {
@@ -568,6 +575,7 @@ type HexcrawlSaveData = {
     nextSeaId?: number;
     editorNames?: EditorNames;
     poiDiscovery?: DiscoveryMap;
+    vttPoiSourceIds?: Record<string, string>;
     gmNotesByHexKey?: Record<string, string>;
     terrainByHexKey: Record<string, HexTerrainData>;
     waterPoiByHexKey?: Record<string, WaterPoiKind>;
@@ -1048,6 +1056,15 @@ function assertHexcrawlSaveData(value: unknown): asserts value is ValidatedHexcr
     kingdoms: (map, version) => validateKingdomLayers(map, getHexEdgeKeys, version >= 5)
   });
   const data=value as HexcrawlSaveData;
+  if (data.map.vttPoiSourceIds !== undefined) {
+    const ids = data.map.vttPoiSourceIds;
+    const live = poiNameLocators({regions:data.map.regions, waterPoiByKey:new Map(Object.entries(data.map.waterPoiByHexKey??{}))});
+    if (!isRecord(ids) || Array.isArray(ids) || Object.entries(ids).some(([key, id]) =>
+      !live.has(key) || typeof id !== 'string' || !vttPoiSourceIdPattern.test(id)) ||
+      new Set(Object.values(ids)).size !== Object.keys(ids).length) {
+      throw new SaveValidationError('map.vttPoiSourceIds', 'invalid or missing point identity');
+    }
+  }
   if (data.map.crowsEnvironmentByHex !== undefined && !validCrowsEnvironmentByHex(data.map.crowsEnvironmentByHex,
     actualHexKeys({regions:data.map.regions,hexTerrainByKey:new Map(Object.entries(data.map.terrainByHexKey))}))) {
     throw new SaveValidationError('map.crowsEnvironmentByHex','invalid environment trait or missing hex');
@@ -1191,6 +1208,7 @@ function splitImportedRegions(data: ValidatedHexcrawlSaveData): ValidatedHexcraw
   const imported:ValidatedHexcrawlSaveData={...data,map:{...map,regions,roads,rivers,kingdoms,tags,knave,
     physicalGrid:map.physicalGrid && remapDetail(map.physicalGrid),
     poiDiscovery:map.poiDiscovery && rekey(map.poiDiscovery,'map.poiDiscovery'),
+    vttPoiSourceIds:map.vttPoiSourceIds && rekey(map.vttPoiSourceIds,'map.vttPoiSourceIds'),
     crowsSettlements:map.crowsSettlements && {...map.crowsSettlements,
       byPoi:rekey(map.crowsSettlements.byPoi,'map.crowsSettlements.byPoi'),
       standaloneByPoi:map.crowsSettlements.standaloneByPoi && rekey(map.crowsSettlements.standaloneByPoi,'map.crowsSettlements.standaloneByPoi')},
@@ -1444,14 +1462,20 @@ function scopedGeometryBoundary(map:OneMileDocumentMap,state:Detail1State){
  // This outward envelope changes no road/rail width or physical calibration.
  return prepareGeometryRefinementBoundary({...refinementSourceInput(map,state,refinement.riverPlan),widths,lakeInputs:geometryLakeInputs(map,state.grid.origin),roadPaddingMiles:detailSourcePixelToWorld({x:14,y:0}).x},refinement);
 }
-function withPoiDiscovery(before: MapSnapshot, after: MapSnapshot, moves: ReadonlyMap<string,string|null> = new Map(), creationMode?: GenerationMode): MapSnapshot {
+function reconcilePoiMetadata(before: MapSnapshot, after: MapSnapshot, moves: ReadonlyMap<string,string|null> = new Map(), creationMode?: GenerationMode): MapSnapshot {
   const previous = poiNameLocators(before);
   const live = poiNameLocators(after);
   const values: DiscoveryMap = {};
+  const sourceIds: Record<string,string> = {};
   const moved = new Map([...moves].map(([from,to]) => [to, from]));
   const regions = new Map(after.regions.map(region => [region.id, region]));
   for (const owner of live) {
     const source = moved.get(owner) ?? owner;
+    const identity = previous.has(source) ? before.vttPoiSourceIds?.[source] : undefined;
+    if (identity) sourceIds[owner] = identity;
+    else if (!previous.has(source) && creationMode !== undefined && typeof crypto.randomUUID === 'function') {
+      sourceIds[owner] = crypto.randomUUID();
+    }
     const existing = source === owner ? after.poiDiscovery?.[owner] : before.poiDiscovery?.[source];
     if (existing) values[owner] = existing;
     else if (!previous.has(source)) {
@@ -1470,8 +1494,9 @@ function withPoiDiscovery(before: MapSnapshot, after: MapSnapshot, moves: Readon
       values[owner] = assignDiscovery(kind ?? 'none', after.generation.masterSeed, owner);
     }
   }
-  if (!after.poiDiscovery && !Object.keys(values).length) return after;
-  return {...after, poiDiscovery: values};
+  const discovery = after.poiDiscovery || Object.keys(values).length ? {poiDiscovery:values} : {};
+  const identities = after.vttPoiSourceIds || Object.keys(sourceIds).length ? {vttPoiSourceIds:sourceIds} : {};
+  return {...after, ...discovery, ...identities};
 }
 
 function crowsLandPoiKinds(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>) {
@@ -1504,7 +1529,7 @@ function retainCrowsSettlements(map: MapSnapshot, moves: ReadonlyMap<string, str
 }
 
 function prepareSourceTransition(before:MapSnapshot,candidate:MapSnapshot,moves:ReadonlyMap<string,string|null>=new Map(),permittedScopeRemovals:GeometryScopeRemovalIntent={},creationMode?:GenerationMode):MapSnapshot{
- candidate=retainCrowsSettlements(withPoiDiscovery(before,candidate,moves,creationMode),moves);
+ candidate=retainCrowsSettlements(reconcilePoiMetadata(before,candidate,moves,creationMode),moves);
  if (candidate.crowsEnvironmentByHex) candidate={...candidate,crowsEnvironmentByHex:retainedCrowsEnvironment(candidate)};
  const layer=before.physicalGrid;
  if(!layer?.geometryRefinement)return candidate;
@@ -2408,6 +2433,7 @@ type MapSnapshot = {
   tags?: TagState;
   editorNames: EditorNames;
   gmNotesByHexKey: Record<string, string>;
+  vttPoiSourceIds?: Record<string, string>;
   generation: GenerationState;
   kingdoms?: Kingdom[];
   obstacles?: EditableObstacle[];
@@ -12586,6 +12612,7 @@ export function App() {
   const importInFlight = useRef(Boolean(vttPreview));
   const [isImporting, setIsImporting] = useState(Boolean(vttPreview));
   const discoveries = useRef<DiscoveryMap>({});
+  const vttPoiSourceIds = useRef<Record<string, string>>({});
   const [gmNotesByHexKey, setGmNotesByHexKey] = useState<Record<string, string>>({});
   const notesMapRef = useRef(gmNotesByHexKey);
   notesMapRef.current = gmNotesByHexKey;
@@ -13160,7 +13187,7 @@ export function App() {
     const snapshot: MapSnapshot = {
       physicalGrid:physicalGridRef.current,
       ...seaIdentityRef.current,
-        poiDiscovery:{...discoveries.current},world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:structuredClone(knaveRef.current),editorNames:structuredClone(editorNamesRef.current),tags:structuredClone(tagsRef.current),
+        poiDiscovery:{...discoveries.current},vttPoiSourceIds:{...vttPoiSourceIds.current},world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:structuredClone(knaveRef.current),editorNames:structuredClone(editorNamesRef.current),tags:structuredClone(tagsRef.current),
       gmNotesByHexKey: {...notesMapRef.current},
         generation: cloneGenerationState(activeGenerationBefore.current ?? generationRef.current),
         kingdoms, obstacles, nextObstacleId, riverFeatures:riverFeatureOverrides,nextRiverId,
@@ -14040,7 +14067,7 @@ export function App() {
       const snapshot: MapSnapshot = {
         physicalGrid:physicalGridRef.current,
       ...seaIdentityRef.current,
-        poiDiscovery:{...discoveries.current},world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:structuredClone(knaveRef.current),editorNames:structuredClone(editorNamesRef.current),tags:structuredClone(tagsRef.current),
+        poiDiscovery:{...discoveries.current},vttPoiSourceIds:{...vttPoiSourceIds.current},world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:structuredClone(knaveRef.current),editorNames:structuredClone(editorNamesRef.current),tags:structuredClone(tagsRef.current),
       gmNotesByHexKey: {...notesMapRef.current},
         generation: cloneGenerationState(activeGenerationBefore.current ?? generationRef.current),
         kingdoms, obstacles, nextObstacleId, riverFeatures:riverFeatureOverrides,nextRiverId,
@@ -14100,7 +14127,7 @@ export function App() {
   };
 
 
-  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
+  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
   const captureDocument = (): DocumentSnapshot => ({ requiresFineAdaptation:fineLegacyRef.current,map: captureMap(), generationHistory: history, selectedHex,
     // Camera coordinates belong to the accepted document, not its detached
@@ -14150,7 +14177,7 @@ export function App() {
     preparedAutomaticSceneRef.current=null;updateAutomaticFineScene(nextScene);
     updatePhysicalGrid(map.physicalGrid);
     map=withLegacySeas(map);updateSeaIdentity(map);
-    discoveries.current=map.poiDiscovery??{};updateKnave(map.knave);
+    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);
     updateWorld(map.world);
     updateCrowsSettlements(map.crowsSettlements);
     updateCrowsEnvironment(retainedCrowsEnvironment(map));
@@ -14626,7 +14653,7 @@ export function App() {
       let catalog:KnaveCatalog;try{catalog=knaveGenerationCatalog();}catch{throw Error(language==='ru'?'Не удалось загрузить данные Knave 2e. Карта не изменена.':'Knave 2e data could not be loaded. Your map is unchanged.');}
       map=prepareKnaveGeneratedMap(map,catalog,poiNameLocators(checkpoint));
     }
-    if(generationMode==='classic'&&!kingdomJob)map=withPoiDiscovery(checkpoint,map);
+    if(generationMode==='classic'&&!kingdomJob)map=reconcilePoiMetadata(checkpoint,map);
     map=retainCrowsSettlements(map);
     if (map.crowsEnvironmentByHex) map={...map,crowsEnvironmentByHex:retainedCrowsEnvironment(map)};
     const sea=prepareSeaIdentity(captureMap(),map.hexTerrainByKey);
@@ -14697,7 +14724,7 @@ export function App() {
     const generationHistory = [...checkpoints, savedCheckpoint];
     recordTransaction(before, { ...captureDocument(), map, selectedHex: selection, generationHistory }, {preparedScene});
     setHistory(generationHistory);
-    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);return map;
+    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);return map;
   };
 
   const mutateKnaveContent=(owner:string,part:'primary'|'trait'|'both')=>{
@@ -14771,7 +14798,7 @@ export function App() {
     const map = withLegacySeas(backup.map);
     updatePhysicalGrid(map.physicalGrid);
     updateSeaIdentity(map);
-    discoveries.current=map.poiDiscovery??{};updateKnave(map.knave);
+    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);
     updateWorld(map.world);
     updateCrowsSettlements(map.crowsSettlements);
     updateCrowsEnvironment(retainedCrowsEnvironment(map));
@@ -15160,7 +15187,7 @@ export function App() {
     snapshot={...snapshot,poiDiscovery:retainedDiscoveryCheckpoint(snapshot),knave:retainedKnaveCheckpoint(snapshot)};
     checkedRiverMap(snapshot);
     if(exactWater){applyExactMap(snapshot);return;}
-    updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
+    updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};vttPoiSourceIds.current=snapshot.vttPoiSourceIds??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
     const retainedPoiNames=retainPoiNames(snapshot,editorNamesRef.current);
     updateTags(reconcileTags(tagsRef.current,snapshot,captureMap(),generationRef.current.masterSeed,false));
     restoreGeneration(snapshot.generation);
@@ -15955,6 +15982,12 @@ export function App() {
     };
   }, []);
 
+  const savedVttPoiIdentities = (map: MapSnapshot) => {
+    if (!Object.keys(map.vttPoiSourceIds ?? {}).length) return {};
+    const live = poiNameLocators(map);
+    const ids = Object.fromEntries(Object.entries(map.vttPoiSourceIds ?? {}).filter(([key]) => live.has(key)));
+    return Object.keys(ids).length ? {vttPoiSourceIds:ids} : {};
+  };
   const createSaveData = (doc=captureDocument()): HexcrawlSaveData => ({
     schema: HEXCRAWL_SAVE_SCHEMA,
     generation: cloneGenerationState(doc.map.generation),
@@ -15972,6 +16005,7 @@ export function App() {
       riverFeatures:structuredClone(doc.map.riverFeatures),
       tags:structuredClone(doc.map.tags??emptyTags()),
       ...(Object.keys(doc.map.poiDiscovery??{}).length?{poiDiscovery:{...doc.map.poiDiscovery}}:{}),
+      ...savedVttPoiIdentities(doc.map),
       gmNotesByHexKey: {...doc.map.gmNotesByHexKey},
       kingdoms:doc.map.kingdoms, obstacles:doc.map.obstacles,
       regions:doc.map.regions,
@@ -16000,6 +16034,12 @@ export function App() {
     }
   });
 
+  const [playerArchive, setPlayerArchive] = useState<PlayerArchive>();
+  const playerArchiveDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = playerArchiveDialog.current;
+    if (dialog && playerArchive && !dialog.open) dialog.showModal();
+  }, [playerArchive]);
   const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
@@ -16011,8 +16051,8 @@ export function App() {
   type LiveRoomView = {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
-    pois?: (AxialHex & {visibilityKey?: string; label?: string})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string;
+    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
+    visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -16031,6 +16071,12 @@ export function App() {
   const [vttConnected, setVttConnected] = useState(false);
   const [vttOffline, setVttOffline] = useState<VttRoomSnapshot>();
   const [vttImportIsOlder, setVttImportIsOlder] = useState(false);
+  const [vttBackupChoice, setVttBackupChoice] = useState<{
+    save: HexcrawlSaveData; layer: VttMasterSave; revision: number; hasLiveDocument: boolean;
+  }>();
+  const [vttRestorePolicy, setVttRestorePolicy] = useState<VttRestorePolicy>();
+  const [vttRestoreMessage, setVttRestoreMessage] = useState<'changed' | 'failed'>();
+
   const persistedVtt = useRef<{key: string; revision: number}>();
   const saveConfirmedVtt = async (key: string, snapshot: VttRoomSnapshot) => {
     if (persistedVtt.current?.key === key && persistedVtt.current.revision >= snapshot.revision) return;
@@ -16199,6 +16245,7 @@ export function App() {
       const fill = marker.querySelector('circle')!.getAttribute('fill');
       const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
         visibilityKey: vttPoiVisibilityKey(key, icon),
+        authorFields: {name: editorNamesRef.current[key]?.[language]},
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
       const image = marker.querySelector('image')!;
       const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];
@@ -16647,20 +16694,41 @@ export function App() {
     }
     setVttExportFailed(false);
     try {
-      const response = await fetch(new URL('/open', vttPreview.url), {headers: {authorization: 'Bearer ' + room.masterKey}});
+      const url = new URL('/open', vttPreview.url);
+      url.searchParams.set('backup', '1');
+      const response = await fetch(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
       if (!response.ok) throw new Error('Room snapshot unavailable');
       const snapshot: unknown = await response.json();
       if (!isVttSnapshot(snapshot)) throw new Error('Invalid room snapshot');
-      const {mapVersion, ...confirmed} = snapshot as VttRoomSnapshot & {mapVersion?: string};
+      const {mapVersion, ...confirmed} = snapshot;
       if (mapVersion !== room.mapVersion || snapshot.rotated !== (save.ui.isMapRotated === true)) {
         throw new Error('Room map is out of date');
       }
-      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot:confirmed}};
+      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot:snapshot.recovery ? snapshot : confirmed}};
       const blob = new Blob([JSON.stringify(privateSave, null, 2)], {type: 'application/json;charset=utf-8'});
       downloadBlob(blob, `${EXPORT_FILE_PREFIX}-vtt-master-${getTimestampForFilename()}.json`);
     } catch {
       setVttExportFailed(true);
     }
+  };
+
+  const readLiveMasterDocument = async (masterKey: string): Promise<VttMasterDocument | null> => {
+    if (!vttPreview) throw new Error('VTT unavailable');
+    const url = new URL('/open', vttPreview.url);
+    url.searchParams.set('document', '1');
+    const response = await fetch(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
+    if ([400, 401, 403, 404].includes(response.status)) return null;
+    if (!response.ok) throw new Error('Master room unavailable');
+    const value = await response.json() as VttMasterDocument;
+    if (!isVttSnapshot(value.snapshot) || typeof value.snapshot.mapVersion !== 'string') throw new Error('Invalid live revision');
+    if (value.save) assertHexcrawlSaveData(value.save);
+    return value;
+  };
+
+  const mapForLiveMaster = async (live: VttMasterDocument, fallback: HexcrawlSaveData) => {
+    const candidate = live.save ?? {...fallback, ui:{...fallback.ui, isMapRotated:live.snapshot.rotated}};
+    if (await vttMapVersion(candidate) !== live.snapshot.mapVersion) throw new Error('Current master map unavailable');
+    return candidate;
   };
 
   const resumeImportedVtt = async () => {
@@ -16675,6 +16743,31 @@ export function App() {
     }
     setVttLaunchStatus('pending');
     try {
+      if (layer.snapshot.recovery) {
+        const live = await readLiveMasterDocument(layer.masterKey);
+        if (!isCurrent()) return;
+        if (!live) {
+          vttPendingImport.current = undefined;
+          await writeVttMapDraft(vttPreview.url, save).catch(() => setVttCacheStatus('write-error'));
+          setVttLaunchStatus('invalid-save');
+          return;
+        }
+        const currentSave = await mapForLiveMaster(live, save);
+        if (!isCurrent()) return;
+        if (live.snapshot.revision > layer.snapshot.revision) {
+          assertHexcrawlSaveData(currentSave);
+          applySavedDocument(prepareSavedDocument(currentSave), false);
+        }
+        const currentRevision = documentRevision.current;
+        await finishImportedVtt(currentSave, layer, live.snapshot,
+          () => vttPendingImport.current === pending && documentRevision.current === currentRevision);
+        if (activeVttKey.current === layer.masterKey && live.snapshot.revision > layer.snapshot.revision) {
+          setVttBackupChoice({save, layer, revision:live.snapshot.revision, hasLiveDocument:!!live.save});
+          setVttRestorePolicy(undefined);
+          setVttRestoreMessage(undefined);
+        }
+        return;
+      }
       const response = await requestVttRoom(vttPreview.url, save, layer.snapshot.position, layer.masterKey, {verifyOnly:true});
       if (!isCurrent()) return;
       if ([400, 401, 403, 404, 409].includes(response.status)) {
@@ -16712,6 +16805,53 @@ export function App() {
     attachVttRoom(layer.masterKey);
     setVttImportIsOlder(restoredRevision > layer.snapshot.revision);
     setVttLaunchStatus('idle');
+  };
+
+  const applyVttBackupChoice = async () => {
+    const choice = vttBackupChoice;
+    if (!choice || !vttRestorePolicy || !vttPreview || vttCommand.current ||
+        activeVttKey.current !== choice.layer.masterKey) return;
+    const {masterKey} = choice.layer;
+    const revision = documentRevision.current;
+    const isCurrent = () => activeVttKey.current === masterKey && documentRevision.current === revision;
+    setVttCommandBusy(true);
+    vttCommand.current = true;
+    setVttRestoreMessage(undefined);
+    try {
+      const response = await fetch(new URL('/open', vttPreview.url), {
+        method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
+        body:JSON.stringify({restoreBackup:{save:choice.save, snapshot:choice.layer.snapshot,
+          expectedRevision:choice.revision, policy:vttRestorePolicy}}),
+        signal:AbortSignal.timeout(12000)
+      });
+      if (!isCurrent()) return;
+      const conflict = response.status === 409;
+      if (!conflict && !response.ok) throw new Error('Backup rejected');
+      const live = conflict ? await readLiveMasterDocument(masterKey) : await response.json() as VttMasterDocument;
+      if (!live || !isVttSnapshot(live.snapshot) || (!conflict && !live.save)) throw new Error('Restored document unavailable');
+      const candidate = await mapForLiveMaster(live, choice.save);
+      assertHexcrawlSaveData(candidate);
+      if (!isCurrent()) return;
+      applySavedDocument(prepareSavedDocument(candidate), false);
+      const appliedRevision = documentRevision.current;
+      const stillOpen = () => activeVttKey.current === masterKey && documentRevision.current === appliedRevision;
+      await cacheVttMap(candidate, masterKey, stillOpen, 'explicit', live.snapshot.revision, live.snapshot.mapVersion);
+      if (!stillOpen()) return;
+      await saveConfirmedVtt(masterKey, live.snapshot);
+      setVttRestorePolicy(undefined);
+      if (conflict) {
+        setVttBackupChoice({...choice, revision:live.snapshot.revision, hasLiveDocument:!!live.save});
+        setVttRestoreMessage('changed');
+      } else {
+        setVttBackupChoice(undefined);
+        setVttImportIsOlder(false);
+      }
+    } catch {
+      if (activeVttKey.current === masterKey) setVttRestoreMessage('failed');
+    } finally {
+      vttCommand.current = false;
+      setVttCommandBusy(false);
+    }
   };
 
   useEffect(() => {
@@ -16874,6 +17014,7 @@ export function App() {
     const selection=imported.ui.selectedHex;
     const after:DocumentSnapshot={
       map:{physicalGrid:imported.map.physicalGrid,world:imported.map.world,crowsSettlements:imported.map.crowsSettlements,crowsEnvironmentByHex:imported.map.crowsEnvironmentByHex,
+        vttPoiSourceIds:imported.map.vttPoiSourceIds,
         poiDiscovery:{...Object.fromEntries(Object.entries(imported.map.knave?.discoveryByPoi??{}).map(([key,value])=>[key,value.mode])),...imported.map.poiDiscovery},
         knave:imported.map.knave?{...imported.map.knave,discoveryByPoi:{}}:undefined,...riverData,...seaData,editorNames:imported.version>=8?structuredClone(imported.map.editorNames??{}):{},tags: imported.map.tags??emptyTags(),gmNotesByHexKey: Object.fromEntries(Object.entries(imported.map.gmNotesByHexKey ?? {}).filter(([,text]) => text !== '')), generation: imported.generation ?? createGenerationState(seed >>> 0), kingdoms:imported.map.kingdoms ?? [],...obstacleData,regions:imported.map.regions,
         candidateHexes:candidates,rivers:imported.map.rivers,roads:imported.map.roads,crossings:imported.map.crossings,
@@ -17001,7 +17142,13 @@ export function App() {
     let stage='read';
     try {
       const text=await readTextFile(file); stage='json';
-      const parsed:unknown=JSON.parse(text); stage='validation'; assertHexcrawlSaveData(parsed);
+      const parsed:unknown=JSON.parse(text);
+      stage='validation';
+      if (isPlayerArchive(parsed)) {
+        setPlayerArchive(readPlayerArchive(parsed));
+        return;
+      }
+      assertHexcrawlSaveData(parsed);
       stage='preparation';
       const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
       applySavedDocument(prepareSavedDocument(save), true);
@@ -17011,6 +17158,9 @@ export function App() {
       setVttView(undefined);
       setVttOffline(undefined);
       setVttImportIsOlder(false);
+      setVttBackupChoice(undefined);
+      setVttRestorePolicy(undefined);
+      setVttRestoreMessage(undefined);
       setVttConnected(false);
       setVttPlay(false);
       vttCachedRoom.current = undefined;
@@ -18859,6 +19009,11 @@ export function App() {
     : vttCommandError ? (language === 'ru'
       ? 'Не удалось подтвердить изменение в комнате. Проверьте соединение и повторите.'
       : 'Could not confirm the change in the room. Check your connection and retry.') : undefined;
+  const selectedVttPoint = !vttAsPlayer && vttSelection.length === 1
+    ? vttView?.pois?.find(point => point.visibilityKey === vttSelection[0])
+    : undefined;
+  const selectedVttFields = selectedVttPoint?.fields;
+  const openVttFields = selectedVttPoint?.openFields ?? [];
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       <strong>Hexcrawl</strong>
@@ -18875,6 +19030,35 @@ export function App() {
       {vttImportIsOlder && <p data-vtt-import-notice role="status">{language === 'ru'
         ? 'Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.'
         : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
+      {vttBackupChoice && vttBackupChoice.layer.masterKey === vttKey && <fieldset className="control-block vtt-backup-choice" data-vtt-backup-choice>
+        <legend>{language === 'ru' ? 'Применить старое сохранение' : 'Apply older save'}</legend>
+        <label><input type="radio" name="vtt-restore-policy" checked={vttRestorePolicy === 'replace-all'}
+          disabled={vttCommandBusy} onChange={() => setVttRestorePolicy('replace-all')}/>
+          {language === 'ru' ? 'Восстановить всё из JSON' : 'Restore everything from JSON'}</label>
+        <label><input type="radio" name="vtt-restore-policy" checked={vttRestorePolicy === 'keep-newer'}
+          disabled={vttCommandBusy || !vttBackupChoice.hasLiveDocument} onChange={() => setVttRestorePolicy('keep-newer')}/>
+          {language === 'ru' ? 'Сохранить более новые записи' : 'Keep newer notes'}</label>
+        <p>{language === 'ru' ? 'Карта и позиция вернутся к снимку. Первый вариант вернёт и записи из файла. Второй сохранит добавленные и изменённые записи мастера.'
+          : 'The map and party position return to the backup. The first option also restores the saved notes. The second keeps later master notes.'}</p>
+        {!vttBackupChoice.hasLiveDocument && <p>{language === 'ru'
+          ? 'Текущие записи комнаты недоступны для переноса.'
+          : 'The current room notes are unavailable for transfer.'}</p>}
+        {vttRestoreMessage && <p role="status" data-vtt-restore-message>{vttRestoreMessage === 'changed'
+          ? (language === 'ru' ? 'Комната обновилась. Проверьте новое состояние и снова выберите способ.' : 'The room changed. Check the current state and choose again.')
+          : (language === 'ru' ? 'Не удалось подтвердить восстановление. Сверьте текущее состояние комнаты.' : 'Could not confirm the restore. Check the current room state.')}</p>}
+        <div className="controls">
+          <button type="button" data-vtt-restore-confirm disabled={vttCommandBusy || !vttRestorePolicy}
+            onClick={() => void applyVttBackupChoice()}>{language === 'ru' ? 'Подтвердить' : 'Confirm'}</button>
+          <button type="button" className="secondary" data-vtt-restore-cancel disabled={vttCommandBusy}
+            onClick={() => {setVttBackupChoice(undefined);setVttRestorePolicy(undefined);setVttRestoreMessage(undefined);}}>
+            {language === 'ru' ? 'Отмена' : 'Cancel'}</button>
+        </div>
+      </fieldset>}
+      {!!vttView?.detachedRecords?.length && !vttAsPlayer && <details className="control-block" data-vtt-detached-records>
+        <summary>{language === 'ru' ? 'Записи без привязки к карте' : 'Notes without a map location'}</summary>
+        <ul>{vttView.detachedRecords.map((record, index) => <li key={JSON.stringify([record.kind, record.pointIds ?? [record.key, index]])}>
+          {typeof record.value === 'string' ? record.value : record.value[language]}</li>)}</ul>
+      </details>}
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
@@ -18922,6 +19106,30 @@ export function App() {
           <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
         </div>
       </div>}
+      {selectedVttPoint?.noteId && selectedVttFields && <section className="control-block" data-vtt-point-fields
+        aria-label={language === 'ru' ? 'Карточка точки' : 'Point details'}>
+        <strong>{selectedVttPoint.label}</strong>
+        {(['name', 'description'] as const).map(field => {
+          const text = selectedVttFields[field];
+          if (!text) return null;
+          const label = language === 'ru' ? (field === 'name' ? 'Название' : 'Описание')
+            : (field === 'name' ? 'Name' : 'Description');
+          const open = openVttFields.includes(field);
+          return <div key={field} className="vtt-point-field">
+            <p><strong>{label}</strong> {text}</p>
+            <button type="button" className="secondary" data-vtt-point-field={field} aria-pressed={open}
+              disabled={!vttReady || vttCommandBusy}
+              onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: [field], open: !open})}>
+              {open ? (language === 'ru' ? 'Закрыть поле' : 'Hide field') : (language === 'ru' ? 'Открыть поле' : 'Reveal field')}
+            </button>
+          </div>;
+        })}
+        {Object.keys(selectedVttFields).length > 1 && <button type="button" className="secondary"
+          disabled={!vttReady || vttCommandBusy}
+          onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: Object.keys(selectedVttFields), open: true})}>
+          {language === 'ru' ? 'Открыть все поля' : 'Reveal all fields'}
+        </button>}
+      </section>}
       <div className="control-block controls">
         <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
@@ -18942,6 +19150,21 @@ export function App() {
   );
   return (
     <EngravingLoading.Provider value={engravingLoading}>
+    {playerArchive && <dialog ref={playerArchiveDialog} className="vtt-player-archive" aria-labelledby="editor-player-archive-title"
+      onClose={() => setPlayerArchive(undefined)}>
+      <header><strong id="editor-player-archive-title">{language === 'ru' ? 'Сохранённая карта игрока' : 'Saved player map'}</strong>
+        <form method="dialog"><button className="secondary" type="submit">{language === 'ru' ? 'Закрыть' : 'Close'}</button></form>
+      </header>
+      <svg data-player-archive-map role="img" aria-label={language === 'ru' ? 'Сохранённая часть карты' : 'Saved part of the map'}
+        viewBox={playerArchiveFrame(playerArchive.map, vttGeometry.toPixel, vttGeometry.HEX_SIZE + 12).join(' ')}>
+        <VttPlayerArtwork view={playerArchive.map} transform={playerArchive.map.rotated ? 'rotate(90)' : ''}/>
+      </svg>
+      <ul data-player-archive-fields>{playerArchive.map.pois.filter(point => point.fields).map((point, index) =>
+        <li key={index}>{[point.fields?.name ?? point.label, point.fields?.description].filter(Boolean).join(' · ')}</li>
+      )}</ul>
+      <ul data-player-archive-notes>{playerArchive.notes.map((note, index) => <li key={index}>{note.text}</li>)}</ul>
+    </dialog>}
+
     <div className="app" onClickCapture={e=>{if(fineGate(e))poiClickGate(e);}} onChangeCapture={e=>{if(fineGate(e))poiSelectGate(e);}} onPointerDownCapture={finishBeforePointer} onKeyDownCapture={e=>{
       if(smallLakeDraft&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setSmallLakeDraft(null);setEditError(null);return;}
       if(fineDraftRef.current&&e.key==='Escape'&&!e.nativeEvent.isComposing){e.preventDefault();e.stopPropagation();cancelFineDraft();return;}

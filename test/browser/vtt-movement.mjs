@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 export async function clickVttNeighbor(page, direction) {
   const movement = page.locator('#movement, [data-vtt-movement]');
   if (await movement.getAttribute('aria-pressed') !== 'true') await movement.click();
+  // The guest's movement button is below the board on narrow screens.
+  // Playwright scrolls to that button before the coordinate click.
+  const guestBoard = page.locator('#map');
+  if (await guestBoard.count()) await guestBoard.scrollIntoViewIfNeeded();
 
   const point = await page.evaluate(dir => {
     const vectors = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
