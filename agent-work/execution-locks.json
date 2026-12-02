@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1476,
+  "revision": 1477,
   "state": "active",
   "owners": [
     {
@@ -24,31 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "run_id": "2026-12-02-reddit-defer-dnd-120503",
-      "claim_ref": "agent-work/claims/2026-12-02-reddit-defer-dnd-120503.json",
-      "branch": "agent-operations",
-      "base_sha": "5cbc4ab7afee8b1cd9e39922e46f3fa12f102b67",
-      "scope": [
-        "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
-        "agent-work/research/README.md",
-        "agent-work/research/state.json",
-        "agent-work/latest.json#research_agent",
-        "agent-work/research/automation-health/",
-        "agent-work/research/runs/"
-      ],
-      "owner": "HX-RSR-001",
-      "acquired_at": "2026-12-02T12:05:53.570Z",
-      "started_at": "2026-12-02T12:05:03.576Z",
-      "heartbeat_at": "2026-12-02T12:05:53.570Z",
-      "expires_at": "2026-12-02T13:05:03.576Z",
-      "generation": 1475,
-      "status": "active",
-      "execution_running": true,
-      "stage": "Перенести r/DnD в конец и закрыть доступные подготовленные сабреддиты"
     }
   ],
   "history": [
@@ -14233,6 +14208,36 @@
       "released_at": "2026-12-02T12:08:28.903Z",
       "result_ref": "agent-work/results/2026-12-02-programmer-HX078-publish-PR525.json",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-02-reddit-defer-dnd-120503",
+      "claim_ref": "agent-work/claims/2026-12-02-reddit-defer-dnd-120503.json",
+      "branch": "agent-operations",
+      "base_sha": "5cbc4ab7afee8b1cd9e39922e46f3fa12f102b67",
+      "scope": [
+        "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+        "agent-work/research/README.md",
+        "agent-work/research/state.json",
+        "agent-work/latest.json#research_agent",
+        "agent-work/research/automation-health/",
+        "agent-work/research/runs/"
+      ],
+      "owner": "HX-RSR-001",
+      "acquired_at": "2026-12-02T12:05:53.570Z",
+      "started_at": "2026-12-02T12:05:03.576Z",
+      "heartbeat_at": "2026-12-02T12:05:53.570Z",
+      "expires_at": "2026-12-02T13:05:03.576Z",
+      "generation": 1475,
+      "status": "released",
+      "execution_running": false,
+      "stage": "Перенести r/DnD в конец и закрыть доступные подготовленные сабреддиты",
+      "released_at": "2026-12-02T12:08:36.666Z",
+      "completed_at": "2026-12-02T12:08:36.666Z",
+      "no_writing_processes_running": true,
+      "result_ref": "agent-work/research/runs/2026-12-02-reddit-defer-dnd-120503.json",
+      "result_commit_sha": "2c04b020c8d5025e21dbe4e2bd237d063521ec0f"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -14254,7 +14259,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-02T12:05:53.570Z",
+  "updated_at": "2026-12-02T12:08:36.666Z",
   "programmer_slot": null,
   "active_owners": []
 }
