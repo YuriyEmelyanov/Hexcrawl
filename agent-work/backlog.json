@@ -4022,9 +4022,9 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Исправить выбор и видимость соседних участков дорог и рек (F22-R01), выбор и сохранение просветов пунктира (F22-R02) и оставшиеся различия команд камеры (F22-R03), после чего передать точный SHA на независимую приёмку.",
+      "next_step": "Исправить независимые ключи и показ/скрытие соседних участков дорог и рек (F22-R01) с сохранением прежних комнат, сверить команды камеры гостя и мастера (F22-R03), после чего передать точный SHA на независимую приёмку.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T10:11:48.035Z",
+      "updated_at": "2026-12-02T10:16:43.695Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
@@ -4394,7 +4394,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-camera-review-fix-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-dashed-trail-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6288,10 +6288,10 @@
         "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F22-programmer.json",
         "pr": 525,
         "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/525",
-        "head_sha": "ea76df68db51c7b470384faaf1250ae598ebb795",
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46857984914",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-camera-review-fix.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/f22/ea76df6/camera-checkpoint.json",
+        "head_sha": "4b4a89cb82e9bfd4169a34d1c03257ee0420014f",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46859412693",
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-dashed-trail.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/f22/4b4a89c/dashed-trail.json",
         "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F22-5f77e9f.json",
         "review_evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/independent-review.json",
         "reviewed_head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
@@ -6302,6 +6302,12 @@
             "F22-R01",
             "F22-R02",
             "F22-R03 (паритет команд камеры)"
+          ]
+        },
+        "dashed_trail_checkpoint": {
+          "status": "implemented_pending_full_review",
+          "findings": [
+            "F22-R02"
           ]
         }
       }
