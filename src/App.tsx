@@ -1562,6 +1562,79 @@ function withExteriorSectorsOfMixedRivers(checkpoint: MapSnapshot, current: MapS
   if (model.issues.length || !validateRiverNetwork(model.network).valid) return checkpoint;
   return {...checkpoint,rivers,nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId)};
 }
+// Preserve lakes whose whole footprint belongs to the retained regions and
+// whose geometry can be transferred without moving a river or a road.
+function withIndependentExteriorLakes(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
+  const byId = (terrain: Map<string,HexTerrainData>) => {
+    const lakes = new Map<number,Set<string>>();
+    for (const [key,data] of terrain) {
+      if (data.terrainOverride !== 'lake' || data.lakeId === undefined) continue;
+      const cells = lakes.get(data.lakeId) ?? new Set<string>();
+      cells.add(key);
+      lakes.set(data.lakeId,cells);
+    }
+    return lakes;
+  };
+  const previous = byId(checkpoint.hexTerrainByKey), live = byId(current.hexTerrainByKey);
+  if (!previous.size && !live.size) return checkpoint;
+  const retained = new Set(current.regions.slice(0,-1).flatMap(region => region.hexes.map(hexKey)));
+  const available = new Set(checkpoint.regions.flatMap(region => region.hexes.map(hexKey)));
+  const riverVertices = new Set([...checkpoint.rivers,...current.rivers].flatMap(river => river.vertexPath.map(v => v.key)));
+  const landObjects = new Set([...checkpoint.roads,...current.roads].flatMap(road =>
+    road.segments.flatMap(segment => [hexKey(segment.from),hexKey(segment.to)])));
+  for (const obstacle of [...(checkpoint.obstacles ?? []),...(current.obstacles ?? [])]) {
+    landObjects.add(hexKey(obstacle.hex));
+    landObjects.add(hexKey(obstacle.neighborHex));
+  }
+  const wetMaps = [checkpoint.hexTerrainByKey,current.hexTerrainByKey];
+  const accepted = new Set<number>(), cells = new Set<string>();
+  for (const id of new Set([...previous.keys(),...live.keys()])) {
+    const before = previous.get(id) ?? new Set<string>(), after = live.get(id) ?? new Set<string>();
+    const footprint = new Set([...before,...after]);
+    if ([...footprint].some(key => !retained.has(key) || !available.has(key))) continue;
+    const changed = before.size !== after.size || [...before].some(key => !after.has(key));
+    if (changed && [...footprint].some(key => {
+      const hex = parseHexKey(key);
+      if (landObjects.has(key) || getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key))) return true;
+      return wetMaps.some(terrain => [hex,...getHexNeighbors(hex)].some(cell => {
+        const water = terrain.get(hexKey(cell));
+        return water?.terrainOverride === 'sea' || water?.terrainOverride === 'lake' && water.lakeId !== id;
+      }));
+    })) continue;
+    accepted.add(id);
+    for (const key of footprint) cells.add(key);
+  }
+  if (!accepted.size) return checkpoint;
+
+  const copyCells = <V,>(older: Map<string,V>, newer: Map<string,V>) => {
+    const map = new Map(older);
+    for (const key of cells) {
+      const value = newer.get(key);
+      if (value === undefined) map.delete(key);
+      else map.set(key,value);
+    }
+    return map;
+  };
+  const lakeName = (key: string) => key.startsWith('lake:') && accepted.has(Number(key.slice('lake:'.length)));
+  const waterName = (key: string) => lakeName(key) || key.startsWith('waterPoi:') && cells.has(key.slice('waterPoi:'.length));
+  const keep = <V,>(older: Record<string,V>, newer: Record<string,V>, belongs: (key:string)=>boolean) =>
+    Object.fromEntries([...Object.entries(older).filter(([key]) => !belongs(key)),
+      ...Object.entries(newer).filter(([key]) => belongs(key))]);
+  const olderTags = checkpoint.tags ?? emptyTags(), newerTags = current.tags ?? emptyTags();
+  const lakeCounter = (key: string) => lakeName(key.split('|')[0]);
+  return {...checkpoint,
+    hexTerrainByKey:copyCells(checkpoint.hexTerrainByKey,current.hexTerrainByKey),
+    waterPoiByKey:copyCells(checkpoint.waterPoiByKey,current.waterPoiByKey),
+    editorNames:keep(checkpoint.editorNames,current.editorNames,waterName),
+    toponyms:keep(checkpoint.toponyms,current.toponyms,lakeName),
+    poiDiscovery:keep(checkpoint.poiDiscovery??{},current.poiDiscovery??{},waterName),
+    vttPoiSourceIds:keep(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{},waterName),
+    nextLakeId:Math.max(checkpoint.nextLakeId,current.nextLakeId),
+    tags:{...olderTags,instances:[...olderTags.instances.filter(tag => !lakeName(ownerKey(tag.owner))),
+      ...newerTags.instances.filter(tag => lakeName(ownerKey(tag.owner)))],
+      rollCounters:keep(olderTags.rollCounters,newerTags.rollCounters,lakeCounter)}
+  };
+}
 // Reapply current exterior edits to the temporary Classic generation map
 // where the checkpoint still provides the same geometry.
 function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
@@ -1624,11 +1697,15 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
     const key = `road:${road.id}`;
     if (current.editorNames[key]) editorNames[key] = current.editorNames[key];
   }
+  const gmNotesByHexKey = Object.fromEntries([
+    ...Object.entries(checkpoint.gmNotesByHexKey).filter(([key]) => !exterior.has(key)),
+    ...Object.entries(current.gmNotesByHexKey).filter(([key]) => exterior.has(key))
+  ]);
   const retainedCrossings = [...crossings,...added.crossings];
   const riverFeatures = currentClassicRerollRiverFeatures({...checkpoint,crossings:retainedCrossings},current);
   return {...checkpoint,regions,roads:[...roads,...added.roads],crossings:retainedCrossings,riverFeatures,
     nextRoadId:added.roads.length || removedRoads.size ? Math.max(checkpoint.nextRoadId,current.nextRoadId) : checkpoint.nextRoadId,
-    editorNames,
+    editorNames,gmNotesByHexKey,
     poiDiscovery:keepCurrent(checkpoint.poiDiscovery??{},current.poiDiscovery??{}),
     vttPoiSourceIds:keepCurrent(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{}),
     toponyms:keepCurrent(checkpoint.toponyms,current.toponyms,true)};
@@ -15696,6 +15773,7 @@ export function App() {
       snapshot = withoutDeletedExteriorRivers(snapshot,current);
       snapshot = withEditedExteriorRivers(snapshot,current);
       snapshot = withExteriorSectorsOfMixedRivers(snapshot,current);
+      snapshot = withIndependentExteriorLakes(snapshot,current);
       snapshot = currentClassicRerollCheckpoint(snapshot,current);
     }
     let currentNames = editorNamesRef.current;

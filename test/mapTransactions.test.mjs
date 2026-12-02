@@ -996,7 +996,7 @@ test('E6 real water feature conflict requires Off/Auto together with the accepte
  const after=stable(h.render());assert.deepEqual(after.map.editorNames,{});assert.equal(after.map.riverFeatures.rapids[0].state,'off');assert.ok(after.map.terrainByHexKey['0,0']);assert.deepEqual(after.generation,before.generation);assert.deepEqual(after.map.rivers.map(r=>r.vertexPath),before.map.rivers.map(r=>r.vertexPath));assertUndoRedo(h,before,after);
 });
 
-test('E6 generation checkpoint warns before restoring changed water and restores authored lake data together',async()=>{
+test('E6 delete restores water but Classic reroll preserves a removed exterior lake',async()=>{
  const f=structuredClone(waterFixture),{rollTag,editTag,emptyTags}=await import('../src/tags/engine.ts'),{mythicDefinitions}=await import('../src/tags/mythic.ts');
  f.map.terrainByHexKey={'0,0':{terrainOverride:'lake',lakeId:3}};f.map.tags=editTag(rollTag(emptyTags(),{kind:'lake',id:3},mythicDefinitions['mb.water'],42),{kind:'lake',id:3},'mb.water',0,'ru','Авторская вода');
  const h=await waterSetup(f);h.render().addFallbackTractToMap(h.render().candidateHexes[0]);assert.equal(h.render().regions.length,2);
@@ -1005,6 +1005,18 @@ test('E6 generation checkpoint warns before restoring changed water and restores
  h.setWindow({confirm:m=>{questions.push(m);return false;}});h.render().deleteLastRegion();assert.match(questions.at(-1),/вода и берег/);assert.deepEqual(stable(h.render()),before);assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),stacks);
  h.setWindow({confirm:()=>true});h.render().deleteLastRegion();const after=stable(h.render());
  assert.deepEqual(after.map.terrainByHexKey,Object.fromEntries(checkpoint.hexTerrainByKey));assert.deepEqual(after.map.tags,serial(checkpoint.tags));assert.deepEqual(after.map.toponyms.names,serial(checkpoint.toponyms));assert.deepEqual(after.generation,serial(checkpoint.generation));assert.deepEqual(after.map.gmNotesByHexKey,serial(checkpoint.gmNotesByHexKey));assert.equal(after.map.tags.instances[0].overrides[0].ru,'Авторская вода');assertUndoRedo(h,before,after);
+
+ h.render().undoMap();assert.deepEqual(stable(h.render()),before);
+ const rerollConfirmations=[];
+ h.setWindow({confirm:message=>{rerollConfirmations.push(message);return false;}});
+ h.render().regenerateLastRegion();h.render().finishPendingRegeneration();
+ const rerolled=stable(h.render());
+ assert.equal(h.render().generationError,null);
+ assert.notDeepEqual(rerolled.map.regions.at(-1),before.map.regions.at(-1));
+ assert.equal(rerolled.map.terrainByHexKey['0,0'],undefined);
+ assert.ok(!rerolled.map.tags.instances.some(tag=>tag.owner.kind==='lake'&&tag.owner.id===3));
+ assert.equal(rerollConfirmations.length,0);
+ assertUndoRedo(h,before,rerolled);
 });
 
 for(const mode of ['classic','mythic'])test(`SEA App named split/merge is one explicit atomic water transaction ${mode}`,async()=>{
@@ -1761,6 +1773,52 @@ test('Classic reroll does not restore a removed exterior trail or its named ferr
   assert.ok(after.counters.nextRoadId >= before.counters.nextRoadId);
   assertUndoRedo(h,before,after);
   const fresh = setup(1).h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
+
+test('Classic reroll preserves a new independent exterior lake and its water point', async () => {
+  const h = await waterSetup();
+  const app = () => h.render();
+  app().addFallbackTractToMap(app().candidateHexes[0]);
+  assert.equal(app().regions.length,2);
+  app().setSelectedHex({q:0,r:0});
+  app().startWaterDraft('lake');
+  if (!app().finishWaterDraft()) {
+    const draft = app().waterDraft;
+    const acceptedLosses = app().waterPreview.plan.losses.map(loss => loss.id);
+    app().changeWaterDraft(draft,{options:{acceptedLosses},preview:true});
+    assert.equal(app().finishWaterDraft(app().waterDraft,true),true);
+  }
+  app().setSelectedWaterPoiKind('underwater_ruins');
+  const pointKey = 'waterPoi:0,0';
+  app().showNameTarget(pointKey);
+  app().changeNameDraft('Руины на дне',app().nameDraft);
+  app().changeOtherNameDraft('Sunken ruins',app().nameDraft);
+  assert.equal(app().saveNameDraft(),true);
+  app().changeNotesText('0,0','Заметка у нового озера');
+  app().finishNotesGroup();
+  const before = stable(app());
+  const lake = before.map.terrainByHexKey['0,0'];
+  assert.equal(lake.terrainOverride,'lake');
+  assert.equal(before.map.waterPoiByHexKey['0,0'],'underwater_ruins');
+  assert.equal(before.map.gmNotesByHexKey['0,0'],'Заметка у нового озера');
+  const warnings = [];
+  h.setWindow({confirm:message=>{warnings.push(message);return true;}});
+  app().regenerateLastRegion();
+  assert.ok(app().pendingRegen);
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assert.deepEqual(after.map.terrainByHexKey['0,0'],lake);
+  assert.equal(after.map.waterPoiByHexKey['0,0'],'underwater_ruins');
+  assert.deepEqual(after.map.editorNames[pointKey],before.map.editorNames[pointKey]);
+  assert.equal(after.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
+  assert.ok(after.counters.nextLakeId >= before.counters.nextLakeId);
+  assert.ok(!warnings.some(message=>message.includes('вода и берег')));
+  assertUndoRedo(h,before,after);
+  const fresh = setup().h;
   await load(fresh,after);
   assert.deepEqual(stable(fresh.render()).map,after.map);
 });
