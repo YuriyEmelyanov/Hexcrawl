@@ -1,0 +1,95 @@
+{
+  "sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "starting_head": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+  "head_tree_sha": "8f3c7c2aaf5bdd0ab04561ed4cd34953a947df7f",
+  "coverage": [
+    {
+      "id": "F31-REV-01",
+      "kind": "Sites Worker + Chromium; Node regression",
+      "status": "passed"
+    },
+    {
+      "id": "F31-REV-02",
+      "kind": "Sites Worker + Chromium with SQLite D1-compatible adapter; Node storage regression",
+      "status": "passed"
+    }
+  ],
+  "worker_bundle_sha256": "22f1bad0aaab75e0d2b51d8e2db52f1d470dd73e291826ef7b4ac4dfdfb3c3f3",
+  "actual_map_fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "scenario_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/sites-repro.mjs",
+  "results_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/sites-result.json",
+  "production_https_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/production-https.json",
+  "regression_before_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/regression-before.txt",
+  "visual_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/master-restored.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/keep-newer.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/replace-all.jpg"
+  ],
+  "limits": [
+    "Local production build plus HTTPS/SQLite adapter",
+    "This run did not deploy a site or exercise hosted D1"
+  ],
+  "checks": {
+    "full_check": {
+      "command": "npm run check",
+      "status": "passed",
+      "node": 24,
+      "total": 483,
+      "passed": 483,
+      "failed": 0,
+      "skipped": 0
+    },
+    "production_https": {
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed"
+    },
+    "vtt_room_preview": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "status": "passed",
+      "scenarios": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "paired-pois",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy",
+        "ford-legacy-reversed-copy"
+      ],
+      "initial_retry": "Concurrent Chromium run crashed; serial retry passed."
+    },
+    "packaged_worker": {
+      "command": "npm run build:vtt-sites + scripted native Classic scenario",
+      "status": "passed"
+    },
+    "github_actions": {
+      "status": "no_exact_run_observed_at_handoff",
+      "note": "Exact branch content verified. Required project commands passed locally on Node 24."
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+    "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+    "suite": "Node.js",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "source": "test/vttMasterBackup.test.mjs",
+    "scenarios": [
+      {
+        "requirement": "F3-R05",
+        "risk": "New road name detached, name of same moved POI detached",
+        "reuse_or_new_reason": "Existing restore case covers edits at the same base location; new case covers first name, movement and unmatched road."
+      },
+      {
+        "requirement": "F3-R03–R05",
+        "risk": "Room capacity and closed point description disclosed or lost",
+        "reuse_or_new_reason": "Existing detached-record storage tests do not traverse the POI projection and signed restore path."
+      }
+    ]
+  },
+  "room_modes_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/vtt-room-modes.json"
+}
