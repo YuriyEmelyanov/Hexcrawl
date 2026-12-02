@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "run_id": "2026-12-02-reddit-imaginarymaps-resume4-173003",
+  "status": "active",
+  "owner": "HX-RSR-001",
+  "branch": "agent-operations",
+  "base_sha": "87370aa4aad19a30dd213b291194933afb959091",
+  "started_at": "2026-12-02T17:30:03.087Z",
+  "acquired_at": "2026-12-02T17:31:15.910Z",
+  "expires_at": "2026-12-02T18:30:03.087Z",
+  "stage": "Продолжить r/imaginarymaps comments before=1796052247; posts complete.",
+  "completion_condition": "One substantive cursor advance with all returned records screened or exact external blocker.",
+  "scope": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-12-02-reddit-imaginarymaps-resume4-173003.json",
+    "agent-work/latest.json#research_agent"
+  ],
+  "selection": {
+    "chosen": "r/imaginarymaps comments continuation",
+    "why": "r/worldbuilding retained its exact blocker; imaginarymaps is the next incomplete non-r/DnD community in the checkpoint order.",
+    "alternatives": [
+      {
+        "stage": "r/worldbuilding retry",
+        "reason": "Same exact blocker already persisted across the previous stage."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly kept last by owner."
+      }
+    ]
+  }
+}
