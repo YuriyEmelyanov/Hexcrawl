@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T15:36:37.238Z",
+  "as_of": "2026-12-02T15:39:41.263Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -836,15 +836,15 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_archive_partial_source_timeout",
+      "new_period_status": "posts_available_archive_complete_comments_partial_source_timeout",
       "annual_work_status": "partial",
-      "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-coverage.json",
-      "status_detail": "Проверены 398 доступных постов и 100 комментариев ноября; источник остановился на backend timeout, точные курсоры сохранены.",
-      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-evidence.json",
-      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-comparison.json",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-coverage.json",
-      "posts_resume_before_epoch": 1794556821,
-      "comments_resume_before_epoch": 1795733784
+      "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-coverage.json",
+      "status_detail": "Остаток постов закрыт полностью (280); ещё 298 комментариев проверены. Два creator-case (Fantasy World Generator, Hexomap) сохранены отдельно и не включены в независимый рейтинг.",
+      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-comparison.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-coverage.json",
+      "posts_resume_before_epoch": null,
+      "comments_resume_before_epoch": 1795517204
     },
     {
       "subreddit": "FantasyGrounds",
@@ -1110,8 +1110,8 @@
   "next": {
     "queue": 31,
     "subreddit": "DungeonMasters",
-    "procedure": "Resume exact posts and comments cursors. Keep dndnext deferred and r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-coverage.json"
+    "procedure": "Continue comments only from exact cursor; if the first page blocks, defer and advance. Keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1667,7 +1667,7 @@
   "latest_small_communities_summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-small-communities-123028-summary.json",
   "latest_imaginarymaps_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-coverage.json",
   "latest_next_available_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-  "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-coverage.json",
+  "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume2-153814-coverage.json",
   "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
   "latest_onednd_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume-140155-coverage.json",
   "latest_roll20_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
