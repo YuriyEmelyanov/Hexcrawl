@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage_id": "REROLL",
+  "state": "implementation_checkpoint",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+  "pr": 528,
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/4265b6d/verification.json",
+  "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-boundary.json",
+  "remaining_work": [
+    "Подтвердить сохранение вручную удалённого или изменённого полностью внешнего русла. Начать с existing E5-06/AC08, который прямо воспроизводит восстановление удалённой реки; обновить результат для переброса по F1 и оставить прежнее правило удаления целого региона.",
+    "Получить контроль, где прежний речной стык смещается или исчезает, и проверить сохранность внешних рёбер и допустимое окончание или соединение.",
+    "Выполнить полный CI для связного результата и передать на независимую приёмку."
+  ],
+  "next_role": "programmer",
+  "next_step": "Продолжить PR №528. Первым проверить и исправить восстановление вручную удалённой внешней реки при перебросе Classic по F1, отдельно сохранив поведение команды удаления региона. Затем проверить случай смены речного стыка.",
+  "implementation_authorized": true,
+  "publication_authorized": false
+}

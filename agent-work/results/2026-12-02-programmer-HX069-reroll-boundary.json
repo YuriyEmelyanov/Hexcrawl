@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage": "Classic reroll F1 boundary cases",
+  "run_id": "2026-12-02-programmer-HX069-reroll-boundary",
+  "handoff": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-first-pass-continuation.json",
+  "base_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-boundary.json",
+  "acquired_at": "2026-12-02T21:33:44.876Z",
+  "heartbeat_at": "2026-12-02T21:33:44.876Z",
+  "dispatch_started_at": "2026-12-02T21:33:20Z",
+  "generation": 1613,
+  "status": "completed",
+  "execution_running": false,
+  "stage_status": "implementation_checkpoint",
+  "outcome": "Подтверждены перенос именованной точки в обе стороны, подбор совместимого варианта возле Эйкбю, сохранность ручного внешнего водопада, типа тропы, парома и новой именованной внешней тропы.",
+  "head_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+  "pr": 528,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "log": "✔ manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo (9258.952245ms)\n✔ regeneration confirms checkpoint and replacement losses together (9921.19056ms)\n✔ restoring a region checkpoint automatically removes lakes conflicting with the restored paths (3570.493901ms)\n✔ E6 generation checkpoint warns before restoring changed water and restores authored lake data together (347.949486ms)\n✔ SEA real continuation and checkpoint restore retain identity and require explicit named-water warning (226.14898ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (5632.333821ms)\n✔ Classic reroll protects a moved named point by its current region (16428.740728ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1437.496732ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (6238.87364ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56520.26359\n"
+    },
+    "browser": {
+      "passed": 2,
+      "scenarios": [
+        {
+          "direction": "out",
+          "seed": 42,
+          "source": "-1,0",
+          "target": "-1,1",
+          "sameNamedPlace": true,
+          "previousAddressRemoved": true,
+          "confirmationTested": false,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": []
+        },
+        {
+          "direction": "in",
+          "seed": 42,
+          "source": "-1,1",
+          "target": "-1,0",
+          "sameNamedPlace": false,
+          "previousAddressRemoved": true,
+          "confirmationTested": true,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": [
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?",
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?"
+          ]
+        }
+      ]
+    },
+    "gitHub": [
+      {
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46978891078",
+        "id": 46978891078
+      },
+      {
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46978891104",
+        "id": 46978891104
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+    "head_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+    "added": 3,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 3,
+        "removed": 0,
+        "modified": 1,
+        "scenarios": [
+          "Перенос именованной точки в обе стороны и отказ от подтверждения",
+          "Переброс рядом с Эйкбю при несовместимом новом подходе",
+          "Новая именованная внешняя тропа и её переправа",
+          "Существующий сценарий сохранения парома расширен типом тропы и ручным водопадом"
+        ],
+        "reuse_or_new_reason": "Два открытых правила F1 и отдельная потеря новой дороги не покрывались существующим тестом парома."
+      }
+    ],
+    "count_source": "Количество логических test() в diff между предыдущим и новым head; временные браузерные проходы учтены в проверках."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/4265b6d/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/4265b6d/README.md",
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "Продолжить PR №528. Первым проверить и исправить восстановление вручную удалённой внешней реки при перебросе Classic по F1, отдельно сохранив поведение команды удаления региона. Затем проверить случай смены речного стыка.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-boundary-river-network.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T21:33:30Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T21:53:30Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-02T21:53:31.274Z"
+}
