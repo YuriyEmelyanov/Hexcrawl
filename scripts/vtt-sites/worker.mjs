@@ -1,10 +1,10 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom}
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
+import {decodeRoomSnapshot, encodeRoomSnapshot} from './room-snapshot.mjs';
 
 const maxWriteAttempts = 3;
 const maxMapBytes = 4 * 1024 * 1024;
-const maxSnapshotBytes = 1024 * 1024;
 const encoder = new TextEncoder();
 const playerPathPattern = /^\/play\/[\w-]{22}$/;
 
@@ -39,12 +39,6 @@ async function readJson(request, limit) {
   }
 }
 
-function snapshotOf(room) {
-  const contents = JSON.stringify(serialiseRoom(room));
-  if (encoder.encode(contents).byteLength > maxSnapshotBytes) throw new Error('Room exceeds pilot capacity');
-  return contents;
-}
-
 function json(status, data) {
   return Response.json(data, {status, headers: {'cache-control': 'no-store'}});
 }
@@ -56,12 +50,12 @@ async function access(request, db, masterOnly = false) {
   const masterKey = masterKeyFrom(request);
   if (masterKey) {
     const master = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE master_key = ?').bind(masterKey).first();
-    if (master) return {room: restoreRoom(JSON.parse(master.snapshot), poiPaths), master: true};
+    if (master) return {room: restoreRoom(await decodeRoomSnapshot(master.snapshot), poiPaths), master: true};
   }
   const path = request.headers.get('x-preview-room');
   if (masterOnly || !playerPathPattern.test(path ?? '')) return null;
   const player = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE player_path = ?').bind(path).first();
-  return player ? {room: restoreRoom(JSON.parse(player.snapshot), poiPaths), master: false} : null;
+  return player ? {room: restoreRoom(await decodeRoomSnapshot(player.snapshot), poiPaths), master: false} : null;
 }
 
 async function roomUnavailable(request, db) {
@@ -77,7 +71,7 @@ async function updateRoom(db, previous, next) {
   // A database revision prevents duplicate writes across Worker instances.
   const result = await db.prepare(
     'UPDATE vtt_rooms SET player_path = ?, revision = ?, snapshot = ? WHERE master_key = ? AND revision = ?'
-  ).bind(next.playerPath, next.state.revision, snapshotOf(next), previous.masterKey, previous.state.revision).run();
+  ).bind(next.playerPath, next.state.revision, await encodeRoomSnapshot(serialiseRoom(next)), previous.masterKey, previous.state.revision).run();
   return result.meta.changes === 1;
 }
 
@@ -147,7 +141,8 @@ async function openRoom(request, env, url) {
         return json(409, {code: 'different-map', error: 'The room belongs to another map'});
       }
       if (input.verifyOnly === true) {
-        return json(200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room)});
+        return json(200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room),
+          artworkUpgradeNeeded: legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion});
       }
       // An intervening proposal may have changed the revision. Rebuild the
       // artwork update from the latest room so the pending move survives.
@@ -162,7 +157,7 @@ async function openRoom(request, env, url) {
   if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
   const room = {...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []};
   const now = Date.now();
-  const save = snapshotOf(room);
+  const save = await encodeRoomSnapshot(serialiseRoom(room));
   const insert = input.deferActivation === true
     ? db.prepare('INSERT INTO vtt_room_launches (master_key, player_path, snapshot, expires_at) VALUES (?, ?, ?, ?)')
       .bind(room.masterKey, room.playerPath, save, now + roomLaunchLifetimeMs)
@@ -195,12 +190,12 @@ async function activateRoom(request, db, origin) {
 async function roomState(request, db, origin) {
   if (request.method === 'GET') {
     const current = await access(request, db);
-    return current ? json(200, roomView(current.room, current.master, origin)) : roomUnavailable(request, db);
+    return current ? json(200, roomView(current.room, current.master && new URL(request.url).searchParams.get('view') !== 'player', origin)) : roomUnavailable(request, db);
   }
   if (request.method !== 'POST') return json(405, {error: 'Method unavailable'});
   let action;
   try {
-    action = await readJson(request, 2048);
+    action = await readJson(request, maxRoomActionBytes);
     if (!action || typeof action !== 'object') return json(400, {error: 'Invalid action'});
   } catch {
     return json(400, {error: 'Invalid action'});

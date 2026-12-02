@@ -1,5 +1,16 @@
 // Isolated first vertical slice. The editor save stays on the server.
 export const directions = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+const isDirection = direction => Number.isInteger(direction) && direction >= 0 && direction < directions.length;
+export const isProposedRoute = route => Array.isArray(route) && route.length > 0 && route.every(isDirection);
+
+export function routePositions(position, route) {
+  return route.map(direction => {
+    const [dq, dr] = directions[direction];
+    position = {q: position.q + dq, r: position.r + dr};
+    return position;
+  });
+}
+
 const key = ({q, r}) => `${q},${r}`;
 
 export function mapCells(save) {
@@ -36,6 +47,7 @@ export function viewOf(cells, state, master) {
     mapMode: state.mapMode,
     rotated: state.rotated,
     proposal: state.proposal,
+    ...(state.proposedRoute && {proposedRoute: state.proposedRoute}),
     revision: state.revision,
     cells: master ? [...cells.values()] : visible.map(cell => {
       if (!cell.water) return cell;
@@ -48,15 +60,18 @@ export function viewOf(cells, state, master) {
 
 export function applyAction(cells, state, action, master) {
   const {kind, direction, revision} = action;
-  if (kind === 'propose' && Number.isInteger(direction) && directions[direction]) {
-    return {...state, revision: state.revision + 1, proposal: direction};
+  const {proposedRoute, ...stateWithoutRoute} = state;
+  if (kind === 'propose' && isDirection(direction)) {
+    return {...stateWithoutRoute, revision: state.revision + 1, proposal: direction};
+  }
+  if (kind === 'propose-route' && revision === state.revision && isProposedRoute(action.route)) {
+    return {...state, revision: state.revision + 1, proposal: action.route[0], proposedRoute: [...action.route]};
   }
   if (!master || !['confirm', 'cancel'].includes(kind) || revision !== state.revision || state.proposal === null) {
     return null;
   }
-  if (kind === 'cancel') return {...state, revision: state.revision + 1, proposal: null};
-  const [dq, dr] = directions[state.proposal];
-  const position = {q: state.position.q + dq, r: state.position.r + dr};
-  if (!cells.has(key(position))) return null;
-  return {...state, position, revision: state.revision + 1, proposal: null};
+  if (kind === 'cancel') return {...stateWithoutRoute, revision: state.revision + 1, proposal: null};
+  const positions = routePositions(state.position, proposedRoute ?? [state.proposal]);
+  if (!positions.every(position => cells.has(key(position)))) return null;
+  return {...stateWithoutRoute, position: positions.at(-1), revision: state.revision + 1, proposal: null};
 }

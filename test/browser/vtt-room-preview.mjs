@@ -1,3 +1,4 @@
+import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
 import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rename, rm} from 'node:fs/promises';
@@ -153,7 +154,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const allCells = await master.locator('[data-cell]').count();
     assert.ok(firstCells > 0 && firstCells < allCells, 'player sees only local cells');
     assert.equal(await second.locator('[data-cell]').count(), firstCells);
-    assert.equal(await first.locator('#fit-map').isVisible(), false);
+    for (const guest of [first, second]) assert.equal(await guest.locator('#fit-map').isVisible(), true);
     const snapshotPlayer = () => first.evaluate(async () => {
       const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
       return response.json();
@@ -205,13 +206,15 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       if (view.marks.some(mark => mark.kind === 'bridge')) {
         assert.equal(permitted.filter(route => route.kind === 'rail').length, 2, 'bridge has two complete rails');
       }
-      assert.deepEqual(view.routes.filter(route => route.crossing), permitted,
+      assert.deepEqual(view.routes.filter(route => route.crossing),
+        permitted.map(({visibilityKey, ...route}) => route),
         'player sees complete authorized symbols and no hidden crossing artwork');
     };
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes']);
+    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.equal(before.visibilityMode, 'current');
     assert.equal(before.mapMode, mode);
     const editorIcons = await editor.locator('[data-engraved-poi]').evaluateAll(markers => markers.map(marker => [
       marker.dataset.engravedPoi, marker.querySelector('image').getAttribute('href'), marker.querySelector('circle').getAttribute('fill'),
@@ -313,9 +316,15 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     await verifyCrossingArtwork(before);
     assert.equal(before.rotated, rotated);
     assert.equal(await first.locator('#map > g').getAttribute('transform'), rotated ? 'rotate(90)' : null);
-    const arrows = await first.locator('[data-direction] > svg > path').evaluateAll(paths =>
-      paths.map(path => path.getAttribute('transform')));
-    assert.equal(new Set(arrows).size, 6, 'six directions have distinct vector arrows');
+    assert.equal(await first.locator('[data-direction]').count(), 0, 'movement has no direction buttons');
+    await first.locator('#movement').click();
+    const highlighted = await first.locator('[data-vtt-next-hex]').evaluateAll(nodes =>
+      nodes.map(node => node.getAttribute('data-vtt-next-hex')).sort());
+    const adjacent = before.cells.filter(cell => {
+      const q = cell.q - before.position.q, r = cell.r - before.position.r;
+      return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) === 1;
+    }).map(cell => `${cell.q},${cell.r}`).sort();
+    assert.deepEqual(highlighted, adjacent, 'only known adjacent hexes are outlined to a player');
     const editorTerrain = new Map((await editor.evaluate(terrainSnapshot)).map(cell => [cell.key, cell]));
     const playerTerrain = await first.evaluate(terrainSnapshot);
     const masterTerrain = new Map((await master.evaluate(terrainSnapshot)).map(cell => [cell.key, cell]));
@@ -347,8 +356,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.equal((await fetch(roomUrl + '/open', {method: 'POST'})).status, 404);
     assert.equal(await first.locator('#confirm').isVisible(), false);
 
-    await first.locator('[data-direction="2"]').click();
-    await Promise.all(pages.map(page => page.locator('[data-proposal="2"]').waitFor()));
+    await clickVttNeighbor(first, 2);
+    await Promise.all(pages.map(page => page.locator('[data-proposal="2"]').waitFor({state:'attached'})));
     await waitPosition('0,1');
     const proposed = await snapshotPlayer();
     assert.deepEqual(proposed.cells, before.cells);
@@ -356,7 +365,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.deepEqual(proposed.marks, before.marks);
     assert.deepEqual(proposed.pois, before.pois);
     await master.reload();
-    await master.locator('[data-proposal="2"]').waitFor();
+    await master.locator('[data-proposal="2"]').waitFor({state:'attached'});
     assert.equal(await master.locator('#join').getAttribute('href'), offeredLink);
     if (process.env.VTT_EVIDENCE_DIR) {
       await master.screenshot({path: process.env.VTT_EVIDENCE_DIR + '/' + mode + '-master-before.jpg', quality: 78});
@@ -437,8 +446,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     }
     if (mode === 'classic') {
       for (const [direction, position] of [[5, '0,1'], [0, '1,1']]) {
-        await first.locator(`[data-direction="${direction}"]`).click();
-        await master.locator(`[data-proposal="${direction}"]`).waitFor();
+        await clickVttNeighbor(first, direction);
+        await master.locator(`[data-proposal="${direction}"]`).waitFor({state:'attached'});
         await master.locator('#confirm').click();
         await waitPosition(position);
         await verifyPoi(await snapshotPlayer(), null);
@@ -460,7 +469,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         await page.getByText('Доступ по этой ссылке закрыт', {exact: true}).waitFor();
         assert.equal((await page.locator('#position').textContent()).trim(), '—');
         assert.equal(await page.locator('#map > *').count(), 0);
-        assert.equal(await page.locator('#choices button:disabled').count(), 6);
+        assert.equal(await page.locator('#movement:disabled').count(), 1);
       };
       const waitNewLink = previous => master.waitForFunction(old => {
         const anchor = document.querySelector('#join');
@@ -694,8 +703,8 @@ async function verifyEditorRestore(browser) {
       initial.cells.some(cell => cell.q === initial.position.q + dq && cell.r === initial.position.r + dr));
     assert.notEqual(direction, -1, 'the generated map has a traversable adjacent hex');
     const propose = async dir => {
-      await player.locator(`[data-direction="${dir}"]`).click();
-      await master.locator(`[data-vtt-proposal="${dir}"]`).waitFor();
+      await clickVttNeighbor(player, dir);
+      await master.locator(`[data-vtt-proposal="${dir}"]`).waitFor({state:'attached'});
     };
     await propose(direction);
     await master.locator('[data-vtt-confirm]').click();
@@ -766,12 +775,12 @@ async function verifyEditorRestore(browser) {
       assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
       assert.equal(await invite(master).isVisible(), false);
       assert.equal(await master.locator('[data-vtt-confirm]').isDisabled(), true);
-      assert.equal(await master.locator('[data-vtt-direction]:disabled').count(), 6);
+      assert.equal(await master.locator('[data-vtt-movement]:disabled').count(), 1);
       assert.equal(await master.locator('[data-vtt-proposal]').count(), 0);
       assert.equal((await master.request.get(playerUrl)).status(), 404, 'resume does not silently create a room');
       await player.getByText('Связь с комнатой потеряна', {exact: true}).waitFor({timeout: 5000});
       assert.equal(await player.locator('[data-cell]').count(), 0);
-      assert.equal(await player.locator('#choices button:disabled').count(), 6);
+      assert.equal(await player.locator('#movement:disabled').count(), 1);
       await screenshot(master, 'master-saved-position');
     } finally {
       await editor.unroute('**/open', failedOpen);
@@ -782,7 +791,7 @@ async function verifyEditorRestore(browser) {
     assert.equal(await invite(master).getAttribute('href'), originalLink);
     assert.equal(await master.locator('[data-vtt-proposal]').getAttribute('data-vtt-proposal'), String(pending.proposal));
     await player.waitForFunction(value => document.querySelector('#position').value === value, destination);
-    assert.equal(await player.locator('#choices button:enabled').count(), 6);
+    assert.equal(await player.locator('#movement:enabled').count(), 1);
     assert.deepEqual(await state(), pending);
     await screenshot(player, 'player-existing-tab-reconnected');
     console.log(JSON.stringify({mode: 'classic-generated-editor-restore', seed:42, startingHex:selection,
@@ -837,8 +846,8 @@ async function verifyLakeStartAndMove(browser) {
       assert.ok(!Object.hasOwn(current, 'biome'), 'water view carries only its visible terrain');
     }
     async function move(direction, expected) {
-      await player.locator(`[data-direction="${direction}"]`).click();
-      await master.locator(`[data-proposal="${direction}"]`).waitFor();
+      await clickVttNeighbor(player, direction);
+      await master.locator(`[data-proposal="${direction}"]`).waitFor({state:'attached'});
       await master.locator('#confirm').click();
       await waitPosition(expected);
     }
@@ -1003,8 +1012,8 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
     });
     await player.goto(await master.locator('#join').getAttribute('href'));
     const moveEast = async expected => {
-      await player.locator('[data-direction="0"]').click();
-      await master.locator('[data-proposal="0"]').waitFor();
+      await clickVttNeighbor(player, 0);
+      await master.locator('[data-proposal="0"]').waitFor({state:'attached'});
       await master.locator('#confirm').click();
       await waitPosition(expected);
     };

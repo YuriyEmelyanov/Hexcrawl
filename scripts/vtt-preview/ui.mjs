@@ -1,6 +1,9 @@
-import {HEX_SIZE, toPixel, hexPoints, hexGridPath, getHexWidth, engravingLayout} from '/base-hex-artwork.mjs';
+import * as geometry from '/base-hex-artwork.mjs';
+import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
 import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff} from '/vtt-map-cache.mjs';
+
+const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
 
 const master = location.pathname === '/master';
 const modeLabels = {
@@ -15,13 +18,13 @@ const position = get('position');
 const progress = get('progress');
 const confirm = get('confirm');
 const cancel = get('cancel');
+const movement = get('movement');
 const join = get('join');
 const rotateLink = get('rotate-link');
 const closeAccess = get('close-access');
-const vectors = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
-const directionButtons = [];
 const key = ({q, r}) => `${q},${r}`;
 const catalog = await fetch('/engraving-catalog.json').then(response => response.json());
+const drawRoomMap = createRoomArtwork(geometry, terrainTextures, id => Object.hasOwn(catalog, id) ? catalog[id] : undefined);
 const onboard = location.hash.slice(1);
 const params = new URLSearchParams(location.search);
 const announceLiveResume = master && onboard && params.get('restored') === 'latest';
@@ -56,7 +59,7 @@ let pendingActions = 0;
 let revoked = false;
 let connected = false;
 let masterActivated = false;
-// null follows the party; a separate camera is available only to the master.
+// An unset camera follows the party.
 let camera;
 
 function displayPoint(point) {
@@ -71,13 +74,17 @@ function partyFrame() {
 
 function wholeMapFrame() {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-  for (const cell of view.cells) {
-    const [x, y] = displayPoint(cell);
+  const include = (x, y) => {
     left = Math.min(left, x);
     right = Math.max(right, x);
     top = Math.min(top, y);
     bottom = Math.max(bottom, y);
+  };
+  for (const cell of [view.position, ...view.cells, ...(view.pois ?? [])]) include(...displayPoint(cell));
+  for (const {points} of view.routes ?? []) {
+    for (const [x, y] of points) include(...(view.rotated ? [-y, x] : [x, y]));
   }
+  for (const {x, y} of view.marks ?? []) include(...(view.rotated ? [-y, x] : [x, y]));
   const padding = HEX_SIZE + 12;
   return [left - padding, top - padding, right - left + 2 * padding, bottom - top + 2 * padding];
 }
@@ -101,45 +108,55 @@ function zoomCamera(factor) {
   drawCamera();
 }
 
-if (master) {
-  map.dataset.masterCamera = '';
-  map.setAttribute('tabindex', '0');
-  get('fit-map').addEventListener('click', () => {
-    if (!view) return;
-    camera = wholeMapFrame();
-    drawCamera();
-  });
-  get('focus-party').addEventListener('click', () => {
-    if (!view) return;
-    camera = null;
-    drawCamera();
-  });
-  get('zoom-in').addEventListener('click', () => zoomCamera(.8));
-  get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
-  map.addEventListener('keydown', event => {
-    const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
-    const direction = directions[event.key];
-    if (!view || !direction) return;
-    event.preventDefault();
-    const [, , width, height] = camera ?? partyFrame();
-    panCamera(direction[0] * width / 8, direction[1] * height / 8);
-  });
-  let drag;
-  map.addEventListener('pointerdown', event => {
-    if (!view || !event.isPrimary || event.button !== 0) return;
-    const scale = map.getScreenCTM()?.a;
-    if (!scale) return;
-    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, scale};
+get('fit-map').addEventListener('click', () => {
+  if (!view) return;
+  camera = wholeMapFrame();
+  drawCamera();
+});
+get('focus-party').addEventListener('click', () => {
+  if (!view) return;
+  camera = null;
+  drawCamera();
+});
+get('zoom-in').addEventListener('click', () => zoomCamera(.8));
+get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
+map.addEventListener('keydown', event => {
+  const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+  const direction = directions[event.key];
+  if (!view || !direction) return;
+  event.preventDefault();
+  const [, , width, height] = camera ?? partyFrame();
+  panCamera(direction[0] * width / 8, direction[1] * height / 8);
+});
+let drag;
+let moved = false;
+map.addEventListener('click', event => { if (moved) event.stopImmediatePropagation(); }, true);
+map.addEventListener('pointerdown', event => {
+  if (!view || !event.isPrimary || event.button !== 0) return;
+  const scale = map.getScreenCTM()?.a;
+  if (!scale) return;
+  moved = false;
+  drag = {id: event.pointerId, x: event.clientX, y: event.clientY, scale};
+});
+map.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  if (!moved) {
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
+    moved = true;
     map.setPointerCapture(event.pointerId);
-  });
-  map.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
-    panCamera((drag.x - event.clientX) / drag.scale, (drag.y - event.clientY) / drag.scale);
-    drag.x = event.clientX;
-    drag.y = event.clientY;
-  });
-  map.addEventListener('lostpointercapture', () => { drag = null; });
-}
+  }
+  panCamera((drag.x - event.clientX) / drag.scale, (drag.y - event.clientY) / drag.scale);
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+});
+map.addEventListener('pointerup', () => { drag = null; });
+map.addEventListener('pointercancel', () => { drag = null; });
+map.addEventListener('pointerleave', () => { if (!moved) drag = null; });
+map.addEventListener('wheel', event => {
+  if (!view || event.ctrlKey || !event.deltaY) return;
+  event.preventDefault();
+  zoomCamera(event.deltaY < 0 ? .8 : 1.25);
+}, {passive: false});
 
 function shape(name, attrs) {
   const element = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -148,9 +165,10 @@ function shape(name, attrs) {
 }
 
 function draw(next) {
-  const fit = master && (!view || view.rotated !== next.rotated);
+  const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
   view = next;
+  map.dataset.visibilityMode = next.visibilityMode ?? 'current';
   position.value = key(next.position);
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
@@ -165,68 +183,13 @@ function draw(next) {
     confirm.disabled = cancel.disabled = !connected || next.proposal === null;
   }
   setMoveEnabled(connected);
-  const {x, y} = toPixel(next.position.q, next.position.r);
-  if (fit) camera = wholeMapFrame();
+  if (resetCamera) camera = master ? wholeMapFrame() : undefined;
   drawCamera();
-  const {defs, terrain} = drawTerrain(next);
-  const layer = shape('g', next.rotated ? {transform: 'rotate(90)'} : {});
-  layer.append(...terrain, drawRoutes(next.routes, defs));
-  if (master && next.masterLines?.length) layer.append(...drawMasterLines(next.masterLines));
-  layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois, next.rotated));
-  layer.append(shape('path', {class: 'color-hex-grid',
-    d: hexGridPath(next.cells.map(cell => toPixel(cell.q, cell.r)), HEX_SIZE),
-    fill: 'none', stroke: '#575242', 'stroke-opacity': .22, 'stroke-width': .55,
-    'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none'}));
-  if (master) layer.append(drawMasterFog(next));
-  if (next.proposal !== null) {
-    layer.append(shape('path', {d: 'M12 0h25m-9 -7 9 7-9 7',
-      transform: `translate(${x} ${y}) rotate(${directionAngle(next.proposal)})`,
-      stroke: '#ffdc85', fill: 'none', 'stroke-width': 3, 'data-proposal': next.proposal}));
-  }
-  const hasPoi = next.pois.some(point => key(point) === key(next.position));
-  layer.append(shape('circle', {cx: x, cy: y, r: hasPoi ? HEX_SIZE * .65 : 9,
-    fill: hasPoi ? 'none' : '#ffdc85', stroke: hasPoi ? '#ffdc85' : '#654918',
-    'stroke-width': hasPoi ? 2.5 : 1, 'data-party': ''}));
+  const {defs, layer} = drawRoomMap(next, {
+    moving: movement.getAttribute('aria-pressed') === 'true',
+    masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(next)} : undefined
+  });
   map.replaceChildren(defs, layer);
-  directionButtons.forEach((icon, direction) => {
-    icon.setAttribute('transform', `rotate(${directionAngle(direction) + (next.rotated ? 90 : 0)} 10 10)`);
-  });
-}
-
-function drawTerrain(next) {
-  const occupied = new Set(next.pois.map(key));
-  const cells = next.cells.map(cell => {
-    const terrain = cell.water ?? cell.biome;
-    const id = Object.hasOwn(catalog, terrain) ? terrain : 'plain_deciduous_forest';
-    return {...cell, id, color: catalog[id].color};
-  });
-  // The player view blends only its authorized cells, so a hidden neighbour cannot tint a visible edge.
-  const textures = terrainTextures(cells);
-  const defs = shape('defs', {});
-  const width = getHexWidth(HEX_SIZE);
-  const terrain = cells.map(cell => {
-    const {x, y} = toPixel(cell.q, cell.r);
-    const k = key(cell);
-    const points = hexPoints(x, y, HEX_SIZE);
-    const group = shape('g', {});
-    group.append(shape('polygon', {points, 'data-cell': k, fill: cell.color}));
-    const texture = textures.get(k);
-    if (texture) {
-      const id = 'hex-clip-' + k;
-      const clip = shape('clipPath', {id});
-      clip.append(shape('polygon', {points}));
-      defs.append(clip);
-      group.append(shape('image', {href: texture, 'clip-path': `url(#${id})`, x: x - width / 2,
-        y: y - HEX_SIZE, width, height: HEX_SIZE * 2, preserveAspectRatio: 'none', 'data-terrain-blend': k}));
-    }
-    if (!occupied.has(k)) {
-      const {size, bounds} = catalog[cell.id];
-      group.append(shape('image', {href: `/terrain/engravings/${cell.id}.png`,
-        'data-engraving': cell.id, ...engravingLayout(size, bounds, x, y, HEX_SIZE, next.rotated)}));
-    }
-    return group;
-  });
-  return {defs, terrain};
 }
 
 function drawMasterFog({cells, currentKeys, history}) {
@@ -246,31 +209,6 @@ function drawMasterFog({cells, currentKeys, history}) {
   return fog;
 }
 
-function drawRoutes(routes, defs) {
-  const group = shape('g', {'data-routes': '', 'pointer-events': 'none'});
-  const arrowMarkers = new Set();
-  for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of routes) {
-    const marker = kind === 'river-arrow' ? 'river-arrow-' + arrowSize : null;
-    if (marker && !arrowMarkers.has(marker)) {
-      arrowMarkers.add(marker);
-      const head = shape('marker', {id: marker, viewBox: '0 0 8 8', refX: 7, refY: 4,
-        markerWidth: arrowSize, markerHeight: arrowSize, orient: 'auto'});
-      head.append(shape('path', {d: 'M 0 0 L 8 4 L 0 8 z', fill: '#8bdbdd'}));
-      defs.append(head);
-    }
-    group.append(shape('polyline', {
-      points: points.map(([x, y]) => `${x},${y}`).join(' '),
-      'data-route-kind': kind,
-      class: `route-${kind}${faded ? ' route-faded' : ''}${solid ? ' route-solid' : ''}`,
-      'stroke-width': width,
-      ...(Number.isFinite(dashOffset) ? {style: 'stroke-dashoffset:' + dashOffset} : {}),
-      ...(marker ? {'marker-end': `url(#${marker})`} : {}),
-      fill: 'none'
-    }));
-  }
-  return group;
-}
-
 function drawMasterLines(lines) {
   const kingdoms = shape('g', {'data-master-kingdoms': '', 'pointer-events': 'none'});
   const obstacles = shape('g', {'data-master-obstacles': '', 'pointer-events': 'none'});
@@ -283,58 +221,8 @@ function drawMasterLines(lines) {
   return [kingdoms, obstacles];
 }
 
-const markLabels = {bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', waterfall: 'Водопад'};
-
-function drawMarks(marks, rotated) {
-  const group = shape('g', {'data-route-marks': ''});
-  for (const {kind, x, y} of marks) {
-    const mark = shape('g', {'data-mark-kind': kind, role: 'img', 'aria-label': markLabels[kind]});
-    const title = shape('title', {});
-    title.textContent = markLabels[kind];
-    mark.append(title);
-    if (kind === 'waterfall') {
-      const image = shape('image', {href: '/waterfall-color.svg', x: x - 8, y: y - 8, width: 16, height: 16});
-      if (rotated) image.setAttribute('transform', `rotate(-90 ${x} ${y})`);
-      mark.append(image);
-    } else {
-      // Bridge rails, the ford stroke and the ferry gap are already in the editor's route layer.
-      mark.append(shape('circle', {cx: x, cy: y, r: 7, fill: 'transparent'}));
-    }
-    group.append(mark);
-  }
-  return group;
-}
-
-function drawPois(points, rotated) {
-  const layer = shape('g', {'pointer-events': 'none'});
-  const drawn = new Set();
-  const radius = HEX_SIZE * .425;
-  const size = HEX_SIZE * .62;
-  // The editor's primary marker comes first. The room has already filtered
-  // the points by visibility, so a player can still see an allowed water marker.
-  for (const point of points) {
-    const k = key(point);
-    if (drawn.has(k)) continue;
-    drawn.add(k);
-    const {icon, fill, label} = point;
-    const {x, y} = toPixel(point.q, point.r);
-    const group = shape('g', {'data-poi': k, ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
-    group.append(shape('circle', {cx: x, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
-    group.append(shape('image', {href: icon, x: x - size / 2, y: y - size / 2,
-      width: size, height: size, role: 'img', 'aria-label': label ?? 'Точка интереса'}));
-    layer.append(group);
-  }
-  return layer;
-}
-
-function directionAngle(direction) {
-  const [q, r] = vectors[direction];
-  const {x, y} = toPixel(q, r);
-  return Math.atan2(y, x) * 180 / Math.PI;
-}
-
 function setMoveEnabled(enabled) {
-  for (const button of get('choices').querySelectorAll('button')) button.disabled = !enabled;
+  movement.disabled = !enabled;
 }
 
 async function isRevoked(response) {
@@ -367,8 +255,8 @@ async function applyRoomView(next) {
     delete progress.dataset.error;
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines} = next;
-      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines};
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
+      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;
@@ -437,23 +325,25 @@ async function action(kind, details = {}) {
   }
 }
 
-vectors.forEach((_, direction) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.disabled = true;
-  button.dataset.direction = direction;
-  button.setAttribute('aria-label', `Предложить ход, направление ${direction + 1}`);
-  const icon = shape('svg', {viewBox: '0 0 20 20', width: 18, height: 18, 'aria-hidden': true});
-  const arrow = shape('path', {d: 'M3 10h13m-5 -5 5 5-5 5',
-    fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8,
-    'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-    transform: `rotate(${directionAngle(direction)} 10 10)`});
-  icon.append(arrow);
-  directionButtons.push(arrow);
-  button.append(icon);
-  button.addEventListener('click', () => void action('propose', {direction}));
-  get('choices').append(button);
+movement.addEventListener('click', () => {
+  movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
+  if (view) draw(view);
 });
+
+map.addEventListener('click', event => {
+  if (!view || !connected || pendingActions || movement.getAttribute('aria-pressed') !== 'true') return;
+  const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
+  if (!matrix) return;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  const last = routePositions(view).at(-1) ?? view.position;
+  const direction = vectors.findIndex(([dq, dr]) => {
+    const {x, y} = toPixel(last.q + dq, last.r + dr);
+    const dx = Math.abs(point.x - x), dy = Math.abs(point.y - y);
+    return dx <= getHexWidth(HEX_SIZE) / 2 && dy <= HEX_SIZE - dx / Math.sqrt(3);
+  });
+  if (direction >= 0) void action('propose-route', {route: [...roomRoute(view), direction]});
+});
+
 confirm.addEventListener('click', () => void action('confirm'));
 cancel.addEventListener('click', () => void action('cancel'));
 rotateLink.addEventListener('click', () => void action('rotate-player-link', {expectedPlayerPath: view?.playerPath}));
@@ -473,7 +363,7 @@ async function followRoom() {
         const cache = await masterCache;
         if (!connected) {
           const current = view ?? cache?.stored;
-          if (current && (wasConnected || !view)) draw({...current, proposal: null, playerPath: null});
+          if (current && (wasConnected || !view)) draw({...current, proposal: null, proposedRoute: undefined, playerPath: null});
         }
       }
       if (!master) hidePlayerView('Связь с комнатой потеряна');

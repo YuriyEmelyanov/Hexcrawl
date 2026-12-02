@@ -1,3 +1,4 @@
+import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {buffer} from 'node:stream/consumers';
@@ -171,7 +172,10 @@ try {
     assert.equal(page.url(), url, 'the game opens in the current editor tab');
     return page;
   };
+  const initialMap = editor.waitForRequest(request => new URL(request.url()).pathname === '/open' &&
+    request.method() === 'POST');
   const master = await openRoom(editor, launch);
+  const initialArtwork = (await initialMap).postDataJSON();
   assert.equal(new URL(master.url()).origin, editorOrigin);
   const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
@@ -197,7 +201,7 @@ try {
     const applied = player.waitForResponse(response =>
       isState(response) && response.request().method() === 'POST');
     void applied.catch(() => {});
-    await player.locator('[data-direction="2"]').click();
+    await clickVttNeighbor(player, 2);
     await player.locator('#progress').filter({hasText: 'Отправка…'}).waitFor();
     assert.equal(await player.locator('#position').textContent(), '0,1');
     sendProposal();
@@ -219,6 +223,225 @@ try {
   await master.locator('[data-vtt-proposal="2"]').waitFor();
   await master.locator('[data-vtt-confirm]').click();
   await Promise.all([waitPosition(master, '0,0'), waitPosition(player, '0,0')]);
+
+  let rememberedPoint;
+  // Extend the same room in a second guest profile, using clicks on the map.
+  const routeGuestContext = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
+  try {
+    const routeGuest = await routeGuestContext.newPage();
+    await routeGuest.goto(playerLink);
+    await waitPosition(routeGuest, '0,0');
+    await master.getByRole('button', {name: /^(Перемещение|Movement)$/}).click();
+    assert.equal(await master.locator('[data-vtt-direction]').count(), 0);
+    assert.ok(await master.locator('[data-vtt-next-hex="0,1"]').count());
+    const playerRoutes = [player, routeGuest].map(page => page.locator('polyline[data-proposal]'));
+    for (const [index, cell] of ['0,1', '1,0', '0,0'].entries()) {
+      const hex = master.locator(`polygon.hex[data-hex-key="${cell}"]:not(.candidate)`).first();
+      await hex.scrollIntoViewIfNeeded();
+      const bounds = await hex.boundingBox();
+      assert.ok(bounds);
+      await master.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      const count = index + 2;
+      if (index === 0) await master.locator('[data-vtt-next-hex="1,0"]').waitFor();
+      await Promise.all([master, player, routeGuest].map(page => page.waitForFunction(size => {
+        const line = document.querySelector('[data-vtt-proposal] polyline, polyline[data-proposal]');
+        return line?.getAttribute('points')?.trim().split(/\s+/).length === size;
+      }, count)));
+    }
+    await Promise.all([master, player, routeGuest].map(page => waitPosition(page, '0,0')));
+    await mkdir(evidenceDir, {recursive: true});
+    await Promise.all([
+      master.screenshot({path: join(evidenceDir, 'route-master.jpg'), quality: 76}),
+      player.screenshot({path: join(evidenceDir, 'route-player.jpg'), quality: 76})
+    ]);
+    await master.locator('[data-vtt-confirm]').click();
+    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
+    await Promise.all([master, player, routeGuest].map(page => waitPosition(page, '0,0')));
+    await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();
+    const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
+    assert.ok(target);
+    await routeGuest.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+    await master.locator('[data-vtt-proposal="5"]').waitFor();
+    await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
+    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
+
+    const guestState = page => page.evaluate(async () => {
+      const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
+      return response.json();
+    });
+    const beforeBatch = await guestState(player);
+    await master.locator('[data-vtt-visibility-select]').click();
+    assert.equal(await master.locator('[data-vtt-movement]').getAttribute('aria-pressed'), 'false');
+    const selectors = [
+      'polygon.hex[data-hex-key="0,0"]:not(.candidate)',
+      '.rivers-layer > polyline[data-river-id]',
+      '.roads-layer polyline[data-road-id]',
+      '.emoji-layer > [data-vtt-poi-owner]:not([data-engraved-poi="0,0"])'
+    ];
+    const families = ['hex:', 'river:', 'road:', 'poi:'];
+    const pickMapTargets = async () => {
+      for (const [index, selector] of selectors.entries()) {
+        const geometry = master.locator(selector).first();
+        await geometry.scrollIntoViewIfNeeded();
+        const point = await geometry.evaluate(element => {
+          const shape = element instanceof SVGGeometryElement ? element : element.querySelector('circle');
+          const matrix = shape.getScreenCTM();
+          if (shape instanceof SVGPolylineElement) {
+            const {x, y} = shape.getPointAtLength(shape.getTotalLength()/2).matrixTransform(matrix);
+            return {x, y};
+          }
+          const bounds = shape.getBBox();
+          const {x, y} = new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2).matrixTransform(matrix);
+          return {x, y};
+        });
+        await master.mouse.click(point.x, point.y);
+        const choice = master.locator(`[data-vtt-visibility-choice^="${families[index]}"]`).first();
+        if (await choice.count()) await choice.click();
+        assert.match(await master.locator('[data-vtt-selection-count]').textContent(), new RegExp(`${index + 1}$`));
+      }
+    };
+    await pickMapTargets();
+    await master.screenshot({path: join(evidenceDir, 'mixed-selection-master.jpg'), quality: 78});
+    const changeVisibility = async button => {
+      const [reply] = await Promise.all([
+        master.waitForResponse(response => isState(response) && response.request().method() === 'POST'),
+        button.click()
+      ]);
+      assert.equal(reply.status(), 200);
+      return (await reply.json()).view.revision;
+    };
+    const shownRevision = await changeVisibility(master.locator('[data-vtt-visibility-show]'));
+    assert.equal(shownRevision, beforeBatch.revision + 1);
+    const shown = await guestState(player);
+    assert.deepEqual(await guestState(routeGuest), shown);
+    assert.ok(shown.pois.length > beforeBatch.pois.length);
+    assert.ok(shown.routes.length > beforeBatch.routes.length);
+    assert.ok(!JSON.stringify(shown).includes('visibilityKey'));
+    await routeGuest.waitForFunction(n => document.querySelectorAll('[data-poi]').length >= n, shown.pois.length);
+    await routeGuest.screenshot({path: join(evidenceDir, 'mixed-selection-player.jpg'), quality: 76});
+    await pickMapTargets();
+    const hiddenRevision = await changeVisibility(master.locator('[data-vtt-visibility-hide]'));
+    assert.equal(hiddenRevision, shownRevision + 1);
+    const hidden = await guestState(player);
+    assert.deepEqual(await guestState(routeGuest), hidden);
+    assert.ok(hidden.pois.length < shown.pois.length);
+    assert.ok(hidden.routes.length < shown.routes.length);
+    assert.ok(!hidden.cells.some(({q, r}) => q === 0 && r === 0));
+    assert.deepEqual(hidden.position, shown.position);
+    await pickMapTargets();
+    await changeVisibility(master.getByRole('button', {name: /^(Авто|Auto)$/}));
+    await pickMapTargets();
+    await changeVisibility(master.locator('[data-vtt-visibility-show]'));
+    await pickMapTargets();
+    await changeVisibility(master.getByRole('button', {name: /^(Авто|Auto)$/}));
+    await master.locator('[data-vtt-visibility-select]').click();
+    const current = await guestState(player);
+    rememberedPoint = shown.pois.find(point => !current.pois.some(visible => visible.q === point.q && visible.r === point.r));
+    assert.ok(rememberedPoint, 'the selected remote point leaves the current projection after Auto');
+    const memoryMode = master.locator('[data-vtt-view-mode="remembered"]');
+    await master.route('**/state', async route => {
+      if (route.request().method() === 'POST') await route.fulfill({status:503, json:{error:'Room storage unavailable'}});
+      else await route.continue();
+    });
+    try {
+      await memoryMode.click();
+      await game(master).getByRole('alert').waitFor();
+      assert.equal((await guestState(player)).revision, current.revision);
+      assert.equal(await memoryMode.getAttribute('aria-pressed'), 'false');
+    } finally {
+      await master.unroute('**/state');
+    }
+    const expectMode = async (mode, expectedPoint) => {
+      await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${mode}"]`).waitFor()));
+      const view = await guestState(player);
+      assert.deepEqual(await guestState(routeGuest), view);
+      assert.equal(view.visibilityMode, mode);
+      assert.equal(view.pois.some(point => point.q === rememberedPoint.q && point.r === rememberedPoint.r), expectedPoint);
+      assert.ok(['history', 'mapMemory', 'visibilityOverrides', 'masterLines'].every(field => !Object.hasOwn(view, field)));
+      return view;
+    };
+    await changeVisibility(memoryMode);
+    await expectMode('remembered', true);
+    const viewButton = master.locator('[data-vtt-player-view]');
+    const rememberedKey = `${rememberedPoint.q},${rememberedPoint.r}`;
+    for (const [guest, size] of [[player, 'narrow'], [routeGuest, 'wide']]) {
+      const map = guest.locator('#map');
+      const frame = () => map.getAttribute('viewBox');
+      const initial = await frame();
+      await guest.locator('#fit-map').click();
+      const fit = await frame();
+      assert.notEqual(fit, initial);
+      const pointOnScreen = await guest.locator(`[data-poi="${rememberedKey}"] image`).first().evaluate(icon => {
+        const view = icon.ownerSVGElement.getBoundingClientRect();
+        const point = icon.getBoundingClientRect();
+        return point.left >= view.left && point.right <= view.right &&
+          point.top >= view.top && point.bottom <= view.bottom;
+      });
+      assert.equal(pointOnScreen, true, 'fitting includes art the player previously saw');
+      await guest.screenshot({path:join(evidenceDir, `remembered-map-${size}.jpg`), quality:79});
+      await guest.locator('#zoom-out').click();
+      const zoomed = await frame();
+      assert.notEqual(zoomed, fit);
+      await map.press('ArrowRight');
+      const panned = await frame();
+      assert.notEqual(panned, zoomed);
+      const bounds = await map.boundingBox();
+      const beforeDrag = await guestState(guest);
+      await guest.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      await guest.mouse.down();
+      await guest.mouse.move(bounds.x + bounds.width / 2 + 50, bounds.y + bounds.height / 2, {steps: 5});
+      await guest.mouse.up();
+      assert.notEqual(await frame(), panned);
+      assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'panning cannot send a move');
+      const beforeWheel = Number((await frame()).split(' ')[2]);
+      await guest.mouse.wheel(0, -120);
+      await guest.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width, beforeWheel);
+      await guest.locator('#focus-party').click();
+      assert.equal(await frame(), initial);
+    }
+    await master.locator(`[data-vtt-object^="poi:"][data-vtt-object*=":${rememberedKey}:"][data-vtt-object-visibility="earlier"]`).first().waitFor({state:'attached'});
+    assert.ok(await master.locator('[data-vtt-object^="hex:"][data-vtt-object-visibility="current"]').count());
+    assert.ok(await master.locator('[data-vtt-object^="river:"]').count());
+    const camera = () => master.locator('.map-viewport').evaluate(element => {
+      const svg = element.querySelector('.map-stage > svg');
+      return [element.scrollLeft, element.scrollTop, svg.style.transform, svg.getAttribute('viewBox')];
+    });
+    const masterCamera = await camera();
+    await master.screenshot({path: join(evidenceDir, 'visibility-legend-master.jpg'), quality: 79});
+    const artwork = page => page.locator('[data-room-layer]').evaluate(layer => ({
+      cells: [...layer.querySelectorAll('[data-cell]')].map(el => [el.dataset.cell, el.getAttribute('fill'), el.getAttribute('points')]),
+      textures: [...layer.querySelectorAll('[data-terrain-blend]')].map(el => el.getAttribute('href')),
+      routes: [...layer.querySelectorAll('[data-route-kind]')].map(el => [el.dataset.routeKind, el.getAttribute('points'), el.getAttribute('stroke')]),
+      points: [...layer.querySelectorAll('[data-poi]')].map(el => [el.dataset.poi, el.querySelector('image').getAttribute('href')]),
+      marks: [...layer.querySelectorAll('[data-mark-kind]')].map(el => el.dataset.markKind),
+      party: layer.querySelector('[data-party]').outerHTML
+    }));
+    const projectionReply = master.waitForResponse(response => new URL(response.url()).searchParams.get('view') === 'player' && response.ok());
+    await viewButton.click();
+    const projection = await (await projectionReply).json();
+    assert.deepEqual(projection, await guestState(player));
+    assert.deepEqual(projection, await guestState(routeGuest));
+    await master.locator('[data-vtt-player-projection="ready"]').waitFor();
+    assert.equal(await master.locator('polygon.hex:not(.candidate)').count(), 0, 'master artwork is removed during guest view');
+    assert.equal(await master.locator('[data-vtt-object]').count(), 0);
+    assert.deepEqual(await artwork(master), await artwork(player));
+    assert.deepEqual(await artwork(master), await artwork(routeGuest));
+    assert.deepEqual(await camera(), masterCamera);
+    await master.screenshot({path: join(evidenceDir, 'eyes-of-players-master.jpg'), quality: 79});
+    await routeGuest.screenshot({path: join(evidenceDir, 'eyes-of-players-guest.jpg'), quality: 78});
+    await changeVisibility(master.locator('[data-vtt-view-mode="current"]'));
+    await expectMode('current', false);
+    await master.locator('[data-vtt-player-projection="ready"]').waitFor();
+    assert.equal(await master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"]`).count(), 0);
+    assert.deepEqual(await artwork(master), await artwork(player));
+    await viewButton.click();
+    assert.ok(await master.locator('polygon.hex:not(.candidate)').count());
+    assert.deepEqual(await camera(), masterCamera);
+    assert.equal((await guestState(player)).visibilityMode, 'current', 'leaving local player view does not switch the room mode');
+    await changeVisibility(memoryMode);
+  } finally {
+    await routeGuestContext.close();
+  }
 
   // A tab opened from the existing editor starts with a copy of its session
   // state. A second game must keep its binding separate after both reload.
@@ -249,6 +472,12 @@ try {
     waitPosition(secondMaster, '1,1'), waitPosition(secondPlayer, '1,1')
   ]);
   assert.equal(player.url(), playerLink, 'the player keeps the same HTTPS room link after restart');
+  await player.locator('[data-visibility-mode="remembered"]').waitFor();
+  assert.ok(await player.locator(`[data-poi="${rememberedPoint.q},${rememberedPoint.r}"]`).count(),
+    'a remembered point survives service restart and is still drawn');
+  assert.equal(await secondPlayer.locator('[data-visibility-mode="current"]').count(), 1);
+  await master.locator('[data-vtt-view-mode="current"]').click();
+  await player.locator('[data-visibility-mode="current"]').waitFor();
   assert.equal(secondPlayer.url(), secondPlayerLink, 'the second room keeps its own player link after restart');
   assert.ok(await player.locator('[data-cell]').count() < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count(),
     'the player still receives only the authorised projection');
@@ -301,7 +530,7 @@ try {
   assert.equal(Object.hasOwn(ordinaryFile, 'vttMaster'), false, 'ordinary map export has no master authority');
 
   await openRoom(restoredMaster);
-  await restoredMaster.locator('[data-vtt-direction="5"]').click();
+  await clickVttNeighbor(restoredMaster, 5);
   await restoredMaster.locator('[data-vtt-proposal="5"]').waitFor();
   await restoredMaster.locator('[data-vtt-confirm]').click();
   await Promise.all([waitPosition(restoredMaster, '0,1'), waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
@@ -326,6 +555,67 @@ try {
   await secondPlayer.close();
   await imported.screenshot({path: join(evidenceDir, 'master-after-private-import.jpg'), quality: 80});
   await imported.close();
+  const legacyContext = await browser.newContext({ignoreHTTPSErrors:true});
+  try {
+    // Recreate the first release's saved artwork format using the same map.
+    const withoutKeys = items => items.map(({visibilityKey, ...item}) => item);
+    const headers = {origin:editorOrigin};
+    const open = roomOrigin + '/open';
+    const oldRoom = await legacyContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false,
+      crossingArtworkVersion:4, routes:withoutKeys(initialArtwork.routes), marks:withoutKeys(initialArtwork.marks),
+      pois:withoutKeys(initialArtwork.pois)}});
+    assert.equal(oldRoom.status(), 200);
+    const {masterPath} = await oldRoom.json();
+    const masterKey = masterPath.slice('/master#'.length);
+    const auth = {...headers, authorization:'Bearer ' + masterKey};
+    const saved = await legacyContext.request.get(open, {headers:auth});
+    assert.equal(saved.status(), 200);
+    const {mapVersion, ...snapshot} = await saved.json();
+    const state = async () => (await legacyContext.request.get(roomOrigin + '/state', {headers:auth})).json();
+    const before = await state();
+    assert.ok(before.pois.length > 0 && before.routes.length > 0);
+    assert.ok([...before.pois, ...before.routes].every(item => !item.visibilityKey));
+    const proposal = await legacyContext.request.post(roomOrigin + '/state', {headers:auth,
+      data:{kind:'propose-route', route:[2], revision:before.revision}});
+    assert.equal(proposal.status(), 200);
+    const recovered = await legacyContext.newPage();
+    await recovered.goto(editorOrigin);
+    await recovered.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await recovered.locator('input[type=file]').setInputFiles({name:'legacy-master.json', mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1, masterKey, snapshot}}))});
+    await waitPosition(recovered, '0,1');
+    await recovered.locator('[data-vtt-proposal="2"]').waitFor();
+    const after = await state();
+    assert.equal(after.playerPath, before.playerPath);
+    assert.equal(after.mapVersion, mapVersion);
+    assert.deepEqual(after.position, before.position);
+    assert.equal(after.revision, before.revision + 2, 'one proposal and one artwork upgrade');
+    assert.equal(after.pois.length, before.pois.length);
+    assert.ok(after.pois.every(point => point.visibilityKey?.startsWith('poi:')));
+    assert.ok(after.routes.some(route => route.visibilityKey?.startsWith('road:')));
+    assert.ok(after.routes.some(route => route.visibilityKey?.startsWith('river:')));
+    await recovered.locator('[data-vtt-visibility-select]').click();
+    const icon = recovered.locator('.emoji-layer > [data-vtt-poi-owner] circle').first();
+    await icon.scrollIntoViewIfNeeded();
+    const bounds = await icon.boundingBox();
+    assert.ok(bounds);
+    await recovered.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    const choice = recovered.locator('[data-vtt-visibility-choice^="poi:"]').first();
+    if (await choice.count()) await choice.click();
+    await recovered.locator('[data-vtt-selection-count]').filter({hasText:/1$/}).waitFor();
+    const [shown] = await Promise.all([
+      recovered.waitForResponse(response => isState(response) && response.request().method() === 'POST'),
+      recovered.locator('[data-vtt-visibility-show]').click()
+    ]);
+    assert.equal(shown.status(), 200);
+    const {targets} = shown.request().postDataJSON();
+    assert.equal(targets.length, 1);
+    assert.ok(targets[0].startsWith('poi:'));
+    assert.equal((await shown.json()).view.visibility[targets[0]], 'current');
+    await recovered.screenshot({path:join(evidenceDir, 'legacy-room-selection.jpg'), quality:79});
+  } finally {
+    await legacyContext.close();
+  }
   await restoredMaster.screenshot({path: join(evidenceDir, 'master-after-restart.jpg'), quality: 76});
   await player.screenshot({path: join(evidenceDir, 'player-after-restart.jpg'), quality: 76});
 
@@ -527,7 +817,7 @@ try {
         if (fault === 'stale-revision') {
           const [proposal] = await Promise.all([
             guests[0].waitForResponse(response => isState(response) && response.request().method() === 'POST'),
-            guests[0].locator('[data-direction="0"]').click()
+            clickVttNeighbor(guests[0], 0)
           ]);
           assert.equal(proposal.status(), 200);
           const {view} = await proposal.json();
@@ -814,6 +1104,7 @@ try {
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
     sameMapEditorRecovery: true, linkedEditorTabsIsolated: true, privateMasterFileReopened: true,
+    guestCameraOnWideAndNarrowScreens: true, legacyPrivateImportUpgradesObjectSelection: true,
     failedNewGameKeepsExistingRoom: true,
     delayedNewGameKeepsImportedEditorIndependent: true,
     delayedNewGameReservationReleased: true,

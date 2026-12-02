@@ -455,3 +455,9 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   gap: .3rem;
   margin: .15rem .65rem .15rem 0;
 }
+
+.vtt-visibility-legend { list-style:none; padding:0; margin:0; display:grid; gap:2px; font-size:.8rem; }
+.vtt-visibility-legend span { display:inline-block; text-align:center; min-width:1.05em; font-weight:700; }
+
+.map-viewport[data-vtt-player-active].has-motion-buffer.is-navigating .map-motion-buffer { display:none; }
+.map-viewport[data-vtt-player-active].has-motion-buffer.is-navigating .map-stage > svg { opacity:1; }
