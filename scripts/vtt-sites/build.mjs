@@ -27,6 +27,7 @@ for (const [from, to] of [
 for (const [from, to] of [
   ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],
   ['src/rendering/baseHexArtwork.ts', 'base-hex-artwork.mjs'],
+  ['src/rendering/vttMapArtwork.ts', 'vtt-map-artwork.mjs'],
   ['src/rendering/terrainBlend.ts', 'terrain-blend.mjs']
 ]) {
   const source = await readFile(new URL(from, base), 'utf8');

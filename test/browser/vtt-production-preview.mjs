@@ -359,10 +359,47 @@ try {
     };
     await changeVisibility(memoryMode);
     await expectMode('remembered', true);
-    await master.screenshot({path: join(evidenceDir, 'memory-mode-master.jpg'), quality: 78});
-    await routeGuest.screenshot({path: join(evidenceDir, 'memory-mode-player.jpg'), quality: 78});
+    const viewButton = master.locator('[data-vtt-player-view]');
+    const rememberedKey = `${rememberedPoint.q},${rememberedPoint.r}`;
+    await master.locator(`[data-vtt-object^="poi:"][data-vtt-object*=":${rememberedKey}:"][data-vtt-object-visibility="earlier"]`).first().waitFor({state:'attached'});
+    assert.ok(await master.locator('[data-vtt-object^="hex:"][data-vtt-object-visibility="current"]').count());
+    assert.ok(await master.locator('[data-vtt-object^="river:"]').count());
+    const camera = () => master.locator('.map-viewport').evaluate(element => {
+      const svg = element.querySelector('.map-stage > svg');
+      return [element.scrollLeft, element.scrollTop, svg.style.transform, svg.getAttribute('viewBox')];
+    });
+    const masterCamera = await camera();
+    await master.screenshot({path: join(evidenceDir, 'visibility-legend-master.jpg'), quality: 79});
+    const artwork = page => page.locator('[data-room-layer]').evaluate(layer => ({
+      cells: [...layer.querySelectorAll('[data-cell]')].map(el => [el.dataset.cell, el.getAttribute('fill'), el.getAttribute('points')]),
+      textures: [...layer.querySelectorAll('[data-terrain-blend]')].map(el => el.getAttribute('href')),
+      routes: [...layer.querySelectorAll('[data-route-kind]')].map(el => [el.dataset.routeKind, el.getAttribute('points'), el.getAttribute('stroke')]),
+      points: [...layer.querySelectorAll('[data-poi]')].map(el => [el.dataset.poi, el.querySelector('image').getAttribute('href')]),
+      marks: [...layer.querySelectorAll('[data-mark-kind]')].map(el => el.dataset.markKind),
+      party: layer.querySelector('[data-party]').outerHTML
+    }));
+    const projectionReply = master.waitForResponse(response => new URL(response.url()).searchParams.get('view') === 'player' && response.ok());
+    await viewButton.click();
+    const projection = await (await projectionReply).json();
+    assert.deepEqual(projection, await guestState(player));
+    assert.deepEqual(projection, await guestState(routeGuest));
+    await master.locator('[data-vtt-player-projection="ready"]').waitFor();
+    assert.equal(await master.locator('polygon.hex:not(.candidate)').count(), 0, 'master artwork is removed during guest view');
+    assert.equal(await master.locator('[data-vtt-object]').count(), 0);
+    assert.deepEqual(await artwork(master), await artwork(player));
+    assert.deepEqual(await artwork(master), await artwork(routeGuest));
+    assert.deepEqual(await camera(), masterCamera);
+    await master.screenshot({path: join(evidenceDir, 'eyes-of-players-master.jpg'), quality: 79});
+    await routeGuest.screenshot({path: join(evidenceDir, 'eyes-of-players-guest.jpg'), quality: 78});
     await changeVisibility(master.locator('[data-vtt-view-mode="current"]'));
     await expectMode('current', false);
+    await master.locator('[data-vtt-player-projection="ready"]').waitFor();
+    assert.equal(await master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"]`).count(), 0);
+    assert.deepEqual(await artwork(master), await artwork(player));
+    await viewButton.click();
+    assert.ok(await master.locator('polygon.hex:not(.candidate)').count());
+    assert.deepEqual(await camera(), masterCamera);
+    assert.equal((await guestState(player)).visibilityMode, 'current', 'leaving local player view does not switch the room mode');
     await changeVisibility(memoryMode);
   } finally {
     await routeGuestContext.close();

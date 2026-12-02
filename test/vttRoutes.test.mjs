@@ -166,12 +166,19 @@ test('a mixed visibility update applies atomically and only exposes selected art
   assert.deepEqual(view.cells.map(cell => cell.q), [0, 3]);
   assert.deepEqual(view.pois.map(point => point.label), ['Point 3']);
   assert.deepEqual(view.routes.map(route => route.kind), ['road', 'river']);
+  assert.equal(view.visibility, undefined);
+  const status = roomView(reopened, true).visibility;
+  assert.equal(status['road:1'], 'current');
+  assert.equal(status['river:2'], 'current');
+  assert.equal(status['poi:4'], 'unseen');
   assert.ok(!JSON.stringify(view).includes('visibilityKey'));
   const hidden = await nextRoom(reopened, {...action, revision: 1, visibility: 'hide', targets: [...targets, 'hex:0,0']}, true, {});
   assert.equal(roomView(hidden, false).cells.length, 0);
   assert.equal(roomView(hidden, false).pois.length, 0);
   assert.equal(roomView(hidden, false).routes.length, 0);
   assert.deepEqual(roomView(hidden, false).position, state.position);
+  assert.equal(roomView(hidden, true).visibility['hex:0,0'], 'hidden');
+  assert.equal(roomView(hidden, true).visibility['poi:3'], 'hidden');
 });
 
 test('the room remembers only disclosed artwork through a route, map edits, and restart', async () => {
@@ -196,6 +203,10 @@ test('the room remembers only disclosed artwork through a route, map edits, and 
   const opened = await step(travelled, 'set-visibility-mode', {mode:'remembered'});
   const olderView = roomView(opened, false);
   assert.deepEqual(olderView.pois.map(point => point.label), ['Old village']);
+  const status = roomView(opened, true).visibility;
+  assert.equal(status['poi:old'], 'earlier');
+  assert.equal(status['hex:4,0'], 'current');
+  assert.equal(status['hex:8,0'], 'unseen');
   assert.ok(olderView.rememberedKeys.includes('1,0'));
   assert.ok(!olderView.cells.some(cell => cell.q === 8), 'historical coordinates alone disclose nothing');
   assert.ok(!JSON.stringify(olderView).includes('visibilityKey'));

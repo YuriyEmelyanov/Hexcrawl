@@ -45,6 +45,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/vtt-map-cache.mjs', 'text/javascript; charset=utf-8', '../../src/vttMapCache.ts'],
     ['/style.css', 'text/css; charset=utf-8', './style.css'],
     ['/base-hex-artwork.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/baseHexArtwork.ts'],
+    ['/vtt-map-artwork.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/vttMapArtwork.ts'],
     ['/terrain-blend.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/terrainBlend.ts'],
     ['/engraving-catalog.json', 'application/json; charset=utf-8', '../../src/rendering/engravingCatalog.json']
   ].map(async ([path, type, file]) => {
@@ -107,7 +108,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     return json(res, 404, {error: 'Room unavailable', ...(revoked ? {revoked: true} : {})});
   }
   async function handle(req, res, playerOnly) {
-    const path = new URL(req.url, 'http://localhost').pathname;
+    const url = new URL(req.url, 'http://localhost');
+    const {pathname: path} = url;
     if (playerOnly && (path === '/open' || path === '/master' || path === '/activate')) return json(res, 404, {error: 'Room unavailable'});
     if (!playerOnly && (path === '/activate' || path === '/state') && req.headers.origin &&
         req.headers.origin === editorOrigin?.()) {
@@ -276,7 +278,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (!access) return denyRoom(req, res);
     const {room, role} = access;
     if (req.method === 'GET') {
-      return json(res, 200, roomView(room, role === 'master', linkOrigin));
+      return json(res, 200, roomView(room, role === 'master' && url.searchParams.get('view') !== 'player', linkOrigin));
     }
     if (req.method !== 'POST') return json(res, 405, {error: 'Method unavailable'});
     let action;

@@ -195,7 +195,7 @@ async function activateRoom(request, db, origin) {
 async function roomState(request, db, origin) {
   if (request.method === 'GET') {
     const current = await access(request, db);
-    return current ? json(200, roomView(current.room, current.master, origin)) : roomUnavailable(request, db);
+    return current ? json(200, roomView(current.room, current.master && new URL(request.url).searchParams.get('view') !== 'player', origin)) : roomUnavailable(request, db);
   }
   if (request.method !== 'POST') return json(405, {error: 'Method unavailable'});
   let action;

@@ -157,6 +157,24 @@ function remember(room, position = room.state.position, refresh = new Set(), ret
   return {...room, mapMemory};
 }
 
+function masterVisibility(room) {
+  const overrides = room.visibilityOverrides ?? {};
+  const local = localArtwork(room, room.state.position);
+  const now = new Set([
+    ...visibleCells(room, room.state.position).map(cell => 'hex:' + key(cell)),
+    ...[...local.pois, ...local.marks, ...local.routes].map(item => item.visibilityKey)
+  ]);
+  const earlier = new Set(Object.keys(room.mapMemory?.cells ?? {}).map(coord => 'hex:' + coord));
+  for (const area of Object.values(room.mapMemory?.areas ?? {})) {
+    for (const item of [...area.pois, ...area.marks, ...area.routes]) earlier.add(item.visibilityKey);
+  }
+  return Object.fromEntries([...visibilityTargets(room)].filter(Boolean).map(target => [target,
+    overrides[target] === 'hide' ? 'hidden'
+      : overrides[target] === 'show' || now.has(target) ? 'current'
+      : earlier.has(target) ? 'earlier' : 'unseen'
+  ]));
+}
+
 export function roomView(room, master, linkOrigin) {
   const {state, cells, pois, history, playerPath} = room;
   const visibilityMode = room.visibilityMode ?? 'current';
@@ -164,7 +182,7 @@ export function roomView(room, master, linkOrigin) {
   if (master) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
     return {...view, pois: [...pois.values()].flat().map(pointArtwork), marks: room.marks, routes: room.routes,
-      playerPath, playerUrl, history, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
+      playerPath, playerUrl, history, visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey);

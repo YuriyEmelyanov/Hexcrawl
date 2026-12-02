@@ -53,6 +53,8 @@ import { Engraving, EngravingLoading } from './rendering/EngravedTerrain';
 import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engravingAssets';
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
+import * as vttGeometry from './rendering/baseHexArtwork';
+import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 import {forestFamily} from './rendering/forestStyle';
 import { MANUAL_BIOMES, manualBiome, type ManualBiomeId } from './rendering/manualBiomes';
@@ -502,6 +504,36 @@ type Biome = {
   settledWeight: number;
   heightLevel: RegionHeightLevel;
 };
+
+const drawRoomMap = createRoomArtwork(vttGeometry, terrainTextures, engravingFor);
+
+function VttPlayerArtwork({view, transform}: {view?: RoomArtwork; transform: string}) {
+  const group = useRef<SVGGElement>(null);
+  useEffect(() => {
+    if (!group.current || !view) {
+      group.current?.replaceChildren();
+      return;
+    }
+    const {defs, layer} = drawRoomMap(view, {prefix: 'vtt-editor-', transform: ''});
+    group.current.replaceChildren(defs, layer);
+  }, [view]);
+  return <g ref={group} transform={transform} pointerEvents="none" data-vtt-player-projection={view ? 'ready' : 'pending'} />;
+}
+
+const VTT_VISIBILITY = {
+  current: {glyph:'●', color:'#b3f6ce', ru:'Видно сейчас', en:'Visible now'},
+  earlier: {glyph:'◇', color:'#ffe4a8', ru:'Видели ранее', en:'Seen earlier'},
+  unseen: {glyph:'△', color:'#edf1f5', ru:'Ещё не видели', en:'Unseen'},
+  hidden: {glyph:'×', color:'#ffb0a9', ru:'Скрыто вручную', en:'Manually hidden'}
+} as const;
+type VttVisibilityStatus = keyof typeof VTT_VISIBILITY;
+const VttVisibilityBadge = ({target, x, y, status, language}: {
+  target: string; x: number; y: number; status: VttVisibilityStatus; language: 'ru' | 'en';
+}) => <text x={x} y={y} fill={VTT_VISIBILITY[status].color} stroke="#192934" strokeWidth={2}
+  paintOrder="stroke" textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight={700}
+  data-vtt-object={target} data-vtt-object-visibility={status} aria-label={VTT_VISIBILITY[status][language]}>
+  {VTT_VISIBILITY[status].glyph}
+</text>;
 
 type VttVisibilityMode = 'current' | 'remembered';
 type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
@@ -15990,11 +16022,16 @@ export function App() {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
     routes?: {visibilityKey?: string; points: [number, number][]}[];
     pois?: (AxialHex & {visibilityKey?: string; label?: string})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; currentKeys: string[]; history: string[]; playerPath: string | null; playerUrl?: string;
+    visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string;
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPlay, setVttPlay] = useState(false);
+  const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
+  const vttAsPlayer = vttPlay && vttPreviewRequested;
+  type PlayerProjection = RoomArtwork & {revision: number};
+  const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
+  const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttSelectionMode, setVttSelectionMode] = useState(false);
   const [vttSelection, setVttSelection] = useState<string[]>([]);
@@ -16031,6 +16068,9 @@ export function App() {
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
+      setVttPreviewRequested(false);
+      setVttProjection(undefined);
+      setVttProjectionError(false);
       setVttRouteMode(false);
       setVttSelectionMode(false);
       clearVttSelection();
@@ -18512,8 +18552,9 @@ export function App() {
   useEffect(() => {
     const viewport = mapViewportRef.current, svg = mapSvgRef.current, canvas = mapMotionCanvasRef.current;
     if (fineActive || !viewport || !svg || !canvas || !renderDetails || positionedHexes.hexes.length < 600) return;
+    if (vttAsPlayer) return;
     return installViewportRasterCache({ viewport, svg, canvas, scale: () => mapScaleRef.current, rotated: isMapRotated, originalHeight: positionedHexes.height, snapshot: source => createExportSvgClone(source, true), onNavigate: beginMapNavigation });
-  }, [fineActive, mapArtwork, renderDetails, positionedHexes, isMapRotated, engravingAttempts]);
+  }, [vttAsPlayer, fineActive, mapArtwork, renderDetails, positionedHexes, isMapRotated, engravingAttempts]);
 
   useEffect(() => {
     const svg = mapSvgRef.current;
@@ -18558,6 +18599,42 @@ export function App() {
     [engravingAttempts, visibleEngravingFailures]);
   const vttMapOutdated = Boolean(vttView && vttView.mapVersion !== vttCachedRoom.current?.mapVersion);
   const vttReady = vttConnected && !vttMapOutdated;
+  const playerProjection = vttReady && vttProjection?.key === vttKey &&
+    vttProjection?.view.revision === vttView?.revision ? vttProjection?.view : undefined;
+  const projectionRevision = vttView?.revision;
+  useEffect(() => {
+    if (!vttPlay) {
+      setVttPreviewRequested(false);
+      setVttProjection(undefined);
+      return;
+    }
+    if (!vttAsPlayer || !vttReady || !vttKey || !vttPreview || projectionRevision === undefined) return;
+    const controller = new AbortController();
+    const url = new URL('/state?view=player', vttPreview.url);
+    setVttProjectionError(false);
+    const loadProjection = async () => {
+      try {
+        const response = await fetch(url, {headers: {authorization: 'Bearer ' + vttKey}, cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])});
+        if (!response.ok) throw new Error('View unavailable');
+        const view = await response.json() as PlayerProjection;
+        if (!controller.signal.aborted) setVttProjection({key:vttKey, view});
+      } catch {
+        if (!controller.signal.aborted) setVttProjectionError(true);
+      }
+    };
+    void loadProjection();
+    return () => controller.abort();
+  }, [vttAsPlayer, vttPlay, vttReady, vttKey, vttPreview, projectionRevision]);
+  const toggleVttPlayerView = () => {
+    setVttPreviewRequested(!vttPreviewRequested);
+    setVttProjection(undefined);
+    setVttProjectionError(false);
+    setVttRouteMode(false);
+    setVttSelectionMode(false);
+    clearVttSelection();
+  };
+
   const confirmedVtt = vttMapOutdated ? undefined : vttView ?? vttOffline;
   const vttPartyHex = !fineActive && confirmedVtt && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(confirmedVtt.position));
@@ -18643,8 +18720,16 @@ export function App() {
   const vttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
-  const vttCurrent = new Set(vttView?.currentKeys);
-  const vttSeen = new Set(vttView?.history);
+  const vttObjectVisibility = vttView?.visibility;
+  const vttRouteLabels = useMemo(() => {
+    const byObject = new Map<string, [number, number]>();
+    for (const route of vttView?.routes ?? []) {
+      if (!route.visibilityKey || byObject.has(route.visibilityKey)) continue;
+      const center = route.points[Math.floor(route.points.length / 2)];
+      byObject.set(route.visibilityKey, center);
+    }
+    return [...byObject];
+  }, [vttView?.routes]);
   const vttMapChanged = vttCommandError === 'map-changed' || (vttMapOutdated && !vttCommandBusy);
   const vttReloadButton = (vttMapChanged || vttCommandError === 'invalid-edit') && vttKey && (
     <button type="button" className="secondary" disabled={vttCommandBusy} onClick={() => void loadLatestVttMap()}>
@@ -18694,14 +18779,28 @@ export function App() {
           {language === 'ru' ? 'Сейчас и ранее' : 'Now and earlier'}
         </button>
       </div>
-      <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady}
+      <button type="button" className="secondary" data-vtt-player-view aria-pressed={vttAsPlayer}
+        disabled={!vttAsPlayer && !vttReady} onClick={toggleVttPlayerView}>
+        {vttAsPlayer ? (language === 'ru' ? 'Вернуться к виду мастера' : 'Return to master view')
+          : (language === 'ru' ? 'Глазами игроков' : 'Player view')}
+      </button>
+      {vttAsPlayer && !playerProjection && <p role="status">{vttProjectionError || !vttReady
+        ? (language === 'ru' ? 'Вид игроков недоступен.' : 'Player view unavailable.')
+        : (language === 'ru' ? 'Загрузка вида игроков…' : 'Loading player view…')}</p>}
+      {!vttAsPlayer && vttReady && vttObjectVisibility && <ul className="vtt-visibility-legend"
+        aria-label={language === 'ru' ? 'Обозначения видимости' : 'Visibility legend'}>
+        {Object.entries(VTT_VISIBILITY).map(([status, label]) => <li key={status}>
+          <span aria-hidden="true" style={{color:label.color}}>{label.glyph}</span> {label[language]}
+        </li>)}
+      </ul>}
+      <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || vttAsPlayer}
         onClick={() => {
           setVttRouteMode(active => !active);
           setVttSelectionMode(false);
           clearVttSelection();
         }}>{language === 'ru' ? 'Перемещение' : 'Movement'}</button>
       <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
-        disabled={!vttReady || vttCommandBusy} onClick={() => {
+        disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
           setVttSelectionMode(active => !active);
           setVttRouteMode(false);
           clearVttSelection();
@@ -18724,9 +18823,9 @@ export function App() {
         </div>
       </div>}
       <div className="control-block controls">
-        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttView?.proposal == null}
+        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
-        <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttView?.proposal == null}
+        <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
       </div>
       {vttReady && vttView && <div className="control-block controls">
@@ -19333,12 +19432,14 @@ export function App() {
           <div
             ref={mapViewportRef}
             className="map-viewport"
+            data-vtt-player-active={vttAsPlayer || undefined}
             tabIndex={0}
             aria-label={t.mapAria}
             onClickCapture={event => {
               if (!vttPlay) return;
               event.preventDefault();
               event.stopPropagation();
+              if (vttAsPlayer) return;
               if (vttSelectionMode) pickVttFeature(event);
               else extendVttRoute(event);
             }}
@@ -19367,6 +19468,8 @@ export function App() {
               preserveAspectRatio="xMinYMin meet"
               style={{ width: `${displayMapWidth}px`, height: `${displayMapHeight}px`, transform: `translateZ(0) scale(${mapScaleRef.current})`, '--road-hit-width': `${44/mapScaleRef.current}px`, '--crossing-hit-radius': `${22/mapScaleRef.current}px`, '--water-color': WATER_PALETTE.river, '--water-marks': WATER_PALETTE.marks } as CSSProperties}
             >
+            {vttAsPlayer ? <VttPlayerArtwork view={playerProjection}
+              transform={`${mapRotationTransform ?? ''} translate(${riverOffset.x} ${riverOffset.y})`} /> : <>
             {fineActive?<g data-fine-busy-snapshot={busyFineView?true:undefined} transform="translate(8 8)">{busyFineView?.artwork??fineArtwork}</g>:mapArtwork}
             {fineActive&&fineDisplay?.selectedCell&&<g data-editor-only="fine-selection" transform={`translate(8 8) ${mapRotationTransform??''}`} pointerEvents="none"><polygon data-fine-selected={hexKey(fineDisplay.selectedCell)} points={detailCellPolygon(createDetailGrid(1,fineDisplay.grid.origin),fineDisplay.selectedCell).map(p=>`${(p.x-fineDisplay.grid.origin.x)*Math.sqrt(3)*HEX_SIZE/6+riverOffset.x},${(p.y-fineDisplay.grid.origin.y)*Math.sqrt(3)*HEX_SIZE/6+riverOffset.y}`).join(' ')} fill="none" stroke="#7dd3fc" strokeWidth={2/mapScaleRef.current} vectorEffect="non-scaling-stroke"/></g>}
             {editMode&&riverFeatureTarget&&!riverDraft&&<g data-editor-only="river-selected" transform={mapRotationTransform} pointerEvents="none">
@@ -19436,14 +19539,35 @@ export function App() {
               {riverMapTargets.map(target=><polyline fill="none" key={`${target.riverId}:${target.edgeKey}`} data-river-map-edge={`${target.riverId}:${target.edgeKey}`} className="river-map-target" role="button" tabIndex={0} aria-label={`${language==='ru'?'Река':'River'} ${riverLabel(target.riverId)} · ${target.hexKey}`} points={riverEdgePoints(target.riverId,target.a,target.b)} stroke="transparent" style={{strokeWidth:'var(--road-hit-width)'}} pointerEvents="stroke" onClick={event=>activateMapRiver(event,target)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();chooseMapRiver(target);}}} />)}
               {riverHitHover&&riverMapTargets.filter(t=>t.riverId===riverHitHover.riverId&&t.edgeKey===riverHitHover.edgeKey).map(t=><polyline key={t.edgeKey} fill="none" points={riverEdgePoints(t.riverId,t.a,t.b)} stroke="#f7dc6f" strokeWidth={7} pointerEvents="none" />)}
             </g>}
+            </>}
             </svg>
             <canvas ref={mapMotionCanvasRef} className="map-motion-buffer" aria-hidden="true" />
-            {vttPartyHex && confirmedVtt && <svg ref={vttOverlayRef} className="selected-hex-overlay"
+            {!vttAsPlayer && vttPartyHex && confirmedVtt && <svg ref={vttOverlayRef} className="selected-hex-overlay"
               aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`}
               style={{width: `${displayMapWidth}px`, height: `${displayMapHeight}px`, transform: `translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform} pointerEvents="none">
-                {vttPlay && vttReady && positionedHexes.hexes.filter(h => h.kind !== 'candidate' && !vttCurrent.has(h.key)).map(h =>
-                  <polygon key={h.key} points={hexPoints(h.x, h.y, HEX_SIZE)} fill="#192934" fillOpacity={vttSeen.has(h.key) ? .24 : .52}/>)}
+                {vttPlay && vttReady && vttObjectVisibility && <>
+                  {positionedHexes.hexes.filter(hex => hex.kind !== 'candidate').map(hex => {
+                    const target = 'hex:' + hex.key;
+                    const status = vttObjectVisibility[target] ?? 'unseen';
+                    return <g key={target}>
+                      {status !== 'current' && <polygon points={hexPoints(hex.x, hex.y, HEX_SIZE)}
+                        fill="#192934" fillOpacity={status === 'earlier' ? .24 : status === 'hidden' ? .63 : .52}
+                        stroke={VTT_VISIBILITY[status].color} strokeDasharray={status === 'earlier' ? '4 4' : '1 5'}
+                        strokeOpacity={.55} vectorEffect="non-scaling-stroke"/>}
+                      <VttVisibilityBadge target={target} status={status} language={language} x={hex.x} y={hex.y - 20}/>
+                    </g>;
+                  })}
+                  {vttRouteLabels.map(([target, [x, y]]) =>
+                    <VttVisibilityBadge key={target} target={target} status={vttObjectVisibility[target] ?? 'unseen'}
+                      language={language} x={x + riverOffset.x + 4} y={y + riverOffset.y - 4}/>)}
+                  {vttView?.pois?.map(point => {
+                    const {x, y} = toPixel(point.q, point.r);
+                    return point.visibilityKey && <VttVisibilityBadge key={point.visibilityKey} target={point.visibilityKey}
+                      status={vttObjectVisibility[point.visibilityKey] ?? 'unseen'} language={language}
+                      x={x + riverOffset.x + 12} y={y + riverOffset.y + 11}/>;
+                  })}
+                </>}
                 {vttPlay && vttSelectionMode && vttReady && <>
                   {positionedHexes.hexes.filter(hex => vttSelection.includes('hex:' + hex.key)).map(hex =>
                     <polygon key={hex.key} data-vtt-selected={`hex:${hex.key}`} points={hexPoints(hex.x, hex.y, HEX_SIZE - 2)} fill="none" stroke="#ffdc85" strokeWidth={3}/>)}
@@ -19471,11 +19595,11 @@ export function App() {
                   stroke={vttPartyHasPoi ? '#ffdc85' : '#654918'} strokeWidth={vttPartyHasPoi ? 2.5 : 2}/>
               </g>
             </svg>}
-            {poiDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="poi-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}><g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&(h.key===poiDraft.source.hexKey||h.key===`${poiDraft.q},${poiDraft.r}`)).map(h=><polygon key={h.key} data-poi-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill="none" stroke={h.key===poiDraft.source.hexKey?'#7dd3fc':'#facc15'} strokeWidth={3/mapScaleRef.current} strokeDasharray={h.key===poiDraft.source.hexKey?'5 4':undefined}/>)}</g></svg>}
-            {waterDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="water-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
+            {!vttAsPlayer&&poiDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="poi-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}><g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&(h.key===poiDraft.source.hexKey||h.key===`${poiDraft.q},${poiDraft.r}`)).map(h=><polygon key={h.key} data-poi-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill="none" stroke={h.key===poiDraft.source.hexKey?'#7dd3fc':'#facc15'} strokeWidth={3/mapScaleRef.current} strokeDasharray={h.key===poiDraft.source.hexKey?'5 4':undefined}/>)}</g></svg>}
+            {!vttAsPlayer&&waterDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="water-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&waterDraft.edit.hexKeys.includes(h.key)).map(h=><polygon key={h.key} data-water-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill={waterDraft.edit.target==='land'?'#f7dc6f':'#159dac'} fillOpacity={0.45} stroke="#a5f3fc" strokeWidth={2/mapScaleRef.current}/>)}</g>
             </svg>}
-            {regionDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="region-draft" role="group" aria-label={language==='ru'?'Черновик региона на карте':'Region draft on map'} viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
+            {!vttAsPlayer&&regionDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="region-draft" role="group" aria-label={language==='ru'?'Черновик региона на карте':'Region draft on map'} viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&(regionDraft.edit.type==='region_height'
                 ?metadataMap.get(h.key)?.regionId===regionDraft.edit.regionId:h.key===regionDraft.edit.hexKey)).map(h=><polygon key={h.key} data-region-draft-cell={h.key}
                   points={hexPoints(h.x,h.y,HEX_SIZE)} fill="#f7dc6f" fillOpacity={0.25} stroke="#f7dc6f" strokeWidth={2/mapScaleRef.current} aria-hidden="true"/>)}
@@ -19485,7 +19609,7 @@ export function App() {
                   onMouseEnter={()=>{if(regionDraftRef.current===regionDraft)setRegionTargetHoverId(target.id);}} onMouseLeave={()=>{if(regionDraftRef.current===regionDraft)setRegionTargetHoverId(null);}} onFocus={()=>{if(regionDraftRef.current===regionDraft)setRegionTargetHoverId(target.id);}} onBlur={()=>{if(regionDraftRef.current===regionDraft)setRegionTargetHoverId(null);}} onClick={event=>activateRegionTarget(event,target.id)}
                   onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();selectRegionTarget(target.id);}}}/>)}</g>
             </svg>}
-            {!fineActive&&selectedHex&&positionedHexes.hexes.some(h=>h.kind!=='candidate'&&h.key===hexKey(selectedHex))&&<svg
+            {!vttAsPlayer&&!fineActive&&selectedHex&&positionedHexes.hexes.some(h=>h.kind!=='candidate'&&h.key===hexKey(selectedHex))&&<svg
               ref={selectedHexOverlayRef} className="selected-hex-overlay" data-editor-only="selection" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`}
               style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform}>{(()=>{const h=positionedHexes.hexes.find(h=>h.kind!=='candidate'&&h.key===hexKey(selectedHex))!;
