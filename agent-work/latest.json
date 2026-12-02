@@ -58,14 +58,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
+  "current_role": "business_analyst",
   "next_role": "business_analyst",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F2.1",
-  "result_path": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
+  "result_path": "agent-work/results/2026-12-02-analyst-HX078-vtt3-published-baseline.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Уточнить черновик D3.0 журнала и карточек на опубликованной базе PR №525. Подготовить контрольную карту и зафиксировать зависимые решения VTT3-Q01–Q03 без запуска разработки.",
+  "next_step": "После решений VTT3-Q01–Q03 оформить чистовую спецификацию журнала, карточек и переноса комнаты, затем передать её программисту.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -177,7 +177,7 @@
       "initial_error": "unexpected connector response shape; corrected on retry"
     },
     "end": {
-      "checked_at": "2026-12-02T13:04:15.827Z",
+      "checked_at": "2026-12-02T13:06:59.048Z",
       "is_enabled": true
     },
     "restoration_performed": false
@@ -788,7 +788,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T13:04:56.743Z",
+  "updated_at": "2026-12-02T13:07:34.826Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -7848,7 +7848,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-PR525-to-vtt3-analyst.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-vtt3-owner-decisions.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -14595,8 +14595,8 @@
     }
   ],
   "task_status": "release_2_accepted_awaiting_owner_publication",
-  "current_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
-  "result_commit_sha": "0cd324e745a576b3e09b3516d4c7a6475b8f5c0e",
+  "current_result_ref": "agent-work/results/2026-12-02-analyst-HX078-vtt3-published-baseline.json",
+  "result_commit_sha": "2bc703031161fb36af63c50a750c77525bd43030",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
   "execution_lock_generation": 1361,
@@ -23556,13 +23556,19 @@
         "role": "reviewer",
         "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
         "result_sha": "0cd324e745a576b3e09b3516d4c7a6475b8f5c0e"
+      },
+      {
+        "task_id": "HX-BL-078",
+        "role": "business_analyst",
+        "result_ref": "agent-work/results/2026-12-02-analyst-HX078-vtt3-published-baseline.json",
+        "result_sha": "2bc703031161fb36af63c50a750c77525bd43030"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
       "role": "business_analyst",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-PR525-to-vtt3-analyst.json",
-      "status": "vtt_release_3_analyst_ready"
+      "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-vtt3-owner-decisions.json",
+      "status": "vtt_release_3_awaiting_owner_answers"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -23572,7 +23578,7 @@
         "initial_error": "unexpected connector response shape; corrected on retry"
       },
       "end": {
-        "checked_at": "2026-12-02T13:04:15.827Z",
+        "checked_at": "2026-12-02T13:06:59.048Z",
         "is_enabled": true
       },
       "restoration_performed": false
