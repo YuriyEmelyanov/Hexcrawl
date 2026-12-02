@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T19:44:23.065Z",
+  "updated_at": "2026-12-02T20:06:23.649Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4107,7 +4107,7 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Исправить VTT-TERRAIN-REV-01 в PR №527: использовать rememberedKeys для затемнения запомненных гексов у гостей и в «Глазами игроков». Проверить визуальное до/после на Classic seed 42 и передать новый SHA на независимую приёмку.",
+      "next_step": "Независимо перепроверить VTT-TERRAIN-REV-01 на точном SHA PR №527. Сверить затемнение с rememberedKeys на двух гостевых экранах и у мастера, текущий обзор, область изменения и проверки. При принятии подготовить запрос раздельного разрешения на выпуск.",
       "approved_at": "2026-11-26T10:33:08.573Z",
       "updated_at": "2026-12-02T18:58:03.434Z",
       "stage_id": "VTT-RELEASE-3",
@@ -4116,13 +4116,13 @@
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
-      "execution_state": "terrain_changes_requested",
+      "execution_state": "terrain_dimming_review_ready",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
       "ui_preview_pending": true,
       "ui_preview_owner": "business-analyst",
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
       "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4412,7 +4412,7 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "completed",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "approved_fix_in_current_scope",
+      "next_step_authorization": "independent_review_authorized",
       "owner_sites_publication_and_audience_pending": false,
       "confirmed_publication_blocker": "HX078-PRODUCTION-TLS-AND-BUNDLE-NOT-CURRENT",
       "visible_progress": "Выпуск 1 опубликован из main. Учёт PR №522 и №523 закрыт по действующей модели.",
@@ -4443,7 +4443,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-a74ae22-fix.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-dimming-review.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6451,11 +6451,11 @@
       },
       "pr": 526,
       "terrain_followup": {
-        "status": "terrain_changes_requested",
+        "status": "terrain_dimming_review_ready",
         "owner_decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-terrain-boundary-visible.json",
-        "next_role": "programmer",
-        "next_step": "Исправить VTT-TERRAIN-REV-01 в PR №527: использовать rememberedKeys для затемнения запомненных гексов у гостей и в «Глазами игроков». Проверить визуальное до/после на Classic seed 42 и передать новый SHA на независимую приёмку.",
-        "next_handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-a74ae22-fix.json",
+        "next_role": "reviewer",
+        "next_step": "Независимо перепроверить VTT-TERRAIN-REV-01 на точном SHA PR №527. Сверить затемнение с rememberedKeys на двух гостевых экранах и у мастера, текущий обзор, область изменения и проверки. При принятии подготовить запрос раздельного разрешения на выпуск.",
+        "next_handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-dimming-review.json",
         "schema_version": 1,
         "task_id": "HX-BL-078",
         "stage_id": "VTT-TERRAIN",
@@ -6497,18 +6497,18 @@
         ],
         "result_ref": "agent-work/results/2026-12-02-analyst-HX078-terrain-F1.json",
         "spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
-        "head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
-        "tree_sha": "951c9c935614c62ce38e24a7137510ed9cafb2b7",
+        "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+        "tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
         "branch": "agent/hx078-vtt-terrain-f1",
         "pr": 527,
         "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/527",
-        "pr_check_merge_sha": "d9f9fdeab679e67694ee92d085df3fa637652750",
-        "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/verification.json",
-        "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/score-evidence.json",
+        "pr_check_merge_sha": "a04f35bb798b352b16537815a66327c4fd242857",
+        "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/verification.json",
+        "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/score-evidence.json",
         "before_after_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/README.md",
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46950440543",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
         "checks_status": "ci_check_and_local_vtt_passed_browser_job_retried",
-        "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX078-terrain-F1.json",
+        "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX078-terrain-dimming.json",
         "review_ready": true,
         "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/score-assessment.json",
         "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-terrain-a74ae22.json",
@@ -6585,6 +6585,54 @@
             ],
             "repair_boundary": "Применить rememberedKeys в общей отрисовке гекса для обоих представлений. Проверить затемнение только запомненной местности и штатный вид текущего гекса, маршрута, токена, дороги, реки и точек. Дополнить существующий браузерный проход на том же сохранении. Согласовать вид с существующей заливкой #192934 с прозрачностью .24 для ранее виденного гекса."
           }
+        ],
+        "previous_head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+        "browser_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/README.md",
+        "ci_status": "completed",
+        "ci_conclusion": "success",
+        "ui_actual_shown": true,
+        "test_change_summary": {
+          "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+          "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+          "added": 2,
+          "removed": 0,
+          "modified": 1,
+          "count_source": "GitHub base→head and previous a74ae22→head comparison. Previously added two Node cases and one extended production browser case.",
+          "suites": [
+            {
+              "suite": "Node vttRoutes",
+              "added": 2,
+              "modified": 0,
+              "scenario": "Геометрия обзора и снимок скрытого гекса"
+            },
+            {
+              "suite": "test:browser:vtt-production",
+              "added": 0,
+              "modified": 1,
+              "scenario": "Затемнение по rememberedKeys и совпадение текущей и запомненной карты на двух экранах и у мастера"
+            }
+          ],
+          "stage_delta": {
+            "from_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+            "added": 0,
+            "removed": 0,
+            "modified": 1
+          },
+          "ran": {
+            "node_full": {
+              "tests": 486,
+              "pass": 486,
+              "fail": 0,
+              "skipped": 0,
+              "duration_ms": 845140.898222
+            },
+            "production_https": "passed",
+            "room_recovery_and_modes": "passed",
+            "targeted_compiled_sites": "passed"
+          }
+        },
+        "findings_addressed": [
+          "VTT-TERRAIN-REV-01"
         ]
       }
     }
