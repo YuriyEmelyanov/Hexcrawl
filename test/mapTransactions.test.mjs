@@ -1822,3 +1822,88 @@ test('Classic reroll preserves a new independent exterior lake and its water poi
   await load(fresh,after);
   assert.deepEqual(stable(fresh.render()).map,after.map);
 });
+
+test('Classic reroll keeps a newly edited exterior lake connected to its river', async () => {
+  const h = await waterSetup();
+  const app = () => h.render();
+  const g = h.geometry;
+  const geometry = g.buildManualRiverGeometryContext(app().captureDocument().map);
+  const vertices = ['-24.249,-98','-24.249,-70','0,-56','0,-28','24.249,-14','24.249,14','0,28','0,56','-24.249,70','-24.249,98'];
+  assert.equal(app().editRiverDocument({type:'create',regionId:1,path:vertices.map(geometry.vertex),fullness:1}),true);
+  const riverId = app().rivers[0].id;
+  app().addFallbackTractToMap(app().candidateHexes[0]);
+  assert.equal(app().regions.length,2);
+  app().setSelectedHex({q:0,r:0});
+  app().startWaterDraft('lake');
+  if (!app().finishWaterDraft()) {
+    const draft = app().waterDraft;
+    app().changeWaterDraft(draft,{options:{acceptedLosses:app().waterPreview.plan.losses.map(loss => loss.id)},preview:true});
+    assert.equal(app().finishWaterDraft(app().waterDraft,true),true);
+  }
+  const before = stable(app());
+  const terrain = before.map.terrainByHexKey['0,0'];
+  assert.equal(terrain.terrainOverride,'lake');
+  const beforeRiver = before.map.rivers.find(river => river.id === riverId);
+  assert.ok(beforeRiver.sectors.some(s => s.startReason === 'lake' || s.endReason === 'lake'));
+
+  const warnings = [];
+  h.setWindow({confirm:message=>{warnings.push(message);return true;}});
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assert.deepEqual(after.map.terrainByHexKey['0,0'],terrain);
+  const river = after.map.rivers.find(item => item.id === riverId);
+  assert.deepEqual(river.vertexPath,beforeRiver.vertexPath);
+  assert.ok(river.sectors.some(s => s.startReason === 'lake' || s.endReason === 'lake'));
+  const net = g.buildRegionRiverNetwork(after.map.rivers,[],after.map.regions,after.map.candidateHexes,
+    new Map(Object.entries(after.map.terrainByHexKey)),true);
+  assert.deepEqual(serial(net.issues),[]);
+  assert.equal(validateRiverNetwork(net.network).valid,true);
+  assert.ok(!warnings.some(message=>message.includes('вода и берег')));
+  assertUndoRedo(h,before,after);
+  const fresh = setup().h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
+
+test('Classic reroll preserves an authored split and names on a separate exterior coast', async () => {
+  const source = seaFixture();
+  source.map.editorNames = {'sea:7':{ru:'Северное море',en:'Northern Sea'}};
+  const h = await waterSetup(source);
+  const app = () => h.render();
+  const anchor = app().candidateHexes.find(hex => hex.q === -4);
+  assert.ok(anchor);
+  assert.equal(app().safelyAddRegionToMap(anchor,{targetSize:1,coastalPreference:'mainland'}).success,true);
+  assert.equal(app().regions.length,2);
+  app().setSelectedHex({q:1,r:2});
+  app().startWaterDraft('land');
+  assert.equal(app().finishWaterDraft(),false);
+  app().changeWaterDraft(app().waterDraft,{options:{seaSplitKeep:{7:'2,2'}},preview:true});
+  const draft = app().waterDraft;
+  app().changeWaterDraft(draft,{options:{...draft.options,acceptedLosses:app().waterPreview.plan.losses.map(loss=>loss.id)},preview:true});
+  assert.equal(app().finishWaterDraft(app().waterDraft,true),true);
+  app().showNameTarget('sea:7');
+  app().changeNameDraft('Море у восточного берега',app().nameDraft);
+  assert.equal(app().saveNameDraft(),true);
+  const before = stable(app());
+  assert.deepEqual(before.map.seas,[{id:7,hexKeys:['2,2','3,2','3,3']},{id:20,hexKeys:['-1,2','0,2']}]);
+
+  const warnings = [];
+  h.setWindow({confirm:message=>{warnings.push(message);return true;}});
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assert.equal(after.map.terrainByHexKey['1,2'],undefined);
+  assert.deepEqual(after.map.seas,before.map.seas);
+  assert.deepEqual(after.map.editorNames['sea:7'],before.map.editorNames['sea:7']);
+  assert.equal(after.map.nextSeaId,before.map.nextSeaId);
+  assert.ok(!warnings.some(message=>message.includes('вода и берег')));
+  assertUndoRedo(h,before,after);
+  const fresh = setup().h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
