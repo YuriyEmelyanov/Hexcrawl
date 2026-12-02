@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "run_id": "2026-12-02-reddit-worldbuilding-resume10-165037",
+  "status": "active",
+  "owner": "HX-RSR-001",
+  "branch": "agent-operations",
+  "base_sha": "86cc40d3c3e3a703c9a91a070f6cfddce30c7852",
+  "lock_commit_sha": "292230979853159b75caa6a164d1fc8b1927f531",
+  "started_at": "2026-12-02T16:50:51.386Z",
+  "acquired_at": "2026-12-02T16:50:51.386Z",
+  "expires_at": "2026-12-02T17:26:19.685Z",
+  "stage": "Продолжить r/worldbuilding comments before=1795902011; posts complete.",
+  "completion_condition": "Продвинуть точный comment cursor и проверить все returned records либо сохранить no-row blocker and move to next community.",
+  "scope": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume10-165037.json",
+    "agent-work/latest.json#research_agent"
+  ],
+  "selection": {
+    "chosen": "r/worldbuilding comments continuation",
+    "why": "First incomplete non-r/DnD priority; posts already complete.",
+    "alternatives": [
+      {
+        "stage": "imaginarymaps",
+        "reason": "Next if worldbuilding returns no rows."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly kept last."
+      }
+    ]
+  }
+}
