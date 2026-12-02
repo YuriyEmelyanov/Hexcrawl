@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dmacademy-resume-145327",
+  "status": "checkpoint",
+  "stage": "resume_r_dmacademy_comments_archive",
+  "started_at": "2026-12-02T14:53:27.778Z",
+  "completed_at": "2026-12-02T14:54:53.809Z",
+  "objective": "Continue November 2026 r/DMAcademy comments from the exact saved cursor.",
+  "completion_condition": "Screen all returned pages and preserve the exact continuation.",
+  "last_successful_step": "Screened 100 additional comments with thematic and registry passes.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "continue comment pagination",
+    "safe_locator": "comments before=1795972708"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "source timeout after one page; checkpoint saved",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume-145327-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume-145327-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume-145327-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume-145327-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 100,
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 203,
+    "confirmed_november_pairs": 18
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "r/DMAcademy comments before=1795972708; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dmacademy-resume-145327.json"
+}
