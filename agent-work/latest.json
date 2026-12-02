@@ -172,11 +172,11 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T18:33:17.852Z",
+      "checked_at": "2026-12-02T18:37:47.841Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-02T18:37:12.337Z",
+      "checked_at": "2026-12-02T18:38:03.175Z",
       "is_enabled": true
     },
     "restoration_performed": false,
@@ -777,7 +777,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T18:37:34.258Z",
+  "updated_at": "2026-12-02T18:38:20.524Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -7357,7 +7357,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": true,
+  "execution_running": false,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -19425,23 +19425,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-064",
-    "role": "business-analyst",
-    "run_id": "2026-12-02-HX064-reserve-island-component",
-    "stage": "analyst_reserve_R5",
-    "branch": "agent-operations",
-    "base_sha": "9d3498391c5656891ce5d7a53d0f6c6cd9dbc669",
-    "generation": 1537,
-    "acquired_at": "2026-12-02T18:37:49.726Z",
-    "heartbeat_at": "2026-12-02T18:37:49.726Z",
-    "status": "active",
-    "execution_running": true,
-    "scope": [
-      "agent-work/specs/HX-BL-064-reserve-draft.md"
-    ],
-    "claim_ref": "agent-work/claims/2026-12-02-HX064-reserve-island-component.json"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -21011,7 +20995,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 1216,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -23326,34 +23310,11 @@
   "production_cutover_status": "production_main_verified",
   "production_blocker": null,
   "latest_analyst_reserve": {
-    "task_id": "HX-BL-065",
-    "role": "business_analyst",
-    "run_id": "2026-12-02-analyst-reserve-HX065-auto-delta",
-    "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX065-auto-delta.json",
-    "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
-    "reserve_result_commit": "052b1acf68262dbe068c64ff9431873004dafdc3",
-    "execution_lock_release_commit": "71e8af42ac8dae70310277cddaa977aee14085b7",
-    "status": "candidate_reserve_draft_saved",
-    "next_step": "При согласовании старта отдельно определить объём: подтвердить действующий пользовательский сценарий или согласовать правку генерации по результатам проверки.",
-    "updated_at": "2026-12-02T08:39:43.826Z",
-    "automation_health": {
-      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "start": {
-        "checked_at": "2026-12-02T08:38:27.789Z",
-        "status": "checked",
-        "is_enabled": true,
-        "method": "automations.peek"
-      },
-      "end": {
-        "checked_at": "2026-12-02T08:39:43.826Z",
-        "status": "checked",
-        "is_enabled": true,
-        "method": "automations.peek"
-      },
-      "restoration_attempted": false,
-      "restoration_performed": false,
-      "errors": []
-    }
+    "result_ref": "agent-work/results/2026-12-02-HX064-reserve-island-component.json",
+    "draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+    "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-02-island-dry-component.json",
+    "task_id": "HX-BL-064",
+    "updated_at": "2026-12-02T18:38:20.524Z"
   },
   "site_public_ready": true,
   "latest_manual_product_result": {
@@ -23594,6 +23555,12 @@
         "head_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
         "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
         "result_sha": "3f08619566c162726f2197de0a6d0257670986fa"
+      },
+      {
+        "task_id": "HX-BL-064",
+        "role": "business-analyst",
+        "result_ref": "agent-work/results/2026-12-02-HX064-reserve-island-component.json",
+        "result_sha": "9f37dcd07c576dd794290378f9478b7b799b4da5"
       }
     ],
     "next": {
@@ -23614,11 +23581,11 @@
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T18:33:17.852Z",
+        "checked_at": "2026-12-02T18:37:47.841Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-02T18:37:12.337Z",
+        "checked_at": "2026-12-02T18:38:03.175Z",
         "is_enabled": true
       },
       "restoration_performed": false,
