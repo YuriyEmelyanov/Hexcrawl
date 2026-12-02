@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "git_tree_sha": "e5c5799f7a6acc0c3aa14fd985c12492b47f1e4c",
+  "pr": 528,
+  "checks": {
+    "head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+    "typescript": {
+      "status": "passed",
+      "command": "tsc --noEmit"
+    },
+    "build": {
+      "status": "passed",
+      "command": "npm run build"
+    },
+    "browser_real_map": {
+      "status": "passed",
+      "scenario": "Classic, seed 42, Местность, Материк. Два переброса с внешними биомами и отдельный переброс с новой двуязычной точкой."
+    },
+    "road_seam": {
+      "status": "passed",
+      "tested": 1,
+      "passed": 1,
+      "scenario": "Classic seed 1, районы по 8 клеток. Дорога закончилась у точки, тип переправы остался ferry. Undo/Redo точны."
+    },
+    "previous_checkpoint_save_history": {
+      "status": "passed",
+      "checked_sha": "afc8bbc976f7f60b3bfe39b41f56524adb9e4e61",
+      "command": "node test/browser/save-history.smoke.mjs"
+    },
+    "previous_checkpoint_node": {
+      "status": "passed",
+      "checked_sha": "afc8bbc976f7f60b3bfe39b41f56524adb9e4e61",
+      "tests": 13,
+      "passed": 13
+    },
+    "earlier_local_node_run": {
+      "status": "superseded_stopped",
+      "checked_sha": "5b0f5242a23ea2af655f09b2f00e64d411827617",
+      "reason": "На исходном черновике запуск прерван после появления двух новых проверенных ревизий."
+    },
+    "github": [
+      {
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46975004925",
+        "id": 46975004925
+      },
+      {
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46975004893",
+        "id": 46975004893
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "feature": "Classic reroll retains a manually changed exterior crossing when the road seam disappears",
+        "suite": "Node mapTransactions",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Тип существующей внешней переправы при исчезновении прежнего стыка",
+        "reuse_or_new_reason": "Прежняя проверка генерации не защищает тип переправы в сценарии потери стыка; использует тот же стенд mapTransactions."
+      },
+      {
+        "feature": "Generation checkpoints retain their meaning after a manual edit",
+        "suite": "test:browser/save-history",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Текущие внешние биомы, сброс старого биома, создание/имена и удаление POI при перебросе.",
+        "reuse_or_new_reason": "Добавлены проверки к имеющемуся проходу сохранений, повтора и отмены."
+      }
+    ],
+    "count_source": "Logical scenarios in exact base→head diff. Temporary browser probes tracked separately.",
+    "adhoc_probe_count": 3
+  },
+  "base_probe": {
+    "label": "base",
+    "seed": 42,
+    "current": [
+      "snow_plains",
+      null
+    ],
+    "rerolled": [
+      null,
+      "open_hills"
+    ],
+    "regionsBefore": [
+      1,
+      2,
+      3
+    ],
+    "regionsAfter": [
+      1,
+      2,
+      3
+    ],
+    "changedLastRegion": true,
+    "errors": []
+  },
+  "browser_reroll_biome": {
+    "label": "head",
+    "seed": 42,
+    "current": [
+      "snow_plains",
+      null
+    ],
+    "rerolled": [
+      "snow_plains",
+      null
+    ],
+    "regionsBefore": [
+      1,
+      2,
+      3
+    ],
+    "regionsAfter": [
+      1,
+      2,
+      3
+    ],
+    "changedLastRegion": true,
+    "errors": [],
+    "second": {
+      "changedLastRegion": true,
+      "retained": {
+        "2,1": "semi_desert",
+        "0,1": "open_hills"
+      },
+      "undo": true,
+      "redo": true,
+      "reopen": true
+    }
+  },
+  "browser_reroll_exterior_poi": {
+    "seed": 42,
+    "coordinates": [
+      "0,0",
+      "1,0",
+      "-1,0"
+    ],
+    "key": "-1,1",
+    "kindBefore": "ruins",
+    "kindAfter": "ruins",
+    "retainedName": {
+      "en": "Ruins by the ford",
+      "ru": "Развалины у брода"
+    },
+    "undo": true,
+    "redo": true,
+    "reopen": true,
+    "changedLastRegion": true,
+    "errors": []
+  },
+  "crossing_regression": {
+    "previous_result": {
+      "seed": 1,
+      "anchors": [
+        "0,0",
+        "1,-1"
+      ],
+      "road": 1,
+      "external_segment": "0,0|0,1",
+      "river": 1,
+      "external_crossing_key": "1:0,0|0,1:1",
+      "seam_before": [
+        1
+      ],
+      "seam_after": [],
+      "crossing_before": "ferry",
+      "crossing_after": "bridge",
+      "changed": true,
+      "error": null
+    },
+    "now": {
+      "crossing_kind": "ferry",
+      "seam_edge_remains": false,
+      "completed_reroll": true,
+      "exact_undo_redo": true
+    },
+    "test": "test/mapTransactions.test.mjs"
+  },
+  "criterion_evidence": {
+    "model_version": "1.3-rc8",
+    "S02_C01": "Частичный проход SEED-07: ручные биомы, добавленная и именованная POI, тип внешней переправы",
+    "S03_C02": "Новый вариант последнего региона получен во всех трёх проходах. Сохранность внешних правок при смене привязок ещё не подтверждена."
+  },
+  "known_limits": [
+    "Проверенные POI имеют неизменную опору исходного внешнего региона. Открыт перенос между областями и изменение владельца или опоры.",
+    "Изменённый тип переправы сохранён при точном совпадении прежних внешних рёбер. Изменение геометрии стыка рек или дорог и авторской геометрии города требуют отдельного прохода.",
+    "На точном коммите выполнены относящиеся проверки, полный CI запущен. Пакет F1 пока остаётся черновиком."
+  ]
+}
