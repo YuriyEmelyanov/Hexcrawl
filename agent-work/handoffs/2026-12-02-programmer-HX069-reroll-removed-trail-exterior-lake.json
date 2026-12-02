@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage_id": "REROLL",
+  "state": "implementation_checkpoint",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "a771791698fd3db9c0de0463ef7a0d854c8f4102",
+  "pr": 528,
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/a771791/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/a771791/README.md",
+  "latest_result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-removed-trail.json",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "local_node": {
+      "suite": "mapTransactions",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "log": "✔ manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo (8877.486015ms)\n✔ regeneration confirms checkpoint and replacement losses together (10393.950924ms)\n✔ restoring a region checkpoint automatically removes lakes conflicting with the restored paths (2972.293614ms)\n✔ E6 generation checkpoint warns before restoring changed water and restores authored lake data together (188.625466ms)\n✔ SEA real continuation and checkpoint restore retain identity and require explicit named-water warning (169.46901ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (4575.73923ms)\n✔ Classic reroll protects a moved named point by its current region (15587.410693ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1381.426058ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (5814.900359ms)\n✔ Classic reroll preserves an edited independent exterior river (584.210821ms)\n✔ Classic reroll retains an edited exterior reach of a river crossing the boundary (11490.889188ms)\n✔ Classic reroll keeps an edited confluence when the old regional connection disappears (13428.018513ms)\n✔ Classic reroll does not restore a removed exterior trail or its named ferry (274.303474ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78613.30787"
+    },
+    "browser_named_trail": {
+      "browser": true,
+      "createdAt": "-2,-3",
+      "initialTrailId": 1,
+      "removedTrailNotRestored": true,
+      "removedNamedFerryNotRestored": true,
+      "changedLastRegion": true,
+      "undoRedo": true,
+      "prompts": []
+    },
+    "browser_river": {
+      "seed": 42,
+      "indices": [
+        "0,0",
+        "0,2",
+        "3,-2",
+        "3,-3",
+        "2,-4",
+        "0,-4"
+      ],
+      "seam": "-72.746,-182",
+      "oldRegionSize": 10,
+      "newRegionSize": 6,
+      "endedAtOldJunction": true,
+      "exteriorCrossing": "1:0,0|0,1:1",
+      "oldInteriorCrossingRemoved": true,
+      "history": true,
+      "json": true,
+      "prompts": [
+        "Будет восстановлено исходное состояние рек. Изменённые русла: Эйра. Ручные отметки: сохранятся. Отмена вернёт карту точно.\n«Отменить» восстановит прежнюю карту. Продолжить?"
+      ]
+    },
+    "legacy_json_v2": [
+      {
+        "name": "baseline-classic",
+        "key": "0,0",
+        "anchor": {
+          "q": 2,
+          "r": 0
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "name": "manual-edit-map",
+        "key": "0,0",
+        "anchor": {
+          "q": 1,
+          "r": -1
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "name": "legacy-optionals",
+        "key": "0,0",
+        "anchor": {
+          "q": 2,
+          "r": 0
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      }
+    ],
+    "repeated_three_region_reroll": [
+      {
+        "iteration": 1,
+        "biome": "snow_plains",
+        "note": "Заметка A 0",
+        "named": "1,0",
+        "deleted": "2,0",
+        "lastRegionSize": 10,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "iteration": 2,
+        "biome": "open_hills",
+        "note": "Заметка A 1",
+        "named": "1,0",
+        "deleted": "2,0",
+        "lastRegionSize": 7,
+        "undoRedo": true,
+        "json": true
+      }
+    ],
+    "vtt_recovery": {
+      "exit_code": 0,
+      "browser_modes": [
+        "Classic",
+        "Knave 2e",
+        "Crows (Cornath)",
+        "Mythic Bastionland"
+      ],
+      "classic_room_recovery": true,
+      "additional_browsers": 6,
+      "command": "CHROMIUM_EXECUTABLE_PATH=/tmp/chromium node test/browser/vtt-room-preview.mjs"
+    },
+    "local_full_browser": {
+      "chunk_id": "42efa1",
+      "wall_time_seconds": 0.035675274,
+      "exit_code": 130,
+      "original_token_count": 0,
+      "output": "",
+      "note": "Локальный повтор остановлен после подтверждения дефекта озёр. Штатный CI для текущего SHA продолжает полный набор."
+    },
+    "github": {
+      "id": 46993522906,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46993522906",
+      "jobs": [
+        {
+          "id": 143866793780,
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run check",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143866794343,
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npx playwright install --with-deps chromium",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Capture HX-BL-062 Classic and Knave discovery",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Compare river 1 and road 1 on the same map",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Run npm run test:browser",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143866794408,
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npx playwright install --with-deps chromium",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run npm run test:browser:rng",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143866796199,
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "steps": []
+        }
+      ]
+    },
+    "required": {
+      "check": false,
+      "browser": false,
+      "random": false,
+      "vtt_recovery": true
+    }
+  },
+  "remaining_work": [
+    "Исправить возврат вручную удалённого внешнего озера при перебросе Classic. Seed 42, e6-water-editor, озеро 0,0 с ID 3 исчезло после ручной смены поверхности, но возвращается после переброса. Проверить сохранение самостоятельных внешних изменений озера и прежний сценарий удаления региона."
+  ],
+  "next_role": "programmer",
+  "next_step": "Исправить возврат вручную удалённого внешнего озера при перебросе Classic. Seed 42, e6-water-editor, озеро 0,0 с ID 3 исчезло после ручной смены поверхности, но возвращается после переброса. Проверить сохранение самостоятельных внешних изменений озера и прежний сценарий удаления региона.",
+  "implementation_authorized": true,
+  "publication_authorized": false
+}
