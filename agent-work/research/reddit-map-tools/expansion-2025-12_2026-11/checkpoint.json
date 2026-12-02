@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T13:00:51.165Z",
+  "as_of": "2026-12-02T13:03:19.635Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -844,11 +844,11 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_archive_partial_first_page",
+      "new_period_status": "november_archive_partial_source_timeout",
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-foundryvtt-ultimateforge-discovery-053109.json",
       "annual_work_status": "partial",
-      "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-      "status_detail": "Доступные записи ноября проверены; полнота не заявлена. Точные ошибки и курсоры сохранены в общей контрольной точке."
+      "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
+      "status_detail": "Первая страница из 100 постов проверена ранее; продолжение posts before=1795318243 вернуло backend timeout, комментарии ранее дали connection timeout."
     },
     {
       "subreddit": "onednd",
@@ -994,10 +994,10 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-comparison.json"
   ],
   "next": {
-    "queue": 32,
-    "subreddit": "FantasyGrounds",
-    "procedure": "Проверить доступные посты; комментарии ноября уже закрыты 42 строками. При ошибке перейти к FoundryVTT. D&D оставить последним.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-coverage.json"
+    "queue": 34,
+    "subreddit": "onednd",
+    "procedure": "Продолжить посты и комментарии с сохранённых курсоров. D&D оставить последним.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1497,6 +1497,12 @@
       "posts_resume_before_epoch": 1794556821,
       "comments_resume_before_epoch": 1795976495,
       "cause_status": "unknown"
+    },
+    "FoundryVTT": {
+      "status": "archive_partial_timeout",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
+      "posts_resume_before_epoch": 1795318243,
+      "cause_status": "unknown"
     }
   },
   "archive_access_check": {
@@ -1521,5 +1527,6 @@
   "latest_small_communities_summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-small-communities-123028-summary.json",
   "latest_imaginarymaps_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-coverage.json",
   "latest_next_available_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-  "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-coverage.json"
+  "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-coverage.json",
+  "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json"
 }
