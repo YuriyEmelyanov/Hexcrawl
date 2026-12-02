@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-worldbuilding-resume5-163910",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "stage": "r/worldbuilding post/comment continuation with stale-cursor reconciliation",
+  "run_started_at": "2026-12-02T16:39:27.230Z",
+  "completed_at": "2026-12-02T16:45:06.269Z",
+  "completion_condition": "Actual latest baseline identified, overlapping records separated, all newly unique records screened, and exact remaining cursors saved.",
+  "selection": {
+    "chosen": "r/worldbuilding deferred archive continuation",
+    "why": "First incomplete non-r/DnD community by current priority after r/onednd cooldown.",
+    "alternatives": [
+      {
+        "stage": "r/onednd immediate repeat",
+        "reason": "Backend had just timed out twice at its exact cursor."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly reserved for last."
+      }
+    ]
+  },
+  "last_successful_step": "Reconciled stale checkpoint against resume6, counted and screened 198 genuinely new posts, and preserved 1685 returned overlap records without double counting.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/posts/search",
+    "safe_locator": "subreddit=worldbuilding, before=1793735678"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Substantive new post tail saved; archive backend timed out at next post cursor. Comment fetches did not pass the newer immutable cursor.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-comparison.json"
+  ],
+  "material_result": {
+    "new_unique_posts_screened": 198,
+    "new_unique_comments_screened": 0,
+    "overlap_records_not_reapplied": 1685,
+    "candidates_reviewed": 6,
+    "qualified_pairs_added": 0,
+    "registry_tools_added": 0,
+    "queue_cursor_reconciled": true
+  },
+  "ranking_impact": "none",
+  "registry_impact": "none",
+  "needs_owner_action": false,
+  "exact_continuation": "worldbuilding posts before=1793735678; comments before=1795942245. Keep r/DnD last.",
+  "r_DnD_touched": false
+}
