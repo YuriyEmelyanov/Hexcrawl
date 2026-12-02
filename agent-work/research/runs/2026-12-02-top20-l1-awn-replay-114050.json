@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-awn-replay-114050",
+  "stage": "Проверить семь операций L1 Ashes Without Number на опубликованном SHA",
+  "started_at": "2026-12-02T11:28:02.819Z",
+  "stage_started_at": "2026-12-02T11:40:50.356Z",
+  "base_sha": "3b12b732a71b0495826c6e73e92e9fccc1c29197",
+  "generated_at": "2026-12-02T11:45:21.100Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-top20-l1-awn-replay-114050-started.json",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T11:27:46.536635Z"
+      },
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T11:32:01.314693Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T11:27:46.536635Z"
+      },
+      {
+        "enabled": true,
+        "last": "failed",
+        "last_started": "2026-12-02T11:32:01.314693Z"
+      }
+    ],
+    "changes_made": false
+  },
+  "status": "completed",
+  "outcome_status": "seven_bounded_l1_runtime_checks",
+  "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "selection_rationale": "Приоритетный r/DnD остаётся на архивном окне. AWN занимает 13-е место create и не имел подтверждения реализации семи операций на текущей версии. Для DCC и физической оси уже есть отдельные проверки того же релиза.",
+  "last_successful_step": "Посмотрены восемь сценариев по семи операциям AWN на локальной сборке опубликованной версии",
+  "counts": {
+    "operations": 7,
+    "browser_scenarios": 8,
+    "partial": 7
+  },
+  "artifacts": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+    "agent-work/research/top20-l1/handoffs/2026-12-02-top20-l1-awn-replay-114050.json",
+    "agent-work/research/top20-l1/games/AWN.json",
+    "agent-work/research/top20-l1/index.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. При недоступности архива независимый L1-остаток AWN записан по операциям в agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json; не повторять восемь сценариев на том же SHA."
+}

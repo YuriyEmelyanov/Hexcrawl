@@ -96,7 +96,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-002-L1-v2-draft",
           "sha": null,
@@ -112,7 +112,17 @@
             "scope": "other_profile_analogy",
             "finding": "Измерение в милях и отличие от зума проверены. Метрическая величина 5 км не проверена."
           }
-        ]
+        ],
+        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
+        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "runtime_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "check_ids": [
+            "AWN-obs-01"
+          ],
+          "observed": "На штатном селекторе только «1 миля» и «5–6 миль». Проверенный JSON v15 с 5 км, переведёнными в 3,106856 мили, отклонён валидатором источника. Имевшаяся карта сохранена.",
+          "unverified": "Отдельный сценарий хранения размеров 23×28 и 20×30 с точным метрическим шагом и сменой зума не выполнен. Печатный ориентир 115×140 км — номинальные размеры, не измерение внешней геометрии гекса."
+        }
       },
       "open_checks": [
         "Нет отдельного игрового binding на исходном SHA. Проверка нового сценария на действующей версии открыта.",
@@ -211,7 +221,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-016-L1-v2-draft; src/App.tsx; src/knaveClassic.ts; score13-surface.mjs",
           "sha": null,
@@ -219,6 +229,16 @@
           "finding": "Существуют поселения и объекты воды. Проверка связи с определённым ресурсом за пределами воды открыта.",
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": "DND5-2014-016-L1-v2-draft"
+        },
+        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
+        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "runtime_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "check_ids": [
+            "AWN-obs-02"
+          ],
+          "observed": "Анклав E сохранился как деревня в 1/0 вместе с именем и заметкой мастера о W1 и R.",
+          "unverified": "Структурные ссылки на конкретную воду W1 среди одноимённых объектов и ресурс R требуют отдельного сценария. Заметка адресована гексу. Вариант без анклавов отдельно не проверен."
         }
       },
       "open_checks": [
@@ -392,7 +412,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-001-L1-v2-draft",
           "sha": null,
@@ -408,7 +428,18 @@
             "scope": "verified_generic_extension_subcase_other_profile",
             "finding": "На старом SHA соседняя область, 12 поименованных мест и прежняя геометрия сохранились в JSON. Направленное наполнение существующих гексов AWN и полный сценарий на текущей версии неизвестны."
           }
-        ]
+        ],
+        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
+        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "runtime_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "check_ids": [
+            "AWN-obs-04-inside",
+            "AWN-obs-04-edge"
+          ],
+          "observed": "В существующем участке правка в 1/0 сохранила пять адресов, прежний анклав и реку. Клик по кандидату 4/0 добавил 25 гексов и позволил нанести руины в новом регионе, сохранив прежние адреса и типы мест после JSON.",
+          "unverified": "Произвольную полосу шириной три гекса не готовили. Сохранение строго всех рек и дорог при расширении не проверено в этом маленьком примере."
+        }
       },
       "open_checks": [
         "Нет отдельного игрового binding на исходном SHA. Проверка нового сценария на действующей версии открыта."
@@ -494,8 +525,18 @@
         "unresolved_parameters": []
       },
       "implementation": {
-        "current_status": "unknown",
-        "evidence_sha": null
+        "current_status": "partial",
+        "evidence_sha": null,
+        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
+        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "runtime_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "check_ids": [
+            "AWN-REGION-L1-001"
+          ],
+          "observed": "Повторное открытие сохранило две отдельные отметки руин и комплекс с типом Castle. Пригород остался без отметки, река и адреса сохранились.",
+          "unverified": "Специальный статус действующего города как будущих руин остаётся unknown. Нужна подтверждённая продуктовая связь состояния с существующей точкой."
+        }
       },
       "open_checks": [
         "Отдельного binding AWN на исходном SHA нет. Сценарий на опубликованном SHA пока не проверен."
@@ -580,8 +621,18 @@
         "unresolved_parameters": []
       },
       "implementation": {
-        "current_status": "unknown",
-        "evidence_sha": null
+        "current_status": "partial",
+        "evidence_sha": null,
+        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
+        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "runtime_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "check_ids": [
+            "AWN-REGION-L1-002"
+          ],
+          "observed": "Ручное размещение на 12 выбранных адресах сетки 6×6. В повторно открытом JSON заполнены ровно выбранные 12, остальные 24 пусты.",
+          "unverified": "Сценарий обработки заранее заданных 1, 2, 3, 6 и проверка автоматического происхождения результата отдельно unknown."
+        }
       },
       "open_checks": [
         "Отдельного binding AWN на исходном SHA нет. Сценарий на опубликованном SHA пока не проверен."
@@ -668,8 +719,18 @@
         ]
       },
       "implementation": {
-        "current_status": "unknown",
-        "evidence_sha": null
+        "current_status": "partial",
+        "evidence_sha": null,
+        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
+        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "runtime_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "check_ids": [
+            "AWN-REGION-L1-003"
+          ],
+          "observed": "В 4/−2 сохранены именованная точка Mine и введённый мастером d100=57 в заметке. Ручная Farm закрепилась в 5/−2, соседний 4/−1 остался пуст.",
+          "unverified": "Автоматическое разрешение результата d100 и доказательство его структурированного хранения не проверены."
+        }
       },
       "open_checks": [
         "Отдельного binding AWN на исходном SHA нет. Сценарий на опубликованном SHA пока не проверен."
@@ -746,8 +807,18 @@
         "unresolved_parameters": []
       },
       "implementation": {
-        "current_status": "unknown",
-        "evidence_sha": null
+        "current_status": "partial",
+        "evidence_sha": null,
+        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
+        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "runtime_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "check_ids": [
+            "AWN-REGION-L1-004"
+          ],
+          "observed": "Штатный экспорт отдал PNG и полный JSON мастера. После повторного открытия JSON содержит все три точки. Выбор аудитории в проверенном меню PNG отсутствует.",
+          "unverified": "Выборочный экспорт только города и известных руин остаётся unknown. Режим сессии и серверную проекцию игроков здесь не открывали."
+        }
       },
       "open_checks": [
         "Отдельного binding AWN на исходном SHA нет. Сценарий на опубликованном SHA пока не проверен."
@@ -755,5 +826,6 @@
     }
   ],
   "latest_formalization_base_sha": "a0cc6a5febb6603f2c59e265b8df0947766fe6c9",
-  "latest_formalization_run_id": "2026-11-25-top20-l1-awn-region-1930"
+  "latest_formalization_run_id": "2026-11-25-top20-l1-awn-region-1930",
+  "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json"
 }
