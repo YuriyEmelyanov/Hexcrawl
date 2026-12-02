@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "769173c54cee19a708e1e2d7899187afe6ca5b1e",
+  "tree_sha": "f95b6bfc90a2f2a340a70c91d1ba3857d8b7cffe",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "previous_head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+  "criteria": {
+    "VTT_AC04": "Вид и общий режим сверены у мастера и двух гостей на Classic",
+    "VTT_AC07": "Рисунок камеры, область видимости и форма токена в первом сквозном проходе; нужна отдельная проверка узкого экрана мастера",
+    "VTT_AC06": "Базовое восстановление в browser test прошло, ёмкость Classic не прошла"
+  },
+  "checks": [
+    {
+      "command": "node --test test/vttRoutes.test.mjs",
+      "result": "passed",
+      "executed": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:browser:vtt-production",
+      "result": "passed",
+      "executed": 1,
+      "passed": 1,
+      "assertions": [
+        "Сервер выдаёт мастеру в новом режиме тот же JSON, что двум гостям",
+        "Сравнили геометрию гексов, заливку, дороги, реки, рисунок точек, переправы и маркер в SVG",
+        "Мастер сохранил масштаб, центр и комнату, локальный выход сохранил режим гостей",
+        "В браузере подтверждены признаки видели ранее и видно сейчас; в модели также ещё не видели и скрыто вручную",
+        "Работают прежняя игровая ссылка и существующие сценарии восстановления"
+      ]
+    },
+    {
+      "command": "tsc --noEmit",
+      "result": "passed"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed as part of HTTPS browser run"
+    },
+    {
+      "command": "npm run build:vtt-sites",
+      "result": "passed"
+    },
+    {
+      "command": "Sites Worker entry with SQLite D1 adapter and actual migrations",
+      "result": "passed",
+      "assertions": {
+        "worker": "built Sites entry",
+        "storage": "SQLite with the actual migrations via D1 interface adapter",
+        "persistedModeAndPoi": true,
+        "previewIdenticalToGuest": true,
+        "masterStatusPrivate": true,
+        "guestCannotSwitch": true,
+        "exactRoomPathAfterRestart": true,
+        "size": 4794,
+        "limit": 1048576
+      }
+    },
+    {
+      "command": "Capacity regression, same real editor capture on baseline and candidate Worker",
+      "result": "failed release requirement",
+      "evidence": "Classic: 368 of 830 steps; first failed confirmation HTTP 503; stored gameplay and revision unchanged. Baseline completed 830 of 830."
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "result": "running at checkpoint"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+    "head_sha": "769173c54cee19a708e1e2d7899187afe6ca5b1e",
+    "added": 0,
+    "removed": 0,
+    "modified": 3,
+    "count_source": "Логические cases в сравнении двух голов PR",
+    "suites": [
+      {
+        "suite": "Node VTT room model",
+        "modified": 2,
+        "scenario": "Статусы гексов, дорог, рек и точек, наблюдения и ручное скрытие; мастерские поля отсутствуют у игрока"
+      },
+      {
+        "suite": "production HTTPS Chromium",
+        "modified": 1,
+        "scenario": "Тот же игровой сценарий теперь сверяет отрисовку, проекцию, переключение и камеру мастера и двух гостей"
+      }
+    ]
+  },
+  "capacity_evidence": {
+    "baseline_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+    "candidate_sha": "769173c54cee19a708e1e2d7899187afe6ca5b1e",
+    "candidate": [
+      {
+        "fixture": "lake-reentry-map.json",
+        "mapMode": "classic",
+        "hexes": 416,
+        "reachable": 416,
+        "authoredStrokes": 566,
+        "initialBytes": 506303,
+        "confirmedSteps": 368,
+        "requestedSteps": 830,
+        "rememberedAreas": 350,
+        "maxSnapshotBytes": 1047840,
+        "capBytes": 1048576,
+        "maxConfirmMs": 94,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "failure": {
+          "http": 503,
+          "confirmedSteps": 368,
+          "roomBytesBeforeFailure": 1047871,
+          "savedStateUnchanged": true
+        },
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      },
+      {
+        "fixture": "terrain-display-map.json",
+        "mapMode": "mythic",
+        "hexes": 206,
+        "reachable": 206,
+        "authoredStrokes": 398,
+        "initialBytes": 342309,
+        "confirmedSteps": 410,
+        "requestedSteps": 410,
+        "rememberedAreas": 206,
+        "maxSnapshotBytes": 738649,
+        "capBytes": 1048576,
+        "maxConfirmMs": 62,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      }
+    ],
+    "baseline": [
+      {
+        "fixture": "lake-reentry-map.json",
+        "mapMode": "classic",
+        "hexes": 416,
+        "reachable": 416,
+        "authoredStrokes": 566,
+        "initialBytes": 500824,
+        "confirmedSteps": 830,
+        "requestedSteps": 830,
+        "rememberedAreas": 0,
+        "maxSnapshotBytes": 503722,
+        "capBytes": 1048576,
+        "maxConfirmMs": 22,
+        "memorySwitchHttp": 409,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      },
+      {
+        "fixture": "terrain-display-map.json",
+        "mapMode": "mythic",
+        "hexes": 206,
+        "reachable": 206,
+        "authoredStrokes": 398,
+        "initialBytes": 338237,
+        "confirmedSteps": 410,
+        "requestedSteps": 410,
+        "rememberedAreas": 0,
+        "maxSnapshotBytes": 339583,
+        "capBytes": 1048576,
+        "maxConfirmMs": 20,
+        "memorySwitchHttp": 409,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      }
+    ],
+    "method": [
+      "Импортировать test/fixtures/lake-reentry-map.json и test/fixtures/terrain-display-map.json в штатный редактор; выбрать первый гекс первого региона и открыть VTT.",
+      "Использовать содержимое реального POST /open от редактора (save, позиция, отрисованные routes/marks/pois), без deferActivation.",
+      "Запустить собранный Worker с теми же миграциями на локальном SQLite через адаптер D1.",
+      "Выполнить обход в глубину по порядку направлений (1,0),(1,-1),(0,-1),(-1,0),(-1,1),(0,1) и обратными переходами. Предлагать и подтверждать до 8 ходов за команду.",
+      "После каждого подтверждения измерить байты сериализованного снимка; при HTTP 503 сравнить ревизию и содержимое до и после попытки.",
+      "Повторить с теми же входами на проверенной сборке до сохранения памяти 85619e7."
+    ]
+  },
+  "limitations": [
+    "Новый вид и статусы проверены в Classic 5–6 миль. Гостевой портретный экран участвует в сверке проекции, отдельный портретный проход мастера оставлен для связной приёмки.",
+    "Лимит записи 1 МиБ задан приложением Worker. Прогоны в локальном SQLite с D1-интерфейсом; реальные задержки размещения не измерялись.",
+    "Крупная Classic-карта воспроизводимо перестаёт подтверждать ход из-за роста памяти. Промежуточный рельеф отдельно ждёт VTT2-Q02. PR остаётся draft."
+  ],
+  "source_blob_shas": {
+    "scripts/vtt-preview/room-model.mjs": "43f66bfdd30ac3c03ee40e1b1f29129cec36f54c",
+    "scripts/vtt-preview/server.mjs": "087a6367e3db92fab508b71805d2f5791504329b",
+    "scripts/vtt-preview/style.css": "868032f5716837eff3f4ac600c1af2025c2af1a2",
+    "scripts/vtt-preview/ui.mjs": "1b48beb2a05429df1352e7fc687a1e19e623fcc6",
+    "scripts/vtt-sites/build.mjs": "d3415c8603bfd5aa7279fe89919162f65ff87515",
+    "scripts/vtt-sites/worker.mjs": "b86dd396b3f8eb61673552c0c14374d3fc04f75f",
+    "src/App.tsx": "c8e8e43fc97f9c187c97a5b23c9058726224f934",
+    "src/styles.css": "28b2abf2060973131c434eea4bf8b9ddb24c7c35",
+    "test/browser/vtt-production-preview.mjs": "754d1af2567fdd7af9449ec0de73c9a42f69ae01",
+    "test/vttRoutes.test.mjs": "283910e653f91f0e3afb861e670d85019f76ded6",
+    "src/rendering/vttMapArtwork.ts": "348ce60f8851224d9acc43e6e641b747715d25d5"
+  },
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/769173c/visibility-legend-master.jpg",
+      "blob_sha": "fd7d4a568f60f261bd505108c39792881180c0cc"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/769173c/eyes-of-players-master.jpg",
+      "blob_sha": "7dc0b2eea340687232c354635256cf15fb8bfaac"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/769173c/eyes-of-players-guest.jpg",
+      "blob_sha": "09b7cacb92be0a9b464170185f660a080d2d034b"
+    }
+  ]
+}

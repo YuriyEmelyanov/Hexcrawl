@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "769173c54cee19a708e1e2d7899187afe6ca5b1e",
+  "tree_sha": "f95b6bfc90a2f2a340a70c91d1ba3857d8b7cffe",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "status": "release_2_player_view_verified_capacity_fix_required",
+  "run_id": "2026-12-02-programmer-HX078-player-view",
+  "completed_at": "2026-12-02T00:13:43.731Z",
+  "result": "Мастер видит карту ровно глазами игроков и может вернуться к своей карте с той же камерой. На полной карте различимы текущие, прежние, ещё не замеченные и вручную скрытые объекты. На большой Classic-карте выявлено переполнение сохранения из-за памяти.",
+  "selection_reason": "Штатный готовый этап по утверждённому приоритету HX-BL-078. Слот свободен, прежний этап памяти завершён, старые claims сверены. Вопрос о промежуточном рельефе независим.",
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-player-view.json",
+    "generation": 1314,
+    "previous_head_sha": "7c057a6b4625f003cfdde19258ecb7465d225345"
+  },
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-player-view.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/769173c/verification.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-player-view-continue.json",
+  "next_role": "programmer",
+  "next_step": "В PR №524 от 769173c устранить переполнение сохранения Worker из-за памяти карты. Проверить все 830 переходов на Classic с 416 гексами при том же лимите 1 МиБ. После перезапуска и импорта более старого приватного JSON оба гостя должны сохранить прежнюю ссылку и последнюю подтверждённую карту.",
+  "test_change_summary": {
+    "base_sha": "7c057a6b4625f003cfdde19258ecb7465d225345",
+    "head_sha": "769173c54cee19a708e1e2d7899187afe6ca5b1e",
+    "added": 0,
+    "removed": 0,
+    "modified": 3,
+    "count_source": "Логические cases в сравнении двух голов PR",
+    "suites": [
+      {
+        "suite": "Node VTT room model",
+        "modified": 2,
+        "scenario": "Статусы гексов, дорог, рек и точек, наблюдения и ручное скрытие; мастерские поля отсутствуют у игрока"
+      },
+      {
+        "suite": "production HTTPS Chromium",
+        "modified": 1,
+        "scenario": "Тот же игровой сценарий теперь сверяет отрисовку, проекцию, переключение и камеру мастера и двух гостей"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "command": "node --test test/vttRoutes.test.mjs",
+      "result": "passed",
+      "executed": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "command": "npm run test:browser:vtt-production",
+      "result": "passed",
+      "executed": 1,
+      "passed": 1,
+      "assertions": [
+        "Сервер выдаёт мастеру в новом режиме тот же JSON, что двум гостям",
+        "Сравнили геометрию гексов, заливку, дороги, реки, рисунок точек, переправы и маркер в SVG",
+        "Мастер сохранил масштаб, центр и комнату, локальный выход сохранил режим гостей",
+        "В браузере подтверждены признаки видели ранее и видно сейчас; в модели также ещё не видели и скрыто вручную",
+        "Работают прежняя игровая ссылка и существующие сценарии восстановления"
+      ]
+    },
+    {
+      "command": "tsc --noEmit",
+      "result": "passed"
+    },
+    {
+      "command": "npm run build",
+      "result": "passed as part of HTTPS browser run"
+    },
+    {
+      "command": "npm run build:vtt-sites",
+      "result": "passed"
+    },
+    {
+      "command": "Sites Worker entry with SQLite D1 adapter and actual migrations",
+      "result": "passed",
+      "assertions": {
+        "worker": "built Sites entry",
+        "storage": "SQLite with the actual migrations via D1 interface adapter",
+        "persistedModeAndPoi": true,
+        "previewIdenticalToGuest": true,
+        "masterStatusPrivate": true,
+        "guestCannotSwitch": true,
+        "exactRoomPathAfterRestart": true,
+        "size": 4794,
+        "limit": 1048576
+      }
+    },
+    {
+      "command": "Capacity regression, same real editor capture on baseline and candidate Worker",
+      "result": "failed release requirement",
+      "evidence": "Classic: 368 of 830 steps; first failed confirmation HTTP 503; stored gameplay and revision unchanged. Baseline completed 830 of 830."
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "result": "running at checkpoint"
+    }
+  ],
+  "limitations": [
+    "Новый вид и статусы проверены в Classic 5–6 миль. Гостевой портретный экран участвует в сверке проекции, отдельный портретный проход мастера оставлен для связной приёмки.",
+    "Лимит записи 1 МиБ задан приложением Worker. Прогоны в локальном SQLite с D1-интерфейсом; реальные задержки размещения не измерялись.",
+    "Крупная Classic-карта воспроизводимо перестаёт подтверждать ход из-за роста памяти. Промежуточный рельеф отдельно ждёт VTT2-Q02. PR остаётся draft."
+  ],
+  "release_blocker": "Capacity regression reproduced on 416 hexes, VTTR2-CAP-01",
+  "review_ready": false,
+  "publication_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T00:00:17.251Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T00:13:43.731Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}
