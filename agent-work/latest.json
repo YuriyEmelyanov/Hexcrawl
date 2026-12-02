@@ -29,7 +29,7 @@
   "run_id": "2026-12-02-programmer-HX078-publish-PR524",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "release_2_published_score_update_pending",
+  "status": "implementation_checkpoint",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -65,15 +65,15 @@
   "spec_version": "F2.1",
   "result_path": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать полный приватный снимок мастера и оба явных варианта восстановления старого JSON по F3-R03–R05. Повторить на той же карте F3-AC03 и F3-AC05, затем передать полный F3.1 на независимую приёмку.",
+  "next_step": "Исправить наследование идентификатора точки, которую мастер удалил и снова создал в том же гексе до одной синхронизации карты. Прогнать сценарий со старым разрешением поля и заметкой игрока. После исправления перепроверить обе ветки восстановления, включая большой сохранённый документ и старые комнаты.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
-  "branch_name": "agent/hx078-vtt-f21",
+  "branch_name": "agent/hx078-vtt-f31",
   "pr": 526,
-  "head_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
-  "tree_sha": "c1bba4e2ff07b11b620370986314df429cf4c1cd",
+  "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+  "tree_sha": "9212350792382a384dcfb96d161902d9a6482989",
   "checks_status": "passed",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
   "review_verdict": "accepted",
@@ -172,11 +172,11 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T14:01:20.724Z",
+      "checked_at": "2026-12-02T14:55:56.998Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-02T14:43:16.892Z",
+      "checked_at": "2026-12-02T15:17:25.079Z",
       "is_enabled": true
     },
     "restoration_performed": false
@@ -621,7 +621,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 525,
-  "last_material_result_path": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
+  "last_material_result_path": "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -787,7 +787,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T14:44:30.184Z",
+  "updated_at": "2026-12-02T15:17:25.079Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1051,7 +1051,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/production.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1428,7 +1428,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR524-score-review.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2451,7 +2451,7 @@
   "score_changed": false,
   "next_stage_id": "VTT-RELEASE-2",
   "score_evidence_updated": true,
-  "current_stage_id": "VTT-RELEASE-2",
+  "current_stage_id": "VTT-RELEASE-3",
   "implementation_started": true,
   "current_stage_release_approved": false,
   "review_ready": false,
@@ -6003,7 +6003,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -10105,7 +10105,7 @@
   },
   "latest_PR496_CI_retry_claim_ref": "agent-work/claims/2026-11-11T1803-programmer-PR496-CI-retry.json",
   "next_actor": "programmer",
-  "publication_authorized": true,
+  "publication_authorized": false,
   "previous_root_release_approval_before_PR496": {
     "task_id": "HX-BL-054",
     "stage_id": "PF2-BATCH1",
@@ -13685,11 +13685,11 @@
   "next_ready_work": {
     "task_id": "HX-BL-078",
     "role": "programmer",
-    "branch": "agent/hx078-vtt-f21",
-    "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
-    "head_sha": "ef2985bc3c200bd2581fc48d78469c4ec62888cb",
-    "step": "Программисту устранить четыре замечания VTT2-REV-01–04 в PR №524: не возвращать скрытые объекты при правке, очищать память общей геометрии при первом повторном наблюдении, дать гостям навигацию по разрешённой карте и восстановить управление старыми объектами после импорта приватного JSON. Затем передать новый SHA на повторную независимую проверку.",
-    "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-scoped-F21-fixes.json"
+    "step": "Исправить наследование идентификатора точки, которую мастер удалил и снова создал в том же гексе до одной синхронизации карты. Прогнать сценарий со старым разрешением поля и заметкой игрока. После исправления перепроверить обе ветки восстановления, включая большой сохранённый документ и старые комнаты.",
+    "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+    "pr": 526,
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json",
+    "status": "vtt_release_3_programmer_continuation_ready"
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16073,7 +16073,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "execution_lock_release_commit": "b0ce0dc603291b5bf260ff4a544dcba0e73a70a2",
+  "execution_lock_release_commit": "935d3c4839a01df1b78934d29102b2c5e9f7fe9f",
   "ci_checkout": "e5a1f57c7ea8f45a4c61a06a5a39c50ba8d59b55",
   "measurements_ref": "agent-work/results/2026-11-22T2258-reviewer-HX061.json",
   "visual_ref": "agent-work/evidence/HX-BL-061-F1/a9253b2/bridge-mouth.jpg",
@@ -23566,35 +23566,33 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-02T14:01:06.490Z",
+    "started_at": "2026-12-02T14:55:42.404Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
         "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
-        "result_sha": "f2d72dfa8fc51a26253dcc91544649f97890d0b1"
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json",
+        "result_sha": "81419cd51edddc74446414e5ee458dddf005cea3",
+        "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
       "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-master-json-continuation.json",
-      "status": "vtt_release_3_programmer_continuation_ready",
-      "time_gate": {
-        "checked_at": "2026-12-02T14:44:30.184Z",
-        "remaining_ms": 996306,
-        "required_more_than_minutes": 30,
-        "outcome": "deferred_insufficient_time"
-      }
+      "step": "Исправить наследование идентификатора точки, которую мастер удалил и снова создал в том же гексе до одной синхронизации карты. Прогнать сценарий со старым разрешением поля и заметкой игрока. После исправления перепроверить обе ветки восстановления, включая большой сохранённый документ и старые комнаты.",
+      "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+      "pr": 526,
+      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json",
+      "status": "vtt_release_3_programmer_continuation_ready"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T14:01:20.724Z",
+        "checked_at": "2026-12-02T14:55:56.998Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-02T14:43:16.892Z",
+        "checked_at": "2026-12-02T15:17:25.079Z",
         "is_enabled": true
       },
       "restoration_performed": false
@@ -23662,8 +23660,11 @@
     "completed_at": "2026-12-02T13:25:55.796Z"
   },
   "latest_HX078_F31_checkpoint": {
-    "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
-    "head_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
+    "task_id": "HX-BL-078",
+    "role": "programmer",
+    "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-master-restore.json",
+    "result_sha": "81419cd51edddc74446414e5ee458dddf005cea3",
+    "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
     "pr": 526
   }
 }
