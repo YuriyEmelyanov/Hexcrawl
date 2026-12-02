@@ -1,3 +1,5 @@
+export class SnapshotCapacityError extends RangeError {}
+
 export const maxSnapshotBytes = 1024 * 1024;
 const compressionThreshold = 64 * 1024;
 const encoder = new TextEncoder();
@@ -17,7 +19,7 @@ async function transform(bytes, stream) {
 
 // Keep the identity and retired-link index in ordinary JSON. Large observations
 // and the author's original document each compress independently.
-const packedFields = ['mapMemory', 'authorSave'];
+const packedFields = ['mapMemory', 'authorSave', 'detachedMasterRecords'];
 
 async function pack(snapshot) {
   const row = {...snapshot};
@@ -36,15 +38,7 @@ async function pack(snapshot) {
 export async function encodeRoomSnapshot(snapshot) {
   const packed = await pack(snapshot);
   if (encoder.encode(packed).byteLength <= maxSnapshotBytes) return packed;
-  // Oversize reference copies shouldn't prevent existing games from saving a
-  // move or their map. The editor still has its original save; the API omits
-  // this reference copy when the room cannot store it.
-  if (snapshot.authorSave !== undefined) {
-    const {authorSave, ...room} = snapshot;
-    const existing = await pack(room);
-    if (encoder.encode(existing).byteLength <= maxSnapshotBytes) return existing;
-  }
-  throw new Error('Room exceeds pilot capacity');
+  throw new SnapshotCapacityError('Room exceeds pilot capacity');
 }
 
 export async function decodeRoomSnapshot(contents) {
