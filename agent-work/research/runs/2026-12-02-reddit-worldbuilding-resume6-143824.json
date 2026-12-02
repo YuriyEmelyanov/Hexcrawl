@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-worldbuilding-resume6-143824",
+  "status": "checkpoint",
+  "stage": "resume6_r_worldbuilding_archive",
+  "started_at": "2026-12-02T14:38:24.156Z",
+  "completed_at": "2026-12-02T14:41:02.053Z",
+  "objective": "Continue November 2026 r/worldbuilding archive from exact posts/comments cursors and screen topic plus registry-name/domain hits.",
+  "completion_condition": "Screen every record returned before the source stops and preserve exact continuation cursors.",
+  "last_successful_step": "Screened 595 posts; comments returned no new page.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "paginate r/worldbuilding posts and comments",
+    "safe_locator": "posts before=1793967354; comments before=1795942245"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "archive source returned timeout after usable post pages; checkpoint saved",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 595,
+    "cumulative_accessible_records": 4266,
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 203,
+    "confirmed_november_pairs": 18,
+    "conditional_annual_pairs": 211,
+    "conditional_november_pairs": 19
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Posts before=1793967354; comments before=1795942245; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-worldbuilding-resume6-143824.json"
+}
