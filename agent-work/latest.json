@@ -179,7 +179,7 @@
     },
     "end": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-02T09:29:06.402Z",
+      "checked_at": "2026-12-02T09:31:47.759Z",
       "is_enabled": true,
       "status": "enabled"
     },
@@ -23547,7 +23547,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-02T08:59:03.146Z",
-    "last_stage_completed_at": "2026-12-02T09:29:06.402Z",
+    "last_stage_completed_at": "2026-12-02T09:31:47.759Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
@@ -23566,6 +23566,12 @@
         "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-ui.json",
         "pr": 525,
         "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330"
+      },
+      {
+        "task_id": "HX-BL-064",
+        "role": "business_analyst",
+        "result_ref": "agent-work/results/2026-12-02-analyst-HX064-optional-islands.json",
+        "reserve_draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md"
       }
     ],
     "next": {
@@ -23584,13 +23590,18 @@
       },
       "end": {
         "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-        "checked_at": "2026-12-02T09:29:06.402Z",
+        "checked_at": "2026-12-02T09:31:47.759Z",
         "is_enabled": true,
         "status": "enabled"
       },
       "restoration_attempted": false,
       "restoration_performed": false,
       "errors": []
+    },
+    "next_reserve": {
+      "task_id": "HX-BL-069",
+      "role": "business_analyst",
+      "step": "Уточнить вопросы владельца по перебросу последнего региона"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -23619,5 +23630,11 @@
     "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
     "verification_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json",
     "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780"
+  },
+  "last_reserve_result": {
+    "task_id": "HX-BL-064",
+    "result_ref": "agent-work/results/2026-12-02-analyst-HX064-optional-islands.json",
+    "reserve_draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+    "recorded_at": "2026-12-02T09:31:47.759Z"
   }
 }
