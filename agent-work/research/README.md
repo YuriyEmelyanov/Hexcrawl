@@ -16,6 +16,8 @@ D&D 5e и OSE: сохраняются имя и тип перенесённог�
 
 ## Reddit — расширение годового исследования
 
+Ноябрьская ветка Confluence в r/HexCrawl уже учтена. У одной из четырёх пар проверяется, вышла ли проба за пределы настройки сетки. Если пара не подтвердится, ноябрьское место Confluence меняется с 1 на 1–2. [Сверка](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-hexcrawl-confluence-093554-coverage.json).
+
 В рейтинге в порядке очереди 308 пар. Условный пересчёт с неполным r/DnD даёт 316. Январский Parquet содержит посты, а первичный 42 ГБ дамп комментариев проверен по каталогу и контрольной сумме. [Статус источника](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-january-parquet-092606-coverage.json).
 
 Дополнительная проверка ноября в r/worldbuilding, r/hexroll и r/KnaveRPG. Одна ветка r/worldbuilding осталась без точной атрибуции, новые пары не зачтены. Архив открытых интервалов ждёт продолжения. [Охват](reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-evidence.json).
