@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T13:40:07.372Z",
+  "as_of": "2026-12-02T13:44:32.227Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -700,9 +700,10 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/profile-communities-probe.json",
-      "new_period_status": "november_archive_pending",
+      "new_period_status": "november_archive_screened",
       "november_targeted_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-evidence.json",
-      "november_targeted_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json"
+      "november_targeted_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json"
     },
     {
       "subreddit": "KnaveRPG",
@@ -946,7 +947,8 @@
     "ForbiddenLands",
     "HexCrawl",
     "OSE",
-    "Roll20"
+    "Roll20",
+    "hexroll"
   ],
   "community_log_refs": [
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json",
@@ -1008,13 +1010,16 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-comparison.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-evidence.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-comparison.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-comparison.json"
   ],
   "next": {
-    "queue": 23,
-    "subreddit": "hexroll",
-    "procedure": "Proceed to r/hexroll while r/worldbuilding remains deferred at exact posts/comments cursors; keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-coverage.json"
+    "queue": 27,
+    "subreddit": "imaginarymaps",
+    "procedure": "Resume the exact deferred November cursors; after a source error continue down the deferred queue; keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1209,7 +1214,7 @@
     ]
   },
   "progress": {
-    "communities_reviewed_for_new_window": 21,
+    "communities_reviewed_for_new_window": 22,
     "planned_communities": 37,
     "initial_pair_count": 269,
     "verified_registry_total": 294,
@@ -1306,8 +1311,8 @@
       }
     ]
   },
-  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-evidence.json",
-  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-comparison.json",
+  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-evidence.json",
+  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
   "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
@@ -1561,5 +1566,6 @@
   "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
   "latest_onednd_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-coverage.json",
   "latest_roll20_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
-  "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-coverage.json"
+  "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-coverage.json",
+  "latest_hexroll_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json"
 }
