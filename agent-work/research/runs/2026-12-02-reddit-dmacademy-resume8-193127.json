@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dmacademy-resume8-193127",
+  "status": "checkpoint",
+  "stage": "resume8_r_dmacademy_comments_archive",
+  "run_actual_start_utc": "2026-12-02T19:31:27.309Z",
+  "started_at": "2026-12-02T19:33:00.922Z",
+  "completed_at": "2026-12-02T19:42:40.503Z",
+  "objective": "Continue r/DMAcademy comments from exact cursor and strictly review regional-hex digital-tool evidence.",
+  "completion_condition": "A substantial bounded archive slice fully screened or exact external blocker.",
+  "completion_condition_met": true,
+  "last_successful_step": "Screened 3,367 new unique comments, manually reviewed 31 candidates, and preserved exact continuation.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "continue comment pagination",
+    "safe_locator": "comments before=1794768794"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Bounded checkpoint saved after repeated source timeouts; the parent run will re-evaluate remaining time after claim release.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume8-193127-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume8-193127-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume8-193127-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume8-193127-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 3367,
+    "candidates_reviewed": 31,
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 204,
+    "confirmed_november_pairs": 19
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "r/DMAcademy comments before=1794768794; posts complete; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dmacademy-resume8-193127.json"
+}
