@@ -1,5 +1,11 @@
 # Исследователь HexCrawl
 
+## Reddit · r/worldbuilding
+
+Проверено ещё 4 458 комментариев. В реестр добавлен Infinite Atlas, подтверждённый встроенным примером на шестимильных гексах. Reddit-свидетельство личного миростроения требует игрового контекста. r/dndnext comments before=1794668159. Для r/worldbuilding сохраняются отдельные окна до 1795480375, 1795394068 и 1795392000. r/DnD последним.
+
+[Охват](reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json) · [Результат](runs/2026-12-02-reddit-worldbuilding-resume-215503.json)
+
 ## Reddit · r/onednd
 
 Закрыт доступный ноябрь. В этом этапе 9 538 новых комментариев и 51 автоматических кандидатов. Подтверждённых независимых пар нет. r/worldbuilding comments before=1795725196; r/dndnext before=1794668159; r/DnD последним.

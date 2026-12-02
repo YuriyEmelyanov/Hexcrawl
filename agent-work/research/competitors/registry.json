@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-02T15:52:46.275Z",
+  "as_of": "2026-12-02",
   "target": 200,
-  "confirmed": 297,
+  "confirmed": 298,
   "remaining": 0,
-  "direct": 184,
+  "direct": 185,
   "partial": 113,
   "also_L2": 107,
   "with_popularity_observation": 197,
@@ -11590,6 +11590,54 @@
       },
       "author_project_dedup_key": "github:stories-with-dice/spacer-foundry-vtt | reddit:Evening_Employer4878",
       "access_level": "public"
+    },
+    {
+      "id": "infinite-atlas-mntronslien",
+      "name": "Infinite Atlas (Terra Incognita)",
+      "aliases": [
+        "Infinite Atlas",
+        "Terra Incognita — The Endless Atlas",
+        "atlas.direwolf.uk"
+      ],
+      "url": "http://atlas.direwolf.uk/",
+      "sources": [
+        "http://atlas.direwolf.uk/",
+        "http://atlas.direwolf.uk/#demo",
+        "https://www.reddit.com/r/worldbuilding/comments/1y3lp5f/does_a_hex_map_work_for_worldbuilding_or_is_it/19t2u6kcy4pr7/"
+      ],
+      "fit": "direct",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "Создать пустую карту или открыть демо на региональной гекс-сетке; рисовать и заполнять по гексам биомы и рельеф, перекидывать генерацию региона, добавлять пути и объекты, экспортировать карту в JSON. Гекс по умолчанию 6 миль между параллельными гранями.",
+      "l2_action": null,
+      "l2_status": "unverified",
+      "checked_on": "2026-12-02",
+      "hex_scope": "confirmed_from_specialized_primary_application_and_builtin_demo",
+      "product_types": [
+        "editor",
+        "generator"
+      ],
+      "digital_review": {
+        "date": "2026-12-02",
+        "source": "http://atlas.direwolf.uk/",
+        "decision": "keep_L1",
+        "basis": "Первичный HTML приложения: canvas map, axial hex math, runFill/runPopulate, exportMap, DEFAULT_HEX_KM и seedDemo/Seat of Anstana. Авторское демо заполняет координатные гексы, добавляет горную гряду, залив и поселения. Раздел About адресован мастерам и называет авторов.",
+        "source_html_sha256": "0489134c89f0559c9b80b305251cb324bf467fde81339e539c5c9768b4fe7ad3",
+        "actual_use_example": {
+          "author": "MnTronslien",
+          "project": "The Unmapped Reach / Seat of Anstana встроенного демо",
+          "author_project_dedup_key": "github:mntronslien/infinite-atlas | atlas.direwolf.uk",
+          "sources": [
+            "http://atlas.direwolf.uk/#demo"
+          ],
+          "basis": "Первичный встроенный пример от создателя; независимой Reddit-парой не является.",
+          "access": "public"
+        }
+      },
+      "author_project_dedup_key": "github:mntronslien/infinite-atlas | atlas.direwolf.uk",
+      "access_level": "public"
     }
   ],
   "pending_verification": [],
@@ -11723,15 +11771,14 @@
     },
     "eligible_count_at_initial_review": 85,
     "latest_reddit_discovery": {
-      "ref": "agent-work/research/runs/2026-11-24-reddit-final-review.json",
-      "added": [
-        "nevirr-simplemap"
+      "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-215503.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json",
+      "inserted_ids": [
+        "infinite-atlas-mntronslien"
       ],
-      "observations": [
-        "o9r42i0",
-        "o9r3vaz"
-      ],
-      "ranking_period": true
+      "checked_at": "2026-12-02T22:03:54.878Z",
+      "source_status": "primary_app_documented",
+      "reddit_independent_use_status": "pending_regional_ttrpg_context"
     },
     "latest_discovery": {
       "run_id": "2026-12-01-reddit-dnd-archive-context-232929",

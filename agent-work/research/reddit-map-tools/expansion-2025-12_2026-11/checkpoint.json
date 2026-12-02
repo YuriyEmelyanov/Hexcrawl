@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T21:54:20.926Z",
+  "as_of": "2026-12-02T22:03:54.878Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -684,20 +684,34 @@
       "prior_period_source_partial": true,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-003151.json",
-      "new_period_status": "november_comments_partial_page_batch",
+      "new_period_status": "november_comments_partial_with_exact_gap_windows",
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-003151.json",
       "november_targeted_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-evidence.json",
       "november_targeted_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-coverage.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json",
       "posts_resume_before_epoch": null,
-      "comments_resume_before_epoch": 1795725196,
+      "comments_resume_before_epoch": 1795480375,
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-coverage.json",
-      "status_detail": "Посты закрыты. 15 новых страниц комментариев, +1 485 записей после исключения стыка. Следующий курсор 1795725196.",
+      "status_detail": "Проверено ещё 4 458 комментариев. В реестр добавлен Infinite Atlas, подтверждённый встроенным примером на шестимильных гексах. Reddit-свидетельство личного миростроения требует игрового контекста.",
       "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-evidence.json",
-      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-comparison.json",
-      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-coverage.json",
-      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-evidence.json"
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-comparison.json",
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json",
+      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-evidence.json",
+      "comment_open_ranges": [
+        {
+          "from_inclusive_epoch": 1795478400,
+          "to_exclusive_epoch": 1795480375
+        },
+        {
+          "from_inclusive_epoch": 1795392000,
+          "to_exclusive_epoch": 1795394068
+        },
+        {
+          "from_inclusive_epoch": 1793491200,
+          "to_exclusive_epoch": 1795392000
+        }
+      ]
     },
     {
       "subreddit": "hexroll",
@@ -1188,14 +1202,18 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-214935-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-214935-evidence.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-214935-comparison.json",
-    "agent-work/research/runs/2026-12-02-reddit-onednd-214935.json"
+    "agent-work/research/runs/2026-12-02-reddit-onednd-214935.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-comparison.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-215503.json"
   ],
   "next": {
-    "subreddit": "worldbuilding",
+    "subreddit": "dndnext",
     "action": "continue_comments",
     "posts_complete": true,
-    "comments_before_epoch": 1795725196,
-    "reason": "Остались ноябрьские комментарии r/worldbuilding и r/dndnext среди доступных окон до r/DnD. Возвращаемся к более приоритетному архиву."
+    "comments_before_epoch": 1794668159,
+    "reason": "Большой срез r/worldbuilding и первичная проверка нового инструмента сохранены. Два стыка ответили таймаутом. Продолжаем следующее доступное окно."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
@@ -1393,11 +1411,11 @@
     "communities_reviewed_for_new_window": 23,
     "planned_communities": 37,
     "initial_pair_count": 269,
-    "verified_registry_total": 297,
+    "verified_registry_total": 298,
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 22,
-    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-onednd-214935.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-215503.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1691,13 +1709,28 @@
       "cause_status": "unknown"
     },
     "worldbuilding": {
-      "status": "partial_available_after_retry",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-coverage.json",
+      "status": "november_comments_partial_with_exact_gap_windows",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json",
       "posts_resume_before_epoch": null,
-      "comments_resume_before_epoch": 1795725196,
+      "comments_resume_before_epoch": 1795480375,
       "cause_status": "unknown",
       "last_probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume7-144141-source-check.json",
-      "last_probe_at": "2026-12-02T14:42:57.743Z"
+      "last_probe_at": "2026-12-02T14:42:57.743Z",
+      "comment_open_ranges": [
+        {
+          "from_inclusive_epoch": 1795478400,
+          "to_exclusive_epoch": 1795480375
+        },
+        {
+          "from_inclusive_epoch": 1795392000,
+          "to_exclusive_epoch": 1795394068
+        },
+        {
+          "from_inclusive_epoch": 1793491200,
+          "to_exclusive_epoch": 1795392000
+        }
+      ],
+      "annual_work_status": "partial"
     },
     "FantasyGrounds": {
       "status": "posts_timeout_comments_complete",
@@ -1732,7 +1765,7 @@
   "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume3-155620-coverage.json",
   "latest_onednd_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume2-162619-coverage.json",
   "latest_roll20_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
-  "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-coverage.json",
+  "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-215503-coverage.json",
   "latest_hexroll_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
   "latest_dmacademy_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-resume2-204543-source-check.json",
@@ -1741,11 +1774,11 @@
   "latest_owlbearrodeo_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-140443-coverage.json",
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
-    "subreddit": "worldbuilding",
+    "subreddit": "dndnext",
     "action": "continue_comments",
     "posts_complete": true,
-    "comments_before_epoch": 1795725196,
-    "reason": "Остались ноябрьские комментарии r/worldbuilding и r/dndnext среди доступных окон до r/DnD. Возвращаемся к более приоритетному архиву."
+    "comments_before_epoch": 1794668159,
+    "reason": "Большой срез r/worldbuilding и первичная проверка нового инструмента сохранены. Два стыка ответили таймаутом. Продолжаем следующее доступное окно."
   },
   "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dungeonmasters_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",
