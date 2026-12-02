@@ -33,10 +33,38 @@ export function mapCells(save) {
   return cells;
 }
 
-export function visibleAt(cells, position) {
-  return [...cells.values()].filter(cell => {
+function roundedOffset(q, r) {
+  const s = -q - r;
+  const roundedQ = Math.round(q);
+  const roundedR = Math.round(r);
+  const roundedS = Math.round(s);
+  const errorQ = Math.abs(roundedQ - q);
+  const errorR = Math.abs(roundedR - r);
+  const errorS = Math.abs(roundedS - s);
+  if (errorQ > errorR && errorQ > errorS) return [-roundedR - roundedS, roundedR];
+  if (errorR > errorS) return [roundedQ, -roundedQ - roundedS];
+  return [roundedQ, roundedR];
+}
+
+function lineIsClear(cells, position, q, r, distance, height, side) {
+  for (let step = 1; step < distance; step++) {
+    const fraction = step / distance;
+    // A small opposite offset on each pass resolves an edge in both directions.
+    // Interpolating relative coordinates keeps the offset even far from the origin.
+    const [dq, dr] = roundedOffset(q * fraction + side * 0.0001, r * fraction + side * 0.0002);
+    const intervening = cells.get(key({q: position.q + dq, r: position.r + dr}));
+    if (intervening?.height >= height) return false;
+  }
+  return true;
+}
+
+export function visibleAt(cells, position, targets = cells.values()) {
+  return [...targets].filter(cell => {
     const q = cell.q - position.q, r = cell.r - position.r;
-    return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) <= cell.height;
+    const distance = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
+    if (distance > cell.height) return false;
+    return distance <= 1 || lineIsClear(cells, position, q, r, distance, cell.height, 1) ||
+      lineIsClear(cells, position, q, r, distance, cell.height, -1);
   });
 }
 

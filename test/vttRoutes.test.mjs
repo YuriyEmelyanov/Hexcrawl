@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {mapCells, visibleAt} from '../scripts/vtt-preview/room.mjs';
 import {readRoutes, routesAt} from '../scripts/vtt-preview/routes.mjs';
-import {confirmedMasterView, editedRoom, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {candidateRoom, confirmedMasterView, editedRoom, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 
 test('editing an active room updates its map without replacing the turn or invitation', async () => {
   const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
@@ -508,4 +510,74 @@ test('point fields stay private independently of visibility and do not carry ove
   const renamed = {...sameSlot, authorFields:{name:'Renamed village'}};
   const renamedRoom = editedRoom(storedReplacement, {...storedReplacement, pois:new Map([['0,0',[renamed]]])}, storedReplacement.state.revision);
   assert.equal(guestPoint(renamedRoom).noteId, replacementId, 'editing an existing object preserves its identity');
+});
+
+
+const terrainFixture = name => JSON.parse(readFileSync(new URL('./fixtures/' + name, import.meta.url), 'utf8'));
+const seed42 = () => terrainFixture('classic-six-regions-seed42.json');
+
+test('terrain blocks both sides of a sight line only within the target height range', () => {
+  const classic = mapCells(seed42());
+  const mountains = mapCells(terrainFixture('suppressed-road-endpoint.json'));
+  const seen = (cells, [q, r], target) => visibleAt(cells, {q, r}).includes(cells.get(target));
+  assert.equal(seen(classic, [0, -1], '0,-3'), true, 'a lower hill approach is clear');
+  assert.equal(seen(classic, [0, -2], '0,-4'), false, 'an equal-height center blocks');
+  assert.equal(seen(classic, [0, -2], '1,-4'), true, 'one boundary side is clear');
+  assert.equal(seen(classic, [1, -3], '2,-5'), false, 'both boundary sides are blocked');
+  assert.equal(seen(mountains, [-3, 12], '-3,10'), false, 'a higher center blocks');
+  assert.equal(seen(mountains, [0, 8], '-3,11'), true, 'a mountain is visible from three hexes');
+  assert.equal(seen(mountains, [1, 7], '-3,11'), false, 'a mountain is out of reach from four hexes');
+  assert.equal(seen(classic, [1, -3], '2,-4'), true, 'an adjacent target remains visible');
+  const sparse = new Map(mountains);
+  sparse.delete('-3,11');
+  assert.equal(seen(sparse, [-3, 12], '-3,10'), true, 'empty space cannot block terrain');
+  const reflected = new Map([...classic.values()].map(({q, r, ...cell}) =>
+    [`${r},${q}`, {q:r, r:q, ...cell}]));
+  assert.equal(seen(reflected, [-2, 0], '-4,1'), true, 'either boundary side can be the clear one');
+  assert.equal(seen(reflected, [-3, 1], '-5,2'), false, 'reflection preserves the closed case');
+});
+
+test('terrain sight updates on confirmed steps and keeps hidden terrain snapshots', async () => {
+  const position = {q:1, r:-3}, target = '2,-5';
+  const initial = {...candidateRoom({save:seed42(), position, routes:[], marks:[], pois:[]}, new Set()),
+    masterKey:'m'.repeat(32), playerPath:'/play/' + 'p'.repeat(22), mapDigest:'0'.repeat(64)};
+  const act = (room, kind, extra = {}, master = true) =>
+    nextRoom(room, {kind, revision:room.state.revision, ...extra}, master, {});
+  const guest = room => roomView(room, false);
+  const seen = room => guest(room).cells.some(({q, r}) => `${q},${r}` === target);
+
+  assert.equal(seen(initial), false);
+  assert.equal(roomView(initial, true).visibility['hex:' + target], 'unseen');
+  const proposed = await act(initial, 'propose-route', {route:[1, 4]}, false);
+  assert.equal(seen(proposed), false);
+  assert.equal(proposed.mapMemory.cells[target], undefined);
+  const confirmed = await act(proposed, 'confirm');
+  assert.deepEqual(confirmed.state.position, position);
+  assert.equal(seen(confirmed), false);
+  assert.ok(confirmed.history.includes(target), 'the intermediate stop observed the target');
+  const remember = await act(confirmed, 'set-visibility-mode', {mode:'remembered'});
+  assert.ok(guest(remember).rememberedKeys.includes(target));
+  const restored = restoreRoom(serialiseRoom(remember), new Set());
+  assert.deepEqual(guest(restored), guest(remember));
+
+  const changedCells = new Map(restored.cells);
+  changedCells.delete(target);
+  const edited = editedRoom(restored, {...restored, cells:changedCells, mapDigest:'1'.repeat(64)}, restored.state.revision);
+  assert.ok(guest(edited).rememberedKeys.includes(target), 'deletion behind the ridge is unobserved');
+  const moved = await act(await act(edited, 'propose-route', {route:[1]}, false), 'confirm');
+  assert.equal(seen(moved), false, 'a clear view of the empty site forgets the absent target');
+
+  const fresh = await act(initial, 'set-object-visibility', {targets:['hex:' + target], visibility:'show'});
+  assert.equal(seen(fresh), true, 'manual reveal bypasses automatic terrain');
+  const hidden = await act(fresh, 'set-object-visibility', {targets:['hex:' + target], visibility:'hide'});
+  assert.equal(seen(await act(hidden, 'set-visibility-mode', {mode:'remembered'})), false);
+  const auto = await act(hidden, 'set-object-visibility', {targets:['hex:' + target], visibility:'auto'});
+  assert.equal(seen(auto), false, 'auto restores terrain concealment');
+
+  const clearCells = new Map(initial.cells);
+  const side = '2,-4';
+  clearCells.set(side, {...clearCells.get(side), height:1});
+  const clear = editedRoom(initial, {...initial, cells:clearCells, mapDigest:'2'.repeat(64)}, initial.state.revision);
+  assert.equal(seen(clear), true, 'an accepted edit clearing either side recalculates the current view');
+  assert.ok(clear.mapMemory.cells[target], 'the recalculated view is observed without a move');
 });

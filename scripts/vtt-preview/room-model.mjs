@@ -233,7 +233,10 @@ function visibleCells(room, position) {
 function remember(room, position = room.state.position, refresh = new Set(), retain = new Set()) {
   const previous = room.mapMemory;
   const cells = visibleCells(room, position);
-  const missing = visibleAt(Object.values(previous?.cells ?? {}).filter(cell => !room.cells.has(key(cell))), position).map(key);
+  // A deleted hex is only forgotten after the party sees its location again.
+  // Use the last observed target height and current intervening terrain.
+  const removed = Object.values(previous?.cells ?? {}).filter(cell => !room.cells.has(key(cell)));
+  const missing = visibleAt(room.cells, position, removed).map(key);
   const artwork = localArtwork(room, position);
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey) && refresh.has(item.visibilityKey);
