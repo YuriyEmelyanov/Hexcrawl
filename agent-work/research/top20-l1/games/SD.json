@@ -2366,7 +2366,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/SD-CORE-L1-working-matrix-2026-11-20.json#SD-CORE-079-L1",
           "sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
@@ -2390,15 +2390,24 @@
           "ref": "src/knaveClassic.ts#L8-L15",
           "scope": "static_type_of_Knave_discovery_only",
           "finding": "У записи улики Knave есть mode и clueText. Эта запись сама по себе не содержит ссылки на источник или категорий опасности; другие пути приложения и показ игрокам здесь не проверялись."
+        },
+        "latest_place_sign_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-place-sign-092036.json#SD-CORE-079-L1",
+          "scope": "Classic/Knave 2e authoring and JSON10 on published git tree",
+          "observed": "В Classic видимость объекта задана отдельным режимом. В тесте нет типизированной связи «признак → скрытое логово» и не проверяется проекция игроку.",
+          "limit": "Операция проверена лишь на общей карточке Classic, не подтверждены адресное раскрытие и связь со скрытым источником для Shadowdark.",
+          "product_contract": "agent-work/specs/HX-BL-062-discovery-F1.md"
         }
       },
       "open_checks": [
-        "Самостоятельной ссылки на скрытый источник в проверенном редакторе нет. В Classic с Knave улика принадлежит месту следа. Видимость для игрока остаётся непроверенной.",
-        "Проверить этот сценарий на выбранном опубликованном SHA."
+        "Операция проверена лишь на общей карточке Classic, не подтверждены адресное раскрытие и связь со скрытым источником для Shadowdark."
       ],
       "disposition_reason": "Следы, сигналы и особые чувства для исследования: Сохраняется наблюдаемый признак конкретного места отдельно от скрытого источника. Особые чувства/поведение монстра не реализуются."
     }
   ],
   "latest_formalization_base_sha": "1adeb2cf5600c600db343fe8bd12eda9f051cd1a",
-  "latest_formalization_run_id": "2026-11-26-top20-l1-shadowdark-crosswalk-0430"
+  "latest_formalization_run_id": "2026-11-26-top20-l1-shadowdark-crosswalk-0430",
+  "latest_place_sign_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-02-place-sign-092036.json"
 }

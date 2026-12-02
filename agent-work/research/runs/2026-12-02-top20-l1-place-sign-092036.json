@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-place-sign-092036",
+  "base_sha": "8d498429682dfeb2e34372828130c6e03bf85565",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-top20-l1-place-sign-092036-started.json",
+  "status": "completed_bounded_discovery_evidence",
+  "generated_at": "2026-12-02T09:23:51Z",
+  "selected_task": "L1: проверить сохранение признака места отдельно от сведений ведущего для D&D 5e, Shadowdark и Knave 2e",
+  "selection_rationale": {
+    "selected": "Следующий общий тест из сверки L1; prior evidence о поле улики требует перепроверки на PR524.",
+    "alternatives": [
+      "Приоритетное окно Reddit повторно вернуло таймаут без данных.",
+      "Перенос логова и физический масштаб уже проверены в этом запуске."
+    ]
+  },
+  "completion_condition": "Сопоставить текущие поля, перенос настройки, новый экспорт и старый текст Knave с решением владельца.",
+  "result": {
+    "games": [
+      "DND5",
+      "SD",
+      "KNAVE2"
+    ],
+    "browser_profiles": [
+      "Classic",
+      "Knave 2e"
+    ],
+    "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "mode_follows_place": true,
+    "legacy_clue_carried_forward": false,
+    "owner_task": "HX-BL-062",
+    "player_projection": "unknown",
+    "score_delta": null
+  },
+  "saved_result_refs": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-place-sign-092036.json",
+    "agent-work/research/top20-l1/handoffs/2026-12-02-place-sign-092036.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Следующий остаток L1 — сквозная проверка представления игрока только при специально выбранной игровой фикстуре.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "failed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  }
+}
