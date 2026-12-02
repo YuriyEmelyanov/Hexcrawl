@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T10:01:08.156Z",
+  "updated_at": "2026-12-02T10:03:09.337Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3281,7 +3281,7 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-02T09:34:14.741Z",
+      "updated_at": "2026-12-02T10:03:09.337Z",
       "proposal_status": "approved",
       "strategy_proposal": {
         "proposal_status": "approved",
@@ -3333,7 +3333,7 @@
           "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b887422b6b05663124f0ce431953f863350e4a86/test/worldContinuation.test.mjs"
         ]
       },
-      "next_step": "После VTT аналитик применяет уточнённые ответы RR-Q01–RR-Q03 к AC2–AC4 и выпускает чистовую спецификацию переброса.",
+      "next_step": "После завершения HX-BL-078 аналитик выпускает чистовую спецификацию №069 на основе сохранённых ответов и проверок R3.",
       "next_role": null,
       "execution_state": "deferred_behind_vtt",
       "approval_ref": "agent-work/approvals.json#2026-11-22-owner-HX-BL-069-start",
@@ -3341,21 +3341,17 @@
       "draft_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-D1.md",
       "spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-069/REROLL/decisions.json",
-      "interview_status": "presented_awaiting_owner",
-      "open_question_ids": [
-        "RR-Q01",
-        "RR-Q02",
-        "RR-Q03"
-      ],
+      "interview_status": "owner_answers_recorded",
+      "open_question_ids": [],
       "external_discovery_acceptance_ref": "agent-work/results/2026-11-24T0400-analyst-HX069.json",
       "external_fields_acceptance_ref": "agent-work/results/2026-11-24T0500-analyst-HX069.json",
       "city_reroll_evidence_ref": "agent-work/evidence/HX-BL-069/acceptance-D1/city-reroll",
       "pause_reason": "Владелец поручил оставить вопросы открытыми и переключиться на другую задачу.",
       "deferred_by_owner_ref": "agent-work/decisions/owner-2026-11-24-switch-HX069-to-HX067.json",
       "resume_after_priority": {
-        "execution_state": "deferred_interview_questions_open",
+        "execution_state": "owner_answers_ready_for_final_spec",
         "next_role": "business_analyst",
-        "next_step": "Аналитик продолжает работу по сохранённым вопросам после ответов RR-Q01–RR-Q03 или отдельного указания владельца."
+        "next_step": "После завершения HX-BL-078 аналитик выпускает чистовую спецификацию №069 на основе сохранённых ответов и проверок R3."
       },
       "execution_gate": {
         "task_id": "HX-BL-078",
@@ -3365,13 +3361,14 @@
       "execution_deferred": true,
       "reserve_draft_ref": "agent-work/specs/HX-BL-069-reserve-draft.md",
       "latest_analyst_reserve": {
-        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX069-multiple-regions.json",
+        "result_ref": "agent-work/results/2026-12-02-analyst-HX069-owner-reroll-answers.json",
         "draft_ref": "agent-work/specs/HX-BL-069-reserve-draft.md",
-        "status": "reserve_draft_saved",
-        "updated_at": "2026-12-02T08:37:32.770Z",
-        "next_step": "После HX-BL-078 включить сценарий A/B/C в штатную приёмку D1. Согласование RR-Q01–RR-Q03 ведётся по сохранённому раунду."
+        "status": "owner_answers_recorded_reserve_updated",
+        "updated_at": "2026-12-02T10:03:09.337Z",
+        "next_step": "После завершения HX-BL-078 аналитик выпускает чистовую спецификацию №069 на основе сохранённых ответов и проверок R3."
       },
-      "clarified_questions_ref": "agent-work/interviews/HX-BL-069/REROLL/round-002.md"
+      "clarified_questions_ref": "agent-work/interviews/HX-BL-069/REROLL/round-002.md",
+      "owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json"
     },
     {
       "task_id": "HX-BL-070",
