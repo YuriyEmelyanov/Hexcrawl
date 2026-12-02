@@ -522,6 +522,8 @@ function VttPlayerArtwork({view, transform}: {view?: RoomArtwork; transform: str
 
 const VTT_FOG_OPACITY = {current: 0, earlier: .24, unseen: .52, hidden: .7} as const;
 type VttVisibilityStatus = keyof typeof VTT_FOG_OPACITY;
+const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
+  `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
 type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
@@ -16180,7 +16182,7 @@ export function App() {
       const owner = marker.getAttribute('data-vtt-poi-owner')!;
       const fill = marker.querySelector('circle')!.getAttribute('fill');
       const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
-        visibilityKey: `poi:${key}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`,
+        visibilityKey: vttPoiVisibilityKey(key, icon),
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
       const image = marker.querySelector('image')!;
       const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];
@@ -18545,14 +18547,17 @@ export function App() {
                 const position = isMapRotated ? rotateMapPoint(hex.x, hex.y, positionedHexes.height) : hex;
                 const size = HEX_SIZE * .62;
                 const owner = land ? `poi:${region.id}:${hex.key}` : `waterPoi:${hex.key}`;
-                const visibility = vttObjectVisibility?.[owner];
+                const icon = getPoiSvgHref(presentation?.icon ?? kind, !land);
+                const target = vttPoiVisibilityKey(owner, icon);
+                const visibility = vttObjectVisibility?.[target];
                 return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} pointerEvents="none"
                   data-vtt-poi-owner={vttPreview ? owner : undefined}
-                  data-vtt-object={visibility ? owner : undefined} data-vtt-object-visibility={visibility}
+                  data-vtt-poi-target={vttPreview ? target : undefined}
+                  data-vtt-object={visibility ? target : undefined} data-vtt-object-visibility={visibility}
                   opacity={visibility ? 1 - VTT_FOG_OPACITY[visibility] : undefined}>
                   <circle cx={position.x} cy={position.y} r={HEX_SIZE * .425} fill={engravingFor(id)!.poiColor}
                     stroke="#f4ecd5" strokeOpacity={0.75} strokeWidth={1}/>
-                  <image className="poi-marker" href={getPoiSvgHref(presentation?.icon??kind, !land)}
+                  <image className="poi-marker" href={icon}
                     x={position.x-size/2} y={position.y-size/2} width={size} height={size}
                     role="img" aria-label={title}/>
                 </g>;
@@ -18733,7 +18738,7 @@ export function App() {
     const hex = hits.find(element => element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
     const coord = hex?.getAttribute('data-hex-key');
     const marker = coord && mapSvgRef.current?.querySelector<SVGGElement>(`[data-engraved-poi="${coord}"]`);
-    const target = marker ? marker.dataset.vttPoiOwner : undefined;
+    const target = marker ? marker.dataset.vttPoiTarget : undefined;
     const bounds = marker ? marker.querySelector('circle')?.getBoundingClientRect() : undefined;
     if (target && vttView.pois?.some(point => point.visibilityKey === target) && bounds?.width && bounds.height) {
       const dx = (event.clientX - bounds.left) * 2 / bounds.width - 1;
