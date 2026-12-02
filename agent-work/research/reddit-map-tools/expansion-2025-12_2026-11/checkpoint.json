@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T21:10:58.330Z",
+  "as_of": "2026-12-02T21:38:29.086Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -846,15 +846,20 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "posts_complete_comments_persistent_timeout",
-      "annual_work_status": "partial",
+      "new_period_status": "november_archive_screened",
+      "annual_work_status": "historical_archive_completeness_unestablished",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-coverage.json",
-      "status_detail": "Посты закрыты; после 1190 комментариев в двух проходах точный comments cursor повторно заблокирован до первой страницы, сохранён без потери.",
+      "status_detail": "Закрыт доступный ноябрьский архив. +2 538 уникальных комментариев после исключения стыка. 44 кандидата, 0 новых независимых пар. Полный архив декабря–октября отдельно не подтверждён.",
       "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-evidence.json",
-      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume3-154141-comparison.json",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume4-154509-source-check.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-comparison.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",
       "posts_resume_before_epoch": null,
-      "comments_resume_before_epoch": 1794922355
+      "comments_resume_before_epoch": null,
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",
+      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-evidence.json",
+      "confirmed_local_pairs": 0,
+      "accepted_pairs_in_november_available": 0,
+      "new_pairs_in_rolling_comparison": 0
     },
     {
       "subreddit": "FantasyGrounds",
@@ -1151,14 +1156,18 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-evidence.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-comparison.json",
-    "agent-work/research/runs/2026-12-02-reddit-imaginarymaps-resume10-182931.json"
+    "agent-work/research/runs/2026-12-02-reddit-imaginarymaps-resume10-182931.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-comparison.json",
+    "agent-work/research/runs/2026-12-02-reddit-dungeonmasters-213006.json"
   ],
   "next": {
-    "subreddit": "DMAcademy",
+    "subreddit": "worldbuilding",
     "action": "continue_comments",
-    "comments_before_epoch": 1793995629,
     "posts_complete": true,
-    "reason": "Текущий архив остаётся продуктивным; r/DnD остаётся последним."
+    "comments_before_epoch": 1795821345,
+    "reason": "Самое высокое из оставшихся ноябрьских окон по сохранённой очереди; r/DnD последним."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
@@ -1360,7 +1369,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 22,
-    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-imaginarymaps-resume10-182931.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-dungeonmasters-213006.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1651,13 +1660,6 @@
       "comments_resume_before_epoch": 1795752200,
       "cause_status": "unknown"
     },
-    "DungeonMasters": {
-      "status": "archive_partial_timeout",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-coverage.json",
-      "posts_resume_before_epoch": 1794556821,
-      "comments_resume_before_epoch": 1795733784,
-      "cause_status": "unknown"
-    },
     "FoundryVTT": {
       "status": "posts_partial_comments_timeout",
       "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
@@ -1722,11 +1724,12 @@
   "latest_owlbearrodeo_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-140443-coverage.json",
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
-    "subreddit": "DungeonMasters",
+    "subreddit": "worldbuilding",
     "action": "continue_comments",
     "posts_complete": true,
-    "comments_before_epoch": 1794922355,
-    "reason": "r/dndnext повторно заблокирован до первой страницы; следующий доступный незавершённый срез, r/DnD остаётся последним."
+    "comments_before_epoch": 1795821345,
+    "reason": "Самое высокое из оставшихся ноябрьских окон по сохранённой очереди; r/DnD последним."
   },
-  "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json"
+  "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
+  "latest_dungeonmasters_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json"
 }
