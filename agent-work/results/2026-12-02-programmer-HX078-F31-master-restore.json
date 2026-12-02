@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-programmer-HX078-F31-master-restore",
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "role": "programmer",
+  "status": "implementation_checkpoint",
+  "run_started_at": "2026-12-02T14:55:42.404Z",
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-master-restore.json",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+  "tree_sha": "9212350792382a384dcfb96d161902d9a6482989",
+  "branch": "agent/hx078-vtt-f31",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "outcome": "Приватный JSON мастера сохраняет подтверждённую карту, ход, историю и права. В двух комнатах на Classic пройдены оба варианта восстановления, сохранение приглашения, отмена и отказ при устаревшей ревизии. Закрыта конкретная ошибка браузерной проверки из-за нового идентификатора комнаты.",
+  "selected_reason": "Утверждённое продолжение HX-BL-078 в приоритете владельца, очередь указала программиста на приватный JSON; реестр дал слот.",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/verification.json",
+  "visual_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-desktop.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-mobile.jpg"
+  ],
+  "known_limitations": [
+    "Полная F3.1 ожидает исправление F3-AC01 для одного пакетного удаления и повторного добавления идентичной точки. Этот путь в текущем кандидате всё ещё сравнивает видимый ключ и может наследовать идентификатор.",
+    "При достижении существующего лимита строки D1 сжимается снимок. Если вместе с документом карта не помещается, живой ход остаётся работоспособным, но чтение актуального документа и перенос более новых записей ограничены.",
+    "Отдельное состояние заметок игроков проверяли в полном браузерном сценарии. При восстановлении состояние игроков сервер не пишет. Натурный тест обоих вариантов с двумя уже записавшими заметки игроками остаётся частью независимой приёмки.",
+    "Проверка Worker локальная. Ничего не развёрнуто."
+  ],
+  "test_change_summary": {
+    "node": {
+      "added": 2,
+      "removed": 0,
+      "modified": 1,
+      "checks": [
+        "restore and preserve the two policies",
+        "reject stale or modified backup without writes",
+        "D1 snapshot codec preserves the author document"
+      ]
+    },
+    "browser": {
+      "added": 2,
+      "removed": 0,
+      "modified": 5,
+      "checks": [
+        "two restore policies on separate Classic rooms including mobile, revisions, cancel and identical invitation",
+        "stricter current and remembered guest allowlist in four modes",
+        "private export metadata and offline import contract"
+      ]
+    },
+    "base_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
+    "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+    "source": "Git diff against the exact starting PR head. The focus helper adds no scenario."
+  },
+  "checks_status": "local_affected_suites_passed_ci_pending",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46911963412",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T14:55:56.998Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T15:15:22.914Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false
+  },
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-poi-identity.json",
+  "next_step": "Исправить наследование идентификатора точки, которую мастер удалил и снова создал в том же гексе до одной синхронизации карты. Прогнать сценарий со старым разрешением поля и заметкой игрока. После исправления перепроверить обе ветки восстановления, включая большой сохранённый документ и старые комнаты.",
+  "remaining_estimate": {
+    "work_runs": [
+      3,
+      6
+    ],
+    "excluding_owner_wait": true,
+    "note": "Остаток зависит от проверки источника идентификатора и независимой приёмки на новом SHA."
+  },
+  "review_ready": false,
+  "publication_authorized": false,
+  "main_changed": false,
+  "published": false
+}

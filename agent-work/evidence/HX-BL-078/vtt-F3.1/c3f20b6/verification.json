@@ -1,0 +1,149 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-12-02-programmer-HX078-F31-master-restore",
+  "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+  "tree_sha": "9212350792382a384dcfb96d161902d9a6482989",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "started_at": "2026-12-02T14:55:42.404Z",
+  "recorded_at": "2026-12-02T15:15:22.914Z",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "checks": {
+    "browser_https": {
+      "command": "npm run test:browser:vtt-production",
+      "environment": "Loopback HTTPS, Chromium, master, room and player portals separated, real Classic seed 42",
+      "status": "passed",
+      "exit_code": 0,
+      "details": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "guestCameraOnWideAndNarrowScreens": true,
+        "legacyPrivateImportUpgradesObjectSelection": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "restoreBothMasterPolicies": true,
+        "restoreCancellationAndRevisionConflict": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "browser_room_modes": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "modes": [
+        "Classic",
+        "Classic + Knave",
+        "Classic + Crows",
+        "Mythic Bastionland"
+      ],
+      "detail": "Stable note namespace before and after moves and restart. Point note IDs checked without weakening strict guest allowlist."
+    },
+    "node_targeted": {
+      "command": "node --test test/vttMasterBackup.test.mjs test/vttSitesSnapshot.test.mjs",
+      "status": "passed",
+      "executed": 4,
+      "passed": 4,
+      "skipped": 0
+    },
+    "sites_worker": {
+      "command": "npm run build:vtt-sites followed by temporary direct Worker probe",
+      "environment": "Built Worker with SQLite D1 adapter and repository migrations. No hosted database touched.",
+      "status": "passed",
+      "details": {
+        "workerBundle": true,
+        "sqliteD1Adapter": true,
+        "masterBackupAndDocumentRequireAuthority": true,
+        "compareAndSwapTwoWriters": true,
+        "policies": 2
+      }
+    },
+    "github_check": {
+      "status": "pending",
+      "run_id": 46911963412,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46911963412",
+      "conclusion": null
+    }
+  },
+  "closed_regression": "GitHub browser step 143540209119 failed on the obsolete exact guest allowlist. The new note namespace and specifically allowed opaque point identities are now checked without accepting arbitrary extra fields.",
+  "before_after": {
+    "before": "Приватный JSON мог показать текущую позицию комнаты, выбор восстановления отсутствовал.",
+    "after": "Старый JSON сначала открывает живую карту. Явный выбор применяет старую карту и ход, с более новыми записями либо с исходными. Ссылка остаётся рабочей, а при обновлении комнаты требуется повторный выбор.",
+    "assets": [
+      "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-desktop.jpg",
+      "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-mobile.jpg"
+    ]
+  },
+  "limitations": [
+    "Полная F3.1 ожидает исправление F3-AC01 для одного пакетного удаления и повторного добавления идентичной точки. Этот путь в текущем кандидате всё ещё сравнивает видимый ключ и может наследовать идентификатор.",
+    "При достижении существующего лимита строки D1 сжимается снимок. Если вместе с документом карта не помещается, живой ход остаётся работоспособным, но чтение актуального документа и перенос более новых записей ограничены.",
+    "Отдельное состояние заметок игроков проверяли в полном браузерном сценарии. При восстановлении состояние игроков сервер не пишет. Натурный тест обоих вариантов с двумя уже записавшими заметки игроками остаётся частью независимой приёмки.",
+    "Проверка Worker локальная. Ничего не развёрнуто."
+  ],
+  "test_change_summary": {
+    "node": {
+      "added": 2,
+      "removed": 0,
+      "modified": 1,
+      "checks": [
+        "restore and preserve the two policies",
+        "reject stale or modified backup without writes",
+        "D1 snapshot codec preserves the author document"
+      ]
+    },
+    "browser": {
+      "added": 2,
+      "removed": 0,
+      "modified": 5,
+      "checks": [
+        "two restore policies on separate Classic rooms including mobile, revisions, cancel and identical invitation",
+        "stricter current and remembered guest allowlist in four modes",
+        "private export metadata and offline import contract"
+      ]
+    },
+    "base_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
+    "head_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+    "source": "Git diff against the exact starting PR head. The focus helper adds no scenario."
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T14:55:56.998Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T15:15:22.914Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false
+  },
+  "publication_authorized": false,
+  "published": false
+}
