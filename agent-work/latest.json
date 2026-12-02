@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "business_analyst",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F2.1",
   "result_path": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Подготовить черновик третьего выпуска VTT по F1.1: выборочное открытие полей объектов, общий журнал и перенос полной игры. Начать с одного сценария на выпущенной карте, перечислить существенные открытые решения.",
+  "next_step": "На опубликованной базе fd1f901 реализовать F2.2. Первый проход — мобильный вход/возврат через верхний правый блок на одной комнате. Затем видимость, точное выделение и единый вид карты гостя.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -179,7 +179,7 @@
     },
     "end": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-02T09:04:09.693Z",
+      "checked_at": "2026-12-02T09:13:10.498Z",
       "is_enabled": true,
       "status": "enabled"
     },
@@ -7853,7 +7853,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-score-PR524-analyst-F3.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F22-programmer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8526,7 +8526,7 @@
   },
   "current_role_completed": true,
   "previous_approved_local_head_sha": "3e00851a9247d35e535b4439e35f64b30f5b1dc8",
-  "last_completed_run_id": "2026-12-02-reviewer-HX078-score-PR524",
+  "last_completed_run_id": "2026-12-02-analyst-HX078-release-3-draft",
   "storage_verification": {
     "materials_commit_sha": "c87d02f7fd7fe7c5ed3117bb790cbf40ecd91ae0",
     "result_readback": true,
@@ -16079,7 +16079,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "execution_lock_release_commit": "4f32c9463feef151594b0162d20af24e70c39bf3",
+  "execution_lock_release_commit": "e3498be9d2f2bfda8a2ab7b67c3fca15a5120c74",
   "ci_checkout": "e5a1f57c7ea8f45a4c61a06a5a39c50ba8d59b55",
   "measurements_ref": "agent-work/results/2026-11-22T2258-reviewer-HX061.json",
   "visual_ref": "agent-work/evidence/HX-BL-061-F1/a9253b2/bridge-mouth.jpg",
@@ -17492,7 +17492,7 @@
     "publication_approved": false,
     "note": "Legacy PF2 handoff absent from the canonical backlog. Preserve its evidence and historical approval outside the ready execution queue."
   },
-  "last_run_role": "reviewer",
+  "last_run_role": "business_analyst",
   "last_full_daily_summary_date": "2026-11-30",
   "last_full_daily_summary_ref": "agent-work/results/2026-11-30-daily-summary.md",
   "latest_strategy_coordination": {
@@ -23542,19 +23542,24 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-02T08:59:03.146Z",
-    "last_stage_completed_at": "2026-12-02T09:04:09.693Z",
+    "last_stage_completed_at": "2026-12-02T09:13:10.498Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
         "role": "reviewer",
         "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR524.json",
         "release_sha": "fd1f90173679a018833c9618a471d9d66241790c"
+      },
+      {
+        "task_id": "HX-BL-078",
+        "role": "business_analyst",
+        "result_ref": "agent-work/results/2026-12-02-analyst-HX078-release-3-draft.json"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
-      "role": "business_analyst",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-score-PR524-analyst-F3.json"
+      "role": "programmer",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F22-programmer.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -23566,7 +23571,7 @@
       },
       "end": {
         "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-        "checked_at": "2026-12-02T09:04:09.693Z",
+        "checked_at": "2026-12-02T09:13:10.498Z",
         "is_enabled": true,
         "status": "enabled"
       },
@@ -23581,5 +23586,18 @@
     "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_7e17815d8cac819181b9407ad4726073",
     "deployment_id": "appgdep_6b0fdb684f488191a5dbf871009b554a",
     "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/production.json"
+  },
+  "latest_vtt_owner_ux_feedback": {
+    "feedback_id": "HX-FB-026",
+    "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-PR524-ui-corrections.json",
+    "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.2.md",
+    "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "result_ref": "agent-work/results/2026-12-02-analyst-HX078-release-3-draft.json"
+  },
+  "latest_vtt_release_3_draft": {
+    "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.0.md",
+    "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-3/round-001.json",
+    "preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-3/D3.0-card-journal.svg",
+    "reason": "agent-work/decisions/owner-2026-12-02-HX078-PR524-ui-corrections.json"
   }
 }
