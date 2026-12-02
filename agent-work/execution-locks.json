@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1609,
+  "revision": 1610,
   "state": "running",
   "owners": [
     {
@@ -15774,10 +15774,13 @@
       "heartbeat_at": "2026-12-02T21:10:04.970Z",
       "expires_at": "2026-12-02T21:33:20.975Z",
       "generation": 1604,
-      "status": "active",
-      "execution_running": true,
+      "status": "checkpoint_released",
+      "execution_running": false,
       "first_stage": "Continue r/dndnext comments before=1795020244",
-      "start_time_note": "The first UTC time command was executed first, but its tool response was truncated; 2026-12-02T20:33:20.975Z is the first exact UTC value returned in this parent run."
+      "start_time_note": "The first UTC time command was executed first, but its tool response was truncated; 2026-12-02T20:33:20.975Z is the first exact UTC value returned in this parent run.",
+      "result_ref": "agent-work/research/runs/2026-12-02-reddit-dndnext-resume12-211004.json",
+      "result_sha": "c3a0ba4b230652ff8b41336752f8bcba737dc355",
+      "released_at": "2026-12-02T21:15:19.275Z"
     },
     {
       "task_id": "HX-BL-068",
@@ -15822,8 +15825,8 @@
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
   "note": "HX-BL-059 coherent PR505/58b91df saved with full green CI and reviewer handoff; own126 source/check processes ended. No publication.",
-  "reconciled_at": "2026-11-15T10:04:26.398Z",
-  "reconciled_by": "2026-11-15T1257-strategist-visible-delivery",
+  "reconciled_at": "2026-12-02T21:15:19.275Z",
+  "reconciled_by": "HX-RSR-001",
   "reconciliation": {
     "baseline_sha": "8a08233977869201dded7bf182262f1a1d5c9e85",
     "claim_records_read": 318,
@@ -15839,7 +15842,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-02T21:14:46.069Z",
+  "updated_at": "2026-12-02T21:15:19.275Z",
   "programmer_slot": {
     "task_id": "HX-BL-069",
     "run_id": "2026-12-02-programmer-HX069-reroll-first-pass",
@@ -15847,8 +15850,7 @@
     "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-first-pass.json"
   },
   "active_owners": [
-    "2026-12-02-reddit-dndnext-resume12-211004",
     "2026-12-02-programmer-HX069-reroll-first-pass"
   ],
-  "generation": 1609
+  "generation": 1610
 }
