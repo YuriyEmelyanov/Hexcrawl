@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readRoutes, routesAt} from '../scripts/vtt-preview/routes.mjs';
-import {confirmedMasterView, editedRoom, nextRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {confirmedMasterView, editedRoom, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 
 test('editing an active room updates its map without replacing the turn or invitation', async () => {
   const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
@@ -253,4 +253,54 @@ test('reobserving a river edge removes the old shared stroke and preserves the o
   const [remaining, ...duplicates] = roomView(revisited, false).routes;
   assert.deepEqual(remaining.points, [oldApproach, edge[0]]);
   assert.deepEqual(duplicates, []);
+});
+
+test('importing a legacy room binds only the artwork players previously observed to visibility controls', async () => {
+  const village = '/poi/v2/land/village.svg';
+  const shelter = '/poi/v2/land/shelter.svg';
+  const icons = new Set([village, shelter]);
+  const point = {q:0, r:0, icon:village, fill:'#112233', label:'Old village', discovery:'passage'};
+  const other = {...point, icon:shelter, label:'Shelter'};
+  const river = {kind:'river', width:4, points:[[-40, 0], [0, 0], [40, 0]]};
+  const mark = {kind:'waterfall', x:0, y:0};
+  const road = {kind:'road', width:4, points:[[-10, 8], [10, 8]]};
+  const legacy = restoreRoom({
+    cells:[0, 1, 2, 3, 4, 8].map(q => ({q, r:0, biome:null, height:1, water:null})),
+    state:{position:{q:0, r:0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
+    history:['0,0', '8,0'], masterKey:'m'.repeat(32), playerPath:'/play/' + 'p'.repeat(22),
+    mapDigest:'0'.repeat(64), crossingArtworkVersion:4,
+    routes:[river, road], marks:[mark], pois:[point, other]
+  }, icons);
+  const step = (room, kind, options = {}) =>
+    nextRoom(room, {kind, revision:room.state.revision, ...options}, true, {});
+  const restart = room => restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(room))), icons);
+  let travelled = legacy;
+  for (let i = 0; i < 4; i++) travelled = await step(await step(travelled, 'propose', {direction:0}), 'confirm');
+  travelled = await step(restart(travelled), 'set-visibility-mode', {mode:'remembered'});
+  const oldView = roomView(travelled, false);
+  const latest = {
+    ...travelled, crossingArtworkVersion:5,
+    pois:new Map([
+      ['0,0', [{...point, visibilityKey:'poi:village', label:'New label'}, {...other, visibilityKey:'poi:shelter'}]],
+      ['8,0', [{...point, q:8, visibilityKey:'poi:unseen', label:'Unseen village'}]]
+    ]),
+    routes:[{...travelled.routes[0], visibilityKey:'river:one'}, {...travelled.routes[1], visibilityKey:'road:one'}],
+    marks:[{...mark, visibilityKey:'river:one'}]
+  };
+  const upgraded = reopenedRoom(travelled, latest, false);
+  assert.equal(roomView(upgraded, true).visibility['poi:village'], 'earlier');
+  assert.equal(roomView(upgraded, true).visibility['river:one'], 'earlier');
+  const {pois, routes, marks} = roomView(upgraded, false);
+  assert.deepEqual({pois, routes, marks}, {pois:oldView.pois, routes:oldView.routes, marks:oldView.marks});
+  assert.equal(upgraded.playerPath, legacy.playerPath);
+  assert.deepEqual(upgraded.state.position, travelled.state.position);
+
+  const hidden = restart(await step(upgraded, 'set-object-visibility',
+    {visibility:'hide', targets:['poi:village', 'river:one']}));
+  const remembered = roomView(hidden, false);
+  assert.deepEqual(remembered.pois.map(poi => poi.label), ['Shelter']);
+  assert.deepEqual(remembered.routes.map(route => route.kind), ['road']);
+  assert.deepEqual(remembered.marks, []);
+  const current = roomView(await step(hidden, 'set-visibility-mode', {mode:'current'}), false);
+  assert.deepEqual([current.pois, current.routes, current.marks], [[], [], []]);
 });

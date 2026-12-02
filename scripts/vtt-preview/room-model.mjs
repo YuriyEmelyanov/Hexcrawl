@@ -1,6 +1,6 @@
 import {applyAction, directions, isProposedRoute, mapCells, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
-import {forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
+import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
 
@@ -77,7 +77,8 @@ export function reopenedRoom(room, candidate, legacyMatch) {
   const state = {...room.state, revision: room.state.revision + 1};
   const artwork = upgradeArtwork ? {
     cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
-    mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion
+    mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion,
+    mapMemory: bindLegacyMemory(room.mapMemory, candidate)
   } : {};
   const lastEditId = legacyMatch ? undefined : room.lastEditId;
   return remember({...room, ...artwork, state, pois, lastEditId, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines}, state.position, shownTargets(room));

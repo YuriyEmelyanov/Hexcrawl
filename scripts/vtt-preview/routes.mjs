@@ -329,6 +329,31 @@ export function artworkOutside(area, position, keep) {
   return {...area, marks, routes};
 }
 
+// A remembered polyline may have been clipped again when an adjacent hex
+// was revisited. Match its surviving segments against the upstream stroke.
+export function routeCovers(route, remembered) {
+  if (route.kind !== remembered.kind || route.width !== remembered.width ||
+      route.faded !== remembered.faded || route.solid !== remembered.solid ||
+      route.arrowSize !== remembered.arrowSize || Boolean(route.crossing) !== Boolean(remembered.crossing) ||
+      (route.crossing && !samePoint(route.crossing, remembered.crossing))) return false;
+  if (route.crossing || symbolAnchor(route)) {
+    return route.points.length === remembered.points.length &&
+      route.points.every((point, i) => samePoint(point, remembered.points[i]));
+  }
+  const onSegment = (point, from, to) => {
+    const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+    const [px, py] = [point[0] - from[0], point[1] - from[1]];
+    const length = Math.hypot(dx, dy);
+    if (length < epsilon) return samePoint(point, from);
+    const along = (dx * px + dy * py) / length;
+    return Math.abs(dx * py - dy * px) / length < epsilon &&
+      along >= -epsilon && along <= length + epsilon;
+  };
+  return remembered.points.every((point, i) => i === 0 || route.points.some((to, j) =>
+    j > 0 && onSegment(remembered.points[i - 1], route.points[j - 1], to) &&
+    onSegment(point, route.points[j - 1], to)));
+}
+
 // Group explicitly disclosed artwork by hex so revisiting one section can
 // replace that section without refreshing still-hidden geometry elsewhere.
 export function artworkAtCells(cells, {pois, marks, routes}) {

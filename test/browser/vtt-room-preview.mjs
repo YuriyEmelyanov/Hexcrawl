@@ -154,7 +154,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const allCells = await master.locator('[data-cell]').count();
     assert.ok(firstCells > 0 && firstCells < allCells, 'player sees only local cells');
     assert.equal(await second.locator('[data-cell]').count(), firstCells);
-    assert.equal(await first.locator('#fit-map').isVisible(), false);
+    for (const guest of [first, second]) assert.equal(await guest.locator('#fit-map').isVisible(), true);
     const snapshotPlayer = () => first.evaluate(async () => {
       const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
       return response.json();
@@ -206,13 +206,15 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       if (view.marks.some(mark => mark.kind === 'bridge')) {
         assert.equal(permitted.filter(route => route.kind === 'rail').length, 2, 'bridge has two complete rails');
       }
-      assert.deepEqual(view.routes.filter(route => route.crossing), permitted,
+      assert.deepEqual(view.routes.filter(route => route.crossing),
+        permitted.map(({visibilityKey, ...route}) => route),
         'player sees complete authorized symbols and no hidden crossing artwork');
     };
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes']);
+    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.equal(before.visibilityMode, 'current');
     assert.equal(before.mapMode, mode);
     const editorIcons = await editor.locator('[data-engraved-poi]').evaluateAll(markers => markers.map(marker => [
       marker.dataset.engravedPoi, marker.querySelector('image').getAttribute('href'), marker.querySelector('circle').getAttribute('fill'),

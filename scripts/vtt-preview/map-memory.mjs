@@ -1,11 +1,43 @@
 import {directions} from './room.mjs';
-import {artworkOutside} from './routes.mjs';
+import {artworkAtCells, artworkOutside, routeCovers} from './routes.mjs';
 
 // Store only what the player projection disclosed, by observation area.
 // An editor change outside the observed area never updates that area's copy.
 const key = ({q, r}) => `${q},${r}`;
 const groups = ['pois', 'marks', 'routes'];
 const emptyArea = () => ({pois: [], marks: [], routes: []});
+
+const samePoi = (a, b) => a.q === b.q && a.r === b.r && a.icon === b.icon && a.fill === b.fill;
+const sameMark = (a, b) => a.kind === b.kind && a.x === b.x && a.y === b.y;
+
+export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}) {
+  if (!snapshot) return snapshot;
+  const observed = new Map(Object.keys(snapshot.areas).filter(coord => cells.has(coord))
+    .map(coord => [coord, cells.get(coord)]));
+  const indexed = new Map(artworkAtCells(observed, {
+    pois: [...observed.keys()].flatMap(coord => (pois.get(coord) ?? []).filter(point => point.visibilityKey)),
+    marks: marks.filter(mark => mark.visibilityKey),
+    routes: routes.filter(route => route.visibilityKey)
+  }));
+
+  // Keep the historical artwork itself. The exact-map import provides only
+  // identities for matches, never fresh labels or previously unseen geometry.
+  const bind = (items, candidates, match) => items.flatMap(item => {
+    if (item.visibilityKey) return [item];
+    const keys = new Set(candidates.filter(candidate => match(candidate, item)).map(candidate => candidate.visibilityKey));
+    return keys.size ? Array.from(keys, visibilityKey => ({...item, visibilityKey})) : [item];
+  });
+  const areas = {...snapshot.areas};
+  for (const [coord, art] of indexed) {
+    const previous = areas[coord];
+    areas[coord] = {
+      pois: bind(previous.pois, art.pois, samePoi),
+      marks: bind(previous.marks, art.marks, sameMark),
+      routes: bind(previous.routes, art.routes, routeCovers)
+    };
+  }
+  return {...snapshot, areas};
+}
 
 export function forgetHiddenTargets(snapshot, targets) {
   if (!snapshot || !targets.size) return snapshot;
