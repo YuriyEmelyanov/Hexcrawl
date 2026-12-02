@@ -58,14 +58,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
-  "next_role": "reviewer",
+  "current_role": "reviewer",
+  "next_role": "business_analyst",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F2.1",
-  "result_path": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
+  "result_path": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо проверить PR №525 5f77e9f по VTT-UX-01–04 после успешного Check. Сверить мобильный вход/выход, выделение и снятие кликом, частичное затемнение, единый вид и масштаб гостя, ранее созданную комнату.",
+  "next_step": "Уточнить черновик D3.0 журнала и карточек на опубликованной базе PR №525. Подготовить контрольную карту и зафиксировать зависимые решения VTT3-Q01–Q03 без запуска разработки.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -156,11 +156,11 @@
   },
   "score_update_status": "completed",
   "score_update_task_id": "HX-BL-078",
-  "score_update_release_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "score_update_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
   "role_selection_reason": "Свободный готовый пакет по приоритету владельца и строго больше 20 минут на старте независимой приёмки.",
-  "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR524.json",
-  "score_update_completed_at": "2026-12-02T09:04:09.693Z",
+  "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
+  "score_update_completed_at": "2026-12-02T13:04:15.827Z",
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
@@ -172,20 +172,15 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-02T08:59:36.110Z",
+      "checked_at": "2026-12-02T13:00:08.742Z",
       "is_enabled": true,
-      "status": "enabled"
+      "initial_error": "unexpected connector response shape; corrected on retry"
     },
     "end": {
-      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-02T09:40:42.109Z",
-      "is_enabled": true,
-      "status": "enabled"
+      "checked_at": "2026-12-02T13:04:15.827Z",
+      "is_enabled": true
     },
-    "restoration_attempted": false,
-    "restoration_performed": false,
-    "errors": []
+    "restoration_performed": false
   },
   "open_findings": [
     {
@@ -626,7 +621,7 @@
   "merge_sha": "fd1f90173679a018833c9618a471d9d66241790c",
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
-  "last_release_pr": 520,
+  "last_release_pr": 525,
   "last_material_result_path": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
@@ -793,7 +788,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T08:50:15.526Z",
+  "updated_at": "2026-12-02T13:04:56.743Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2118,7 +2113,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-076",
+  "last_completed_stage_task_id": "HX-BL-078",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -2307,7 +2302,7 @@
     "score_update_handoff_ref": "agent-work/handoffs/2026-11-06-PR490-release-score.json",
     "full_editor_ready": false
   },
-  "release_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
   "score_update_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
   "latest_feedback_event": {
     "feedback_id": "HX-FB-014",
@@ -7853,7 +7848,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-PR525-to-vtt3-analyst.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -14600,8 +14595,8 @@
     }
   ],
   "task_status": "release_2_accepted_awaiting_owner_publication",
-  "current_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-scoped-F21.json",
-  "result_commit_sha": "31ee3bc0a7de643f0212611a3b40c2bfff072add",
+  "current_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
+  "result_commit_sha": "0cd324e745a576b3e09b3516d4c7a6475b8f5c0e",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
   "execution_lock_generation": 1361,
@@ -17207,7 +17202,7 @@
     "execution_running": false,
     "completed_at": "2026-11-25T15:08:38Z"
   },
-  "score_update_pr": 524,
+  "score_update_pr": 525,
   "score_update_level": "L2",
   "score_update_level_points": null,
   "published_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
@@ -23418,7 +23413,7 @@
     "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
     "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json"
   },
-  "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR524-assessment.json",
+  "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR525-assessment.json",
   "latest_vtt_release_score_events": [
     {
       "pr": 522,
@@ -23554,48 +23549,30 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-02T11:32:15.087Z",
+    "started_at": "2026-12-02T12:59:32.053Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-nearest-stroke.json"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX075-name-editor-fixture.json"
-      },
-      {
-        "task_id": "HX-BL-078",
         "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F22-5187c1a.json"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX069-three-region-fixture.json"
-      },
-      {
-        "task_id": "HX-BL-072",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX072-core-ci-boundary.json"
+        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
+        "result_sha": "0cd324e745a576b3e09b3516d4c7a6475b8f5c0e"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
-      "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F22-5187c1a-release.json",
-      "status": "accepted_awaiting_owner_release"
+      "role": "business_analyst",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-PR525-to-vtt3-analyst.json",
+      "status": "vtt_release_3_analyst_ready"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T11:32:22.360Z",
-        "is_enabled": true
+        "checked_at": "2026-12-02T13:00:08.742Z",
+        "is_enabled": true,
+        "initial_error": "unexpected connector response shape; corrected on retry"
       },
       "end": {
-        "checked_at": "2026-12-02T11:58:58.932Z",
+        "checked_at": "2026-12-02T13:04:15.827Z",
         "is_enabled": true
       },
       "restoration_performed": false
@@ -23645,5 +23622,13 @@
     "site_deployment_id": "appgdep_6b1009df3b1c8191955761e4620479a5",
     "published_at": "2026-12-02T12:07:07.397843+00:00",
     "publication_verified": true
+  },
+  "latest_PR525_score": {
+    "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
+    "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR525-assessment.json",
+    "release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "delta": 0
   }
 }
