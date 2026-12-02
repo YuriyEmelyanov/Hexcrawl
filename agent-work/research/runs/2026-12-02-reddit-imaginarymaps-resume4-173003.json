@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-imaginarymaps-resume4-173003",
+  "status": "checkpoint",
+  "stage": "resume4_r_imaginarymaps_comments",
+  "started_at": "2026-12-02T17:30:03.087Z",
+  "completed_at": "2026-12-02T17:40:01.907Z",
+  "objective": "Advance the next incomplete non-r/DnD archive after the repeated r/worldbuilding blocker and screen all returned r/imaginarymaps comments.",
+  "completion_condition": "One substantive cursor advance with all returned records screened or exact external blocker.",
+  "selection": {
+    "chosen": "r/imaginarymaps comments continuation",
+    "why": "r/worldbuilding preserved the same exact blocker; imaginarymaps was the next incomplete non-r/DnD community.",
+    "alternatives": [
+      {
+        "stage": "r/worldbuilding retry",
+        "reason": "Repeated exact blocker already preserved."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Owner placed it last."
+      }
+    ]
+  },
+  "last_successful_step": "Screened 2573 new unique comments and confirmed one local L1 pair that deduplicates to an already-counted global author–tool pair.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/comments/search",
+    "safe_locator": "subreddit=imaginarymaps, before=1795712746"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Substantive progress and one deduplicated local evidence record saved at the latest source timeout.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume4-173003-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume4-173003-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume4-173003-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume4-173003-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/community-queue.csv"
+  ],
+  "outcome": {
+    "additional_unique_comments_screened": 2573,
+    "candidates_reviewed": 32,
+    "qualified_local_pairs_added": 1,
+    "confirmed_global_pairs_added": 0,
+    "registry_delta": 0,
+    "new_comment_cursor": 1795712746,
+    "confirmed_annual_pairs": 204,
+    "confirmed_november_pairs": 19
+  },
+  "ranking_impact": "No global change; Lixuni98–Worldographer was already counted from r/osr.",
+  "registry_impact": "none",
+  "needs_owner_action": false,
+  "exact_continuation": "r/imaginarymaps comments before=1795712746; posts complete; keep r/DnD last.",
+  "r_DnD_touched": false,
+  "automation_health": {
+    "end": {
+      "checked_at": "2026-12-02T17:38:31.705Z",
+      "research": {
+        "automation_id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule_status": "active",
+        "recorded_status": "in_progress"
+      },
+      "team": {
+        "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule_status": "active",
+        "recorded_status": "in_progress"
+      }
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

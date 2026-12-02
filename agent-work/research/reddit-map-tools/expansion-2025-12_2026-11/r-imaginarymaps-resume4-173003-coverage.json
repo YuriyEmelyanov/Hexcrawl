@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-imaginarymaps-resume4-173003",
+  "status": "november_posts_complete_comments_partial_source_timeout",
+  "subreddit": "imaginarymaps",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "posts": {
+    "status": "complete",
+    "available_rows_screened_persisted_counter": 983,
+    "resume_before_epoch": null
+  },
+  "comments": {
+    "status": "partial_source_timeout",
+    "previous_rows_screened_persisted_counter": 497,
+    "raw_rows_returned_this_stage": 2576,
+    "cross_chunk_boundary_duplicates": 3,
+    "additional_unique_rows_screened": 2573,
+    "available_rows_screened_persisted_counter": 3070,
+    "resume_before_epoch": 1795712746,
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume4-173003-comment-manifest.json",
+    "observed_error": "Timeout. Maybe slow down a bit"
+  },
+  "screening": {
+    "available_records_total_persisted_counter": 4053,
+    "new_unique_records_this_stage": 2573,
+    "passes": [
+      "topic",
+      "tool names/domains"
+    ],
+    "candidates_reviewed": 32,
+    "qualified_local_pairs_this_stage": 1,
+    "qualified_global_pairs_this_stage": 0,
+    "new_registry_tools_this_stage": 0
+  },
+  "limitations": [
+    "Posts are complete for the available November listing.",
+    "Comments before 2026-11-26T17:05:45Z remain uncollected.",
+    "Arctic Shift returned its own timeout response after each successful block.",
+    "Prior manifests preserve counts and hashes but not ID lists; counters carried from prior stages remain labelled as persisted counters."
+  ],
+  "cause_status": "unknown",
+  "exact_continuation": "comments before=1795712746; posts complete for November 2026",
+  "r_DnD_touched": false,
+  "generated_at": "2026-12-02T17:40:01.907Z"
+}
