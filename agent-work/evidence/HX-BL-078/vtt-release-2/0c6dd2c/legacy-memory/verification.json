@@ -1,0 +1,232 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "role": "programmer",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+  "tree_sha": "0bfef0722b52e9317efb3cb9dc4fc5830c016293",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "checked_at": "2026-12-02T04:15:17.350Z",
+  "previous_review_ref": "agent-work/results/2026-12-02-reviewer-HX078-f21-recheck-c0a3563.json",
+  "reviewed_parent_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+  "source_tree_verified": true,
+  "browser_proof_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/browser-proof.json",
+  "before_after_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/README.md",
+  "verification": {
+    "turnsBeforeImport": 4,
+    "retainedPosition": {
+      "q": 4,
+      "r": -2
+    },
+    "restoredSameLink": true,
+    "guestProfiles": 2,
+    "poiAndRiverHiddenInRemembered": true,
+    "poiAndRiverHiddenInCurrent": true,
+    "unrelatedMemoryPreserved": true,
+    "hiddenAfterWorkerRestart": true
+  },
+  "findings_addressed": [
+    "VTT2-REV-05",
+    "VTT2-CI-01"
+  ],
+  "code_summary": {
+    "VTT2-REV-05": "Identity binding for pre-key observed artwork during exact-map import. The old observation geometry/labels stay intact. No new observations are synthesized.",
+    "VTT2-CI-01": "Update guest-fit and guest-field expectations and compare crossing geometry separately from master-only keys."
+  },
+  "checks": {
+    "github": {
+      "id": 46806736360,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46806736360",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 143206535817,
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success",
+          "succeeded": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-node@v4",
+            "Run npm ci",
+            "Run npm run build",
+            "Run npx playwright install --with-deps chromium",
+            "Run npm run test:browser:rng",
+            "Post Run actions/setup-node@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ]
+        },
+        {
+          "id": 143206536079,
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success",
+          "succeeded": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-node@v4",
+            "Run npm ci",
+            "Run npm run build",
+            "Run npx playwright install --with-deps chromium",
+            "Run npm run test:browser",
+            "Verify VTT production build over HTTPS",
+            "Run actions/upload-artifact@v4",
+            "Verify VTT room recovery and supported map modes",
+            "Run actions/upload-artifact@v4",
+            "Run actions/upload-artifact@v4",
+            "Run actions/upload-artifact@v4",
+            "Run actions/upload-artifact@v4",
+            "Post Run actions/setup-node@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ]
+        },
+        {
+          "id": 143206536173,
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "succeeded": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-node@v4",
+            "Run npm ci",
+            "Run npm run check",
+            "Post Run actions/setup-node@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ]
+        },
+        {
+          "id": 143206538555,
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "succeeded": []
+        }
+      ]
+    },
+    "local_npm_check": {
+      "tests": 471,
+      "pass": 471,
+      "fail": 0,
+      "skipped": 0,
+      "command": "npm run check",
+      "node": "24.22.3",
+      "tree_sha": "0bfef0722b52e9317efb3cb9dc4fc5830c016293"
+    },
+    "targeted_node": {
+      "executed": 8,
+      "passed": 8
+    },
+    "sites_build": "passed",
+    "old_room_two_guests": "passed",
+    "capacity": [
+      {
+        "fixture": "lake-reentry-map.json",
+        "mapMode": "classic",
+        "hexes": 416,
+        "reachable": 416,
+        "authoredStrokes": 566,
+        "initialBytes": 506303,
+        "confirmedSteps": 830,
+        "requestedSteps": 830,
+        "rememberedAreas": 416,
+        "maxSnapshotBytes": 694316,
+        "capBytes": 1048576,
+        "maxConfirmMs": 259,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 1061668,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      },
+      {
+        "fixture": "terrain-display-map.json",
+        "mapMode": "mythic",
+        "hexes": 206,
+        "reachable": 206,
+        "authoredStrokes": 398,
+        "initialBytes": 342309,
+        "confirmedSteps": 410,
+        "requestedSteps": 410,
+        "rememberedAreas": 206,
+        "maxSnapshotBytes": 464756,
+        "capBytes": 1048576,
+        "maxConfirmMs": 120,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 694927,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      }
+    ],
+    "local_room_browser_attempt": "First Chromium attempt stopped in Mythic. Retried with a renderer process limit on unchanged source; all 10 scenarios passed. GitHub Actions confirmed the suite on the same tree."
+  },
+  "test_change_summary": {
+    "base_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+    "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+    "added": 1,
+    "removed": 0,
+    "modified": 4,
+    "suites": [
+      {
+        "suite": "node --test test/vttRoutes.test.mjs",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "risk": "Legacy room observations lose visibility controls after importing the same map.",
+        "baseline_reproduced": true,
+        "executed": 8,
+        "passed": 8
+      },
+      {
+        "suite": "node test/browser/vtt-room-preview.mjs",
+        "added": 0,
+        "removed": 0,
+        "modified": 4,
+        "cases": [
+          "classic",
+          "knave",
+          "crows",
+          "mythic"
+        ],
+        "risk": "Guest camera and response contract changed. Retain checks for the exact public fields and complete visible crossing geometry.",
+        "unchanged_scenarios": 6
+      }
+    ],
+    "count_source": "Diff against the reviewed c0a3563 head. Four invocations of the changed parameterized browser scenario count separately. Scratch browser probes are excluded."
+  },
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "expected_delta": "unknown",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/verification.json",
+        "acceptance": [
+          "VTT-AC04",
+          "VTT-AC07"
+        ]
+      },
+      {
+        "criterion_id": "S02-C05",
+        "expected_delta": "unknown",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/legacy-memory/verification.json",
+        "acceptance": [
+          "VTT-AC06"
+        ]
+      }
+    ],
+    "limitations": [
+      "Предварительные баллы определяет проверяющий. Снимки и восстановление проверены локально на Worker/SQLite."
+    ]
+  }
+}
