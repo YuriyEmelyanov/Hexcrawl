@@ -1,0 +1,57 @@
+{
+  "head_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+  "tree_sha": "1dae64f619b1ab6689adff859d0c74c9a4040754",
+  "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "previous_head_sha": "f3af0a323a76a689e190fb9b4ec96fae7e9cd34c",
+  "failure_reference": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46861008307/job/143390195743",
+  "reproduction": {
+    "suite": "test/browser/save-history.smoke.mjs",
+    "location": "paintedShared, строка 579",
+    "observed": "Селектор дороги 2 и участка -2,0|-3,0 находит g переправы и polyline одновременно."
+  },
+  "intermediate_reproduction": {
+    "head_sha": "d586b83c1e03ce684656f8ceb2d727a5586b628b",
+    "suite": "test/browser/save-history.smoke.mjs",
+    "location": "строка 637",
+    "observed": "После исправления переправы общий селектор речного ребра также находит стрелку/порог SVG line без свойства points."
+  },
+  "fix": "data-vtt-road-segment хранит ключ у обёртки переправы, data-vtt-river-edge хранит ключ у речных стрелок и порогов. Прежние атрибуты карты однозначно идентифицируют нарисованные линии; захват и выбор VTT читают обе формы ключа.",
+  "local_checks": [
+    {
+      "name": "npm run check",
+      "exit_code": 0,
+      "tests": 475,
+      "passed": 475
+    },
+    {
+      "name": "save-history.smoke.mjs",
+      "exit_code": 0
+    },
+    {
+      "name": "npm run test:browser:vtt-production",
+      "exit_code": 0
+    },
+    {
+      "name": "tags.smoke.mjs",
+      "exit_code": 0
+    }
+  ],
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46867954012",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/f22/f328df3/mixed-selection-master.jpg",
+    "agent-work/evidence/HX-BL-078/f22/f328df3/master-camera-controls-narrow.jpg",
+    "agent-work/evidence/HX-BL-078/f22/f328df3/eyes-of-players-guest.jpg"
+  ],
+  "test_change_summary": {
+    "base_sha": "f3af0a323a76a689e190fb9b4ec96fae7e9cd34c",
+    "head_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "source": "git diff --name-only previous_head_sha head_sha"
+  }
+}

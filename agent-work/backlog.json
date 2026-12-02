@@ -4090,9 +4090,9 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "После успешного Check точного SHA независимо проверить PR №525: три замечания F22-R01–R03, старые комнаты и гостевой показ.",
+      "next_step": "После успешного Check точного SHA независимо проверить PR №525: три замечания F22-R01–R03, неизменность участков у переправ, старые комнаты и гостевой показ.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T10:26:35.377Z",
+      "updated_at": "2026-12-02T11:20:12.173Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
@@ -4462,7 +4462,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-route-segments-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-crossing-dom-reviewer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6356,10 +6356,10 @@
         "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F22-programmer.json",
         "pr": 525,
         "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/525",
-        "head_sha": "f3af0a323a76a689e190fb9b4ec96fae7e9cd34c",
-        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46861008307",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-route-segments.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/f22/f3af0a3/route-sections.json",
+        "head_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+        "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46867954012",
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-crossing-dom.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/f22/f328df3/crossing-dom.json",
         "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F22-5f77e9f.json",
         "review_evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/independent-review.json",
         "reviewed_head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
@@ -6392,6 +6392,11 @@
             "F22-R02",
             "F22-R03"
           ]
+        },
+        "crossing_dom_regression": {
+          "reported_sha": "f3af0a323a76a689e190fb9b4ec96fae7e9cd34c",
+          "fix_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+          "status": "fixed_pending_acceptance"
         }
       }
     }
