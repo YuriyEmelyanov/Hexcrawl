@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T12:08:18.842Z",
+  "as_of": "2026-12-02T12:10:57.363Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -936,11 +936,13 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-ose-120503-coverage.json"
   ],
   "next": {
-    "queue": 22,
-    "subreddit": "worldbuilding",
-    "procedure": "r/worldbuilding: переиспользовать сохранённые данные. Проверить доступные недостающие архивные окна, начиная с ноября 2026. При таймауте сохранить окно и перейти к следующему доступному сабреддиту, начиная с r/hexroll и r/KnaveRPG. r/DnD закрывать последним.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
-    "deferred_dnd_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-defer-dnd-120503-owner-order.json"
+    "queue": 27,
+    "subreddit": "imaginarymaps",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-003151.json",
+    "source_access_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json",
+    "deferred_dnd_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-defer-dnd-120503-owner-order.json",
+    "first_available_unverified": true,
+    "procedure": "Проверить наличие доступного полного архива r/imaginarymaps или следующего сабреддита. При общей недоступности Arctic Shift использовать сохранённые архивы или другой подтверждённый архив. После восстановления источника вернуться к первым временно отложенным окнам; r/DnD оставить последним."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1405,5 +1407,73 @@
         }
       }
     }
+  },
+  "archive_access_check": {
+    "status": "five_source_probes_timeout",
+    "as_of": "2026-12-02T12:10:57.363Z",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json",
+    "temporarily_skipped": {
+      "worldbuilding": {
+        "temporary": true,
+        "status": "archive_access_timeout",
+        "probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json",
+        "attempted_window": {
+          "start_inclusive": "2026-11-01T00:00:00Z",
+          "end_exclusive": "2026-12-01T00:00:00Z",
+          "kind": "posts"
+        },
+        "historical_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-003151.json",
+        "resume_when": "Вернуться после успешной проверки доступности архивного источника."
+      },
+      "hexroll": {
+        "temporary": true,
+        "status": "archive_access_timeout",
+        "probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json",
+        "attempted_window": {
+          "start_inclusive": "2026-11-01T00:00:00Z",
+          "end_exclusive": "2026-12-01T00:00:00Z",
+          "kind": "posts"
+        },
+        "historical_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/profile-communities-probe.json",
+        "resume_when": "Вернуться после успешной проверки доступности архивного источника."
+      },
+      "KnaveRPG": {
+        "temporary": true,
+        "status": "archive_access_timeout",
+        "probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json",
+        "attempted_window": {
+          "start_inclusive": "2026-11-01T00:00:00Z",
+          "end_exclusive": "2026-12-01T00:00:00Z",
+          "kind": "posts"
+        },
+        "historical_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-knaverpg-coverage.json",
+        "resume_when": "Вернуться после успешной проверки доступности архивного источника."
+      },
+      "legendkeeper": {
+        "temporary": true,
+        "status": "archive_access_timeout",
+        "probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json",
+        "attempted_window": {
+          "start_inclusive": "2026-11-01T00:00:00Z",
+          "end_exclusive": "2026-12-01T00:00:00Z",
+          "kind": "posts"
+        },
+        "historical_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-legendkeeper-year-212827.json",
+        "resume_when": "Вернуться после успешной проверки доступности архивного источника."
+      },
+      "WorldAnvil": {
+        "temporary": true,
+        "status": "archive_access_timeout",
+        "probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json",
+        "attempted_window": {
+          "start_inclusive": "2026-11-01T00:00:00Z",
+          "end_exclusive": "2026-12-01T00:00:00Z",
+          "kind": "posts"
+        },
+        "historical_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldanvil-year-212827.json",
+        "resume_when": "Вернуться после успешной проверки доступности архивного источника."
+      }
+    },
+    "queue_rule": "Брать доступные архивы. Восстанавливать порядок по сохранённым курсорам после подтверждения доступности. r/DnD остаётся последним."
   }
 }
