@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-imaginarymaps-124204",
+  "task_id": "HX-RSR-001",
+  "base_sha": "ba2307a8eae07b3e55495eef95f6a4a55c792ae3",
+  "launch_started_at": "2026-12-02T12:30:28.643Z",
+  "stage_started_at": "2026-12-02T12:42:04.485Z",
+  "completed_at": "2026-12-02T12:47:59.238Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-imaginarymaps-124204-started.json",
+  "status": "checkpoint",
+  "stage": "r/imaginarymaps: ноябрь 2026",
+  "last_successful_step": "Получены, дедуплицированы и проверены 595 постов и 199 комментариев; сохранены ID и курсоры.",
+  "failed_operation": {
+    "tool": "exec_command/curl",
+    "action": "Следующая архивная страница постов и комментариев",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Источник не вернул следующую страницу. Повтор в этом этапе не выполнялся по указанию владельца работать с доступными сабреддитами.",
+  "cause_status": "unknown",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "После доступных сообществ вернуться: posts before=1794477007; comments before=1796067455; after=1793491199. Сейчас перейти к r/DMAcademy. r/DnD оставить последним.",
+  "needs_owner_action": false
+}
