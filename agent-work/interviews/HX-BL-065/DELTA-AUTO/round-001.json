@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-065",
+  "stage_id": "DELTA-AUTO",
+  "round_id": "DELTA-AUTO-R01",
+  "created_at": "2026-12-02T21:09:12.463Z",
+  "status": "awaiting_owner_answers",
+  "spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-D1.md",
+  "questions": [
+    {
+      "question_id": "DELTA-AUTO-Q01",
+      "status": "open",
+      "topic": "Объём автоматических дельт",
+      "situation": "Технический размер 9 недоступен через интерфейс. В четырёх обычных диапазонах seed 44 автоматической дельты не было.",
+      "dependent_requirements": [
+        "DELTA-AUTO-AC01",
+        "DELTA-AUTO-AC02",
+        "DELTA-AUTO-AC03"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "label": "Проверить существующую генерацию",
+          "user_effect": "До 12 штатных ходов, при успехе мастер получает воспроизводимый пример, при отсутствии — данные для решения."
+        },
+        {
+          "id": "B",
+          "label": "Согласовать правку генерации",
+          "user_effect": "Потребуется отдельное правило, когда мастер получает рукав, и проверка на производительность и сохранность."
+        }
+      ],
+      "recommendation": {
+        "option_id": "A",
+        "basis": "Проверяет достижимость сценария через обычный интерфейс в ограниченном объёме."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "open_question_ids": [
+    "DELTA-AUTO-Q01"
+  ]
+}
