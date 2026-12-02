@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T15:47:38.672Z",
+  "as_of": "2026-12-02T15:52:46.275Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -872,14 +872,16 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_posts_partial_comments_timeout",
+      "new_period_status": "posts_complete_comments_partial_material_delta",
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-foundryvtt-ultimateforge-discovery-053109.json",
       "annual_work_status": "partial",
-      "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
-      "status_detail": "Первая страница из 100 постов проверена ранее; продолжение posts before=1795318243 вернуло backend timeout, комментарии ранее дали connection timeout.",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
-      "posts_resume_before_epoch": 1793827002,
-      "comments_resume_before_epoch": 1796083200
+      "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-coverage.json",
+      "status_detail": "Остаток постов закрыт; 397 комментариев проверены. Добавлена независимая пара FixerVictor–Augur: Hexlands и новый L1-инструмент Spacer for Foundry VTT.",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-coverage.json",
+      "posts_resume_before_epoch": null,
+      "comments_resume_before_epoch": 1795620626,
+      "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-comparison.json"
     },
     {
       "subreddit": "onednd",
@@ -1113,11 +1115,11 @@
   "next": {
     "queue": 33,
     "subreddit": "FoundryVTT",
-    "procedure": "Resume exact posts and comments cursors. Keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json"
+    "procedure": "Continue comments only from exact cursor. Keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
-  "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+  "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
   "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
   "prior_partial_sources": {
     "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-pathfinder-032726.json",
@@ -1312,7 +1314,7 @@
     "communities_reviewed_for_new_window": 23,
     "planned_communities": 37,
     "initial_pair_count": 269,
-    "verified_registry_total": 296,
+    "verified_registry_total": 297,
     "current_pair_count": 308,
     "pathfinder2e_comment_months_complete": 12
   },
@@ -1497,11 +1499,11 @@
   "latest_independent_baseline_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-baseline-provenance-103237-ranks.json",
   "independent_rollup": {
     "status": "independent_floor_partial_and_creator_filtered_diagnostic",
-    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-legacy-residual-113259-summary.json",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-summary.json",
     "generator_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/rank-independent-v1.1.mjs",
     "policy_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-legacy-residual-113259-policy.json",
-    "source_evidence_blob": "5e92751c57e878054f307d015e27c53f964d06a8",
-    "known_independent_minimum_at_current_coverage": 203,
+    "source_evidence_blob": "e356f79f2d0d427549a527242c967fc7cc5d5c33",
+    "known_independent_minimum_at_current_coverage": 204,
     "owner_product_independent_at_current_coverage": 1,
     "previous_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-advice-attribution-112942-summary.json",
     "prior_policy_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-advice-attribution-112942-policy.json",
@@ -1510,12 +1512,12 @@
     "conditional_dnd_independent_minimum": 211,
     "latest_advice_review_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-advice-attribution-112942-coverage.json",
     "latest_residual_review_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-legacy-residual-113259-coverage.json",
-    "summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-legacy-residual-113259-summary.json",
-    "confirmed_annual_pairs": 203,
-    "confirmed_november_pairs": 18,
-    "conditional_annual_pairs": 211,
-    "conditional_november_pairs": 19,
-    "updated_at": "2026-12-02T12:40:50.897Z"
+    "summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-summary.json",
+    "confirmed_annual_pairs": 204,
+    "confirmed_november_pairs": 19,
+    "conditional_annual_pairs": 212,
+    "conditional_november_pairs": 20,
+    "updated_at": "2026-12-02T15:52:46.275Z"
   },
   "latest_independent_residual_review_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-legacy-residual-113259-coverage.json",
   "latest_registry_identity_review_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-registry-identity-115016-coverage.json",
@@ -1671,7 +1673,7 @@
   "latest_imaginarymaps_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-coverage.json",
   "latest_next_available_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
   "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume4-154509-source-check.json",
-  "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
+  "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume2-154906-coverage.json",
   "latest_onednd_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume-140155-coverage.json",
   "latest_roll20_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
   "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume6-143824-coverage.json",
