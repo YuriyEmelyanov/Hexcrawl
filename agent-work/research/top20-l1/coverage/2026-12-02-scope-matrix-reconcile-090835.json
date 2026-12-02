@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-scope-reconcile-090835",
+  "base_sha": "a87d7d933c02c02adde3b335da46653405d33776",
+  "as_of": "2026-12-02T09:10:24Z",
+  "status": "six_rows_reconciled_across_research_matrix_ledger_verdict",
+  "owner_scope_ref": "agent-work/decisions/owner-decision-2026-11-16-research-product-scope-filter.json",
+  "cohort_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json",
+  "source_shas": {
+    "score": "c4731e54874d5af68077570ef74f0e52ddbc1336",
+    "ledger": "135a8a15fcd1da79911fdb49a4a95e07b55ad67a",
+    "verdict": "f42ff5aaaefee24f89ae16f3d3ec4250946a5d3d"
+  },
+  "rows": [
+    {
+      "id": "PIRATE-obs-01",
+      "game_id": "PIRATE",
+      "model_matrix": "keep_L1",
+      "research": "out_of_scope",
+      "reason": "Правило задаёт условный знак на карте сокровищ. Размер области и гекс-сетка не установлены. Если мастер сам переносит цель на региональную карту, она остаётся обычным маркером.",
+      "model_row_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PIRATE.json#PIRATE-obs-01",
+      "research_row_ref": "agent-work/research/top20-l1/games/PIRATE.json#PIRATE-obs-01",
+      "source": {
+        "ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "edition": "Pirate Borg Core, Luke Stratton / Limithron, Free League; © 2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 119, Treasure Maps → Type of map, d4=1 (Simple)",
+        "access_level": "public_primary_text_third_party_host_selected_sections"
+      },
+      "ledger": {
+        "ref": "agent-work/research/acceptance/L1-PR509/ledger.json#PIRATE-obs-01",
+        "disposition": "keep_L1",
+        "functional": "partial",
+        "functional_credit": 0.5,
+        "scope": "Типизированному объекту можно дать имя X и найти его. Вывод отдельного X на изображении выдаваемой карты не проверен."
+      },
+      "confirmed_score": {
+        "release_sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
+        "verdict_ref": "agent-work/research/acceptance/L1-PR509/2026-11-21-browser/verdict.json#PIRATE-obs-01",
+        "accepted_points": 0,
+        "decision": "Открыто",
+        "accepted_share_for_whole_game": 0
+      },
+      "current_check_status": "historical_evidence_only_unknown_on_new_release",
+      "retained_l1": {
+        "existing_l1": [
+          "PIRATE-CORE-L1-002"
+        ],
+        "criterion_ids": [
+          "S05-C01",
+          "S04-C04"
+        ],
+        "effect": "Сохранять явно размещённую региональную точку с именем и адресом по общему сценарию. Сам знак на отдельно сгенерированной карте сокровищ остаётся в истории."
+      }
+    },
+    {
+      "id": "PIRATE-obs-02",
+      "game_id": "PIRATE",
+      "model_matrix": "keep_L1",
+      "research": "out_of_scope",
+      "reason": "Последовательность подсказок относится к поиску клада; не задаёт дорогу, географическую связность или маршрут по гексам.",
+      "model_row_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PIRATE.json#PIRATE-obs-02",
+      "research_row_ref": "agent-work/research/top20-l1/games/PIRATE.json#PIRATE-obs-02",
+      "source": {
+        "ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "edition": "Pirate Borg Core, Luke Stratton / Limithron, Free League; © 2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 119, Type of map, d4=2 (Point Crawl); с. 120, Icons",
+        "access_level": "public_primary_text_third_party_host_selected_sections"
+      },
+      "ledger": {
+        "ref": "agent-work/research/acceptance/L1-PR509/ledger.json#PIRATE-obs-02",
+        "disposition": "keep_L1",
+        "functional": "partial",
+        "functional_credit": 0.5,
+        "scope": "Места и их координаты сохраняются. Порядок посещения как свойство маршрута не подтверждён."
+      },
+      "confirmed_score": {
+        "release_sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
+        "verdict_ref": "agent-work/research/acceptance/L1-PR509/2026-11-21-browser/verdict.json#PIRATE-obs-02",
+        "accepted_points": 0,
+        "decision": "Открыто",
+        "accepted_share_for_whole_game": 0
+      },
+      "current_check_status": "historical_evidence_only_unknown_on_new_release",
+      "retained_l1": {
+        "existing_l1": [
+          "PIRATE-CORE-L1-001",
+          "PIRATE-CORE-L1-002"
+        ],
+        "criterion_ids": [],
+        "effect": "Из последовательности подсказок географический маршрут не следует. Для регионального острова и мест уже применяются отдельные операции."
+      }
+    },
+    {
+      "id": "PIRATE-obs-03",
+      "game_id": "PIRATE",
+      "model_matrix": "keep_L1",
+      "research": "out_of_scope",
+      "reason": "Это раскрытие последовательных подсказок, а не правило видимости региональной карты или уровня обнаружения POI.",
+      "model_row_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PIRATE.json#PIRATE-obs-03",
+      "research_row_ref": "agent-work/research/top20-l1/games/PIRATE.json#PIRATE-obs-03",
+      "source": {
+        "ref": "https://fliphtml5.com/xrdjv/hksu/Pirate_Borg/",
+        "edition": "Pirate Borg Core, Luke Stratton / Limithron, Free League; © 2022, ISBN 978-91-89143-80-7, EN",
+        "locator": "с. 119, Type of map, d4=3–4 (Scavenger Hunt / Arcane); с. 120–121, Clue Container, Riddles",
+        "access_level": "public_primary_text_third_party_host_selected_sections"
+      },
+      "ledger": {
+        "ref": "agent-work/research/acceptance/L1-PR509/ledger.json#PIRATE-obs-03",
+        "disposition": "keep_L1",
+        "functional": "absent",
+        "functional_credit": 0,
+        "scope": "PNG выводит вид мастера, а JSON содержит весь документ. Проверка разделения выдачи провалена. Событие раскрытия за столом относится к L2."
+      },
+      "confirmed_score": {
+        "release_sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
+        "verdict_ref": "agent-work/research/acceptance/L1-PR509/2026-11-21-browser/verdict.json#PIRATE-obs-03",
+        "accepted_points": 0,
+        "decision": "Отказ по функциональному требованию",
+        "accepted_share_for_whole_game": 0
+      },
+      "current_check_status": "historical_evidence_only_unknown_on_new_release",
+      "retained_l1": {
+        "existing_l1": [
+          "PIRATE-CORE-L1-002"
+        ],
+        "criterion_ids": [],
+        "effect": "Раскрытие следующей подсказки по событию вынесено из подготовки карты. Старый отказ по PNG/подсказкам не является отказом по размещению постоянных мест."
+      }
+    },
+    {
+      "id": "SI-obs-05",
+      "game_id": "SI",
+      "model_matrix": "keep_L1",
+      "research": "defer_L2",
+      "reason": "Ранги и бросок управляют ходом игры, не определяют границы или содержимое гекса. Факт контролирующей фракции может относиться к отдельному поселению при наличии решения о таком свойстве. Назначение конкретного контролёра в шаге 4 выделено отдельным кандидатом L1.",
+      "model_row_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/SI.json#SI-obs-05",
+      "research_row_ref": "agent-work/research/top20-l1/games/SI.json#SI-obs-05",
+      "source": {
+        "ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+        "edition": "Sundered Isles Guidebook, Shawn Tomkin, PDF MUH051V200, обновление июнь 2024, EN",
+        "locator": "с. 34, 50, 101, шаг 2 Set Faction Influence; с. 103, шаг 4: выбор контролирующего поселение",
+        "access_level": "public_primary_text_third_party_host_selected_sections"
+      },
+      "ledger": {
+        "ref": "agent-work/research/acceptance/L1-PR509/ledger.json#SI-obs-05",
+        "disposition": "keep_L1",
+        "functional": "unknown",
+        "functional_credit": null,
+        "scope": "Принадлежность области проверена для королевств MB. Эквивалент влияния нескольких выбранных сил на акваторию не установлен."
+      },
+      "confirmed_score": {
+        "release_sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
+        "verdict_ref": "agent-work/research/acceptance/L1-PR509/2026-11-21-browser/verdict.json#SI-obs-05",
+        "accepted_points": 0,
+        "decision": "Открыто",
+        "accepted_share_for_whole_game": 0
+      },
+      "current_check_status": "historical_evidence_only_unknown_on_new_release",
+      "retained_l1": {
+        "existing_l1": [
+          "SI-CYC-SETTLEMENT-CONTROLLER-L1"
+        ],
+        "criterion_ids": [
+          "S05-C01",
+          "S04-C04"
+        ],
+        "effect": "Ранг для игрового броска остаётся в L2. В L1 отдельный кандидат связывает известную фракцию с одним уже адресованным портом и проверяет JSON."
+      }
+    },
+    {
+      "id": "AWN-obs-03",
+      "game_id": "AWN",
+      "model_matrix": "keep_L1",
+      "research": "out_of_scope",
+      "reason": "Два тега служат художественным описанием уже размещённого анклава. Если мастер отдельно выбирает картографируемое место, оно проходит по обычной операции нанесения места. Полный генератор описания, сюжетных связей и экономики из таблицы в L1 не нужен.",
+      "model_row_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/AWN.json#AWN-obs-03",
+      "research_row_ref": "agent-work/research/top20-l1/games/AWN.json#AWN-obs-03",
+      "source": {
+        "ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+        "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+        "locator": "с. 112–113, Enclave Tags → Mixing Tags / Enclave Tag List; с. 144–145, Placing Enclaves",
+        "access_level": "public_primary_text_third_party_host_selected_sections"
+      },
+      "ledger": {
+        "ref": "agent-work/research/acceptance/L1-PR509/ledger.json#AWN-obs-03",
+        "disposition": "keep_L1",
+        "functional": "unknown",
+        "functional_credit": null,
+        "scope": "Запись названия местности и теги других игровых профилей не проверяют таблицу AWN."
+      },
+      "confirmed_score": {
+        "release_sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
+        "verdict_ref": "agent-work/research/acceptance/L1-PR509/2026-11-21-browser/verdict.json#AWN-obs-03",
+        "accepted_points": 0,
+        "decision": "Открыто",
+        "accepted_share_for_whole_game": 0.25000000000000006
+      },
+      "current_check_status": "historical_evidence_only_unknown_on_new_release",
+      "retained_l1": {
+        "existing_l1": [
+          "AWN-obs-02",
+          "AWN-REGION-L1-003"
+        ],
+        "criterion_ids": [
+          "S05-C01"
+        ],
+        "effect": "Для выбранного места проверяется адрес и тип. Теги художественного описания анклава и связанные генераторы остаются за пределами L1."
+      }
+    },
+    {
+      "id": "SALV-obs-01",
+      "game_id": "SALV",
+      "model_matrix": "keep_L1",
+      "research": "out_of_scope",
+      "reason": "Это граф переходов, а не вложенная физическая сетка. Связь с map.nested_scales сохранена как историческая аналогия; региональную операцию из неё не выводим.",
+      "model_row_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/SALV.json#SALV-obs-01",
+      "research_row_ref": "agent-work/research/top20-l1/games/SALV.json#SALV-obs-01",
+      "source": {
+        "ref": "https://leyline.press/blogs/leyline-press-blog/scrap-as-xp-how-old-school-dnd-inspired-the-progression-system-in-salvage-union-a-post-apocalyptic-mech-ttrpg",
+        "edition": "Salvage Union Core Book / Workshop Manual, EN. Цифровая V2.0a объявлена издателем 02.08.2024.",
+        "locator": "Quick Reference → Map Movement; публичный SRD → Map Movement, Workshop Manual с. 263; Leyline Press Scrap as XP → Exploration",
+        "access_level": "official_publisher_article_and_preview_with_licensed_srd"
+      },
+      "ledger": {
+        "ref": "agent-work/research/acceptance/L1-PR509/ledger.json#SALV-obs-01",
+        "disposition": "keep_L1",
+        "functional": "unknown",
+        "functional_credit": null,
+        "scope": "Физическое переключение 1/6 миль подтверждено. Навигация по трём семантическим уровням pointcrawl этим не проверяется."
+      },
+      "confirmed_score": {
+        "release_sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
+        "verdict_ref": "agent-work/research/acceptance/L1-PR509/2026-11-21-browser/verdict.json#SALV-obs-01",
+        "accepted_points": 0,
+        "decision": "Открыто",
+        "accepted_share_for_whole_game": 0.5000000000000001
+      },
+      "current_check_status": "historical_evidence_only_unknown_on_new_release",
+      "retained_l1": {
+        "existing_l1": [
+          "SALV-obs-02"
+        ],
+        "criterion_ids": [],
+        "effect": "Граф временных переходов не доказывает физическое вложение карт. Для адресованного места в L1 уже есть отдельная проверка Tech и Supply."
+      }
+    }
+  ],
+  "diagnostic_sensitivity": {
+    "status": "diagnostic_only_no_candidate_score",
+    "verified_baseline_ref": "agent-work/score/current-score.json",
+    "method_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "unit_points": 13.888888888888888,
+    "assumption": "Диагностика ошибки реализации: убрать строки с нулевыми зачтёнными баллами из знаменателя, сохранить числитель и ошибочно принять равный вес строк.",
+    "by_game": [
+      {
+        "game_id": "PIRATE",
+        "rows": 3,
+        "removed_zero_rows": 3,
+        "accepted_share": 0,
+        "mechanical_fraction_if_removed": null
+      },
+      {
+        "game_id": "SI",
+        "rows": 5,
+        "removed_zero_rows": 1,
+        "accepted_share": 0,
+        "mechanical_fraction_if_removed": 0
+      },
+      {
+        "game_id": "AWN",
+        "rows": 4,
+        "removed_zero_rows": 1,
+        "accepted_share": 0.25000000000000006,
+        "mechanical_fraction_if_removed": 0.3333333333333334
+      },
+      {
+        "game_id": "SALV",
+        "rows": 2,
+        "removed_zero_rows": 1,
+        "accepted_share": 0.5000000000000001,
+        "mechanical_fraction_if_removed": 1.0000000000000002
+      }
+    ],
+    "mechanical_delta_for_awn_salv_only": 8.101851851851853
+  },
+  "conclusion": "Все шесть строк остаются в действующем журнале L1. Каждая получила 0 в браузерном вердикте, включая две частичные функциональные отметки Pirate Borg. Исследовательский остаток содержит пять исключений и одну отсрочку в L2. Ревизия знаменателя способна изменить баллы при прежних свидетельствах: её следует рассматривать отдельной точной версией. Исторические результаты остаются проверяемыми."
+}
