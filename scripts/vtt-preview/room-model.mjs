@@ -15,14 +15,19 @@ function readPointFields(source) {
 }
 
 function identifyPoints(points, previous = new Map()) {
+  const previousBySource = new Map([...previous.values()].flat().filter(p => p.sourceId).map(p => [p.sourceId, p]));
   return new Map([...points].map(([hex, list]) => [hex, list.map(point => {
     if (!point.visibilityKey) return point;
-    const prior = previous.get(hex)?.find(old => old.visibilityKey === point.visibilityKey);
-    return {...point, noteId: prior?.noteId ?? (prior ? 'legacy:' + point.visibilityKey : crypto.randomUUID())};
+    const prior = point.sourceId ? previousBySource.get(point.sourceId)
+      : previous.get(hex)?.find(old => old.visibilityKey === point.visibilityKey);
+    const sourceId = point.sourceId ?? prior?.sourceId;
+    return {...point, ...(sourceId && {sourceId}), noteId: prior ? noteIdOf(prior) : crypto.randomUUID()};
   })]));
 }
 
 const noteIdOf = point => point.noteId ?? (point.visibilityKey ? 'legacy:' + point.visibilityKey : undefined);
+const pointSourceLocator = key => key?.startsWith('poi:') ? key.slice(4, key.lastIndexOf(':')) : undefined;
+const pointSourceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 
 export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
@@ -40,7 +45,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
     rotated: save.ui.isMapRotated === true
   };
   return remember({
-    cells, state, authorSave: canonicalMasterMap(save), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {})),
+    cells, state, authorSave: canonicalMasterMap(save), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {}, save.map?.vttPoiSourceIds ?? {})),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   });
@@ -91,12 +96,16 @@ export function editedRoom(room, candidate, revision, editId) {
   const fieldPermissions = Object.fromEntries(Object.entries(room.fieldPermissions ?? {})
     .filter(([id]) => livePointIds.has(id)));
   const allowed = visibilityTargets(candidate);
+  const previousPoints = new Map([...room.pois.values()].flat().map(p => [p.visibilityKey, noteIdOf(p)]));
+  const replacedPoints = new Set([...candidatePois.values()].flat().filter(p =>
+    p.visibilityKey && previousPoints.has(p.visibilityKey) && previousPoints.get(p.visibilityKey) !== noteIdOf(p))
+    .map(p => p.visibilityKey));
   const remapRoutes = upgradesRouteSections(room, candidate);
   const oldOverrides = remapRoutes ? inheritRouteOverrides(room.visibilityOverrides, candidate) : room.visibilityOverrides;
   const visibilityOverrides = oldOverrides &&
-    Object.fromEntries(Object.entries(oldOverrides).filter(([key]) => allowed.has(key)));
-  const removedHidden = new Set(Object.entries(oldOverrides ?? {})
-    .filter(([target, mode]) => mode === 'hide' && !allowed.has(target)).map(([target]) => target));
+    Object.fromEntries(Object.entries(oldOverrides).filter(([key]) => allowed.has(key) && !replacedPoints.has(key)));
+  const removedHidden = new Set([...replacedPoints, ...Object.entries(oldOverrides ?? {})
+    .filter(([target, mode]) => mode === 'hide' && !allowed.has(target)).map(([target]) => target)]);
   const memory = remapRoutes
     ? bindLegacyMemory(room.mapMemory, candidate, {remapRoutes, bindUnkeyed: false})
     : room.mapMemory;
@@ -506,7 +515,7 @@ function readCrossingArtworkVersion(value) {
   return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 0;
 }
 
-function readPois(supplied, cells, paths, descriptions) {
+function readPois(supplied, cells, paths, descriptions, sourceIds) {
   const points = new Map();
   if (!Array.isArray(supplied)) return points;
   for (const point of supplied) {
@@ -519,9 +528,11 @@ function readPois(supplied, cells, paths, descriptions) {
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
     const authorFields = readPointFields(descriptions === undefined ? point.authorFields
       : {name:point.authorFields?.name, description:descriptions[key]});
+    const source = sourceIds === undefined ? point.sourceId : sourceIds[pointSourceLocator(visibilityKey)];
+    const sourceId = typeof source === 'string' && pointSourceIdPattern.test(source) ? source : undefined;
     const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
       ? point.noteId : undefined;
-    atHex.push({q, r, icon, fill, ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    atHex.push({q, r, icon, fill, ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

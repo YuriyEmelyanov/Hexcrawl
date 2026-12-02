@@ -496,4 +496,16 @@ test('point fields stay private independently of visibility and do not carry ove
   const recreated = editedRoom(deleted, {...deleted, pois:new Map([['0,0',[point]]])}, deleted.state.revision);
   assert.notEqual(guestPoint(recreated).noteId, noteId);
   assert.equal(guestPoint(recreated).fields, undefined);
+
+  const sameSlot = {...point, sourceId:'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
+  const replacedInOneEdit = editedRoom(shown, {...shown, pois:new Map([['0,0',[sameSlot]]])}, shown.state.revision);
+  assert.notEqual(guestPoint(replacedInOneEdit).noteId, noteId);
+  assert.equal(guestPoint(replacedInOneEdit).fields, undefined);
+  assert.equal(replacedInOneEdit.visibilityOverrides[target], undefined, 'new object does not inherit force-show');
+  const storedReplacement = restoreRoom(serialiseRoom(replacedInOneEdit), new Set([icon]));
+  const replacementId = guestPoint(storedReplacement).noteId;
+  assert.equal(guestPoint(storedReplacement).sourceId, undefined, 'the editor placement ID remains private');
+  const renamed = {...sameSlot, authorFields:{name:'Renamed village'}};
+  const renamedRoom = editedRoom(storedReplacement, {...storedReplacement, pois:new Map([['0,0',[renamed]]])}, storedReplacement.state.revision);
+  assert.equal(guestPoint(renamedRoom).noteId, replacementId, 'editing an existing object preserves its identity');
 });

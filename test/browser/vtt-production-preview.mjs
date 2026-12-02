@@ -1464,6 +1464,78 @@ try {
     }
   }
 
+  const identityMaster = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:1120,height:720}});
+  const identityGuest = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:700,height:700}});
+  try {
+    const roomEditor = await identityMaster.newPage();
+    const roomGuest = await identityGuest.newPage();
+    const map = structuredClone(fixture);
+    const owner = 'poi:1:0,1';
+    delete map.map.editorNames[owner];
+    await roomEditor.goto(editorOrigin);
+    await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await roomEditor.locator('input[type=file]').setInputFiles({name:'replacement-map.json',
+      mimeType:'application/json', buffer:Buffer.from(JSON.stringify(map))});
+    await roomEditor.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    const roomCreated = roomEditor.waitForResponse(r => new URL(r.url()).pathname === '/open' && r.request().method() === 'POST');
+    await openRoom(roomEditor);
+    const {masterPath} = await (await roomCreated).json();
+    const authorization = 'Bearer ' + masterPath.slice('/master#'.length);
+    const headers = {origin:editorOrigin, authorization};
+    const state = async () => (await identityMaster.request.get(roomOrigin+'/state', {headers})).json();
+    const point = view => view.pois.find(p => p.visibilityKey?.startsWith('poi:' + owner + ':'));
+    const action = async body => {
+      const {revision} = await state();
+      const response = await identityMaster.request.post(roomOrigin+'/state', {headers,data:{...body,revision}});
+      assert.equal(response.status(),200,await response.text());
+    };
+    const oldPoint = point(await state());
+    await action({kind:'set-object-visibility', targets:[oldPoint.visibilityKey], visibility:'show'});
+    await action({kind:'set-poi-fields', noteId:oldPoint.noteId, fields:['description'], open:true});
+    const link = await invite(roomEditor).getAttribute('href');
+    await roomGuest.goto(link);
+    await roomGuest.locator('[data-vtt-note-id="' + oldPoint.noteId + '"]').click();
+    const note = roomGuest.locator('#personal-note');
+    await note.fill('Запись о прежнем монастыре');
+    const oldRevision = (await state()).revision;
+
+    await roomEditor.bringToFront();
+    await tools(roomEditor).click();
+    await roomEditor.locator('polygon.hex[data-hex-key="0,1"]').dispatchEvent('click');
+    await roomEditor.locator('[data-poi-done]').click();
+    const editPoint = roomEditor.getByRole('button', {name:/^(Редактировать точку интереса|Edit point of interest)$/});
+    const type = roomEditor.getByRole('combobox', {name:/^(Выберите точку интереса|Choose a point of interest)$/});
+    await editPoint.click();
+    const previousType = await type.inputValue();
+    assert.ok(previousType);
+    await type.selectOption('');
+    await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'detached'});
+    await editPoint.click();
+    await type.selectOption(previousType);
+    await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'attached'});
+    await roomEditor.locator('[data-poi-done]').click();
+    assert.equal((await state()).revision, oldRevision, 'both editor actions occurred before one room sync');
+    const synced = roomEditor.waitForRequest(r => new URL(r.url()).pathname === '/open' && r.method() === 'POST' &&
+      Number.isSafeInteger(r.postDataJSON()?.editRevision));
+    await openRoom(roomEditor);
+    assert.match((await synced).postDataJSON().save.map.vttPoiSourceIds[owner], /^[0-9a-f-]{36}$/);
+    const updated = await state();
+    const newPoint = point(updated);
+    assert.equal(updated.revision, oldRevision + 1);
+    assert.equal(newPoint.visibilityKey, oldPoint.visibilityKey);
+    assert.notEqual(newPoint.noteId, oldPoint.noteId);
+    assert.equal(newPoint.openFields, undefined);
+    await action({kind:'set-object-visibility', targets:[newPoint.visibilityKey], visibility:'show'});
+    await roomGuest.locator('[data-vtt-note-id="' + newPoint.noteId + '"]').click();
+    assert.equal(await note.inputValue(), '');
+    assert.equal(await roomGuest.locator('#point-description').textContent(), '');
+    assert.equal(await invite(roomEditor).getAttribute('href'), link);
+    await mkdir(evidenceDir, {recursive:true});
+    await roomGuest.screenshot({path:join(evidenceDir,'replacement-point-guest.jpg'),quality:80});
+  } finally {
+    await Promise.all([identityMaster.close(), identityGuest.close()]);
+  }
+
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
@@ -1479,7 +1551,8 @@ try {
     competingProposalSurvivesRejectedEdit: true, secondEditorWaitsForActiveEdit: true,
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
-    restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
+    restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
