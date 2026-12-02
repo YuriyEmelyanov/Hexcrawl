@@ -70,10 +70,11 @@
   },
   "active_task": null,
   "claim": {
-    "claim_id": "2026-12-02-reddit-dndnext-resume4-150951",
-    "status": "active",
-    "claim_ref": "agent-work/claims/2026-12-02-reddit-dndnext-resume4-150951.json",
-    "acquired_at": "2026-12-02T15:09:51.974Z"
+    "claim_id": "2026-12-02-reddit-dndnext-resume5-152843",
+    "status": "released_pending_claim_file_update",
+    "claim_ref": "agent-work/claims/2026-12-02-reddit-dndnext-resume5-152843.json",
+    "acquired_at": "2026-12-02T15:28:43.137Z",
+    "released_at": "2026-12-02T15:30:44.805Z"
   },
   "last_completed_run": "agent-work/research/runs/2026-12-02-reddit-dndnext-resume4-150951.json",
   "run_history_refs": [
@@ -4375,14 +4376,17 @@
     "owner_action": null
   },
   "current_research_checkpoint": {
-    "run_id": "2026-12-02-reddit-worldbuilding-resume4-141202",
+    "run_id": "2026-12-02-reddit-dndnext-resume5-152843",
     "status": "checkpoint",
-    "community": "worldbuilding",
-    "next": "worldbuilding same objective",
+    "community": "dndnext",
+    "result_ref": "agent-work/research/runs/2026-12-02-reddit-dndnext-resume5-152843.json",
+    "next": "dndnext same objective",
     "resume": {
-      "posts_before_epoch": 1794877860,
-      "comments_before_epoch": 1795994341
+      "posts_before_epoch": 1795462350,
+      "comments_before_epoch": 1795827633
     },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
     "owner_action": false
   },
   "latest_SD_L1_poi_location_development": {
@@ -5233,8 +5237,8 @@
   },
   "latest_reddit_l1_expansion": {
     "status": "partial_rolling_year_research",
-    "run_id": "2026-12-02-reddit-roll20-130940",
-    "result_ref": "agent-work/research/runs/2026-12-02-reddit-roll20-130940.json",
+    "run_id": "2026-12-02-reddit-dndnext-resume5-152843",
+    "result_ref": "agent-work/research/runs/2026-12-02-reddit-dndnext-resume5-152843.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
     "scope_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
     "period_utc": {
@@ -5252,10 +5256,10 @@
     "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
     "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
     "community_queue_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/community-queue.csv",
-    "in_progress_community": "worldbuilding",
+    "in_progress_community": "dndnext",
     "next_community_after_completion": "hexroll",
-    "next_step": "Вернуться к первому отложенному архиву без повторного таймаута; r/DnD оставить последним.",
-    "registry_size": 294,
+    "next_step": "Continue r/dndnext comments before=1795827633; retain posts before=1795462350. If the next comments request blocks before its first page, advance to DungeonMasters. Keep r/DnD last.",
+    "registry_size": 296,
     "needs_owner_action": false,
     "predecessor_approach": {
       "reuse_overlap": true,
@@ -5425,12 +5429,12 @@
     },
     "current_pair_count": 308,
     "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
-    "latest_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
-    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-evidence.json",
-    "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-comparison.json",
+    "latest_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-coverage.json",
+    "latest_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-evidence.json",
+    "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-comparison.json",
     "current_pathfinder2e_open_windows": {},
     "stage": "deferred_archive_recovery",
-    "updated_at": "2026-12-02T13:12:31.324Z",
+    "updated_at": "2026-12-02T15:30:44.805Z",
     "completed_communities": 21,
     "november_confirmed_pairs": 18,
     "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
@@ -5500,7 +5504,8 @@
       "WorldAnvil"
     ],
     "known_independent_minimum_at_current_coverage": 203,
-    "conditional_dnd_independent_minimum": 211
+    "conditional_dnd_independent_minimum": 211,
+    "latest_dndnext_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-coverage.json"
   },
   "latest_reddit_november_2026": {
     "status": "separate_archive_slices_in_progress",
@@ -5650,5 +5655,16 @@
   "latest_hexroll_archive": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
   "latest_imaginarymaps_archive": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume3-144903-coverage.json",
   "latest_dmacademy_archive": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume2-145626-coverage.json",
-  "latest_foundryvtt_archive": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json"
+  "latest_foundryvtt_archive": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume-135901-coverage.json",
+  "previous_current_research_checkpoint": {
+    "run_id": "2026-12-02-reddit-worldbuilding-resume4-141202",
+    "status": "checkpoint",
+    "community": "worldbuilding",
+    "next": "worldbuilding same objective",
+    "resume": {
+      "posts_before_epoch": 1794877860,
+      "comments_before_epoch": 1795994341
+    },
+    "owner_action": false
+  }
 }
