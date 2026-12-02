@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T22:12:06.278Z",
+  "as_of": "2026-12-02T23:00:08.810Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -684,35 +684,39 @@
       "prior_period_source_partial": true,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-003151.json",
-      "new_period_status": "november_comments_partial_with_exact_gap_windows",
+      "new_period_status": "november_bulk_complete_four_short_source_timeouts",
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-003151.json",
       "november_targeted_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-evidence.json",
       "november_targeted_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-220844-coverage.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-coverage.json",
       "posts_resume_before_epoch": null,
       "comments_resume_before_epoch": 1795480375,
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-coverage.json",
-      "status_detail": "19–22 ноября за UTC закрыты по доступному архиву, 4 425 комментариев и 165 кандидатов. Повторная рекомендация Infinite Atlas уже известным автором добавлена как отдельное свидетельство без новой пары.",
+      "status_detail": "Bulk 1–18 ноября: 26 408 уникальных комментариев, 175 кандидатов, 0 новых строгих L1-пар. Остались четыре коротких окна с ответом Timeout. Maybe slow down a bit.",
       "annual_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-evidence.json",
       "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-220844-comparison.json",
-      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-220844-coverage.json",
-      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-220844-evidence.json",
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-coverage.json",
+      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-evidence.json",
       "comment_open_ranges": [
         {
-          "from_inclusive_epoch": 1795478400,
-          "to_exclusive_epoch": 1795480375
+          "from_inclusive_epoch": 1794268800,
+          "to_exclusive_epoch": 1794269649
+        },
+        {
+          "from_inclusive_epoch": 1794787200,
+          "to_exclusive_epoch": 1794787991
         },
         {
           "from_inclusive_epoch": 1795392000,
           "to_exclusive_epoch": 1795394068
         },
         {
-          "from_inclusive_epoch": 1793491200,
-          "to_exclusive_epoch": 1795046400
+          "from_inclusive_epoch": 1795478400,
+          "to_exclusive_epoch": 1795480375
         }
       ],
-      "preferred_bulk_before_epoch": 1795046400
+      "preferred_bulk_before_epoch": null
     },
     {
       "subreddit": "hexroll",
@@ -1221,25 +1225,29 @@
   ],
   "next": {
     "subreddit": "worldbuilding",
-    "action": "continue_comments",
+    "action": "retry_isolated_short_comment_windows",
     "posts_complete": true,
     "comments_before_epoch": 1795480375,
     "open_comment_ranges": [
       {
-        "from_inclusive_epoch": 1795478400,
-        "to_exclusive_epoch": 1795480375
+        "from_inclusive_epoch": 1794268800,
+        "to_exclusive_epoch": 1794269649
+      },
+      {
+        "from_inclusive_epoch": 1794787200,
+        "to_exclusive_epoch": 1794787991
       },
       {
         "from_inclusive_epoch": 1795392000,
         "to_exclusive_epoch": 1795394068
       },
       {
-        "from_inclusive_epoch": 1793491200,
-        "to_exclusive_epoch": 1795046400
+        "from_inclusive_epoch": 1795478400,
+        "to_exclusive_epoch": 1795480375
       }
     ],
-    "preferred_bulk_before_epoch": 1795046400,
-    "reason": "Продолжить крупный доступный блок 1–18 ноября; два ранее заблокированных коротких окна оставить отдельными. r/DnD после остальных."
+    "preferred_bulk_before_epoch": null,
+    "reason": "Bulk 1–18 ноября закрыт; повторить четыре коротких окна отдельно. После r/worldbuilding перейти к r/DnD последним."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
@@ -1441,7 +1449,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 22,
-    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-checkpoint-220844.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-223148.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1533,7 +1541,7 @@
       }
     ]
   },
-  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume9-180926-evidence.json",
+  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-evidence.json",
   "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume9-180926-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
@@ -1727,29 +1735,33 @@
       "cause_status": "unknown"
     },
     "worldbuilding": {
-      "status": "november_comments_partial_with_exact_gap_windows",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-220844-coverage.json",
+      "status": "november_bulk_complete_four_short_source_timeouts",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-coverage.json",
       "posts_resume_before_epoch": null,
       "comments_resume_before_epoch": 1795480375,
       "cause_status": "unknown",
       "last_probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume7-144141-source-check.json",
-      "last_probe_at": "2026-12-02T14:42:57.743Z",
+      "last_probe_at": "2026-12-02T23:00:08.810Z",
       "comment_open_ranges": [
         {
-          "from_inclusive_epoch": 1795478400,
-          "to_exclusive_epoch": 1795480375
+          "from_inclusive_epoch": 1794268800,
+          "to_exclusive_epoch": 1794269649
+        },
+        {
+          "from_inclusive_epoch": 1794787200,
+          "to_exclusive_epoch": 1794787991
         },
         {
           "from_inclusive_epoch": 1795392000,
           "to_exclusive_epoch": 1795394068
         },
         {
-          "from_inclusive_epoch": 1793491200,
-          "to_exclusive_epoch": 1795046400
+          "from_inclusive_epoch": 1795478400,
+          "to_exclusive_epoch": 1795480375
         }
       ],
       "annual_work_status": "partial",
-      "preferred_bulk_before_epoch": 1795046400
+      "preferred_bulk_before_epoch": null
     },
     "FantasyGrounds": {
       "status": "posts_timeout_comments_complete",
@@ -1784,7 +1796,7 @@
   "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume3-155620-coverage.json",
   "latest_onednd_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume2-162619-coverage.json",
   "latest_roll20_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-130940-coverage.json",
-  "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-220844-coverage.json",
+  "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-coverage.json",
   "latest_hexroll_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
   "latest_dmacademy_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-resume2-204543-source-check.json",
@@ -1794,25 +1806,29 @@
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
     "subreddit": "worldbuilding",
-    "action": "continue_comments",
+    "action": "retry_isolated_short_comment_windows",
     "posts_complete": true,
     "comments_before_epoch": 1795480375,
     "open_comment_ranges": [
       {
-        "from_inclusive_epoch": 1795478400,
-        "to_exclusive_epoch": 1795480375
+        "from_inclusive_epoch": 1794268800,
+        "to_exclusive_epoch": 1794269649
+      },
+      {
+        "from_inclusive_epoch": 1794787200,
+        "to_exclusive_epoch": 1794787991
       },
       {
         "from_inclusive_epoch": 1795392000,
         "to_exclusive_epoch": 1795394068
       },
       {
-        "from_inclusive_epoch": 1793491200,
-        "to_exclusive_epoch": 1795046400
+        "from_inclusive_epoch": 1795478400,
+        "to_exclusive_epoch": 1795480375
       }
     ],
-    "preferred_bulk_before_epoch": 1795046400,
-    "reason": "Продолжить крупный доступный блок 1–18 ноября; два ранее заблокированных коротких окна оставить отдельными. r/DnD после остальных."
+    "preferred_bulk_before_epoch": null,
+    "reason": "Bulk 1–18 ноября закрыт; повторить четыре коротких окна отдельно. После r/worldbuilding перейти к r/DnD последним."
   },
   "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dungeonmasters_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",

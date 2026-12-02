@@ -1,5 +1,11 @@
 # Исследователь HexCrawl
 
+## Reddit · r/worldbuilding: bulk 1–18 ноября закрыт
+
+Проверено 26 408 уникальных комментариев и 175 реестровых/тематических кандидатов. Новых независимых строгих L1-пар нет. Визуально проверенные карты Wonderdraft и Inkarnate не имеют гекс-сетки; MegaMek относится к тактической карте, LegendKeeper — только к интеграции готовых карт. Остались четыре коротких окна с ответом архива «Timeout. Maybe slow down a bit»; r/DnD остаётся последним.
+
+[Охват](reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-coverage.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-evidence.json) · [Результат](runs/2026-12-02-reddit-worldbuilding-resume-223148.json)
+
 ## Reddit · r/worldbuilding
 
 19–22 ноября за UTC закрыты по доступному архиву, 4 425 комментариев и 165 кандидатов. Повторная рекомендация Infinite Atlas уже известным автором добавлена как отдельное свидетельство без новой пары. r/worldbuilding comments в основном окне before=1795046400 (1–18 ноября); отдельно до 1795480375 и 1795394068. r/DnD последним.

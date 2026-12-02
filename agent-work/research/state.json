@@ -70,13 +70,11 @@
   },
   "active_task": null,
   "claim": {
-    "claim_id": "2026-12-02-reddit-worldbuilding-checkpoint-220844",
-    "claim_ref": "agent-work/claims/2026-12-02-reddit-worldbuilding-checkpoint-220844.json",
-    "status": "checkpoint_released",
-    "acquired_at": "2026-12-02T22:08:44.600Z",
-    "released_at": "2026-12-02T22:12:35.101Z",
-    "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-checkpoint-220844.json",
-    "result_commit_sha": "eb712abc07c4c335c261fd82644a2a0a0e3c59f2"
+    "claim_id": "2026-12-02-reddit-worldbuilding-resume-223148",
+    "claim_ref": "agent-work/claims/2026-12-02-reddit-worldbuilding-resume-223148.json",
+    "status": "active_result_saved",
+    "acquired_at": "2026-12-02T22:31:48.388Z",
+    "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-223148.json"
   },
   "last_completed_run": "2026-12-02-reddit-dmacademy-resume12-203454",
   "run_history_refs": [
@@ -473,7 +471,7 @@
     "restoration_performed": false,
     "errors": []
   },
-  "last_result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-checkpoint-220844.json",
+  "last_result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-223148.json",
   "blocked_source_work": [],
   "owner_scope_ref": "owner-decision-2026-11-06-knave-complete-rules-audit",
   "checkpoint_ref": "agent-work/research/top20-l1/index.json",
@@ -1216,7 +1214,7 @@
     "runtime_verified": false,
     "new_knowledge": "Worldographer documents an actual blank-completion operation (Terrain Wizard),not only repaint. Geometric Shapes offer a different multiscale alternative from artwork resizing. This weakens unsupported uniqueness claims for empty-terrain completion; matching safe regeneration,automatic POI footprints and exactscale semantics remain unverified."
   },
-  "updated_at": "2026-12-02T22:12:35.101Z",
+  "updated_at": "2026-12-02T23:00:08.810Z",
   "latest_TW2000_creation_disposition": {
     "ref": "agent-work/research/market/TW2000-create-zero-2026-11-12.json",
     "checks_ref": "agent-work/research/market/TW2000-create-zero-2026-11-12-checks.json",
@@ -1259,7 +1257,7 @@
     "resume_quote": "Запускай исследователя - интервал 2 часа."
   },
   "authority_status": "owner_authorized_research",
-  "execution_status": "checkpoint_saved_program_continues",
+  "execution_status": "checkpoint_saved_release_pending",
   "owner_resume": {
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-research-resume-2h.json",
     "requested_at": "2026-11-15T20:50:37.888Z",
@@ -1358,7 +1356,7 @@
     "active_inputs_changed": false,
     "development_effect": "HX-BL-043 source-note-only workflow; no new game rule/binding/task."
   },
-  "last_run_id": "2026-12-02-reddit-worldbuilding-checkpoint-220844",
+  "last_run_id": "2026-12-02-reddit-worldbuilding-resume-223148",
   "latest_KNAVE2_handdrawn_map": {
     "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
     "prior_evidence_refs": [
@@ -3255,18 +3253,19 @@
     "owner_action": null
   },
   "last_run_outcome": {
-    "run_started_at": "2026-12-02T16:55:07.851Z",
-    "completed_at": "2026-12-02T16:57:07.982Z",
-    "records_screened": 298,
+    "run_started_at": "2026-12-02T22:28:14.301517Z",
+    "completed_at": "2026-12-02T23:00:08.810Z",
+    "records_screened": 26408,
+    "candidates_reviewed": 175,
     "material_delta": {
       "independent_pairs": 0,
       "registry_tools": 0,
       "annual_confirmed_minimum": 204,
       "november_confirmed_minimum": 19,
-      "registry_total": 297
+      "registry_total": 298
     },
     "checkpointed_community": "worldbuilding comments",
-    "next_step": "Continue before=1795828154; keep r/DnD last.",
+    "next_step": "Retry four isolated short windows; r/DnD last.",
     "needs_owner_action": false
   },
   "latest_PF2_GMC3_applicability": {
@@ -4434,15 +4433,29 @@
     "owner_action": null
   },
   "current_research_checkpoint": {
-    "run_id": "2026-12-02-reddit-dndnext-resume12-211004",
+    "run_id": "2026-12-02-reddit-worldbuilding-resume-223148",
     "status": "checkpoint",
-    "community": "dndnext",
-    "result_ref": "agent-work/research/runs/2026-12-02-reddit-dndnext-resume12-211004.json",
-    "next": "DungeonMasters comments",
-    "resume": {
-      "posts_before_epoch": null,
-      "comments_before_epoch": 1794922355
-    },
+    "community": "worldbuilding",
+    "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-223148.json",
+    "next": "Повторить четыре коротких окна r/worldbuilding; затем r/DnD последним.",
+    "open_comment_ranges": [
+      {
+        "from_inclusive_epoch": 1794268800,
+        "to_exclusive_epoch": 1794269649
+      },
+      {
+        "from_inclusive_epoch": 1794787200,
+        "to_exclusive_epoch": 1794787991
+      },
+      {
+        "from_inclusive_epoch": 1795392000,
+        "to_exclusive_epoch": 1795394068
+      },
+      {
+        "from_inclusive_epoch": 1795478400,
+        "to_exclusive_epoch": 1795480375
+      }
+    ],
     "observed_error": "Timeout. Maybe slow down a bit",
     "cause_status": "unknown",
     "owner_action": false
