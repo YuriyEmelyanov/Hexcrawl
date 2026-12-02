@@ -4105,16 +4105,16 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Уточнить черновик D3.0 журнала и карточек на опубликованной базе PR №525. Подготовить контрольную карту и зафиксировать зависимые решения VTT3-Q01–Q03 без запуска разработки.",
+      "next_step": "После решений VTT3-Q01–Q03 оформить чистовую спецификацию журнала, карточек и переноса комнаты, затем передать её программисту.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T13:04:15.827Z",
+      "updated_at": "2026-12-02T13:06:59.048Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "vtt_release_3_analyst_ready",
+      "execution_state": "vtt_release_3_awaiting_owner_answers",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
@@ -4195,23 +4195,24 @@
             9,
             15
           ],
-          "state": "analyst_ready",
+          "state": "awaiting_owner_answers",
           "acceptance": [
             "VTT-AC05",
             "VTT-AC06",
             "VTT-AC11"
           ],
-          "next_handoff_ref": null,
+          "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-vtt3-owner-decisions.json",
           "baseline_sha": "fd1f90173679a018833c9618a471d9d66241790c",
-          "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.0.md",
-          "draft_spec_version": "D3.0",
+          "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.1.md",
+          "draft_spec_version": "D3.1",
           "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-3/round-001.json",
           "preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-3/D3.0-card-journal.svg",
           "open_question_ids": [
             "VTT3-Q01",
             "VTT3-Q02",
             "VTT3-Q03"
-          ]
+          ],
+          "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729"
         }
       ],
       "forecast": {
@@ -4431,7 +4432,7 @@
       "delivery_proposal_ref": "agent-work/handoffs/2026-11-28-HX078-sites-room-pilot.md",
       "delivery_proposal_status": "local_resume_fix_ready_for_review",
       "strategy_result_ref": "agent-work/results/2026-11-28-strategist-HX078-https-pilot-0800.json",
-      "owner_decision_required_for_next_step": false,
+      "owner_decision_required_for_next_step": true,
       "integrated_review_accepted": false,
       "integration_review_completed": false,
       "integration_review_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
@@ -4446,7 +4447,7 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "completed",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "existing_vtt_scope_analysis",
+      "next_step_authorization": "waiting_for_owner_decisions",
       "owner_sites_publication_and_audience_pending": false,
       "confirmed_publication_blocker": "HX078-PRODUCTION-TLS-AND-BUNDLE-NOT-CURRENT",
       "visible_progress": "Выпуск 1 опубликован из main. Учёт PR №522 и №523 закрыт по действующей модели.",
@@ -4477,7 +4478,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-PR525-to-vtt3-analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-vtt3-owner-decisions.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6352,16 +6353,21 @@
         "deployment_id": "appgdep_6b0fdb684f488191a5dbf871009b554a"
       },
       "release_3_analysis": {
-        "result_ref": "agent-work/results/2026-12-02-analyst-HX078-release-3-draft.json",
+        "result_ref": "agent-work/results/2026-12-02-analyst-HX078-vtt3-published-baseline.json",
         "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-3/round-001.json",
-        "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.0.md",
+        "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.1.md",
         "open_question_ids": [
           "VTT3-Q01",
           "VTT3-Q02",
           "VTT3-Q03"
         ],
         "preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-3/D3.0-card-journal.svg",
-        "status": "draft_ready_for_analyst"
+        "status": "draft_updated_waiting_for_owner",
+        "draft_spec_version": "D3.1",
+        "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+        "preview_version": "D3.0",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-3/D3.1-control-map.json",
+        "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-vtt3-owner-decisions.json"
       },
       "post_release_ux": {
         "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-PR524-ui-corrections.json",
