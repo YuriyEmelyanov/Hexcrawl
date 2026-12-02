@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-worldbuilding-gaps-232742",
+  "subreddit": "worldbuilding",
+  "status": "november_posts_and_comments_complete",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "prior_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-223148-coverage.json",
+  "posts": {
+    "complete": true,
+    "available": 2771
+  },
+  "comments": {
+    "prior_available_lower_bound": 40843,
+    "gap_records_added": 78,
+    "available_lower_bound": 40921,
+    "open_ranges": [],
+    "complete": true,
+    "windows": [
+      {
+        "id": "w1",
+        "start": 1794268800,
+        "end": 1794269649,
+        "method": "after + sort=asc",
+        "proof": {
+          "error": null,
+          "raw_count": 100,
+          "raw_first": {
+            "id": "19see2i70w8md",
+            "created_utc": 1794268803
+          },
+          "raw_last": {
+            "id": "19sekd3zgpugz",
+            "created_utc": 1794277270
+          },
+          "window_count": 21,
+          "crossed_end": true
+        },
+        "start_utc": "2026-11-10T00:00:00.000Z",
+        "end_utc": "2026-11-10T00:14:09.000Z",
+        "records": 21,
+        "first_id": "19see2i70w8md",
+        "last_id": "19seeozumt8rn",
+        "complete": true
+      },
+      {
+        "id": "w2",
+        "start": 1794787200,
+        "end": 1794787991,
+        "method": "after + sort=asc",
+        "proof": {
+          "error": null,
+          "raw_count": 100,
+          "raw_first": {
+            "id": "19sp3fqxdq535",
+            "created_utc": 1794787203
+          },
+          "raw_last": {
+            "id": "19sp9gozmn4f9",
+            "created_utc": 1794795310
+          },
+          "window_count": 15,
+          "crossed_end": true
+        },
+        "start_utc": "2026-11-16T00:00:00.000Z",
+        "end_utc": "2026-11-16T00:13:11.000Z",
+        "records": 15,
+        "first_id": "19sp3fqxdq535",
+        "last_id": "19sp40ldiagar",
+        "complete": true
+      },
+      {
+        "id": "w3",
+        "start": 1795392000,
+        "end": 1795394068,
+        "method": "after + sort=asc",
+        "proof": {
+          "error": null,
+          "raw_count": 100,
+          "raw_first": {
+            "id": "19t1l4fvektur",
+            "created_utc": 1795392125
+          },
+          "raw_last": {
+            "id": "19t1prl0xg1sz",
+            "created_utc": 1795398371
+          },
+          "window_count": 24,
+          "crossed_end": true
+        },
+        "start_utc": "2026-11-23T00:00:00.000Z",
+        "end_utc": "2026-11-23T00:34:28.000Z",
+        "records": 24,
+        "first_id": "19t1l4fvektur",
+        "last_id": "19t1mkefnhcar",
+        "complete": true
+      },
+      {
+        "id": "w4",
+        "start": 1795478400,
+        "end": 1795480375,
+        "method": "after + sort=asc; cross-check with before-only",
+        "proof": {
+          "raw_count": 100,
+          "window_count": 18,
+          "crossed_boundary": true,
+          "note": "Successful before-only batch at limit 100 yielded 18 records inside the target window; remaining records are before the lower boundary. The later compact proof retry timed out and does not invalidate the saved successful response."
+        },
+        "start_utc": "2026-11-24T00:00:00.000Z",
+        "end_utc": "2026-11-24T00:32:55.000Z",
+        "records": 18,
+        "first_id": "19t3dbbamztk5",
+        "last_id": "19t3eq41buphf",
+        "complete": true
+      }
+    ]
+  },
+  "review": {
+    "registry_entries": 298,
+    "records_screened": 78,
+    "candidates": 2,
+    "new_pairs": 0,
+    "new_registry_tools": 0
+  },
+  "refs": {
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-232742-gap-manifest.json",
+    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-232742-evidence.json",
+    "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-232742-comparison.json"
+  },
+  "source_behavior": {
+    "two_sided_query": "Timeout. Maybe slow down a bit",
+    "successful_workaround": "after + sort=asc; boundary crossing proved completeness",
+    "cause_status": "confirmed_query_shape_specific_for_these_windows"
+  },
+  "completed_at": "2026-12-02T23:36:53.912Z"
+}

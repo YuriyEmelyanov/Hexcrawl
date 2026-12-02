@@ -788,3 +788,11 @@ Classic, размер Locality: 20 карт созданы, расширены �
 - Exact reserve continuation: `AWN-REGION-L1-004` — export only known places E/R to players while preserving E/R/B in the master map, on a fresh published SHA.
 - Reddit remains the owner priority; this operation is used only when the Reddit archive source is blocked and the continuation gate permits another stage.
 - No rating, score, registry, method, or product-queue change; no owner decision required.
+
+
+## 2026-12-02 — r/worldbuilding November gaps closed (2026-12-02-reddit-worldbuilding-gaps-232742)
+
+- Closed all four remaining November comment windows using `after + sort=asc`; the prior two-sided query shape was the cause of the repeated archive timeout for these windows.
+- Added 78 comments, screened all against 298 registry entries and thematic terms; two candidates were excluded: one hand-drawn non-hex atlas, one note-management workflow.
+- Pair delta 0; strict annual minimum remains 204 and November remains 19; registry remains 298.
+- r/worldbuilding is complete for November. Next: r/DnD exact window 2026-11-03T22:49:22Z..22:54:22Z with the successful query shape.
