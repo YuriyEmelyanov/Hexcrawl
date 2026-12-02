@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-next-available-124903",
+  "status": "checkpoint_partial_archives_screened",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "source": "Arctic Shift API",
+  "selection": "queue order; one posts and one comments request per community; no retries after source error",
+  "total_available_records_screened": 779,
+  "communities": [
+    {
+      "subreddit": "DMAcademy",
+      "posts": {
+        "status": "connection_timeout",
+        "observed_error": "curl: (28) Operation timed out after 8002 milliseconds"
+      },
+      "comments": {
+        "status": "connection_timeout",
+        "observed_error": "curl: (28) Operation timed out after 8002 milliseconds"
+      },
+      "coverage_status": "november_archive_deferred_connection_timeout"
+    },
+    {
+      "subreddit": "DnDBehindTheScreen",
+      "posts": {
+        "status": "connection_timeout",
+        "observed_error": "curl: (28) Operation timed out after 8002 milliseconds"
+      },
+      "comments": {
+        "status": "connection_timeout",
+        "observed_error": "curl: (28) Operation timed out after 8002 milliseconds"
+      },
+      "coverage_status": "november_archive_deferred_connection_timeout"
+    },
+    {
+      "subreddit": "dndnext",
+      "posts": {
+        "status": "connection_timeout",
+        "observed_error": "curl: (28) Operation timed out after 8002 milliseconds"
+      },
+      "comments": {
+        "status": "connection_timeout",
+        "observed_error": "curl: (28) Operation timed out after 8002 milliseconds"
+      },
+      "coverage_status": "november_archive_deferred_connection_timeout"
+    },
+    {
+      "subreddit": "DungeonMasters",
+      "posts": {
+        "status": "partial_first_page",
+        "rows": 100,
+        "oldest_epoch": 1795707350,
+        "resume_before_epoch": 1795707350
+      },
+      "comments": {
+        "status": "partial_first_page",
+        "rows": 100,
+        "oldest_epoch": 1795976495,
+        "resume_before_epoch": 1795976495
+      },
+      "coverage_status": "november_archive_partial_first_pages"
+    },
+    {
+      "subreddit": "FantasyGrounds",
+      "posts": {
+        "status": "backend_error",
+        "observed_error": "Timeout. Maybe slow down a bit"
+      },
+      "comments": {
+        "status": "complete_available_listing",
+        "rows": 42,
+        "oldest_epoch": 1793955029,
+        "newest_epoch": 1795975621
+      },
+      "coverage_status": "november_archive_partial_posts_timeout"
+    },
+    {
+      "subreddit": "FoundryVTT",
+      "posts": {
+        "status": "partial_first_page",
+        "rows": 100,
+        "oldest_epoch": 1795318243,
+        "resume_before_epoch": 1795318243
+      },
+      "comments": {
+        "status": "connection_timeout",
+        "observed_error": "curl: (28) Operation timed out after 8002 milliseconds"
+      },
+      "coverage_status": "november_archive_partial_first_page"
+    },
+    {
+      "subreddit": "onednd",
+      "posts": {
+        "status": "partial_first_page",
+        "rows": 100,
+        "oldest_epoch": 1795129359,
+        "resume_before_epoch": 1795129359
+      },
+      "comments": {
+        "status": "partial_first_page",
+        "rows": 100,
+        "oldest_epoch": 1795995346,
+        "resume_before_epoch": 1795995346
+      },
+      "coverage_status": "november_archive_partial_first_pages"
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "posts": {
+        "status": "complete_available_listing",
+        "rows": 37,
+        "oldest_epoch": 1793629663
+      },
+      "comments": {
+        "status": "backend_error",
+        "observed_error": "Timeout. Maybe slow down a bit"
+      },
+      "coverage_status": "november_archive_partial_comments_timeout"
+    },
+    {
+      "subreddit": "Roll20",
+      "posts": {
+        "status": "partial_first_page",
+        "rows": 100,
+        "oldest_epoch": 1793732139,
+        "resume_before_epoch": 1793732139
+      },
+      "comments": {
+        "status": "partial_first_page",
+        "rows": 100,
+        "oldest_epoch": 1795212996,
+        "resume_before_epoch": 1795212996
+      },
+      "coverage_status": "november_archive_partial_first_pages"
+    }
+  ],
+  "limitations": [
+    "100-row responses are not treated as complete unless the listing contains fewer than 100 records.",
+    "Only returned records were screened; missing pages remain open.",
+    "r/DnD was not queried and remains last by owner decision."
+  ],
+  "exact_continuation": "Continue pagination first in r/DungeonMasters from saved before epochs; then FoundryVTT, onednd and Roll20. Retry deferred sources only in a later stage; keep r/DnD last.",
+  "recorded_at": "2026-12-02T12:56:40.437Z"
+}
