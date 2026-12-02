@@ -8,3 +8,15 @@
 [data-fog-state="seen"] { fill-opacity:.24; }
 [data-fog-state="unseen"] { fill-opacity:.52; }
 [hidden] { display:none !important; }
+
+#point-card { display:grid; gap:.4rem; padding-block:.5rem; border-block:1px solid #46515a; }
+#point-card textarea { width:100%; max-width:100%; min-height:4.5rem; resize:vertical; font:inherit;
+  padding:.45rem; color:#eef4ff; background:#0f1726; border:1px solid #375386; border-radius:6px; }
+#point-description { white-space:pre-wrap; overflow-wrap:anywhere; }
+#personal-notes ul { list-style:none; padding:0; margin:.4rem 0; }
+#personal-notes button { max-width:100%; text-align:left; overflow-wrap:anywhere; }
+[data-vtt-note-id] { cursor:pointer; }
+[data-vtt-note-id]:focus-visible circle { stroke:#fff1bc; stroke-width:2px; }
+@media (max-width:900px) {
+  .vtt-room-card .vtt-camera-tools { top:max(.75rem, env(safe-area-inset-top)); }
+}

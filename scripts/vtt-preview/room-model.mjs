@@ -3,6 +3,27 @@ import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityK
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
+const pointFields = ['name', 'description'];
+
+function readPointFields(source) {
+  const fields = {};
+  for (const field of pointFields) {
+    const value = source?.[field];
+    if (typeof value === 'string' && value.trim()) fields[field] = value.trim().slice(0, field === 'name' ? 160 : 4000);
+  }
+  return fields;
+}
+
+function identifyPoints(points, previous = new Map()) {
+  return new Map([...points].map(([hex, list]) => [hex, list.map(point => {
+    if (!point.visibilityKey) return point;
+    const prior = previous.get(hex)?.find(old => old.visibilityKey === point.visibilityKey);
+    return {...point, noteId: prior?.noteId ?? (prior ? 'legacy:' + point.visibilityKey : crypto.randomUUID())};
+  })]));
+}
+
+const noteIdOf = point => point.noteId ?? (point.visibilityKey ? 'legacy:' + point.visibilityKey : undefined);
+
 
 export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
   const mapMode = readMapMode(save);
@@ -19,10 +40,16 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
     rotated: save.ui.isMapRotated === true
   };
   return remember({
-    cells, state, routes: readRoutes(routes), marks: readMarks(marks), pois: readPois(pois, cells, poiPaths),
+    cells, state, routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths)),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   });
+}
+
+// A separate, stable namespace for browser-local notes. Never use the room's
+// master credential or a rotating invitation as a client storage key.
+export async function withNotesRoomId(room, digestMap) {
+  return room.notesRoomId ? room : {...room, notesRoomId: await digestMap(['vtt-notes', room.masterKey])};
 }
 
 export function hasStartingHex({cells, state}) {
@@ -59,6 +86,10 @@ export function editedRoom(room, candidate, revision, editId) {
   }
   const current = visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
+  const candidatePois = identifyPoints(candidate.pois, room.pois);
+  const livePointIds = new Set([...candidatePois.values()].flat().map(noteIdOf));
+  const fieldPermissions = Object.fromEntries(Object.entries(room.fieldPermissions ?? {})
+    .filter(([id]) => livePointIds.has(id)));
   const allowed = visibilityTargets(candidate);
   const remapRoutes = upgradesRouteSections(room, candidate);
   const oldOverrides = remapRoutes ? inheritRouteOverrides(room.visibilityOverrides, candidate) : room.visibilityOverrides;
@@ -71,7 +102,7 @@ export function editedRoom(room, candidate, revision, editId) {
     : room.mapMemory;
   const mapMemory = forgetHiddenTargets(memory, removedHidden);
   const edited = {...room, mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells,
-    routes: candidate.routes, marks: candidate.marks, pois: candidate.pois, masterLines: candidate.masterLines,
+    routes: candidate.routes, marks: candidate.marks, pois: candidatePois, fieldPermissions, masterLines: candidate.masterLines,
     mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId, state};
   return remember(edited, room.state.position, new Set([...shownTargets(room), ...shownTargets(edited)]));
 }
@@ -97,7 +128,7 @@ export function resolveRoomEdit(room, recovery) {
 export function reopenedRoom(room, candidate, legacyMatch) {
   const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;
   const upgradeMasterLines = room.masterLines === undefined && candidate.masterLines !== undefined;
-  const pois = upgradeArtwork ? candidate.pois : refreshPoiLabels(room.pois, candidate.pois);
+  const pois = upgradeArtwork ? identifyPoints(candidate.pois, room.pois) : refreshPoiDetails(room.pois, candidate.pois);
   if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois) return room;
 
   const state = {...room.state, revision: room.state.revision + 1};
@@ -124,14 +155,18 @@ function visibilityTargets(room) {
 
 const stripVisibilityKey = ({visibilityKey, ...publicArtwork}) => publicArtwork;
 
-function refreshPoiLabels(previous, candidate) {
+function refreshPoiDetails(previous, candidate) {
   let updated;
   for (const [cell, points] of previous) {
     const incoming = candidate.get(cell);
     if (!incoming?.length) continue;
     const relabelled = points.map(point => {
-      const label = incoming.find(p => p.icon === point.icon && p.discovery === point.discovery)?.label;
-      return label && label !== point.label ? {...point, label} : point;
+      const next = incoming.find(p => p.visibilityKey === point.visibilityKey && p.icon === point.icon && p.discovery === point.discovery);
+      if (!next) return point;
+      const label = next.label ?? point.label;
+      const authorFields = next.authorFields ?? point.authorFields;
+      return label !== point.label || JSON.stringify(authorFields) !== JSON.stringify(point.authorFields)
+        ? {...point, label, authorFields} : point;
     });
     if (relabelled.some((point, index) => point !== points[index])) {
       updated ??= new Map(previous);
@@ -141,8 +176,19 @@ function refreshPoiLabels(previous, candidate) {
   return updated ?? previous;
 }
 
-function pointArtwork({q, r, icon, fill, label, visibilityKey}) {
-  return {q, r, icon, fill, ...(label && {label}), ...(visibilityKey && {visibilityKey})};
+function pointArtwork(point) {
+  const {q, r, icon, fill, label, visibilityKey} = point;
+  const noteId = noteIdOf(point);
+  return {q, r, icon, fill, ...(label && {label}), ...(visibilityKey && {visibilityKey}), ...(noteId && {noteId})};
+}
+
+function projectPoint(point, source, permissions, master = false) {
+  const noteId = source ? noteIdOf(source) : point.noteId;
+  const open = (noteId && permissions?.[noteId]) || [];
+  const fields = Object.fromEntries(Object.entries(source?.authorFields ?? {})
+    .filter(([field]) => master || open.includes(field)));
+  return {...point, ...(noteId && {noteId}), ...(Object.keys(fields).length && {fields}),
+    ...(master && open.length && {openFields: open})};
 }
 
 function localArtwork(room, position) {
@@ -217,7 +263,8 @@ export function roomView(room, master, linkOrigin) {
   const view = {...viewOf(cells, state, master), visibilityMode};
   if (master) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
-    return {...view, pois: [...pois.values()].flat().map(pointArtwork), marks: room.marks, routes: room.routes,
+    return {...view, pois: [...pois.values()].flat().map(point =>
+      projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
       playerPath, playerUrl, history, visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
   const shown = shownTargets(room);
@@ -233,10 +280,14 @@ export function roomView(room, master, linkOrigin) {
     view.rememberedKeys = mergeMemory(view, room.mapMemory, room.visibilityOverrides ?? {});
   }
   for (const group of ['pois', 'marks', 'routes']) {
-    const items = view[group].map(stripVisibilityKey);
+    const pointsById = group === 'pois' ? new Map([...pois.values()].flat().map(point => [noteIdOf(point), point])) : null;
+    const items = view[group].map(item => {
+      if (!pointsById) return stripVisibilityKey(item);
+      return stripVisibilityKey(projectPoint(item, item.noteId && pointsById.get(item.noteId), room.fieldPermissions));
+    });
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
-  return view;
+  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId})};
 }
 
 // The private editor export contains confirmed gameplay only. The map is
@@ -269,6 +320,21 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     if (!master || action.revision !== room.state.revision ||
         !['current', 'remembered'].includes(action.mode)) return null;
     return {...room, visibilityMode: action.mode, state: {...room.state, revision: room.state.revision + 1}};
+  }
+  if (action.kind === 'set-poi-fields') {
+    if (!master || action.revision !== room.state.revision || !Array.isArray(action.fields) ||
+        action.fields.some(field => !pointFields.includes(field)) || typeof action.open !== 'boolean') return null;
+    const point = [...room.pois.values()].flat().find(point => noteIdOf(point) === action.noteId);
+    if (!point || !action.fields.length || action.fields.some(field => !point.authorFields?.[field])) return null;
+    const fieldPermissions = {...room.fieldPermissions};
+    const fields = new Set(fieldPermissions[action.noteId] ?? []);
+    for (const field of action.fields) {
+      if (action.open) fields.add(field);
+      else fields.delete(field);
+    }
+    if (fields.size) fieldPermissions[action.noteId] = [...fields];
+    else delete fieldPermissions[action.noteId];
+    return {...room, fieldPermissions, state: {...room.state, revision: room.state.revision + 1}};
   }
   if (action.kind === 'set-object-visibility') {
     if (!master || action.revision !== room.state.revision ||
@@ -320,7 +386,10 @@ export function restoreRoom(snapshot, poiPaths) {
   const legacyFordMarks = crossingArtworkVersion < 4 ? marks : undefined;
   const visibilityOverrides = Object.fromEntries(Object.entries(snapshot.visibilityOverrides ?? {})
     .filter(([key, value]) => isVisibilityKey(key) && ['show', 'hide'].includes(value)));
-  const room = {state, cells, history, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const notesRoomId = typeof snapshot.notesRoomId === 'string' && /^[0-9a-f]{64}$/.test(snapshot.notesRoomId) ? snapshot.notesRoomId : undefined;
+  const fieldPermissions = Object.fromEntries(Object.entries(snapshot.fieldPermissions ?? {})
+    .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
+  const room = {state, cells, history, notesRoomId, fieldPermissions, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,
@@ -344,7 +413,10 @@ function readPois(supplied, cells, paths) {
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
-    atHex.push({q, r, icon, fill, ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    const authorFields = readPointFields(point.authorFields);
+    const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
+      ? point.noteId : undefined;
+    atHex.push({q, r, icon, fill, ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

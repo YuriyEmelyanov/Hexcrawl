@@ -25,6 +25,18 @@
         <button id="close-access" type="button">Закрыть доступ</button>
       </div>
     </div>
+    <section id="point-card" aria-label="Карточка точки" hidden>
+      <strong id="point-title"></strong>
+      <p id="point-description" hidden></p>
+      <label for="personal-note">Личная заметка</label>
+      <textarea id="personal-note" rows="3" maxlength="4000"></textarea>
+      <button class="secondary" id="delete-note" type="button" hidden>Удалить заметку</button>
+      <p id="note-status" role="status" hidden>Не удалось сохранить заметку в браузере.</p>
+    </section>
+    <details id="personal-notes" hidden>
+      <summary>Мои заметки</summary>
+      <ul id="note-list"></ul>
+    </details>
     <button id="movement" type="button" aria-pressed="false" disabled>Перемещение</button>
     <div id="master-controls" hidden>
       <button id="confirm" disabled>Подтвердить ход</button>

@@ -156,6 +156,8 @@ try {
   await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q: 0, r: 1};
+  fixture.map.editorNames['poi:1:0,1'] = {ru: 'Монастырь под аркой', en: 'Monastery under the arch'};
+  fixture.map.gmNotesByHexKey['0,1'] = 'Под плитой в ризнице — ключ';
   await editor.locator('input[type=file]').setInputFiles({name: 'classic-map.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture))});
   await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
@@ -205,6 +207,81 @@ try {
   } finally {
     await masterTouch.send('Emulation.setTouchEmulationEnabled', {enabled: false});
     await masterTouch.detach();
+  }
+  await chooseObjects.click();
+  // F3.1: one private author field and a browser-local note on the same POI.
+  const monastery = master.locator('[data-vtt-poi-owner="poi:1:0,1"] circle');
+  const pickMonastery = async () => {
+    const bounds = await monastery.boundingBox();
+    assert.ok(bounds);
+    await master.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await master.locator('[data-vtt-point-field="name"]').waitFor();
+  };
+  const readGuestPoint = async page => {
+    const response = await page.waitForResponse(r => new URL(r.url()).pathname === '/state' && r.request().method() === 'GET' && r.ok());
+    return response.json();
+  };
+  const assertPrivate = async page => {
+    const guest = await readGuestPoint(page);
+    assert.ok(!JSON.stringify(guest).includes('Под плитой'));
+    assert.ok(!JSON.stringify(guest).includes('У входа разбита ступень'));
+    return guest;
+  };
+  const guestMonastery = page => page.locator('[data-poi="0,1"][data-vtt-note-id]');
+  await chooseObjects.click();
+  await pickMonastery();
+  await master.locator('[data-vtt-visibility-show]').click();
+  await guestMonastery(player).waitFor();
+  await pickMonastery();
+  assert.equal(await master.locator('[data-vtt-point-fields]').getByText('Под плитой в ризнице — ключ', {exact:false}).count(), 1);
+  const closedPoint = await assertPrivate(player);
+  assert.ok(!JSON.stringify(closedPoint).includes('Monastery under the arch'));
+  const [fieldReply] = await Promise.all([
+    master.waitForResponse(r => new URL(r.url()).pathname === '/state' && r.request().method() === 'POST'),
+    master.locator('[data-vtt-point-field="name"]').click(),
+  ]);
+  assert.equal(fieldReply.status(), 200, await fieldReply.text());
+  assert.deepEqual((await fieldReply.json()).view.pois.find(point => point.q === 0 && point.r === 1).openFields, ['name']);
+  await guestMonastery(player).filter({has: player.locator('image[aria-label="Monastery under the arch"]')}).waitFor();
+  await master.screenshot({path: join(evidenceDir, 'personal-notes-master.jpg'), quality: 82});
+  await guestMonastery(player).click();
+  const note = player.locator('#personal-note');
+  await note.fill('У входа разбита ступень');
+  const another = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:844}});
+  try {
+    const second = await another.newPage();
+    await second.goto(playerLink);
+    await guestMonastery(second).click();
+    assert.equal(await second.locator('#personal-note').inputValue(), '');
+    await second.locator('#personal-note').fill('Другая личная запись');
+    assert.ok(!JSON.stringify(await assertPrivate(second)).includes('Другая личная запись'));
+    await master.locator('[data-vtt-visibility-hide]').click();
+    await guestMonastery(player).waitFor({state:'detached'});
+    assert.equal(await player.locator('#point-title').textContent(), 'Личная заметка');
+    assert.equal(await note.inputValue(), 'У входа разбита ступень');
+    assert.equal(await second.locator('#personal-note').inputValue(), 'Другая личная запись');
+    await pickMonastery();
+    await master.locator('[data-vtt-visibility-show]').click();
+    await guestMonastery(player).waitFor();
+    await player.reload();
+    await guestMonastery(player).click();
+    assert.equal(await note.inputValue(), 'У входа разбита ступень');
+    assert.equal(await player.locator('#point-title').textContent(), 'Monastery under the arch');
+    assert.equal(await player.locator('#point-description').textContent(), '');
+    await player.setViewportSize({width:390,height:844});
+    assert.ok(await player.locator('.vtt-camera-tools').evaluate(toolbar =>
+      toolbar.getBoundingClientRect().bottom <= document.querySelector('.side-panel').getBoundingClientRect().top
+    ), 'mobile camera controls stay over the map and outside the notes panel');
+    await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
+    await player.setViewportSize({width:420,height:700});
+    await note.fill('Ступень отмечена');
+    assert.equal(await note.inputValue(), 'Ступень отмечена');
+    await player.locator('#delete-note').click();
+    assert.equal(await note.inputValue(), '');
+    await pickMonastery();
+    await game(master).getByRole('button', {name:'Auto', exact:true}).click();
+  } finally {
+    await another.close();
   }
   await chooseObjects.click();
   const toolbarColor = page => page.locator('.map-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);

@@ -59,6 +59,85 @@ let pendingActions = 0;
 let revoked = false;
 let connected = false;
 let masterActivated = false;
+let noteScope;
+let selectedNote;
+const notesCard = get('point-card');
+const noteInput = get('personal-note');
+const noteList = get('note-list');
+
+function refreshPersonalNotes({loadText = false} = {}) {
+  if (master || !noteScope) return;
+  const visible = new Map((view?.pois ?? []).filter(point => point.noteId).map(point => [point.noteId, point]));
+  const selected = visible.get(selectedNote);
+  const stored = [];
+  let failed = false;
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const storageKey = localStorage.key(index);
+      if (!storageKey?.startsWith(noteScope)) continue;
+      const id = storageKey.slice(noteScope.length);
+      const text = localStorage.getItem(storageKey);
+      if (text) stored.push({id, text});
+    }
+  } catch {
+    failed = true;
+  }
+  notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote);
+  get('point-title').textContent = selected?.fields?.name ?? selected?.label ?? 'Личная заметка';
+  const description = selected?.fields?.description;
+  get('point-description').textContent = description ?? '';
+  get('point-description').hidden = !description;
+  if (loadText) noteInput.value = stored.find(note => note.id === selectedNote)?.text ?? '';
+  get('delete-note').hidden = !noteInput.value;
+  if (failed) get('note-status').hidden = false;
+  get('personal-notes').hidden = !stored.length;
+  noteList.replaceChildren(...stored.map(({id, text}) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    const point = visible.get(id);
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = `${point?.fields?.name ?? point?.label ?? 'Личная заметка'} · ${text.slice(0, 48)}`;
+    button.addEventListener('click', () => openPersonalNote(id));
+    item.append(button);
+    return item;
+  }));
+}
+
+function openPersonalNote(id) {
+  selectedNote = id;
+  get('note-status').hidden = true;
+  refreshPersonalNotes({loadText: true});
+  if (!notesCard.hidden) noteInput.focus({preventScroll: true});
+}
+
+function writePersonalNote(text) {
+  if (!noteScope || !selectedNote) return false;
+  try {
+    const storageKey = noteScope + selectedNote;
+    if (text.trim()) localStorage.setItem(storageKey, text);
+    else localStorage.removeItem(storageKey);
+    get('note-status').hidden = true;
+    refreshPersonalNotes();
+    return true;
+  } catch {
+    get('note-status').hidden = false;
+    return false;
+  }
+}
+
+noteInput.addEventListener('input', () => writePersonalNote(noteInput.value));
+get('delete-note').addEventListener('click', () => {
+  if (writePersonalNote('')) {
+    noteInput.value = '';
+    refreshPersonalNotes();
+  }
+});
+window.addEventListener('storage', event => {
+  if (noteScope && (event.key === null || event.key.startsWith(noteScope))) {
+    refreshPersonalNotes({loadText: event.key === null || event.key === noteScope + selectedNote});
+  }
+});
 // An unset camera follows the party.
 let camera;
 
@@ -201,6 +280,10 @@ function draw(next) {
   const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
   view = next;
+  if (!master) {
+    noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? location.pathname) + ':';
+    refreshPersonalNotes();
+  }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
   position.value = key(next.position);
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
@@ -220,6 +303,7 @@ function draw(next) {
   drawCamera();
   const {defs, layer} = drawRoomMap(next, {
     moving: movement.getAttribute('aria-pressed') === 'true',
+    interactivePois: !master,
     masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(next)} : undefined
   });
   map.replaceChildren(defs, layer);
@@ -314,6 +398,7 @@ async function applyRoomView(next) {
 function hidePlayerView(message) {
   connected = false;
   view = undefined;
+  refreshPersonalNotes();
   position.value = '—';
   get('role').textContent = role;
   progress.textContent = message;
@@ -363,8 +448,20 @@ movement.addEventListener('click', () => {
   if (view) draw(view);
 });
 
+map.addEventListener('keydown', event => {
+  const id = event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
+  if (id && ['Enter', ' '].includes(event.key)) {
+    event.preventDefault();
+    openPersonalNote(id);
+  }
+});
 map.addEventListener('click', event => {
-  if (!view || !connected || pendingActions || movement.getAttribute('aria-pressed') !== 'true') return;
+  if (!view || !connected || pendingActions) return;
+  if (movement.getAttribute('aria-pressed') !== 'true') {
+    const id = !master && event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
+    if (id) openPersonalNote(id);
+    return;
+  }
   const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
   if (!matrix) return;
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());

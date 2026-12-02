@@ -1,4 +1,4 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom}
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {decodeRoomSnapshot, encodeRoomSnapshot} from './room-snapshot.mjs';
@@ -50,12 +50,12 @@ async function access(request, db, masterOnly = false) {
   const masterKey = masterKeyFrom(request);
   if (masterKey) {
     const master = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE master_key = ?').bind(masterKey).first();
-    if (master) return {room: restoreRoom(await decodeRoomSnapshot(master.snapshot), poiPaths), master: true};
+    if (master) return {room: await withNotesRoomId(restoreRoom(await decodeRoomSnapshot(master.snapshot), poiPaths), digestMap), master: true};
   }
   const path = request.headers.get('x-preview-room');
   if (masterOnly || !playerPathPattern.test(path ?? '')) return null;
   const player = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE player_path = ?').bind(path).first();
-  return player ? {room: restoreRoom(await decodeRoomSnapshot(player.snapshot), poiPaths), master: false} : null;
+  return player ? {room: await withNotesRoomId(restoreRoom(await decodeRoomSnapshot(player.snapshot), poiPaths), digestMap), master: false} : null;
 }
 
 async function roomUnavailable(request, db) {
@@ -155,7 +155,7 @@ async function openRoom(request, env, url) {
   }
 
   if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
-  const room = {...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []};
+  const room = await withNotesRoomId({...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
   const now = Date.now();
   const save = await encodeRoomSnapshot(serialiseRoom(room));
   const insert = input.deferActivation === true

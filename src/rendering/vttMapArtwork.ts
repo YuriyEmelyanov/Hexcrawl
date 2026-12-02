@@ -6,7 +6,7 @@ export type RoomArtwork = {
   cells: {q: number; r: number; biome?: string | null; water?: string | null}[];
   routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number}[];
   marks: {kind: keyof typeof markLabels; x: number; y: number}[];
-  pois: {q: number; r: number; icon: string; fill: string; label?: string}[];
+  pois: {q: number; r: number; icon: string; fill: string; label?: string; noteId?: string; fields?: {name?: string; description?: string}}[];
 };
 
 const key = ({q, r}: {q: number; r: number}) => `${q},${r}`;
@@ -119,7 +119,7 @@ export function createRoomArtwork(
     return group;
   }
 
-  function drawPois(points: RoomArtwork['pois'], rotated: boolean) {
+  function drawPois(points: RoomArtwork['pois'], rotated: boolean, interactive: boolean) {
     const layer = shape('g', {'pointer-events': 'none'});
     const drawn = new Set();
     const radius = HEX_SIZE * .425;
@@ -130,9 +130,13 @@ export function createRoomArtwork(
       const k = key(point);
       if (drawn.has(k)) continue;
       drawn.add(k);
-      const {icon, fill, label} = point;
+      const {icon, fill, noteId} = point;
+      const label = point.fields?.name ?? point.label;
       const {x, y} = toPixel(point.q, point.r);
-      const group = shape('g', {'data-poi': k, ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
+      const group = shape('g', {'data-poi': k,
+        ...(interactive && noteId && {tabindex: 0, role: 'button', 'aria-label': label ?? 'Точка интереса',
+          'data-vtt-note-id': noteId, 'pointer-events': 'visiblePainted'}),
+        ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
       group.append(shape('circle', {cx: x, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
       group.append(shape('image', {href: icon, x: x - size / 2, y: y - size / 2,
         width: size, height: size, role: 'img', 'aria-label': label ?? 'Точка интереса'}));
@@ -141,9 +145,10 @@ export function createRoomArtwork(
     return layer;
   }
 
-  function drawRoomMap(next: RoomArtwork, {prefix = '', moving = false, transform, masterLayers}: {
+  function drawRoomMap(next: RoomArtwork, {prefix = '', moving = false, transform, masterLayers, interactivePois = false}: {
     prefix?: string;
     moving?: boolean;
+    interactivePois?: boolean;
     transform?: string;
     masterLayers?: {underMarks: SVGElement[]; aboveGrid: SVGElement};
   } = {}) {
@@ -153,7 +158,7 @@ export function createRoomArtwork(
     const layer = shape('g', {'data-room-layer': '', ...(rotation && {transform: rotation})});
     layer.append(...terrain, drawRoutes(next.routes, defs, prefix));
     if (masterLayers) layer.append(...masterLayers.underMarks);
-    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois, next.rotated));
+    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois, next.rotated, interactivePois && !moving));
     layer.append(shape('path', {class: 'color-hex-grid',
       d: hexGridPath(next.cells.map(cell => toPixel(cell.q, cell.r)), HEX_SIZE),
       fill: 'none', stroke: '#575242', 'stroke-opacity': .22, 'stroke-width': .55,

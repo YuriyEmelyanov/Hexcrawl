@@ -16011,7 +16011,7 @@ export function App() {
   type LiveRoomView = {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
-    pois?: (AxialHex & {visibilityKey?: string; label?: string})[]; rotated: boolean; mapMode: string; mapVersion: string;
+    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string;
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -16199,6 +16199,7 @@ export function App() {
       const fill = marker.querySelector('circle')!.getAttribute('fill');
       const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
         visibilityKey: vttPoiVisibilityKey(key, icon),
+        authorFields: {name: editorNamesRef.current[key]?.[language], description: notesMapRef.current[cell]},
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
       const image = marker.querySelector('image')!;
       const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];
@@ -18859,6 +18860,11 @@ export function App() {
     : vttCommandError ? (language === 'ru'
       ? 'Не удалось подтвердить изменение в комнате. Проверьте соединение и повторите.'
       : 'Could not confirm the change in the room. Check your connection and retry.') : undefined;
+  const selectedVttPoint = !vttAsPlayer && vttSelection.length === 1
+    ? vttView?.pois?.find(point => point.visibilityKey === vttSelection[0])
+    : undefined;
+  const selectedVttFields = selectedVttPoint?.fields;
+  const openVttFields = selectedVttPoint?.openFields ?? [];
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       <strong>Hexcrawl</strong>
@@ -18922,6 +18928,30 @@ export function App() {
           <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
         </div>
       </div>}
+      {selectedVttPoint?.noteId && selectedVttFields && <section className="control-block" data-vtt-point-fields
+        aria-label={language === 'ru' ? 'Карточка точки' : 'Point details'}>
+        <strong>{selectedVttPoint.label}</strong>
+        {(['name', 'description'] as const).map(field => {
+          const text = selectedVttFields[field];
+          if (!text) return null;
+          const label = language === 'ru' ? (field === 'name' ? 'Название' : 'Описание')
+            : (field === 'name' ? 'Name' : 'Description');
+          const open = openVttFields.includes(field);
+          return <div key={field} className="vtt-point-field">
+            <p><strong>{label}</strong> {text}</p>
+            <button type="button" className="secondary" data-vtt-point-field={field} aria-pressed={open}
+              disabled={!vttReady || vttCommandBusy}
+              onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: [field], open: !open})}>
+              {open ? (language === 'ru' ? 'Закрыть поле' : 'Hide field') : (language === 'ru' ? 'Открыть поле' : 'Reveal field')}
+            </button>
+          </div>;
+        })}
+        {Object.keys(selectedVttFields).length > 1 && <button type="button" className="secondary"
+          disabled={!vttReady || vttCommandBusy}
+          onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: Object.keys(selectedVttFields), open: true})}>
+          {language === 'ru' ? 'Открыть все поля' : 'Reveal all fields'}
+        </button>}
+      </section>}
       <div className="control-block controls">
         <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>

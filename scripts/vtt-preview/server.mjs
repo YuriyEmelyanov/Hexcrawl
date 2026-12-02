@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView} from './room-model.mjs';
+import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -74,7 +74,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       throw new Error('Invalid VTT room registry');
     }
     for (const saved of savedRooms) {
-      const restored = restoreRoom(saved, poiPaths);
+      const restored = await withNotesRoomId(restoreRoom(saved, poiPaths), digestMap);
       if (rooms.has(restored.masterKey)) throw new Error('Duplicate VTT room authority');
       rooms.set(restored.masterKey, restored);
     }
@@ -241,8 +241,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
             const now = Date.now();
             const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
             if (maxRooms !== undefined && remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
-            room = {...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
-              activationExpiresAt: deferActivation === true ? now + roomLaunchLifetimeMs : undefined};
+            room = await withNotesRoomId({...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
+              activationExpiresAt: deferActivation === true ? now + roomLaunchLifetimeMs : undefined}, digestMap);
             await saveRooms(remaining.set(room.masterKey, room));
           } else {
             const updated = reopenedRoom(room, candidate, legacyMatch);
