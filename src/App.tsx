@@ -1592,20 +1592,34 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
   const exteriorRoadSegment = (key: string) => key.split('|').every(hex => exterior.has(hex));
   const roadKinds = new Map(current.roads.map(road => [road.id,
     new Map(road.segments.map(segment => [normalizeRoadSegmentKey(segment.from,segment.to), segment.kind]))]));
-  const roads = checkpoint.roads.map(road => ({...road,segments:road.segments.map(segment => {
+  const liveRoadSegments = new Set([...roadKinds.values()].flatMap(kinds => [...kinds.keys()]));
+  // If a wholly exterior path and its geometry are both absent, the checkpoint
+  // must not restore it. A path carried under another id remains a live link.
+  const removedRoads = new Set(checkpoint.roads.filter(road => {
+    if (roadKinds.has(road.id) || !retained.has(road.regionId) || !road.segments.length) return false;
+    return road.segments.every(segment => {
+      const key = normalizeRoadSegmentKey(segment.from,segment.to);
+      return exteriorRoadSegment(key) && !liveRoadSegments.has(key);
+    });
+  }).map(road => road.id));
+  const roads = checkpoint.roads.filter(road => !removedRoads.has(road.id)).map(road => ({...road,segments:road.segments.map(segment => {
     const key = normalizeRoadSegmentKey(segment.from,segment.to);
     const kind = roadKinds.get(road.id)?.get(key);
     return kind && kind !== segment.kind && exteriorRoadSegment(key) ? {...segment,kind} : segment;
   })}));
   const liveCrossings = new Map(current.crossings.map(crossing => [crossing.key, crossing]));
-  const crossings = checkpoint.crossings.map(crossing => {
+  const crossings = checkpoint.crossings.filter(crossing => !removedRoads.has(crossing.roadId)).map(crossing => {
     const live = liveCrossings.get(crossing.key);
     if (!live || live.kind === crossing.kind || live.riverEdgeKey !== crossing.riverEdgeKey ||
         !exteriorRoadSegment(crossing.roadSegmentKey)) return crossing;
     return {...crossing,kind:live.kind};
   });
-  const added = exteriorRoadAdditions(checkpoint,current,exterior);
+  const added = exteriorRoadAdditions({...checkpoint,roads,crossings},current,exterior);
   const editorNames = keepCurrent(checkpoint.editorNames,current.editorNames);
+  for (const id of removedRoads) delete editorNames[`road:${id}`];
+  for (const crossing of checkpoint.crossings) {
+    if (removedRoads.has(crossing.roadId)) delete editorNames[`crossing:${crossing.key}`];
+  }
   for (const road of added.roads) {
     const key = `road:${road.id}`;
     if (current.editorNames[key]) editorNames[key] = current.editorNames[key];
@@ -1613,7 +1627,7 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
   const retainedCrossings = [...crossings,...added.crossings];
   const riverFeatures = currentClassicRerollRiverFeatures({...checkpoint,crossings:retainedCrossings},current);
   return {...checkpoint,regions,roads:[...roads,...added.roads],crossings:retainedCrossings,riverFeatures,
-    nextRoadId:added.roads.length ? Math.max(checkpoint.nextRoadId,current.nextRoadId) : checkpoint.nextRoadId,
+    nextRoadId:added.roads.length || removedRoads.size ? Math.max(checkpoint.nextRoadId,current.nextRoadId) : checkpoint.nextRoadId,
     editorNames,
     poiDiscovery:keepCurrent(checkpoint.poiDiscovery??{},current.poiDiscovery??{}),
     vttPoiSourceIds:keepCurrent(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{}),

@@ -1708,3 +1708,59 @@ test('Classic reroll keeps an edited confluence when the old regional connection
   await load(fresh,after);
   assert.deepEqual(stable(fresh.render()).map,after.map);
 });
+
+test('Classic reroll does not restore a removed exterior trail or its named ferry', async () => {
+  const {h} = setup(1);
+  const app = () => h.render();
+  const g = h.geometry;
+  const source = JSON.parse(fs.readFileSync(new URL('./fixtures/e6-water-editor.json',import.meta.url)));
+  const from = {q:0,r:-1}, to = {q:1,r:-1};
+  const trail = {id:1,regionId:1,segments:[{from,to,kind:'trail'}]};
+  source.map.roads = [trail];
+  source.map.nextRoadId = 2;
+  await load(h,source);
+  const toCorners = new Set(g.getHexCornerPoints(to).map(vertex => vertex.key));
+  const path = g.getHexCornerPoints(from).filter(vertex => toCorners.has(vertex.key));
+  const river = {id:1,regionId:1,vertexPath:path,sectors:g.createInitialRiverSectors(1,path,2,{},1)};
+  const crossing = {key:'1:0,-1|1,-1:1',roadId:1,roadSegmentKey:'0,-1|1,-1',riverId:1,
+    riverEdgeKey:path.map(vertex => vertex.key).sort().join('|'),kind:'ferry'};
+  const map = app().captureDocument().map;
+  const names = {'road:1':{ru:'Тропа дозора',en:'Watch trail'},
+    ['crossing:'+crossing.key]:{ru:'Паром дозора',en:'Watch ferry'}};
+  app().restoreSnapshot({...map,rivers:[river],crossings:[crossing],nextRiverId:2,
+    editorNames:{...map.editorNames,...names}});
+  app().addFallbackTractToMap(app().candidateHexes[0]);
+  assert.equal(app().regions.length,2);
+  app().requestRoadRemoval(trail.id);
+  assert.equal(app().confirmNamedRoadRemoval(),true,app().editError);
+  const before = stable(app());
+  const assertMissing = data => {
+    assert.ok(!data.map.roads.some(road => road.id === trail.id ||
+      road.segments.some(segment => [g.hexKey(segment.from),g.hexKey(segment.to)].sort().join('|') === crossing.roadSegmentKey)));
+    assert.ok(!data.map.crossings.some(item => item.key === crossing.key));
+    for (const key of Object.keys(names)) assert.equal(data.map.editorNames[key],undefined);
+  };
+  assertMissing(before);
+
+  app().deleteLastRegion();
+  const deletedRegion = stable(app());
+  assert.equal(deletedRegion.map.regions.length,1);
+  assert.deepEqual(deletedRegion.map.roads,[trail]);
+  assert.deepEqual(deletedRegion.map.crossings,[crossing]);
+  assert.deepEqual(deletedRegion.map.editorNames,names);
+  app().undoMap();
+  assert.deepEqual(stable(app()),before);
+
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assertMissing(after);
+  assert.deepEqual(after.map.rivers.find(item => item.id === river.id).vertexPath,before.map.rivers.find(item => item.id === river.id).vertexPath);
+  assert.ok(after.counters.nextRoadId >= before.counters.nextRoadId);
+  assertUndoRedo(h,before,after);
+  const fresh = setup(1).h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
