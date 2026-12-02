@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "pr": 528,
+  "head_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+  "previous_head_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+  "tree_sha": "5c47b0a0db9168546bf8480c083fd2d84ec13b77",
+  "files": [
+    {
+      "path": "src/App.tsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17a6efda08ea7b46ef6dc17d57a1c29101f81785"
+    },
+    {
+      "path": "docs/river-model-integration.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9abfca2723e5ac1d2d559d2fcad6b8b9b1eebd5"
+    },
+    {
+      "path": "test/mapTransactions.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ede702a39293e67388c3b7139f3ed46d78089c90"
+    },
+    {
+      "path": "test/helpers/generation-harness.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d8e65713ce26d6e5d66059955a12b9b7a7a4354"
+    }
+  ],
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "suite": "mapTransactions",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "command": "node --test --test-name-pattern='Classic reroll|checkpoint|regenerat' test/mapTransactions.test.mjs",
+      "log": "✔ manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo (9517.866251ms)\n✔ regeneration confirms checkpoint and replacement losses together (11723.766728ms)\n✔ restoring a region checkpoint automatically removes lakes conflicting with the restored paths (3544.352844ms)\n✔ E6 generation checkpoint warns before restoring changed water and restores authored lake data together (189.561156ms)\n✔ SEA real continuation and checkpoint restore retain identity and require explicit named-water warning (179.908657ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (5615.121168ms)\n✔ Classic reroll protects a moved named point by its current region (18104.781248ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1856.564743ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (6568.493622ms)\n✔ Classic reroll preserves an edited independent exterior river (516.412666ms)\n✔ Classic reroll retains an edited exterior reach of a river crossing the boundary (13341.069333ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73984.852304\n"
+    },
+    "browser": {
+      "passed": 2,
+      "scenarios": [
+        {
+          "direction": "out",
+          "seed": 42,
+          "source": "-1,0",
+          "target": "-1,1",
+          "sameNamedPlace": true,
+          "previousAddressRemoved": true,
+          "confirmationTested": false,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": []
+        },
+        {
+          "direction": "in",
+          "seed": 42,
+          "source": "-1,1",
+          "target": "-1,0",
+          "sameNamedPlace": false,
+          "previousAddressRemoved": true,
+          "confirmationTested": true,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": [
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?",
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?"
+          ]
+        }
+      ]
+    },
+    "gitHub": [
+      {
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46982016783",
+        "id": 46982016783
+      },
+      {
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46982016651",
+        "id": 46982016651
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+    "head_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+    "added": 2,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 2,
+        "removed": 0,
+        "modified": 2,
+        "scenarios": [
+          "Правка независимой внешней реки, история и импорт",
+          "Правка внешнего участка смешанной реки, переправа и целостность RIV",
+          "Удаление последнего региона и переброс с удалённой внешней рекой",
+          "Единое подтверждение других потерь при перебросе"
+        ],
+        "reuse_or_new_reason": "Проверки удаления и подтверждения расширены в существующем покрытии. Два новых сценария различают полную ручную замену русла и частичную защиту внешнего участка при генерации."
+      }
+    ],
+    "count_source": "Сравнение логических test() по двум SHA и diff содержимого сценариев. Браузерные проверки выполнены отдельно."
+  },
+  "prior_verified_examples_ref": "agent-work/evidence/HX-BL-069/reroll-F1/4265b6d/verification.json",
+  "deleted_exterior_river": {
+    "before": [
+      {
+        "command": "regenerateLastRegion",
+        "originalId": 1,
+        "regionsBefore": 2,
+        "regionsAfter": 2,
+        "riverRestored": true,
+        "rerolled": true,
+        "promptCount": 1,
+        "generationError": null
+      },
+      {
+        "command": "deleteLastRegion",
+        "originalId": 1,
+        "regionsBefore": 2,
+        "regionsAfter": 1,
+        "riverRestored": true,
+        "rerolled": true,
+        "promptCount": 1,
+        "generationError": null
+      }
+    ],
+    "after": [
+      {
+        "command": "regenerateLastRegion",
+        "originalId": 1,
+        "regionsBefore": 2,
+        "regionsAfter": 2,
+        "riverRestored": false,
+        "rerolled": true,
+        "promptCount": 0,
+        "generationError": null,
+        "undoRedo": true
+      },
+      {
+        "command": "deleteLastRegion",
+        "originalId": 1,
+        "regionsBefore": 2,
+        "regionsAfter": 1,
+        "riverRestored": true,
+        "rerolled": true,
+        "promptCount": 1,
+        "generationError": null,
+        "undoRedo": true
+      }
+    ]
+  },
+  "edited_exterior_river": {
+    "before": [
+      {
+        "id": 1,
+        "original": [
+          "24.249,-14",
+          "24.249,14"
+        ],
+        "edited": [
+          "24.249,14",
+          "0,28"
+        ],
+        "final": [
+          "-24.249,-70",
+          "0,-56",
+          "0,-28",
+          "24.249,-14",
+          "24.249,14"
+        ],
+        "retained": false,
+        "reroll": true,
+        "prompts": 1,
+        "error": null
+      }
+    ],
+    "after": [
+      {
+        "id": 1,
+        "original": [
+          "24.249,-14",
+          "24.249,14"
+        ],
+        "edited": [
+          "24.249,14",
+          "0,28"
+        ],
+        "final": [
+          "24.249,14",
+          "0,28"
+        ],
+        "retained": true,
+        "reroll": true,
+        "prompts": 0,
+        "error": null
+      }
+    ],
+    "created_after_checkpoint": [
+      {
+        "id": 1,
+        "original": [
+          "24.249,14",
+          "0,28"
+        ],
+        "edited": [
+          "24.249,14",
+          "0,28"
+        ],
+        "final": [
+          "24.249,14",
+          "0,28"
+        ],
+        "retained": true,
+        "reroll": true,
+        "prompts": 0,
+        "error": null
+      }
+    ]
+  },
+  "mixed_river": {
+    "seed": 42,
+    "region_anchors": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        -2
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        2,
+        -4
+      ],
+      [
+        0,
+        -4
+      ]
+    ],
+    "before": [
+      {
+        "tried": 1,
+        "accepted": true,
+        "seed": 42,
+        "anchor": {
+          "q": 0,
+          "r": -4
+        },
+        "detour": {
+          "old": [
+            "-24.249,-182",
+            "0,-196",
+            "24.249,-182",
+            "24.249,-154"
+          ],
+          "new": [
+            "-24.249,-182",
+            "-24.249,-154",
+            "0,-140",
+            "24.249,-154"
+          ],
+          "edges": [
+            "-24.249,-154|-24.249,-182",
+            "-24.249,-154|0,-140",
+            "0,-140|24.249,-154"
+          ],
+          "omitted": "-24.249,-182|0,-196"
+        },
+        "acceptedRiverOwner": 1,
+        "replacementChanged": true,
+        "retainedEdges": [],
+        "lostEdges": [
+          "-24.249,-154|-24.249,-182",
+          "-24.249,-154|0,-140",
+          "0,-140|24.249,-154"
+        ],
+        "generationError": null
+      }
+    ],
+    "after": [
+      {
+        "tried": 1,
+        "accepted": true,
+        "seed": 42,
+        "anchor": {
+          "q": 0,
+          "r": -4
+        },
+        "detour": {
+          "old": [
+            "-24.249,-182",
+            "0,-196",
+            "24.249,-182",
+            "24.249,-154"
+          ],
+          "new": [
+            "-24.249,-182",
+            "-24.249,-154",
+            "0,-140",
+            "24.249,-154"
+          ],
+          "edges": [
+            "-24.249,-154|-24.249,-182",
+            "-24.249,-154|0,-140",
+            "0,-140|24.249,-154"
+          ],
+          "omitted": "-24.249,-182|0,-196"
+        },
+        "acceptedRiverOwner": 1,
+        "replacementChanged": true,
+        "retainedEdges": [
+          "-24.249,-154|-24.249,-182",
+          "-24.249,-154|0,-140",
+          "0,-140|24.249,-154"
+        ],
+        "lostEdges": [],
+        "generationError": null
+      }
+    ],
+    "exterior_crossing": "1:0,0|0,1:1",
+    "final_exact_head_checks": [
+      "Три внешних ребра на прежних адресах и в прежнем порядке",
+      "Внешняя переправа без изменений",
+      "Валидная RIV-сеть",
+      "Undo/Redo и JSON"
+    ]
+  },
+  "criteria": {
+    "F1-AC4": "partial",
+    "F1-AC7": "existing connection covered, missing connection pending"
+  },
+  "open": [
+    "Случай, когда первоначальный речной стык действительно смещён либо исчез, пока не закрыт. Отдельно проверить изменения точки слияния или зависимости внешней переправы.",
+    "Для смешанной реки в этом проходе покрыт один непрерывный внешний отрезок с сохраняемыми точками контакта с дорогой и сетью.",
+    "Полный CI и независимая приёмка всего F1 идут отдельными шагами. Публикация этого SHA не согласована."
+  ]
+}
