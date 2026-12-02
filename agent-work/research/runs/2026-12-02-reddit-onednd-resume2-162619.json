@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-onednd-resume2-162619",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "stage": "r/onednd comments continuation",
+  "run_started_at": "2026-12-02T16:26:19.685Z",
+  "completed_at": "2026-12-02T16:37:39.447Z",
+  "completion_condition": "Substantive cursor advance with all returned records screened; exact remaining cursor saved after confirmed external source response.",
+  "selection": {
+    "chosen": "r/onednd comments resume",
+    "why": "Next intended community after completed FoundryVTT in the current checkpoint.",
+    "alternatives": [
+      {
+        "stage": "worldbuilding deferred cursor",
+        "reason": "Taken only after saving and releasing this higher queued stage."
+      },
+      {
+        "stage": "top20 L1 formalization",
+        "reason": "Current Reddit expansion has higher owner priority."
+      }
+    ]
+  },
+  "last_successful_step": "Screened 1387 new unique comments and manually resolved all seven automatic candidates.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/comments/search",
+    "safe_locator": "subreddit=onednd, after=1793491199, before=1795115356, limit=100"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "The corrected endpoint produced 14 pages and then the archive backend repeatedly timed out at the saved cursor.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume2-162619-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume2-162619-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume2-162619-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume2-162619-comparison.json"
+  ],
+  "material_result": {
+    "additional_unique_comments_screened": 1387,
+    "candidates_reviewed": 7,
+    "qualified_pairs_added": 0,
+    "registry_tools_added": 0,
+    "new_exact_cursor": 1795115356,
+    "collector_endpoint_error_corrected": true
+  },
+  "ranking_impact": "none",
+  "registry_impact": "none",
+  "needs_owner_action": false,
+  "exact_continuation": "After source cooldown retry r/onednd comments before=1795115356. Immediately next, use r/worldbuilding exact post/comment cursors; keep r/DnD last.",
+  "r_DnD_touched": false
+}
