@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T08:22:07.969Z",
+  "updated_at": "2026-12-02T08:29:41.136Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3989,7 +3989,7 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Независимая приёмка PR №524 32974e9: повторить миграцию с изменённой полноводностью, выборочное скрытие реки и отображение мастерской истории без гостевого снимка. Перепроверить поворот, общий брод, приватный импорт и полный Check на точном SHA.",
+      "next_step": "Ожидается отдельное разрешение владельца выпустить PR №524 на 32974e9. После разрешения программист сверяет принятый пакет и публикует только этот SHA по правилу main-only.",
       "approved_at": "2026-11-26T10:33:08.573Z",
       "updated_at": "2026-12-02T05:10:10.909Z",
       "stage_id": "VTT-RELEASE-2",
@@ -3998,13 +3998,13 @@
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "release_2_legacy_provenance_review_ready",
+      "execution_state": "release_2_accepted_awaiting_owner_publication",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
       "ui_preview_pending": true,
       "ui_preview_owner": "business-analyst",
-      "next_role": "reviewer",
+      "next_role": null,
       "result_ref": "agent-work/results/2026-12-01-programmer-HX078-remove-room-ceiling.json",
       "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4106,7 +4106,7 @@
       "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
       "pr_number": 522,
-      "review_ready": true,
+      "review_ready": false,
       "evidence_ref": "agent-work/evidence/HX-BL-078/remove-room-ceiling-793265e/verification.json",
       "vtt_map_scale_scope": {
         "map_hex_size_miles": "5–6",
@@ -4262,7 +4262,7 @@
       "handoff_path": "agent-work/handoffs/2026-12-01-reviewer-HX078-safe-map-writes-hosted.json",
       "accepted_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
       "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
-      "review_ready_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+      "review_ready_sha": null,
       "fix_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
       "local_review_accepted": true,
       "local_accepted_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
@@ -4347,7 +4347,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-legacy-provenance-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-32974e9-release.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6195,23 +6195,24 @@
         "updated_at": "2026-12-02T08:22:07.969Z"
       },
       "release_2_scoped_review": {
-        "verdict": "changes_requested",
-        "head_sha": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
-        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-cd6c8c4.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/verification.json",
-        "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/score-assessment.json",
-        "findings": [
-          "VTT2-REV-08",
-          "VTT2-REV-09"
-        ],
+        "verdict": "accepted",
+        "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+        "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
+        "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/score-assessment.json",
+        "findings": [],
         "verified_fixed_findings": [
           "VTT2-REV-05",
           "VTT2-REV-06",
           "VTT2-REV-07",
+          "VTT2-REV-08",
+          "VTT2-REV-09",
           "VTT2-CI-01"
         ]
       },
-      "previous_release_2_rework_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json"
+      "previous_release_2_rework_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
+      "release_2_next_dependency": "owner_release_approval"
     }
   ],
   "retired_pr_packages": {
