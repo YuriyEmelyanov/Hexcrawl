@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T15:03:29.047Z",
+  "as_of": "2026-12-02T15:05:55.834Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -817,16 +817,16 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_posts_and_comments_partial_timeout",
+      "new_period_status": "november_posts_persistent_timeout_comments_partial_timeout",
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-      "status_detail": "Получены и проверены 100 постов и 298 комментариев; точные курсоры остатка сохранены.",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-coverage.json",
+      "status_detail": "Постовый cursor не отдал страницу; ещё 100 комментариев проверены, остаток сохранён.",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-coverage.json",
       "posts_resume_before_epoch": 1795462350,
-      "comments_resume_before_epoch": 1795971399,
-      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-coverage.json",
-      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-evidence.json",
-      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-comparison.json"
+      "comments_resume_before_epoch": 1795966945,
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-coverage.json",
+      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-comparison.json"
     },
     {
       "subreddit": "DungeonMasters",
@@ -1096,13 +1096,16 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume2-145626-comparison.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-evidence.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-comparison.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-comparison.json"
   ],
   "next": {
     "queue": 30,
     "subreddit": "dndnext",
-    "procedure": "Continue exact posts/comments cursors; if both block before first page, advance to DungeonMasters. Keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-coverage.json"
+    "procedure": "Continue exact comments cursor and retain persistent post cursor; if both block before first page, advance to DungeonMasters. Keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1594,10 +1597,10 @@
       "cause_status": "unknown"
     },
     "dndnext": {
-      "status": "posts_and_comments_partial_timeout",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-coverage.json",
+      "status": "posts_persistent_timeout_comments_partial_timeout",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-coverage.json",
       "posts_resume_before_epoch": 1795462350,
-      "comments_resume_before_epoch": 1795971399,
+      "comments_resume_before_epoch": 1795966945,
       "cause_status": "unknown"
     },
     "DungeonMasters": {
@@ -1666,7 +1669,7 @@
   "latest_hexroll_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
   "latest_dmacademy_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume2-145626-coverage.json",
   "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json",
-  "latest_dndnext_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume-150229-coverage.json",
+  "latest_dndnext_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume2-150514-coverage.json",
   "latest_fantasygrounds_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-coverage.json",
   "latest_owlbearrodeo_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-140443-coverage.json"
 }
