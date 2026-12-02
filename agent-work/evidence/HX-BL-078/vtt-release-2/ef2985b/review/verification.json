@@ -1,0 +1,559 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "ef2985bc3c200bd2581fc48d78469c4ec62888cb",
+  "tree_sha": "ddb24e37e8b5af3a7ec0bf565d73b964ad9bae2d",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "verdict": "changes_requested",
+  "environment": "Node 24; built Sites and Chromium; local SQLite D1 adapter; main and exact candidate trees pinned",
+  "independence": {
+    "separate_fresh_context_source_review": true,
+    "independent_runtime_replay": true,
+    "cross_checked_by_primary": [
+      "hide-delete",
+      "shared-river",
+      "guest-camera",
+      "legacy-private-restore"
+    ]
+  },
+  "criteria": {
+    "VTT-AC04": "Частично подтверждён на штатном сценарии комнаты; блокируют VTT2-REV-01, VTT2-REV-03 и VTT2-REV-04 на старой комнате.",
+    "VTT-AC06": "Сохранение и старый JSON той же карты, отзыв ссылки и отклонение записи прошли; VTT2-REV-04 в комнате первого выпуска блокирует рабочие действия после восстановления.",
+    "VTT-AC07": "Проекция и портретные профили открываются; VTT2-REV-01–03 блокируют память и доступ к её участкам."
+  },
+  "checks": [
+    {
+      "command": "npm run test:browser:vtt-production",
+      "result": "passed",
+      "summary": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    {
+      "command": "npm run build:vtt-sites",
+      "result": "passed"
+    },
+    {
+      "method": "Classic Worker full 830-step route and capacious Mythic route, exact source",
+      "result": "passed",
+      "browser": {
+        "confirmed": 830,
+        "hexes": 416,
+        "storedBytes": 699097,
+        "memoryPresent": true
+      },
+      "independentReplay": [
+        {
+          "fixture": "lake-reentry-map.json",
+          "mapMode": "classic",
+          "hexes": 416,
+          "reachable": 416,
+          "authoredStrokes": 566,
+          "initialBytes": 506303,
+          "confirmedSteps": 830,
+          "requestedSteps": 830,
+          "rememberedAreas": 416,
+          "maxSnapshotBytes": 699096,
+          "capBytes": 1048576,
+          "maxConfirmMs": 310,
+          "memorySwitchHttp": 200,
+          "playerMode": "remembered",
+          "encodedMemory": true,
+          "plainBytes": 1116802,
+          "failure": null,
+          "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+        },
+        {
+          "fixture": "terrain-display-map.json",
+          "mapMode": "mythic",
+          "hexes": 206,
+          "reachable": 206,
+          "authoredStrokes": 398,
+          "initialBytes": 342309,
+          "confirmedSteps": 410,
+          "requestedSteps": 410,
+          "rememberedAreas": 206,
+          "maxSnapshotBytes": 470601,
+          "capBytes": 1048576,
+          "maxConfirmMs": 280,
+          "memorySwitchHttp": 200,
+          "playerMode": "remembered",
+          "encodedMemory": true,
+          "plainBytes": 738648,
+          "failure": null,
+          "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+        }
+      ]
+    },
+    {
+      "method": "Same-map private JSON in a fresh browser after Worker/database restart, two guests",
+      "result": "passed",
+      "observed": {
+        "fixture": "lake-reentry-map.json",
+        "hexes": 416,
+        "oldRevision": 0,
+        "liveRevision": 9,
+        "confirmedTransitions": 32,
+        "laterPosition": {
+          "q": 6,
+          "r": -4
+        },
+        "rememberedCells": 49,
+        "storageFailureAtomic": true,
+        "workerAndDbRestart": true,
+        "olderPrivateFileReopened": true,
+        "twoGuestLinksPreserved": true,
+        "exactGuestProjectionsPreserved": true,
+        "retiredLinksStillRevoked": true,
+        "environment": "Built Sites Worker/static assets, SQLite D1 interface with real migrations, Chromium 1120x720 and 420x700"
+      }
+    },
+    {
+      "method": "Actual Classic profile checkboxes and saved Mythic map, portrait Chromium",
+      "result": "passed",
+      "observed": [
+        {
+          "mode": "knave",
+          "master": {
+            "width": 420,
+            "height": 820
+          },
+          "guest": {
+            "width": 420,
+            "height": 820
+          },
+          "enabled": true,
+          "sameProjection": true
+        },
+        {
+          "mode": "crows",
+          "master": {
+            "width": 420,
+            "height": 820
+          },
+          "guest": {
+            "width": 420,
+            "height": 820
+          },
+          "enabled": true,
+          "sameProjection": true
+        },
+        {
+          "mode": "mythic",
+          "master": {
+            "width": 420,
+            "height": 820
+          },
+          "guest": {
+            "width": 420,
+            "height": 820
+          },
+          "enabled": true,
+          "sameProjection": true
+        }
+      ]
+    },
+    {
+      "method": "F2.1 remembered and legacy-room behavioral checks",
+      "result": "failed",
+      "findings": [
+        "VTT2-REV-01",
+        "VTT2-REV-02",
+        "VTT2-REV-03",
+        "VTT2-REV-04"
+      ]
+    },
+    {
+      "command": "npm run check",
+      "result": "running at checkpoint"
+    }
+  ],
+  "findings": [
+    {
+      "id": "VTT2-REV-01",
+      "severity": "blocking",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT-AC04",
+        "VTT-AC07"
+      ],
+      "title": "Удаление возвращает вручную скрытую точку",
+      "reproduction": "В комнате видно подземелье в (0,0). Увести отряд в (4,0), включить «Сейчас и ранее», скрыть подземелье и удалить его в редакторе за пределами обзора.",
+      "observed": "Гость видел подземелье в памяти, после «Скрыть» перестал, после удаления снова получает прежнее подземелье. Отряд остался в (4,0).",
+      "expected": "В обоих режимах скрытый объект остаётся скрытым при удалении или замене вне обзора. Операция редактора сама по себе не отменяет явное скрытие.",
+      "cause": "Редактирование убирает override для отсутствующей текущей цели, а память хранит снимок. Гостевой вывод перестаёт его фильтровать.",
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:39–47",
+        "scripts/vtt-preview/map-memory.mjs:14–17,35–39"
+      ],
+      "evidence_key": "hidden"
+    },
+    {
+      "id": "VTT2-REV-02",
+      "severity": "blocking",
+      "requirements": [
+        "VTT2-R02",
+        "VTT-AC07"
+      ],
+      "title": "Удалённый участок реки остаётся при повторном наблюдении",
+      "reproduction": "У обоих гексов (0,0) и (1,0) есть общий береговой штрих. Пройти оба, удалить реку вне обзора, снова прийти в (1,0), оставив включённым «Сейчас и ранее».",
+      "observed": "Старая река видна после первого наблюдения её ребра и исчезает только после дополнительного посещения (0,0).",
+      "expected": "Первое разрешённое повторное наблюдение общего ребра удаляет его устаревший штрих, без необходимости зайти в соседний гекс.",
+      "cause": "Один участок сохранён в двух наблюдениях, а обновляется только запись текущего гекса. При слиянии оставшаяся копия попадает на карту.",
+      "source": [
+        "scripts/vtt-preview/routes.mjs:245–304",
+        "scripts/vtt-preview/map-memory.mjs:12–17,35–39"
+      ],
+      "evidence_key": "river"
+    },
+    {
+      "id": "VTT2-REV-03",
+      "severity": "blocking",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT-AC04",
+        "VTT-AC07"
+      ],
+      "title": "Игрок не может добраться до дальней части карты памяти",
+      "reproduction": "В Classic на 416 гексах включить «Сейчас и ранее», пройти от (0,0) до (9,2), попробовать подвинуть карту или изменить масштаб у гостя.",
+      "observed": "На 96-м переходе два гостя на 1120×720 и 420×700 получили гекс (0,0) в памяти, но он за пределами SVG. Перетаскивание, колесо и клавиатура оставляют рамку прежней, подсказок навигации нет.",
+      "expected": "Игрок может увидеть ранее открытый или явно показанный мастером объект за текущим кадром. Навигация гостя опирается только на разрешённую проекцию.",
+      "cause": "Гостевой кадр всегда следует за отрядом с фиксированным размером. Управление просмотром установлено только мастеру.",
+      "source": [
+        "scripts/vtt-preview/ui.mjs:61–73,88–90,107–149"
+      ],
+      "evidence_key": "browser.cameraTrial"
+    },
+    {
+      "id": "VTT2-REV-04",
+      "severity": "blocking",
+      "requirements": [
+        "VTT2-R03",
+        "VTT2-R04",
+        "VTT2-R06",
+        "VTT-AC06"
+      ],
+      "title": "В комнате первого выпуска после импорта старого JSON выбираются только гексы",
+      "reproduction": "Создать Classic seed 42 под Worker выпуска PR №523, сохранить приватный JSON, затем открыть его в чистом браузере под проверяемым Worker. Включить выделение и нажать на точку.",
+      "observed": "Ссылка и карта восстановлены. Все 12 точек и 92 штриха остаются без идентификаторов видимости, при клике на точку выбран только hex:0,0. Объекты также лишены отдельных статусов.",
+      "expected": "После восстановления старой комнаты можно выбрать точку, дорогу и реку на актуальной карте и изменить видимость, сохраняя комнату, ссылки и подтверждённую сцену.",
+      "cause": "Проверка старого файла читает подтвержденный снимок, но не обновляет ключи экземпляров старых объектов. Избиратель игнорирует объекты без ключей.",
+      "source": [
+        "scripts/vtt-sites/worker.mjs:138–150",
+        "scripts/vtt-preview/room-model.mjs:282–311",
+        "src/App.tsx:16657–16680,18692–18698"
+      ],
+      "evidence_key": "legacy"
+    }
+  ],
+  "behavioral_observations": {
+    "capacity": [
+      {
+        "fixture": "lake-reentry-map.json",
+        "mapMode": "classic",
+        "hexes": 416,
+        "reachable": 416,
+        "authoredStrokes": 566,
+        "initialBytes": 506303,
+        "confirmedSteps": 830,
+        "requestedSteps": 830,
+        "rememberedAreas": 416,
+        "maxSnapshotBytes": 699096,
+        "capBytes": 1048576,
+        "maxConfirmMs": 310,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 1116802,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      },
+      {
+        "fixture": "terrain-display-map.json",
+        "mapMode": "mythic",
+        "hexes": 206,
+        "reachable": 206,
+        "authoredStrokes": 398,
+        "initialBytes": 342309,
+        "confirmedSteps": 410,
+        "requestedSteps": 410,
+        "rememberedAreas": 206,
+        "maxSnapshotBytes": 470601,
+        "capBytes": 1048576,
+        "maxConfirmMs": 280,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 738648,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      }
+    ],
+    "standard": {
+      "mode": "production-https",
+      "editorOrigin": true,
+      "separateMasterAndPlayerOrigins": true,
+      "productionEntry": true,
+      "confirmedMove": true,
+      "roomRestart": true,
+      "samePlayerLink": true,
+      "authorisedProjectionAfterRestart": true,
+      "publicBundleSecretFree": true,
+      "isolatedRooms": true,
+      "sameMapEditorRecovery": true,
+      "linkedEditorTabsIsolated": true,
+      "privateMasterFileReopened": true,
+      "failedNewGameKeepsExistingRoom": true,
+      "delayedNewGameKeepsImportedEditorIndependent": true,
+      "delayedNewGameReservationReleased": true,
+      "copiedTabPreservesPendingPrivateImport": true,
+      "freshEditorFollowsExplicitImport": true,
+      "explicitGameOutranksEarlierFailedRecovery": true,
+      "firstExpiredReservationKeepsMapAcrossTabs": true,
+      "lostEditReplyRestoresCommittedMap": true,
+      "lostEditRequestKeepsConfirmedMap": true,
+      "competingProposalSurvivesRejectedEdit": true,
+      "secondEditorWaitsForActiveEdit": true,
+      "staleEditorCannotOverwriteMap": true,
+      "rejectedEditKeepsRoomAccessible": true,
+      "lostRejectionUsesCompactRecovery": true,
+      "pendingEditOfflineReadOnly": true,
+      "olderSavePreservesLatestTurn": true,
+      "originalInvitationForTwoPlayers": true,
+      "invalidSaveKeepsMap": true,
+      "from": "0,1",
+      "to": "0,0"
+    },
+    "browser": [
+      {
+        "cameraTrial": {
+          "atTransition": 96,
+          "issues": [
+            {
+              "viewport": {
+                "width": 1120,
+                "height": 720
+              },
+              "rememberedCell": "0,0",
+              "position": "9,2",
+              "viewBox": "124.97422611928562 -176 720 520",
+              "outside": true,
+              "unchangedAfterDragWheelKey": true,
+              "fitUnavailable": true
+            },
+            {
+              "viewport": {
+                "width": 420,
+                "height": 700
+              },
+              "rememberedCell": "0,0",
+              "position": "9,2",
+              "viewBox": "124.97422611928562 -176 720 520",
+              "outside": true,
+              "unchangedAfterDragWheelKey": true,
+              "fitUnavailable": true
+            }
+          ]
+        }
+      },
+      {
+        "largeClassic": {
+          "confirmed": 830,
+          "hexes": 416,
+          "storedBytes": 699097,
+          "memoryPresent": true
+        }
+      }
+    ],
+    "legacy": {
+      "base": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+      "sameLink": true,
+      "unselectableRoutes": 92,
+      "unselectablePois": 12,
+      "selectionAfterClick": [
+        "hex:0,0"
+      ]
+    },
+    "profiles": [
+      {
+        "mode": "knave",
+        "master": {
+          "width": 420,
+          "height": 820
+        },
+        "guest": {
+          "width": 420,
+          "height": 820
+        },
+        "enabled": true,
+        "sameProjection": true
+      },
+      {
+        "mode": "crows",
+        "master": {
+          "width": 420,
+          "height": 820
+        },
+        "guest": {
+          "width": 420,
+          "height": 820
+        },
+        "enabled": true,
+        "sameProjection": true
+      },
+      {
+        "mode": "mythic",
+        "master": {
+          "width": 420,
+          "height": 820
+        },
+        "guest": {
+          "width": 420,
+          "height": 820
+        },
+        "enabled": true,
+        "sameProjection": true
+      }
+    ],
+    "recovery": {
+      "fixture": "lake-reentry-map.json",
+      "hexes": 416,
+      "oldRevision": 0,
+      "liveRevision": 9,
+      "confirmedTransitions": 32,
+      "laterPosition": {
+        "q": 6,
+        "r": -4
+      },
+      "rememberedCells": 49,
+      "storageFailureAtomic": true,
+      "workerAndDbRestart": true,
+      "olderPrivateFileReopened": true,
+      "twoGuestLinksPreserved": true,
+      "exactGuestProjectionsPreserved": true,
+      "retiredLinksStillRevoked": true,
+      "environment": "Built Sites Worker/static assets, SQLite D1 interface with real migrations, Chromium 1120x720 and 420x700"
+    },
+    "hidden": {
+      "remembered": [
+        "Подземелье"
+      ],
+      "hidden": [],
+      "afterDeletion": [
+        "Подземелье"
+      ],
+      "position": {
+        "q": 4,
+        "r": 0
+      },
+      "expectedAfterDeletion": [],
+      "revision": 5
+    },
+    "river": {
+      "remembered": [
+        "river"
+      ],
+      "firstReobservation": [
+        "river"
+      ],
+      "secondReobservation": [],
+      "expectedAtFirstReobservation": [],
+      "currentMode": "remembered"
+    }
+  },
+  "inherited_stale_map_note": [
+    {
+      "version": "released_base",
+      "originalFileBeforeEdit": 200,
+      "sameOlderFileAfterEdit": 409,
+      "currentMapAfterEdit": 200,
+      "oldResponse": {
+        "code": "different-map",
+        "error": "The room belongs to another map"
+      }
+    },
+    {
+      "version": "candidate",
+      "originalFileBeforeEdit": 200,
+      "sameOlderFileAfterEdit": 409,
+      "currentMapAfterEdit": 200,
+      "oldResponse": {
+        "code": "different-map",
+        "error": "The room belongs to another map"
+      }
+    }
+  ],
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/score-assessment.json",
+  "limitations": [
+    "Chromium и собранный Sites Worker с локальным SQLite через интерфейс D1. Задержки и квоты боевого размещения не проверялись.",
+    "Правило промежуточного рельефа VTT2-Q02 отложено владельцем и в данную приёмку не входит. Общее решение о выпуске отдельно.",
+    "Проверен случай старого файла при неизменной редакции карты. Дополнительно перепроверено унаследованное ограничение: если изменилась сама редакция карты, прежний приватный файл получает 409 и в базовом Worker, и в кандидате; актуальная редакция продолжается. Ограничение выделено отдельно, чтобы не считать его новой регрессией этого PR.",
+    "Проверка по достаточным для вердикта сценариям; отдельную совместную приёмку после исправлений и добавления рельефа предстоит выполнить."
+  ],
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/guest-camera-0.jpg",
+      "blob_sha": "7d86eae1de0665a1524bcb3abc6e95b86b93846e"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/guest-camera-1.jpg",
+      "blob_sha": "10356da8f247a77c25057adae9027850063475d7"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/legacy-private-selection.jpg",
+      "blob_sha": "124d291a60c96a54924f5a084a4d9fa5915b213a"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/portrait-crows-master.jpg",
+      "blob_sha": "d5b7f2eb47cadbf788885531a636df459821232b"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/portrait-knave-master.jpg",
+      "blob_sha": "d5b7f2eb47cadbf788885531a636df459821232b"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/review/portrait-mythic-master.jpg",
+      "blob_sha": "59abb86dea9894acb098e39eb1ad2d6485a84a7a"
+    }
+  ]
+}
