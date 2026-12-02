@@ -16,7 +16,7 @@ D&D 5e и OSE: сохраняются имя и тип перенесённог�
 
 ## Reddit — расширение годового исследования
 
-В отдельном помесячном и годовом пересчёте **154 пары — подтверждённый минимум текущего типизированного среза**, у HexCrawl.ru одна проба. Исторические свидетельства r/osr, r/rpg и r/mapmaking дали ещё 35 пар после проверки действий и общего дедупа. [Таблицы](reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-summary.json) · [Сверка r/rpg и r/mapmaking](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-rpg-mapmaking-legacy-roles-104319-coverage.json).
+В отдельном пересчёте **156 подтверждённых пар за год и 18 за ноябрь**. Это минимум по типизированной части корпуса. У HexCrawl.ru одна независимая проба. После проверки двух ноябрьских сообщений Worldographer и GIMP получили по ещё одному автору. [Таблицы](reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-mapmaking-november-roles-104539-summary.json) · [Свидетельства](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-mapmaking-november-roles-104539-coverage.json).
 
 При переносе исторических событий потерялась роль автора. Из 308 пар 21 относится к создателям инструментов. После поправки на аффилированность остаётся 287 пар до проверки советов и неоднозначных строк. HexCrawl.ru — 1 независимая проба. [Сверка строк](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-baseline-provenance-103237-audit.json) · [Месяцы и год](reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-baseline-provenance-103237-ranks.json).
 
