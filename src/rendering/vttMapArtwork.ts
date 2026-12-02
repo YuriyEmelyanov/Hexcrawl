@@ -3,6 +3,7 @@ export type RoomArtwork = {
   rotated: boolean;
   proposal: number | null;
   proposedRoute?: number[];
+  rememberedKeys?: readonly string[];
   cells: {q: number; r: number; biome?: string | null; water?: string | null}[];
   routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number}[];
   marks: {kind: keyof typeof markLabels; x: number; y: number}[];
@@ -64,6 +65,7 @@ export function createRoomArtwork(
 
   function drawTerrain(next: RoomArtwork, prefix: string) {
     const occupied = new Set(next.pois.map(key));
+    const remembered = new Set(next.rememberedKeys);
     const cells = next.cells.map(cell => {
       const terrain = cell.water ?? cell.biome;
       const engraving = terrain ? engravingFor(terrain) : undefined;
@@ -93,6 +95,11 @@ export function createRoomArtwork(
         const {size, bounds} = cell.engraving;
         group.append(shape('image', {href: `/terrain/engravings/${cell.id}.png`,
           'data-engraving': cell.id, ...engravingLayout(size, bounds, x, y, HEX_SIZE, next.rotated)}));
+      }
+      if (remembered.has(k)) {
+        // Tint the terrain while leaving separately revealed map objects readable.
+        group.append(shape('polygon', {points, fill: '#192934', 'fill-opacity': .24,
+          'data-remembered-fog': k, 'pointer-events': 'none', 'aria-hidden': 'true'}));
       }
       return group;
     });

@@ -653,6 +653,8 @@ try {
     await master.screenshot({path: join(evidenceDir, 'visibility-legend-master.jpg'), quality: 79});
     const artwork = page => page.locator('[data-room-layer]').evaluate(layer => ({
       cells: [...layer.querySelectorAll('[data-cell]')].map(el => [el.dataset.cell, el.getAttribute('fill'), el.getAttribute('points')]),
+      rememberedFog: [...layer.querySelectorAll('[data-remembered-fog]')].map(el =>
+        [el.dataset.rememberedFog, getComputedStyle(el).fill, getComputedStyle(el).fillOpacity]),
       textures: [...layer.querySelectorAll('[data-terrain-blend]')].map(el => el.getAttribute('href')),
       routes: [...layer.querySelectorAll('[data-route-kind]')].map(el => [el.dataset.routeKind, el.getAttribute('points'), el.getAttribute('stroke')]),
       points: [...layer.querySelectorAll('[data-poi]')].map(el => [el.dataset.poi, el.querySelector('image').getAttribute('href')]),
@@ -667,8 +669,13 @@ try {
     await master.locator('[data-vtt-player-projection="ready"]').waitFor();
     assert.equal(await master.locator('polygon.hex:not(.candidate)').count(), 0, 'master artwork is removed during guest view');
     assert.equal(await master.locator('[data-vtt-object]').count(), 0);
-    assert.deepEqual(await artwork(master), await artwork(player));
-    assert.deepEqual(await artwork(master), await artwork(routeGuest));
+    const rememberedArtwork = await artwork(master);
+    assert.ok(projection.rememberedKeys.length, 'the room includes previously seen terrain');
+    assert.deepEqual(rememberedArtwork.rememberedFog,
+      projection.rememberedKeys.map(key => [key, 'rgb(25, 41, 52)', '0.24']),
+      'the terrain overlay matches the remembered hexes only');
+    assert.deepEqual(rememberedArtwork, await artwork(player));
+    assert.deepEqual(rememberedArtwork, await artwork(routeGuest));
     assert.deepEqual(await camera(), masterCamera);
     await master.screenshot({path: join(evidenceDir, 'eyes-of-players-master.jpg'), quality: 79});
     await routeGuest.screenshot({path: join(evidenceDir, 'eyes-of-players-guest.jpg'), quality: 78});
@@ -676,7 +683,10 @@ try {
     await expectMode('current', false);
     await master.locator('[data-vtt-player-projection="ready"]').waitFor();
     assert.equal(await master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"]`).count(), 0);
-    assert.deepEqual(await artwork(master), await artwork(player));
+    const currentArtwork = await artwork(master);
+    assert.deepEqual(currentArtwork.rememberedFog, [], 'Current shows no remembered terrain overlay');
+    assert.deepEqual(currentArtwork, await artwork(player));
+    assert.deepEqual(currentArtwork, await artwork(routeGuest));
     await viewButton.click();
     assert.ok(await master.locator('polygon.hex:not(.candidate)').count());
     assert.deepEqual(await camera(), masterCamera);
