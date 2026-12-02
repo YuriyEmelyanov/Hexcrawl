@@ -3,7 +3,7 @@
   "task_id": "HX-RSR-001",
   "role": "research_agent",
   "run_id": "2026-12-02-reddit-worldbuilding-resume9-164619",
-  "status": "active",
+  "status": "checkpoint_released",
   "owner": "HX-RSR-001",
   "branch": "agent-operations",
   "base_sha": "7652c56ccc43ee47355246268fed984ea6e8a5f9",
@@ -33,5 +33,29 @@
         "reason": "Explicitly kept last."
       }
     ]
-  }
+  },
+  "released_at": "2026-12-02T16:49:58.869Z",
+  "completed_at": "2026-12-02T16:49:58.869Z",
+  "execution_running": false,
+  "no_writing_processes_running": true,
+  "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume9-164619.json",
+  "result_commit_sha": "901aecb745d20ef6d9b8e4de6c8d02868baf9767",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-comparison.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume9-164619.json"
+  ],
+  "last_successful_step": "Closed available November posts; screened 291 posts and 694 new unique comments.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/comments/search",
+    "safe_locator": "subreddit=worldbuilding, before=1795902011"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "posts completed; comment source checkpoint after substantive progress",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "exact_continuation": "worldbuilding comments before=1795902011; posts complete; keep r/DnD last."
 }
