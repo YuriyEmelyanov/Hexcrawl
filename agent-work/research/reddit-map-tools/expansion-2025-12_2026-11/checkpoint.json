@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T20:43:42.659Z",
+  "as_of": "2026-12-02T20:46:43.850Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -812,11 +812,11 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_posts_timeout_comments_complete",
+      "new_period_status": "november_posts_persistent_invalid_response_comments_complete",
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-      "status_detail": "Доступные записи ноября проверены; полнота не заявлена. Точные ошибки и курсоры сохранены в общей контрольной точке.",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json",
+      "status_detail": "Комментарии закрыты (93). Две повторные попытки постов до первой страницы вернули пустой не-JSON-ответ; точная ошибка и курсор сохранены.",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-resume2-204543-source-check.json",
       "posts_resume_before_epoch": 1796083200
     },
     {
@@ -1716,17 +1716,17 @@
   "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-coverage.json",
   "latest_hexroll_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
   "latest_dmacademy_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
-  "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json",
+  "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-resume2-204543-source-check.json",
   "latest_dndnext_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-source-check.json",
   "latest_fantasygrounds_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-coverage.json",
   "latest_owlbearrodeo_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-140443-coverage.json",
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
-    "subreddit": "DnDBehindTheScreen",
+    "subreddit": "dndnext",
     "action": "continue_posts",
-    "posts_before_epoch": 1796083200,
-    "comments_complete": true,
-    "reason": "r/DMAcademy закрыт; следующий незавершённый по очереди, r/DnD остаётся последним."
+    "posts_before_epoch": 1795462350,
+    "comments_before_epoch": 1795752200,
+    "reason": "r/DnDBehindTheScreen повторно заблокирован до первой страницы; переходим к следующему разрешённому срезу, r/DnD остаётся последним."
   },
   "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json"
 }
