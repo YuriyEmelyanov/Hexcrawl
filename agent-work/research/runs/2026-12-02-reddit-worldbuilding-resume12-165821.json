@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-worldbuilding-resume12-165821",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "stage": "r/worldbuilding comments continuation",
+  "run_started_at": "2026-12-02T16:58:37.527Z",
+  "completed_at": "2026-12-02T17:03:01.140Z",
+  "completion_condition": "Substantive cursor advance and all returned comments screened.",
+  "selection": {
+    "chosen": "r/worldbuilding comments continuation",
+    "why": "First incomplete non-r/DnD priority with >20 minutes remaining.",
+    "alternatives": [
+      {
+        "stage": "imaginarymaps",
+        "reason": "Worldbuilding continued returning data."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly last."
+      }
+    ]
+  },
+  "last_successful_step": "Screened 100 new unique comments; no topical or registry-name candidates.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/comments/search",
+    "safe_locator": "subreddit=worldbuilding, before=1795821345"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Substantive comment progress saved at source timeout.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume12-165821-comparison.json"
+  ],
+  "material_result": {
+    "new_unique_comments_screened": 100,
+    "candidates_reviewed": 0,
+    "qualified_pairs_added": 0,
+    "registry_tools_added": 0,
+    "new_comment_cursor": 1795821345
+  },
+  "ranking_impact": "none",
+  "registry_impact": "none",
+  "needs_owner_action": false,
+  "exact_continuation": "worldbuilding comments before=1795821345; posts complete; keep r/DnD last.",
+  "r_DnD_touched": false,
+  "automation_health": {
+    "end": {
+      "checked_at": "2026-12-02T17:02:14.160Z",
+      "research": {
+        "automation_id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule_status": "active",
+        "recorded_status": "in_progress"
+      },
+      "team": {
+        "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule_status": "active",
+        "recorded_status": "in_progress"
+      }
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}
