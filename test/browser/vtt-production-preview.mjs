@@ -184,6 +184,29 @@ try {
     (document.querySelector('[data-vtt-position]')?.textContent ??
       document.querySelector('#position')?.value) === position, expected);
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
+  // F22-R02: the painted river and road overlap in hex 0,0 at this point.
+  // The river is closer to the pointer even though the road is painted above it.
+  const chooseObjects = master.locator('[data-vtt-visibility-select]');
+  const overlap = {x: 808, y: 464};
+  const overlapRiver = master.locator('[data-vtt-selected="river:1:0,28_24d249,14"]');
+  await chooseObjects.click();
+  await master.mouse.click(overlap.x, overlap.y);
+  assert.ok(await overlapRiver.count(), 'overlapping strokes select the nearest river');
+  assert.equal(await master.locator('[data-vtt-selected^="road:"]').count(), 0);
+  await mkdir(evidenceDir, {recursive: true});
+  await master.screenshot({path: join(evidenceDir, 'nearest-overlap-river.jpg'), quality: 85});
+  const masterTouch = await masterContext.newCDPSession(master);
+  await masterTouch.send('Emulation.setTouchEmulationEnabled', {enabled: true});
+  try {
+    await masterTouch.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [overlap]});
+    await masterTouch.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    await overlapRiver.first().waitFor({state: 'detached'});
+    assert.equal(await master.locator('[data-vtt-selected]').count(), 0, 'a repeat tap clears the same stroke');
+  } finally {
+    await masterTouch.send('Emulation.setTouchEmulationEnabled', {enabled: false});
+    await masterTouch.detach();
+  }
+  await chooseObjects.click();
   const toolbarColor = page => page.locator('.map-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
   assert.equal(await toolbarColor(player), await toolbarColor(master), 'guest and master use the same map panel style');
   assert.equal(await player.locator('[data-vtt-player-view], [data-vtt-map-edit]').count(), 0);

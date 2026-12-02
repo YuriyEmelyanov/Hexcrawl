@@ -16122,7 +16122,7 @@ export function App() {
   const vttStartHex = vttAvailable && selectedHex && positionedHexes.hexes.some(h => h.key === hexKey(selectedHex) && h.kind !== 'candidate')
     ? selectedHex : null;
 
-  const vttRouteStrokes = () => mapSvgRef.current?.querySelectorAll<SVGGeometryElement>(
+  const vttRouteStrokes = () => mapSvgRef.current?.querySelectorAll<SVGPolylineElement | SVGLineElement>(
     '.rivers-layer > polyline.river-polyline, .rivers-layer > .river-direction-arrow, .rivers-layer > .river-rapid-mark, .roads-layer .road-line, .roads-layer .trail-line, .roads-layer .bridge-rail, .roads-layer .trail-ferry-mark'
   );
   const vttRouteSectionKey = (object: 'road' | 'river', id: string | number, section?: string | null) =>
@@ -18797,7 +18797,9 @@ export function App() {
     }
     const pointer = new DOMPoint(event.clientX, event.clientY);
     const strokes = vttRouteStrokes();
-    // Walk foreground strokes first and let SVG account for dash gaps and transforms.
+    let closestTarget: string | undefined;
+    let closestDistance = Infinity;
+    // SVG filters painted hits. Foreground order breaks only equal-distance ties.
     for (const stroke of Array.from(strokes ?? []).reverse()) {
       const matrix = stroke.getScreenCTM();
       if (!matrix || !stroke.isPointInStroke(pointer.matrixTransform(matrix.inverse()))) continue;
@@ -18807,12 +18809,28 @@ export function App() {
       const target = vttView.routes?.some(route => route.visibilityKey === key) ? key
         : vttView.routes?.some(route => route.visibilityKey === legacy) ? legacy
         : undefined;
-      if (target) {
-        toggleVttSelection(target);
-        return;
+      if (!target) continue;
+      const points = stroke instanceof SVGPolylineElement ? Array.from(stroke.points)
+        : [{x: stroke.x1.baseVal.value, y: stroke.y1.baseVal.value},
+           {x: stroke.x2.baseVal.value, y: stroke.y2.baseVal.value}];
+      if (points.length < 2) continue;
+      let start = new DOMPoint(points[0].x, points[0].y).matrixTransform(matrix);
+      for (const {x, y} of points.slice(1)) {
+        const end = new DOMPoint(x, y).matrixTransform(matrix);
+        const dx = end.x - start.x, dy = end.y - start.y;
+        const px = pointer.x - start.x, py = pointer.y - start.y;
+        const along = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+        const distance = (px - along * dx) ** 2 + (py - along * dy) ** 2;
+        // Ignore rounding noise for coincident strokes in screen coordinates.
+        if (distance + 1e-8 < closestDistance) {
+          closestDistance = distance;
+          closestTarget = target;
+        }
+        start = end;
       }
     }
-    if (coord) toggleVttSelection('hex:' + coord);
+    if (closestTarget) toggleVttSelection(closestTarget);
+    else if (coord) toggleVttSelection('hex:' + coord);
   };
   const vttRouteStrokeStyle = (route: RoomArtwork['routes'][number]) =>
     route.kind === 'trail' && !route.solid
