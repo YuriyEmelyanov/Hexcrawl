@@ -66,9 +66,7 @@
     "Остров за проливом и архипелаг — следующие самостоятельные этапы родительской задачи."
   ],
   "open_question_ids": [
-    "MARINE-Q07",
     "MARINE-Q10",
-    "MARINE-Q11",
     "MARINE-Q01",
     "MARINE-Q05",
     "MARINE-Q06"
@@ -134,6 +132,44 @@
         "D3-AC02"
       ],
       "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "status": "resolved",
+      "selected_option": "A",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Остров необязателен",
+      "interpretation": "Морской ход может законно создать только море даже при наличии места под остров. Отсутствие острова не создаёт ошибку и само по себе не вызывает новый бросок.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q11",
+      "status": "resolved",
+      "selected_option": "A",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Содержимое островов",
+      "interpretation": "К сформированному острову применяются действующие правила Classic для биомов, случайных POI, озёр, рек и сухопутных путей. Пролив не превращается в сушу ради соединения объектов.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "status": "resolved",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Случайные POI и связанные механики",
+      "interpretation": "Частичный ответ о случайных POI дополнен общим правилом Classic. Отдельных таблиц островного наполнения нет.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
     }
   ],
   "decisions": [
@@ -187,6 +223,38 @@
         "D3-R03",
         "D3-AC02"
       ]
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "status": "resolved",
+      "selected_option": "A",
+      "interpretation": "Морской ход может законно создать только море даже при наличии места под остров. Отсутствие острова не создаёт ошибку и само по себе не вызывает новый бросок.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q11",
+      "status": "resolved",
+      "selected_option": "A",
+      "interpretation": "К сформированному острову применяются действующие правила Classic для биомов, случайных POI, озёр, рек и сухопутных путей. Пролив не превращается в сушу ради соединения объектов.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "status": "resolved",
+      "interpretation": "Частичный ответ о случайных POI дополнен общим правилом Classic. Отдельных таблиц островного наполнения нет.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
     }
   ],
   "ui_preview_pending": true,
@@ -194,8 +262,8 @@
   "ready_for_development": false,
   "next_role": "business_analyst",
   "next_role_after_answers": "business_analyst",
-  "next_step": "Зафиксировать ответы MARINE-R03, затем после завершения VTT подготовить чистовую спецификацию.",
-  "updated_at": "2026-12-01T16:52:38.579Z",
+  "next_step": "После VTT сверить оставшиеся развилки Q10/Q01/Q05/Q06, затем включить принятые решения Q07/Q08/Q11 в чистовую спецификацию.",
+  "updated_at": "2026-12-02T09:31:47.759Z",
   "ui_preview_status": "presented_proposal",
   "ui_preview": {
     "version": "D1.1-ui",

@@ -3,7 +3,7 @@
   "task_id": "HX-BL-064",
   "stage_id": "MARINE-START",
   "round_id": "MARINE-R03",
-  "status": "prepared_for_owner",
+  "status": "partially_answered",
   "created_at": "2026-12-01T16:52:38.579Z",
   "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
   "earlier_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
@@ -30,11 +30,15 @@
         "basis": "A ближе к обычной генерации озёр и оставляет естественное разнообразие. Числа исходного броска озёр относятся к сухопутным биомам; островная частота нуждается в проверке на геометрии моря."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
       "dependent_requirements": [
         "D3-R03",
         "D3-AC03"
-      ]
+      ],
+      "answer_source": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
+      "selected_option": "A",
+      "status": "resolved",
+      "interpretation": "Морской ход может законно создать только море даже при наличии места под остров. Отсутствие острова не создаёт ошибку и само по себе не вызывает новый бросок."
     },
     {
       "question_id": "MARINE-Q10",
@@ -86,11 +90,15 @@
         "basis": "A использует действующую географию и сохраняет непротиворечивость карты. Биом по явному выбору мастера либо обычной автогенерации с учётом соседнего берега, когда он доступен."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
       "dependent_requirements": [
         "D3-R04",
         "D3-AC04"
-      ]
+      ],
+      "answer_source": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
+      "selected_option": "A",
+      "status": "resolved",
+      "interpretation": "К сформированному острову применяются действующие правила Classic для биомов, случайных POI, озёр, рек и сухопутных путей. Пролив не превращается в сушу ради соединения объектов."
     }
   ],
   "prior_still_open_question_ids": [
@@ -105,5 +113,13 @@
   },
   "deferred_question_ids": [
     "MARINE-Q02"
-  ]
+  ],
+  "open_question_ids": [
+    "MARINE-Q10",
+    "MARINE-Q01",
+    "MARINE-Q05",
+    "MARINE-Q06"
+  ],
+  "last_answer_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
+  "updated_at": "2026-12-02T09:31:47.759Z"
 }

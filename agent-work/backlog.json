@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T09:29:06.402Z",
+  "updated_at": "2026-12-02T09:31:47.759Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2796,7 +2796,7 @@
       "score_weight_share": 0.17391304347826086,
       "requirements": [
         "В Classic мастер может начать региональную карту в открытом море и продолжать построение с морской стороны, даже когда рядом нет суши.",
-        "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом.",
+        "При продолжении моря вдоль берега допустима связная акватория без острова. Если остров появился, его сухопутное содержимое следует обычным правилам Classic.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем."
       ],
       "acceptance_outline": [
@@ -2806,11 +2806,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "После завершения HX-BL-078 аналитик продолжает HX-BL-064 по D3. Зафиксировать ответы оставшихся вопросов MARINE-R03 и подготовить чистовую спецификацию.",
+      "next_step": "После завершения HX-BL-078 аналитик переносит решения Q07/Q08/Q11 и доводит оставшиеся Q10/Q01/Q05/Q06 в прибрежной спецификации.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-01T16:52:38.579Z",
+      "updated_at": "2026-12-02T09:31:47.759Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2908,9 +2908,7 @@
       "interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/decisions.json",
       "interview_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
       "open_question_ids": [
-        "MARINE-Q07",
         "MARINE-Q10",
-        "MARINE-Q11",
         "MARINE-Q01",
         "MARINE-Q05",
         "MARINE-Q06"
@@ -2952,7 +2950,8 @@
         "status": "reserve_draft_updated",
         "updated_at": "2026-12-02T08:35:24.091Z",
         "next_step": "После завершения HX-BL-078 включить MARINE-RSV-AC03/04 в приёмку D3 вместе с принятыми ответами MARINE-R03."
-      }
+      },
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
     },
     {
       "task_id": "HX-BL-065",
