@@ -1,0 +1,55 @@
+{
+  "task_id": "HX-BL-068",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "fixture_sha256": "7697d53fa3cb2ec2cea888a71239101f7011646f43935090ae40911a870cbd62",
+  "control": "Ordinary Classic generation. No Great Lake profile exists in this build.",
+  "candidate": {
+    "q": 4,
+    "r": -6
+  },
+  "size_category": "locality",
+  "land_height_biome_coastal": "default auto",
+  "render_harness": "Imported original JSON, selected locality and called the actual App generateAt handler; no extra call to the RNG-consuming buildGenerationOptions",
+  "runs": 2,
+  "same_result": true,
+  "before": {
+    "sha256": "1c057fdfba2bc80a85127ce8a1455ddc6482051b86528395367b961801c9f359",
+    "world_seed": 42,
+    "streams": {
+      "geography": 3497367774,
+      "poi": 2142906155
+    },
+    "regions": 6,
+    "candidate_count": 42,
+    "rivers": 4,
+    "roads": 5
+  },
+  "after": {
+    "sha256": "44b621b85fb58398be556bf55731a53a7dae5a0ee6754fc2489002b9ccd437b6",
+    "world_seed": 42,
+    "streams": {
+      "geography": 1786108055,
+      "poi": 3910530771
+    },
+    "regions": 7,
+    "candidate_count": 45,
+    "rivers": 5,
+    "roads": 6
+  },
+  "new_region": {
+    "id": 7,
+    "target_size": 7,
+    "actual_size": 7,
+    "center": {
+      "q": 3,
+      "r": -6
+    },
+    "anchor": {
+      "q": 4,
+      "r": -6
+    }
+  },
+  "undo_restores_map_and_rng": true,
+  "redo_restores_map_and_rng": true
+}
