@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-TERRAIN",
+  "pr": 527,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/527",
+  "head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "tree_sha": "951c9c935614c62ce38e24a7137510ed9cafb2b7",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
+  "model_version": "1.3-rc8",
+  "publication_authorized": false,
+  "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/verification.json",
+  "status": "terrain_changes_requested",
+  "role": "reviewer",
+  "next_step": "Исправить VTT-TERRAIN-REV-01 в PR №527: использовать rememberedKeys для затемнения запомненных гексов у гостей и в «Глазами игроков». Проверить визуальное до/после на Classic seed 42 и передать новый SHA на независимую приёмку.",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/score-assessment.json",
+  "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-terrain-a74ae22.json",
+  "accepted_sha": null,
+  "awaiting_owner_approval": false,
+  "ci_latest": {
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46950440543",
+    "ci_status": "in_progress",
+    "ci_conclusion": null,
+    "ci_attempt": 2,
+    "full_check": {
+      "tests": 486,
+      "pass": 486,
+      "skipped": 0,
+      "environment": "GitHub Actions",
+      "checked_tree_sha": "951c9c935614c62ce38e24a7137510ed9cafb2b7"
+    },
+    "test_change_summary": {
+      "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+      "head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+      "added": 2,
+      "removed": 0,
+      "modified": 0,
+      "suite": "Node test/vttRoutes.test.mjs",
+      "scenario_risk": "Прямой луч и граница гексов. Подтверждённый маршрут, память, пропавший гекс, редактирование и ручное управление.",
+      "reuse_or_new_reason": "Расширен файл приёмки маршрутов двумя логическими случаями для нового требования. Ни один прежний случай не проверял рельеф и отсутствие преждевременной очистки виденного.",
+      "count_source": "Точный diff main к head. Два новых вызова test в существующем suite.",
+      "ran": {
+        "node_full": {
+          "tests": 486,
+          "pass": 486,
+          "fail": 0,
+          "skipped": 0,
+          "duration_ms": 825879.098099
+        },
+        "node_focused": {
+          "tests": 23,
+          "pass": 23,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "VTT-TERRAIN-REV-01",
+      "severity": "blocking",
+      "criteria": [
+        "T-R05",
+        "T-AC05"
+      ],
+      "title": "Гекс из памяти показан с яркостью текущего обзора",
+      "observed": "В «Сейчас и ранее» ранее увиденный гекс (2,-5) возвращается с полной яркостью. SVG не отличает этот гекс от гексов текущего обзора у обоих гостей и в «Глазами игроков». Сервер выдаёт корректный rememberedKeys.",
+      "expected": "Запомненный гекс отображается с затемнением. После открытия текущим обзором получает обычную яркость. У двух гостей и в «Глазами игроков» вид одинаков.",
+      "reproduction": [
+        "Импортировать test/fixtures/classic-six-regions-seed42.json, выбрать позицию (1,-3), открыть комнату.",
+        "На базе PR526 гекс (2,-5) виден. На проверяемой сборке открыть ту же комнату с прежней гостевой ссылкой либо подтвердить ход в (2,-4) и обратно.",
+        "В режиме «Сейчас» гекса (2,-5) нет. Включить «Сейчас и ранее», сравнить гекс (2,-5) с видимой соседней клеткой (2,-4) на широком и узком экранах и в «Глазами игроков»."
+      ],
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:292–293",
+        "src/rendering/vttMapArtwork.ts:1–10,65–98,148–168",
+        "src/App.tsx:509–521",
+        "scripts/vtt-preview/ui.mjs:386–395"
+      ],
+      "owner_feedback_ref": "agent-work/feedback.json#HX-FB-026",
+      "proof_refs": [
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/remembered-appearance.json",
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/legacy-remembered-0.png",
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/legacy-remembered-1.png",
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/legacy-remembered-master-eyes.png"
+      ],
+      "repair_boundary": "Применить rememberedKeys в общей отрисовке гекса для обоих представлений. Проверить затемнение только запомненной местности и штатный вид текущего гекса, маршрута, токена, дороги, реки и точек. Дополнить существующий браузерный проход на том же сохранении. Согласовать вид с существующей заливкой #192934 с прозрачностью .24 для ранее виденного гекса."
+    }
+  ],
+  "run_id": "2026-12-02-reviewer-HX078-terrain-a74ae22",
+  "generation": 1555,
+  "started_at": "2026-12-02T19:36:52.911Z",
+  "completed_at": "2026-12-02T19:44:23.065Z",
+  "verdict": "changes_requested",
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-a74ae22-fix.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T19:36:48Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T19:44:20Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "limitations": [
+    "Локальная браузерная приёмка использует сборку VTT и тестовую SQLite. Боевой D1 относится к проверке после отдельной публикации.",
+    "В первой попытке браузерный job GitHub остановлен лимитом на проверке восстановления комнат. Сценарий на той же сборке пройден локально. Повторный статус указан отдельно."
+  ],
+  "released": false
+}
