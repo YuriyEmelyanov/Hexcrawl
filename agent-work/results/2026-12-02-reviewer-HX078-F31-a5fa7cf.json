@@ -1,0 +1,131 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "branch": "agent/hx078-vtt-f31",
+  "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "tree_sha": "33c705efdbc46770c531fbff314d0d62a48ceba4",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "publication_authorized": false,
+  "published": false,
+  "role": "reviewer",
+  "run_id": "2026-12-02-reviewer-HX078-F31-a5fa7cf",
+  "status": "changes_requested",
+  "verdict": "changes_requested",
+  "reviewed_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
+  "run_started_at": "2026-12-02T18:00:01.000Z",
+  "stage_started_at": "2026-12-02T18:00:37.241Z",
+  "completed_at": "2026-12-02T18:05:53.542Z",
+  "time_gate_at_start": {
+    "checked_at": "2026-12-02T18:00:37.240Z",
+    "remaining_ms": 3563759,
+    "required_more_than_minutes": 20,
+    "outcome": "first_stage"
+  },
+  "previous_implementation_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-privacy.json",
+  "findings": [
+    {
+      "id": "F31-REV-04",
+      "severity": "blocking",
+      "requirement": "F3-R05",
+      "title": "Повторный перенос откреплённых записей на одном гексе теряет первую запись",
+      "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+      "steps": [
+        "Сохранить S0 с точкой A на 0,1.",
+        "Заменить её на точку B с собственным описанием. Восстановить S0, выбрав сохранение более новых записей.",
+        "Заменить восстановленную A на другую точку C с другим описанием. Снова восстановить S0 с сохранением новых записей."
+      ],
+      "expected": "Закрытые записи B и C видны мастеру отдельно. Старые записи сохраняются при повторном восстановлении. Игрок видит разрешённые данные A.",
+      "observed": "После первого восстановления B находится в списке. После второго сервер возвращает HTTP 200 со списком, содержащим только запись C, хотя B и C имеют разные стабильные ID.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/repeated-detached-records.json"
+    }
+  ],
+  "verified_fixed_findings": [
+    "F31-REV-01",
+    "F31-REV-02",
+    "F31-REV-03"
+  ],
+  "review_ready": false,
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/score-assessment.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/independent-verdict.json",
+  "independent_review": {
+    "kind": "fresh_agent_and_detached_exact_worktree",
+    "validated_targets": 23,
+    "site": "Chromium local HTTPS and SQLite-backed Sites Worker",
+    "full_check_reference": "484 passing on exact SHA in programmer handoff"
+  },
+  "user_walkthrough": {
+    "package_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+    "before_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+    "scenario": "Open the same Classic seed 42 map at 0,1 in the current released Git tree and candidate, on 1120×800 and 390×844.",
+    "desktop": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-desktop.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/guest-card-desktop.jpg"
+    },
+    "narrow": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-mobile.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/guest-card-mobile.jpg"
+    },
+    "increments": [
+      {
+        "text": "Master selects the visible point, separately shares its name or description. Closing removes that field from the live guest view.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/personal-notes-master.jpg"
+        ]
+      },
+      {
+        "text": "Player clicks the monastery and types a personal note. Player JSON opens as known map in editor without access to room controls.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-desktop.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-mobile.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/player-archive-editor.jpg"
+        ]
+      },
+      {
+        "text": "Master imports older JSON: live state opens before confirmation. Choose both policies on the same map, cancel or confirm. Confirmation restores the saved place and preserves invitation and local notes.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/replace-all.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/keep-newer.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/master-restored.jpg"
+        ]
+      }
+    ],
+    "known_limitations": [
+      "Notes persist in the current player browser unless transferred via JSON.",
+      "Local Chromium and locally built Sites Worker with SQLite were exercised; hosted D1 not exercised in this run."
+    ],
+    "shown_in_chat": true,
+    "reviewer_verification": "Визуальные сценарии подтверждены; решение по выпуску заблокировано потерей второй независимой мастерской записи при повторном сохранении.",
+    "prior_visual_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/walkthrough.json",
+    "source_browser_proof": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/player-restored-keep-newer.jpg",
+    "shared_implementation": "Interaction and client UI were unchanged by this follow-up source change. New proof shows the restored guest card on the new exact SHA.",
+    "verified_test_head": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+    "capture_commit": "b2acdca4be735c9adfc0a8500a6a798828ed179b",
+    "show_order": [
+      "Исходная карта и карточка игрока на компьютере и телефоне",
+      "Два способа применить сохранение, пока живая комната остаётся видимой",
+      "Гостевая карточка содержит только прежнее открытое описание; последовательная замена теряет запись на стороне мастера"
+    ]
+  },
+  "release_preview_pending": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T18:00:36.607Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T18:05:52.958Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
+  "next_step": "Исправить потерю мастерских записей при двух заменах на одном гексе. Доказать сохранность обеих записей и отсутствие дублирования при повторном импорте, прежнюю приватность и корректный список мастера."
+}

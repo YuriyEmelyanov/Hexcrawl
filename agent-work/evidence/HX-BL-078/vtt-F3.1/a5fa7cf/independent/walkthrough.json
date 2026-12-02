@@ -1,0 +1,53 @@
+{
+  "package_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "before_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "scenario": "Open the same Classic seed 42 map at 0,1 in the current released Git tree and candidate, on 1120×800 and 390×844.",
+  "desktop": {
+    "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-desktop.jpg",
+    "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/guest-card-desktop.jpg"
+  },
+  "narrow": {
+    "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-mobile.jpg",
+    "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/guest-card-mobile.jpg"
+  },
+  "increments": [
+    {
+      "text": "Master selects the visible point, separately shares its name or description. Closing removes that field from the live guest view.",
+      "frames": [
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/personal-notes-master.jpg"
+      ]
+    },
+    {
+      "text": "Player clicks the monastery and types a personal note. Player JSON opens as known map in editor without access to room controls.",
+      "frames": [
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-desktop.jpg",
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-mobile.jpg",
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/player-archive-editor.jpg"
+      ]
+    },
+    {
+      "text": "Master imports older JSON: live state opens before confirmation. Choose both policies on the same map, cancel or confirm. Confirmation restores the saved place and preserves invitation and local notes.",
+      "frames": [
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/replace-all.jpg",
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/keep-newer.jpg",
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/master-restored.jpg"
+      ]
+    }
+  ],
+  "known_limitations": [
+    "Notes persist in the current player browser unless transferred via JSON.",
+    "Local Chromium and locally built Sites Worker with SQLite were exercised; hosted D1 not exercised in this run."
+  ],
+  "shown_in_chat": true,
+  "reviewer_verification": "Визуальные сценарии подтверждены; решение по выпуску заблокировано потерей второй независимой мастерской записи при повторном сохранении.",
+  "prior_visual_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/walkthrough.json",
+  "source_browser_proof": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/player-restored-keep-newer.jpg",
+  "shared_implementation": "Interaction and client UI were unchanged by this follow-up source change. New proof shows the restored guest card on the new exact SHA.",
+  "verified_test_head": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "capture_commit": "b2acdca4be735c9adfc0a8500a6a798828ed179b",
+  "show_order": [
+    "Исходная карта и карточка игрока на компьютере и телефоне",
+    "Два способа применить сохранение, пока живая комната остаётся видимой",
+    "Гостевая карточка содержит только прежнее открытое описание; последовательная замена теряет запись на стороне мастера"
+  ]
+}
