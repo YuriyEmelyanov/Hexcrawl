@@ -16131,7 +16131,7 @@ export function App() {
     const riverId = stroke.getAttribute('data-river-id');
     const road = stroke.closest('[data-road-id]');
     const roadId = road?.getAttribute('data-road-id');
-    if (riverId) return vttRouteSectionKey('river', riverId, stroke.getAttribute('data-source-edge'));
+    if (riverId) return vttRouteSectionKey('river', riverId, stroke.getAttribute('data-source-edge') ?? stroke.getAttribute('data-vtt-river-edge'));
     if (roadId) return vttRouteSectionKey('road', roadId, road?.getAttribute('data-source-segment') ?? road?.getAttribute('data-vtt-road-segment'));
   };
   const captureVttRoutes = () => {
@@ -18385,7 +18385,7 @@ export function App() {
                   y1={arrow.y1}
                   x2={arrow.x2}
                   y2={arrow.y2}
-                  className="river-direction-arrow" data-river-id={arrow.riverId} data-source-edge={arrow.edgeKey}
+                  className="river-direction-arrow" data-river-id={arrow.riverId} data-vtt-river-edge={arrow.edgeKey}
                   data-vtt-arrow-size={5 * getRiverArrowScale(arrow.fullness)}
                   strokeWidth={1.2 * getRiverArrowScale(arrow.fullness)}
                   markerEnd={`url(#river-arrowhead-${arrow.fullness})`}
@@ -18398,7 +18398,7 @@ export function App() {
                   y1={mark.y1}
                   x2={mark.x2}
                   y2={mark.y2}
-                  className="river-rapid-mark" data-river-id={mark.riverId} data-source-edge={mark.edgeKey}
+                  className="river-rapid-mark" data-river-id={mark.riverId} data-vtt-river-edge={mark.edgeKey}
                   strokeWidth={1.2 * getRiverArrowScale(mark.fullness)}
                 />
               ))}
