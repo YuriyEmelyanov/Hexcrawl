@@ -121,10 +121,18 @@
           "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
           "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
           "finding": "Проигран геометрический контрпример. Ядро 12 миль по сторонам даёт 13,8564 мили между вершинами. Точный 12 mi corner-to-corner не представлен проверенным путём интерфейса."
+        },
+        "latest_scale_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "verified_tree": "50b563eeea539c6b56f3fa075c0766909120447b",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json#PF1-UC-001-L1",
+          "observation": "Сетка 12 между сторонами даёт 13,856406 между вершинами и 124,707658 кв. миль. Для PDF-профиля PF1 нужны 12 между вершинами, 10,392305 между сторонами, 93,530744 кв. миль. Импорт тестовых длины 12 и оси противоположных вершин отклонён; карта остаётся прежней.",
+          "scope": "Подтверждён контрпример и отказ на текущем публичном формате. Другие представления или предусмотренный будущий профиль не проверены."
         }
       },
       "open_checks": [
-        "Проигран геометрический контрпример. Ядро 12 миль по сторонам даёт 13,8564 мили между вершинами. Точный 12 mi corner-to-corner не представлен проверенным путём интерфейса."
+        "Проигран геометрический контрпример. Ядро 12 миль по сторонам даёт 13,8564 мили между вершинами. Точный 12 mi corner-to-corner не представлен проверенным путём интерфейса.",
+        "Остаётся штатный выбор или импорт 12 миль между вершинами, с доказуемой геометрией и привязанным POI."
       ],
       "disposition_reason": "Физический размер и конвенция гекса относятся к карте; это профиль подсистемы, не разрешение менять принятую геометрию.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -2766,5 +2774,6 @@
   },
   "latest_formalization_run_id": "2026-11-27-top20-l1-pf1-corpus-1330",
   "latest_formalization_base_sha": "4eff25018c56f3dd1181c0b3eb736a23b1aaaf4a",
-  "development_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json"
+  "development_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
+  "latest_scale_axis_ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json"
 }

@@ -153,7 +153,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-002-L1-v2-draft",
           "sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
@@ -161,9 +161,18 @@
           "finding": "Модуль рассчитан на 1/6/12/24 мили между сторонами. Селектор App предлагает 1 и 6. Камера 1×/2× не меняет карту. 60 миль модулем отклонены.",
           "scope": "historical_same_operation",
           "matching_prior_operation": null
+        },
+        "latest_scale_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "verified_tree": "50b563eeea539c6b56f3fa075c0766909120447b",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json#DND5-2014-002-L1-v2-draft",
+          "observation": "Камера 1→1,616074 сохранила карту. JSON v15 восстановил исходный шаг 6, unknown как конвенцию источника и допущение между сторонами для отображения. 60 в импорте отклонены с сохранением карты. Геометрия 6 между сторонами даёт площадь 31,176915 кв. миль.",
+          "scope": "Ось DMG2014 не подтверждена. Проверен Classic на одном v15-файле, выбор 1 и 6 видим, 60 не принималось."
         }
       },
-      "open_checks": []
+      "open_checks": [
+        "Штатный сценарий отдельного 60-мильного профиля и первичный текст DMG2014 открыты."
+      ]
     },
     {
       "id": "DND5-2014-003-L1-v2-draft",
@@ -1513,5 +1522,6 @@
   "latest_formalization_base_sha": "e20a79c3a4cc4701bac04d4783277d203cca6d00",
   "latest_formalization_run_id": "2026-11-24-top20-l1-dnd5-root-1630",
   "latest_cohort_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json",
-  "latest_lair_browser_ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json"
+  "latest_lair_browser_ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json",
+  "latest_scale_axis_ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json"
 }
