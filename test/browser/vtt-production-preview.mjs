@@ -413,9 +413,37 @@ try {
       await guest.mouse.up();
       assert.notEqual(await frame(), panned);
       assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'panning cannot send a move');
+      const focal = {x: Math.round(bounds.x + bounds.width * .67), y: Math.round(bounds.y + bounds.height * .42)};
+      const project = point => map.evaluate((svg, {x, y}) => {
+        const world = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+        return [world.x, world.y];
+      }, point);
+      const beforeAnchor = await project(focal);
       const beforeWheel = Number((await frame()).split(' ')[2]);
+      await guest.mouse.move(focal.x, focal.y);
       await guest.mouse.wheel(0, -120);
       await guest.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width, beforeWheel);
+      const afterAnchor = await project(focal);
+      assert.ok(Math.hypot(afterAnchor[0] - beforeAnchor[0], afterAnchor[1] - beforeAnchor[1]) < .02,
+        'wheel zoom keeps the map point under the cursor');
+      if (size === 'narrow') {
+        const cdp = await guest.context().newCDPSession(guest);
+        const center = {x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2};
+        const touches = radius => [-1, 1].map((sign, index) => ({x: center.x + sign * radius, y: center.y, id: index}));
+        const beforePinch = Number((await frame()).split(' ')[2]);
+        try {
+          await cdp.send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
+          await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: touches(27)});
+          await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: touches(49)});
+          await guest.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width,
+            beforePinch, {timeout: 3000});
+        } finally {
+          await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+          await cdp.send('Emulation.setTouchEmulationEnabled', {enabled: false});
+          await cdp.detach();
+        }
+        assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'pinching cannot send a move');
+      }
       await guest.locator('#focus-party').click();
       assert.equal(await frame(), initial);
     }
