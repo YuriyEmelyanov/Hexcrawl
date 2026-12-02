@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-worldbuilding-resume9-164619",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint",
+  "stage": "r/worldbuilding reconciled post completion and comment continuation",
+  "run_started_at": "2026-12-02T16:46:35.186Z",
+  "completed_at": "2026-12-02T16:49:19.838Z",
+  "completion_condition": "Close available November posts and materially advance comments with all returned records screened.",
+  "selection": {
+    "chosen": "Continue reconciled r/worldbuilding cursors",
+    "why": "First incomplete non-r/DnD priority with >20 minutes remaining.",
+    "alternatives": [
+      {
+        "stage": "imaginarymaps",
+        "reason": "Worldbuilding still yielded data and remained higher priority."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly kept last."
+      }
+    ]
+  },
+  "last_successful_step": "Closed the available November post listing and screened 291 posts plus 694 new unique comments.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/comments/search",
+    "safe_locator": "subreddit=worldbuilding, before=1795902011"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Posts completed; comments checkpointed after substantive progress and archive backend timeout.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume9-164619-comparison.json"
+  ],
+  "material_result": {
+    "posts_completed": true,
+    "new_unique_posts_screened": 291,
+    "new_unique_comments_screened": 694,
+    "candidates_reviewed": 8,
+    "qualified_pairs_added": 0,
+    "registry_tools_added": 0,
+    "new_comment_cursor": 1795902011
+  },
+  "ranking_impact": "none",
+  "registry_impact": "none",
+  "needs_owner_action": false,
+  "exact_continuation": "worldbuilding comments before=1795902011; posts complete. Keep r/DnD last.",
+  "r_DnD_touched": false
+}
