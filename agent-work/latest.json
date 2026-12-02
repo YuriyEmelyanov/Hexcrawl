@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-02-reviewer-HX078-F31-a5fa7cf",
+  "run_id": "2026-12-02-programmer-HX078-F31-detached-records",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "changes_requested",
@@ -58,7 +58,7 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
+  "current_role": "programmer",
   "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
@@ -158,7 +158,7 @@
   "score_update_task_id": "HX-BL-078",
   "score_update_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
-  "role_selection_reason": "Приоритетная версия PR №526 передана на независимую приёмку после исправления доступа.",
+  "role_selection_reason": "Новый подтверждённый дефект незакрытой утверждённой задачи. Порог следующего программиста выполнен.",
   "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
   "score_update_completed_at": "2026-12-02T13:04:15.827Z",
   "score_update_delta": 0,
@@ -7372,7 +7372,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": false,
+  "execution_running": true,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -10040,7 +10040,7 @@
     }
   },
   "updated_on": "2026-11-20",
-  "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-detached-records.json",
   "latest_programmer_result_ref": "agent-work/results/2026-11-29-programmer-HX078-sites-signin-0400.json",
   "source_sha": "3c577a034125d2c3d117347a0fdebe1b2f212ae7",
   "source_pr": 519,
@@ -19440,7 +19440,22 @@
       "errors": []
     }
   },
-  "active_claim": null,
+  "active_claim": {
+    "task_id": "HX-BL-078",
+    "role": "programmer",
+    "run_id": "2026-12-02-programmer-HX078-F31-detached-records",
+    "stage": "VTT-RELEASE-3",
+    "branch": "agent/hx078-vtt-f31",
+    "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+    "starting_head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+    "generation": 1529,
+    "acquired_at": "2026-12-02T18:06:36.609Z",
+    "heartbeat_at": "2026-12-02T18:06:36.609Z",
+    "status": "active",
+    "execution_running": true,
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
+    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-detached-records.json"
+  },
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -21010,7 +21025,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 1216,
-  "claim_status": "completed",
+  "claim_status": "active",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
