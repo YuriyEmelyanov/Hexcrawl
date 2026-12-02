@@ -316,6 +316,7 @@ try {
       const regularEditor = await transport.newPage();
       await regularEditor.setViewportSize({width:1120,height:720});
       await regularEditor.goto(editorOrigin);
+      await regularEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
       await regularEditor.locator('input[type=file]').setInputFiles(fileInput);
       const snapshot = regularEditor.locator('dialog.vtt-player-archive[open]');
       await snapshot.waitFor();
