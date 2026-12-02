@@ -1,30 +1,8 @@
 {
   "schema_version": 1,
-  "revision": 1496,
+  "revision": 1497,
   "state": "active",
   "owners": [
-    {
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "run_id": "2026-11-30-reddit-pathfinder2e-1630",
-      "claim_ref": "agent-work/claims/2026-11-30-reddit-pathfinder2e-1630.json",
-      "base_sha": "d7a718487f7aadb2774ff3e286ad7098c4fb1c81",
-      "branch": "agent-operations",
-      "scope": [
-        "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/",
-        "agent-work/research/state.json",
-        "agent-work/research/README.md",
-        "agent-work/research/competitors/registry.json",
-        "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1630.json",
-        "agent-work/latest.json#research_agent"
-      ],
-      "stage": "Продолжение годового среза r/Pathfinder2e: повтор архива, точные UTC и расширение проверки",
-      "started_at": "2026-11-30T13:34:56.391Z",
-      "acquired_at": "2026-11-30T13:34:56.391Z",
-      "heartbeat_at": "2026-11-30T13:34:56.391Z",
-      "generation": 1103,
-      "status": "active"
-    },
     {
       "task_id": "HX-BL-078",
       "role": "reviewer",
@@ -45,6 +23,31 @@
         "required_more_than_minutes": 20,
         "outcome": "started"
       }
+    },
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-02-reddit-onednd-resume2-162619",
+      "claim_ref": "agent-work/claims/2026-12-02-reddit-onednd-resume2-162619.json",
+      "branch": "agent-operations",
+      "base_sha": "4b029d8a6f09538fe5a056fd87cc8571022a4621",
+      "scope": [
+        "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+        "agent-work/research/README.md",
+        "agent-work/research/state.json",
+        "agent-work/research/runs/2026-12-02-reddit-onednd-resume2-162619.json",
+        "agent-work/research/automation-health/2026-12-02-reddit-onednd-resume2-162619-started.json",
+        "agent-work/latest.json#research_agent"
+      ],
+      "owner": "HX-RSR-001",
+      "acquired_at": "2026-12-02T16:29:43.655Z",
+      "started_at": "2026-12-02T16:26:19.685Z",
+      "heartbeat_at": "2026-12-02T16:29:43.655Z",
+      "expires_at": "2026-12-02T17:26:19.685Z",
+      "generation": 1497,
+      "status": "active",
+      "execution_running": true,
+      "stage": "Продолжить r/onednd comments с точного архивного курсора; при повторном блокере перейти к следующему non-DnD сообществу"
     }
   ],
   "history": [
@@ -14473,6 +14476,39 @@
         },
         "restoration_performed": false
       }
+    },
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-11-30-reddit-pathfinder2e-1630",
+      "claim_ref": "agent-work/claims/2026-11-30-reddit-pathfinder2e-1630.json",
+      "base_sha": "d7a718487f7aadb2774ff3e286ad7098c4fb1c81",
+      "branch": "agent-operations",
+      "scope": [
+        "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/",
+        "agent-work/research/state.json",
+        "agent-work/research/README.md",
+        "agent-work/research/competitors/registry.json",
+        "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1630.json",
+        "agent-work/latest.json#research_agent"
+      ],
+      "stage": "Продолжение годового среза r/Pathfinder2e: повтор архива, точные UTC и расширение проверки",
+      "started_at": "2026-11-30T13:34:56.391Z",
+      "acquired_at": "2026-11-30T13:34:56.391Z",
+      "heartbeat_at": "2026-11-30T13:34:56.391Z",
+      "generation": 1103,
+      "status": "legacy_owner_reconciled_checkpoint_released",
+      "execution_running": false,
+      "released_at": "2026-11-30T13:48:24.425Z",
+      "result_ref": "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1630.json",
+      "result_commit_sha": "087ea9326e6d7ded9fc61a9bc3170d0b5632baa9",
+      "claim_blob_sha": "530add6212a2fa4435fcc201376d5e1fa15ced47",
+      "reconciled_at": "2026-12-02T16:29:43.655Z",
+      "evidence_refs": [
+        "agent-work/claims/2026-11-30-reddit-pathfinder2e-1630.json",
+        "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1630.json"
+      ],
+      "limitation": "Stale owner entry reconciled only after its claim was verified checkpoint_released and immutable result/result_commit were present; no live work inferred."
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -14494,7 +14530,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-02T16:26:33.517Z",
+  "updated_at": "2026-12-02T16:29:43.655Z",
   "programmer_slot": null,
   "active_owners": []
 }
