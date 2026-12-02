@@ -1,5 +1,5 @@
 import {directions} from './room.mjs';
-import {artworkAtCells, artworkOutside, routeCovers} from './routes.mjs';
+import {artworkAtCells, artworkOutside, resizedRiverCovers, routeCovers} from './routes.mjs';
 
 // Store only what the player projection disclosed, by observation area.
 // An editor change outside the observed area never updates that area's copy.
@@ -22,9 +22,15 @@ export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}) {
 
   // Keep the historical artwork itself. The exact-map import provides only
   // identities for matches, never fresh labels or previously unseen geometry.
-  const bind = (items, candidates, match) => items.flatMap(item => {
+  const bind = (items, candidates, match, matchResized) => items.flatMap(item => {
     if (item.visibilityKey) return [item];
-    const keys = new Set(candidates.filter(candidate => match(candidate, item)).map(candidate => candidate.visibilityKey));
+    let keys = new Set(candidates.filter(candidate => match(candidate, item)).map(candidate => candidate.visibilityKey));
+    if (!keys.size && matchResized) {
+      const resized = new Set(candidates.filter(candidate => matchResized(candidate, item))
+        .map(candidate => candidate.visibilityKey));
+      // Do not guess which river owns an old unkeyed observation on ambiguous geometry.
+      if (resized.size === 1) keys = resized;
+    }
     return keys.size ? Array.from(keys, visibilityKey => ({...item, visibilityKey})) : [item];
   });
   const areas = {...snapshot.areas};
@@ -33,7 +39,7 @@ export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}) {
     areas[coord] = {
       pois: bind(previous.pois, art.pois, samePoi),
       marks: bind(previous.marks, art.marks, sameMark),
-      routes: bind(previous.routes, art.routes, routeCovers)
+      routes: bind(previous.routes, art.routes, routeCovers, resizedRiverCovers)
     };
   }
   return {...snapshot, areas};

@@ -234,7 +234,7 @@ test('the room remembers only disclosed artwork through a route, map edits, and 
   const status = roomView(opened, true).visibility;
   assert.equal(status['poi:old'], 'earlier');
   assert.equal(status['hex:4,0'], 'current');
-  assert.equal(status['hex:8,0'], 'unseen');
+  assert.equal(status['hex:8,0'], 'earlier', 'the master retains sighting history without a guest snapshot');
   assert.ok(olderView.rememberedKeys.includes('1,0'));
   assert.ok(!olderView.cells.some(cell => cell.q === 8), 'historical coordinates alone disclose nothing');
   assert.ok(!JSON.stringify(olderView).includes('visibilityKey'));
@@ -367,4 +367,36 @@ test('hiding one remembered trail at a shared ford preserves only the other trai
   assert.ok(expected.routes.length > 0, 'the other approach remains visible');
   assert.deepEqual(actual.routes, expected.routes);
   assert.deepEqual(actual.marks, expected.marks);
+});
+
+test('hiding a resized legacy river removes its remembered stroke and arrow only', async () => {
+  const river = (x, width) => ({kind:'river', width, points:[[x, -14], [x, 14]]});
+  const arrow = (x, length, arrowSize) => ({kind:'river-arrow', width:1.2, arrowSize,
+    points:[[x, -length], [x, length]]});
+  const oldRoutes = [river(14, 4), arrow(14, 5, 3), river(-14, 6), arrow(-14, 5, 3)];
+  const resizedRoutes = [river(14, 5), arrow(14, 7, 5), ...oldRoutes.slice(2)];
+  const icons = new Set();
+  const legacy = restoreRoom({
+    cells:[0, 1, 2, 3, 4].map(q => ({q, r:0, biome:null, height:1, water:null})),
+    state:{position:{q:0, r:0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
+    history:['0,0'], masterKey:'m'.repeat(32), playerPath:'/play/' + 'p'.repeat(22),
+    mapDigest:'0'.repeat(64), crossingArtworkVersion:4, routes:oldRoutes, marks:[], pois:[]
+  }, icons);
+  const action = (room, kind, extra = {}) =>
+    nextRoom(room, {kind, revision:room.state.revision, ...extra}, true, {});
+  const observed = await action(await action(legacy, 'propose-route', {route:[0, 0, 0, 0]}), 'confirm');
+  const changed = editedRoom(observed, {...observed, mapDigest:'1'.repeat(64), routes:readRoutes(resizedRoutes)},
+    observed.state.revision);
+  const upgrade = reopenedRoom(changed, {...changed, crossingArtworkVersion:5,
+    routes:readRoutes(resizedRoutes.map((route, i) => ({...route, visibilityKey:i < 2 ? 'river:1' : 'river:2'})))
+  }, false);
+  const remembered = await action(upgrade, 'set-visibility-mode', {mode:'remembered'});
+  const before = roomView(remembered, false).routes;
+  assert.equal(before.find(route => route.kind === 'river' && route.points[0][0] === 14).width, 4);
+  assert.equal(before.find(route => route.kind === 'river-arrow' && route.points[0][0] === 14).arrowSize, 3);
+  const hidden = await action(remembered, 'set-object-visibility', {visibility:'hide', targets:['river:1']});
+  const reopened = restoreRoom(serialiseRoom(hidden), icons);
+  assert.equal(roomView(reopened, true).visibility['river:1'], 'hidden');
+  assert.deepEqual(roomView(reopened, false).routes, before.filter(route => route.points[0][0] === -14));
+  assert.equal(roomView(reopened, false).routes.length, 2);
 });

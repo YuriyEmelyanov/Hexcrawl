@@ -375,6 +375,20 @@ export function routeCovers(route, remembered) {
   return true;
 }
 
+// A fullness edit can change the paint and the size of a symbol without
+// moving its physical river edge. This comparison never substitutes new art.
+export function resizedRiverCovers(route, remembered) {
+  if (!route.visibilityKey?.startsWith('river:') || route.kind !== remembered.kind) return false;
+  if (route.kind === 'river') return routeCovers({...route, width: remembered.width}, remembered);
+  const anchor = symbolAnchor(route);
+  if (!anchor || !samePoint(anchor, symbolAnchor(remembered))) return false;
+  const unitDirection = ([from, to]) => {
+    const length = distance(from, to);
+    return [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  };
+  return samePoint(unitDirection(route.points), unitDirection(remembered.points));
+}
+
 // Group explicitly disclosed artwork by hex so revisiting one section can
 // replace that section without refreshing still-hidden geometry elsewhere.
 export function artworkAtCells(cells, {pois, marks, routes}) {

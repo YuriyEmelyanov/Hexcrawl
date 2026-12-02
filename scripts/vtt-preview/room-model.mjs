@@ -173,7 +173,9 @@ function masterVisibility(room) {
     ...visibleCells(room, room.state.position).map(cell => 'hex:' + key(cell)),
     ...[...local.pois, ...local.marks, ...local.routes].map(item => item.visibilityKey)
   ]);
-  const earlier = new Set(Object.keys(room.mapMemory?.cells ?? {}).map(coord => 'hex:' + coord));
+  // Legacy sightings tell the master where the party has seen the map.
+  // Only an actual snapshot can supply terrain to the guest projection.
+  const earlier = new Set([...room.history, ...Object.keys(room.mapMemory?.cells ?? {})].map(coord => 'hex:' + coord));
   for (const area of Object.values(room.mapMemory?.areas ?? {})) {
     for (const item of [...area.pois, ...area.marks, ...area.routes]) earlier.add(item.visibilityKey);
   }
