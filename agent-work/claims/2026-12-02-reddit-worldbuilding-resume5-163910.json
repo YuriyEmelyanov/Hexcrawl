@@ -3,7 +3,7 @@
   "task_id": "HX-RSR-001",
   "role": "research_agent",
   "run_id": "2026-12-02-reddit-worldbuilding-resume5-163910",
-  "status": "active",
+  "status": "checkpoint_released",
   "owner": "HX-RSR-001",
   "branch": "agent-operations",
   "base_sha": "0b980cc251fe452c8dff98d08cdef9d2b3adf524",
@@ -33,5 +33,29 @@
         "reason": "Owner explicitly requires r/DnD last."
       }
     ]
-  }
+  },
+  "released_at": "2026-12-02T16:45:44.017Z",
+  "completed_at": "2026-12-02T16:45:44.017Z",
+  "execution_running": false,
+  "no_writing_processes_running": true,
+  "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume5-163910.json",
+  "result_commit_sha": "e2a27db71f1d75a41c78032e2b37001698203b55",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume8-163910-comparison.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume5-163910.json"
+  ],
+  "last_successful_step": "Reconciled stale queue against resume6 and screened 198 genuinely new posts; 1685 overlaps not reapplied.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/posts/search",
+    "safe_locator": "subreddit=worldbuilding, before=1793735678"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "external archive backend timeout after new post-tail progress; comments did not cross current immutable cursor",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "exact_continuation": "worldbuilding posts before=1793735678; comments before=1795942245; keep r/DnD last."
 }
