@@ -29,7 +29,7 @@
   "run_id": "2026-12-02-reviewer-HX078-F31-a5fa7cf",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "vtt_release_3_review_ready",
+  "status": "changes_requested",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/2026-12-02-programmer-HX078-F31-privacy.json",
+  "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо принять точный SHA a5fa7cf. Проверить замену точки на том же гексе: оба способа восстановления и отсутствие закрытого текста в гостевом ответе и JSON игрока. Сверить ранее закрытые замечания и предварительную оценку.",
+  "next_step": "Исправить потерю мастерских записей при двух заменах на одном гексе. Доказать сохранность обеих записей и отсутствие дублирования при повторном импорте, прежнюю приватность и корректный список мастера.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -76,7 +76,7 @@
   "tree_sha": "33c705efdbc46770c531fbff314d0d62a48ceba4",
   "checks_status": "passed_locally",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
-  "review_verdict": "pending",
+  "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -172,11 +172,11 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T17:25:08.316Z",
+      "checked_at": "2026-12-02T18:00:36.607Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-02T17:55:42.651Z",
+      "checked_at": "2026-12-02T18:05:52.958Z",
       "is_enabled": true
     },
     "restoration_performed": false,
@@ -184,19 +184,19 @@
   },
   "open_findings": [
     {
-      "id": "F31-REV-03",
-      "requirement": "F3-R01, F3-R05, F3-AC01",
+      "id": "F31-REV-04",
       "severity": "blocking",
-      "summary": "Режим «Сохранить более новые записи» раскрывает закрытое описание другой точки через права восстановленной точки на том же гексе.",
+      "requirement": "F3-R05",
+      "title": "Повторный перенос откреплённых записей на одном гексе теряет первую запись",
+      "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
       "steps": [
-        "На Classic 0,1 у исходного монастыря открыть описание и сохранить S0.",
-        "Заменить монастырь на точку с другим стабильным ID; записать новое описание и оставить его закрытым.",
-        "В чистом браузере загрузить S0 и подтвердить сохранение более новых записей. Проверить гостевой GET /state."
+        "Сохранить S0 с точкой A на 0,1.",
+        "Заменить её на точку B с собственным описанием. Восстановить S0, выбрав сохранение более новых записей.",
+        "Заменить восстановленную A на другую точку C с другим описанием. Снова восстановить S0 с сохранением новых записей."
       ],
-      "expected": "Новая закрытая запись не появляется в гостевом представлении. Старая точка сохраняет свою ранее разрешённую запись. Поздний текст остаётся у мастера.",
-      "observed": "HTTP 200, восстановлен исходный ID, а гостю отдан закрытый текст новой точки. Имя новой точки корректно сохранено отдельно.",
-      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/privacy-reproduction.json",
-      "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3"
+      "expected": "Закрытые записи B и C видны мастеру отдельно. Старые записи сохраняются при повторном восстановлении. Игрок видит разрешённые данные A.",
+      "observed": "После первого восстановления B находится в списке. После второго сервер возвращает HTTP 200 со списком, содержащим только запись C, хотя B и C имеют разные стабильные ID.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/repeated-detached-records.json"
     }
   ],
   "current_review_score_assessment_status": "preliminary_no_confirmed_increment",
@@ -516,12 +516,9 @@
     "F31-REV-03"
   ],
   "verified_fixed_findings": [
-    "VTT2-REV-05",
-    "VTT2-REV-06",
-    "VTT2-REV-07",
-    "VTT2-REV-08",
-    "VTT2-REV-09",
-    "VTT2-CI-01"
+    "F31-REV-01",
+    "F31-REV-02",
+    "F31-REV-03"
   ],
   "recovery_health": {
     "previous_start": {
@@ -694,8 +691,8 @@
     "recovery": "Stable generation draw order and corrected destination fixture"
   },
   "review_request": null,
-  "reviewed_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
-  "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/score-assessment.json",
+  "reviewed_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/score-assessment.json",
   "automatic_measurement_rerun_allowed": false,
   "repeat_review_requires": "Final full combined DETAIL1 exact SHA after import/activation/UI and required before/after presentation; no acceptance inherited from separate CLASSIFY1 review.",
   "blocked_task_handoffs": {
@@ -795,7 +792,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T17:56:05.405Z",
+  "updated_at": "2026-12-02T18:06:16.791Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1037,7 +1034,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/independent-verdict.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -2244,7 +2241,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
     "evidence_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/verification.json"
   },
-  "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-8b90fdd.json",
+  "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
   "previous_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/score-assessment.json",
   "previous_independent_reviewer_automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -2440,7 +2437,7 @@
   "current_stage_id": "VTT-RELEASE-3",
   "implementation_started": true,
   "current_stage_release_approved": false,
-  "review_ready": true,
+  "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "run_id": "2026-12-02-reviewer-HX078-F21-0c6dd2c",
@@ -5989,7 +5986,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-privacy.json",
+  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6791,7 +6788,7 @@
     ],
     "actual_UI_shown_in_chat": true
   },
-  "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-privacy-8b90fdd.json",
+  "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
   "role": "programmer",
   "latest_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
   "checks": {
@@ -7375,7 +7372,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": true,
+  "execution_running": false,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -7833,7 +7830,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-restore-privacy-a5fa7cf.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -14878,7 +14875,7 @@
   "review_status": "review_running",
   "prior_review_ref": "agent-work/evidence/HX-BL-021-F1/review-fff2dfa/review.json",
   "review_ref": "agent-work/results/2026-11-24T0300-reviewer-HX062.json",
-  "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/score-assessment.json",
   "publication_gate": {
     "pr": 513,
     "head_sha": "192aa57e2dc2ee0f19590d69386f496bc450023f",
@@ -19443,22 +19440,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-078",
-    "role": "reviewer",
-    "run_id": "2026-12-02-reviewer-HX078-F31-a5fa7cf",
-    "stage": "VTT-RELEASE-3",
-    "branch": "agent/hx078-vtt-f31",
-    "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
-    "starting_head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
-    "generation": 1527,
-    "acquired_at": "2026-12-02T18:00:37.241Z",
-    "heartbeat_at": "2026-12-02T18:00:37.241Z",
-    "status": "active",
-    "execution_running": true,
-    "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-restore-privacy-a5fa7cf.json",
-    "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-F31-a5fa7cf.json"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -21028,7 +21010,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 1216,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -23589,53 +23571,39 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-02T16:57:29.000Z",
+    "started_at": "2026-12-02T18:00:01.000Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
-        "role": "programmer",
-        "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-review-fixes.json",
-        "result_sha": "84ab5a0f810ed0e400d6755691661aab6361e391"
-      },
-      {
-        "task_id": "HX-BL-078",
         "role": "reviewer",
-        "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
-        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-8b90fdd.json",
-        "result_sha": "8f29524d305d09ac7833af2b3695dca7cfd40e68"
-      },
-      {
-        "task_id": "HX-BL-078",
-        "role": "programmer",
         "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-privacy.json",
-        "result_sha": "25ba2b7ccb1771c44edf295bed0e95d2dad971f3"
+        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
+        "result_sha": "494007a57d285839ecb073e17bd13cefbb981d75"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
-      "role": "reviewer",
-      "step": "Независимо принять точный SHA a5fa7cf. Проверить замену точки на том же гексе: оба способа восстановления и отсутствие закрытого текста в гостевом ответе и JSON игрока. Сверить ранее закрытые замечания и предварительную оценку.",
+      "role": "programmer",
+      "step": "Исправить потерю мастерских записей при двух заменах на одном гексе. Доказать сохранность обеих записей и отсутствие дублирования при повторном импорте, прежнюю приватность и корректный список мастера.",
       "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-restore-privacy-a5fa7cf.json",
       "pr": 526,
-      "status": "vtt_release_3_review_ready",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
+      "status": "vtt_release_3_programmer_continuation_ready",
       "time_gate": {
-        "checked_at": "2026-12-02T17:56:03.197Z",
-        "remaining_ms": 85803,
-        "required_more_than_minutes": 20,
-        "outcome": "deferred_insufficient_time"
+        "checked_at": "2026-12-02T18:06:14.824Z",
+        "remaining_ms": 3226176,
+        "required_more_than_minutes": 30,
+        "outcome": "ready_to_dispatch"
       }
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T17:25:08.316Z",
+        "checked_at": "2026-12-02T18:00:36.607Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-02T17:55:42.651Z",
+        "checked_at": "2026-12-02T18:05:52.958Z",
         "is_enabled": true
       },
       "restoration_performed": false,
@@ -23705,10 +23673,10 @@
   },
   "latest_HX078_F31_checkpoint": {
     "task_id": "HX-BL-078",
-    "role": "programmer",
+    "role": "reviewer",
     "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
-    "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-privacy.json",
-    "result_sha": "25ba2b7ccb1771c44edf295bed0e95d2dad971f3"
+    "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-a5fa7cf.json",
+    "result_sha": "494007a57d285839ecb073e17bd13cefbb981d75"
   },
   "preliminary_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/score-assessment.json",
   "tests": {
