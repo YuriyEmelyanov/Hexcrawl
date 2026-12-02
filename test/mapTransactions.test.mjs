@@ -1403,8 +1403,11 @@ test('Classic reroll retains a manually changed exterior crossing when the road 
   }
   const crossing = stable(app()).map.crossings.find(item => item.roadId === 1 && item.roadSegmentKey === '0,0|0,1');
   assert.ok(crossing);
+  assert.equal(app().editRoadDocument({type:'kind',roadId:crossing.roadId,segmentKey:crossing.roadSegmentKey,kind:'trail'}), true);
   assert.equal(app().editRoadDocument({type:'crossing',roadId:crossing.roadId,segmentKey:crossing.roadSegmentKey,
     riverId:crossing.riverId,kind:'ferry'}), true);
+  const waterfall = '96.995,112';
+  assert.equal(app().editRiverFeatures([{type:'waterfall',vertexKey:waterfall,state:'on'}]), true);
   const before = stable(app());
   const seam = map => map.roads.some(road => road.segments.some(({from,to}) =>
     [from,to].map(cell => cell.q+','+cell.r).sort().join('|') === '0,0|1,-1'));
@@ -1416,5 +1419,98 @@ test('Classic reroll retains a manually changed exterior crossing when the road 
   assert.notDeepEqual(after.map.regions.at(-1), before.map.regions.at(-1));
   assert.equal(seam(after.map), false);
   assert.deepEqual(after.map.crossings.filter(item => item.key === crossing.key), [{...crossing,kind:'ferry'}]);
+  const retainedRoad = after.map.roads.find(road => road.id === crossing.roadId);
+  assert.deepEqual(retainedRoad.segments,[{from:{q:0,r:1},to:{q:0,r:0},kind:'trail'}]);
+  assert.deepEqual(after.map.riverFeatures.waterfalls, [{vertexKey:waterfall,state:'on'}]);
+  assert.equal(app().riverWaterfalls.some(mark => mark.vertexKey === waterfall), true);
   assertUndoRedo(h, before, after);
+});
+
+test('Classic reroll protects a moved named point by its current region', async () => {
+  for (const outward of [true, false]) {
+    const {h} = setup(1);
+    const app = () => h.render();
+    for (const anchor of [{q:0,r:0},{q:1,r:-1}]) {
+      assert.equal(app().safelyAddRegionToMap(anchor, {targetSize:8,coastalPreference:'mainland',mode:'classic'}).success, true);
+    }
+
+    app().setEditMode(true);
+    const source = outward ? {q:1,r:1} : {q:1,r:0};
+    const sourceRegion = outward ? 2 : 1;
+    app().setSelectedHex(source);
+    if (!outward) app().setSelectedPoiKind('ruins');
+    app().showNameTarget(`poi:${sourceRegion}:${source.q},${source.r}`);
+    app().changeNameDraft('Каменный дозор', app().nameDraft);
+    app().changeOtherNameDraft('Stone Watch', app().nameDraft);
+    assert.equal(app().saveNameDraft(), true);
+    assert.equal(app().startPoiDraft({kind:'land',regionId:sourceRegion,hexKey:`${source.q},${source.r}`}), true);
+    const target = outward ? ['1','0'] : ['2','-1'];
+    assert.equal(app().changePoiTarget(...target), true);
+    assert.equal(app().finishPoiDraft(), true);
+    const before = stable(app());
+
+    if (!outward) {
+      const history = serial([app().undoHistory,app().redoHistory]);
+      const prompts = [];
+      h.setWindow({confirm: message => { prompts.push(message); return false; }});
+      app().regenerateLastRegion();
+      app().finishPendingRegeneration();
+      assert.equal(prompts.length, 1);
+      assert.match(prompts[0], /авторские названия точек в последнем регионе \(1\)/);
+      assert.deepEqual(stable(app()), before);
+      assert.deepEqual(serial([app().undoHistory,app().redoHistory]), history);
+    }
+    h.setWindow({confirm: () => true});
+    app().regenerateLastRegion();
+    app().finishPendingRegeneration();
+    const after = stable(app());
+    assert.equal(app().generationError, null);
+    assert.notDeepEqual(after.map.regions.at(-1), before.map.regions.at(-1));
+    assert.equal(after.map.regions[0].pointOfInterestKinds?.['1,0'], outward ? 'statue' : undefined);
+    const destination = outward ? 'poi:1:1,0' : 'poi:2:2,-1';
+    assert.deepEqual(after.map.editorNames[destination], outward ? {ru:'Каменный дозор',en:'Stone Watch'} : undefined);
+    assert.equal(Object.keys(after.map.editorNames).length, outward ? 1 : 0);
+    assertUndoRedo(h, before, after);
+    const reloaded = setup(1).h;
+    await load(reloaded, after);
+    assert.deepEqual(stable(reloaded.render()).map, after.map);
+  }
+});
+
+test('Classic reroll retries access that misses a city crossing the region boundary', async () => {
+  const {h} = setup(1);
+  const app = () => h.render();
+  const original = JSON.parse(fs.readFileSync(new URL('./fixtures/classic-reroll-border-city.json',import.meta.url)));
+  const border = structuredClone(original.map.physicalGrid.poiFootprints[0]);
+  const interior = original.map.physicalGrid.poiFootprints[0];
+  // Build the neighbouring region through the real generator before restoring
+  // the authored city outline across the shared boundary.
+  interior.worldAnchor.x -= 3;
+  interior.cells.forEach(cell => { cell.q -= 3; });
+  original.map.regions = original.map.regions.filter(region => region.id === 1);
+  delete original.map.toponyms.names['region:2'];
+  original.map.candidateHexes = h.geometry.getCandidateHexes(original.map.regions[0].hexes, new Set());
+  original.generation = {...original.generation,masterSeed:6,streams:{geography:6,poi:6}};
+  await load(h, original);
+  assert.equal(app().history.length, 0);
+  assert.equal(app().safelyAddRegionToMap({q:3,r:0},{targetSize:8,coastalPreference:'mainland'}).success, true);
+  const doc = app().captureDocument();
+  const grid = doc.map.physicalGrid;
+  assert.ok(grid.poiFootprints.some(footprint => footprint.poiId === border.poiId));
+  app().applyDocument({...doc,map:{...doc.map,physicalGrid:{...grid,
+    poiFootprints:grid.poiFootprints.map(footprint => footprint.poiId === border.poiId ? border : footprint)}}});
+  const before = stable(app());
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError, null);
+  assert.notDeepEqual(after.map.regions[1], before.map.regions[1]);
+  assert.equal(after.map.regions[1].hexes.some(cell => cell.q === 3 && cell.r === 0), true);
+  assert.deepEqual(after.map.physicalGrid.poiFootprints.find(footprint => footprint.poiId === border.poiId), border);
+  assert.deepEqual(after.map.toponyms.names['settlement:1:2,0'], before.map.toponyms.names['settlement:1:2,0']);
+  assert.equal(after.map.gmNotesByHexKey['2,0'], before.map.gmNotesByHexKey['2,0']);
+  assertUndoRedo(h, before, after);
+  const reloaded = setup(1).h;
+  await load(reloaded, after);
+  assert.deepEqual(stable(reloaded.render()).map, after.map);
 });

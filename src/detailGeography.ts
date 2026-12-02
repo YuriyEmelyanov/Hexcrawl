@@ -23,6 +23,15 @@ export type DetailGeographyPreview=Readonly<{
  poiIdentities:DetailPoiIdentities;poiFootprints:readonly DetailPoiFootprint[];waterRequirementsByPoi:Readonly<Record<string,DetailWaterProvenance>>;
 }>;
 const fail=(code:string):never=>{throw Error(`DETAIL1 ${code}`);};
+export class DetailRouteOutsideFootprint extends Error {
+  readonly owner: string;
+
+  constructor(owner: string) {
+    super('DETAIL1 new_route_outside_accepted_footprint');
+    this.owner = owner;
+  }
+}
+
 const key=waterHexKey;
 const middle=(s:Segment):WorldPoint=>({x:(s.from.x+s.to.x)/2,y:(s.from.y+s.to.y)/2});
 // App uses HEX_SIZE=28 and the same pointy orientation. Convert unshifted
@@ -236,7 +245,8 @@ export function reconcileDetailGeography(map:DetailGeographyMap,rivers:readonly 
     const candidates=prior.cells.flatMap(cell=>{const span=detailSegmentSpan(fine,cell,route.segment);if(!span)return [];const at=physical.length?physical.map(p=>detailSegmentPolygonEntry(span,p)).find(Boolean):span.from;return at?[at]:[];});
     if(candidates.length){entry={kind:'route',routeId,routeKind:route.kind,accessNodeId:route.accessNodeId,entry:candidates[0]};break;}
    }
-   if(!entry)fail('new_route_outside_accepted_footprint');attachments.push(entry!);
+   if (!entry) throw new DetailRouteOutsideFootprint(alias);
+   attachments.push(entry);
   }
   footprints.push(prior.legacyRef===alias&&attachments.length===prior.attachments.length&&attachments.every((a,i)=>a===prior.attachments[i])?prior:{...prior,legacyRef:alias,attachments});
  }

@@ -25,7 +25,7 @@ import {prepareGeometryRefinementBoundary,geometryBoundaryHasValidClosure} from 
 import {composeScopedDetailState} from './geometryRefinementState';
 import {projectGeometryRefinementEdit,projectSplitGeometryRefinement,type GeometryScopeRemovalIntent} from './geometryRefinementScope';
 import {parseDetail1StateV11,validateDetail1Document,detailAuthoredState,type Detail1State} from './detailModel';
-import {buildDetailGeographyPreview,reconcileDetailGeography,validateDetailGeographyFootprints,detailSourcePixelToWorld,detailCrossingPoint} from './detailGeography';
+import {buildDetailGeographyPreview,reconcileDetailGeography,validateDetailGeographyFootprints,detailSourcePixelToWorld,detailCrossingPoint,DetailRouteOutsideFootprint} from './detailGeography';
 import {projectOneMile,oneMileCandidates,oneMileSourceOverlaps,chooseOneMileAnchor,parseFineCellEdits,prepareFineCellEdit,prepareFineCellLoss,type OneMileSource} from './oneMile';
 import knaveCatalogData from './tags/knaveCatalogData';
 import {emptyKnaveContent,fillKnaveContent,rerollKnaveContent,validateKnaveCatalog,knaveResultText,type KnaveCatalog,type KnaveFacts} from './tags/knave';
@@ -1298,6 +1298,32 @@ function retainPoiNames(map:EditorObjectMap & {editorNames:EditorNames},current:
   const retained=Object.fromEntries(Object.entries(current).filter(([key])=>!key.startsWith('sea:')));
   const names={...(map.editorNames??{}),...retained};assertEditorNames({...map,editorNames:names});return names;
 }
+function currentClassicRerollRiverFeatures(checkpoint: MapSnapshot, current: MapSnapshot): RiverFeatures {
+  const previous = checkpoint.riverFeatures ?? emptyRiverFeatures();
+  const live = current.riverFeatures;
+  if (!previous.rapids.length && !previous.waterfalls.length && !live.rapids.length && !live.waterfalls.length) return previous;
+
+  const replaced = current.regions[current.regions.length - 1];
+  const replacedVertices = new Set(replaced.hexes.flatMap(hex => getHexCornerPoints(hex).map(vertex => vertex.key)));
+  const exteriorVertex = (key: string) => !replacedVertices.has(key);
+  const checkpointVertices = new Set(checkpoint.rivers.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+  const liveVertices = new Set(current.rivers.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+  const exteriorWaterfall = ({vertexKey}: RiverFeatures['waterfalls'][number]) =>
+    exteriorVertex(vertexKey) && checkpointVertices.has(vertexKey) && liveVertices.has(vertexKey);
+  const checkpointEdges = new Map(checkpoint.rivers.map(river => [river.id,
+    new Set(river.vertexPath.slice(1).map((vertex,index) => edgeKey(river.vertexPath[index],vertex)))]));
+  const liveEdges = new Map(current.rivers.map(river => [river.id,
+    new Set(river.vertexPath.slice(1).map((vertex,index) => edgeKey(river.vertexPath[index],vertex)))]));
+  const exteriorRapid = ({riverId,edgeKey}: RiverFeatures['rapids'][number]) =>
+    edgeKey.split('|').every(exteriorVertex) && !!checkpointEdges.get(riverId)?.has(edgeKey) && !!liveEdges.get(riverId)?.has(edgeKey);
+  const eligible = riverFeatureEligibility(checkpoint.rivers,checkpoint.regions,checkpoint.hexTerrainByKey,checkpoint.crossings);
+  return {
+    rapids: [...previous.rapids.filter(mark => !exteriorRapid(mark)),
+      ...live.rapids.filter(mark => exteriorRapid(mark) && (mark.state === 'off' || eligible.rapid(mark.riverId,mark.edgeKey)))],
+    waterfalls: [...previous.waterfalls.filter(mark => !exteriorWaterfall(mark)),
+      ...live.waterfalls.filter(mark => exteriorWaterfall(mark) && (mark.state === 'off' || eligible.waterfall(mark.vertexKey)))]
+  };
+}
 // Reapply current exterior edits to the temporary Classic generation map
 // where the checkpoint still provides the same geometry.
 function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
@@ -1325,14 +1351,23 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
     ]);
   };
   const exterior = new Set([...retained.values()].flatMap(region => region.hexes.map(hexKey)));
+  const exteriorRoadSegment = (key: string) => key.split('|').every(hex => exterior.has(hex));
+  const roadKinds = new Map(current.roads.map(road => [road.id,
+    new Map(road.segments.map(segment => [normalizeRoadSegmentKey(segment.from,segment.to), segment.kind]))]));
+  const roads = checkpoint.roads.map(road => ({...road,segments:road.segments.map(segment => {
+    const key = normalizeRoadSegmentKey(segment.from,segment.to);
+    const kind = roadKinds.get(road.id)?.get(key);
+    return kind && kind !== segment.kind && exteriorRoadSegment(key) ? {...segment,kind} : segment;
+  })}));
   const liveCrossings = new Map(current.crossings.map(crossing => [crossing.key, crossing]));
   const crossings = checkpoint.crossings.map(crossing => {
     const live = liveCrossings.get(crossing.key);
     if (!live || live.kind === crossing.kind || live.riverEdgeKey !== crossing.riverEdgeKey ||
-        !crossing.roadSegmentKey.split('|').every(key => exterior.has(key))) return crossing;
+        !exteriorRoadSegment(crossing.roadSegmentKey)) return crossing;
     return {...crossing,kind:live.kind};
   });
-  return {...checkpoint,regions,crossings,
+  const riverFeatures = currentClassicRerollRiverFeatures({...checkpoint,crossings},current);
+  return {...checkpoint,regions,roads,crossings,riverFeatures,
     editorNames:keepCurrent(checkpoint.editorNames,current.editorNames),
     poiDiscovery:keepCurrent(checkpoint.poiDiscovery??{},current.poiDiscovery??{}),
     vttPoiSourceIds:keepCurrent(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{}),
@@ -14136,10 +14171,20 @@ export function App() {
       const finalWaterPoi = assignWaterPoiLayer(waterPoiByKey, finalRegions, finalHexTerrainByKey, newlyCheckedWaterHexKeys, options.mode, rng);
       const finalCrossings = reconcileRiverCrossings(roadResult.roads, riversWithDeltas, finalRegions, crossings, rng);
       const finalNextLakeId = Math.max(nextLakeIdAfterLandlockedSea, getNextLakeIdFromTerrain(finalHexTerrainByKey));
-      const committedMap=recordGenerated(snapshot, { ...captureMap(), regions: finalRegions, candidateHexes: finalCandidateHexes,
-        rivers: riversWithDeltas, roads: roadResult.roads, crossings: finalCrossings,
-        hexTerrainByKey: finalHexTerrainByKey, waterPoiByKey: finalWaterPoi, toponyms: finalToponyms,
-        nextLakeId: finalNextLakeId, nextRoadId: roadResult.nextRoadId, nextRiverId:allocatedRegionRivers.nextRiverId }, finalCenterHex, pendingRegen?.backup,history,[finalRegionWithPoiKinds]);
+      let committedMap: MapSnapshot;
+      try {
+        committedMap = recordGenerated(snapshot, { ...captureMap(), regions: finalRegions, candidateHexes: finalCandidateHexes,
+          rivers: riversWithDeltas, roads: roadResult.roads, crossings: finalCrossings,
+          hexTerrainByKey: finalHexTerrainByKey, waterPoiByKey: finalWaterPoi, toponyms: finalToponyms,
+          nextLakeId: finalNextLakeId, nextRoadId: roadResult.nextRoadId, nextRiverId:allocatedRegionRivers.nextRiverId }, finalCenterHex, pendingRegen?.backup,history,[finalRegionWithPoiKinds]);
+      } catch (error) {
+        if (!(error instanceof DetailRouteOutsideFootprint) || pendingRegen?.options.mode !== 'classic' ||
+            !pendingRegen.backup.fineRetainedPoiOwners?.includes(error.owner)) throw error;
+        // This variant introduces a new route that cannot reach an existing
+        // protected site. Try another variant before changing any map data.
+        rejectAttempt('reroll_external_site_access_conflict');
+        continue;
+      }
       setRegions(committedMap.regions);
       setCandidateHexes(finalCandidateHexes);
       setHexTerrainByKey(finalHexTerrainByKey);
@@ -14762,7 +14807,9 @@ export function App() {
       if (generationMode === 'classic' && !kingdomJob) {
         savedCheckpoint.biomeOverrideByHexKey = new Map(replaced.biomeOverrideByHexKey);
         savedCheckpoint.regions = structuredClone(replaced.regions);
+        savedCheckpoint.roads = cloneRoads(replaced.roads);
         savedCheckpoint.crossings = structuredClone(replaced.crossings);
+        savedCheckpoint.riverFeatures = structuredClone(replaced.riverFeatures);
         savedCheckpoint.editorNames = structuredClone(replaced.editorNames);
         savedCheckpoint.poiDiscovery = structuredClone(replaced.poiDiscovery);
         savedCheckpoint.vttPoiSourceIds = structuredClone(replaced.vttPoiSourceIds);
@@ -15233,7 +15280,7 @@ export function App() {
     return rebindCrowsSettlements(combined,crowsLandPoiKinds(snapshot),new Map());
   };
 
-  const restoreSnapshot = (snapshot: MapSnapshot, exactWater=false, deferFineRegeneration=false) => {
+  const restoreSnapshot = (snapshot: MapSnapshot, exactWater=false, deferFineRegeneration=false, currentNames=editorNamesRef.current) => {
     snapshot = withLegacySeas(structuredClone({...snapshot,riverFeatures:snapshot.riverFeatures??emptyRiverFeatures(),nextRiverId:snapshot.nextRiverId??migrateRiverEditing(snapshot.rivers).nextRiverId}));
     snapshot=deferFineRegeneration?{...snapshot,physicalGrid:undefined}:retainFineCheckpoint(snapshot);
     snapshot={...snapshot,world:worldRef.current,crowsSettlements:retainedCrowsCheckpoint(snapshot),crowsEnvironmentByHex:retainedCrowsEnvironment(snapshot,crowsEnvironmentRef.current??{})};
@@ -15241,7 +15288,7 @@ export function App() {
     checkedRiverMap(snapshot);
     if(exactWater){applyExactMap(snapshot);return;}
     updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};vttPoiSourceIds.current=snapshot.vttPoiSourceIds??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
-    const retainedPoiNames=retainPoiNames(snapshot,editorNamesRef.current);
+    const retainedPoiNames=retainPoiNames(snapshot,currentNames);
     updateTags(reconcileTags(tagsRef.current,snapshot,captureMap(),generationRef.current.masterSeed,false));
     restoreGeneration(snapshot.generation);
     setKingdoms(snapshot.kingdoms ?? []);
@@ -15299,9 +15346,9 @@ export function App() {
     if(waterChanged)return language==='ru'?`Будет восстановлена вода и берег из контрольной точки. Также будут восстановлены её POI, названия, теги, заметки и счётчики. Изменённые реки: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Undo вернёт текущую карту точно.`:`The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Undo restores this current map exactly.`;
     return language==='ru'?`Будет восстановлено исходное состояние рек. Изменённые русла: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Ручные отметки: ${featuresChanged?'будут заменены':'сохранятся'}. Отмена вернёт карту точно.`:`Original river state will be restored. Changed routes: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Manual markers: ${featuresChanged?'will be replaced':'retained'}. Undo restores this map exactly.`;
   };
-  const checkpointWarnings=(checkpoint:MapSnapshot):string[]|null=>{
+  const checkpointWarnings=(checkpoint:MapSnapshot,currentNames=editorNamesRef.current):string[]|null=>{
     try{
-      retainPoiNames(checkpoint,editorNamesRef.current);
+      retainPoiNames(checkpoint,currentNames);
     }catch(error){
       setEditError(authoredNameError(error,language)??(language==='ru'?'Контрольная точка удалит авторское имя. Сначала очистите его явно.':'The checkpoint would remove an authored name. Clear it explicitly first.'));
       return null;
@@ -15376,12 +15423,23 @@ export function App() {
   const regenerateLastRegion = () => {
     if (mutationBlocked()) return;
     if (regions.length === 0 || history.length === 0) return;
-    const lastKingdom = kingdoms.find(k=>k.regionIds.includes(regions[regions.length-1].id));
+    const lastRegion = regions[regions.length-1];
+    const lastKingdom = kingdoms.find(k=>k.regionIds.includes(lastRegion.id));
     const oldSnapshot = history[history.length - 1];
-    const snapshot = !lastKingdom && generationMode === 'classic'
-      ? currentClassicRerollCheckpoint(oldSnapshot,captureMap()) : oldSnapshot;
-    const warnings=checkpointWarnings(snapshot);
+    const classicReroll = !lastKingdom && generationMode === 'classic';
+    const snapshot = classicReroll ? currentClassicRerollCheckpoint(oldSnapshot,captureMap()) : oldSnapshot;
+    let currentNames = editorNamesRef.current;
+    let replacedNames = 0;
+    if (classicReroll) {
+      const kept = Object.entries(currentNames).filter(([key]) => !key.startsWith(`poi:${lastRegion.id}:`));
+      replacedNames = Object.keys(currentNames).length - kept.length;
+      if (replacedNames) currentNames = Object.fromEntries(kept);
+    }
+    const warnings=checkpointWarnings(snapshot,currentNames);
     if(!warnings)return;
+    if (replacedNames) warnings.push(language==='ru'
+      ? `Будут заменены авторские названия точек в последнем регионе (${replacedNames}).`
+      : `Authored point names in the last region will be replaced (${replacedNames}).`);
     documentRevision.current++;
     const backup = captureGenerationBackup();
     backup.checkpointWarnings=warnings;
@@ -15400,7 +15458,7 @@ export function App() {
       backup.fineRegeneration=backup.map.physicalGrid?structuredClone(backup.map.physicalGrid):undefined;
       backup.fineRetainedPoiOwners=[...poiNameLocators(snapshot,true)];
       let biomeOverrides = snapshot.biomeOverrideByHexKey;
-      if (!lastKingdom && generationMode === 'classic') {
+      if (classicReroll) {
         const protectedHexes = new Set(backup.map.regions.slice(0, -1).flatMap(region => region.hexes.map(hexKey)));
         biomeOverrides = new Map(biomeOverrides);
         for (const region of snapshot.regions) {
@@ -15414,7 +15472,7 @@ export function App() {
         }
       }
       restoreSnapshot({...snapshot, biomeOverrideByHexKey:biomeOverrides,
-        generation: cloneGenerationState(generationRef.current)},checkpointWaterChanged(snapshot),true);
+        generation: cloneGenerationState(generationRef.current)},checkpointWaterChanged(snapshot),true,currentNames);
       setHistory(history.slice(0, -1));
       // Wait for React to apply the snapshot before the generation callback reads it.
       setPendingRegen({ backup, anchorHex: lastAnchor, options, actionContext: { action: 'regenerate', inputOptions: captureGenerationInputs() } });
