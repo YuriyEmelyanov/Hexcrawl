@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T21:05:55.386Z",
+  "updated_at": "2026-12-02T21:07:44.390Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2806,11 +2806,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Аналитик переносит решения Q07/Q08/Q11 и доводит оставшиеся Q10/Q01/Q05/Q06 в прибрежной спецификации.",
+      "next_step": "Ожидаются решения MARINE-Q01, Q05, Q06 и Q10. После ответов аналитик завершит прибрежную спецификацию и приёмку.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-02T21:05:55.386Z",
+      "updated_at": "2026-12-02T21:07:44.390Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2896,17 +2896,17 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "business_analyst",
+      "next_role": "owner",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "approved_analyst_ready",
-      "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D3.md",
-      "draft_spec_version": "D3",
+      "execution_state": "awaiting_owner_answers",
+      "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
+      "draft_spec_version": "D4",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
       "interview_status": "awaiting_owner_answers",
       "interview_completed": false,
       "interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/decisions.json",
-      "interview_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
+      "interview_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-004.json",
       "open_question_ids": [
         "MARINE-Q10",
         "MARINE-Q01",
@@ -2939,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX064-island-geography-D3.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX064-coastal-sea-D4-owner.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2954,7 +2954,8 @@
       },
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
-      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "result_ref": "agent-work/results/2026-12-02-analyst-HX064-coastal-sea-D4.json"
     },
     {
       "task_id": "HX-BL-065",

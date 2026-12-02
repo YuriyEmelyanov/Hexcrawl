@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "stage_id": "MARINE-START",
+  "round_id": "MARINE-R04",
+  "status": "awaiting_owner_answers",
+  "created_at": "2026-12-02T21:07:44.390Z",
+  "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+  "earlier_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
+  "questions": [
+    {
+      "question_id": "MARINE-Q10",
+      "topic": "Может ли новый остров появиться на краю карты",
+      "situation": "Часть возможного острова выходит к ещё не построенным клеткам. Если генератор окружит остров водой по всем рёбрам, от этого острова нельзя сразу продолжать сушей.",
+      "options": [
+        {
+          "id": "A",
+          "label": "Разрешать и внутренние, и крайние острова. На построенной карте новый остров отделён от другой суши морем; на внешней кромке часть рёбер может выходить в свободные клетки.",
+          "user_effect": "Крайний остров можно сразу продолжить в неизвестную область сушей. Из соседнего мелководья можно наращивать море. Пустые клетки остаются вне карты."
+        },
+        {
+          "id": "B",
+          "label": "Новые острова помещать целиком внутри акватории, с полным водным периметром.",
+          "user_effect": "Их форма сразу закончена. Расти сушей можно от острова, который уже оказался на краю карты, например из импортированного сохранения."
+        }
+      ],
+      "recommendation": {
+        "option_id": "A",
+        "basis": "A даёт оба продолжения и позволяет проверять их сразу на сгенерированной карте."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "dependent_requirements": [
+        "D4-R02",
+        "D4-R03",
+        "D4-AC02",
+        "D4-AC03"
+      ]
+    }
+  ],
+  "prior_still_open_question_ids": [
+    "MARINE-Q01",
+    "MARINE-Q05",
+    "MARINE-Q06"
+  ],
+  "prior_recommendations": {
+    "MARINE-Q01": "Переключать Суша / Море штатным управлением, чтобы один гекс на границе мог иметь два действия.",
+    "MARINE-Q05": "После открытия сохранять штатный сухопутный режим; морской режим выбирает мастер. После выбора доступны те же морские кандидаты.",
+    "MARINE-Q06": "Автоматические POI на воде оставить на следующий этап. Случайные POI на островах подтверждены и относятся к суше."
+  },
+  "deferred_question_ids": [
+    "MARINE-Q02"
+  ],
+  "open_question_ids": [
+    "MARINE-Q10",
+    "MARINE-Q01",
+    "MARINE-Q05",
+    "MARINE-Q06"
+  ],
+  "last_answer_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
+  "updated_at": "2026-12-02T09:31:47.759Z",
+  "previous_questions_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-001.json"
+}
