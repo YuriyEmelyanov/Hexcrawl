@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1379,
+  "revision": 1380,
   "state": "active",
   "owners": [
     {
@@ -24,31 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "run_id": "2026-12-02-top20-l1-lair-address-091140",
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "branch": "agent-operations",
-      "claim_ref": "agent-work/claims/2026-12-02-top20-l1-lair-address-091140.json",
-      "base_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
-      "head_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
-      "acquired_at": "2026-12-02T09:11:41Z",
-      "heartbeat_at": "2026-12-02T09:11:41Z",
-      "execution_started_at": "2026-12-02T09:06:11Z",
-      "execution_running": true,
-      "status": "active",
-      "generation": 1377,
-      "programmer_slot": false,
-      "scope": [
-        "agent-work/research/top20-l1/",
-        "agent-work/research/state.json",
-        "agent-work/research/README.md",
-        "agent-work/research/runs/2026-12-02-top20-l1-lair-address-091140.json",
-        "agent-work/research/automation-health/2026-12-02-top20-l1-lair-address-091140-started.json",
-        "agent-work/latest.json#research_agent"
-      ],
-      "stage": "L1: проверить адресность и сохранение логова для D&D 5e и OSE на опубликованном SHA"
     },
     {
       "run_id": "2026-12-02-programmer-HX078-F22-ui",
@@ -13117,6 +13092,36 @@
       "result_ref": "agent-work/results/2026-12-02-analyst-HX078-release-3-draft.json",
       "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F22-programmer.json",
       "result_commit": "261eab5144f06e8e2cd23a20347910bc18aef5cc"
+    },
+    {
+      "run_id": "2026-12-02-top20-l1-lair-address-091140",
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "branch": "agent-operations",
+      "claim_ref": "agent-work/claims/2026-12-02-top20-l1-lair-address-091140.json",
+      "base_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
+      "head_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
+      "acquired_at": "2026-12-02T09:11:41Z",
+      "heartbeat_at": "2026-12-02T09:11:41Z",
+      "execution_started_at": "2026-12-02T09:06:11Z",
+      "execution_running": false,
+      "status": "released",
+      "generation": 1377,
+      "programmer_slot": false,
+      "scope": [
+        "agent-work/research/top20-l1/",
+        "agent-work/research/state.json",
+        "agent-work/research/README.md",
+        "agent-work/research/runs/2026-12-02-top20-l1-lair-address-091140.json",
+        "agent-work/research/automation-health/2026-12-02-top20-l1-lair-address-091140-started.json",
+        "agent-work/latest.json#research_agent"
+      ],
+      "stage": "L1: проверить адресность и сохранение логова для D&D 5e и OSE на опубликованном SHA",
+      "released_at": "2026-12-02T09:17:01Z",
+      "completed_at": "2026-12-02T09:17:01Z",
+      "no_writing_processes_running": true,
+      "result_ref": "agent-work/research/runs/2026-12-02-top20-l1-lair-address-091140.json",
+      "result_commit_sha": "c8e3ae08b11f98b8eaf491dd8aa567029a15af48"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -13138,33 +13143,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-02T09:11:41Z",
+  "updated_at": "2026-12-02T09:17:01Z",
   "programmer_slot": null,
-  "active_owners": [
-    {
-      "run_id": "2026-12-02-top20-l1-lair-address-091140",
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "branch": "agent-operations",
-      "claim_ref": "agent-work/claims/2026-12-02-top20-l1-lair-address-091140.json",
-      "base_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
-      "head_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
-      "acquired_at": "2026-12-02T09:11:41Z",
-      "heartbeat_at": "2026-12-02T09:11:41Z",
-      "execution_started_at": "2026-12-02T09:06:11Z",
-      "execution_running": true,
-      "status": "active",
-      "generation": 1377,
-      "programmer_slot": false,
-      "scope": [
-        "agent-work/research/top20-l1/",
-        "agent-work/research/state.json",
-        "agent-work/research/README.md",
-        "agent-work/research/runs/2026-12-02-top20-l1-lair-address-091140.json",
-        "agent-work/research/automation-health/2026-12-02-top20-l1-lair-address-091140-started.json",
-        "agent-work/latest.json#research_agent"
-      ],
-      "stage": "L1: проверить адресность и сохранение логова для D&D 5e и OSE на опубликованном SHA"
-    }
-  ]
+  "active_owners": []
 }
