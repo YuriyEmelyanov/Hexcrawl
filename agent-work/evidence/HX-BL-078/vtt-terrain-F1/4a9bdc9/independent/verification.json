@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-TERRAIN",
+  "pr": 527,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/527",
+  "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
+  "model_version": "1.3-rc8",
+  "publication_authorized": false,
+  "verification_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/verification.json",
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
+  "ci_status": "completed",
+  "ci_conclusion": "success",
+  "ci_attempt": 1,
+  "full_check": {
+    "tests": 486,
+    "pass": 486,
+    "skipped": 0,
+    "environment": "GitHub Actions",
+    "checked_tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027"
+  },
+  "test_change_summary": {
+    "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+    "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "count_source": "GitHub base→head and previous a74ae22→head comparison. Previously added two Node cases and one extended production browser case.",
+    "suites": [
+      {
+        "suite": "Node vttRoutes",
+        "added": 2,
+        "modified": 0,
+        "scenario": "Геометрия обзора и снимок скрытого гекса"
+      },
+      {
+        "suite": "test:browser:vtt-production",
+        "added": 0,
+        "modified": 1,
+        "scenario": "Затемнение по rememberedKeys и совпадение текущей и запомненной карты на двух экранах и у мастера"
+      }
+    ],
+    "stage_delta": {
+      "from_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+      "added": 0,
+      "removed": 0,
+      "modified": 1
+    },
+    "ran": {
+      "node_full": {
+        "tests": 486,
+        "pass": 486,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 845140.898222
+      },
+      "production_https": "passed",
+      "room_recovery_and_modes": "passed",
+      "targeted_compiled_sites": "passed"
+    }
+  },
+  "independent": {
+    "verdict": "accepted",
+    "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+    "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+    "tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+    "findings": [],
+    "closed_findings": [
+      "VTT-TERRAIN-REV-01"
+    ],
+    "source": "Separate fresh reviewer reconstructed the exact 531-entry source tree and verified its GitHub blobs and patch.",
+    "metrics": {
+      "task_id": "HX-BL-078",
+      "stage": "VTT-TERRAIN F1",
+      "pull_request": 527,
+      "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+      "previous_head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+      "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+      "tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+      "verdict": "accepted",
+      "closed_finding": "VTT-TERRAIN-REV-01",
+      "source_verification": {
+        "tree_entries": 531,
+        "changed_blob_hashes": {
+          "scripts/vtt-preview/room-model.mjs": "3bc42853cc6f3761569ddc8218f6ca04551c5c2d",
+          "scripts/vtt-preview/room.mjs": "80393491b30b1bd2955564779365210a06af4e8a",
+          "src/rendering/vttMapArtwork.ts": "e66bb9e45652b3015465d56e0d9ae01981ba04ae",
+          "test/browser/vtt-production-preview.mjs": "4998a485da131eada71a2a2fbd75dddfef86cff4",
+          "test/vttRoutes.test.mjs": "19c8b98ffddd12c8bdcd53a6643977688f5adce9"
+        },
+        "changed_lines_match_remote_commit_patch": 23,
+        "test_cases_since_base": {
+          "added": 2,
+          "modified": 1,
+          "removed": 0
+        },
+        "test_cases_since_prior_head": {
+          "added": 0,
+          "modified": 1,
+          "removed": 0
+        }
+      },
+      "browser": {
+        "implementation": "Compiled Sites Worker on loopback HTTPS with SQLite and Chromium",
+        "views": [
+          "guest 420 px",
+          "guest 910 px",
+          "editor Eyes"
+        ],
+        "target": "2,-5",
+        "orientations": {
+          "standard": {
+            "raster": [
+              {
+                "surface": "guest-420",
+                "checked_points": 25,
+                "alpha_match": 15,
+                "first_matching_pixel": {
+                  "xy": [
+                    203,
+                    196
+                  ],
+                  "normal": [
+                    135,
+                    140,
+                    71
+                  ],
+                  "dark": [
+                    108,
+                    116,
+                    66
+                  ],
+                  "expected": [
+                    109,
+                    116,
+                    66
+                  ]
+                }
+              },
+              {
+                "surface": "guest-910",
+                "checked_points": 25,
+                "alpha_match": 13,
+                "first_matching_pixel": {
+                  "xy": [
+                    605,
+                    300
+                  ],
+                  "normal": [
+                    135,
+                    140,
+                    71
+                  ],
+                  "dark": [
+                    108,
+                    116,
+                    66
+                  ],
+                  "expected": [
+                    109,
+                    116,
+                    66
+                  ]
+                }
+              },
+              {
+                "surface": "editor-eyes",
+                "checked_points": 25,
+                "alpha_match": 13,
+                "first_matching_pixel": {
+                  "xy": [
+                    799,
+                    240
+                  ],
+                  "normal": [
+                    135,
+                    140,
+                    71
+                  ],
+                  "dark": [
+                    108,
+                    116,
+                    66
+                  ],
+                  "expected": [
+                    109,
+                    116,
+                    66
+                  ]
+                }
+              }
+            ],
+            "remembered_hexes": 4,
+            "preserved_routes": [
+              "river",
+              "river-arrow",
+              "road",
+              "rail"
+            ],
+            "routes": 7,
+            "pois": 1,
+            "old_link": true,
+            "captured_in": "/tmp/hx527-dimming-rebuilt-render-0-0"
+          },
+          "rotated": {
+            "raster": [
+              {
+                "surface": "guest-420",
+                "checked_points": 25,
+                "alpha_match": 14,
+                "first_matching_pixel": {
+                  "xy": [
+                    267,
+                    246
+                  ],
+                  "normal": [
+                    135,
+                    140,
+                    71
+                  ],
+                  "dark": [
+                    108,
+                    116,
+                    66
+                  ],
+                  "expected": [
+                    109,
+                    116,
+                    66
+                  ]
+                }
+              },
+              {
+                "surface": "guest-910",
+                "checked_points": 25,
+                "alpha_match": 13,
+                "first_matching_pixel": {
+                  "xy": [
+                    695,
+                    370
+                  ],
+                  "normal": [
+                    135,
+                    140,
+                    71
+                  ],
+                  "dark": [
+                    108,
+                    116,
+                    66
+                  ],
+                  "expected": [
+                    109,
+                    116,
+                    66
+                  ]
+                }
+              },
+              {
+                "surface": "editor-eyes",
+                "checked_points": 25,
+                "alpha_match": 16,
+                "first_matching_pixel": {
+                  "xy": [
+                    927,
+                    392
+                  ],
+                  "normal": [
+                    135,
+                    140,
+                    71
+                  ],
+                  "dark": [
+                    108,
+                    116,
+                    66
+                  ],
+                  "expected": [
+                    109,
+                    116,
+                    66
+                  ]
+                }
+              }
+            ],
+            "remembered_hexes": 4,
+            "preserved_routes": [
+              "river",
+              "river-arrow",
+              "road",
+              "rail"
+            ],
+            "routes": 7,
+            "pois": 1,
+            "old_link": true,
+            "captured_in": "/tmp/hx527-dimming-rebuilt-render-1-0"
+          }
+        },
+        "whole_screenshot_raster": {
+          "0": {
+            "guest-420": {
+              "rgb_matches": 471,
+              "xy": [
+                215,
+                203
+              ],
+              "unshaded": [
+                113,
+                119,
+                59
+              ],
+              "shaded": [
+                92,
+                100,
+                56
+              ],
+              "modeled": [
+                92,
+                100,
+                57
+              ]
+            },
+            "guest-910": {
+              "rgb_matches": 916,
+              "xy": [
+                598,
+                310
+              ],
+              "unshaded": [
+                135,
+                140,
+                71
+              ],
+              "shaded": [
+                108,
+                116,
+                66
+              ],
+              "modeled": [
+                109,
+                116,
+                66
+              ]
+            },
+            "editor-eyes": {
+              "rgb_matches": 1406,
+              "xy": [
+                824,
+                252
+              ],
+              "unshaded": [
+                104,
+                111,
+                55
+              ],
+              "shaded": [
+                85,
+                94,
+                53
+              ],
+              "modeled": [
+                85,
+                94,
+                54
+              ]
+            }
+          },
+          "1": {
+            "guest-420": {
+              "rgb_matches": 498,
+              "xy": [
+                244,
+                253
+              ],
+              "unshaded": [
+                135,
+                140,
+                71
+              ],
+              "shaded": [
+                108,
+                116,
+                66
+              ],
+              "modeled": [
+                109,
+                116,
+                66
+              ]
+            },
+            "guest-910": {
+              "rgb_matches": 1002,
+              "xy": [
+                684,
+                379
+              ],
+              "unshaded": [
+                105,
+                112,
+                55
+              ],
+              "shaded": [
+                85,
+                95,
+                53
+              ],
+              "modeled": [
+                86,
+                95,
+                54
+              ]
+            },
+            "editor-eyes": {
+              "rgb_matches": 1546,
+              "xy": [
+                895,
+                403
+              ],
+              "unshaded": [
+                135,
+                140,
+                71
+              ],
+              "shaded": [
+                108,
+                116,
+                66
+              ],
+              "modeled": [
+                109,
+                116,
+                66
+              ]
+            }
+          }
+        },
+        "prior_head_negative": "Remembered key present with zero fog overlays in all three views in both orientations.",
+        "exact_head_positive": "Exactly four remembered keys shade matching SVG polygons in all views, above terrain and below routes, with #192934 at 0.24 and no pointer input. Closed terrain absent in Now. Manual Show and confirmed entry restore normal treatment. Hide and Auto behind obstacle remove the target. Returning after the confirmed move makes it close again. Proposals disclose nothing.",
+        "legacy_invitation": "Created on the base Worker, accepted by the replacement Worker. Guest path and camera unchanged across reload.",
+        "mode_controls": [
+          {
+            "fixture": "classic-six-regions-seed42.json",
+            "position": [
+              0,
+              -2
+            ],
+            "expected": "1,-4",
+            "absent": "0,-4",
+            "mode": "classic",
+            "rotated": true
+          },
+          {
+            "fixture": "suppressed-road-endpoint.json",
+            "position": [
+              -3,
+              12
+            ],
+            "expected": "-3,11",
+            "absent": "-3,10",
+            "mode": "classic",
+            "rotated": true
+          },
+          {
+            "fixture": "terrain-display-map.json",
+            "position": [
+              2,
+              2
+            ],
+            "expected": "2,3",
+            "absent": "2,4",
+            "mode": "mythic"
+          },
+          {
+            "fixture": "classic-six-regions-seed42.json",
+            "position": [
+              1,
+              -3
+            ],
+            "expected": "2,-4",
+            "absent": "2,-5",
+            "mode": "crows",
+            "crows": true
+          },
+          {
+            "fixture": "classic-six-regions-seed42.json",
+            "position": [
+              1,
+              -3
+            ],
+            "expected": "2,-4",
+            "absent": "2,-5",
+            "mode": "knave",
+            "knave": true
+          }
+        ],
+        "wrapper": "/tmp/hx527-dimming-rebuilt-browser.mjs",
+        "observations": [
+          "/tmp/hx527-dimming-rebuilt-render-0-0/independent-observations.json",
+          "/tmp/hx527-dimming-rebuilt-render-1-0/independent-observations.json"
+        ]
+      },
+      "tests": {
+        "node_version": "24.22.3",
+        "focused": {
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        "ci": {
+          "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
+          "full_recheck": "Covered by CI and root review"
+        }
+      },
+      "commands": [
+        "git -C /tmp/hx527-dimming-rebuilt.csuLNI write-tree",
+        "git diff --check 951c9c935614c62ce38e24a7137510ed9cafb2b7 67992b68648053a85b66934aa5c38b3452ee6027",
+        "npm run build:vtt-sites",
+        "node --test test/vttRoutes.test.mjs test/vttSitesSnapshot.test.mjs",
+        "node /tmp/hx527-dimming-rebuilt-browser.mjs (run at exact checkout with HX527_BASE and HX527_PRIOR, each orientation and negative control)",
+        "python /tmp/hx527-dimming-rebuilt-raster.py"
+      ],
+      "score": {
+        "model": "1.3-rc8",
+        "S04-C03": {
+          "level": "L2",
+          "grade": null,
+          "points": null,
+          "numeric_delta": null
+        },
+        "S02-C05": {
+          "level": "L1",
+          "accepted_weight": "75/75",
+          "points": 7.407407407407407,
+          "delta": 0
+        },
+        "L3": "outside scope",
+        "confirmed_increment": 0
+      },
+      "remaining_scope": [
+        "Cloudflare-managed D1 and the public deployment require separate release verification.",
+        "Broader undisclosed artwork and backup behavior rely on prior independent exact-head coverage and passing CI. This focused review used Chromium only."
+      ]
+    },
+    "verified": "Old room link and stable camera, both orientations, 420/910/Eyes, raster compositing, manual Show/Hide/Auto, confirmed vs proposed route, routes/POI/token, base negative control, Classic/Mythic/Knave/Crows, 17 targeted Node cases."
+  },
+  "limitations": [
+    "Локальная браузерная приёмка использует сборку VTT и тестовую SQLite. Боевой D1 относится к проверке после отдельной публикации.",
+    "Статус GitHub Actions приведён на момент проверки. Проверки восстановления комнат и поддерживаемых режимов полностью пройдены в локальном браузере на том же дереве."
+  ]
+}
