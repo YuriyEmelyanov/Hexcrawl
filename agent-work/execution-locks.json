@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1387,
+  "revision": 1388,
   "state": "active",
   "owners": [
     {
@@ -24,24 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "run_id": "2026-12-02-programmer-HX078-F22-ui",
-      "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F22-ui.json",
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "branch": "agent/hx078-f22-ui",
-      "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
-      "head_sha": "fd1f90173679a018833c9618a471d9d66241790c",
-      "route": "agent-work/handoffs/2026-12-02-analyst-HX078-F22-programmer.json",
-      "programmer_slot": true,
-      "stage": "Исправления F2.2 после выпуска PR №524",
-      "acquired_at": "2026-12-02T09:14:44.017Z",
-      "heartbeat_at": "2026-12-02T09:14:44.017Z",
-      "generation": 1379,
-      "status": "active",
-      "execution_running": true,
-      "execution_started_at": "2026-12-02T08:59:03.146Z"
     },
     {
       "task_id": "HX-RSR-001",
@@ -13234,6 +13216,29 @@
       "no_writing_processes_running": true,
       "result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-january-parquet-092606.json",
       "result_commit_sha": "940c158bba1ab0173321d71a400bcafce0b3bcab"
+    },
+    {
+      "run_id": "2026-12-02-programmer-HX078-F22-ui",
+      "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F22-ui.json",
+      "task_id": "HX-BL-078",
+      "role": "programmer",
+      "branch": "agent/hx078-f22-ui",
+      "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+      "route": "agent-work/handoffs/2026-12-02-analyst-HX078-F22-programmer.json",
+      "programmer_slot": true,
+      "stage": "Исправления F2.2 после выпуска PR №524",
+      "acquired_at": "2026-12-02T09:14:44.017Z",
+      "heartbeat_at": "2026-12-02T09:14:44.017Z",
+      "generation": 1379,
+      "status": "completed_released",
+      "execution_running": false,
+      "execution_started_at": "2026-12-02T08:59:03.146Z",
+      "no_writing_processes_running": true,
+      "released_at": "2026-12-02T09:29:47.261Z",
+      "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-ui.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-reviewer.json",
+      "result_commit": "aacaadb74dce8b91f2ec3681afe5857c7d059b78"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
