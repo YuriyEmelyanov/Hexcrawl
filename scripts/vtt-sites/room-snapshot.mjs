@@ -15,33 +15,49 @@ async function transform(bytes, stream) {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 }
 
-// Only map memory changes its on-disk representation. The room identity and
-// retired-link index are still in the ordinary JSON columns/fields.
-export async function encodeRoomSnapshot(snapshot) {
-  const plain = JSON.stringify(snapshot);
-  const plainSize = encoder.encode(plain).byteLength;
-  if (snapshot.mapMemory && plainSize >= compressionThreshold) {
-    const {mapMemory, ...room} = snapshot;
-    const memory = encoder.encode(JSON.stringify(mapMemory));
-    if (memory.byteLength >= compressionThreshold || plainSize > maxSnapshotBytes) {
-      const zip = await transform(memory, new CompressionStream('gzip'));
-      const packed = JSON.stringify({...room, mapMemoryGzip: toBase64(zip)});
-      const packedSize = encoder.encode(packed).byteLength;
-      if (packedSize <= maxSnapshotBytes && packedSize < plainSize) return packed;
-    }
+// Keep the identity and retired-link index in ordinary JSON. Large observations
+// and the author's original document each compress independently.
+const packedFields = ['mapMemory', 'authorSave'];
+
+async function pack(snapshot) {
+  const row = {...snapshot};
+  for (const field of packedFields) {
+    if (row[field] === undefined) continue;
+    const bytes = encoder.encode(JSON.stringify(row[field]));
+    if (bytes.byteLength < compressionThreshold && encoder.encode(JSON.stringify(row)).byteLength <= maxSnapshotBytes) continue;
+    const packed = toBase64(await transform(bytes, new CompressionStream('gzip')));
+    if (packed.length >= bytes.byteLength) continue;
+    row[field + 'Gzip'] = packed;
+    delete row[field];
   }
-  if (plainSize > maxSnapshotBytes) throw new Error('Room exceeds pilot capacity');
-  return plain;
+  return JSON.stringify(row);
+}
+
+export async function encodeRoomSnapshot(snapshot) {
+  const packed = await pack(snapshot);
+  if (encoder.encode(packed).byteLength <= maxSnapshotBytes) return packed;
+  // Oversize reference copies shouldn't prevent existing games from saving a
+  // move or their map. The editor still has its original save; the API omits
+  // this reference copy when the room cannot store it.
+  if (snapshot.authorSave !== undefined) {
+    const {authorSave, ...room} = snapshot;
+    const existing = await pack(room);
+    if (encoder.encode(existing).byteLength <= maxSnapshotBytes) return existing;
+  }
+  throw new Error('Room exceeds pilot capacity');
 }
 
 export async function decodeRoomSnapshot(contents) {
-  const snapshot = JSON.parse(contents);
-  if (snapshot.mapMemoryGzip === undefined) return snapshot;
-  const {mapMemoryGzip, ...room} = snapshot;
-  if (typeof mapMemoryGzip !== 'string' || room.mapMemory !== undefined) {
-    throw new Error('Invalid packed map memory');
+  const room = JSON.parse(contents);
+  for (const field of packedFields) {
+    const key = field + 'Gzip';
+    if (room[key] === undefined) continue;
+    if (typeof room[key] !== 'string' || room[field] !== undefined) {
+      throw new Error('Invalid packed VTT room field: ' + field);
+    }
+    const zip = Uint8Array.from(atob(room[key]), letter => letter.charCodeAt(0));
+    room[field] = JSON.parse(decoder.decode(await transform(zip, new DecompressionStream('gzip'))));
+    delete room[key];
   }
-  const zip = Uint8Array.from(atob(mapMemoryGzip), letter => letter.charCodeAt(0));
-  const memory = await transform(zip, new DecompressionStream('gzip'));
-  return {...room, mapMemory: JSON.parse(decoder.decode(memory))};
+  return room;
 }

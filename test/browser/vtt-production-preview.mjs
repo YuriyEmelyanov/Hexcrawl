@@ -790,6 +790,17 @@ try {
   const file = JSON.parse(await buffer(await privateDownload.createReadStream()));
   assert.deepEqual(file.vttMaster.snapshot.position, {q: 0, r: 0});
   assert.equal(Object.hasOwn(file.vttMaster.snapshot, 'proposal'), false, 'the private file contains confirmed state');
+  const recovery = file.vttMaster.snapshot.recovery;
+  assert.equal(recovery.version, 1);
+  assert.match(recovery.mapDigest, /^[0-9a-f]{64}$/);
+  assert.ok(Object.keys(recovery.mapMemory.cells).length > 0);
+  assert.ok(Object.keys(recovery.mapMemory.areas).length > 0);
+  const monasteryIdentity = Object.entries(recovery.pointIdentities).find(([key]) => key.startsWith('poi:poi:1:0,1:'))?.[1];
+  assert.ok(monasteryIdentity);
+  assert.deepEqual(recovery.fieldPermissions[monasteryIdentity], ['name']);
+  assert.ok(!('playerPath' in recovery) && !('masterKey' in recovery));
+  assert.ok(!JSON.stringify(recovery).includes('У входа разбита ступень'));
+
   assert.equal(/^[A-Za-z0-9_-]{32}$/.test(file.vttMaster.masterKey), true);
   const [ordinaryDownload] = await Promise.all([
     editor.waitForEvent('download'), editor.getByRole('button', {name: 'JSON', exact: true}).click()
@@ -1366,6 +1377,92 @@ try {
   await Promise.all([waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
   assert.equal(player.url(), playerLink);
   assert.equal(peer.url(), playerLink);
+  for (const policy of ['replace-all', 'keep-newer']) {
+    const keep = policy === 'keep-newer';
+    const restoreContext = await browser.newContext({ignoreHTTPSErrors:true,
+      ...(keep && {viewport:{width:390,height:844}, isMobile:true, hasTouch:true})});
+    const guestContext = await browser.newContext({ignoreHTTPSErrors:true});
+    try {
+      const open = roomOrigin + '/open';
+      const headers = {origin:editorOrigin};
+      const created = await restoreContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false}});
+      assert.equal(created.status(), 200);
+      const {masterPath} = await created.json();
+      const masterKey = masterPath.slice('/master#'.length);
+      const auth = {...headers, authorization:'Bearer ' + masterKey};
+      const get = async path => (await restoreContext.request.get(roomOrigin + path, {headers:auth})).json();
+      const backup = await get('/open?backup=1');
+      const before = await get('/state');
+      const updatedMap = structuredClone(initialArtwork.save);
+      updatedMap.map.gmNotesByHexKey['0,1'] = 'Запись сделана после снимка';
+      updatedMap.map.gmNotesByHexKey['0,0'] = 'Новая запись на соседнем гексе';
+      const edit = await restoreContext.request.post(open, {headers:auth, data:{...initialArtwork, save:updatedMap,
+        resume:true, editRevision:before.revision, editBase:before.mapVersion, editId:'a'.repeat(36)}});
+      assert.equal(edit.status(), 200);
+      const changeTurn = async (kind, revision) => {
+        const response = await restoreContext.request.post(roomOrigin + '/state', {headers:auth,
+          data:{kind, revision, ...(kind === 'propose-route' && {route:[2]})}});
+        assert.equal(response.status(), 200);
+        return (await response.json()).view;
+      };
+      const afterEdit = await get('/state');
+      const proposal = await changeTurn('propose-route', afterEdit.revision);
+      const live = await changeTurn('confirm', proposal.revision);
+      assert.deepEqual(live.position, {q:0,r:0});
+
+      const originalLink = before.playerUrl ?? new URL(before.playerPath, playerOrigin).href;
+      const guest = await guestContext.newPage();
+      await guest.goto(originalLink);
+      await waitPosition(guest, '0,0');
+      const restore = await restoreContext.newPage();
+      await restore.goto(editorOrigin);
+      await restore.locator('.controls--transfer > button:not([disabled])').waitFor();
+      const importBackup = () => restore.locator('input[type=file]').setInputFiles({
+        name:'older-master.json', mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1,masterKey,snapshot:backup}}))
+      });
+      await importBackup();
+      await waitPosition(restore, '0,0');
+      const choice = restore.locator('[data-vtt-backup-choice]');
+      const confirm = restore.locator('[data-vtt-restore-confirm]');
+      await choice.waitFor();
+      assert.equal(await confirm.isDisabled(), true, 'opening an old file requires a choice');
+      assert.equal((await get('/state')).revision, live.revision, 'opening alone does not change the live room');
+      if (!keep) {
+        await restore.locator('[data-vtt-restore-cancel]').click();
+        await choice.waitFor({state:'detached'});
+        assert.equal((await get('/state')).revision, live.revision, 'cancel does not update the room');
+        await tools(restore).click();
+        await importBackup();
+        await choice.waitFor();
+        await changeTurn('propose-route', live.revision);
+        await choice.getByRole('radio', {name:/Восстановить всё из JSON|Restore everything from JSON/}).check();
+        await confirm.click();
+        await restore.locator('[data-vtt-restore-message]').filter({hasText:/Комната обновилась|The room changed/}).waitFor();
+        assert.equal(await confirm.isDisabled(), true, 'a concurrent update requires choosing again');
+        await waitPosition(guest, '0,0');
+      }
+      await choice.getByRole('radio', {name:keep ? /Сохранить более новые записи|Keep newer notes/ :
+        /Восстановить всё из JSON|Restore everything from JSON/}).check();
+      await restore.screenshot({path:join(evidenceDir, keep ? 'master-restore-mobile.jpg' : 'master-restore-desktop.jpg'), quality:82});
+      await confirm.click();
+      await choice.waitFor({state:'detached'});
+      await Promise.all([waitPosition(restore, '0,1'), waitPosition(guest, '0,1')]);
+      const actual = await get('/open?document=1');
+      assert.equal(actual.snapshot.revision, live.revision + (keep ? 1 : 2));
+      assert.equal(actual.save.map.gmNotesByHexKey['0,1'],
+        keep ? updatedMap.map.gmNotesByHexKey['0,1'] : initialArtwork.save.map.gmNotesByHexKey['0,1']);
+      assert.equal(actual.save.map.gmNotesByHexKey['0,0'],
+        keep ? updatedMap.map.gmNotesByHexKey['0,0'] : initialArtwork.save.map.gmNotesByHexKey['0,0']);
+      assert.equal(await invite(restore).getAttribute('href'), originalLink);
+      const after = await changeTurn('propose-route', actual.snapshot.revision);
+      await changeTurn('confirm', after.revision);
+      await Promise.all([waitPosition(restore, '0,0'), waitPosition(guest, '0,0')]);
+    } finally {
+      await Promise.all([restoreContext.close(),guestContext.close()]);
+    }
+  }
+
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
@@ -1380,7 +1477,8 @@ try {
     lostEditReplyRestoresCommittedMap: true, lostEditRequestKeepsConfirmedMap: true,
     competingProposalSurvivesRejectedEdit: true, secondEditorWaitsForActiveEdit: true,
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
-    pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
+    pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
+    restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -150,7 +150,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       }
       if (req.method === 'GET') {
         const authority = roomAccess(rooms, req.headers, false);
-        return authority?.role === 'master' ? json(res, 200, confirmedRoomSnapshot(authority.room))
+        return authority?.role === 'master' ? json(res, 200, url.searchParams.get('backup') === '1'
+          ? await confirmedMasterBackup(authority.room, digestMap) : url.searchParams.get('document') === '1'
+            ? currentMasterDocument(authority.room) : confirmedRoomSnapshot(authority.room))
           : json(res, 404, {error: 'Room unavailable'});
       }
       if (req.method === 'HEAD') {
@@ -179,6 +181,21 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       let input, candidate;
       try {
         input = await readJson(req, 16 * 1024 * 1024);
+        if (Object.hasOwn(input, 'restoreBackup')) {
+          return mutate(async () => {
+            const authority = roomAccess(rooms, req.headers, false);
+            if (authority?.role !== 'master') return json(res, 404, {error:'Room unavailable'});
+            try {
+              const applied = await applyMasterBackup(authority.room, input.restoreBackup, digestMap, poiPaths);
+              if (!applied.room) return json(res, applied.status, {code:applied.code});
+              await saveRoom(applied.room);
+              return json(res, 200, currentMasterDocument(applied.room));
+            } catch {
+              return json(res, 503, {error:'Room could not be saved'});
+            }
+          });
+        }
+
         const {save, resume, verifyOnly, editRevision, editId, editBase, resolveEdit} = input;
         if (resolveEdit !== undefined) {
           if (!isEditRecovery(resolveEdit)) return json(res, 400, {error: 'Invalid edit recovery'});

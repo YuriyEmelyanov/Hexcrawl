@@ -40,7 +40,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
     rotated: save.ui.isMapRotated === true
   };
   return remember({
-    cells, state, routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {})),
+    cells, state, authorSave: canonicalMasterMap(save), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {})),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   });
@@ -101,7 +101,7 @@ export function editedRoom(room, candidate, revision, editId) {
     ? bindLegacyMemory(room.mapMemory, candidate, {remapRoutes, bindUnkeyed: false})
     : room.mapMemory;
   const mapMemory = forgetHiddenTargets(memory, removedHidden);
-  const edited = {...room, mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells,
+  const edited = {...room, ...(candidate.authorSave && {authorSave:candidate.authorSave}), mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells,
     routes: candidate.routes, marks: candidate.marks, pois: candidatePois, fieldPermissions, masterLines: candidate.masterLines,
     mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId, state};
   return remember(edited, room.state.position, new Set([...shownTargets(room), ...shownTargets(edited)]));
@@ -129,7 +129,8 @@ export function reopenedRoom(room, candidate, legacyMatch) {
   const upgradeArtwork = legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion;
   const upgradeMasterLines = room.masterLines === undefined && candidate.masterLines !== undefined;
   const pois = upgradeArtwork ? identifyPoints(candidate.pois, room.pois) : refreshPoiDetails(room.pois, candidate.pois);
-  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois) return room;
+  const authorSave = room.authorSave ?? candidate.authorSave;
+  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois && authorSave === room.authorSave) return room;
 
   const state = {...room.state, revision: room.state.revision + 1};
   const remapRoutes = upgradesRouteSections(room, candidate);
@@ -140,7 +141,7 @@ export function reopenedRoom(room, candidate, legacyMatch) {
     ...(remapRoutes && {visibilityOverrides: inheritRouteOverrides(room.visibilityOverrides, candidate)})
   } : {};
   const lastEditId = legacyMatch ? undefined : room.lastEditId;
-  const reopened = {...room, ...artwork, state, pois, lastEditId,
+  const reopened = {...room, ...artwork, state, pois, authorSave, lastEditId,
     masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
   return remember(reopened, state.position, shownTargets(reopened));
 }
@@ -265,7 +266,7 @@ export function roomView(room, master, linkOrigin) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
     return {...view, pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
-      playerPath, playerUrl, history, visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
+      playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey);
@@ -295,6 +296,109 @@ export function roomView(room, master, linkOrigin) {
 export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
   return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room), visibilityMode:room.visibilityMode ?? 'current'};
+}
+
+// Full backup is opt-in on the authenticated master endpoint. Keep
+// credentials and the in-flight move out of the recoverable state.
+function canonicalMasterMap({schema, version, generation, map, counters, ui}) {
+  return {schema, version, ...(generation !== undefined && {generation}), map, counters, ui};
+}
+
+export async function confirmedMasterBackup(room, digestMap) {
+  const snapshot = {
+    ...confirmedRoomSnapshot(room),
+    recovery: {
+      version: 1,
+      mapDigest: room.mapDigest,
+      mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
+      visibilityOverrides: room.visibilityOverrides ?? {},
+      fieldPermissions: room.fieldPermissions ?? {},
+      pointIdentities: Object.fromEntries([...room.pois.values()].flat()
+        .filter(point => point.visibilityKey).map(point => [point.visibilityKey, noteIdOf(point)])),
+      artwork: {cells: [...room.cells.values()], pois: [...room.pois.values()].flat(),
+        routes: room.routes, marks: room.marks, masterLines: room.masterLines,
+        crossingArtworkVersion: room.crossingArtworkVersion},
+      detachedRecords: room.detachedMasterRecords ?? []
+    }
+  };
+  return {...snapshot, backupSeal: await backupSeal(room, snapshot, digestMap)};
+}
+
+// Binds the confirmed state to its room and protects against accidental
+// truncation or edits to a backup. Access still requires current master authority.
+const backupSeal = (room, snapshot, digestMap) => digestMap(['vtt-master-backup-v1', room.masterKey, snapshot]);
+
+export function currentMasterDocument(room) {
+  return {
+    snapshot: confirmedRoomSnapshot(room),
+    ...(room.authorSave && {save: {...room.authorSave, ui: {...room.authorSave.ui, isMapRotated:room.state.rotated}}}),
+    detachedRecords: room.detachedMasterRecords ?? []
+  };
+}
+
+function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached) {
+  const next = {...savedMap};
+  const latest = liveRoom.authorSave.map;
+  const detached = new Map(firstDetached.map(record => [record.kind + ':' + record.key, record]));
+  const oldPoints = new Map([...restoredRoom.pois.values()].flat().filter(p => p.visibilityKey)
+    .map(p => [p.visibilityKey.slice(4, p.visibilityKey.lastIndexOf(':')), noteIdOf(p)]));
+  const livePoints = new Map([...liveRoom.pois.values()].flat().filter(p => p.visibilityKey)
+    .map(p => [p.visibilityKey.slice(4, p.visibilityKey.lastIndexOf(':')), noteIdOf(p)]));
+  const acceptedNames = new Set();
+  for (const kind of ['gmNotesByHexKey', 'editorNames']) {
+    const values = {...savedMap[kind]};
+    for (const [locator, value] of Object.entries(latest[kind] ?? {})) {
+      if (JSON.stringify(value) === JSON.stringify(values[locator])) continue;
+      const point = locator.startsWith('poi:') || locator.startsWith('waterPoi:');
+      const belongs = kind === 'gmNotesByHexKey' ? restoredRoom.cells.has(locator)
+        : point ? oldPoints.has(locator) && oldPoints.get(locator) === livePoints.get(locator)
+        : Object.hasOwn(values, locator);
+      if (belongs) {
+        values[locator] = value;
+        if (kind === 'editorNames') acceptedNames.add(locator);
+      } else detached.set(kind + ':' + locator, {kind, key:locator, value});
+    }
+    if (Object.keys(values).length) next[kind] = values;
+  }
+  return {map:next, detachedMasterRecords:[...detached.values()], acceptedNames};
+}
+
+export async function applyMasterBackup(room, request, digestMap, poiPaths) {
+  const {snapshot, save, expectedRevision, policy} = request ?? {};
+  if (expectedRevision !== room.state.revision) return {status:409, code:'room-changed'};
+  if (!['replace-all', 'keep-newer'].includes(policy) || !snapshot?.recovery || save?.schema !== 'hexcrawl-map' ||
+      !Number.isSafeInteger(snapshot.revision) || snapshot.revision >= expectedRevision || snapshot.mapMode !== room.state.mapMode || readMapMode(save) !== snapshot.mapMode) {
+    return {status:400, code:'invalid-backup'};
+  }
+  const {backupSeal: seal, ...confirmed} = snapshot;
+  const {recovery} = confirmed;
+  if (recovery.version !== 1 || typeof seal !== 'string' || seal !== await backupSeal(room, confirmed, digestMap) ||
+      recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return {status:400, code:'invalid-backup'};
+  if (policy === 'keep-newer' && !room.authorSave) return {status:409, code:'master-document-unavailable'};
+
+  const state = {position:confirmed.position, revision:room.state.revision + 1, rotated:confirmed.rotated,
+    mapMode:confirmed.mapMode, proposal:null};
+  const restored = restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
+    playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
+    notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, mapMemory:recovery.mapMemory,
+    visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths);
+  let map = save.map;
+  let detachedMasterRecords = recovery.detachedRecords ?? [];
+  if (policy === 'keep-newer') {
+    const merged = mergeNewerMasterRecords(map, room, restored, [...detachedMasterRecords, ...(room.detachedMasterRecords ?? [])]);
+    ({map, detachedMasterRecords} = merged);
+    const currentPoints = new Map([...room.pois.values()].flat().map(point => [noteIdOf(point), point]));
+    restored.pois = new Map([...restored.pois].map(([hex, points]) => [hex, points.map(point => {
+      const locator = point.visibilityKey?.slice(4, point.visibilityKey.lastIndexOf(':'));
+      const current = currentPoints.get(noteIdOf(point));
+      const name = current && merged.acceptedNames.has(locator) ? current.authorFields?.name : point.authorFields?.name;
+      const authorFields = readPointFields({name, description:map.gmNotesByHexKey?.[hex]});
+      return {...point, authorFields};
+    })]));
+    restored.mapDigest = await digestMap([state.mapMode, map]);
+  }
+  const restoredSave = canonicalMasterMap({...save, map, ui:{...save.ui, isMapRotated:state.rotated}});
+  return {room:{...restored, authorSave:restoredSave, detachedMasterRecords}};
 }
 
 export function confirmedMasterView(room) {
@@ -389,7 +493,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const notesRoomId = typeof snapshot.notesRoomId === 'string' && /^[0-9a-f]{64}$/.test(snapshot.notesRoomId) ? snapshot.notesRoomId : undefined;
   const fieldPermissions = Object.fromEntries(Object.entries(snapshot.fieldPermissions ?? {})
     .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
-  const room = {state, cells, history, notesRoomId, fieldPermissions, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const room = {state, cells, history, notesRoomId, fieldPermissions, authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,

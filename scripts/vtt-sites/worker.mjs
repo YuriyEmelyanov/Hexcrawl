@@ -1,4 +1,4 @@
-import {candidateRoom, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {decodeRoomSnapshot, encodeRoomSnapshot} from './room-snapshot.mjs';
@@ -80,7 +80,9 @@ async function openRoom(request, env, url) {
   const db = env.DB;
   if (request.method === 'GET' && (!origin || origin === url.origin)) {
     const current = await access(request, db, true);
-    return current ? json(200, confirmedRoomSnapshot(current.room)) : json(404, {error: 'Room unavailable'});
+    return current ? json(200, url.searchParams.get('backup') === '1'
+      ? await confirmedMasterBackup(current.room, digestMap) : url.searchParams.get('document') === '1'
+        ? currentMasterDocument(current.room) : confirmedRoomSnapshot(current.room)) : json(404, {error: 'Room unavailable'});
   }
   if (request.method === 'HEAD' && (!origin || origin === url.origin)) {
     const key = masterKeyFrom(request);
@@ -101,6 +103,19 @@ async function openRoom(request, env, url) {
   let input, candidate;
   try {
     input = await readJson(request, maxMapBytes);
+    if (Object.hasOwn(input, 'restoreBackup')) {
+      const current = await access(request, db, true);
+      if (!current) return json(404, {error:'Room unavailable'});
+      const applied = await applyMasterBackup(current.room, input.restoreBackup, digestMap, poiPaths);
+      if (!applied.room) return json(applied.status, {code:applied.code});
+      try {
+        return await updateRoom(db, current.room, applied.room)
+          ? json(200, currentMasterDocument(applied.room)) : json(409, {code:'room-changed'});
+      } catch {
+        return json(503, {error:'Room could not be saved'});
+      }
+    }
+
     if (input.resolveEdit !== undefined) {
       if (!isEditRecovery(input.resolveEdit)) return json(400, {error: 'Invalid edit recovery'});
     } else {

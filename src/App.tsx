@@ -527,7 +527,10 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
+type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRestorePolicy = 'replace-all' | 'keep-newer';
+type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}};
+type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
@@ -542,7 +545,9 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
 
 function isVttMasterSave(value: unknown): value is VttMasterSave {
   return isRecord(value) && value.version === 1 && typeof value.masterKey === 'string' &&
-    /^[A-Za-z0-9_-]{32}$/.test(value.masterKey) && isVttSnapshot(value.snapshot);
+    /^[A-Za-z0-9_-]{32}$/.test(value.masterKey) && isVttSnapshot(value.snapshot) &&
+    (value.snapshot.recovery === undefined || (isRecord(value.snapshot.recovery) && value.snapshot.recovery.version === 1 &&
+      typeof value.snapshot.backupSeal === 'string' && /^[0-9a-f]{64}$/.test(value.snapshot.backupSeal)));
 }
 
 type HexcrawlSaveData = {
@@ -16019,7 +16024,7 @@ export function App() {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string;
+    visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -16038,6 +16043,12 @@ export function App() {
   const [vttConnected, setVttConnected] = useState(false);
   const [vttOffline, setVttOffline] = useState<VttRoomSnapshot>();
   const [vttImportIsOlder, setVttImportIsOlder] = useState(false);
+  const [vttBackupChoice, setVttBackupChoice] = useState<{
+    save: HexcrawlSaveData; layer: VttMasterSave; revision: number; hasLiveDocument: boolean;
+  }>();
+  const [vttRestorePolicy, setVttRestorePolicy] = useState<VttRestorePolicy>();
+  const [vttRestoreMessage, setVttRestoreMessage] = useState<'changed' | 'failed'>();
+
   const persistedVtt = useRef<{key: string; revision: number}>();
   const saveConfirmedVtt = async (key: string, snapshot: VttRoomSnapshot) => {
     if (persistedVtt.current?.key === key && persistedVtt.current.revision >= snapshot.revision) return;
@@ -16655,20 +16666,41 @@ export function App() {
     }
     setVttExportFailed(false);
     try {
-      const response = await fetch(new URL('/open', vttPreview.url), {headers: {authorization: 'Bearer ' + room.masterKey}});
+      const url = new URL('/open', vttPreview.url);
+      url.searchParams.set('backup', '1');
+      const response = await fetch(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
       if (!response.ok) throw new Error('Room snapshot unavailable');
       const snapshot: unknown = await response.json();
       if (!isVttSnapshot(snapshot)) throw new Error('Invalid room snapshot');
-      const {mapVersion, ...confirmed} = snapshot as VttRoomSnapshot & {mapVersion?: string};
+      const {mapVersion, ...confirmed} = snapshot;
       if (mapVersion !== room.mapVersion || snapshot.rotated !== (save.ui.isMapRotated === true)) {
         throw new Error('Room map is out of date');
       }
-      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot:confirmed}};
+      const privateSave = {...save, vttMaster: {version: 1, masterKey: room.masterKey, snapshot:snapshot.recovery ? snapshot : confirmed}};
       const blob = new Blob([JSON.stringify(privateSave, null, 2)], {type: 'application/json;charset=utf-8'});
       downloadBlob(blob, `${EXPORT_FILE_PREFIX}-vtt-master-${getTimestampForFilename()}.json`);
     } catch {
       setVttExportFailed(true);
     }
+  };
+
+  const readLiveMasterDocument = async (masterKey: string): Promise<VttMasterDocument | null> => {
+    if (!vttPreview) throw new Error('VTT unavailable');
+    const url = new URL('/open', vttPreview.url);
+    url.searchParams.set('document', '1');
+    const response = await fetch(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
+    if ([400, 401, 403, 404].includes(response.status)) return null;
+    if (!response.ok) throw new Error('Master room unavailable');
+    const value = await response.json() as VttMasterDocument;
+    if (!isVttSnapshot(value.snapshot) || typeof value.snapshot.mapVersion !== 'string') throw new Error('Invalid live revision');
+    if (value.save) assertHexcrawlSaveData(value.save);
+    return value;
+  };
+
+  const mapForLiveMaster = async (live: VttMasterDocument, fallback: HexcrawlSaveData) => {
+    const candidate = live.save ?? {...fallback, ui:{...fallback.ui, isMapRotated:live.snapshot.rotated}};
+    if (await vttMapVersion(candidate) !== live.snapshot.mapVersion) throw new Error('Current master map unavailable');
+    return candidate;
   };
 
   const resumeImportedVtt = async () => {
@@ -16683,6 +16715,31 @@ export function App() {
     }
     setVttLaunchStatus('pending');
     try {
+      if (layer.snapshot.recovery) {
+        const live = await readLiveMasterDocument(layer.masterKey);
+        if (!isCurrent()) return;
+        if (!live) {
+          vttPendingImport.current = undefined;
+          await writeVttMapDraft(vttPreview.url, save).catch(() => setVttCacheStatus('write-error'));
+          setVttLaunchStatus('invalid-save');
+          return;
+        }
+        const currentSave = await mapForLiveMaster(live, save);
+        if (!isCurrent()) return;
+        if (live.snapshot.revision > layer.snapshot.revision) {
+          assertHexcrawlSaveData(currentSave);
+          applySavedDocument(prepareSavedDocument(currentSave), false);
+        }
+        const currentRevision = documentRevision.current;
+        await finishImportedVtt(currentSave, layer, live.snapshot,
+          () => vttPendingImport.current === pending && documentRevision.current === currentRevision);
+        if (activeVttKey.current === layer.masterKey && live.snapshot.revision > layer.snapshot.revision) {
+          setVttBackupChoice({save, layer, revision:live.snapshot.revision, hasLiveDocument:!!live.save});
+          setVttRestorePolicy(undefined);
+          setVttRestoreMessage(undefined);
+        }
+        return;
+      }
       const response = await requestVttRoom(vttPreview.url, save, layer.snapshot.position, layer.masterKey, {verifyOnly:true});
       if (!isCurrent()) return;
       if ([400, 401, 403, 404, 409].includes(response.status)) {
@@ -16720,6 +16777,53 @@ export function App() {
     attachVttRoom(layer.masterKey);
     setVttImportIsOlder(restoredRevision > layer.snapshot.revision);
     setVttLaunchStatus('idle');
+  };
+
+  const applyVttBackupChoice = async () => {
+    const choice = vttBackupChoice;
+    if (!choice || !vttRestorePolicy || !vttPreview || vttCommand.current ||
+        activeVttKey.current !== choice.layer.masterKey) return;
+    const {masterKey} = choice.layer;
+    const revision = documentRevision.current;
+    const isCurrent = () => activeVttKey.current === masterKey && documentRevision.current === revision;
+    setVttCommandBusy(true);
+    vttCommand.current = true;
+    setVttRestoreMessage(undefined);
+    try {
+      const response = await fetch(new URL('/open', vttPreview.url), {
+        method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
+        body:JSON.stringify({restoreBackup:{save:choice.save, snapshot:choice.layer.snapshot,
+          expectedRevision:choice.revision, policy:vttRestorePolicy}}),
+        signal:AbortSignal.timeout(12000)
+      });
+      if (!isCurrent()) return;
+      const conflict = response.status === 409;
+      if (!conflict && !response.ok) throw new Error('Backup rejected');
+      const live = conflict ? await readLiveMasterDocument(masterKey) : await response.json() as VttMasterDocument;
+      if (!live || !isVttSnapshot(live.snapshot) || (!conflict && !live.save)) throw new Error('Restored document unavailable');
+      const candidate = await mapForLiveMaster(live, choice.save);
+      assertHexcrawlSaveData(candidate);
+      if (!isCurrent()) return;
+      applySavedDocument(prepareSavedDocument(candidate), false);
+      const appliedRevision = documentRevision.current;
+      const stillOpen = () => activeVttKey.current === masterKey && documentRevision.current === appliedRevision;
+      await cacheVttMap(candidate, masterKey, stillOpen, 'explicit', live.snapshot.revision, live.snapshot.mapVersion);
+      if (!stillOpen()) return;
+      await saveConfirmedVtt(masterKey, live.snapshot);
+      setVttRestorePolicy(undefined);
+      if (conflict) {
+        setVttBackupChoice({...choice, revision:live.snapshot.revision, hasLiveDocument:!!live.save});
+        setVttRestoreMessage('changed');
+      } else {
+        setVttBackupChoice(undefined);
+        setVttImportIsOlder(false);
+      }
+    } catch {
+      if (activeVttKey.current === masterKey) setVttRestoreMessage('failed');
+    } finally {
+      vttCommand.current = false;
+      setVttCommandBusy(false);
+    }
   };
 
   useEffect(() => {
@@ -17025,6 +17129,9 @@ export function App() {
       setVttView(undefined);
       setVttOffline(undefined);
       setVttImportIsOlder(false);
+      setVttBackupChoice(undefined);
+      setVttRestorePolicy(undefined);
+      setVttRestoreMessage(undefined);
       setVttConnected(false);
       setVttPlay(false);
       vttCachedRoom.current = undefined;
@@ -18894,6 +19001,35 @@ export function App() {
       {vttImportIsOlder && <p data-vtt-import-notice role="status">{language === 'ru'
         ? 'Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.'
         : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
+      {vttBackupChoice && vttBackupChoice.layer.masterKey === vttKey && <fieldset className="control-block vtt-backup-choice" data-vtt-backup-choice>
+        <legend>{language === 'ru' ? 'Применить старое сохранение' : 'Apply older save'}</legend>
+        <label><input type="radio" name="vtt-restore-policy" checked={vttRestorePolicy === 'replace-all'}
+          disabled={vttCommandBusy} onChange={() => setVttRestorePolicy('replace-all')}/>
+          {language === 'ru' ? 'Восстановить всё из JSON' : 'Restore everything from JSON'}</label>
+        <label><input type="radio" name="vtt-restore-policy" checked={vttRestorePolicy === 'keep-newer'}
+          disabled={vttCommandBusy || !vttBackupChoice.hasLiveDocument} onChange={() => setVttRestorePolicy('keep-newer')}/>
+          {language === 'ru' ? 'Сохранить более новые записи' : 'Keep newer notes'}</label>
+        <p>{language === 'ru' ? 'Карта и позиция вернутся к снимку. Первый вариант вернёт и записи из файла. Второй сохранит добавленные и изменённые записи мастера.'
+          : 'The map and party position return to the backup. The first option also restores the saved notes. The second keeps later master notes.'}</p>
+        {!vttBackupChoice.hasLiveDocument && <p>{language === 'ru'
+          ? 'Текущие записи комнаты недоступны для переноса.'
+          : 'The current room notes are unavailable for transfer.'}</p>}
+        {vttRestoreMessage && <p role="status" data-vtt-restore-message>{vttRestoreMessage === 'changed'
+          ? (language === 'ru' ? 'Комната обновилась. Проверьте новое состояние и снова выберите способ.' : 'The room changed. Check the current state and choose again.')
+          : (language === 'ru' ? 'Не удалось подтвердить восстановление. Сверьте текущее состояние комнаты.' : 'Could not confirm the restore. Check the current room state.')}</p>}
+        <div className="controls">
+          <button type="button" data-vtt-restore-confirm disabled={vttCommandBusy || !vttRestorePolicy}
+            onClick={() => void applyVttBackupChoice()}>{language === 'ru' ? 'Подтвердить' : 'Confirm'}</button>
+          <button type="button" className="secondary" data-vtt-restore-cancel disabled={vttCommandBusy}
+            onClick={() => {setVttBackupChoice(undefined);setVttRestorePolicy(undefined);setVttRestoreMessage(undefined);}}>
+            {language === 'ru' ? 'Отмена' : 'Cancel'}</button>
+        </div>
+      </fieldset>}
+      {!!vttView?.detachedRecords?.length && !vttAsPlayer && <details className="control-block" data-vtt-detached-records>
+        <summary>{language === 'ru' ? 'Записи без привязки к карте' : 'Notes without a map location'}</summary>
+        <ul>{vttView.detachedRecords.map(record => <li key={record.kind + ':' + record.key}>
+          {typeof record.value === 'string' ? record.value : record.value[language]}</li>)}</ul>
+      </details>}
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
         {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
       </a>}
