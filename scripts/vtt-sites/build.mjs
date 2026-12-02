@@ -20,6 +20,7 @@ for (const [from, to] of [
   ['scripts/vtt-preview/index.html', 'vtt-room.page'],
   ['scripts/vtt-preview/ui.mjs', 'ui.mjs'],
   ['scripts/vtt-preview/style.css', 'style.css'],
+  ['src/styles.css', 'vtt-app.css'],
   ['src/rendering/engravingCatalog.json', 'engraving-catalog.json']
 ]) {
   await copyFile(new URL(from, base), new URL(to, client));

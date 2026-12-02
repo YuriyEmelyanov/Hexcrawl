@@ -520,20 +520,8 @@ function VttPlayerArtwork({view, transform}: {view?: RoomArtwork; transform: str
   return <g ref={group} transform={transform} pointerEvents="none" data-vtt-player-projection={view ? 'ready' : 'pending'} />;
 }
 
-const VTT_VISIBILITY = {
-  current: {glyph:'●', color:'#b3f6ce', ru:'Видно сейчас', en:'Visible now'},
-  earlier: {glyph:'◇', color:'#ffe4a8', ru:'Видели ранее', en:'Seen earlier'},
-  unseen: {glyph:'△', color:'#edf1f5', ru:'Ещё не видели', en:'Unseen'},
-  hidden: {glyph:'×', color:'#ffb0a9', ru:'Скрыто вручную', en:'Manually hidden'}
-} as const;
-type VttVisibilityStatus = keyof typeof VTT_VISIBILITY;
-const VttVisibilityBadge = ({target, x, y, status, language}: {
-  target: string; x: number; y: number; status: VttVisibilityStatus; language: 'ru' | 'en';
-}) => <text x={x} y={y} fill={VTT_VISIBILITY[status].color} stroke="#192934" strokeWidth={2}
-  paintOrder="stroke" textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight={700}
-  data-vtt-object={target} data-vtt-object-visibility={status} aria-label={VTT_VISIBILITY[status][language]}>
-  {VTT_VISIBILITY[status].glyph}
-</text>;
+const VTT_FOG_OPACITY = {current: 0, earlier: .24, unseen: .52, hidden: .7} as const;
+type VttVisibilityStatus = keyof typeof VTT_FOG_OPACITY;
 
 type VttVisibilityMode = 'current' | 'remembered';
 type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]};
@@ -16020,7 +16008,7 @@ export function App() {
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
-    routes?: {visibilityKey?: string; points: [number, number][]}[];
+    routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (AxialHex & {visibilityKey?: string; label?: string})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string;
   };
@@ -16035,12 +16023,9 @@ export function App() {
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttSelectionMode, setVttSelectionMode] = useState(false);
   const [vttSelection, setVttSelection] = useState<string[]>([]);
-  const [vttSelectionChoices, setVttSelectionChoices] = useState<string[]>([]);
-  const clearVttSelection = () => {
-    setVttSelection([]);
-    setVttSelectionChoices([]);
-  };
+  const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
+  const vttObjectVisibility = vttPlay ? vttView?.visibility : undefined;
   const [vttConnected, setVttConnected] = useState(false);
   const [vttOffline, setVttOffline] = useState<VttRoomSnapshot>();
   const [vttImportIsOlder, setVttImportIsOlder] = useState(false);
@@ -18559,8 +18544,12 @@ export function App() {
                   : getWaterPoiLabel(waterKind!, language));
                 const position = isMapRotated ? rotateMapPoint(hex.x, hex.y, positionedHexes.height) : hex;
                 const size = HEX_SIZE * .62;
+                const owner = land ? `poi:${region.id}:${hex.key}` : `waterPoi:${hex.key}`;
+                const visibility = vttObjectVisibility?.[owner];
                 return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} pointerEvents="none"
-                  data-vtt-poi-owner={vttPreview ? (land ? `poi:${region.id}:${hex.key}` : `waterPoi:${hex.key}`) : undefined}>
+                  data-vtt-poi-owner={vttPreview ? owner : undefined}
+                  data-vtt-object={visibility ? owner : undefined} data-vtt-object-visibility={visibility}
+                  opacity={visibility ? 1 - VTT_FOG_OPACITY[visibility] : undefined}>
                   <circle cx={position.x} cy={position.y} r={HEX_SIZE * .425} fill={engravingFor(id)!.poiColor}
                     stroke="#f4ecd5" strokeOpacity={0.75} strokeWidth={1}/>
                   <image className="poi-marker" href={getPoiSvgHref(presentation?.icon??kind, !land)}
@@ -18616,7 +18605,7 @@ export function App() {
             ) : null}
             <g className="top-hex-grid" transform={mapRotationTransform}><ColorHexGrid cells={positionedHexes.hexes.filter(hex => hex.kind !== 'candidate')} radius={HEX_SIZE} /></g>
   </>), [
-    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, waterPoiByKey
+    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPreview, waterPoiByKey
   ]);
 
   useEffect(() => {
@@ -18735,53 +18724,49 @@ export function App() {
     const direction = vttDirections.findIndex(([dq, dr]) => q === vttRouteEnd.q + dq && r === vttRouteEnd.r + dr);
     if (direction >= 0) void sendVttAction('propose-route', {route: [...vttRoute, direction]});
   };
-  const vttFeatureLabel = (key: string) => {
-    const [kind, id] = key.split(':');
-    if (kind === 'poi') return vttView?.pois?.find(point => point.visibilityKey === key)?.label || (language === 'ru' ? 'Точка интереса' : 'Point of interest');
-    const names = language === 'ru' ? {hex: 'Гекс', road: 'Дорога', river: 'Река'} : {hex: 'Hex', road: 'Road', river: 'River'};
-    return `${names[kind as keyof typeof names]} ${id}`;
-  };
   const toggleVttSelection = (key: string) => {
     setVttSelection(current => current.includes(key) ? current.filter(target => target !== key) : [...current, key]);
-    setVttSelectionChoices([]);
   };
   const pickVttFeature = (event: MouseEvent<HTMLDivElement>) => {
-    if (!vttReady || vttCommandBusy || riverDraftGesture.current?.moved) return;
+    if (!vttReady || vttCommandBusy || riverDraftGesture.current?.moved || !vttView) return;
     const hits = document.elementsFromPoint(event.clientX, event.clientY);
+    const hex = hits.find(element => element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
+    const coord = hex?.getAttribute('data-hex-key');
+    const marker = coord && mapSvgRef.current?.querySelector<SVGGElement>(`[data-engraved-poi="${coord}"]`);
+    const target = marker ? marker.dataset.vttPoiOwner : undefined;
+    const bounds = marker ? marker.querySelector('circle')?.getBoundingClientRect() : undefined;
+    if (target && vttView.pois?.some(point => point.visibilityKey === target) && bounds?.width && bounds.height) {
+      const dx = (event.clientX - bounds.left) * 2 / bounds.width - 1;
+      const dy = (event.clientY - bounds.top) * 2 / bounds.height - 1;
+      if (dx * dx + dy * dy <= 1) {
+        toggleVttSelection(target);
+        return;
+      }
+    }
     const matrix = mapSvgRef.current?.querySelector<SVGGElement>('.map-rotation-layer')?.getScreenCTM();
     if (!matrix) return;
     const screen = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     const x = screen.x - riverOffset.x, y = screen.y - riverOffset.y;
-    const choices = new Set<string>();
-    const pointMarker = hits.map(element => element.closest('[data-engraved-poi]')).find(Boolean) ??
-      Array.from(mapSvgRef.current?.querySelectorAll<SVGGElement>('[data-engraved-poi]') ?? []).find(marker => {
-        const bounds = marker.querySelector('circle')?.getBoundingClientRect();
-        return bounds && event.clientX >= bounds.left && event.clientX <= bounds.right &&
-          event.clientY >= bounds.top && event.clientY <= bounds.bottom;
-      });
-    const coord = pointMarker?.getAttribute('data-engraved-poi');
-    for (const point of vttView?.pois ?? []) {
-      if (point.visibilityKey && hexKey(point) === coord) choices.add(point.visibilityKey);
-    }
-    for (const route of vttView?.routes ?? []) {
-      const target = route.visibilityKey;
-      if (!target || choices.has(target)) continue;
-      const tolerance = 8 / mapScaleRef.current;
-      if (route.points.some(([bx, by], index) => {
-        if (!index) return false;
+    const tolerance = 5 / mapScaleRef.current;
+    let closest: {key: string; distance: number} | undefined;
+    for (const route of vttView.routes ?? []) {
+      if (!route.visibilityKey) continue;
+      for (let index = 1; index < route.points.length; index++) {
         const [ax, ay] = route.points[index - 1];
+        const [bx, by] = route.points[index];
         const dx = bx - ax, dy = by - ay;
         const along = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-        return Math.hypot(x - ax - along * dx, y - ay - along * dy) <= tolerance;
-      })) choices.add(target);
+        const distance = Math.hypot(x - ax - along * dx, y - ay - along * dy);
+        if (distance <= Math.max(tolerance, route.width / 2) && (!closest || distance <= closest.distance)) {
+          closest = {key: route.visibilityKey, distance};
+        }
+      }
     }
-    const hex = hits.find(element => element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
-    if (hex) choices.add('hex:' + hex.getAttribute('data-hex-key'));
-    if (choices.size === 1) toggleVttSelection([...choices][0]);
-    else {
-      setVttSelectionChoices([...choices]);
-      if (choices.size) setIsSidePanelCollapsed(false);
+    if (closest) {
+      toggleVttSelection(closest.key);
+      return;
     }
+    if (coord) toggleVttSelection('hex:' + coord);
   };
   const applyVttSelection = async (visibility: 'show' | 'hide' | 'auto') => {
     if (!vttSelection.length) return;
@@ -18790,16 +18775,6 @@ export function App() {
   const vttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
-  const vttObjectVisibility = vttView?.visibility;
-  const vttRouteLabels = useMemo(() => {
-    const byObject = new Map<string, [number, number]>();
-    for (const route of vttView?.routes ?? []) {
-      if (!route.visibilityKey || byObject.has(route.visibilityKey)) continue;
-      const center = route.points[Math.floor(route.points.length / 2)];
-      byObject.set(route.visibilityKey, center);
-    }
-    return [...byObject];
-  }, [vttView?.routes]);
   const vttMapChanged = vttCommandError === 'map-changed' || (vttMapOutdated && !vttCommandBusy);
   const vttReloadButton = (vttMapChanged || vttCommandError === 'invalid-edit') && vttKey && (
     <button type="button" className="secondary" disabled={vttCommandBusy} onClick={() => void loadLatestVttMap()}>
@@ -18817,10 +18792,7 @@ export function App() {
       : 'Could not confirm the change in the room. Check your connection and retry.') : undefined;
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
-      <div className="vtt-game-controls__header"><strong>Hexcrawl</strong>
-      <button type="button" className="secondary" onClick={() => setVttPlay(false)}>
-        {language === 'ru' ? 'Создание карты' : 'Map tools'}
-      </button></div>
+      <strong>Hexcrawl</strong>
       {confirmedVtt && <p role="status">{language === 'ru' ? 'Отряд: ' : 'Party: '}<output data-vtt-position>{hexKey(confirmedVtt.position)}</output></p>}
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
@@ -18857,12 +18829,6 @@ export function App() {
       {vttAsPlayer && !playerProjection && <p role="status">{vttProjectionError || !vttReady
         ? (language === 'ru' ? 'Вид игроков недоступен.' : 'Player view unavailable.')
         : (language === 'ru' ? 'Загрузка вида игроков…' : 'Loading player view…')}</p>}
-      {!vttAsPlayer && vttReady && vttObjectVisibility && <ul className="vtt-visibility-legend"
-        aria-label={language === 'ru' ? 'Обозначения видимости' : 'Visibility legend'}>
-        {Object.entries(VTT_VISIBILITY).map(([status, label]) => <li key={status}>
-          <span aria-hidden="true" style={{color:label.color}}>{label.glyph}</span> {label[language]}
-        </li>)}
-      </ul>}
       <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || vttAsPlayer}
         onClick={() => {
           setVttRouteMode(active => !active);
@@ -18877,11 +18843,6 @@ export function App() {
         }}>{language === 'ru' ? 'Выделить объекты' : 'Select objects'}</button>
       {vttSelectionMode && <div className="control-block">
         <output data-vtt-selection-count aria-live="polite">{language === 'ru' ? 'Выбрано: ' : 'Selected: '}{vttSelection.length}</output>
-        {vttSelectionChoices.length > 0 && <div role="group" aria-label={language === 'ru' ? 'Объекты под указателем' : 'Objects at this point'}>
-          {vttSelectionChoices.map(key => <button key={key} type="button" className="secondary"
-            data-vtt-visibility-choice={key} aria-pressed={vttSelection.includes(key)}
-            onClick={() => toggleVttSelection(key)}>{vttFeatureLabel(key)}</button>)}
-        </div>}
         <div className="controls">
           <button data-vtt-visibility-show disabled={!vttSelection.length || vttCommandBusy}
             onClick={() => void applyVttSelection('show')}>{language === 'ru' ? 'Показать' : 'Show'}</button>
@@ -19620,22 +19581,19 @@ export function App() {
                   {positionedHexes.hexes.filter(hex => hex.kind !== 'candidate').map(hex => {
                     const target = 'hex:' + hex.key;
                     const status = vttObjectVisibility[target] ?? 'unseen';
-                    return <g key={target}>
-                      {status !== 'current' && <polygon points={hexPoints(hex.x, hex.y, HEX_SIZE)}
-                        fill="#192934" fillOpacity={status === 'earlier' ? .24 : status === 'hidden' ? .63 : .52}
-                        stroke={VTT_VISIBILITY[status].color} strokeDasharray={status === 'earlier' ? '4 4' : '1 5'}
-                        strokeOpacity={.55} vectorEffect="non-scaling-stroke"/>}
-                      <VttVisibilityBadge target={target} status={status} language={language} x={hex.x} y={hex.y - 20}/>
-                    </g>;
+                    return <polygon key={target} points={hexPoints(hex.x, hex.y, HEX_SIZE)}
+                      data-vtt-object={target} data-vtt-object-visibility={status}
+                      fill="#192934" fillOpacity={VTT_FOG_OPACITY[status]}
+                      stroke={status === 'hidden' ? '#ffb0a9' : 'none'} strokeDasharray="1 5"
+                      strokeOpacity={.6} vectorEffect="non-scaling-stroke"/>;
                   })}
-                  {vttRouteLabels.map(([target, [x, y]]) =>
-                    <VttVisibilityBadge key={target} target={target} status={vttObjectVisibility[target] ?? 'unseen'}
-                      language={language} x={x + riverOffset.x + 4} y={y + riverOffset.y - 4}/>)}
-                  {vttView?.pois?.map(point => {
-                    const {x, y} = toPixel(point.q, point.r);
-                    return point.visibilityKey && <VttVisibilityBadge key={point.visibilityKey} target={point.visibilityKey}
-                      status={vttObjectVisibility[point.visibilityKey] ?? 'unseen'} language={language}
-                      x={x + riverOffset.x + 12} y={y + riverOffset.y + 11}/>;
+                  {vttView?.routes?.map((route, index) => {
+                    if (!route.visibilityKey) return null;
+                    const status = vttObjectVisibility[route.visibilityKey] ?? 'unseen';
+                    return <polyline key={index} data-vtt-object={route.visibilityKey} data-vtt-object-visibility={status}
+                      points={route.points.map(([x, y]) => `${x + riverOffset.x},${y + riverOffset.y}`).join(' ')}
+                      fill="none" stroke="#192934" strokeLinecap="round" strokeLinejoin="round"
+                      strokeWidth={route.width} strokeOpacity={VTT_FOG_OPACITY[status]}/>;
                   })}
                 </>}
                 {vttPlay && vttSelectionMode && vttReady && <>
@@ -19688,7 +19646,27 @@ export function App() {
 
             </div>
           </div>
+          {vttPlay && <div className="vtt-camera-tools" role="group"
+            aria-label={language === 'ru' ? 'Масштаб карты' : 'Map zoom'}>
+            <button type="button" className="secondary"
+              aria-label={language === 'ru' ? 'Приблизить карту' : 'Zoom in'}
+              onClick={() => zoomMapAtPoint(mapScaleRef.current * 1.25)}>+</button>
+            <button type="button" className="secondary"
+              aria-label={language === 'ru' ? 'Отдалить карту' : 'Zoom out'}
+              onClick={() => zoomMapAtPoint(mapScaleRef.current * .8)}>−</button>
+          </div>}
           {vttAvailable && <div className="vtt-preview-entry">
+            <div className="vtt-preview-entry__actions">
+              {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => setVttPlay(false)}>
+                {language === 'ru' ? 'Создание карты' : 'Map tools'}
+              </button> : <button type="button" disabled={(!vttKey && !vttStartHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+                title={!vttStartHex ? (language === 'ru' ? 'Выберите стартовый гекс' : 'Select a starting hex') : undefined}
+                onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
+                {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
+              </button>}
+              {vttCachedRoom.current && <button type="button" className="secondary" disabled={vttCommandBusy || !vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+                onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
+            </div>
             {vttCacheStatus === 'restored' && <p role="status">{language === 'ru'
               ? 'Карта игры восстановлена.' : 'Game map restored.'}</p>}
             {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
@@ -19721,16 +19699,8 @@ export function App() {
             }}>{language === 'ru' ? 'Повторить подключение' : 'Reconnect'}</button>}
             {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
               ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
-            <button type="button" disabled={(!vttKey && !vttStartHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
-              title={!vttStartHex ? (language === 'ru' ? 'Выберите стартовый гекс' : 'Select a starting hex') : undefined}
-              aria-pressed={vttPlay}
-              onClick={() => vttPlay ? setVttPlay(false) : vttKey ? void returnToVtt() : void openVttPreview()}>
-              {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
-            </button>
             {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
             {!vttPlay && vttReloadButton}
-            {vttCachedRoom.current && <button type="button" disabled={vttCommandBusy || !vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
-              onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
           </div>}
 
         </div>

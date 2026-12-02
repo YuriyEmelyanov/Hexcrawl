@@ -184,6 +184,18 @@ try {
     (document.querySelector('[data-vtt-position]')?.textContent ??
       document.querySelector('#position')?.value) === position, expected);
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
+  const toolbarColor = page => page.locator('.map-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
+  assert.equal(await toolbarColor(player), await toolbarColor(master), 'guest and master use the same map panel style');
+  assert.equal(await player.locator('[data-vtt-player-view], [data-vtt-map-edit]').count(), 0);
+  assert.equal(await player.locator('#master-controls').isVisible(), false);
+  await player.setViewportSize({width: 390, height: 844});
+  const viewedWidth = () => player.locator('#map').evaluate(element => element.viewBox.baseVal.width);
+  const referenceWidth = await viewedWidth();
+  await player.getByRole('button', {name: 'Приблизить карту', exact: true}).click();
+  assert.ok(await viewedWidth() < referenceWidth, 'guest can zoom in at the narrow breakpoint');
+  await player.getByRole('button', {name: 'Отдалить карту', exact: true}).click();
+  assert.ok(Math.abs(await viewedWidth() - referenceWidth) < .01);
+  await player.setViewportSize({width: 1120, height: 720});
   const beforeCells = await player.locator('[data-cell]').count();
   assert.ok(beforeCells > 0 && beforeCells < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count());
   const isState = response => new URL(response.url()).pathname === '/state';
@@ -283,7 +295,7 @@ try {
       for (const [index, selector] of selectors.entries()) {
         const geometry = master.locator(selector).first();
         await geometry.scrollIntoViewIfNeeded();
-        const point = await geometry.evaluate(element => {
+        const point = await geometry.evaluate((element, family) => {
           const shape = element instanceof SVGGeometryElement ? element : element.querySelector('circle');
           const matrix = shape.getScreenCTM();
           if (shape instanceof SVGPolylineElement) {
@@ -291,16 +303,22 @@ try {
             return {x, y};
           }
           const bounds = shape.getBBox();
-          const {x, y} = new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2).matrixTransform(matrix);
+          const {x, y} = new DOMPoint(bounds.x + bounds.width * (family === 'hex:' ? .2 : .5), bounds.y + bounds.height / 2).matrixTransform(matrix);
           return {x, y};
-        });
+        }, families[index]);
         await master.mouse.click(point.x, point.y);
-        const choice = master.locator(`[data-vtt-visibility-choice^="${families[index]}"]`).first();
-        if (await choice.count()) await choice.click();
+        const selected = master.locator(`[data-vtt-selected^="${families[index]}"]`);
+        assert.ok(await selected.count(), `direct click selects ${families[index]}`);
+        if (index === 0) {
+          await master.mouse.click(point.x, point.y);
+          assert.equal(await selected.count(), 0, 'second click removes the selected hex');
+          await master.mouse.click(point.x, point.y);
+        }
         assert.match(await master.locator('[data-vtt-selection-count]').textContent(), new RegExp(`${index + 1}$`));
       }
     };
     await pickMapTargets();
+    assert.equal(await master.locator('[data-vtt-visibility-choice], .vtt-visibility-legend, text[data-vtt-object]').count(), 0);
     await master.screenshot({path: join(evidenceDir, 'mixed-selection-master.jpg'), quality: 78});
     const changeVisibility = async button => {
       const [reply] = await Promise.all([
@@ -600,8 +618,6 @@ try {
     const bounds = await icon.boundingBox();
     assert.ok(bounds);
     await recovered.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    const choice = recovered.locator('[data-vtt-visibility-choice^="poi:"]').first();
-    if (await choice.count()) await choice.click();
     await recovered.locator('[data-vtt-selection-count]').filter({hasText:/1$/}).waitFor();
     const [shown] = await Promise.all([
       recovered.waitForResponse(response => isState(response) && response.request().method() === 'POST'),
