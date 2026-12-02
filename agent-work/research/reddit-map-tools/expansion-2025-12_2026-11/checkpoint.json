@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T23:00:08.810Z",
+  "as_of": "2026-12-02T23:03:35.891Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -1000,7 +1000,7 @@
       "conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-comparison.json",
       "confirmed_local_pairs_lower_bound": 8,
       "november_confirmed_pairs_lower_bound": 1,
-      "status_detail": "январь 2026: 7850 постов и 58537 архивных комментариев, 63 открытых окон комментариев. Ноябрь 2026: 52 открытых окон.",
+      "status_detail": "Первое оставшееся ноябрьское окно 2026-11-03T22:49:22Z–22:54:22Z повторно вернуло Timeout. Maybe slow down a bit при limit 100 и 30; курсор сохранён.",
       "comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-november-comment-patch-manifest.json",
       "topic_trees_audit_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json",
       "confirmed_november_pairs_lower_bound": 1,
@@ -1009,7 +1009,8 @@
       "historical_december_comments_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-december-comment-manifest.json",
       "former_priority": 19,
       "resume_coverage_status": "november_posts_complete_comments_partial",
-      "defer_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-defer-dnd-120503-owner-order.json"
+      "defer_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-defer-dnd-120503-owner-order.json",
+      "latest_source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-final-230210-source-check.json"
     }
   ],
   "completed": [
@@ -1449,7 +1450,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 22,
-    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-223148.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-final-230210.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1594,27 +1595,26 @@
     }
   ],
   "last_dnd_archive_probe": {
-    "result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-source-112846.json",
-    "checked_at": "2026-12-02T11:29:16.234Z",
-    "first_gap": {
-      "kind": "comments",
-      "status": "partial",
-      "window_start": "2026-01-15T18:00:00Z",
-      "window_end_exclusive": "2026-01-16T00:00:00Z",
-      "start_inclusive": "2026-01-15T22:20:09Z",
-      "end_exclusive": "2026-01-15T23:26:37Z",
-      "resume_after_utc": "2026-01-15T22:20:08Z",
-      "forward_overlap_ids": [
-        "nzt92f8"
-      ],
-      "reverse_overlap_ids": [
-        "nztm1zq"
-      ]
+    "run_id": "2026-12-02-reddit-dnd-final-230210",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-final-230210-source-check.json",
+    "at": "2026-12-02T23:03:35.891Z",
+    "subreddit": "DnD",
+    "window": {
+      "start_inclusive": "2026-11-03T22:49:22Z",
+      "end_exclusive": "2026-11-03T22:54:22Z"
     },
-    "status": "connection_timeout",
-    "needs_owner_action": false,
-    "alternate_source_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-january-parquet-092606-coverage.json",
-    "previous_result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-january-resume-102817.json"
+    "attempts": [
+      {
+        "limit": 100,
+        "observed_error": "Timeout. Maybe slow down a bit"
+      },
+      {
+        "limit": 30,
+        "observed_error": "Timeout. Maybe slow down a bit"
+      }
+    ],
+    "cause_status": "unknown",
+    "cursor_unchanged": true
   },
   "supplementary_scope_evidence_reviews": {
     "HexCrawl": {
@@ -1718,7 +1718,11 @@
             "nztm1zq"
           ]
         }
-      }
+      },
+      "last_probe_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-final-230210-source-check.json",
+      "last_probe_at": "2026-12-02T23:03:35.891Z",
+      "last_probe_error": "Timeout. Maybe slow down a bit",
+      "cause_status": "unknown"
     },
     "DMAcademy": {
       "status": "posts_complete_comments_partial_timeout",

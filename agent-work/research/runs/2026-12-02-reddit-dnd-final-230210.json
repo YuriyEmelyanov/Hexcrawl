@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dnd-final-230210",
+  "status": "source_blocked_checkpoint",
+  "stage": "r/DnD comments 2026-11-03T22:49:22Z..22:54:22Z",
+  "run_started_at": "2026-12-02T22:28:14.301517Z",
+  "first_utc_measurement": "2026-12-02T22:29:34.142Z",
+  "stage_started_at": "2026-12-02T23:02:10.839Z",
+  "completed_at": "2026-12-02T23:03:35.891Z",
+  "objective": "Проверить первое оставшееся ноябрьское окно r/DnD после перехода к последнему сообществу очереди.",
+  "selection": {
+    "chosen_over": [
+      "Повтор четырёх r/worldbuilding окон — тот же источник уже вернул тайм-аут в этом запуске",
+      "top20-L1 — Reddit остаётся действующим приоритетом"
+    ],
+    "completion_condition": "Получить окно либо сохранить точный блокер без сдвига курсора."
+  },
+  "last_successful_step": "Scoped claim сохранён; точное окно и overlap IDs подтверждены из checkpoint.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "comments search",
+    "safe_locator": "r/DnD 2026-11-03T22:49:22Z..22:54:22Z"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Две изолированные попытки limit=100 и limit=30 вернули одинаковый ответ; курсор не сдвинут.",
+  "cause_status": "unknown",
+  "saved_results": {
+    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-final-230210-source-check.json",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  },
+  "outcome": {
+    "records_received": 0,
+    "candidates_reviewed": 0,
+    "qualified_pairs": 0,
+    "registry_delta": 0,
+    "annual_confirmed_minimum": 204,
+    "november_confirmed_minimum": 19,
+    "registry_total": 298
+  },
+  "next_exact_step": "Повторить то же окно без изменения границ при доступности архива; r/worldbuilding сохраняет четыре коротких окна.",
+  "needs_owner_action": false
+}
