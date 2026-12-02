@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dungeonmasters-resume4-154509",
+  "status": "checkpoint_persistent_source_blocker_advanced_queue",
+  "run_started_at": "2026-12-02T15:26:51.532Z",
+  "stage_started_at": "2026-12-02T15:45:09.195Z",
+  "completed_at": "2026-12-02T15:45:42.227Z",
+  "objective": "Retry the exact DungeonMasters comment cursor once, then advance if the first page remains blocked.",
+  "result": {
+    "records_screened": 0,
+    "pages_completed": 0,
+    "qualified_pairs": 0,
+    "new_registry_tools": 0,
+    "ranking_delta": 0,
+    "registry_delta": 0,
+    "queue_advanced_to": "FantasyGrounds"
+  },
+  "refs": {
+    "source_check": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume4-154509-source-check.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume4-154509-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume4-154509-comparison.json",
+    "result": "agent-work/research/runs/2026-12-02-reddit-dungeonmasters-resume4-154509.json"
+  },
+  "source_diagnostic": {
+    "last_successful_step": "Previous stage saved DungeonMasters through comments before=1794922355 and completed posts.",
+    "failed_operation": {
+      "tool": "Arctic Shift API via paginate_archive.py",
+      "action": "fetch first comments page",
+      "safe_locator": "subreddit=DungeonMasters kind=comments before=1794922355"
+    },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "client_timeout": null
+  },
+  "continuation": {
+    "subreddit": "FantasyGrounds",
+    "posts_before_epoch": 1796083200,
+    "comments_before_epoch": null,
+    "procedure": "Resume posts only; comments are complete. Keep r/DnD last."
+  },
+  "needs_owner_action": false
+}
