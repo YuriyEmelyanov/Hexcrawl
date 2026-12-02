@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
+  "next_role": "business_analyst",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Сверить опубликованный PR №527 с принятой сборкой и учесть выпуск по модели 1.3-rc8.",
+  "next_step": "Аналитик переносит решения Q07/Q08/Q11 и доводит оставшиеся Q10/Q01/Q05/Q06 в прибрежной спецификации.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -156,15 +156,15 @@
   },
   "score_update_status": "completed",
   "score_update_task_id": "HX-BL-078",
-  "score_update_release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "score_update_release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
   "role_selection_reason": "Приоритетная задача после исправления потери отдельных мастерских записей.",
-  "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR526.json",
-  "score_update_completed_at": "2026-12-02T19:12:11.502Z",
+  "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+  "score_update_completed_at": "2026-12-02T21:05:55.386Z",
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-078",
+  "next_task_id": "HX-BL-064",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T20:27:05Z",
+      "checked_at": "2026-12-02T21:01:40Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-02T20:28:19Z",
+      "checked_at": "2026-12-02T21:05:54Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T20:45:55.789Z",
+  "updated_at": "2026-12-02T21:06:13.813Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2496,7 +2496,7 @@
     "manifest_ref": "agent-work/evidence/PR496-finish-f677629/ui-manifest.json",
     "head_sha": "f677629c4c1c3a84656ad88a6e118c56da3c7eb3"
   },
-  "score_update_stage_id": "VTT-RELEASE-2",
+  "score_update_stage_id": "VTT-TERRAIN",
   "previous_owner_pause": {
     "decision_ref": "owner-decision-2026-10-30-team-pause",
     "active": false,
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-terrain-4a9bdc9.json",
+  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR527-score-review.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX064-island-geography-D3.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -17177,7 +17177,7 @@
     "execution_running": false,
     "completed_at": "2026-11-25T15:08:38Z"
   },
-  "score_update_pr": 525,
+  "score_update_pr": 527,
   "score_update_level": "L2",
   "score_update_level_points": null,
   "published_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
@@ -23369,7 +23369,7 @@
     "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
     "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json"
   },
-  "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR525-assessment.json",
+  "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
   "latest_vtt_release_score_events": [
     {
       "pr": 522,
@@ -23505,96 +23505,35 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-02T19:48:38Z",
+    "started_at": "2026-12-02T21:01:11Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-terrain-dimming.json",
-        "result_sha": "ade1309bcbbbbe1c00425445cadc5d42d274869f"
-      },
-      {
-        "task_id": "HX-BL-078",
         "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-terrain-4a9bdc9.json",
-        "result_sha": "0e25c08f6b44117cbfe4b27ec612dd2831cbd86e"
-      },
-      {
-        "task_id": "HX-BL-064",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-HX064-reserve-island-trails.json",
-        "result_sha": "10d009e1f24acc520c1b4ad87619c4c6ac8389df"
-      },
-      {
-        "task_id": "HX-BL-068",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-HX068-reserve-rollback-control.json",
-        "result_sha": "ceaf7b4ebde1b3854240f6c1a6bc353dd4f68628"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-HX069-reserve-river-seam-control.json",
-        "result_sha": "8c1a76a6e4476f4ab55d8bb0cbb48f96c1bf58dd"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-HX070-reserve-stale-candidate-control.json",
-        "result_sha": "06e11f01f58e0a5d821ce0297c7624bd2780e922"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-HX071-reserve-lake-chain-control.json",
-        "result_sha": "662319a0cde489d9e89bd52a46e597d9c76e81d9"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-HX075-reserve-name-collision-control.json",
-        "result_sha": "db490154d2a85e376f18e1252204eeb38e25d4ca"
+        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+        "result_sha": "da1ac23169cf09ed88f494dbf79c61f0df014c10"
       }
     ],
     "next": {
-      "task_id": "HX-BL-078",
-      "role": "programmer",
-      "status": "terrain_awaiting_owner_release",
-      "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
-      "pr": 527,
-      "handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-4a9bdc9-release.json",
-      "step": "Получить отдельное разрешение владельца на выпуск PR №527 с head 4a9bdc9. При разрешении сверить пакет и актуальный main, выпустить принятую сборку из main, подтвердить сайт и передать учёт проверяющему.",
-      "authority": "awaiting_owner_approval",
-      "time_gate": {
-        "checked_at": "2026-12-02T20:29:12.905Z",
-        "remaining_ms": 1165095,
-        "programmer_required_more_than_minutes": 30,
-        "analyst_required_more_than_minutes": 20,
-        "outcome": "publication_awaiting_approval",
-        "reserve_outcome": "deferred_insufficient_time"
-      }
+      "task_id": "HX-BL-064",
+      "role": "business_analyst",
+      "step": "Аналитик переносит решения Q07/Q08/Q11 и доводит оставшиеся Q10/Q01/Q05/Q06 в прибрежной спецификации.",
+      "handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX064-island-geography-D3.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T20:27:05Z",
+        "checked_at": "2026-12-02T21:01:40Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-02T20:28:19Z",
+        "checked_at": "2026-12-02T21:05:54Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    },
-    "checked_at": "2026-12-02T20:28:47.781Z",
-    "completed_at": "2026-12-02T20:29:16.433Z",
-    "final_automation_check": {
-      "checked_at": "2026-12-02T20:29:11Z",
-      "is_enabled": true,
-      "error": null
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -23795,11 +23734,58 @@
     "published_at": "2026-12-02T20:45:15.310177+00:00",
     "publication_verified": true
   },
-  "active_dispatch_stage": {
+  "latest_PR527_score": {
     "task_id": "HX-BL-078",
-    "role": "reviewer",
-    "run_id": "2026-12-02-reviewer-HX078-score-PR527",
-    "generation": 1595,
-    "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-score-PR527.json"
+    "stage_id": "VTT-TERRAIN",
+    "pr": 527,
+    "model_version": "1.3-rc8",
+    "publication_ref": "https://app.hexcrawl.ru/",
+    "published_at": "2026-12-02T20:45:15.310177+00:00",
+    "release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "accepted_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+    "release_tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+    "site_source_sha": "124f6e53b2cf8e5e33f9f8b1885e3f0f6ac1400f",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_109ad08b45688191bb7c2cfa885d554f",
+    "site_version_number": 6,
+    "site_deployment_id": "appgdep_6b10834dec808191938e23c403d4bfc2",
+    "provider_archive_hash": "sha256:b4805b15c6445a371322e845c9dd96697a4aa79ae9c186fca25019f607cfb668",
+    "provider_archive_file_count": 209,
+    "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/score-assessment.json",
+    "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/production.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
+    "score_update_status": "completed",
+    "status": "completed",
+    "verified_by": "reviewer",
+    "verified_at": "2026-12-02T21:05:55.386Z",
+    "delta": 0,
+    "confirmed_increment": 0,
+    "l1_before": 212.79061577987846,
+    "l1_after": 212.79061577987846,
+    "l2_before": null,
+    "l2_after": null,
+    "level_totals": {
+      "L1": {
+        "before": 212.79061577987846,
+        "after": 212.79061577987846,
+        "delta": 0
+      },
+      "L2": {
+        "before": null,
+        "after": null,
+        "delta": null
+      },
+      "L3": {
+        "before": null,
+        "after": null,
+        "delta": null
+      }
+    },
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
+    "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
+    "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
   }
 }
