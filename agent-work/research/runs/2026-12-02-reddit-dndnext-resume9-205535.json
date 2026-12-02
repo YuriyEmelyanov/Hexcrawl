@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndnext-resume9-205535",
+  "status": "checkpoint",
+  "stage": "resume9_r_dndnext_comments",
+  "run_actual_start_utc": "2026-12-02T20:33:20.975Z",
+  "started_at": "2026-12-02T20:55:35.832Z",
+  "completed_at": "2026-12-02T20:58:06.475Z",
+  "objective": "Continue the productive r/dndnext November comment archive from the exact cursor.",
+  "completion_condition": "A substantial bounded archive slice fully screened or exact external blocker.",
+  "completion_condition_met": true,
+  "last_successful_step": "Screened 1,089 new unique comments and manually reviewed 12 candidates.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "continue comment pagination",
+    "safe_locator": "comments before=1795423516"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "Substantial bounded checkpoint saved; exact cursor retained.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume9-205535-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume9-205535-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume9-205535-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume9-205535-comparison.json",
+    "agent-work/research/runs/2026-12-02-reddit-dndnext-resume9-205535.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 1089,
+    "candidates_reviewed": 12,
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 204,
+    "confirmed_november_pairs": 19
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "dndnext comments before=1795423516; posts before=1795462350; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dndnext-resume9-205535.json"
+}
