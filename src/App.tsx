@@ -16132,7 +16132,7 @@ export function App() {
     const road = stroke.closest('[data-road-id]');
     const roadId = road?.getAttribute('data-road-id');
     if (riverId) return vttRouteSectionKey('river', riverId, stroke.getAttribute('data-source-edge'));
-    if (roadId) return vttRouteSectionKey('road', roadId, road?.getAttribute('data-source-segment'));
+    if (roadId) return vttRouteSectionKey('road', roadId, road?.getAttribute('data-source-segment') ?? road?.getAttribute('data-vtt-road-segment'));
   };
   const captureVttRoutes = () => {
     const renderedRoutes = vttRouteStrokes();
@@ -18416,7 +18416,7 @@ export function App() {
                 const afterY = crossing.y + crossing.uy * gap;
                 if (crossing.kind === 'ferry') return (
                   <g key={segment.key} className="river-crossing river-crossing--ferry"
-                    data-road-id={segment.roadId} data-source-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-vtt-road-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     <line x1={segment.x1} y1={segment.y1} x2={beforeX} y2={beforeY} className={lineClass} />
                     <line x1={afterX} y1={afterY} x2={segment.x2} y2={segment.y2} className={lineClass} />
                     {segment.kind === 'trail' && <polyline className="trail-ferry-mark" points={svgPoints(
@@ -18430,7 +18430,7 @@ export function App() {
                 );
                 if (crossing.kind === 'ford') return (
                   <g key={segment.key} className="river-crossing river-crossing--ford"
-                    data-road-id={segment.roadId} data-source-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-vtt-road-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     {segment.kind === 'trail' ? (
                       <>
                         <line
@@ -18466,7 +18466,7 @@ export function App() {
                 const railLength = 11;
                 return (
                   <g key={segment.key} className="river-crossing river-crossing--bridge"
-                    data-road-id={segment.roadId} data-source-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-vtt-road-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     {paintedRoad}
                     {[-1, 1].map((side) => {
                       const offset = side * railOffset;
