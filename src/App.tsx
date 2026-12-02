@@ -1432,15 +1432,55 @@ function withEditedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot)
     otherOwners.set(vertex.key,owners);
   }
   const isolated = (vertices: readonly RiverVertex[]) => vertices.every(vertex => otherOwners.get(vertex.key)?.size === 1);
-  const replacements = new Map(wanted.filter(river => isolated(river.vertexPath) &&
-    isolated(old.get(river.id)?.vertexPath ?? []) && river.vertexPath.slice(1).every((vertex,index) => {
+  const currentById = new Map(current.rivers.map(river => [river.id,river]));
+  // Allow a tributary to keep its edited mouth on the same exterior trunk.
+  // The two attachment vertices must already be inside the retained channel.
+  const exteriorTrunk = (river: River): number | undefined => {
+    const path = river.vertexPath;
+    const mouth = path[path.length - 1];
+    if (!mouth || !isolated(path.slice(0,-1))) return undefined;
+    const owners = otherOwners.get(mouth.key);
+    if (owners?.size !== 2) return undefined;
+    const trunkId = [...owners].find(id => id !== river.id);
+    if (trunkId === undefined || attached.has(trunkId)) return undefined;
+    const containsInterior = (trunk: River | undefined) =>
+      trunk?.vertexPath.slice(1,-1).some(vertex => vertex.key === mouth.key);
+    return containsInterior(old.get(trunkId)) && containsInterior(currentById.get(trunkId)) ? trunkId : undefined;
+  };
+  const keepsExteriorAttachments = (river: River) => {
+    const previous = old.get(river.id);
+    if (isolated(river.vertexPath) && isolated(previous?.vertexPath ?? [])) return true;
+    if (!previous) return false;
+    const trunk = exteriorTrunk(previous);
+    return trunk !== undefined && exteriorTrunk(river) === trunk;
+  };
+  const replacements = new Map(wanted.filter(river => keepsExteriorAttachments(river) &&
+    river.vertexPath.slice(1).every((vertex,index) => {
       const key = edgeKey(river.vertexPath[index],vertex);
       return supported.has(key) && !roadEdges.has(key);
     })).map(river => [river.id,river]));
   if (!replacements.size) return checkpoint;
 
-  const rivers = checkpoint.rivers.map(river => replacements.get(river.id) ?? river)
+  let rivers = checkpoint.rivers.map(river => replacements.get(river.id) ?? river)
     .concat([...replacements.values()].filter(river => !old.has(river.id)));
+  const junctionRivers = new Set<number>();
+  for (const river of replacements.values()) {
+    const trunk = exteriorTrunk(river);
+    const previousPath = old.get(river.id)?.vertexPath;
+    const path = river.vertexPath;
+    if (trunk !== undefined && previousPath &&
+        previousPath[previousPath.length - 1]?.key !== path[path.length - 1]?.key) {
+      junctionRivers.add(trunk);
+      junctionRivers.add(river.id);
+    }
+  }
+  if (junctionRivers.size) {
+    // The tract fallback can reuse checkpoint sectors without rebuilding them.
+    const lakes = getLakesForRegions(checkpoint.regions,checkpoint.hexTerrainByKey);
+    const updated = assignRiverSectors(rivers,lakes,checkpoint.regions,checkpoint.candidateHexes,
+      getSeaHexKeys(checkpoint.hexTerrainByKey));
+    rivers = rivers.map((river,index) => junctionRivers.has(river.id) ? updated[index] : river);
+  }
   const model = buildRegionRiverNetwork(rivers,[],checkpoint.regions,checkpoint.candidateHexes,checkpoint.hexTerrainByKey,true);
   if (model.issues.length || !validateRiverNetwork(model.network).valid) return checkpoint;
 

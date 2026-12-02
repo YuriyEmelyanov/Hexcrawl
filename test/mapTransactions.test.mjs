@@ -1652,3 +1652,59 @@ test('Classic reroll retains an edited exterior reach of a river crossing the bo
   await load(fresh,after);
   assert.deepEqual(stable(fresh.render()).map,after.map);
 });
+
+test('Classic reroll keeps an edited confluence when the old regional connection disappears', async () => {
+  const {h} = setup(42);
+  const app = () => h.render();
+  const g = h.geometry;
+  app().setSeedInput('42');
+  app().setGenSizeCategory('locality');
+  for (const [q,r] of [[0,0],[0,2],[3,-2],[3,-3],[2,-4],[0,-4]]) {
+    const count = app().regions.length;
+    app().generateAt({q,r});
+    assert.equal(app().regions.length,count+1);
+  }
+  const initial = stable(app());
+  const tributary = initial.map.rivers.find(river => river.id === 4);
+  assert.equal(tributary.vertexPath.at(-1).key,'-48.497,-196');
+  const movedMouth = '0,-196';
+  const vertices = g.buildManualRiverGeometryContext(app().captureDocument().map).geometry.vertices;
+  const path = [...tributary.vertexPath.slice(0,-1), ...['-24.249,-238','0,-224',movedMouth].map(key => vertices.get(key))];
+  assert.equal(app().editRiverDocument({type:'replace',riverId:4,path,fullness:2},{confirmed:true}),true);
+  const exterior = initial.map.crossings.find(crossing => crossing.key === '1:0,0|0,1:1');
+  const interior = initial.map.crossings.find(crossing => crossing.key === '4:-1,-4|-1,-5:1');
+  assert.ok(exterior && interior);
+  assert.equal(app().editRoadDocument({type:'crossing',roadId:exterior.roadId,segmentKey:exterior.roadSegmentKey,
+    riverId:exterior.riverId,kind:'ferry'}),true);
+  const before = stable(app());
+  const oldTrunk = before.map.rivers.find(river => river.id === 1);
+  const seam = '-72.746,-182';
+  assert.ok(oldTrunk.sectors.some(sector => sector.assignedRegionId === 6 && sector.endVertexKey === seam));
+  const mainlandTrunk = oldTrunk.vertexPath.slice(oldTrunk.vertexPath.findIndex(vertex => vertex.key === seam));
+  const beforeTributary = before.map.rivers.find(river => river.id === 4);
+  app().setGenCoastal('mainland');
+  app().setGenBiome('open_plains');
+  app().regenerateLastRegion();
+  assert.ok(app().pendingRegen);
+  app().finishPendingRegeneration();
+
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[5],before.map.regions[5]);
+  const trunk = after.map.rivers.find(river => river.id === 1);
+  assert.deepEqual(trunk.vertexPath,mainlandTrunk);
+  assert.equal(trunk.sectors[0].startReason,'river_start');
+  assert.ok(trunk.sectors.some(sector => sector.endVertexKey === movedMouth && sector.endReason === 'river_confluence'));
+  assert.ok(!trunk.sectors.some(sector => sector.endVertexKey === '-48.497,-196' && sector.endReason === 'river_confluence'));
+  assert.deepEqual(after.map.rivers.find(river => river.id === 4).vertexPath,beforeTributary.vertexPath);
+  assert.deepEqual(after.map.crossings.filter(crossing => crossing.key === exterior.key),[{...exterior,kind:'ferry'}]);
+  assert.ok(!after.map.crossings.some(crossing => crossing.key === interior.key));
+  const built = g.buildRegionRiverNetwork(after.map.rivers,[],after.map.regions,after.map.candidateHexes,
+    new Map(Object.entries(after.map.terrainByHexKey)),true);
+  assert.deepEqual(serial(built.issues),[]);
+  assert.equal(validateRiverNetwork(built.network).valid,true);
+  assertUndoRedo(h,before,after);
+  const fresh = setup(42).h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
