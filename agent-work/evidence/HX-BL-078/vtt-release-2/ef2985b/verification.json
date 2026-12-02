@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "programmer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "ef2985bc3c200bd2581fc48d78469c4ec62888cb",
+  "tree_sha": "ddb24e37e8b5af3a7ec0bf565d73b964ad9bae2d",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "previous_head_sha": "769173c54cee19a708e1e2d7899187afe6ca5b1e",
+  "defect": "VTTR2-CAP-01",
+  "prior_failure_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/769173c/verification.json",
+  "reproduction": {
+    "inputs": "Те же POST /open из редактора на test/fixtures/lake-reentry-map.json и test/fixtures/terrain-display-map.json, что в предыдущем отчёте",
+    "route": "DFS в порядке (1,0),(1,-1),(0,-1),(-1,0),(-1,1),(0,1) с возвратами, подтверждать пачки по 8",
+    "legacy_sha": "85619e707ee6095a9438aaaf32e5b9c15395d32e",
+    "browser": "Скопировать worker-recovery.repro.mjs в test/browser рядом со штатными тестами точной ветки. Собрать npm run build:vtt-sites и запустить CHROMIUM_EXECUTABLE_PATH=<путь к chromium> node test/browser/worker-recovery.repro.mjs."
+  },
+  "checks": [
+    {
+      "command": "node --test test/vttSitesSnapshot.test.mjs test/vttRoutes.test.mjs",
+      "result": "passed",
+      "executed": 8,
+      "passed": 8,
+      "skipped": 0
+    },
+    {
+      "command": "npm run build:vtt-sites",
+      "result": "passed"
+    },
+    {
+      "method": "Sites Worker + SQLite D1 interface, same captured inputs and order as the failure",
+      "result": "passed",
+      "runs": [
+        {
+          "fixture": "lake-reentry-map.json",
+          "mapMode": "classic",
+          "hexes": 416,
+          "reachable": 416,
+          "authoredStrokes": 566,
+          "initialBytes": 506303,
+          "confirmedSteps": 830,
+          "requestedSteps": 830,
+          "rememberedAreas": 416,
+          "maxSnapshotBytes": 699096,
+          "capBytes": 1048576,
+          "maxConfirmMs": 138,
+          "memorySwitchHttp": 200,
+          "playerMode": "remembered",
+          "encodedMemory": true,
+          "plainBytes": 1116802,
+          "failure": null,
+          "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+        },
+        {
+          "fixture": "terrain-display-map.json",
+          "mapMode": "mythic",
+          "hexes": 206,
+          "reachable": 206,
+          "authoredStrokes": 398,
+          "initialBytes": 342309,
+          "confirmedSteps": 410,
+          "requestedSteps": 410,
+          "rememberedAreas": 206,
+          "maxSnapshotBytes": 470601,
+          "capBytes": 1048576,
+          "maxConfirmMs": 194,
+          "memorySwitchHttp": 200,
+          "playerMode": "remembered",
+          "encodedMemory": true,
+          "plainBytes": 738648,
+          "failure": null,
+          "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+        }
+      ]
+    },
+    {
+      "method": "Chromium master and two guests, Sites Worker + SQLite D1",
+      "result": "passed",
+      "evidence": {
+        "fixture": "lake-reentry-map.json",
+        "hexes": 416,
+        "oldRevision": 0,
+        "liveRevision": 9,
+        "confirmedTransitions": 32,
+        "laterPosition": {
+          "q": 6,
+          "r": -4
+        },
+        "rememberedCells": 49,
+        "storageFailureAtomic": true,
+        "workerAndDbRestart": true,
+        "olderPrivateFileReopened": true,
+        "twoGuestLinksPreserved": true,
+        "exactGuestProjectionsPreserved": true,
+        "retiredLinksStillRevoked": true,
+        "environment": "Built Sites Worker/static assets, SQLite D1 interface with real migrations, Chromium 1120x720 and 420x700"
+      }
+    },
+    {
+      "method": "Room created on the previous Worker before map memory, then resumed under the candidate",
+      "result": "passed",
+      "evidence": {
+        "worker": "built Sites entry",
+        "storage": "SQLite with the actual migrations via D1 interface adapter",
+        "storedPriorReleaseRoom": true,
+        "persistedModeAndPoi": true,
+        "previewIdenticalToGuest": true,
+        "masterStatusPrivate": true,
+        "guestCannotSwitch": true,
+        "exactRoomPathAfterRestart": true,
+        "size": 4794,
+        "limit": 1048576
+      }
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "npm run check",
+      "result": "running at checkpoint"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "769173c54cee19a708e1e2d7899187afe6ca5b1e",
+    "head_sha": "ef2985bc3c200bd2581fc48d78469c4ec62888cb",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "count_source": "Логические случаи тестов Node в diff",
+    "suites": [
+      {
+        "suite": "Node Worker snapshot",
+        "added": 2,
+        "removed": 0,
+        "modified": 0,
+        "scenarios": [
+          "Точный round-trip истории с кириллицей, координатами и фигурами, доступ SQL к отозванным ссылкам",
+          "Чтение прежнего JSON, обычное хранение маленькой комнаты, отказ слишком крупной записи после попытки сжатия"
+        ],
+        "reuse_or_new_reason": "Действующие тесты VTT проверяют модель комнаты, но не преобразование хранилища Sites Worker."
+      }
+    ]
+  },
+  "limitations": [
+    "Проверка прошла на собранном Sites Worker с локальным SQLite через интерфейс D1. Промышленная инфраструктура и её задержки не измерялись.",
+    "Исправление сжимает только наблюдения без потерь. Лимит сохранения 1 МиБ сохранён; карты, у которых сам текущий снимок без памяти превышает лимит, не входят в проверенный объём.",
+    "Прежняя схема JSON читается без миграции базы. Для чтения сжатых наблюдений нужен Worker с новым декодером.",
+    "Ветку не сливать и не выкатывать. Независимая приёмка согласованной части доступна. Для общего выпуска остаётся VTT2-Q02 и совместная приёмка."
+  ],
+  "source_blob_shas": {
+    "scripts/vtt-sites/worker.mjs": "c220c13751aae3d7be62ac2d36e72833525cd59a",
+    "scripts/vtt-sites/room-snapshot.mjs": "eea87fb0670f9d9173adb4c64656e1e9ebd27137",
+    "test/vttSitesSnapshot.test.mjs": "8688666234ff798f61a8ea20c718a0563b510f14"
+  },
+  "artifacts": [
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/restored-master.jpg",
+      "blob_sha": "1e3232f9507ed378f5d6e4709ff0f38270a069a2"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/restored-guest.jpg",
+      "blob_sha": "c76b25a1d39515e09bd72222326fb70676ad5fbc"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/worker-recovery.repro.mjs",
+      "blob_sha": "0908db576d85275b06d6b83f51cb539657b7f30d"
+    }
+  ]
+}
