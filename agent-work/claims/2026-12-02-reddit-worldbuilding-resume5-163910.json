@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "run_id": "2026-12-02-reddit-worldbuilding-resume5-163910",
+  "status": "active",
+  "owner": "HX-RSR-001",
+  "branch": "agent-operations",
+  "base_sha": "0b980cc251fe452c8dff98d08cdef9d2b3adf524",
+  "lock_commit_sha": "b63eb23deb2a49794b0334b79f06e12641fd493d",
+  "started_at": "2026-12-02T16:39:27.230Z",
+  "acquired_at": "2026-12-02T16:39:27.230Z",
+  "expires_at": "2026-12-02T17:26:19.685Z",
+  "stage": "Продолжить r/worldbuilding posts before=1794877860 и comments before=1795994341; архивы собрать параллельно, результаты применить последовательно.",
+  "completion_condition": "Оба сохранённых курсора продвинуты и все возвращённые записи проверены либо каждый фактический внешний блокер сохранён с точным продолжением.",
+  "scope": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume5-163910.json",
+    "agent-work/latest.json#research_agent"
+  ],
+  "selection": {
+    "chosen": "r/worldbuilding deferred archive continuation",
+    "why": "Это первый по приоритету незавершённый non-r/DnD community после сохранения r/onednd; r/OwlbearRodeo и r/Roll20 уже закрыты.",
+    "alternatives": [
+      {
+        "stage": "r/onednd immediate repeat",
+        "reason": "Точный курсор только что дважды получил backend timeout; нужен cooldown."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Owner explicitly requires r/DnD last."
+      }
+    ]
+  }
+}
