@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать HX-BL-069 по F1. Начать с реального сценария двух защищённых регионов, затем подтвердить перенос POI, стыки и целый город на точном SHA.",
+  "next_step": "Продолжить PR №528 с сохранённого SHA. Первым проверить перенос именованной POI через границу в обе стороны по F1-AC8. Затем внешние сети при изменении геометрии стыка и целостность города по F1-AC7/AC9. На точном связном пакете повторить полные проверки и передать на независимую приёмку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T21:13:20Z",
+      "checked_at": "2026-12-02T21:14:43Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-02T21:13:38Z",
+      "checked_at": "2026-12-02T21:32:03Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T21:13:57.781Z",
+  "updated_at": "2026-12-02T21:32:22.149Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-02-analyst-HX069-reroll-F1.json",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-first-pass.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX069-reroll-F1-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-first-pass-continuation.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23569,23 +23569,29 @@
         "role": "business_analyst",
         "result_ref": "agent-work/results/2026-12-02-analyst-HX069-reroll-F1.json",
         "result_sha": "71c4e6681b1ab55a9a48302247181a520ef02d9f"
+      },
+      {
+        "task_id": "HX-BL-069",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-first-pass.json",
+        "result_sha": "3264a6e63f5cd5e50b4721c6f045ff331794c314"
       }
     ],
     "next": {
       "task_id": "HX-BL-069",
       "role": "programmer",
-      "step": "Реализовать HX-BL-069 по F1. Начать с реального сценария двух защищённых регионов, затем подтвердить перенос POI, стыки и целый город на точном SHA.",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX069-reroll-F1-programmer.json"
+      "step": "Продолжить PR №528 с сохранённого SHA. Первым проверить перенос именованной POI через границу в обе стороны по F1-AC8. Затем внешние сети при изменении геометрии стыка и целостность города по F1-AC7/AC9. На точном связном пакете повторить полные проверки и передать на независимую приёмку.",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-first-pass-continuation.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T21:13:20Z",
+        "checked_at": "2026-12-02T21:14:43Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-02T21:13:38Z",
+        "checked_at": "2026-12-02T21:32:03Z",
         "is_enabled": true,
         "error": null
       },
@@ -23844,12 +23850,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "programmer",
-    "run_id": "2026-12-02-programmer-HX069-reroll-first-pass",
-    "generation": 1609,
-    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-first-pass.json"
   }
 }
