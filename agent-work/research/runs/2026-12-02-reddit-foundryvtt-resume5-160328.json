@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-foundryvtt-resume5-160328",
+  "status": "checkpoint_comments_partial",
+  "run_started_at": "2026-12-02T15:26:51.532Z",
+  "stage_started_at": "2026-12-02T16:03:28.000Z",
+  "completed_at": "2026-12-02T16:05:11.359Z",
+  "objective": "Continue FoundryVTT comments from the exact saved cursor.",
+  "result": {
+    "records_screened": 100,
+    "pages_completed": 1,
+    "candidates_reviewed": 0,
+    "qualified_independent_pairs": 0,
+    "new_registry_tools": 0,
+    "ranking_delta": 0,
+    "registry_delta": 0
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume5-160328-comment-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume5-160328-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume5-160328-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-resume5-160328-comparison.json",
+    "result": "agent-work/research/runs/2026-12-02-reddit-foundryvtt-resume5-160328.json"
+  },
+  "source_diagnostic": {
+    "last_successful_step": "Screened 100 unique comments through created_utc 1794780236.",
+    "failed_operation": {
+      "tool": "Arctic Shift API via paginate_archive.py",
+      "action": "parse next comments page response",
+      "safe_locator": "subreddit=FoundryVTT kind=comments before=1794780237"
+    },
+    "observed_error": "Expecting value: line 1 column 1 (char 0)",
+    "cause_status": "unknown",
+    "client_timeout": null
+  },
+  "continuation": {
+    "subreddit": "FoundryVTT",
+    "posts_before_epoch": null,
+    "comments_before_epoch": 1794780237,
+    "procedure": "Continue comments only; keep r/DnD last."
+  },
+  "needs_owner_action": false
+}
