@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-cairn-paths-115306",
+  "task_id": "HX-RSR-001",
+  "status": "path_and_water_requirements_with_bounded_runtime_evidence",
+  "game_id": "CAIRN2",
+  "layer": "L1",
+  "source_ref": "agent-work/research/top20-l1/games/CAIRN2.json",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
+  "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "requirements": [
+    {
+      "id": "CAIRN2-PC-002-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Cairn 2e, Warden’s Guide, официальная английская веб-редакция, номер ревизии не указан",
+        "locator": {
+          "section": "Pointcrawls / Converting a Map, пункт 2",
+          "web_lines": [
+            495,
+            499
+          ],
+          "printed_page": null
+        },
+        "source_ref": "https://cairnrpg.com/second-edition/wardens-guide/pointcrawls/",
+        "source_id": "CAIRN2-WG-POINTCRAWLS-WEB",
+        "author_project_key": "cairn-rpg/second-edition/wardens-guide/pointcrawls",
+        "access_level": "public_primary_full_section",
+        "verification": "direct_primary_against_preserved_extraction",
+        "recorded_facts": "Отметить известную дорогу, тропу или водный путь между местами. Видно также, у каких мест нет подготовленной связи."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "agent-work/market/rules/Cairn-2e.json#CAIRN2-PC-002",
+        "normative_kind": "map_conversion_procedure",
+        "applicability": "Выбранная мастером проекция Cairn 2e на региональную гекс-карту. Тип источника: пункты подготовки существующей карты для pointcrawl.",
+        "layer": "L1",
+        "trigger_or_user_action": "Ведущий превращает отмеченные места исходной карты в сеть возможных переходов.",
+        "inputs_and_units": {
+          "places": "выбранные места исходной карты",
+          "routes": "известные дороги, тропы и водные маршруты",
+          "unconnected_sites": "места без отмеченных соединений"
+        },
+        "product_operation": "Дать ведущему отметить существующие пути между выбранными местами и отдельно увидеть места без соединений; не добавлять путь только ради общей связности.",
+        "expected_output": "Сеть содержит указанные ведущим связи с их видом; изолированные места видны как не имеющие соединений.",
+        "constraints_and_exceptions": [
+          "Близость или соседство гексов не является названной дорогой, тропой или водным маршрутом.",
+          "Отсутствие маршрута не означает непроходимость всей местности.",
+          "Направленность и доступность пути при разных условиях не определены этим ограниченным срезом.",
+          "Применимость не разрешает разработку. Текущая реализация не проверена; заметка не исполнение правила."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "CAIRN2-PC-002-L1-AC01",
+            "given": "A–B соединены тропой, B–C водным маршрутом; D без соединений.",
+            "when": "Подготовить сеть этих четырёх мест.",
+            "expected": "Сохранены тропа A–B и водный маршрут B–C; D обозначен без соединений, новая дорога к D не придумана."
+          },
+          {
+            "id": "CAIRN2-PC-002-L1-AC02",
+            "given": "E и F соседствуют на гексовой карте; дороги, тропы или водного маршрута между ними не отмечено.",
+            "when": "Показать подготовленную сеть.",
+            "expected": "Соединение E–F не создано только из соседства; обычное движение по исходной карте не объявлено запрещённым."
+          },
+          {
+            "id": "CAIRN2-PC-002-L1-AC03",
+            "given": "Ведущий добавил к D известную дорогу от C.",
+            "when": "Обновить представление сети.",
+            "expected": "Показана дорога C–D; D больше не обозначен как не имеющий соединений."
+          },
+          {
+            "id": "CAIRN2-PC-002-L1-AC04",
+            "given": "Есть A в 1,0 и D в соседнем 2,0. Нанесены только три явно выбранных связи между H, A и B.",
+            "when": "Сохранить и повторно открыть карту.",
+            "expected": "Все три пути существуют. D сохранилась, ни один путь не ссылается на неё. Соседство не устанавливает оформленную дорогу."
+          }
+        ],
+        "source_vs_product_interpretation": "Книга задаёт процедуру pointcrawl. Для выбранной мастером региональной гекс-карты сохраняются физические места, известные пути и относящиеся к ним данные. Раскладка по гексам и формат JSON принадлежат продукту.",
+        "canonical_rule_refs": [
+          "map.routes_and_barriers"
+        ],
+        "unresolved_parameters": [
+          "Наличие точного режима pointcrawl в продукте не проверено.",
+          "Масштаб и длительность перехода требуют отдельного чтения процедур путешествия."
+        ]
+      },
+      "effective_criterion_ids": [
+        "S01-C04",
+        "S04-C04"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#CAIRN2-PC-002-L1",
+      "common_rule_ids": [
+        "map.routes_and_barriers"
+      ],
+      "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "status": "partial",
+      "checks": [
+        "CAIRN2-LAND-PATH-GRAPH"
+      ],
+      "finding": "Сохранены три заданные связи суши и четыре места. У соседнего D остался собственный адрес, ни одна связь к нему не появилась.",
+      "gap": "Отдельный водный путь между местами не проверен. Автоматическая проекция отдельной карты pointcrawl и её обозначение изолированных мест в проверку не входили."
+    },
+    {
+      "id": "CAIRN2-SS-005-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Cairn 2e, Warden’s Guide, официальная английская веб-редакция, номер ревизии не указан",
+        "locator": {
+          "section": "Setting Seeds / Rivers, Seas, and Lakes",
+          "web_lines": [
+            816,
+            820
+          ],
+          "printed_page": null
+        },
+        "source_ref": "https://cairnrpg.com/second-edition/wardens-guide/setting-seeds/",
+        "source_id": "CAIRN2-WG-SETTINGSEEDS-WEB",
+        "author_project_key": "yochai-gal:cairn2:wardens-guide:setting-seeds",
+        "access_level": "public_primary_full_section",
+        "verification": "direct_primary_against_preserved_extraction",
+        "recorded_facts": "Регион имеет источник воды. Если мастер наносит реку, линия идёт от более высокого к низкому. Возможные завершения — выбранное озеро, море или выход с карты."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "agent-work/market/rules/Cairn-2e.json#CAIRN2-SS-005",
+        "normative_kind": "optional_setting_creation_procedure",
+        "applicability": "Выбранная мастером проекция Cairn 2e на региональную гекс-карту. Тип источника: подготовка нового pointcrawl-региона по Setting Seeds.",
+        "layer": "L1",
+        "trigger_or_user_action": "Ведущий подготавливает воду региона.",
+        "inputs_and_units": {
+          "water_sources": "имеющиеся или выбранные источники",
+          "elevation_context": "относительное выше/ниже",
+          "outlet": "принятое завершение"
+        },
+        "product_operation": "Проверить наличие источника воды и сохранить выбранное направление водотока к принятому завершению.",
+        "expected_output": "Источник воды и выбранный путь или выход сохранены.",
+        "constraints_and_exceptions": [
+          "При наличии воды новая река не обязательна.",
+          "Озеро при встрече с высокой местностью возможно, но не обязательно.",
+          "Численный гидрологический алгоритм не задан.",
+          "Применимость не разрешает разработку. Текущая реализация не проверена; заметка не исполнение правила."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "CAIRN2-SS-005-L1-AC01",
+            "given": "В регионе есть озеро; ведущий не добавляет реку.",
+            "when": "Сохранить воду региона.",
+            "expected": "Озеро осталось источником; новая река не навязана."
+          },
+          {
+            "id": "CAIRN2-SS-005-L1-AC02",
+            "given": "Высокая точка H, низкая L, море S.",
+            "when": "Принять водоток H → L → S.",
+            "expected": "Сохранены направление и выход в море; дополнительное озеро не создано."
+          },
+          {
+            "id": "CAIRN2-SS-005-L1-AC03",
+            "given": "Выбранное русло следует от высоты H к низине L. В L нет моря, мастер продолжает русло за картой.",
+            "when": "Сохранить географию и повторно открыть документ.",
+            "expected": "Начало у H, направление H→L, у края сохранён выход. Новый терминальный водоём этим действием не создаётся."
+          }
+        ],
+        "source_vs_product_interpretation": "Книга задаёт процедуру pointcrawl. Для выбранной мастером региональной гекс-карты сохраняются физические места, известные пути и относящиеся к ним данные. Раскладка по гексам и формат JSON принадлежат продукту.",
+        "canonical_rule_refs": [
+          "map.land_water_shapes",
+          "map.river_network"
+        ],
+        "unresolved_parameters": [
+          "Стыковка с соседями и цифровая геометрия высот не специфицированы."
+        ]
+      },
+      "effective_criterion_ids": [
+        "S01-C02",
+        "S01-C03"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#CAIRN2-SS-005-L1",
+      "common_rule_ids": [
+        "map.land_water_shapes",
+        "map.river_network"
+      ],
+      "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "status": "partial",
+      "checks": [
+        "CAIRN2-LAKE-WITHOUT-RIVER"
+      ],
+      "finding": "Два выбранных гекса получили один ID озера 20. После JSON река не появилась, число рек равно 0.",
+      "gap": "Проверка конкретного маршрута от высокой точки к низкой, выхода за край и связи с областями остаётся открытой."
+    },
+    {
+      "id": "CAIRN2-SS-011-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Cairn 2e, Warden’s Guide, официальная английская веб-редакция, номер ревизии не указан",
+        "locator": {
+          "section": "Setting Seeds / Path Types; Draw Paths",
+          "web_lines": [
+            1007,
+            1023
+          ],
+          "printed_page": null
+        },
+        "source_ref": "https://cairnrpg.com/second-edition/wardens-guide/setting-seeds/",
+        "source_id": "CAIRN2-WG-SETTINGSEEDS-WEB",
+        "author_project_key": "yochai-gal:cairn2:wardens-guide:setting-seeds",
+        "access_level": "public_primary_full_section",
+        "verification": "direct_primary_against_preserved_extraction",
+        "recorded_facts": "Standard, Hidden, Conditional описывают доступ или известность пути. Road, Trail, Wilderness route отдельно описывают физический вид. У скрытого пути есть цена открытия, у условного — средство или препятствие."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "agent-work/market/rules/Cairn-2e.json#CAIRN2-SS-011",
+        "normative_kind": "optional_setting_creation_procedure",
+        "applicability": "Выбранная мастером проекция Cairn 2e на региональную гекс-карту. Тип источника: подготовка нового pointcrawl-региона по Setting Seeds.",
+        "layer": "L1",
+        "trigger_or_user_action": "Ведущий задаёт свойства известного соединения.",
+        "inputs_and_units": {
+          "endpoints": "Пара существующих мест",
+          "path_surface": [
+            "road",
+            "trail",
+            "wilderness"
+          ],
+          "access": [
+            "standard",
+            "hidden",
+            "conditional"
+          ],
+          "condition": "Например лодка, карта, проводник или препятствие. Содержание указывает мастер."
+        },
+        "product_operation": "Хранить доступность и условие отдельно от физического вида: дорога, тропа или дикий маршрут.",
+        "expected_output": "Смена физического вида не стирает условие пути.",
+        "constraints_and_exceptions": [
+          "Скрытость пути не равна непроходимости местности.",
+          "Численная цена поиска, проверка и урон неизвестны.",
+          "Бумажная нотация линий не задаёт новый интерфейс.",
+          "Применимость не разрешает разработку. Текущая реализация не проверена; заметка не исполнение правила.",
+          "Скрытость, условие доступа и геометрический запрет изменяются отдельно. Раскрытие, цена поиска и проверка выполнения условия относятся к L2."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "CAIRN2-SS-011-L1-AC01",
+            "given": "A–B — условный водный путь; нужна лодка.",
+            "when": "Сохранить соединение.",
+            "expected": "Условие «лодка» сохранено; проходимость без лодки не заявлена."
+          },
+          {
+            "id": "CAIRN2-SS-011-L1-AC02",
+            "given": "A–C — скрытая дорога; цена поиска неизвестна.",
+            "when": "Сохранить тип.",
+            "expected": "Hidden и неизвестная цена сохранены; деньги и вахты не придуманы."
+          },
+          {
+            "id": "CAIRN2-SS-011-L1-AC03",
+            "given": "Между A и B есть тропа. Мастер помечает её скрытой. Между B и C известная тропа с условием «нужен проводник».",
+            "when": "Сохранить и повторно открыть обе связи.",
+            "expected": "У обеих связей физический вид «тропа». Первая имеет скрытость, вторая хранит условие с проводником. Статусы независимы."
+          }
+        ],
+        "source_vs_product_interpretation": "Книга задаёт процедуру pointcrawl. Для выбранной мастером региональной гекс-карты сохраняются физические места, известные пути и относящиеся к ним данные. Раскладка по гексам и формат JSON принадлежат продукту.",
+        "canonical_rule_refs": [
+          "map.routes_and_barriers",
+          "content.discovery_levels"
+        ],
+        "unresolved_parameters": [
+          "Исполнение условий и обнаружения требует отдельного корпуса L2/L3."
+        ]
+      },
+      "effective_criterion_ids": [
+        "S01-C04",
+        "S04-C03",
+        "S05-C03"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#CAIRN2-SS-011-L1",
+      "common_rule_ids": [
+        "content.discovery_levels",
+        "map.routes_and_barriers"
+      ],
+      "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "status": "partial",
+      "checks": [
+        "CAIRN2-LAND-PATH-GRAPH"
+      ],
+      "finding": "Штатное поле меняет вид одного участка между road и trail. Заметки у двух гексов сохранились независимо от изменения вида.",
+      "gap": "Скрытость, неизвестная цена открытия и требование проводника как поля самого участка unknown. Заметки относятся к гексам."
+    },
+    {
+      "id": "CAIRN2-SS-012-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Cairn 2e, Warden’s Guide, официальная английская веб-редакция, номер ревизии не указан",
+        "locator": {
+          "section": "Setting Seeds / Draw Paths",
+          "web_lines": [
+            1015,
+            1023
+          ],
+          "printed_page": null
+        },
+        "source_ref": "https://cairnrpg.com/second-edition/wardens-guide/setting-seeds/",
+        "source_id": "CAIRN2-WG-SETTINGSEEDS-WEB",
+        "author_project_key": "yochai-gal:cairn2:wardens-guide:setting-seeds",
+        "access_level": "public_primary_full_section",
+        "verification": "direct_primary_against_preserved_extraction",
+        "recorded_facts": "Начать связи с Heart, поддержать петли, ответвления, тупики и короткие пути. Текст про 1–4 не определяет алгоритм степени узла или порядок заполнения всех пар."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "agent-work/market/rules/Cairn-2e.json#CAIRN2-SS-012",
+        "normative_kind": "optional_setting_creation_procedure",
+        "applicability": "Выбранная мастером проекция Cairn 2e на региональную гекс-карту. Тип источника: подготовка нового pointcrawl-региона по Setting Seeds.",
+        "layer": "L1",
+        "trigger_or_user_action": "Ведущий связывает подготовленные места.",
+        "inputs_and_units": {
+          "Heart": "исходное место",
+          "connections": "принятые пары мест",
+          "path_count_choice": "1–4 на рассматриваемом шаге, точная трактовка требует решения"
+        },
+        "product_operation": "Сохранить принятые пары, развилки и физический вид; не заменять сеть соседством гексов или полным графом.",
+        "expected_output": "У каждого пути сохранены концы и принятый физический вид.",
+        "constraints_and_exceptions": [
+          "Трактовка 1–4 как степени вершины или числа новых путей остаётся открытой.",
+          "Конечное место может оставаться тупиком.",
+          "Применимость не разрешает разработку. Текущая реализация не проверена; заметка не исполнение правила."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "CAIRN2-SS-012-L1-AC01",
+            "given": "H–A — дорога, H–B — тропа, A–B — сокращение.",
+            "when": "Сохранить набор.",
+            "expected": "Три пары и петля H–A–B–H; соседство гексов не добавляет рёбер."
+          },
+          {
+            "id": "CAIRN2-SS-012-L1-AC02",
+            "given": "B — конечное место единственного пути.",
+            "when": "Принять тупик.",
+            "expected": "Автоматическая дорога из B ради соединения со всеми местами не добавлена."
+          },
+          {
+            "id": "CAIRN2-SS-012-L1-AC03",
+            "given": "Мастер нанёс H→A как дорогу, A→B и B→H как тропы. D имеет соседний гекс, но связи не заданы.",
+            "when": "Сохранить и повторно открыть JSON.",
+            "expected": "Есть три отдельные связи с прежними ID и путями. D сохранена без связи."
+          }
+        ],
+        "source_vs_product_interpretation": "Книга задаёт процедуру pointcrawl. Для выбранной мастером региональной гекс-карты сохраняются физические места, известные пути и относящиеся к ним данные. Раскладка по гексам и формат JSON принадлежат продукту.",
+        "canonical_rule_refs": [
+          "map.routes_and_barriers",
+          "content.site_links"
+        ],
+        "unresolved_parameters": [
+          "Алгоритм раскладки, ограничения степени и пересечений не предписаны."
+        ]
+      },
+      "effective_criterion_ids": [
+        "S01-C04",
+        "S03-C04",
+        "S04-C04"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#CAIRN2-SS-012-L1",
+      "common_rule_ids": [
+        "content.site_links",
+        "map.routes_and_barriers"
+      ],
+      "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "status": "partial",
+      "checks": [
+        "CAIRN2-LAND-PATH-GRAPH"
+      ],
+      "finding": "Редактор сохранил петлю H–A–B–H. Все три ID и пары концов сохранились после JSON. Смена типа ID 2 оставила ID 1 и 3 прежними. D остался без дороги.",
+      "gap": "Каноническая сущность Heart и связи по стабильным ID мест независимо от их координат остаются открыты. Горизонт проверки — карта с теми же координатами."
+    },
+    {
+      "id": "CAIRN2-SS-013-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Cairn 2e, Warden’s Guide, официальная английская веб-редакция, номер ревизии не указан",
+        "locator": {
+          "section": "Setting Seeds / Path Features",
+          "web_lines": [
+            1022,
+            1052
+          ],
+          "printed_page": null
+        },
+        "source_ref": "https://cairnrpg.com/second-edition/wardens-guide/setting-seeds/",
+        "source_id": "CAIRN2-WG-SETTINGSEEDS-WEB",
+        "author_project_key": "yochai-gal:cairn2:wardens-guide:setting-seeds",
+        "access_level": "public_primary_full_section",
+        "verification": "direct_primary_against_preserved_extraction",
+        "recorded_facts": "Два самостоятельных d20 дают признак и условие указанного пути. Подсказка закрепляется за путём, механическое применение условия относится к игре."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "agent-work/market/rules/Cairn-2e.json#CAIRN2-SS-013",
+        "normative_kind": "optional_setting_creation_procedure",
+        "applicability": "Выбранная мастером проекция Cairn 2e на региональную гекс-карту. Тип источника: подготовка нового pointcrawl-региона по Setting Seeds.",
+        "layer": "L1",
+        "trigger_or_user_action": "Ведущий описывает конкретный путь.",
+        "inputs_and_units": {
+          "route": "принятая пара мест",
+          "feature_die": "d20, значение 1–20",
+          "condition_die": "другой d20, значение 1–20"
+        },
+        "product_operation": "Сохранить обе подсказки у пути как описание; не исполнять событие или урон из текста.",
+        "expected_output": "Путь содержит обе исходные подсказки.",
+        "constraints_and_exceptions": [
+          "Колонка Condition не равна типу Conditional path.",
+          "Упоминание засады не требует автоматически запускать бой.",
+          "Применимость не разрешает разработку. Текущая реализация не проверена; заметка не исполнение правила."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "CAIRN2-SS-013-L1-AC01",
+            "given": "A–B; Feature = 12, Condition = 20.",
+            "when": "Разрешить подсказки.",
+            "expected": "Mile Markers + Uneven, Soggy Ground; физический вид пути прежний."
+          },
+          {
+            "id": "CAIRN2-SS-013-L1-AC02",
+            "given": "Condition = 1.",
+            "when": "Сохранить подсказку.",
+            "expected": "Bandit Ambushes записано как угроза; бой и характеристики противников не созданы."
+          },
+          {
+            "id": "CAIRN2-SS-013-L1-AC03",
+            "given": "Бросок признака 12 даёт милевые отметки, бросок условия 3 — обрушенный мост. Мастер применяет результаты к тропе A–B.",
+            "when": "Подтвердить и открыть сохранение.",
+            "expected": "У этой тропы сохранены оба исхода. Полилиния тропы остаётся на карте. Препятствие не исполняет переход или урон."
+          }
+        ],
+        "source_vs_product_interpretation": "Книга задаёт процедуру pointcrawl. Для выбранной мастером региональной гекс-карты сохраняются физические места, известные пути и относящиеся к ним данные. Раскладка по гексам и формат JSON принадлежат продукту.",
+        "canonical_rule_refs": [
+          "content.roll_table_resolution",
+          "content.place_description"
+        ],
+        "unresolved_parameters": [
+          "Полный каталог и механические последствия не импортируются автоматически."
+        ]
+      },
+      "effective_criterion_ids": [
+        "S05-C01",
+        "S04-C04"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#CAIRN2-SS-013-L1",
+      "common_rule_ids": [
+        "content.place_description",
+        "content.roll_table_resolution"
+      ],
+      "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "status": "unknown",
+      "checks": [
+        "CAIRN2-LAND-PATH-GRAPH"
+      ],
+      "finding": "После смены вида участка сохранились введённые вручную тексты о результате 12 и 20 в заметке гекса.",
+      "gap": "Исполнение двух независимых d20, точный источник броска и структурированное закрепление двух результатов за участком unknown. Редактор типа участка предлагает road и trail."
+    }
+  ],
+  "needs_owner_action": false
+}
