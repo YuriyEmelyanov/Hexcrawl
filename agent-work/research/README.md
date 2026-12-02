@@ -779,3 +779,12 @@ Classic, размер Locality: 20 карт созданы, расширены �
 - Проверено ещё 3 267 уникальных комментариев; сохранённый счётчик r/DMAcademy: 839 постов и 19 208 комментариев.
 - 46 кандидатов разобраны; подходящих пар нет. Рейтинг и реестр без изменений.
 - Продолжение: comments `before=1793995629`; причина ответа `Timeout. Maybe slow down a bit` неизвестна.
+
+
+## 2026-12-02 — Top20 L1 continuation reconciliation (2026-12-02-top20-l1-lair-audit-230455)
+
+- Fresh index confirmed the older addressed-lair continuation was already closed by `agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json`; no duplicate audit was run.
+- Current frontier: seven AWN L1 operations observed on product SHA `fd1f90173679a018833c9618a471d9d66241790c`, all still partial.
+- Exact reserve continuation: `AWN-REGION-L1-004` — export only known places E/R to players while preserving E/R/B in the master map, on a fresh published SHA.
+- Reddit remains the owner priority; this operation is used only when the Reddit archive source is blocked and the continuation gate permits another stage.
+- No rating, score, registry, method, or product-queue change; no owner decision required.

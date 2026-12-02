@@ -449,5 +449,22 @@
   "latest_dcc_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json",
   "latest_awn_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
   "latest_si_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
-  "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json"
+  "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
+  "latest_continuation_reconciliation_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
+  "next_pending_l1_verification": {
+    "operation_id": "AWN-REGION-L1-004",
+    "disposition": "keep_L1",
+    "criterion_ids": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "action": "From the master map, export a player-facing map containing only the explicitly known places while preserving the full master key.",
+    "inputs": "Master map with known city E, known ruin R and unknown base B; allowlist E,R; player audience.",
+    "expected_output": "Player export marks E and R but not B; reopened master data still contains E,R,B.",
+    "current_status": "partial",
+    "observed": "Published UI exported PNG and full master JSON; no audience selector was present in the checked PNG menu.",
+    "gap": "Selective player export remains unknown on the latest product version; the newer player-view/VTT work creates a concrete reason to recheck on a fresh published SHA.",
+    "completion_condition": "Record exact published SHA and source pins, run the deterministic E/R/B scenario, save output evidence, and distinguish export support from live-session projection."
+  },
+  "updated_at": "2026-12-02T23:08:53.371Z"
 }
