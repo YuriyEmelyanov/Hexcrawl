@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1400,
+  "revision": 1401,
   "state": "active",
   "owners": [
     {
@@ -24,29 +24,6 @@
       "heartbeat_at": "2026-11-30T13:34:56.391Z",
       "generation": 1103,
       "status": "active"
-    },
-    {
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "run_id": "2026-12-02-reddit-coverage-inventory-093901",
-      "claim_ref": "agent-work/claims/2026-12-02-reddit-coverage-inventory-093901.json",
-      "branch": "agent-operations",
-      "scope": [
-        "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
-        "agent-work/research/state.json",
-        "agent-work/research/runs/2026-12-02-reddit-coverage-inventory-093901.json",
-        "agent-work/research/automation-health/2026-12-02-reddit-coverage-inventory-093901-started.json",
-        "agent-work/latest.json#research_agent"
-      ],
-      "owner": "HX-RSR-001",
-      "base_sha": "1f7a683115bac110a64042093639a043730c05c3",
-      "acquired_at": "2026-12-02T09:39:01Z",
-      "started_at": "2026-12-02T09:39:01Z",
-      "expires_at": "2026-12-02T10:39:01.000Z",
-      "generation": 1399,
-      "status": "active",
-      "execution_running": true,
-      "stage": "Reddit: сверить архивный остаток и стадию каждого из 37 сообществ"
     }
   ],
   "history": [
@@ -13383,6 +13360,34 @@
       "handoff_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
       "result_commit": "5f6dca1b6fee8994c68a38bd04c8254399e6d281",
       "head_sha": "5f6dca1b6fee8994c68a38bd04c8254399e6d281"
+    },
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-02-reddit-coverage-inventory-093901",
+      "claim_ref": "agent-work/claims/2026-12-02-reddit-coverage-inventory-093901.json",
+      "branch": "agent-operations",
+      "scope": [
+        "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+        "agent-work/research/state.json",
+        "agent-work/research/runs/2026-12-02-reddit-coverage-inventory-093901.json",
+        "agent-work/research/automation-health/2026-12-02-reddit-coverage-inventory-093901-started.json",
+        "agent-work/latest.json#research_agent"
+      ],
+      "owner": "HX-RSR-001",
+      "base_sha": "1f7a683115bac110a64042093639a043730c05c3",
+      "acquired_at": "2026-12-02T09:39:01Z",
+      "started_at": "2026-12-02T09:39:01Z",
+      "expires_at": "2026-12-02T10:39:01.000Z",
+      "generation": 1399,
+      "status": "released",
+      "execution_running": false,
+      "stage": "Reddit: сверить архивный остаток и стадию каждого из 37 сообществ",
+      "released_at": "2026-12-02T09:40:46Z",
+      "completed_at": "2026-12-02T09:40:46Z",
+      "no_writing_processes_running": true,
+      "result_ref": "agent-work/research/runs/2026-12-02-reddit-coverage-inventory-093901.json",
+      "result_commit_sha": "2ba4972d60733d5166ff26f171bd10d275ad0a26"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -13404,7 +13409,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-02T09:39:01Z",
+  "updated_at": "2026-12-02T09:40:46Z",
   "programmer_slot": null,
   "active_owners": []
 }
