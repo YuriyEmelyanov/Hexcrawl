@@ -1,0 +1,130 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "branch": "agent/hx078-vtt-f31",
+  "head_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+  "tree_sha": "27544c26c4f485375b206d8dd0622bd7cb884cc1",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "spec_version": "F3.1",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "publication_authorized": false,
+  "published": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/verification.json",
+  "role": "reviewer",
+  "run_id": "2026-12-02-reviewer-HX078-F31-956049f",
+  "reviewed_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+  "status": "accepted_awaiting_owner_permission",
+  "verdict": "accepted",
+  "review_ready": false,
+  "run_started_at": "2026-12-02T18:00:01.000Z",
+  "stage_started_at": "2026-12-02T18:33:18.726Z",
+  "time_gate_at_start": {
+    "checked_at": "2026-12-02T18:33:18.726Z",
+    "remaining_ms": 1602274,
+    "required_more_than_minutes": 20
+  },
+  "completed_at": "2026-12-02T18:37:12.338Z",
+  "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-F31-956049f.json",
+  "findings": [],
+  "verified_fixed_findings": [
+    "F31-REV-01",
+    "F31-REV-02",
+    "F31-REV-03",
+    "F31-REV-04"
+  ],
+  "programmer_result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-detached-records.json",
+  "independent_review": {
+    "fresh_agent": true,
+    "isolated_checkout": true,
+    "site": "Local HTTPS Chromium and SQLite-backed Sites Worker",
+    "worker_sha256": "c68b37f60dccbf246bec24cf7ca1285c404091edeefcfdecdedffd9e355c4ec8"
+  },
+  "checks": {
+    "targeted_passed": 23,
+    "scoped_browser_runs": 4,
+    "normal_editor_repeated_restore": true,
+    "older_archive_without_point_ids": true,
+    "stale_retry_without_duplicates": true,
+    "producer_full_check": 484,
+    "producer_standard_browser_https": "passed"
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/score-assessment.json",
+  "release_preview_pending": false,
+  "user_walkthrough": {
+    "package_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+    "before_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+    "scenario": "Open the same Classic seed 42 map at 0,1 in the current released Git tree and candidate, on 1120×800 and 390×844.",
+    "desktop": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-desktop.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-desktop.jpg"
+    },
+    "narrow": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-mobile.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-mobile.jpg"
+    },
+    "increments": [
+      {
+        "text": "Мастер открывает отдельные поля. Закрытые записи недоступны гостям.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/permissions-master.jpg"
+        ]
+      },
+      {
+        "text": "Игрок пишет личную заметку и может открыть разрешённую карту из JSON.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-desktop.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-mobile.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/player-json-editor.jpg"
+        ]
+      },
+      {
+        "text": "Мастер применяет старый JSON выбранным способом. При повторном восстановлении сохраняются две отдельные записи.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/master-restore-desktop.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/master-restore-mobile.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/after-second-restore.jpg"
+        ]
+      }
+    ],
+    "known_limitations": [
+      "Notes persist in the current player browser unless transferred via JSON.",
+      "Local Chromium and locally built Sites Worker with SQLite were exercised; hosted D1 not exercised in this run."
+    ],
+    "shown_in_chat": true,
+    "reviewer_verification": "Воспроизведён на точном пакете мастерский список после двух замен; кадры узкого и обычного экранов сверены.",
+    "prior_visual_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/a5fa7cf/independent/walkthrough.json",
+    "source_browser_proof": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/after-second-restore.jpg",
+    "shared_implementation": "Состав строк мастерского списка изменился. Доказательство показывает две сохранённые записи точного пакета. Карточка и архив гостя не раскрывают их.",
+    "verified_test_head": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+    "capture_commit": "b7a9346cdea7b626e5ade4d56e5f0a9145da6a51",
+    "show_order": [
+      "Исходная карта и карточка игрока на компьютере и телефоне",
+      "Два способа применить сохранение, пока живая комната остаётся видимой",
+      "Гостевая карточка содержит только прежнее открытое описание; последовательная замена теряет запись на стороне мастера"
+    ],
+    "changed_scenario_shown_in_chat": true,
+    "detached_notes_before": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/before-second-restore.jpg",
+    "detached_notes_after": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/after-second-restore.jpg",
+    "changed_scenario_capture_commit": "80191cd8b178d75574837370bb3a5527de889ac7",
+    "checked_head_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+    "checked_at": "2026-12-02T18:37:11.402Z"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T18:33:17.852Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T18:37:12.337Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-release-HX078-F31-956049f.json",
+  "next_step": "Дождаться отдельного разрешения владельца на публикацию PR №526, head 956049f. Затем сверить SHA и выпускать из main, проверить публикацию и передать учёт Проверяющему."
+}

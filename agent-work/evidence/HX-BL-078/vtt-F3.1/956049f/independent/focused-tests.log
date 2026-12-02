@@ -1,0 +1,31 @@
+✔ master restores the confirmed map and turn with either old or newer author records (18.545796ms)
+✔ stale, altered, and foreign backups leave the newer room and its pending turn intact (2.769156ms)
+✔ newer names follow surviving objects, including a point that moved since the backup (2.275252ms)
+✔ large point descriptions fit in storage and a signed backup without leaking to players (557.201972ms)
+✔ repeated restore keeps replacement point descriptions separate and private on the same hex (3.879335ms)
+✔ a portable player map contains known geometry and personal text without hidden location or room authority (4.767219ms)
+✔ editing an active room updates its map without replacing the turn or invitation (10.756801ms)
+✔ a stale editor can rotate the same map without restoring hidden artwork (2.86195ms)
+✔ a confirmed route observes every stop and rejects stale or invalid routes without moving (3.239674ms)
+✔ a clipped trail retains its visible dash pattern without exposing its hidden geometry (0.812775ms)
+✔ a legacy room restores the entire ford and keeps unrelated strokes and game state (13.21092ms)
+✔ a mixed visibility update applies atomically and only exposes selected artwork (1.964098ms)
+✔ the room remembers only disclosed artwork through a route, map edits, and restart (8.575508ms)
+✔ reobserving a river edge removes the old shared stroke and preserves the off-view continuation (2.034273ms)
+✔ importing a legacy room binds only the artwork players previously observed to visibility controls (6.036707ms)
+✔ hiding one remembered trail at a shared ford preserves only the other trail (7.057628ms)
+✔ hiding a resized legacy river removes its remembered stroke and arrow only (3.319524ms)
+✔ legacy route overrides survive section upgrade and adjacent sections can change independently (7.038944ms)
+✔ point fields stay private independently of visibility and do not carry over to a replacement (5.720388ms)
+✔ stores overflow master data atomically and keeps the winning document on a stale write (1697.247683ms)
+✔ activation keeps deferred parts and cancellation removes abandoned parts (976.136748ms)
+✔ packing room memory preserves the exact snapshots and the retired-link index (149.010457ms)
+✔ small and already stored rooms stay readable and oversize rows are rejected (36.715212ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3109.288467
