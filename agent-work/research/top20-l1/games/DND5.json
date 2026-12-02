@@ -1085,13 +1085,34 @@
         "source_ref": "agent-work/market/rules/DND5-2014.json#DND5-2014-015",
         "recorded_facts": "Исторический неполный пересказ, НЕ повторно подтверждённый исходный текст: Ориентир: около шести логовищ и не более одного верховного хищника",
         "access_level": "retained_historical_extract_only_not_primary_reverified",
-        "verification": "reused_from_existing_research"
+        "verification": "reused_from_existing_research",
+        "public_primary_locator_check": {
+          "url": "https://www.dndbeyond.com/sources/dnd/dmg-2014",
+          "edition": "Dungeon Master's Guide (2014)",
+          "locator": "Ch. 5 Adventure Environments → Mapping a Wilderness",
+          "verified_on": "2026-12-02",
+          "body_access": "marketplace_redirect",
+          "limitation": "Первичный текст и печатный локатор с. 108 не перепроверены. Число шесть используется как вход теста."
+        }
       },
       "model": {
         "game_unit_id": "DND5",
         "operation_id": "DND5-2014-015-L1-v2-draft",
         "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/DND5.json#DND5-2014-015-L1-v2-draft",
-        "related_common_criterion_ids": []
+        "related_common_criterion_ids": [],
+        "candidate_common_criterion_links": {
+          "status": "bounded_candidate",
+          "related_criterion_ids": [
+            "S04-C04",
+            "S05-C01"
+          ],
+          "legacy_ids": [
+            "S05-C02",
+            "S05-C05"
+          ],
+          "scope": "S04-C04 проверяет обратимый экспорт адреса и привязанного описания. S05-C01 проверяет их отображение и принадлежность логову. Ни один из двух не определяет нормативную плотность логовищ.",
+          "credit": false
+        }
       },
       "canonical": {
         "binding_id": "DND5-2014-015-L1",
@@ -1156,7 +1177,9 @@
           "matching_prior_operation": null
         }
       },
-      "open_checks": []
+      "open_checks": [
+        "Переместить A из шести логовищ, экспортировать и открыть карту. Имя, описание и новый адрес A сохраняются вместе, остальные пять позиций и описаний прежние."
+      ]
     },
     {
       "id": "DND5-2014-016-L1-v2-draft",
@@ -1479,5 +1502,6 @@
     }
   ],
   "latest_formalization_base_sha": "e20a79c3a4cc4701bac04d4783277d203cca6d00",
-  "latest_formalization_run_id": "2026-11-24-top20-l1-dnd5-root-1630"
+  "latest_formalization_run_id": "2026-11-24-top20-l1-dnd5-root-1630",
+  "latest_cohort_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json"
 }

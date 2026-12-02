@@ -9,12 +9,15 @@
       "game_id": "VAARN",
       "disposition": "keep_L1",
       "source": {
-        "edition": "Author blog variant2024-04-11; not identified as core1e/2e",
-        "locator": null,
-        "source_ref": "agent-work/research/requirements/VAARN-scope-audit.json#VAARN-HF2024-001-L1",
-        "recorded_facts": "Разрешить исход в категорию содержимого выбранного гекса; сохранить категорию и исход. Не выводить ещё подтип, риск или последствия.",
-        "access_level": "unknown",
-        "verification": "reused_from_existing_research"
+        "edition": "Vaults of Vaarn, авторский вариант Hexfill, 11.04.2024, EN",
+        "locator": "Hex Contents, d6 outcomes 1–3, 4, 5, 6",
+        "source_ref": "https://vaultsofvaarn.com/2024/04/11/vaarn-hexfill-procedure/",
+        "recorded_facts": "На готовой гекс-карте один d6 на гекс даёт отсутствие нового содержимого (1–3), населённое (4), опасное (5) или особое (6).",
+        "access_level": "public_author_primary",
+        "verification": "author_primary_section_rechecked",
+        "analysis_ref": "agent-work/research/requirements/VAARN-scope-audit.json#VAARN-HF2024-001-L1",
+        "primary_url": "https://vaultsofvaarn.com/2024/04/11/vaarn-hexfill-procedure/",
+        "author_project_key": "vaults-of-vaarn:author-hexfill:2024-04-11"
       },
       "model": {
         "game_unit_id": "VAARN",
@@ -34,7 +37,7 @@
       },
       "formalization": "existing_structured_requirement",
       "operational_requirement": {
-        "source_rule_ref": "agent-work/market/rules/Vaarn-Hexfill-2024.json#VAARN-HF2024-001",
+        "source_rule_ref": "https://vaultsofvaarn.com/2024/04/11/vaarn-hexfill-procedure/ — Hex Contents, d6 outcomes 1–3, 4, 5, 6",
         "normative_kind": "optional_author_blog_procedure",
         "applicability": "Явно выбранный ведущим Hexfill2024 для уже нарисованной карты Vaarn; не профиль ядра игры.",
         "layer": "L1",
@@ -48,7 +51,7 @@
         "expected_output": "nothing/inhabited/hazardous/special по заданному исходу; география и ранее подготовленное содержимое сохранены.",
         "constraints_and_exceptions": [
           "Авторский необязательный blog-вариант 11.04.2024; не core1e или2e и не обязательное правило всей игры.",
-          "Из подтипов позднее извлечена только таблица inhabited d10; hazardous/special и связанные генераторы не закрыты. Category-only не завершает наполнение.",
+          "Этот шаг выбирает категорию. Её ветви требуют отдельных операций 002–006.",
           "Nothing означает отсутствие нового содержимого по этому броску, а не пустую географию или удаление ручных объектов.",
           "Hazardous — категория содержимого, а не класс проходимости044/CLASSIFY1.",
           "Источник не задаёт масштаб гекса, повторную обработку, замену существующих объектов или сохранение.",
@@ -92,7 +95,6 @@
         ],
         "unresolved_parameters": [
           "Размер гекса не указан.",
-          "Hazardous/special и связанные генераторы не прочитаны; inhabited d10 уже сохранён отдельной строкой002.",
           "Политика явного повторного наполнения/конфликтов остаётся выбором аналитика после согласования."
         ]
       },
@@ -121,12 +123,15 @@
       "game_id": "VAARN",
       "disposition": "keep_L1",
       "source": {
-        "edition": "Author blog variant2024-04-11; not identified as core1e/2e",
-        "locator": null,
-        "source_ref": "agent-work/research/requirements/VAARN-scope-audit.json#VAARN-HF2024-002-L1",
-        "recorded_facts": "Определить подтип нового места по исходу и позволить мастеру продолжить описание вручную либо обратиться к авторской ссылке.",
-        "access_level": "unknown",
-        "verification": "reused_from_existing_research"
+        "edition": "Vaults of Vaarn, авторский вариант Hexfill, 11.04.2024, EN",
+        "locator": "Inhabited Hex, Type d10 outcomes 1–10",
+        "source_ref": "https://vaultsofvaarn.com/2024/04/11/vaarn-hexfill-procedure/",
+        "recorded_facts": "Для населённого гекса d10 выбирает один из десяти видов места. Авторские ссылки ведут на отдельные генераторы, применение которых составляет следующую операцию.",
+        "access_level": "public_author_primary",
+        "verification": "author_primary_section_rechecked",
+        "analysis_ref": "agent-work/research/requirements/VAARN-scope-audit.json#VAARN-HF2024-002-L1",
+        "primary_url": "https://vaultsofvaarn.com/2024/04/11/vaarn-hexfill-procedure/",
+        "author_project_key": "vaults-of-vaarn:author-hexfill:2024-04-11"
       },
       "model": {
         "game_unit_id": "VAARN",
@@ -145,7 +150,7 @@
       },
       "formalization": "existing_structured_requirement",
       "operational_requirement": {
-        "source_rule_ref": "agent-work/market/rules/Vaarn-Hexfill-2024.json#VAARN-HF2024-002",
+        "source_rule_ref": "https://vaultsofvaarn.com/2024/04/11/vaarn-hexfill-procedure/ — Inhabited Hex, Type d10 outcomes 1–10",
         "normative_kind": "optional_author_blog_procedure",
         "applicability": "После выбора inhabited по первому d6 в явно выбранном Hexfill2024.",
         "layer": "L1",
@@ -189,7 +194,7 @@
             "id": "VAARN-HF2024-002-L1-AC02",
             "given": "Категория hazardous или special либо категории ещё нет.",
             "when": "Запустить шаг inhabited.",
-            "expected": "Эта ветка не применяется автоматически; подтип и категория не подменяются. Иные ветки остаются неразобранными."
+            "expected": "Категория и подтип не подменяются. Для опасных и особых гексов применяются отдельные ветви 003–006."
           },
           {
             "id": "VAARN-HF2024-002-L1-AC03",
@@ -644,5 +649,6 @@
   ],
   "latest_formalization_base_sha": "93dbc4e61e9baa63f3d240dbab52f036e83f5290",
   "latest_formalization_run_id": "2026-11-25-top20-l1-vaarn-0730",
-  "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-vaarn-0730.json"
+  "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-vaarn-0730.json",
+  "latest_cohort_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json"
 }

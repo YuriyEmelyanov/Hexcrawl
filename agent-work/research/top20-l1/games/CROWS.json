@@ -355,7 +355,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/CROWS-PT3-L1-implementation.json#CROWS-PT3-L1-003",
           "sha": "292428e970dbe66e2146d8f9528dd6f97f32666d",
@@ -363,10 +363,23 @@
           "finding": "Хвойный лес сохранился как отдельный биом гекса вместе с прежней деревней после JSON-загрузки.",
           "scope": "historical_same_operation",
           "matching_prior_operation": null
+        },
+        "published_scoped_evidence": {
+          "status": "existing_acceptance_linked",
+          "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+          "accepted_sha": "096653754ed1919a45d24f650d7a88caaf6bbaf3",
+          "tree_sha": "7ed571b3bf2ebd1aa07b93d2724154ff881aadbd",
+          "acceptance_case": "CROWS-04",
+          "review_ref": "agent-work/evidence/HX-BL-077/review-0966537/independent-review.json#CROWS-04",
+          "live_ref": "agent-work/evidence/HX-BL-077/release-3d85da6/live.json",
+          "assessment_ref": "agent-work/evidence/HX-BL-077/release-3d85da6/score-assessment.json",
+          "observed": "Coast + Forest + Hills/mountains displayed together next to biome. Manual swamp remains after save, reopen and shore edit. Removing adjacent lake removes coast; undo restores coast.",
+          "limitation": "Отдельный холодный климат в исследовательской фикстуре не проверен.",
+          "whole_research_operation": "unknown"
         }
       },
       "open_checks": [
-        "Проверить на завершённом F1 SHA."
+        "Отдельный холодный климат в исследовательской фикстуре не проверен."
       ],
       "disposition_reason": "Тип среды непосредственно задаёт местность; холодный климат не заменяет лес/горы. Таблицы встреч относятся к последующим слоям.",
       "product_crosswalk": {
@@ -912,7 +925,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/CROWS-PT3-L1-implementation.json#CROWS-PT3-L1-011",
           "sha": "292428e970dbe66e2146d8f9528dd6f97f32666d",
@@ -920,10 +933,23 @@
           "finding": "Уже существующую деревню можно именовать с сохранением её единственного объекта по тому же адресу. JSON-восстановление не создаёт копию.",
           "scope": "historical_same_operation",
           "matching_prior_operation": null
+        },
+        "published_scoped_evidence": {
+          "status": "existing_acceptance_linked",
+          "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+          "accepted_sha": "096653754ed1919a45d24f650d7a88caaf6bbaf3",
+          "tree_sha": "7ed571b3bf2ebd1aa07b93d2724154ff881aadbd",
+          "acceptance_case": "CROWS-05",
+          "review_ref": "agent-work/evidence/HX-BL-077/review-0966537/independent-review.json#CROWS-05",
+          "live_ref": "agent-work/evidence/HX-BL-077/release-3d85da6/live.json",
+          "assessment_ref": "agent-work/evidence/HX-BL-077/release-3d85da6/score-assessment.json",
+          "observed": "No starter on the fallback tract. First actual region starts with five fixed plus one distinct building at level I. Named tower converts to second home without loss of name or identity; undo, redo, unassign and reopen work.",
+          "limitation": "Точный дополнительный сценарий с отдельно выбранной конюшней I после сохранения ещё открыт.",
+          "whole_research_operation": "unknown"
         }
       },
       "open_checks": [
-        "Проверить на завершённом F1 SHA."
+        "Точный дополнительный сценарий с отдельно выбранной конюшней I после сохранения ещё открыт."
       ],
       "disposition_reason": "Домашняя деревня — стартовое место карты; перечень имеющихся услуг допустим как простое содержание. Уровни, развитие и экономика учреждений не становятся новой подсистемой.",
       "product_crosswalk": {
@@ -1127,7 +1153,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/CROWS-PT3-L1-implementation.json#CROWS-PT3-L1-017",
           "sha": "292428e970dbe66e2146d8f9528dd6f97f32666d",
@@ -1135,10 +1161,23 @@
           "finding": "Для исходного гекса получен контрольный ряд 7, 19, 91, 127 клеток для радиусов 1, 2, 5, 6. Заданные зоны с источниками и пересечениями в текущем контракте карты отсутствуют.",
           "scope": "historical_same_operation",
           "matching_prior_operation": null
+        },
+        "published_scoped_evidence": {
+          "status": "existing_acceptance_linked",
+          "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+          "accepted_sha": "096653754ed1919a45d24f650d7a88caaf6bbaf3",
+          "tree_sha": "7ed571b3bf2ebd1aa07b93d2724154ff881aadbd",
+          "acceptance_case": "CROWS-08",
+          "review_ref": "agent-work/evidence/HX-BL-077/review-0966537/independent-review.json#CROWS-08",
+          "live_ref": "agent-work/evidence/HX-BL-077/release-3d85da6/live.json",
+          "assessment_ref": "agent-work/evidence/HX-BL-077/release-3d85da6/score-assessment.json",
+          "observed": "Village I protection includes all seven cells. Village V/9 protects radius 5, V/10 radius 6 with 7 out. Free-standing V ends at radius 5. Move/delete/undo and reload update only the appropriate parts of overlapping protection zones.",
+          "limitation": "Полные счётчики всех четырёх радиусов и второй исследовательский сценарий не проверены.",
+          "whole_research_operation": "unknown"
         }
       },
       "open_checks": [
-        "Проверить на завершённом F1 SHA."
+        "Полные счётчики всех четырёх радиусов и второй исследовательский сценарий не проверены."
       ],
       "disposition_reason": "Зона отсутствия Миазмы имеет конкретную региональную геометрию и меняет обозначение опасности участков карты. Сохраняется лишь отображение заданной зоны; покупка/уровни/эффекты для персонажей исключены.",
       "product_crosswalk": {
@@ -1582,5 +1621,6 @@
     }
   ],
   "latest_formalization_base_sha": "7e14bd62764cc9a3b75ddfaaaefef7318ec00822",
-  "latest_formalization_run_id": "2026-11-26-top20-l1-crows-crosswalk-0130"
+  "latest_formalization_run_id": "2026-11-26-top20-l1-crows-crosswalk-0130",
+  "latest_cohort_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json"
 }
