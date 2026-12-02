@@ -1167,7 +1167,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-015-L1-v2-draft",
           "sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
@@ -1175,10 +1175,19 @@
           "finding": "Шесть логовищ помещаются на карте. При переносе одного именованного логовища вид и имя следуют за точкой. Сведения об обитателях остаются в исходном гексе.",
           "scope": "historical_same_operation",
           "matching_prior_operation": null
+        },
+        "latest_browser_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+          "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json#DND5-2014-015-L1-v2-draft",
+          "scope": "Classic desktop, JSON v10, localhost build of identical published git tree",
+          "observed": "Шесть логовищ остались. У логова A имя и тип перешли из (2,0) в (1,1). Текст о его обитателях после повторного открытия остался в (2,0). Остальные пять адресов, имена и заметки остались прежними.",
+          "limit": "Проверен путь гексовой заметки. Формулировка и нормативность числа логовищ DMG 2014, с. 108 не сверены."
         }
       },
       "open_checks": [
-        "Переместить A из шести логовищ, экспортировать и открыть карту. Имя, описание и новый адрес A сохраняются вместе, остальные пять позиций и описаний прежние."
+        "Подтвердить первичный текст DMG и отдельно проверить сохранение описания как свойства логова."
       ]
     },
     {
@@ -1503,5 +1512,6 @@
   ],
   "latest_formalization_base_sha": "e20a79c3a4cc4701bac04d4783277d203cca6d00",
   "latest_formalization_run_id": "2026-11-24-top20-l1-dnd5-root-1630",
-  "latest_cohort_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json"
+  "latest_cohort_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json",
+  "latest_lair_browser_ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json"
 }

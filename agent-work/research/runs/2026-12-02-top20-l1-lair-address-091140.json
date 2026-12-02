@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-lair-address-091140",
+  "status": "completed_bounded_browser_comparison",
+  "base_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-top20-l1-lair-address-091140-started.json",
+  "generated_at": "2026-12-02T09:16:47Z",
+  "selected_task": "L1: проверить адресность и сохранение логова для D&D 5e и OSE на опубликованном SHA",
+  "selection_rationale": {
+    "selected": "Общий тест адресованного места из контрольной точки топ‑20, новая опубликованная версия PR524.",
+    "alternatives": [
+      "Приоритетный архив r/DnD не ответил.",
+      "Физический масштаб вынесен в отдельный срез."
+    ]
+  },
+  "completion_condition": "Проверить в реальном интерфейсе перенос и открытие имени, типа и сведений.",
+  "result": {
+    "tested_games": [
+      "DND5",
+      "OSE"
+    ],
+    "implementation": "partial",
+    "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "outcome": "Тип и имя следуют за логовом, гексовая заметка остаётся у старого адреса.",
+    "score_delta": null
+  },
+  "saved_result_refs": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json",
+    "agent-work/research/top20-l1/handoffs/2026-12-02-lair-address-091140.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Резерв L1 — физический масштаб DND5/PF1.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  }
+}

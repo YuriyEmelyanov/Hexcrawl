@@ -921,10 +921,20 @@
             ],
             "observation": "Tested via real App handlers and numerical grid, no DOM. Exact observations are in the linked evidence."
           }
-        ]
+        ],
+        "latest_browser_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+          "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json#OSE-ORR-2026-WILDERNESS-LAIR-L1",
+          "scope": "Classic desktop, JSON v10, localhost build of identical published git tree",
+          "observed": "Имя и тип логова перешли из (2,0) в (1,0). Введённая вручную запись о 45 ограх после повторного открытия осталась в (2,0).",
+          "limit": "Число введено вручную. Автоматическое вычисление 5 × (4 + 5) и отдельное поле численности не проверялись."
+        }
       },
       "open_checks": [
-        "Проверить применение формулы в интерфейсе. В исполненном сценарии 45 введено мастером. После перемещения маркера численность осталась у исходного гекса."
+        "Проверить применение формулы в интерфейсе. В исполненном сценарии 45 введено мастером. После перемещения маркера численность осталась у исходного гекса.",
+        "Проверить отдельную численность логова, зафиксированный расчёт 45 vs 9 и перенос этих данных."
       ]
     }
   ],
@@ -963,5 +973,6 @@
     "preserved_coverage_ref": "agent-work/market/rules/OSE-ORR-2026-coverage-ledger.json",
     "prior_runtime_ref": "agent-work/research/audits/OSE-L1-runtime-2026-11-10.json",
     "legacy_Basic_v14_boundary": "Переданный Basic Rules v1.4 не содержит двух глав подготовки карты. Сохранённая инвентаризация использована как подтверждение объёма, без новой загрузки PDF."
-  }
+  },
+  "latest_lair_browser_ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json"
 }
