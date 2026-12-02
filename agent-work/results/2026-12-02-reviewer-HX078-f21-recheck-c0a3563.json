@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+  "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-reviewer-HX078-f21-recheck-c0a3563",
+  "status": "release_2_recheck_changes_requested",
+  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-f21-recheck-c0a3563.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/score-assessment.json",
+  "rework_from_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+  "review_ready": false,
+  "execution_authorized": true,
+  "next_role": "programmer",
+  "next_step": "Программисту исправить VTT2-REV-05 и VTT2-CI-01 на PR №524: обеспечить скрытие наблюдений из комнаты PR №523 после её восстановления, сохранив видимую прежде непричастную память и ссылку, и привести обязательный браузерный набор в соответствие с контрактом гостя. Передать новый SHA после полного Check.",
+  "publication_authorized": false,
+  "original_findings_verified_in_original_scenarios": [
+    "VTT2-REV-01",
+    "VTT2-REV-02",
+    "VTT2-REV-03",
+    "VTT2-REV-04"
+  ],
+  "findings": [
+    {
+      "id": "VTT2-REV-05",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R06",
+        "VTT-AC04",
+        "VTT-AC06"
+      ],
+      "title": "Восстановленная комната показывает игроку объекты после команды «Скрыть»",
+      "reproduction": "Создать комнату и экспортировать приватный JSON в сборке PR №523. После перехода сервера на PR №524 подтвердить несколько обычных ходов в той же комнате до её повторного импорта. В новом профиле импортировать старый файл, включить «Сейчас и ранее» и скрыть ранее увиденную точку за пределами обзора.",
+      "actual": "На Classic seed 42 после четырёх ходов от (0,0) до (4,-2) у мастера деревня помечена скрытой, а в памяти игрока она видна по прежней ссылке даже после перезапуска Worker. В модели аналогично остаётся речной штрих. «Сейчас» скрывает эти объекты.",
+      "expected": "Скрытая цель исчезает из гостевой проекции в обоих режимах и после возобновления. Ранее действительно показанные непричастные объекты и прежняя ссылка сохраняются.",
+      "cause": "Переоткрытие сохраняет снимки mapMemory, сделанные до обновления ключей объектов. Эти сохранённые геометрия и POI не сопоставляются с ключами текущей карты, поэтому действие Hide фильтрует только актуальные адресуемые копии.",
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:65",
+        "scripts/vtt-preview/map-memory.mjs:60"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/verification.json",
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/legacy-hidden-still-visible.jpg"
+    },
+    {
+      "id": "VTT2-CI-01",
+      "severity": "blocking",
+      "kind": "test_contract",
+      "title": "Обязательный браузерный набор проверяет три устаревших ожидания",
+      "reproduction": "Запустить node test/browser/vtt-room-preview.mjs на точном SHA. Выполнить отдельно диагностический прогон копии с выровненными ожиданиями.",
+      "actual": "CI и неизменённый локальный тест падают на строке 157, потому что кнопка «Вся карта» теперь видна гостям. После исправления ожидания следующими падают строка 215 из-за разрешённого поля visibilityMode и строка 209 из-за сравнения гостевых переправ с ключами видимости из ответа мастеру. В копии с тремя поправками прошли все 10 сценариев.",
+      "expected": "Обязательный набор проходит на точном новом SHA. Проверки гостевого allowlist и полного разрешённого рисунка переправ сохранены. Камера доступна гостям, приватные ключи в ответ гостя не попадают.",
+      "source": [
+        "test/browser/vtt-room-preview.mjs:157",
+        "test/browser/vtt-room-preview.mjs:215",
+        "test/browser/vtt-room-preview.mjs:209"
+      ],
+      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46795408035/job/143168188427#step:14:1",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/verification.json"
+    }
+  ],
+  "open_question_ids": [
+    "VTT2-Q02"
+  ],
+  "acceptance": "На новом SHA повторить подлинный импорт комнаты PR №523 после ходов и скрытие ранее наблюдавшихся POI и реки двумя гостями в обоих режимах и после перезапуска. Проверить, что старые снимки не заменены новым не наблюдавшимся содержимым. Сохранить прежнюю ссылку, позицию, наблюдения и защиту при несовпадающей карте. Полный Check на точном пакете.",
+  "verdict": "changes_requested",
+  "completed_at": "2026-12-02T03:09:43.962Z",
+  "selection_reason": "Действующий приоритет HX-BL-078 и передача на приёмку точной версии PR №524. Проверка исходных четырёх замечаний, смежного сценария и обязательного CI.",
+  "result": "Исходные сценарии VTT2-REV-01–04 прошли. Найден дефект скрытия объектов из памяти старой комнаты после совместного сценария ходов и импорта. Диагностика CI выделила три устаревших ожидания одного браузерного набора.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-f21-recheck-c0a3563-fixes.json",
+  "checks": {
+    "ci_run_id": 46795408035,
+    "ci_conclusion": "failure",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46795408035",
+    "ci_steps": [
+      {
+        "id": 143168188005,
+        "name": "check",
+        "conclusion": "success",
+        "failed": []
+      },
+      {
+        "id": 143168188368,
+        "name": "world-random",
+        "conclusion": "success",
+        "failed": []
+      },
+      {
+        "id": 143168188427,
+        "name": "browser",
+        "conclusion": "failure",
+        "failed": [
+          "Verify VTT room recovery and supported map modes"
+        ]
+      },
+      {
+        "id": 143168190253,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped",
+        "failed": []
+      }
+    ],
+    "local": {
+      "vtt_route_tests": "7/7",
+      "fresh_context_targeted": "9/9",
+      "sites_build": "passed",
+      "production_https": "passed",
+      "room_preview_exact": "failed",
+      "room_preview_diagnostic_only": "10 scenarios passed after three expectation corrections in a temporary copy",
+      "classic_steps": "830/830",
+      "mythic_steps": "410/410"
+    }
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T03:03:51.563Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T03:09:43.962Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "limitations": [
+    "Проверка Worker выполнена локально на Chromium и SQLite с интерфейсом D1. Боевые квоты и задержки отдельно не измерялись.",
+    "Сценарий промежуточного рельефа VTT2-Q02 находится за пределами F2.1.",
+    "Диагностическая копия подтвердила остальные браузерные сценарии; обязательный CI по точному коммиту остаётся красным."
+  ],
+  "execution": {
+    "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-f21-recheck-c0a3563.json",
+    "generation": 1328
+  },
+  "test_change_summary": {
+    "review_scope": "ef2985b..c0a3563",
+    "node": {
+      "added": 1,
+      "removed": 0,
+      "modified": 1
+    },
+    "browser": {
+      "added": 1,
+      "removed": 0,
+      "modified": 1
+    },
+    "reviewer_temporary_diagnostics_excluded": true
+  }
+}
