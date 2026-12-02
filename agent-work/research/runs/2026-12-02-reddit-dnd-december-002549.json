@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "base_sha": "e17ef92a07eaf0590be25ec80f69fbbc0d84e2c0",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-december-002549-started.json",
+  "generated_at": "2026-12-02T00:34:37.353Z",
+  "status": "checkpoint",
+  "run_id": "2026-12-02-reddit-dnd-december-002549",
+  "stage": "r/DnD — декабрь 2025 и статус ноябрьского источника",
+  "last_successful_step": "Закрыто 16 архивных окон декабрьских постов. Обработано 6859 ID постов и 273 ответов тематической выборки.",
+  "failed_operation": {
+    "tool": "GitHub Releases API, Arctic Shift",
+    "action": "Получить информацию о месячном архиве 2026_11",
+    "safe_locator": "https://api.github.com/repos/ArthurHeitmann/arctic_shift/releases/tags/2026_11"
+  },
+  "observed_error": "Not Found",
+  "error_code": 404,
+  "cause_status": "unknown",
+  "stop_reason": "Ожидаемый тег ноябрьской выгрузки недоступен. По опубликованному списку последний дамп 2026_10. Декабрьские посты пройдены, полный листинг комментариев за месяц остаётся отдельным крупным корпусом.",
+  "exact_continuation": "r/DnD: вернуться к 52 ноябрьским интервалам при доступности дампа Arctic Shift 2026_11 или восстановлении устойчивого API. Первый 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC, последний 2026-11-30T19:58:49Z — 2026-11-30T23:27:00Z UTC. Пока дамп недоступен, начать полный листинг комментариев с 2025-12-01T00:00:00Z, затем исторические месяцы 2026-01–2026-10, переиспользуя закрытый декабрьский манифест постов и тематические деревья. Следующие сообщества применить по очереди.",
+  "needs_owner_action": false,
+  "selected_task": "Закрыть архив постов декабря 2025 года r/DnD и проверить тематические ветки.",
+  "selection_rationale": {
+    "selected": "Для первого незакрытого сообщества архив декабря 2025 доступен. Ноябрьский тег проверен до полного исторического прохода.",
+    "alternatives": [
+      "Многократная повторная пагинация ноября отложена до нового источника или устойчивого доступа.",
+      "Следующие сообщества уже подготовлены к применению в порядке очереди."
+    ]
+  },
+  "completion_condition": "Закрыть курсоры всех декабрьских окон постов, перепроверить объём и атрибуции региональных гекс-карт, пересчитать парные места по UTC.",
+  "result": {
+    "december": {
+      "month": "2025-12",
+      "post_window_start": "2025-12-01T00:00:00Z",
+      "post_window_end_exclusive": "2026-01-01T00:00:00Z",
+      "posts_traversed": true,
+      "posts_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-post-manifest.json",
+      "context_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-context.json",
+      "posts": 6859,
+      "windows": 16,
+      "post_reference_count": 6855,
+      "days_with_exact_reference_match": 30,
+      "posts_lexical": {
+        "rows": 6859,
+        "theme": 26,
+        "registry": 129,
+        "both": 8,
+        "owner": 0,
+        "retained": 147
+      },
+      "comments_lexical": {
+        "rows": 273,
+        "theme": 48,
+        "registry": 29,
+        "both": 8,
+        "owner": 0,
+        "retained": 69
+      },
+      "comments_full_archive": false,
+      "comment_count_reference": 128722,
+      "first_uncovered_comment_range": {
+        "start_inclusive": "2025-12-01T00:00:00Z",
+        "end_exclusive": "2026-01-01T00:00:00Z"
+      },
+      "limits": "Курсор декабрьских постов закрыт по доступному архиву. Контрольный счётчик приблизителен. Декабрьские ответы прочитаны в тематических ветках. Остаток комментариев и изображения вне проверенных веток могут содержать новые случаи."
+    },
+    "open_november_intervals": 52,
+    "retained_november_comments": 82918,
+    "tree_summary": {
+      "attempted": 21,
+      "responded": 20,
+      "limited": 2
+    },
+    "new_review_records": 22,
+    "independent_author_tool_pair_delta": 0,
+    "fully_counted_registry": 294,
+    "registry_delta": 0,
+    "secondary_operations": [
+      {
+        "tool": "Arctic Shift comments/tree",
+        "action": "Проверка ветки r/DnD 1pbdgq8",
+        "observed_error": "curl: (28) Connection timed out after 12002 milliseconds",
+        "cause_status": "unknown"
+      },
+      {
+        "tool": "Arctic Shift comments/search",
+        "action": "Запрос ответов по link_id=1pbdgq8",
+        "observed_error": "Timeout. Maybe slow down a bit",
+        "error_code": 422,
+        "cause_status": "unknown"
+      }
+    ],
+    "refs": {
+      "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-coverage.json",
+      "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-evidence.json",
+      "december-post-manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-post-manifest.json",
+      "december-context": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002549-december-context.json",
+      "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-comparison.json"
+    }
+  },
+  "ranking": {
+    "published_annual": 308,
+    "published_november": 18,
+    "conditional_annual": 315,
+    "conditional_november": 19,
+    "validated_months": 12,
+    "december_provisional_pairs": 23
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "changes_made": false
+  }
+}
