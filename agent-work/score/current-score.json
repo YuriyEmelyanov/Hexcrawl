@@ -264,28 +264,34 @@
   },
   "historical_snapshot": "agent-work/score/archive/current-score-1.2-PR511.json",
   "last_release_review": {
-    "pr": 526,
-    "release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
-    "accepted_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
-    "release_tree_sha": "27544c26c4f485375b206d8dd0622bd7cb884cc1",
-    "site_source_sha": "ab98fc5db739a9e275e1cb1c882ed2475775cb71",
-    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_31f824a161688191b832c29b5d360e27",
-    "site_version_number": 5,
-    "site_deployment_id": "appgdep_6b106a03867081918fc0b4ef92338441",
-    "published_at": "2026-12-02T18:57:20.975493+00:00",
-    "provider_archive_hash": "sha256:50e031ca3f4404709583ecd70f99c7ff027c55ee1bcf782cdf47cb2aab551ebc",
-    "provider_archive_file_count": 209,
-    "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/score-assessment.json",
-    "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/production.json",
-    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46937841826",
     "task_id": "HX-BL-078",
-    "stage_id": "VTT-RELEASE-3",
+    "stage_id": "VTT-TERRAIN",
+    "pr": 527,
     "model_version": "1.3-rc8",
+    "publication_ref": "https://app.hexcrawl.ru/",
+    "published_at": "2026-12-02T20:45:15.310177+00:00",
+    "release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "accepted_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+    "release_tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+    "site_source_sha": "124f6e53b2cf8e5e33f9f8b1885e3f0f6ac1400f",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_109ad08b45688191bb7c2cfa885d554f",
+    "site_version_number": 6,
+    "site_deployment_id": "appgdep_6b10834dec808191938e23c403d4bfc2",
+    "provider_archive_hash": "sha256:b4805b15c6445a371322e845c9dd96697a4aa79ae9c186fca25019f607cfb668",
+    "provider_archive_file_count": 209,
+    "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/score-assessment.json",
+    "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/production.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
     "score_update_status": "completed",
-    "verified_at": "2026-12-02T19:12:11.502Z",
+    "status": "completed",
     "verified_by": "reviewer",
+    "verified_at": "2026-12-02T21:05:55.386Z",
     "delta": 0,
     "confirmed_increment": 0,
+    "l1_before": 212.79061577987846,
+    "l1_after": 212.79061577987846,
+    "l2_before": null,
+    "l2_after": null,
     "level_totals": {
       "L1": {
         "before": 212.79061577987846,
@@ -295,24 +301,63 @@
       "L2": {
         "before": null,
         "after": null,
-        "delta": 0
+        "delta": null
       },
       "L3": {
         "before": null,
         "after": null,
-        "delta": 0
+        "delta": null
       }
     },
-    "l1_before": 212.79061577987846,
-    "l1_after": 212.79061577987846,
-    "l2_before": null,
-    "l2_after": null,
-    "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-assessment.json",
-    "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-production-recheck.json",
     "criterion_ids": [
       "S04-C03",
       "S02-C05"
     ],
-    "applied_at": "2026-12-02T19:12:11.502Z"
+    "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
+    "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
+    "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "level": "L2",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "result": "insufficient_evidence_for_numeric_grade",
+        "method": "Сверка правила обзора, согласованных сценариев и выпущенного состояния PR №526.",
+        "evidence": [
+          "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/verification.json",
+          "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/README.md",
+          "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json"
+        ],
+        "limitation": "Нет принятой численной оценки L2. Не назначать grade по одному пользовательскому сценарию."
+      },
+      {
+        "criterion_id": "S02-C05",
+        "level": "L1",
+        "before": {
+          "grade": "75/75 принятых единиц веса",
+          "points": 7.407407407407407
+        },
+        "after": {
+          "grade": "75/75 принятых единиц веса",
+          "points": 7.407407407407407
+        },
+        "delta": 0,
+        "result": "score_neutral",
+        "method": "Изменение проекции не добавляет приёмку ни одной строки VAL-01–04.",
+        "evidence": [
+          "agent-work/score/rules/S02-C05.md",
+          "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/verification.json",
+          "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json"
+        ]
+      }
+    ]
   }
 }

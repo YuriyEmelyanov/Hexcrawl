@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T20:45:55.789Z",
+  "updated_at": "2026-12-02T21:05:55.386Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2806,11 +2806,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "После завершения HX-BL-078 аналитик переносит решения Q07/Q08/Q11 и доводит оставшиеся Q10/Q01/Q05/Q06 в прибрежной спецификации.",
+      "next_step": "Аналитик переносит решения Q07/Q08/Q11 и доводит оставшиеся Q10/Q01/Q05/Q06 в прибрежной спецификации.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-02T09:31:47.759Z",
+      "updated_at": "2026-12-02T21:05:55.386Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2896,10 +2896,10 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": null,
+      "next_role": "business_analyst",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "deferred_behind_vtt",
+      "execution_state": "approved_analyst_ready",
       "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D3.md",
       "draft_spec_version": "D3",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
@@ -2952,7 +2952,9 @@
         "updated_at": "2026-12-02T18:38:05.222Z",
         "next_step": "Перенести MARINE-RSV-AC06 в штатную приёмку D3 после HX-BL-078. Продолжить по сохранённым вопросам о крае и способах работы с морем."
       },
-      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
+      "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
     },
     {
       "task_id": "HX-BL-065",
@@ -2979,7 +2981,7 @@
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-02T10:52:12.970Z",
+      "updated_at": "2026-12-02T21:05:55.386Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-HX065-reserve-delta-controls.json",
@@ -2992,16 +2994,19 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "approved_deferred_behind_vtt",
+      "execution_state": "approved_analyst_ready",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": true,
-      "next_role": null,
+      "next_role": "business_analyst",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы."
+      "next_step": "Аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы.",
+      "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-065-analyst.json"
     },
     {
       "task_id": "HX-BL-066",
@@ -3160,10 +3165,10 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-11-30T12:41:40.140Z",
-      "execution_state": "approved_deferred_behind_vtt",
-      "next_role": null,
-      "next_step": "После завершения HX-BL-078 аналитик готовит спецификацию и макеты «Великого озера» в утверждённых границах. Существенные открытые вопросы, если они есть, предъявляет владельцу вместе с черновиком.",
+      "updated_at": "2026-12-02T21:05:55.386Z",
+      "execution_state": "approved_analyst_ready",
+      "next_role": "business_analyst",
+      "next_step": "Аналитик готовит спецификацию и макеты «Великого озера» в утверждённых границах. Существенные открытые вопросы, если они есть, предъявляет владельцу вместе с черновиком.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3267,7 +3272,10 @@
         "status": "reserve_draft_updated",
         "updated_at": "2026-12-02T13:08:52.917Z",
         "next_step": "В штатном анализе HX-BL-068 применить R3 для GL-AC02/04 и перенести утверждённое решение GL-Q04."
-      }
+      },
+      "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-068-analyst.json"
     },
     {
       "task_id": "HX-BL-069",
@@ -3296,7 +3304,7 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-02T10:03:09.337Z",
+      "updated_at": "2026-12-02T21:05:55.386Z",
       "proposal_status": "approved",
       "strategy_proposal": {
         "proposal_status": "approved",
@@ -3348,9 +3356,9 @@
           "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b887422b6b05663124f0ce431953f863350e4a86/test/worldContinuation.test.mjs"
         ]
       },
-      "next_step": "После завершения HX-BL-078 аналитик выпускает чистовую спецификацию №069 на основе сохранённых ответов и проверок R3.",
-      "next_role": null,
-      "execution_state": "deferred_behind_vtt",
+      "next_step": "Аналитик выпускает чистовую спецификацию №069 на основе сохранённых ответов и проверок R3.",
+      "next_role": "business_analyst",
+      "execution_state": "approved_analyst_ready",
       "approval_ref": "agent-work/approvals.json#2026-11-22-owner-HX-BL-069-start",
       "approved_at": "2026-11-22T16:31:50.752Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-D1.md",
@@ -3383,7 +3391,10 @@
         "next_step": "После VTT включить воспроизводимый вход R4 в штатную приёмку RR-RSV-AC01."
       },
       "clarified_questions_ref": "agent-work/interviews/HX-BL-069/REROLL/round-002.md",
-      "owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json"
+      "owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json",
+      "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-069-analyst.json"
     },
     {
       "task_id": "HX-BL-070",
@@ -3409,29 +3420,32 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-02T10:52:12.970Z",
+      "updated_at": "2026-12-02T21:05:55.386Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "approved_deferred_behind_vtt",
+      "execution_state": "approved_analyst_ready",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": true,
-      "next_role": null,
+      "next_role": "business_analyst",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы.",
+      "next_step": "Аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
         "status": "reserve_draft_updated",
         "updated_at": "2026-12-02T11:24:37.801Z",
         "next_step": "После VTT перенести контрольный вход R2 в чистовую спецификацию CORE02-AC02."
-      }
+      },
+      "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-070-analyst.json"
     },
     {
       "task_id": "HX-BL-071",
@@ -3457,7 +3471,7 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-02T10:52:12.970Z",
+      "updated_at": "2026-12-02T21:05:55.386Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-071-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX071-river-biome-control-pair.json",
@@ -3469,16 +3483,19 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "approved_deferred_behind_vtt",
+      "execution_state": "approved_analyst_ready",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": true,
-      "next_role": null,
+      "next_role": "business_analyst",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы."
+      "next_step": "Аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы.",
+      "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-071-analyst.json"
     },
     {
       "task_id": "HX-BL-072",
@@ -3899,7 +3916,7 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-02T10:52:12.970Z",
+      "updated_at": "2026-12-02T21:05:55.386Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX075-name-editor-fixture.json",
@@ -3911,16 +3928,19 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "approved_deferred_behind_vtt",
+      "execution_state": "approved_analyst_ready",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": true,
-      "next_role": null,
+      "next_role": "business_analyst",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы."
+      "next_step": "Аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы.",
+      "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
+      "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-075-analyst.json"
     },
     {
       "task_id": "HX-BL-077",
@@ -4107,22 +4127,22 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Сверить опубликованный PR №527 с принятой сборкой и учесть выпуск по модели 1.3-rc8.",
+      "next_step": null,
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T20:45:55.789Z",
+      "updated_at": "2026-12-02T21:05:55.386Z",
       "stage_id": "VTT-RELEASE-3",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
-      "execution_state": "terrain_published_score_update_pending",
+      "execution_state": "completed",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
       "ui_preview_pending": true,
       "ui_preview_owner": "business-analyst",
-      "next_role": "reviewer",
+      "next_role": null,
       "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
       "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4443,7 +4463,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR527-score-review.json",
+      "next_handoff_ref": null,
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6070,9 +6090,7 @@
       "room_limit_change_approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-remove-room-ceiling.json",
       "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
       "review_readiness": "accepted_locally",
-      "remaining_work": [
-        "Сверить опубликованный PR №527 с принятой сборкой и учесть выпуск по модели 1.3-rc8."
-      ],
+      "remaining_work": [],
       "room_count_limit": null,
       "local_acceptance_ref": "agent-work/results/2026-12-01-reviewer-HX078-room-ceiling-793265e.json",
       "latest_room_limit_review": {
@@ -6202,8 +6220,8 @@
       "publication_ref": "https://app.hexcrawl.ru/",
       "release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
       "publication_verified_head_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-      "score_update_status": "pending",
-      "score_update_pending": true,
+      "score_update_status": "completed",
+      "score_update_pending": false,
       "score_update_responsible": "reviewer",
       "main_release_candidate": {
         "pr": 523,
@@ -6244,9 +6262,9 @@
         "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
         "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json"
       },
-      "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR526.json",
-      "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-assessment.json",
-      "score_update_completed_at": "2026-12-02T19:12:11.502Z",
+      "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+      "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
+      "score_update_completed_at": "2026-12-02T21:05:55.386Z",
       "score_update_delta": 0,
       "latest_release_2_analysis": {
         "result_ref": "agent-work/results/2026-12-01-analyst-HX078-release-2.json",
@@ -6451,11 +6469,11 @@
       },
       "pr": 526,
       "terrain_followup": {
-        "status": "terrain_published_score_update_pending",
+        "status": "published_and_score_accounted",
         "owner_decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-terrain-boundary-visible.json",
-        "next_role": "reviewer",
-        "next_step": "Сверить опубликованный PR №527 с принятой сборкой и учесть выпуск по модели 1.3-rc8.",
-        "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR527-score-review.json",
+        "next_role": null,
+        "next_step": null,
+        "next_handoff_ref": null,
         "schema_version": 1,
         "task_id": "HX-BL-078",
         "stage_id": "VTT-TERRAIN",
@@ -6469,8 +6487,8 @@
         "implementation_authorized": true,
         "publication_authorized": true,
         "estimated_remaining_runs": [
-          3,
-          5
+          0,
+          0
         ],
         "acceptance": [
           "T-AC01",
@@ -6628,8 +6646,13 @@
         "release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
         "published_at": "2026-12-02T20:45:15.310177+00:00",
         "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_109ad08b45688191bb7c2cfa885d554f",
-        "site_deployment_id": "appgdep_6b10834dec808191938e23c403d4bfc2"
-      }
+        "site_deployment_id": "appgdep_6b10834dec808191938e23c403d4bfc2",
+        "score_update_status": "completed",
+        "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
+        "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
+        "production_verified_by_reviewer": true
+      },
+      "completed_at": "2026-12-02T21:05:55.386Z"
     }
   ],
   "retired_pr_packages": {
@@ -6655,8 +6678,11 @@
     "published_PR503_affected": false
   },
   "product_work_priority": {
-    "active_task_id": "HX-BL-078",
-    "mode": "exclusive_until_task_completed",
-    "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+    "active_task_id": null,
+    "mode": "standard_queue",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+    "completed_task_id": "HX-BL-078",
+    "completed_at": "2026-12-02T21:05:55.386Z",
+    "completion_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
   }
 }
