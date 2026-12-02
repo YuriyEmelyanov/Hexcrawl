@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T10:03:09.337Z",
+  "updated_at": "2026-12-02T10:52:12.970Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2956,7 +2956,7 @@
     {
       "task_id": "HX-BL-065",
       "title": "Автоматическое построение речных дельт",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/weighted.md"
@@ -2978,7 +2978,7 @@
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-11-21T08:49:43.134656+00:00",
+      "updated_at": "2026-12-02T10:52:12.970Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX065-auto-delta.json",
@@ -2986,7 +2986,20 @@
         "status": "candidate_reserve_draft_saved",
         "updated_at": "2026-12-02T08:39:43.826Z",
         "next_step": "При согласовании старта отдельно определить объём: подтвердить действующий пользовательский сценарий или согласовать правку генерации по результатам проверки."
-      }
+      },
+      "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+      "approved_at": "2026-12-02T10:52:12.970Z",
+      "start_authorized": true,
+      "execution_state": "approved_deferred_behind_vtt",
+      "execution_gate": {
+        "task_id": "HX-BL-078",
+        "condition": "completed",
+        "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+      },
+      "execution_deferred": true,
+      "next_role": null,
+      "next_role_after_gate": "business_analyst",
+      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы."
     },
     {
       "task_id": "HX-BL-066",
@@ -3373,7 +3386,7 @@
     {
       "task_id": "HX-BL-070",
       "title": "Построение целого региона Classic без запуска интерфейса",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -3394,14 +3407,27 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-02T09:39:41.275Z",
+      "updated_at": "2026-12-02T10:52:12.970Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
-      "reserve_result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json"
+      "reserve_result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
+      "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+      "approved_at": "2026-12-02T10:52:12.970Z",
+      "start_authorized": true,
+      "execution_state": "approved_deferred_behind_vtt",
+      "execution_gate": {
+        "task_id": "HX-BL-078",
+        "condition": "completed",
+        "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+      },
+      "execution_deferred": true,
+      "next_role": null,
+      "next_role_after_gate": "business_analyst",
+      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы."
     },
     {
       "task_id": "HX-BL-071",
       "title": "Перенос правил генерации региона из интерфейса в ядро",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -3422,7 +3448,7 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-11-21T15:25:36.674Z",
+      "updated_at": "2026-12-02T10:52:12.970Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-071-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX071-core-parity.json",
@@ -3430,7 +3456,20 @@
         "status": "reserve_draft_saved",
         "updated_at": "2026-12-02T10:32:53.353Z",
         "next_step": "Сохранить кандидата после VTT. При утверждении владельцем актуализировать точный исходный пакет и перенести сценарий в штатную спецификацию."
-      }
+      },
+      "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+      "approved_at": "2026-12-02T10:52:12.970Z",
+      "start_authorized": true,
+      "execution_state": "approved_deferred_behind_vtt",
+      "execution_gate": {
+        "task_id": "HX-BL-078",
+        "condition": "completed",
+        "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+      },
+      "execution_deferred": true,
+      "next_role": null,
+      "next_role_after_gate": "business_analyst",
+      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы."
     },
     {
       "task_id": "HX-BL-072",
@@ -3776,7 +3815,7 @@
     {
       "task_id": "HX-BL-075",
       "title": "Выборочная перегенерация с закреплением объектов и слоёв в Classic",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "Запрос владельца после приёмки S03-C02, 22.11.2026"
@@ -3843,7 +3882,7 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-11-22T09:18:31.017678+00:00",
+      "updated_at": "2026-12-02T10:52:12.970Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX075-first-slice.json",
@@ -3851,7 +3890,20 @@
         "status": "reserve_draft_saved",
         "updated_at": "2026-12-02T10:34:53.955Z",
         "next_step": "Сохранить кандидата после VTT; при утверждении первой части уточнить RER-NAME-Q01–Q02 и показать интерфейс штатного редактора."
-      }
+      },
+      "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+      "approved_at": "2026-12-02T10:52:12.970Z",
+      "start_authorized": true,
+      "execution_state": "approved_deferred_behind_vtt",
+      "execution_gate": {
+        "task_id": "HX-BL-078",
+        "condition": "completed",
+        "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+      },
+      "execution_deferred": true,
+      "next_role": null,
+      "next_role_after_gate": "business_analyst",
+      "next_step": "После завершения HX-BL-078 аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы."
     },
     {
       "task_id": "HX-BL-077",
