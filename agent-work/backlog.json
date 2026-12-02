@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T09:39:41.275Z",
+  "updated_at": "2026-12-02T10:01:08.156Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4025,22 +4025,22 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Независимо проверить PR №525 5f77e9f по VTT-UX-01–04 после успешного Check. Сверить мобильный вход/выход, выделение и снятие кликом, частичное затемнение, единый вид и масштаб гостя, ранее созданную комнату.",
+      "next_step": "Исправить F22-R01–R03 в PR №525, затем передать точный новый SHA на повторную приёмку.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T09:29:06.402Z",
+      "updated_at": "2026-12-02T10:01:08.156Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "implementation_complete_awaiting_exact_ci",
+      "execution_state": "review_changes_requested",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
       "ui_preview_pending": true,
       "ui_preview_owner": "business-analyst",
-      "next_role": "reviewer",
+      "next_role": "programmer",
       "result_ref": "agent-work/results/2026-12-01-programmer-HX078-remove-room-ceiling.json",
       "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4397,7 +4397,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F22-5f77e9f-programmer.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6294,7 +6294,11 @@
         "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
         "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780",
         "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-ui.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json"
+        "evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json",
+        "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F22-5f77e9f.json",
+        "review_evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/independent-review.json",
+        "reviewed_head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+        "review_status": "changes_requested"
       }
     }
   ],
