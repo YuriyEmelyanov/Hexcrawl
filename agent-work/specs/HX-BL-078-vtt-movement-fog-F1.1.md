@@ -1,5 +1,7 @@
 # HX-BL-078 · Первый этап VTT · F1.1
 
+> Для третьего выпуска [F3.1](HX-BL-078-vtt-release-3-F3.1.md) уточняет VTT-R11 и приёмку VTT-AC05/VTT-AC11. Заметки игроков личные. JSON игрока содержит его разрешённый вид и его заметки. При явном применении старого JSON мастер выбирает способ восстановления. Остальные части F1.1 применяются по своим границам.
+
 Чистовая спецификация от 30.11.2026. [Базовая чистовая F1 от 26.11](HX-BL-078-vtt-movement-fog-F1.md). Уточнение доступа мастера: [решение о файле и кэше](../decisions/owner-2026-11-30-HX078-resume-from-map-or-cache.json), [без входа в ChatGPT](../decisions/owner-2026-11-30-HX078-no-chatgpt-master-login.json), [закрытый раунд VTT-AUTH-Q01](../interviews/HX-BL-078/VTT-FIRST/round-003-master-access.json). База продукта `3d85da66a5d115c049a512664ef72ca448eabc20`. [Черновик D1.2](HX-BL-078-vtt-movement-fog-D1.2.md) · [Закрытое интервью Q01–Q12](../interviews/HX-BL-078/VTT-FIRST/decisions.json) · [Стиль карты](../decisions/owner-2026-11-26-HX078-map-visibility.json) · [Автосохранение](../decisions/owner-2026-11-26-HX078-autosave.json).
 
 ## Пользовательский результат
