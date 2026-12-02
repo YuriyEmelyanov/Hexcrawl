@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-programmer-HX078-F31-point-identity",
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "role": "programmer",
+  "status": "implementation_checkpoint",
+  "run_started_at": "2026-12-02T14:55:42.404Z",
+  "stage_started_at": "2026-12-02T15:18:46.540Z",
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-point-identity.json",
+  "time_gate_at_start": {
+    "checked_at": "2026-12-02T15:18:46.540Z",
+    "remaining_ms": 2215864,
+    "required_more_than_minutes": 30
+  },
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "head_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
+  "tree_sha": "fe778d05b74abe0b555ad0d7a4439fb2c9880d77",
+  "branch": "agent/hx078-vtt-f31",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "outcome": "Одна синхронизация после удаления и создания того же типа точки теперь даёт новый ID. В реальном браузере новая точка сохранила гостевую ссылку, но не получила прежние разрешения и не открыла старую личную заметку. Обычная правка существующей точки сохраняет ID.",
+  "selected_reason": "Выполнен первый этап восстановления и появилась новая передача на оставшийся проверяемый пробел F3-AC01. Порог времени пройден, владелец слота подтверждён.",
+  "confirmed_next_blocker": {
+    "id": "F31-MASTER-LARGE-DOCUMENT",
+    "status": "reproduced",
+    "details": {
+      "capacityReproducer": true,
+      "existingMap": "Classic seed 42",
+      "submittingBytes": 1618761,
+      "currentRoomReadable": true,
+      "masterDocumentMissing": true,
+      "notesHex": {
+        "q": -1,
+        "r": 1
+      }
+    },
+    "consequence": "Room edits within the 4 MiB input limit can be accepted without a later readable master document; opening an older JSON in a clean profile with a different map then cannot show the authoritative revision. Existing players still continue by the same link.",
+    "repro_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/9422be2/worker-capacity-reproducer.mjs",
+    "environment": "Built Sites Worker using SQLite via the D1 API adapter, migrations from repository. A real map fixture has one synthetic high-entropy authored note on an existing hex with no POI."
+  },
+  "checks_status": "local_affected_suites_passed_ci_in_progress",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46914074160",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/9422be2/verification.json",
+  "visual_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/9422be2/replacement-point-guest.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-desktop.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-mobile.jpg"
+  ],
+  "test_change_summary": {
+    "base_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+    "head_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
+    "source": "git diff against the exact starting PR head",
+    "node": {
+      "added": 0,
+      "removed": 0,
+      "modified": 1,
+      "scenario": "The existing privacy scenario now exercises removal and reinsertion at the same locator in a single map update and confirms storage and ordinary edits preserve the replacement ID."
+    },
+    "browser": {
+      "added": 1,
+      "removed": 0,
+      "modified": 0,
+      "scenario": "A guest adds a note to an actual Classic monastery. Master deletes and recreates it in the native editor before syncing. The replacement carries no prior permission or guest note."
+    }
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T15:18:28.439Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T15:26:24.981Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false
+  },
+  "next_role": "programmer",
+  "next_step": "Сохранить актуальный документ мастера для карты, которую Worker принимает в пределах действующего лимита запроса, если документ и игровое состояние вместе превышают размер снимка. Затем повторить сценарий старого JSON, оба режима и проверку конфликтующей записи на точном SHA.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-large-master-document.json",
+  "review_ready": false,
+  "publication_authorized": false,
+  "main_changed_by_this_run": false,
+  "published": false
+}

@@ -1,0 +1,185 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "role": "programmer",
+  "run_id": "2026-12-02-programmer-HX078-F31-point-identity",
+  "head_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
+  "tree_sha": "fe778d05b74abe0b555ad0d7a4439fb2c9880d77",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "main_sha_observed": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "run_started_at": "2026-12-02T14:55:42.404Z",
+  "stage_started_at": "2026-12-02T15:18:46.540Z",
+  "recorded_at": "2026-12-02T15:26:24.981Z",
+  "checks": {
+    "typecheck": {
+      "command": "tsc --noEmit (Node.js 24)",
+      "exit_code": 0,
+      "status": "passed"
+    },
+    "node_focused": {
+      "command": "node --test test/vttRoutes.test.mjs test/vttMasterBackup.test.mjs test/vttPlayerArchive.test.mjs test/vttSitesSnapshot.test.mjs",
+      "executed": 18,
+      "passed": 18,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "production_https": {
+      "command": "npm run test:browser:vtt-production",
+      "environment": "Loopback Chromium HTTPS, real seed 42, isolated master/guest profiles",
+      "exit_code": 0,
+      "result": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "guestCameraOnWideAndNarrowScreens": true,
+        "legacyPrivateImportUpgradesObjectSelection": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "restoreBothMasterPolicies": true,
+        "restoreCancellationAndRevisionConflict": true,
+        "sameSlotReplacementHasNewIdentity": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "supported_map_modes": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "exit_code": 0,
+      "modes": [
+        "Classic",
+        "Classic + Knave",
+        "Classic + Crows",
+        "Mythic Bastionland"
+      ]
+    },
+    "sites_worker": {
+      "command": "npm run build:vtt-sites and direct Worker integration against the SQLite D1 adapter",
+      "exit_code": 0,
+      "result": {
+        "workerBundle": true,
+        "sqliteD1Adapter": true,
+        "masterBackupAndDocumentRequireAuthority": true,
+        "compareAndSwapTwoWriters": true,
+        "policies": 2
+      }
+    },
+    "github_exact_check": {
+      "name": "Check",
+      "includes": "npm run check and full browser CI",
+      "run_id": 46914074160,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46914074160",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "defect_before": {
+    "command": "node --test --test-name-pattern='point fields stay private' test/vttRoutes.test.mjs",
+    "base_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+    "error": "After deletion and recreation in one save at the same locator, the guest point ID was equal to the previous legacy ID.",
+    "exit_code": 1
+  },
+  "after": {
+    "point_replaced_in_single_edit": true,
+    "new_id": true,
+    "previous_fields_absent": true,
+    "guest_note_blank_for_replacement": true,
+    "same_guest_invitation": true,
+    "normal_rename_keeps_id": true
+  },
+  "open_finding": {
+    "id": "F31-MASTER-LARGE-DOCUMENT",
+    "status": "reproduced",
+    "details": {
+      "capacityReproducer": true,
+      "existingMap": "Classic seed 42",
+      "submittingBytes": 1618761,
+      "currentRoomReadable": true,
+      "masterDocumentMissing": true,
+      "notesHex": {
+        "q": -1,
+        "r": 1
+      }
+    },
+    "consequence": "Room edits within the 4 MiB input limit can be accepted without a later readable master document; opening an older JSON in a clean profile with a different map then cannot show the authoritative revision. Existing players still continue by the same link.",
+    "repro_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/9422be2/worker-capacity-reproducer.mjs",
+    "environment": "Built Sites Worker using SQLite via the D1 API adapter, migrations from repository. A real map fixture has one synthetic high-entropy authored note on an existing hex with no POI."
+  },
+  "test_change_summary": {
+    "base_sha": "c3f20b65b583bdcd21d3718237febf1c9b82cb02",
+    "head_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
+    "source": "git diff against the exact starting PR head",
+    "node": {
+      "added": 0,
+      "removed": 0,
+      "modified": 1,
+      "scenario": "The existing privacy scenario now exercises removal and reinsertion at the same locator in a single map update and confirms storage and ordinary edits preserve the replacement ID."
+    },
+    "browser": {
+      "added": 1,
+      "removed": 0,
+      "modified": 0,
+      "scenario": "A guest adds a note to an actual Classic monastery. Master deletes and recreates it in the native editor before syncing. The replacement carries no prior permission or guest note."
+    }
+  },
+  "visual_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/9422be2/replacement-point-guest.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-desktop.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/master-restore-mobile.jpg"
+  ],
+  "previous_verification_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/c3f20b6/verification.json",
+  "score_evidence": {
+    "model": "1.3-rc8",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "status": "unconfirmed"
+      },
+      {
+        "criterion_id": "S02-C05",
+        "status": "score-neutral-forecast"
+      }
+    ],
+    "scope": "Covers F3-AC01, primary and supported mode regression; independent review follows full package."
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T15:18:28.439Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T15:26:24.981Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false
+  },
+  "publication_authorized": false,
+  "published": false
+}
