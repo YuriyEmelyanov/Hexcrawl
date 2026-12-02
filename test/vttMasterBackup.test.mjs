@@ -171,3 +171,33 @@ test('large point descriptions fit in storage and a signed backup without leakin
     assert.equal(roomView(room, false).pois[0].fields?.description, undefined);
   }
 });
+
+test('restore keeps a replacement point description private on the same hex', async () => {
+  const originalDescription = 'Original description shared with the players';
+  const replacementDescription = 'Private note about the replacement';
+  const originalSave = makeSave(initial, {'0,0':originalDescription}, 'original point');
+  originalSave.map.vttPoiSourceIds = {[locator]:'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
+  const original = {...keyedRoom(originalSave, 'original point'), masterKey:'M'.repeat(32),
+    playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[], visibilityOverrides:{[point.visibilityKey]:'show'}};
+  const originalId = original.pois.get('0,0')[0].noteId;
+  const shared = await nextRoom(original, {kind:'set-poi-fields', revision:0, noteId:originalId,
+    fields:['description'], open:true}, true, {});
+  assert.equal(roomView(shared, false).pois[0].fields.description, originalDescription);
+  const snapshot = await confirmedMasterBackup(shared, digest);
+
+  const replacementSave = makeSave(initial, {'0,0':replacementDescription}, 'replacement point');
+  replacementSave.map.vttPoiSourceIds = {[locator]:'eee12ca1-1212-1231-bc61-32e987b7352c'};
+  const live = editedRoom(shared, keyedRoom(replacementSave, 'replacement point'), 1, 'd'.repeat(36));
+  assert.notEqual(live.pois.get('0,0')[0].noteId, originalId);
+  assert.equal(JSON.stringify(roomView(live, false)).includes(replacementDescription), false);
+
+  for (const policy of ['replace-all', 'keep-newer']) {
+    const {room} = await applyMasterBackup(live, {snapshot, save:originalSave, expectedRevision:2, policy}, digest, poiPaths);
+    const player = roomView(room, false);
+    assert.equal(player.pois[0].noteId, originalId);
+    assert.equal(player.pois[0].fields.description, originalDescription);
+    assert.equal(JSON.stringify(player).includes(replacementDescription), false);
+    assert.deepEqual(currentMasterDocument(room).detachedRecords.filter(entry => entry.kind === 'gmNotesByHexKey'),
+      policy === 'keep-newer' ? [{kind:'gmNotesByHexKey', key:'0,0', value:replacementDescription}] : []);
+  }
+});

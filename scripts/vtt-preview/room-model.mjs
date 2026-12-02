@@ -406,6 +406,12 @@ function pointNamesByLocator(room) {
     .map(point => [pointSourceLocator(point.visibilityKey), noteIdOf(point)]));
 }
 
+function samePointBindings(atLiveHex = [], atRestoredHex = []) {
+  const liveIds = new Set(atLiveHex.map(noteIdOf));
+  const restoredIds = new Set(atRestoredHex.map(noteIdOf));
+  return liveIds.size === restoredIds.size && [...liveIds].every(id => restoredIds.has(id));
+}
+
 function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached) {
   const next = {...savedMap};
   const latest = liveRoom.authorSave.map;
@@ -418,8 +424,13 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
   for (const kind of ['gmNotesByHexKey', 'editorNames']) {
     const values = {...savedMap[kind]};
     for (const [locator, value] of Object.entries(latest[kind] ?? {})) {
+      const hexNote = kind === 'gmNotesByHexKey';
+      if (hexNote && value === values[locator]) continue;
       const point = locator.startsWith('poi:') || locator.startsWith('waterPoi:');
-      const sameLocation = kind === 'gmNotesByHexKey' ? restoredRoom.cells.has(locator)
+      // A hex note also supplies the author description of its points. Keep a
+      // newer note separate if restoring different points with their old grants.
+      const sameLocation = hexNote ? restoredRoom.cells.has(locator) &&
+        samePointBindings(liveRoom.pois.get(locator), restoredRoom.pois.get(locator))
         : !point && oldObjects.has(locator) && liveObjects.has(locator);
       const target = sameLocation ? locator :
         kind === 'editorNames' && point ? restoredPointLocators.get(livePointIds.get(locator)) : undefined;
