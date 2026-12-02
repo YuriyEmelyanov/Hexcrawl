@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-02",
-  "branch": "agent/hx078-f11-resume",
+  "branch": "agent/hx078-vtt-f31",
   "plan_json": "agent-work/proposals/2026-11-09-HX-BL-051-OVERVIEW1.json",
   "plan_md": null,
   "strategy_branch": "main",
@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-02-programmer-HX078-publish-PR524",
+  "run_id": "2026-12-02-programmer-HX078-F31-review-fixes",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "changes_requested",
+  "status": "vtt_release_3_review_ready",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,25 +58,25 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
-  "next_role": "programmer",
+  "current_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
-  "spec_version": "F2.1",
-  "result_path": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
+  "spec_version": "F3.1",
+  "result_path": "agent-work/results/2026-12-02-programmer-HX078-F31-review-fixes.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить привязку новых имён к сохранившимся объектам и хранение больших описаний POI. Повторить три независимых воспроизведения и передать новый SHA на приёмку.",
+  "next_step": "Независимая приёмка F3.1 на 8b90fdd. Повторить две ошибки восстановления, закрытие полей и обе политики на штатной карте, сверить полный пакет и зафиксировать предварительную оценку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 526,
-  "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
-  "tree_sha": "8b8b3d871b7ad1397e63f67446fc72acfcce0b2d",
-  "checks_status": "passed",
+  "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "tree_sha": "8f3c7c2aaf5bdd0ab04561ed4cd34953a947df7f",
+  "checks_status": "passed_locally",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
-  "review_verdict": "changes_requested",
+  "review_verdict": "pending",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -166,20 +166,21 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-078",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "local_room_capacity_verified",
+  "last_completed_stage": "VTT-RELEASE-3",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
-  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T16:26:17.390Z",
+      "checked_at": "2026-12-02T16:59:59.721Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-02T16:36:16.488Z",
+      "checked_at": "2026-12-02T17:19:02.113Z",
       "is_enabled": true
     },
-    "restoration_performed": false
+    "restoration_performed": false,
+    "errors": []
   },
   "open_findings": [
     {
@@ -787,7 +788,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T16:36:16.488Z",
+  "updated_at": "2026-12-02T17:19:22.597Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1051,7 +1052,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/0555231/independent/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1428,7 +1429,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-review-fixes-0555231.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-recheck-8b90fdd.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2251,7 +2252,7 @@
   },
   "full_editor_ready": false,
   "current_task_score_assessment_status": "accepted_pre_release",
-  "published": true,
+  "published": false,
   "main_changed": false,
   "ui_actual": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -2361,7 +2362,7 @@
     "score_assessment_ref": "agent-work/evidence/review-HX-BL-023-E1-ui3-a265a78/score_assessment.json",
     "release_sha": "8f7d17266c53e31428da7c0da6dbbf1afe01d035"
   },
-  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
   "spec_blob_sha": "0626eb96d0312ee7983ceea9c61b57f787a7c71a",
   "parent_spec_ref": "agent-work/specs/HX-BL-023.md",
   "parent_spec_version": "2.3",
@@ -2454,7 +2455,7 @@
   "current_stage_id": "VTT-RELEASE-3",
   "implementation_started": true,
   "current_stage_release_approved": false,
-  "review_ready": false,
+  "review_ready": true,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "run_id": "2026-12-02-reviewer-HX078-F21-0c6dd2c",
@@ -4273,7 +4274,7 @@
     "materials_commit_sha": "317189e45278245dfced11645c528b5bff8320a9",
     "result_ref": "agent-work/results/2026-11-04-developer-HX-BL-023-E5-solver.json"
   },
-  "stage_id": "VTT-RELEASE-2",
+  "stage_id": "VTT-RELEASE-3",
   "release_approved": false,
   "ui_actual_shown": true,
   "ui_actual_responsible": "programmer",
@@ -6003,7 +6004,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-0555231.json",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-review-fixes.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7389,7 +7390,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": true,
+  "execution_running": false,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -7847,7 +7848,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-master-json-continuation.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-recheck-8b90fdd.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8332,7 +8333,7 @@
     "result_ref": "agent-work/results/2026-11-11-manual-programmer-PR496-finish.json",
     "handoff_ref": "agent-work/handoffs/2026-11-11-PR496-release-ready.json"
   },
-  "release_preview_pending": false,
+  "release_preview_pending": true,
   "latest_DETAIL1_review_fixes": {
     "run_id": "2026-11-10T0957-programmer-HX-BL-051-review-fixes",
     "head_sha": "f17236b90592b92a8f553678eaf81de3f34b340e",
@@ -16601,7 +16602,7 @@
     }
   ],
   "preserved_active_interview": null,
-  "review_ready_sha": null,
+  "review_ready_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
   "latest_HX_BL_073_implementation": {
     "task_id": "HX-BL-073",
     "role": "programmer",
@@ -19457,22 +19458,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-078",
-    "role": "programmer",
-    "run_id": "2026-12-02-programmer-HX078-F31-review-fixes",
-    "stage": "VTT-RELEASE-3",
-    "branch": "agent/hx078-vtt-f31",
-    "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
-    "starting_head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
-    "generation": 1509,
-    "acquired_at": "2026-12-02T17:02:05.323Z",
-    "heartbeat_at": "2026-12-02T17:02:05.323Z",
-    "status": "active",
-    "execution_running": true,
-    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-review-fixes.json",
-    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-review-fixes-0555231.json"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -21042,7 +21028,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 1216,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -23602,49 +23588,43 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-02T16:01:19.000Z",
+    "started_at": "2026-12-02T16:57:29.000Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
         "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-master-overflow.json",
-        "result_sha": "f64a26e5e46efe341bebc68040eaad2b56aaa5a1",
-        "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73"
-      },
-      {
-        "task_id": "HX-BL-078",
-        "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-0555231.json",
-        "result_sha": "7591dc510c7e422a2399b2cd2ce6b4e79008c64a",
-        "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73"
+        "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-review-fixes.json",
+        "result_sha": "84ab5a0f810ed0e400d6755691661aab6361e391"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
-      "role": "programmer",
-      "step": "Исправить привязку новых имён к сохранившимся объектам и хранение больших описаний POI. Повторить три независимых воспроизведения и передать новый SHA на приёмку.",
-      "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+      "role": "reviewer",
+      "step": "Независимая приёмка F3.1 на 8b90fdd. Повторить две ошибки восстановления, закрытие полей и обе политики на штатной карте, сверить полный пакет и зафиксировать предварительную оценку.",
+      "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
       "pr": 526,
-      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-review-fixes-0555231.json",
-      "status": "vtt_release_3_programmer_continuation_ready",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-recheck-8b90fdd.json",
+      "status": "vtt_release_3_review_ready",
       "time_gate": {
-        "checked_at": "2026-12-02T16:36:56.028Z",
-        "remaining_ms": 1462972,
-        "required_more_than_minutes": 30,
-        "outcome": "deferred_insufficient_time"
+        "checked_at": "2026-12-02T17:19:20.160Z",
+        "remaining_ms": 2288840,
+        "required_more_than_minutes": 20,
+        "outcome": "ready_to_dispatch"
       }
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T16:26:17.390Z",
+        "checked_at": "2026-12-02T16:59:59.721Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-02T16:36:16.488Z",
+        "checked_at": "2026-12-02T17:19:02.113Z",
         "is_enabled": true
       },
-      "restoration_performed": false
+      "restoration_performed": false,
+      "errors": []
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -23710,11 +23690,31 @@
   },
   "latest_HX078_F31_checkpoint": {
     "task_id": "HX-BL-078",
-    "role": "reviewer",
-    "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-0555231.json",
-    "result_sha": "7591dc510c7e422a2399b2cd2ce6b4e79008c64a",
-    "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
-    "pr": 526
+    "role": "programmer",
+    "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+    "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-review-fixes.json",
+    "result_sha": "84ab5a0f810ed0e400d6755691661aab6361e391"
   },
-  "preliminary_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/0555231/independent/score-assessment.json"
+  "preliminary_score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/0555231/independent/score-assessment.json",
+  "tests": {
+    "base_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+    "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+    "suite": "Node.js",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "source": "test/vttMasterBackup.test.mjs",
+    "scenarios": [
+      {
+        "requirement": "F3-R05",
+        "risk": "New road name detached, name of same moved POI detached",
+        "reuse_or_new_reason": "Existing restore case covers edits at the same base location; new case covers first name, movement and unmatched road."
+      },
+      {
+        "requirement": "F3-R03–R05",
+        "risk": "Room capacity and closed point description disclosed or lost",
+        "reuse_or_new_reason": "Existing detached-record storage tests do not traverse the POI projection and signed restore path."
+      }
+    ]
+  }
 }
