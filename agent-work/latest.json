@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T20:28:47.781Z",
+  "updated_at": "2026-12-02T20:29:16.433Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -23563,7 +23563,16 @@
       "head_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
       "pr": 527,
       "handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-4a9bdc9-release.json",
-      "step": "Получить отдельное разрешение владельца на выпуск PR №527 с head 4a9bdc9. При разрешении сверить пакет и актуальный main, выпустить принятую сборку из main, подтвердить сайт и передать учёт проверяющему."
+      "step": "Получить отдельное разрешение владельца на выпуск PR №527 с head 4a9bdc9. При разрешении сверить пакет и актуальный main, выпустить принятую сборку из main, подтвердить сайт и передать учёт проверяющему.",
+      "authority": "awaiting_owner_approval",
+      "time_gate": {
+        "checked_at": "2026-12-02T20:29:12.905Z",
+        "remaining_ms": 1165095,
+        "programmer_required_more_than_minutes": 30,
+        "analyst_required_more_than_minutes": 20,
+        "outcome": "publication_awaiting_approval",
+        "reserve_outcome": "deferred_insufficient_time"
+      }
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -23580,7 +23589,13 @@
       "restoration_performed": false,
       "errors": []
     },
-    "checked_at": "2026-12-02T20:28:47.781Z"
+    "checked_at": "2026-12-02T20:28:47.781Z",
+    "completed_at": "2026-12-02T20:29:16.433Z",
+    "final_automation_check": {
+      "checked_at": "2026-12-02T20:29:11Z",
+      "is_enabled": true,
+      "error": null
+    }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
