@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T13:51:22.391Z",
+  "as_of": "2026-12-02T13:53:57.014Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -814,10 +814,13 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_archive_deferred_connection_timeout",
+      "new_period_status": "november_posts_timeout_comments_partial_timeout",
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-      "status_detail": "Доступные записи ноября проверены; полнота не заявлена. Точные ошибки и курсоры сохранены в общей контрольной точке."
+      "status_detail": "Доступные записи ноября проверены; полнота не заявлена. Точные ошибки и курсоры сохранены в общей контрольной точке.",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-coverage.json",
+      "posts_resume_before_epoch": 1796083200,
+      "comments_resume_before_epoch": 1795982955
     },
     {
       "subreddit": "DungeonMasters",
@@ -1029,13 +1032,16 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-134722-comparison.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-evidence.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-comparison.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-comparison.json"
   ],
   "next": {
-    "queue": 30,
-    "subreddit": "dndnext",
-    "procedure": "Try the next deferred community; preserve DnDBehindTheScreen posts cursor; keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json"
+    "queue": 31,
+    "subreddit": "DungeonMasters",
+    "procedure": "Resume the exact deferred archive; preserve dndnext cursors; keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1327,8 +1333,8 @@
       }
     ]
   },
-  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-evidence.json",
-  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-comparison.json",
+  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-evidence.json",
+  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
   "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
@@ -1526,8 +1532,10 @@
       "cause_status": "unknown"
     },
     "dndnext": {
-      "status": "connection_timeout",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
+      "status": "posts_timeout_comments_partial_timeout",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-coverage.json",
+      "posts_resume_before_epoch": 1796083200,
+      "comments_resume_before_epoch": 1795982955,
       "cause_status": "unknown"
     },
     "DungeonMasters": {
@@ -1586,5 +1594,6 @@
   "latest_worldbuilding_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-coverage.json",
   "latest_hexroll_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
   "latest_dmacademy_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-134722-coverage.json",
-  "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json"
+  "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json",
+  "latest_dndnext_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-135227-coverage.json"
 }
