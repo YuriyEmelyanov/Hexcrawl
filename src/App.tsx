@@ -16206,7 +16206,7 @@ export function App() {
       const fill = marker.querySelector('circle')!.getAttribute('fill');
       const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
         visibilityKey: vttPoiVisibilityKey(key, icon),
-        authorFields: {name: editorNamesRef.current[key]?.[language], description: notesMapRef.current[cell]},
+        authorFields: {name: editorNamesRef.current[key]?.[language]},
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
       const image = marker.querySelector('image')!;
       const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];

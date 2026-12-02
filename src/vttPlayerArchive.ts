@@ -30,7 +30,7 @@ function number(value: unknown) {
   return value;
 }
 
-function text(value: unknown, limit: number) {
+function text(value: unknown, limit = Infinity) {
   if (typeof value !== 'string' || value.length > limit) throw new TypeError('Invalid player document text');
   return value;
 }
@@ -75,7 +75,7 @@ function mapView(raw: unknown): RoomArtwork {
     const field = value.fields == null ? {} : record(value.fields);
     const fields = {
       ...(field.name != null && {name:text(field.name, 160)}),
-      ...(field.description != null && {description:text(field.description, 4000)})
+      ...(field.description != null && {description:text(field.description)})
     };
     return {...hex(value), icon, fill, ...(value.label != null && {label:text(value.label, 160)}),
       ...(value.noteId != null && {noteId:text(value.noteId, 190)}),

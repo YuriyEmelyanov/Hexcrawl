@@ -470,7 +470,7 @@ test('point fields stay private independently of visibility and do not carry ove
   const icon = '/poi/v2/land/village.svg';
   const target = 'poi:village';
   const point = {q:0, r:0, icon, fill:'#112233', visibilityKey:target, discovery:'passage',
-    authorFields:{name:'First village', description:'Private landmark'}};
+    authorFields:{name:'First village', description:'Private landmark '.repeat(300)}};
   const fixture = {state:{position:{q:0,r:0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
     cells:[{q:0,r:0,biome:null,height:1,water:null}], history:['0,0'], masterKey:'m'.repeat(32),
     playerPath:'/play/' + 'p'.repeat(22), mapDigest:'0'.repeat(64), crossingArtworkVersion:6, routes:[], marks:[], pois:[point]};
@@ -483,6 +483,8 @@ test('point fields stay private independently of visibility and do not carry ove
   assert.equal(await step(original, 'set-poi-fields', fields, false), null);
   const opened = await step(original, 'set-poi-fields', fields);
   assert.deepEqual(guestPoint(opened).fields, {name:'First village'});
+  const expanded = await step(opened, 'set-poi-fields', {...fields, fields:['description']});
+  assert.equal(guestPoint(expanded).fields.description, point.authorFields.description);
   const hidden = await step(opened, 'set-object-visibility', {targets:[target], visibility:'hide'});
   const remembered = await step(hidden, 'set-visibility-mode', {mode:'remembered'});
   assert.equal(guestPoint(remembered), undefined);

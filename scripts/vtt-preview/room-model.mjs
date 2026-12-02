@@ -9,7 +9,7 @@ function readPointFields(source) {
   const fields = {};
   for (const field of pointFields) {
     const value = source?.[field];
-    if (typeof value === 'string' && value.trim()) fields[field] = value.trim().slice(0, field === 'name' ? 160 : 4000);
+    if (typeof value === 'string' && value.trim()) fields[field] = value;
   }
   return fields;
 }
@@ -40,7 +40,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
     rotated: save.ui.isMapRotated === true
   };
   return remember({
-    cells, state, routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths)),
+    cells, state, routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {})),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   });
@@ -402,7 +402,7 @@ function readCrossingArtworkVersion(value) {
   return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 0;
 }
 
-function readPois(supplied, cells, paths) {
+function readPois(supplied, cells, paths, descriptions) {
   const points = new Map();
   if (!Array.isArray(supplied)) return points;
   for (const point of supplied) {
@@ -413,7 +413,8 @@ function readPois(supplied, cells, paths) {
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
-    const authorFields = readPointFields(point.authorFields);
+    const authorFields = readPointFields(descriptions === undefined ? point.authorFields
+      : {name:point.authorFields?.name, description:descriptions[key]});
     const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
       ? point.noteId : undefined;
     atHex.push({q, r, icon, fill, ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
