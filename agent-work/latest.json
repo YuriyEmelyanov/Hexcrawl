@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Продолжить PR №528 с проверки смещения или исчезновения старого речного стыка. Получить новый регион с сохранённым внешним руслом и допустимыми соединением и переправами по F1-AC4 и F1-AC7. Затем полный CI и независимая приёмка.",
+  "next_step": "В PR №528 исправить восстановление вручную удалённой внешней тропы и зависимых данных. Воспроизведение seed 1 на e6-water-editor: после удаления тропы 0,-1|1,-1 переброс возвращает её; отдельно проверить обычное удаление последнего региона.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T21:54:13Z",
+      "checked_at": "2026-12-02T23:05:05Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-02T22:10:44Z",
+      "checked_at": "2026-12-02T23:16:04Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T22:10:57.428Z",
+  "updated_at": "2026-12-02T23:16:37.146Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-exterior-rivers.json",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-river-junction.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-exterior-rivers-mixed-seam-continuation.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-river-junction-deleted-trail.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23532,36 +23532,30 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-02T21:33:20Z",
+    "started_at": "2026-12-02T23:04:51Z",
     "stages": [
       {
         "task_id": "HX-BL-069",
         "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-boundary.json",
-        "result_sha": "13f04964b452f73c1d47bacd43f48759d296019b"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-exterior-rivers.json",
-        "result_sha": "259533d4d38f4306f2f12099dba33ef7ffa86fa0"
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-river-junction.json",
+        "result_sha": "709b9ff66ab041a2cd6c47f90d7b768809c0705c"
       }
     ],
     "next": {
       "task_id": "HX-BL-069",
       "role": "programmer",
-      "step": "Продолжить PR №528 с проверки смещения или исчезновения старого речного стыка. Получить новый регион с сохранённым внешним руслом и допустимыми соединением и переправами по F1-AC4 и F1-AC7. Затем полный CI и независимая приёмка.",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-exterior-rivers-mixed-seam-continuation.json"
+      "step": "В PR №528 исправить восстановление вручную удалённой внешней тропы и зависимых данных. Воспроизведение seed 1 на e6-water-editor: после удаления тропы 0,-1|1,-1 переброс возвращает её; отдельно проверить обычное удаление последнего региона.",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-river-junction-deleted-trail.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T21:54:13Z",
+        "checked_at": "2026-12-02T23:05:05Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-02T22:10:44Z",
+        "checked_at": "2026-12-02T23:16:04Z",
         "is_enabled": true,
         "error": null
       },
@@ -23820,12 +23814,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "programmer",
-    "run_id": "2026-12-02-programmer-HX069-reroll-river-junction",
-    "generation": 1638,
-    "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-river-junction.json"
   }
 }
