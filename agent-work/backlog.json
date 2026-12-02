@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T18:32:43.365Z",
+  "updated_at": "2026-12-02T18:58:03.434Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4107,22 +4107,22 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Дождаться отдельного разрешения владельца на публикацию PR №526, head 956049f. Затем сверить SHA и выпускать из main, проверить публикацию и передать учёт Проверяющему.",
+      "next_step": "Сверить опубликованный PR №526 с принятой сборкой и учесть выпуск по модели 1.3-rc8. Затем передать аналитику подтверждённое правило обзора через промежуточный рельеф.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T18:37:14.181Z",
+      "updated_at": "2026-12-02T18:58:03.434Z",
       "stage_id": "VTT-RELEASE-3",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
-      "execution_state": "vtt_release_3_awaiting_owner_approval",
+      "execution_state": "release_3_f31_published_score_update_pending",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
       "ui_preview_pending": true,
       "ui_preview_owner": "business-analyst",
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
       "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F21-0c6dd2c-fixes.json",
       "owner_clarification_ref": "agent-work/decisions/owner-2026-11-26-HX078-map-visibility.json",
@@ -4133,9 +4133,7 @@
       "interview_round_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.json",
       "interview_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json",
       "interview_summary_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/round-002.md",
-      "open_question_ids": [
-        "VTT2-Q02"
-      ],
+      "open_question_ids": [],
       "next_role_after_answers": "business_analyst",
       "implementation_slice_id": "VTT-RELEASE-1",
       "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
@@ -4406,7 +4404,7 @@
       "integration_review_completed": false,
       "integration_review_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
       "integration_review_sha": null,
-      "main_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+      "main_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
       "integration_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
       "integration_sha": null,
       "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
@@ -4416,7 +4414,7 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "completed",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "existing_approved_F31_scope",
+      "next_step_authorization": "published_package_score_review",
       "owner_sites_publication_and_audience_pending": false,
       "confirmed_publication_blocker": "HX078-PRODUCTION-TLS-AND-BUNDLE-NOT-CURRENT",
       "visible_progress": "Выпуск 1 опубликован из main. Учёт PR №522 и №523 закрыт по действующей модели.",
@@ -4447,7 +4445,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-release-HX078-F31-956049f.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR526-score-review.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6075,8 +6073,7 @@
       "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
       "review_readiness": "accepted_locally",
       "remaining_work": [
-        "Реализовать F2.1 от main 38b83127. Добавить «Перемещение» с кликами по соседним гексам и подтверждением маршрута, «Выделить объекты» с единым показом или скрытием и контур токена над видимой точкой. Сквозная проверка двумя гостями по AC02/04/06/07.",
-        "Уточнить правило VTT2-Q02 до реализации промежуточной преграды. После этого проверить и выпустить память и рельеф вместе по VTT2-Q01 A."
+        "После учёта PR №526 подготовить чистовую спецификацию промежуточного рельефа по закрытому VTT2-Q02 и совместную проверку памяти карты."
       ],
       "room_count_limit": null,
       "local_acceptance_ref": "agent-work/results/2026-12-01-reviewer-HX078-room-ceiling-793265e.json",
@@ -6202,13 +6199,13 @@
       "production_blocker": null,
       "site_public_ready": true,
       "publication_verified": true,
-      "published_at": "2026-12-02T12:07:07.397843+00:00",
-      "published_scope": "VTT · F2.2, правки интерфейса PR №525",
+      "published_at": "2026-12-02T18:57:20.975493+00:00",
+      "published_scope": "VTT · F3.1, PR №526",
       "publication_ref": "https://app.hexcrawl.ru/",
-      "release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
-      "publication_verified_head_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
-      "score_update_status": "completed",
-      "score_update_pending": false,
+      "release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+      "publication_verified_head_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+      "score_update_status": "pending",
+      "score_update_pending": true,
       "score_update_responsible": "reviewer",
       "main_release_candidate": {
         "pr": 523,
@@ -6240,7 +6237,7 @@
         "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR523-main-production.json"
       },
       "production_main_only_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-main-only-production.json",
-      "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR525-main-production.json",
+      "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR526-main-production.json",
       "previous_score_pending_release": {
         "release_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
         "pr": 522,
@@ -6338,7 +6335,7 @@
         "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.1.md",
         "open_question_ids": [],
         "preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-3/D3.0-card-journal.svg",
-        "status": "vtt_release_3_awaiting_owner_approval",
+        "status": "release_3_f31_published_score_update_pending",
         "draft_spec_version": "D3.1",
         "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
         "preview_version": "D3.0",
@@ -6357,7 +6354,16 @@
         "review_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-detached-records-956049f.json",
         "release_preview_pending": true,
         "user_walkthrough_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/walkthrough.json",
-        "next_handoff_ref": "agent-work/handoffs/2026-12-02-release-HX078-F31-956049f.json"
+        "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR526-score-review.json",
+        "published": true,
+        "publication_verified": true,
+        "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR526-main-production.json",
+        "publication_result_ref": "agent-work/results/2026-12-02-programmer-HX078-publish-PR526.json",
+        "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/production.json",
+        "release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+        "published_at": "2026-12-02T18:57:20.975493+00:00",
+        "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_31f824a161688191b832c29b5d360e27",
+        "site_deployment_id": "appgdep_6b106a03867081918fc0b4ef92338441"
       },
       "post_release_ux": {
         "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-PR524-ui-corrections.json",
@@ -6437,7 +6443,14 @@
         "reviewed_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
         "findings": []
       },
-      "pr": 526
+      "pr": 526,
+      "terrain_followup": {
+        "status": "owner_rule_confirmed",
+        "owner_decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-terrain-boundary-visible.json",
+        "next_role": "business_analyst",
+        "next_step": "Довести чистовую спецификацию промежуточного рельефа на базе опубликованного VTT. Включить дальность, гекс равной высоты, обе линии по границе, повторный расчёт видимости и совместную проверку памяти карты. Передать программисту.",
+        "next_handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-confirmed-analyst.json"
+      }
     }
   ],
   "retired_pr_packages": {
