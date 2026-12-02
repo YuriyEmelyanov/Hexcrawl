@@ -18713,6 +18713,37 @@ export function App() {
     const [dq, dr] = vttDirections[direction];
     return {q: q + dq, r: r + dr};
   }, vttView.position) : undefined;
+  const frameVttMap = (focusParty: boolean) => {
+    const viewport = mapViewportRef.current;
+    const svg = mapSvgRef.current;
+    if (!viewport || !svg) return;
+    if (vttAsPlayer && !playerProjection) return;
+    const artwork = vttAsPlayer
+      ? svg.querySelector('[data-room-layer]')
+      : svg.querySelector('.map-rotation-layer');
+    const target = focusParty
+      ? (vttAsPlayer ? svg.querySelector('[data-party]') : vttOverlayRef.current?.querySelector('[data-vtt-party]'))
+      : artwork;
+    const bounds = target?.getBoundingClientRect();
+    if (!bounds?.width || !bounds.height) return;
+
+    const before = svg.getBoundingClientRect();
+    const previousScale = mapScaleRef.current;
+    const x = (bounds.left + bounds.width / 2 - before.left) / previousScale;
+    const y = (bounds.top + bounds.height / 2 - before.top) / previousScale;
+    const padding = 24;
+    const availableWidth = Math.max(1, viewport.clientWidth - 2 * padding);
+    const availableHeight = Math.max(1, viewport.clientHeight - 2 * padding);
+    const width = focusParty ? 720 : bounds.width / previousScale;
+    const height = focusParty ? 520 : bounds.height / previousScale;
+    beginMapNavigation();
+    updateMapScale(Math.min(availableWidth / width, availableHeight / height));
+    const after = svg.getBoundingClientRect();
+    const view = viewport.getBoundingClientRect();
+    const scale = mapScaleRef.current;
+    viewport.scrollLeft += after.left + x * scale - (view.left + viewport.clientWidth / 2);
+    viewport.scrollTop += after.top + y * scale - (view.top + viewport.clientHeight / 2);
+  };
   const vttRoutePoints = vttPartyHex ? vttRoute.reduce((points, direction) => {
     const [q, r] = vttDirections[direction];
     const {x, y} = toPixel(q, r), previous = points[points.length - 1];
@@ -19651,7 +19682,13 @@ export function App() {
             </div>
           </div>
           {vttPlay && <div className="vtt-camera-tools" role="group"
-            aria-label={language === 'ru' ? 'Масштаб карты' : 'Map zoom'}>
+            aria-label={language === 'ru' ? 'Управление картой' : 'Map navigation'}>
+            <button type="button" className="secondary vtt-camera-frame" data-vtt-map-fit
+              disabled={!vttReady || (vttAsPlayer && !playerProjection)}
+              onClick={() => frameVttMap(false)}>{language === 'ru' ? 'Вся карта' : 'Whole map'}</button>
+            <button type="button" className="secondary vtt-camera-frame" data-vtt-map-focus
+              disabled={!vttReady || (vttAsPlayer ? !playerProjection : !vttPartyHex)}
+              onClick={() => frameVttMap(true)}>{language === 'ru' ? 'К отряду' : 'Focus party'}</button>
             <button type="button" className="secondary"
               aria-label={language === 'ru' ? 'Приблизить карту' : 'Zoom in'}
               onClick={() => zoomMapAtPoint(mapScaleRef.current * 1.25)}>+</button>

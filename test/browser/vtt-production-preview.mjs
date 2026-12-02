@@ -524,6 +524,32 @@ try {
     assert.deepEqual(await camera(), masterCamera);
     assert.equal((await guestState(player)).visibilityMode, 'current', 'leaving local player view does not switch the room mode');
     await changeVisibility(memoryMode);
+    const originalViewport = master.viewportSize();
+    const beforeCameraActions = await guestState(player);
+    await viewButton.click();
+    await master.locator('[data-vtt-player-projection="ready"]').waitFor();
+    for (const [size, viewport] of [['wide', originalViewport], ['narrow', {width: 390, height: 844}]]) {
+      await master.setViewportSize(viewport);
+      await master.locator('[data-vtt-map-fit]').click();
+      const insideMap = async locator => locator.evaluate(element => {
+        const viewport = element.closest('.map-viewport').getBoundingClientRect();
+        const item = element.getBoundingClientRect();
+        return item.left >= viewport.left && item.right <= viewport.right &&
+          item.top >= viewport.top && item.bottom <= viewport.bottom;
+      });
+      const remotePoi = master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"] image`).first();
+      assert.equal(await insideMap(remotePoi), true, `master fit includes previously seen POI on ${size} screen`);
+      const fitted = await camera();
+      await master.locator('[data-vtt-map-focus]').click();
+      assert.notDeepEqual(await camera(), fitted, `master focus changes the fitted camera on ${size} screen`);
+      assert.equal(await insideMap(master.locator('[data-vtt-player-projection] [data-party]')), true);
+      await master.screenshot({path:join(evidenceDir, `master-camera-controls-${size}.jpg`), quality:79});
+    }
+    await master.setViewportSize(originalViewport);
+    await viewButton.click();
+    await master.locator('[data-vtt-map-fit]').click();
+    await master.locator('[data-vtt-map-focus]').click();
+    assert.equal((await guestState(player)).revision, beforeCameraActions.revision, 'master camera commands cannot change room state');
   } finally {
     await routeGuestContext.close();
   }

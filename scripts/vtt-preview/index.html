@@ -30,17 +30,15 @@
       <button id="confirm" disabled>Подтвердить ход</button>
       <button id="cancel" disabled>Отменить</button>
     </div>
-    <div role="group" aria-label="Обзор карты">
-      <button id="fit-map" type="button">Вся карта</button>
-      <button id="focus-party" type="button">К отряду</button>
-    </div>
     </div>
     </div>
   </aside>
   <div class="map-viewport">
     <svg id="map" tabindex="0" role="img" aria-label="Карта гекскроула"></svg>
   </div>
-  <div class="vtt-camera-tools" role="group" aria-label="Масштаб карты">
+  <div class="vtt-camera-tools" role="group" aria-label="Управление картой">
+    <button id="fit-map" class="secondary vtt-camera-frame" type="button">Вся карта</button>
+    <button id="focus-party" class="secondary vtt-camera-frame" type="button">К отряду</button>
     <button id="zoom-in" class="secondary" type="button" aria-label="Приблизить карту">+</button>
     <button id="zoom-out" class="secondary" type="button" aria-label="Отдалить карту">−</button>
   </div>
