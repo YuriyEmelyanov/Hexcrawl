@@ -122,7 +122,18 @@
     },
     {
       "command": "npm run check",
-      "result": "running at checkpoint"
+      "result": "passed",
+      "exit_code": 0,
+      "summary": [
+        "ℹ tests 469",
+        "ℹ suites 0",
+        "ℹ pass 469",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 657077.602891"
+      ]
     }
   ],
   "test_change_summary": {
@@ -170,5 +181,9 @@
       "path": "agent-work/evidence/HX-BL-078/vtt-release-2/ef2985b/worker-recovery.repro.mjs",
       "blob_sha": "0908db576d85275b06d6b83f51cb539657b7f30d"
     }
-  ]
+  ],
+  "runtime_reference": {
+    "url": "https://developers.cloudflare.com/workers/runtime-apis/web-standards/#compression-streams",
+    "purpose": "Cloudflare документирует поддержку gzip в CompressionStream и DecompressionStream. Результаты в настоящем размещении не измерялись."
+  }
 }
