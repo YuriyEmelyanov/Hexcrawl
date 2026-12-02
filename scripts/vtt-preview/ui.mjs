@@ -1,3 +1,4 @@
+import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
@@ -64,21 +65,101 @@ let selectedNote;
 const notesCard = get('point-card');
 const noteInput = get('personal-note');
 const noteList = get('note-list');
+const exportArchive = get('export-player-archive');
+const archiveStatus = get('player-archive-message');
+const archiveDialog = get('player-archive-dialog');
+get('player-archive-actions').hidden = master;
+
+function showArchiveMessage(message) {
+  archiveStatus.textContent = message;
+  archiveStatus.hidden = false;
+}
+
+function readPersonalNotes(scope) {
+  if (!scope) return [];
+  const notes = [];
+  for (let index = 0; index < localStorage.length; index++) {
+    const storageKey = localStorage.key(index);
+    if (!storageKey?.startsWith(scope)) continue;
+    const text = localStorage.getItem(storageKey);
+    if (text) notes.push({id:storageKey.slice(scope.length), text});
+  }
+  return notes;
+}
+
+function saveArchiveNotes(archive) {
+  const scope = 'hex-vtt-notes:v1:' + (archive.room ?? 'archive-' + archive.id) + ':';
+  const inserted = [];
+  try {
+    archive.notes.forEach(({point, text}, index) => {
+      const detached = scope + 'import:' + archive.id + ':' + index;
+      const current = point && localStorage.getItem(scope + point);
+      const key = point && (current == null || current === text) ? scope + point : detached;
+      if (localStorage.getItem(key) === null) {
+        localStorage.setItem(key, text);
+        inserted.push(key);
+      }
+    });
+  } catch (error) {
+    for (const key of inserted) localStorage.removeItem(key);
+    throw error;
+  }
+}
+
+exportArchive.addEventListener('click', () => {
+  if (master || !view || !connected) return;
+  try {
+    const saved = makePlayerArchive(view, readPersonalNotes(noteScope));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(saved)], {type:'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hexcrawl-player-map.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    archiveStatus.hidden = true;
+  } catch {
+    showArchiveMessage('Не удалось выгрузить JSON игрока.');
+  }
+});
+
+get('import-player-archive').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (master || !file) return;
+  try {
+    const archive = readPlayerArchive(JSON.parse(await file.text()));
+    const svg = archiveDialog.querySelector('[data-player-archive-map]');
+    const {defs, layer} = drawRoomMap(archive.map, {prefix:'saved-player-'});
+    saveArchiveNotes(archive);
+    refreshPersonalNotes({loadText:true});
+    svg.setAttribute('viewBox', playerArchiveFrame(archive.map, toPixel, HEX_SIZE + 12).join(' '));
+    svg.replaceChildren(defs, layer);
+    archiveDialog.querySelector('[data-player-archive-fields]').replaceChildren(...archive.map.pois
+      .filter(point => point.fields).map(point => {
+        const item = document.createElement('li');
+        item.textContent = [point.fields.name ?? point.label, point.fields.description].filter(Boolean).join(' · ');
+        return item;
+      }));
+    archiveDialog.querySelector('[data-player-archive-notes]').replaceChildren(...archive.notes.map(({text}) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
+    archiveStatus.hidden = true;
+    if (!archiveDialog.open) archiveDialog.showModal();
+  } catch {
+    showArchiveMessage('Не удалось открыть JSON игрока. Текущая карта и заметки сохранены.');
+  }
+});
 
 function refreshPersonalNotes({loadText = false} = {}) {
   if (master || !noteScope) return;
   const visible = new Map((view?.pois ?? []).filter(point => point.noteId).map(point => [point.noteId, point]));
   const selected = visible.get(selectedNote);
-  const stored = [];
+  let stored = [];
   let failed = false;
   try {
-    for (let index = 0; index < localStorage.length; index++) {
-      const storageKey = localStorage.key(index);
-      if (!storageKey?.startsWith(noteScope)) continue;
-      const id = storageKey.slice(noteScope.length);
-      const text = localStorage.getItem(storageKey);
-      if (text) stored.push({id, text});
-    }
+    stored = readPersonalNotes(noteScope);
   } catch {
     failed = true;
   }
@@ -282,6 +363,7 @@ function draw(next) {
   view = next;
   if (!master) {
     noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? location.pathname) + ':';
+    exportArchive.disabled = !connected;
     refreshPersonalNotes();
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
@@ -398,6 +480,7 @@ async function applyRoomView(next) {
 function hidePlayerView(message) {
   connected = false;
   view = undefined;
+  exportArchive.disabled = true;
   refreshPersonalNotes();
   position.value = '—';
   get('role').textContent = role;

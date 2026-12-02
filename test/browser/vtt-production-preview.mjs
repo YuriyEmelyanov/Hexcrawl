@@ -274,6 +274,60 @@ try {
     ), 'mobile camera controls stay over the map and outside the notes panel');
     await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
     await player.setViewportSize({width:420,height:700});
+    // The same known-map JSON must open on both surfaces without writing a live turn.
+    await player.locator('#player-archive-actions summary').click();
+    const [playerDownload] = await Promise.all([
+      player.waitForEvent('download'), player.locator('#export-player-archive').click()
+    ]);
+    const playerFile = await readFile(await playerDownload.path());
+    const playerData = JSON.parse(playerFile);
+    const viewBeforeArchive = await assertPrivate(player);
+    assert.equal(playerData.schema, 'hexcrawl-player-map');
+    assert.deepEqual(playerData.notes.map(entry => entry.text), ['У входа разбита ступень']);
+    assert.deepEqual(playerData.map.cells.map(cell => [cell.q,cell.r]), viewBeforeArchive.cells.map(cell => [cell.q,cell.r]));
+    assert.equal(playerData.map.pois.find(point => point.q === 0 && point.r === 1).fields.name, 'Monastery under the arch');
+    assert.ok(!playerFile.includes(Buffer.from('Под плитой')));
+    assert.ok(!playerFile.includes(Buffer.from('Другая личная запись')));
+    assert.ok(!('masterKey' in playerData) && !('playerPath' in playerData) && !('generation' in playerData));
+    const transport = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:844}});
+    try {
+      const restoredGuest = await transport.newPage();
+      await restoredGuest.goto(playerLink);
+      await guestMonastery(restoredGuest).waitFor();
+      await restoredGuest.locator('#player-archive-actions summary').click();
+      const fileInput = {name:'player-map.json', mimeType:'application/json', buffer:playerFile};
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await restoredGuest.locator('#import-player-archive').setInputFiles(fileInput);
+        const dialog = restoredGuest.locator('#player-archive-dialog[open]');
+        await dialog.waitFor();
+        assert.equal(await dialog.locator('[data-cell]').count(), playerData.map.cells.length);
+        assert.equal(await dialog.locator('[data-player-archive-fields] li').textContent(), 'Monastery under the arch');
+        assert.equal(await dialog.locator('[data-player-archive-notes] li').textContent(), 'У входа разбита ступень');
+        if (!attempt) await restoredGuest.screenshot({path:join(evidenceDir, 'player-archive-guest.jpg'), quality:82});
+        await dialog.getByRole('button', {name:'Вернуться к игре'}).click();
+      }
+      assert.equal(await restoredGuest.locator('#note-list li').count(), 1);
+      await guestMonastery(restoredGuest).click();
+      assert.equal(await restoredGuest.locator('#personal-note').inputValue(), 'У входа разбита ступень');
+      await restoredGuest.locator('#import-player-archive').setInputFiles({...fileInput, buffer:Buffer.from('{"schema":"hexcrawl-player-map","version":0}')});
+      await restoredGuest.locator('#player-archive-message').waitFor();
+      assert.equal(await restoredGuest.locator('#personal-note').inputValue(), 'У входа разбита ступень');
+      assert.equal((await assertPrivate(restoredGuest)).revision, viewBeforeArchive.revision);
+      const regularEditor = await transport.newPage();
+      await regularEditor.setViewportSize({width:1120,height:720});
+      await regularEditor.goto(editorOrigin);
+      await regularEditor.locator('input[type=file]').setInputFiles(fileInput);
+      const snapshot = regularEditor.locator('dialog.vtt-player-archive[open]');
+      await snapshot.waitFor();
+      assert.equal(await snapshot.locator('[data-cell]').count(), playerData.map.cells.length);
+      assert.equal(await snapshot.locator('[data-player-archive-fields] li').textContent(), 'Monastery under the arch');
+      assert.equal(await snapshot.locator('[data-player-archive-notes] li').textContent(), 'У входа разбита ступень');
+      await regularEditor.screenshot({path:join(evidenceDir, 'player-archive-editor.jpg'), quality:82});
+      await snapshot.getByRole('button', {name:'Close', exact:true}).click();
+      await snapshot.waitFor({state:'detached'});
+    } finally {
+      await transport.close();
+    }
     await note.fill('Ступень отмечена');
     assert.equal(await note.inputValue(), 'Ступень отмечена');
     await player.locator('#delete-note').click();

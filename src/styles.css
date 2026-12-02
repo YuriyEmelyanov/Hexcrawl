@@ -468,3 +468,11 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 
 .map-viewport[data-vtt-player-active].has-motion-buffer.is-navigating .map-motion-buffer { display:none; }
 .map-viewport[data-vtt-player-active].has-motion-buffer.is-navigating .map-stage > svg { opacity:1; }
+
+
+.vtt-player-archive { width:min(58rem, 95vw); max-height:90dvh; overflow:auto; border:1px solid #375386;
+  border-radius:10px; padding:.85rem; color:#eef4ff; background:#0f1726; }
+.vtt-player-archive::backdrop { background:#060b14bd; }
+.vtt-player-archive header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; align-items:center; }
+.vtt-player-archive [data-player-archive-map] { display:block; width:100%; height:clamp(12rem,52dvh,38rem); }
+.vtt-player-archive li { white-space:pre-wrap; overflow-wrap:anywhere; }

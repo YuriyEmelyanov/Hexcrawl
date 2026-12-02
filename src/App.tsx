@@ -54,6 +54,7 @@ import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engrav
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
+import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
 import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 import {forestFamily} from './rendering/forestStyle';
@@ -16000,6 +16001,12 @@ export function App() {
     }
   });
 
+  const [playerArchive, setPlayerArchive] = useState<PlayerArchive>();
+  const playerArchiveDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = playerArchiveDialog.current;
+    if (dialog && playerArchive && !dialog.open) dialog.showModal();
+  }, [playerArchive]);
   const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
@@ -17002,7 +17009,13 @@ export function App() {
     let stage='read';
     try {
       const text=await readTextFile(file); stage='json';
-      const parsed:unknown=JSON.parse(text); stage='validation'; assertHexcrawlSaveData(parsed);
+      const parsed:unknown=JSON.parse(text);
+      stage='validation';
+      if (isPlayerArchive(parsed)) {
+        setPlayerArchive(readPlayerArchive(parsed));
+        return;
+      }
+      assertHexcrawlSaveData(parsed);
       stage='preparation';
       const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
       applySavedDocument(prepareSavedDocument(save), true);
@@ -18972,6 +18985,21 @@ export function App() {
   );
   return (
     <EngravingLoading.Provider value={engravingLoading}>
+    {playerArchive && <dialog ref={playerArchiveDialog} className="vtt-player-archive" aria-labelledby="editor-player-archive-title"
+      onClose={() => setPlayerArchive(undefined)}>
+      <header><strong id="editor-player-archive-title">{language === 'ru' ? 'Сохранённая карта игрока' : 'Saved player map'}</strong>
+        <form method="dialog"><button className="secondary" type="submit">{language === 'ru' ? 'Закрыть' : 'Close'}</button></form>
+      </header>
+      <svg data-player-archive-map role="img" aria-label={language === 'ru' ? 'Сохранённая часть карты' : 'Saved part of the map'}
+        viewBox={playerArchiveFrame(playerArchive.map, vttGeometry.toPixel, vttGeometry.HEX_SIZE + 12).join(' ')}>
+        <VttPlayerArtwork view={playerArchive.map} transform={playerArchive.map.rotated ? 'rotate(90)' : ''}/>
+      </svg>
+      <ul data-player-archive-fields>{playerArchive.map.pois.filter(point => point.fields).map((point, index) =>
+        <li key={index}>{[point.fields?.name ?? point.label, point.fields?.description].filter(Boolean).join(' · ')}</li>
+      )}</ul>
+      <ul data-player-archive-notes>{playerArchive.notes.map((note, index) => <li key={index}>{note.text}</li>)}</ul>
+    </dialog>}
+
     <div className="app" onClickCapture={e=>{if(fineGate(e))poiClickGate(e);}} onChangeCapture={e=>{if(fineGate(e))poiSelectGate(e);}} onPointerDownCapture={finishBeforePointer} onKeyDownCapture={e=>{
       if(smallLakeDraft&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setSmallLakeDraft(null);setEditError(null);return;}
       if(fineDraftRef.current&&e.key==='Escape'&&!e.nativeEvent.isComposing){e.preventDefault();e.stopPropagation();cancelFineDraft();return;}
