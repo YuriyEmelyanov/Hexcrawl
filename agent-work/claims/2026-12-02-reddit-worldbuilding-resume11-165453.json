@@ -3,7 +3,7 @@
   "task_id": "HX-RSR-001",
   "role": "research_agent",
   "run_id": "2026-12-02-reddit-worldbuilding-resume11-165453",
-  "status": "active",
+  "status": "checkpoint_released",
   "owner": "HX-RSR-001",
   "branch": "agent-operations",
   "base_sha": "606188ea4800cf1e44efaf41de0ec878f036fc71",
@@ -33,5 +33,29 @@
         "reason": "Explicitly kept last."
       }
     ]
-  }
+  },
+  "released_at": "2026-12-02T16:57:45.670Z",
+  "completed_at": "2026-12-02T16:57:45.670Z",
+  "execution_running": false,
+  "no_writing_processes_running": true,
+  "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume11-165453.json",
+  "result_commit_sha": "af61f04e545244754888c6a9b1a1892b78915245",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume11-165453-comparison.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume11-165453.json"
+  ],
+  "last_successful_step": "Screened 298 new unique comments; one QGIS/Leaflet candidate excluded.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/comments/search",
+    "safe_locator": "subreddit=worldbuilding, before=1795828154"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "substantive comment progress saved at source timeout",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "exact_continuation": "worldbuilding comments before=1795828154; posts complete; keep r/DnD last."
 }
