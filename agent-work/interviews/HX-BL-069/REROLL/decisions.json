@@ -7,7 +7,7 @@
     "agent-work/approvals.json#2026-11-22-owner-HX-BL-069-start",
     "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json"
   ],
-  "status": "owner_answers_recorded",
+  "status": "finalized",
   "open_question_ids": [],
   "owner_answers": [
     {
@@ -29,8 +29,8 @@
       "source_ref": "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json"
     }
   ],
-  "next_role": "business_analyst",
-  "next_step": "После завершения HX-BL-078 аналитик выпускает чистовую спецификацию №069 на основе сохранённых ответов и проверок R3.",
+  "next_role": "programmer",
+  "next_step": "Реализовать HX-BL-069 по F1. Начать с реального сценария двух защищённых регионов, затем подтвердить перенос POI, стыки и целый город на точном SHA.",
   "round_refs": [
     "agent-work/interviews/HX-BL-069/REROLL/round-001.json",
     "agent-work/interviews/HX-BL-069/REROLL/round-002.json"
@@ -56,7 +56,35 @@
     }
   ],
   "interview_completed": true,
-  "ready_for_development": false,
+  "ready_for_development": true,
   "clarifications_ref": "agent-work/interviews/HX-BL-069/REROLL/round-002.md",
-  "updated_at": "2026-12-02T10:03:09.337Z"
+  "updated_at": "2026-12-02T21:13:39.600Z",
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "decision_traceability": [
+    {
+      "rule": "F1-R07",
+      "question_id": "RR-Q01",
+      "acceptance": [
+        "F1-AC4",
+        "F1-AC7"
+      ]
+    },
+    {
+      "rule": "F1-R08",
+      "question_id": "RR-Q02",
+      "acceptance": [
+        "F1-AC2",
+        "F1-AC3",
+        "F1-AC8"
+      ]
+    },
+    {
+      "rule": "F1-R09",
+      "question_id": "RR-Q03",
+      "acceptance": [
+        "F1-AC4",
+        "F1-AC9"
+      ]
+    }
+  ]
 }

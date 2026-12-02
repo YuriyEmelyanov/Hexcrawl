@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-02T21:12:02.914Z",
+  "updated_at": "2026-12-02T21:13:39.600Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3325,8 +3325,8 @@
       ],
       "implementation_authorized": true,
       "release_authorized": false,
-      "ready_for_development": false,
-      "updated_at": "2026-12-02T21:05:55.386Z",
+      "ready_for_development": true,
+      "updated_at": "2026-12-02T21:13:39.600Z",
       "proposal_status": "approved",
       "strategy_proposal": {
         "proposal_status": "approved",
@@ -3378,15 +3378,15 @@
           "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b887422b6b05663124f0ce431953f863350e4a86/test/worldContinuation.test.mjs"
         ]
       },
-      "next_step": "Аналитик выпускает чистовую спецификацию №069 на основе сохранённых ответов и проверок R3.",
-      "next_role": "business_analyst",
-      "execution_state": "approved_analyst_ready",
+      "next_step": "Реализовать HX-BL-069 по F1. Начать с реального сценария двух защищённых регионов, затем подтвердить перенос POI, стыки и целый город на точном SHA.",
+      "next_role": "programmer",
+      "execution_state": "ready_for_development",
       "approval_ref": "agent-work/approvals.json#2026-11-22-owner-HX-BL-069-start",
       "approved_at": "2026-11-22T16:31:50.752Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-D1.md",
-      "spec_version": "D1",
+      "spec_version": "F1",
       "interview_ref": "agent-work/interviews/HX-BL-069/REROLL/decisions.json",
-      "interview_status": "owner_answers_recorded",
+      "interview_status": "interview_completed",
       "open_question_ids": [],
       "external_discovery_acceptance_ref": "agent-work/results/2026-11-24T0400-analyst-HX069.json",
       "external_fields_acceptance_ref": "agent-work/results/2026-11-24T0500-analyst-HX069.json",
@@ -3416,7 +3416,12 @@
       "owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-069-analyst.json"
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX069-reroll-F1-programmer.json",
+      "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+      "spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+      "interview_completed": true,
+      "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "result_ref": "agent-work/results/2026-12-02-analyst-HX069-reroll-F1.json"
     },
     {
       "task_id": "HX-BL-070",
