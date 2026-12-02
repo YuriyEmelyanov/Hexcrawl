@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "role": "research_agent",
+  "run_id": "2026-12-02-reddit-worldbuilding-resume9-164619",
+  "status": "active",
+  "owner": "HX-RSR-001",
+  "branch": "agent-operations",
+  "base_sha": "7652c56ccc43ee47355246268fed984ea6e8a5f9",
+  "lock_commit_sha": "3fa8058e6ad561c06e47c248aee3a032586a7e05",
+  "started_at": "2026-12-02T16:46:35.186Z",
+  "acquired_at": "2026-12-02T16:46:35.186Z",
+  "expires_at": "2026-12-02T17:26:19.685Z",
+  "stage": "Продолжить r/worldbuilding posts before=1793735678 и comments before=1795942245; архивы параллельно, применение последовательно.",
+  "completion_condition": "Продвинуть оба фактических курсора и проверить все новые записи либо сохранить повторимый внешний блокер с точным продолжением.",
+  "scope": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json",
+    "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume9-164619.json",
+    "agent-work/latest.json#research_agent"
+  ],
+  "selection": {
+    "chosen": "Continue reconciled r/worldbuilding cursors",
+    "why": "Checkpoint reread shows this is still the first incomplete non-r/DnD priority and >20 minutes remain.",
+    "alternatives": [
+      {
+        "stage": "imaginarymaps",
+        "reason": "Taken if both worldbuilding cursors block before new rows."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly kept last."
+      }
+    ]
+  }
+}
