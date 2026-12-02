@@ -302,7 +302,10 @@ try {
           if (!hex || document.querySelector(`[data-engraved-poi="${hex.getAttribute('data-hex-key')}"]`)) continue;
           const type = hits(stroke, point) ? 'paint' : 'gap';
           samples[type] ??= {x: point.x, y: point.y, hexKey: hex.getAttribute('data-hex-key')};
-          if (samples.paint && samples.gap) return {...samples, roadKey: 'road:' + stroke.dataset.roadId};
+          if (samples.paint && samples.gap) {
+            const segment = stroke.dataset.sourceSegment.replaceAll('|', '_');
+            return {...samples, roadKey: `road:${stroke.dataset.roadId}:${segment}`};
+          }
         }
       }
       return null;

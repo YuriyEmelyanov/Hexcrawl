@@ -33,6 +33,21 @@ export const roomMapVersion = room => `${room.mapDigest}:${Number(room.state.rot
 export const isRoomMapVersion = value => typeof value === 'string' && /^[0-9a-f]{64}:[01]$/.test(value);
 export const isEditId = value => typeof value === 'string' && /^[0-9a-f-]{36}$/.test(value);
 
+const upgradesRouteSections = (room, candidate) =>
+  room.crossingArtworkVersion < 6 && candidate.crossingArtworkVersion >= 6;
+
+function inheritRouteOverrides(previous, candidate) {
+  const overrides = {...previous};
+  for (const {visibilityKey} of candidate.routes) {
+    if (!visibilityKey) continue;
+    const parentKey = visibilityKey.split(':', 2).join(':');
+    if (parentKey !== visibilityKey && previous?.[parentKey]) {
+      overrides[visibilityKey] ??= previous[parentKey];
+    }
+  }
+  return overrides;
+}
+
 export function editedRoom(room, candidate, revision, editId) {
   if (revision !== room.state.revision || candidate.state.mapMode !== room.state.mapMode ||
       !candidate.cells.has(key(room.state.position))) return null;
@@ -45,14 +60,20 @@ export function editedRoom(room, candidate, revision, editId) {
   const current = visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
   const allowed = visibilityTargets(candidate);
-  const visibilityOverrides = room.visibilityOverrides &&
-    Object.fromEntries(Object.entries(room.visibilityOverrides).filter(([key]) => allowed.has(key)));
-  const removedHidden = new Set(Object.entries(room.visibilityOverrides ?? {})
+  const remapRoutes = upgradesRouteSections(room, candidate);
+  const oldOverrides = remapRoutes ? inheritRouteOverrides(room.visibilityOverrides, candidate) : room.visibilityOverrides;
+  const visibilityOverrides = oldOverrides &&
+    Object.fromEntries(Object.entries(oldOverrides).filter(([key]) => allowed.has(key)));
+  const removedHidden = new Set(Object.entries(oldOverrides ?? {})
     .filter(([target, mode]) => mode === 'hide' && !allowed.has(target)).map(([target]) => target));
-  const mapMemory = forgetHiddenTargets(room.mapMemory, removedHidden);
-  return remember({...room, mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
-    pois: candidate.pois, masterLines: candidate.masterLines, mapDigest: candidate.mapDigest,
-    crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId, state}, room.state.position, shownTargets(room));
+  const memory = remapRoutes
+    ? bindLegacyMemory(room.mapMemory, candidate, {remapRoutes, bindUnkeyed: false})
+    : room.mapMemory;
+  const mapMemory = forgetHiddenTargets(memory, removedHidden);
+  const edited = {...room, mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells,
+    routes: candidate.routes, marks: candidate.marks, pois: candidate.pois, masterLines: candidate.masterLines,
+    mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId, state};
+  return remember(edited, room.state.position, new Set([...shownTargets(room), ...shownTargets(edited)]));
 }
 
 export function isEditRecovery(recovery) {
@@ -80,13 +101,17 @@ export function reopenedRoom(room, candidate, legacyMatch) {
   if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois) return room;
 
   const state = {...room.state, revision: room.state.revision + 1};
+  const remapRoutes = upgradesRouteSections(room, candidate);
   const artwork = upgradeArtwork ? {
     cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
     mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion,
-    mapMemory: bindLegacyMemory(room.mapMemory, candidate)
+    mapMemory: bindLegacyMemory(room.mapMemory, candidate, {remapRoutes}),
+    ...(remapRoutes && {visibilityOverrides: inheritRouteOverrides(room.visibilityOverrides, candidate)})
   } : {};
   const lastEditId = legacyMatch ? undefined : room.lastEditId;
-  return remember({...room, ...artwork, state, pois, lastEditId, masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines}, state.position, shownTargets(room));
+  const reopened = {...room, ...artwork, state, pois, lastEditId,
+    masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
+  return remember(reopened, state.position, shownTargets(reopened));
 }
 
 function visibilityTargets(room) {
@@ -305,7 +330,7 @@ export function restoreRoom(snapshot, poiPaths) {
 }
 
 function readCrossingArtworkVersion(value) {
-  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 ? value : 0;
+  return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 0;
 }
 
 function readPois(supplied, cells, paths) {

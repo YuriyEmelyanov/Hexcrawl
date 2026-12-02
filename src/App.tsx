@@ -16125,10 +16125,14 @@ export function App() {
   const vttRouteStrokes = () => mapSvgRef.current?.querySelectorAll<SVGGeometryElement>(
     '.rivers-layer > polyline.river-polyline, .rivers-layer > .river-direction-arrow, .rivers-layer > .river-rapid-mark, .roads-layer .road-line, .roads-layer .trail-line, .roads-layer .bridge-rail, .roads-layer .trail-ferry-mark'
   );
+  const vttRouteSectionKey = (object: 'road' | 'river', id: string | number, section?: string | null) =>
+    object + ':' + id + (section ? ':' + section.replace(/\./g, 'd').replace(/\|/g, '_') : '');
   const vttRouteKey = (stroke: SVGGeometryElement) => {
     const riverId = stroke.getAttribute('data-river-id');
-    const roadId = stroke.closest('[data-road-id]')?.getAttribute('data-road-id');
-    return riverId ? 'river:' + riverId : roadId ? 'road:' + roadId : undefined;
+    const road = stroke.closest('[data-road-id]');
+    const roadId = road?.getAttribute('data-road-id');
+    if (riverId) return vttRouteSectionKey('river', riverId, stroke.getAttribute('data-source-edge'));
+    if (roadId) return vttRouteSectionKey('road', roadId, road?.getAttribute('data-source-segment'));
   };
   const captureVttRoutes = () => {
     const renderedRoutes = vttRouteStrokes();
@@ -16171,11 +16175,18 @@ export function App() {
   };
 
   const captureVttMarks = () => [
-    ...renderedCrossings.map(({kind, x, y, roadId}) => ({kind, x: x - riverOffset.x, y: y - riverOffset.y, visibilityKey: 'road:' + roadId})),
+    ...renderedCrossings.map(({kind, x, y, roadId, roadSegmentKey}) => ({
+      kind, x: x - riverOffset.x, y: y - riverOffset.y,
+      visibilityKey: vttRouteSectionKey('road', roadId, roadSegmentKey)
+    })),
     ...riverWaterfalls.map(({x, y, vertexKey}) => {
       const river = rivers.find(river => river.vertexPath.some(vertex => vertex.key === vertexKey));
+      const index = river?.vertexPath.findIndex(vertex => vertex.key === vertexKey) ?? -1;
+      const section = river && index >= 0
+        ? edgeKey(river.vertexPath[index], river.vertexPath[index > 0 ? index - 1 : index + 1] ?? river.vertexPath[index])
+        : undefined;
       return {kind: 'waterfall', x: x - riverOffset.x, y: y - riverOffset.y,
-        ...(river && {visibilityKey: 'river:' + river.id})};
+        ...(river && {visibilityKey: vttRouteSectionKey('river', river.id, section)})};
     })
   ];
 
@@ -16229,7 +16240,7 @@ export function App() {
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
       signal: signal ?? (editRevision !== undefined || verifyOnly ? AbortSignal.timeout(8000) : undefined),
       body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
-        editRevision, editBase, editId, crossingArtworkVersion: 5,
+        editRevision, editBase, editId, crossingArtworkVersion: 6,
         ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
         routes: captureVttRoutes(), marks: captureVttMarks(),
         pois: captureVttPois(), masterLines: captureVttMasterLines()
@@ -18374,7 +18385,7 @@ export function App() {
                   y1={arrow.y1}
                   x2={arrow.x2}
                   y2={arrow.y2}
-                  className="river-direction-arrow" data-river-id={arrow.riverId}
+                  className="river-direction-arrow" data-river-id={arrow.riverId} data-source-edge={arrow.edgeKey}
                   data-vtt-arrow-size={5 * getRiverArrowScale(arrow.fullness)}
                   strokeWidth={1.2 * getRiverArrowScale(arrow.fullness)}
                   markerEnd={`url(#river-arrowhead-${arrow.fullness})`}
@@ -18387,7 +18398,7 @@ export function App() {
                   y1={mark.y1}
                   x2={mark.x2}
                   y2={mark.y2}
-                  className="river-rapid-mark" data-river-id={mark.riverId}
+                  className="river-rapid-mark" data-river-id={mark.riverId} data-source-edge={mark.edgeKey}
                   strokeWidth={1.2 * getRiverArrowScale(mark.fullness)}
                 />
               ))}
@@ -18405,7 +18416,7 @@ export function App() {
                 const afterY = crossing.y + crossing.uy * gap;
                 if (crossing.kind === 'ferry') return (
                   <g key={segment.key} className="river-crossing river-crossing--ferry"
-                    data-road-id={segment.roadId} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-source-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     <line x1={segment.x1} y1={segment.y1} x2={beforeX} y2={beforeY} className={lineClass} />
                     <line x1={afterX} y1={afterY} x2={segment.x2} y2={segment.y2} className={lineClass} />
                     {segment.kind === 'trail' && <polyline className="trail-ferry-mark" points={svgPoints(
@@ -18419,7 +18430,7 @@ export function App() {
                 );
                 if (crossing.kind === 'ford') return (
                   <g key={segment.key} className="river-crossing river-crossing--ford"
-                    data-road-id={segment.roadId} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-source-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     {segment.kind === 'trail' ? (
                       <>
                         <line
@@ -18455,7 +18466,7 @@ export function App() {
                 const railLength = 11;
                 return (
                   <g key={segment.key} className="river-crossing river-crossing--bridge"
-                    data-road-id={segment.roadId} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
+                    data-road-id={segment.roadId} data-source-segment={segment.segmentKey} data-vtt-crossing-anchor={vttPreview ? `${crossing.x},${crossing.y}` : undefined}>
                     {paintedRoad}
                     {[-1, 1].map((side) => {
                       const offset = side * railOffset;
@@ -18791,8 +18802,13 @@ export function App() {
       const matrix = stroke.getScreenCTM();
       if (!matrix || !stroke.isPointInStroke(pointer.matrixTransform(matrix.inverse()))) continue;
       const key = vttRouteKey(stroke);
-      if (key && vttView.routes?.some(route => route.visibilityKey === key)) {
-        toggleVttSelection(key);
+      if (!key) continue;
+      const legacy = key.split(':', 2).join(':');
+      const target = vttView.routes?.some(route => route.visibilityKey === key) ? key
+        : vttView.routes?.some(route => route.visibilityKey === legacy) ? legacy
+        : undefined;
+      if (target) {
+        toggleVttSelection(target);
         return;
       }
     }
