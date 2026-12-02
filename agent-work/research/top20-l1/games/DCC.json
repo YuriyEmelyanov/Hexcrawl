@@ -93,7 +93,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "implemented",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-017-L1-v2-draft",
           "sha": null,
@@ -109,10 +109,17 @@
             "scope": "other_game_analogy",
             "finding": "В DND5 подтверждено сохранение типа руин, имени и адреса. Выбранный участок пустошей Purple Planet в этой пробе не использовался."
           }
-        ]
+        ],
+        "current_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json#DCC-obs-01",
+          "access_level": "local_browser_replay_of_published_tree",
+          "scope": "modelled_module_fixture_on_chosen_basemap",
+          "finding": "В двух независимых картах мастер поставил Crescent Cliff в выбранном гексе пустоши. Имя, тип и адрес остались после выгрузки и повторного импорта. Окрестные гексы и горы совпадают. Автоматический расчёт видимости не входит в требование."
+        }
       },
       "open_checks": [
-        "На опубликованном SHA проверить постановку и повторное открытие обеих карт."
+        "Тест использует авторскую региональную фикстуру. Полный оригинальный разворот #84 проверяется отдельно."
       ],
       "disposition_reason": "Применим только пространственный шаг переноса места на карту этой кампании. Близость к горам в старой строке уточнена до предпочтительной видимости из источника; это не проверка линии видимости приложения и не общее правило DCC."
     },
@@ -199,13 +206,21 @@
         ]
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "verified_sha": null,
         "evidence": [],
-        "finding": "Проверка этого профиля на опубликованном SHA не выполнялась."
+        "finding": "Проверка этого профиля на опубликованном SHA не выполнялась.",
+        "current_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json#DCC84-FIXED-HEX-KEY-L1",
+          "access_level": "local_browser_replay_of_published_tree",
+          "scope": "fixed_hex_pois_and_immutable_neighbour_note",
+          "finding": "Два POI с разными адресами, именами и типами переживают повторное открытие. A-1 и B-5g записаны в заметках своих гексов. Правка B-5g не изменила A-1. Проиндексированный структурированный ключ, вложенная привязка A-1/B-5g к POI и поведение при переносе этих ключей не подтверждены."
+        }
       },
       "open_checks": [
-        "Не подтверждены региональные координаты и полный список мест на развороте."
+        "Сверить реальное размещение и масштаб по DCC84-GatefoldMap.pdf и печатным с. 7, 11, 13–18, 19–30.",
+        "Структурированная запись ключа и содержание POI не выводятся из сохранности обычной заметки."
       ]
     },
     {
@@ -291,17 +306,26 @@
         ]
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "not_implemented",
         "verified_sha": null,
         "evidence": [],
-        "finding": "Проверка этого профиля на опубликованном SHA не выполнялась."
+        "finding": "Проверка этого профиля на опубликованном SHA не выполнялась.",
+        "current_evidence": {
+          "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json#DCC84-TERRAIN-TAGS-L1",
+          "access_level": "local_browser_replay_of_published_tree",
+          "scope": "dedicated_field_in_classic_editor",
+          "finding": "Из четырёх категорий DCC ни одна не предлагается как соответствующее значение ключа. Встроенный список содержит общие биомы, включая грибной лес. Ручные строки живут в заметках, не создают структурированного поля категории."
+        }
       },
       "open_checks": [
-        "Нужен разворот с ключом для сверки границ местностей и полноты их перечня."
+        "Распределение категорий и полный ключ на исходной карте неизвестны.",
+        "Вывод ограничен опубликованным редактором Classic и точными значениями DCC; сопоставление общих биомов отдельно может быть предложено после исходной карты."
       ]
     }
   ],
   "latest_formalization_base_sha": "16dc0198b476116cae7fa11053e29570775fbe6f",
   "latest_formalization_run_id": "2026-11-25-top20-l1-dcc84-1330",
-  "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-dcc84-1330.json"
+  "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-dcc84-1330.json",
+  "latest_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json"
 }

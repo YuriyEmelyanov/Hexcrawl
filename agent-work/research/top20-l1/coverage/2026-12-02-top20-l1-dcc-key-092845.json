@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-dcc-key-092845",
+  "game_id": "DCC",
+  "status": "bounded_product_replay_complete_source_partial",
+  "base_sha": "1de1acd01b057f2cd3222be16cf62b1e20102f75",
+  "created_at": "2026-12-02T09:34:18Z",
+  "product_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "built_from_accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+  "accepted_tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+  "compare_changed_files": 0,
+  "method": "Четыре независимых контекста Chromium. Реальные действия в опубликованном Classic, экспорт JSON и повторный импорт. Адреса выбраны для фикстуры, а не прочитаны с карты #84.",
+  "run_script_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.mjs",
+  "prior_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-dcc84-1330.json",
+  "source_verification": [
+    {
+      "edition": "#84.1, Terry Olson, Goodman Games, EN, ©2015",
+      "access": "publisher_pdf_preview",
+      "source_url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/164946-sample.pdf",
+      "locator": "Печатная с. 2, Adventure Summary; текст до нижнего колонтитула Page 2; PDF preview строки 27–32",
+      "evidence": "Выбор места среди пустошей остаётся за мастером; видимость Ancestor Peaks предпочтительна."
+    },
+    {
+      "edition": "#84, Harley Stroh, Goodman Games, EN, ©2014",
+      "access": "previously_indexed_primary_section_and_public_primary_support",
+      "source_url": "https://files.spawningpool.net/docs/Vault2.0.-.TTRPG-Gamebooks/Dungeon%20Crawl%20Classics/Modules/DCC%20-%2084%20Peril%20on%20the%20Purple%20Planet%20-%20Box%20Set/DCC84-Purple-Planet.pdf",
+      "locator": "Печатная с. 2; ссылки на A-1, с. 7, и B-5g, с. 25; адреса кампании неизвестны.",
+      "evidence": "Для теста переиспользован прежний разбор."
+    },
+    {
+      "edition": "#84 boxed set, внутренняя панель ведущего",
+      "access": "public_readable_scan",
+      "source_url": "https://www.scribd.com/document/775985609/PP-Judge-Screen-Interior",
+      "locator": "Random Encounters by Terrain, заголовки колонок; строки 40–42",
+      "evidence": "Четыре названия подтверждены, таблица ведения относится к L2."
+    }
+  ],
+  "rows": [
+    {
+      "id": "DCC-obs-01",
+      "disposition": "keep_L1",
+      "status": "implemented",
+      "verified_component": "modelled_module_fixture_on_chosen_basemap",
+      "finding": "В двух независимых картах мастер поставил Crescent Cliff в выбранном гексе пустоши. Имя, тип и адрес остались после выгрузки и повторного импорта. Окрестные гексы и горы совпадают. Автоматический расчёт видимости не входит в требование.",
+      "expected": "Crescent Cliff как руины либо в 1,0, либо в 2,0; ровно одна точка на карту; геометрия, базовые и локальные биомы одинаковы до и после.",
+      "open": [
+        "Тест использует авторскую региональную фикстуру. Полный оригинальный разворот #84 проверяется отдельно."
+      ]
+    },
+    {
+      "id": "DCC84-FIXED-HEX-KEY-L1",
+      "disposition": "keep_L1",
+      "status": "partial",
+      "verified_component": "fixed_hex_pois_and_immutable_neighbour_note",
+      "finding": "Два POI с разными адресами, именами и типами переживают повторное открытие. A-1 и B-5g записаны в заметках своих гексов. Правка B-5g не изменила A-1. Проиндексированный структурированный ключ, вложенная привязка A-1/B-5g к POI и поведение при переносе этих ключей не подтверждены.",
+      "expected": "1,0 — Пирамида (руины редактора), заметка A-1; 2,0 — Крепость (замок редактора), заметка B-5g. Изменение тестового числа 1→2 видно лишь в 2,0.",
+      "open": [
+        "Сверить реальное размещение и масштаб по DCC84-GatefoldMap.pdf и печатным с. 7, 11, 13–18, 19–30.",
+        "Структурированная запись ключа и содержание POI не выводятся из сохранности обычной заметки."
+      ]
+    },
+    {
+      "id": "DCC84-TERRAIN-TAGS-L1",
+      "disposition": "keep_L1",
+      "status": "not_implemented",
+      "verified_component": "dedicated_field_in_classic_editor",
+      "finding": "Из четырёх категорий DCC ни одна не предлагается как соответствующее значение ключа. Встроенный список содержит общие биомы, включая грибной лес. Ручные строки живут в заметках, не создают структурированного поля категории.",
+      "expected": "Четыре точных выбора в H1–H4, пустой H5 и изменение только H3. На SHA это воспроизводится текстом заметок; отдельный тип категории не сохраняется.",
+      "open": [
+        "Распределение категорий и полный ключ на исходной карте неизвестны.",
+        "Вывод ограничен опубликованным редактором Classic и точными значениями DCC; сопоставление общих биомов отдельно может быть предложено после исходной карты."
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "case": "DCC-obs-01",
+      "chosenHex": "1,0",
+      "poi": "ruins",
+      "name": "Crescent Cliff",
+      "geometryAndMountainUnchanged": true,
+      "errors": [],
+      "dialogs": []
+    },
+    {
+      "case": "DCC-obs-01",
+      "chosenHex": "2,0",
+      "poi": "ruins",
+      "name": "Crescent Cliff",
+      "geometryAndMountainUnchanged": true,
+      "errors": [],
+      "dialogs": []
+    },
+    {
+      "case": "DCC84-FIXED-HEX-KEY-L1",
+      "shellTypes": {
+        "1,0": "ruins",
+        "2,0": "castle"
+      },
+      "notesAfterEdit": {
+        "1,0": "Ключ A-1 · портал",
+        "2,0": "Ключ B-5g · целых зелёных камней: 2 (тестовая правка мастера)"
+      },
+      "availablePoiKinds": [
+        "",
+        "city",
+        "town",
+        "village",
+        "dungeon",
+        "camp",
+        "castle",
+        "pasture",
+        "cave",
+        "graveyard",
+        "fort",
+        "hut",
+        "mine",
+        "obelisk",
+        "ruins",
+        "holy_place",
+        "cursed_place",
+        "lair",
+        "tavern",
+        "tower",
+        "portal",
+        "mill",
+        "monastery",
+        "farm",
+        "statue",
+        "stronghold",
+        "brewery",
+        "distillery",
+        "sawmill",
+        "stone_quarry",
+        "apiary",
+        "quarry"
+      ],
+      "structuredKeyIndexVerified": false,
+      "errors": [],
+      "dialogs": []
+    },
+    {
+      "case": "DCC84-TERRAIN-TAGS-L1",
+      "nativeCategoryMatches": 0,
+      "availableNativeBiomes": [
+        "",
+        "plain_deciduous_forest",
+        "plain_mixed_forest",
+        "plain_coniferous_forest",
+        "deciduous_forested_hills",
+        "mixed_forested_hills",
+        "coniferous_forested_hills",
+        "open_hills",
+        "coniferous_mountain_forest",
+        "mixed_mountain_forest",
+        "deciduous_mountain_forest",
+        "mountains",
+        "open_plains",
+        "swamp_forest",
+        "swamp",
+        "hilly_woodland",
+        "mountain_woodland",
+        "deciduous_woodland",
+        "mixed_woodland",
+        "coniferous_woodland",
+        "semi_desert",
+        "dead_forest",
+        "dead_woodland",
+        "dead_forested_hills",
+        "dead_mountain_forest",
+        "desert",
+        "dunes",
+        "lowland_jungle",
+        "jungle_hills",
+        "jungle_mountains",
+        "savanna",
+        "mushroom_forest",
+        "snow_plains",
+        "snow_hills",
+        "snow_mountains"
+      ],
+      "unlabelled": "3,1",
+      "notesAfterEdit": {
+        "1,0": "Категория DCC: wastes",
+        "0,0": "Категория DCC: broken_hills",
+        "2,0": "Категория DCC: wastes",
+        "3,0": "Категория DCC: ancestor_peaks"
+      },
+      "generatedEncounters": 0,
+      "errors": [],
+      "dialogs": []
+    }
+  ],
+  "scope_limit": "Это операции для модулей #84/#84.1, со структурой общего редактора; они не доказывают принятую приёмку всей системы DCC или точность оригинальной карты."
+}
