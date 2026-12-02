@@ -17,6 +17,7 @@ import {reconcileDetailGeography} from '../src/detailGeography.ts';
 import {projectOneMile} from '../src/oneMile.ts';
 import {hasFullDrySupport,hasFullOneMileSupport} from '../src/smallLakes.ts';
 import {synchronizeToponyms} from '../src/toponyms.ts';
+import {validateRiverNetwork} from '../src/riverModel/core.ts';
 const serial=v=>JSON.parse(JSON.stringify(v));
 const stable=app=>{const d=serial(app.createSaveData());delete d.savedAt;return d;};
 function setup(seed=42) {
@@ -113,8 +114,9 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
   h.render().regenerateLastRegion();h.render().finishPendingRegeneration();restore();
   assert.deepEqual(stable(h.render()),before);assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),stacks);
   h.render().regenerateLastRegion();h.render().finishPendingRegeneration();const after=stable(h.render());assertUndoRedo(h,before,after);
-  // HX023-E5-R1 / E5-06: deletion is a manual edit too. Both checkpoint
-  // consumers must ask before restoring a river absent from the current map.
+  // HX023-E5-R1 / E5-06: warn before restoring a manually changed river.
+  // HX-BL-069 F1 preserves a deletion of an independent exterior river
+  // during Classic reroll, while Delete Last Region keeps checkpoint behavior.
   for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const language of ['ru','en'])for(const kind of ['deleted','moved','unchanged','new-last-region']) {
     const {h}=setup(42),g=h.geometry;h.render().setLanguage(language);
     h.render().addFallbackTractToMap({q:0,r:0});
@@ -169,6 +171,18 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
     const dialogs=[];h.setWindow({alert(){},confirm:m=>{dialogs.push(m);return false;},matchMedia:()=>({matches:false})});
     h.render()[command]();
     if(command==='regenerateLastRegion')h.render().finishPendingRegeneration();
+    if (command === 'regenerateLastRegion' && kind === 'deleted') {
+      assert.equal(dialogs.length,0,'an exterior deletion is preserved without restoring a checkpoint river');
+      assert.equal(h.render().generationError,null);
+      const rerolled=stable(h.render());
+      assert.notDeepEqual(rerolled.map.regions[1],beforeSave.map.regions[1]);
+      assert.ok(!rerolled.map.rivers.some(river => river.id === id));
+      assertUndoRedo(h,beforeSave,rerolled);
+      h.render().regenerateLastRegion();
+      h.render().finishPendingRegeneration();
+      assert.ok(!stable(h.render()).map.rivers.some(river => river.id === id));
+      continue;
+    }
     assert.equal(dialogs.length,1,command+' warns before restoring '+kind);
     assert.ok(dialogs[0].includes((kind==='deleted'?`${language==='ru'?'Река':'River'} ${id}`:h.render().toponyms[`river:${id}`][language])),'preview names the affected river');
     assert.deepEqual(structuredClone(h.render().captureDocument()),fullBefore,'reject keeps complete Map/Set document');
@@ -447,6 +461,14 @@ test('regeneration confirms checkpoint and replacement losses together',async()=
   assert.ok(app().editRiverDocument({type:'create',regionId:1,path,fullness:1}));
   assert.ok(app().safelyAddRegionToMap({q:3,r:3}).success);
   assert.ok(app().editRiverDocument({type:'remove',riverId:1,includeArms:true},{confirmed:true}));
+  const last = app().regions.at(-1);
+  const point = last.centralPoiKind && !last.suppressCentralPoi && !last.isTract ? last.centerHex : last.pointsOfInterest[0];
+  assert.ok(point,'fixture has a point in the replaced region');
+  app().setEditMode(true);
+  app().showNameTarget(`poi:${last.id}:${point.q},${point.r}`);
+  app().changeNameDraft('Сторожевая башня',app().nameDraft);
+  app().changeOtherNameDraft('Watchtower',app().nameDraft);
+  assert.ok(app().saveNameDraft());
   assert.ok(app().switchFineStep(1));
   for(const cell of [{q:29,r:7},{q:31,r:7}]){
     assert.ok(app().pickFine(cell,false,app().getDocumentRevision()));
@@ -466,13 +488,15 @@ test('regeneration confirms checkpoint and replacement losses together',async()=
     app().finishPendingRegeneration();
     assert.equal(prompts.length,1);
     assert.match(prompts[0],/Knave/);
-    assert.match(prompts[0],/Река 1/);
+    assert.match(prompts[0],/авторские названия точек в последнем регионе/);
+    assert.doesNotMatch(prompts[0],/Река 1/);
     assert.doesNotMatch(prompts[0],/малые озёра/);
     if(!accept){
       assert.deepEqual(stable(app()),before);
       assert.deepEqual(structuredClone([app().undoHistory,app().redoHistory]),stacks);
     }else{
       const after=stable(app());
+      assert.ok(!after.map.rivers.some(river => river.id === 1),'reroll does not restore the deleted exterior river');
       const remaining=new Set(after.map.physicalGrid.smallLakes.lakes.map(lake=>lake.id));
       const lost=before.map.physicalGrid.smallLakes.lakes.filter(lake=>!remaining.has(lake.id));
       assert.ok(lost.length>0);
@@ -1544,6 +1568,87 @@ test('Classic reroll keeps a new named trail entirely outside the replacement', 
   assert.ok(after.counters.nextRoadId > id);
   assertUndoRedo(h,before,after);
   const fresh = setup(1).h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
+
+test('Classic reroll preserves an edited independent exterior river', async () => {
+  const {h} = setup(42);
+  const app = () => h.render();
+  const g = h.geometry;
+  app().addFallbackTractToMap({q:0,r:0});
+  const initial = app().captureDocument().map, a={q:0,r:0}, b={q:1,r:0};
+  const region = {...initial.regions[0],hexes:[a,b],centerHex:a,anchorHex:a,finalSize:2,targetSize:2,
+    pointsOfInterest:[],pointOfInterestKinds:{},heightLevel:1};
+  const other = new Set(g.getHexCornerPoints(b).map(vertex => vertex.key));
+  const originalPath = g.getHexCornerPoints(a).filter(vertex => other.has(vertex.key));
+  app().restoreSnapshot({...initial,regions:[region],rivers:[],roads:[],crossings:[],
+    hexTerrainByKey:new Map(),waterPoiByKey:new Map(),biomeOverrideByHexKey:new Map(),
+    candidateHexes:g.getCandidateHexes([a,b],new Set()),nextRiverId:1,nextRoadId:1});
+  assert.equal(app().editRiverDocument({type:'create',regionId:region.id,path:originalPath,fullness:2}),true);
+  const riverId = app().rivers[0].id;
+  app().addFallbackTractToMap(app().candidateHexes[0]);
+  const corners = g.getHexCornerPoints(a);
+  const editedPath = ['24.249,14','0,28'].map(key => corners.find(vertex => vertex.key === key));
+  assert.equal(app().editRiverDocument({type:'replace',riverId,path:editedPath,fullness:2},{confirmed:true}),true);
+
+  const before = stable(app());
+  const dialogs = [];
+  h.setWindow({confirm: message => { dialogs.push(message); return false; }});
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(dialogs.length,0);
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assert.deepEqual(after.map.rivers.find(river => river.id === riverId),before.map.rivers.find(river => river.id === riverId));
+  assertUndoRedo(h,before,after);
+  const fresh = setup(42).h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
+
+test('Classic reroll retains an edited exterior reach of a river crossing the boundary', async () => {
+  const {h} = setup(42);
+  const app = () => h.render();
+  const g = h.geometry;
+  app().setSeedInput('42');
+  app().setGenSizeCategory('locality');
+  app().setGenCoastal('auto');
+  for (const [q,r] of [[0,0],[0,2],[3,-2],[3,-3],[2,-4],[0,-4]]) {
+    const count = app().regions.length;
+    app().generateAt({q,r});
+    assert.equal(app().regions.length,count+1);
+  }
+  const river = app().rivers.find(item => item.id === 1);
+  const from = river.vertexPath.findIndex(vertex => vertex.key === '-24.249,-182');
+  const to = river.vertexPath.findIndex(vertex => vertex.key === '24.249,-154');
+  assert.equal(to-from,3);
+  const vertices = g.buildManualRiverGeometryContext(app().captureDocument().map).geometry.vertices;
+  const detour = ['-24.249,-154','0,-140'];
+  const path = [...river.vertexPath.slice(0,from+1),...detour.map(key => vertices.get(key)),...river.vertexPath.slice(to)];
+  assert.equal(app().editRiverDocument({type:'replace',riverId:1,path,fullness:2},{confirmed:true}),true);
+  const before = stable(app());
+  const protectedPath = ['-24.249,-182',...detour,'24.249,-154'];
+  assert.ok(before.map.rivers.find(item => item.id === 1).sectors.some(sector => sector.assignedRegionId === 6));
+
+  app().regenerateLastRegion();
+  assert.ok(app().pendingRegen);
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[5],before.map.regions[5]);
+  const rerolled = after.map.rivers.find(item => item.id === 1);
+  const start = rerolled.vertexPath.findIndex(vertex => vertex.key === protectedPath[0]);
+  assert.deepEqual(rerolled.vertexPath.slice(start,start+protectedPath.length).map(vertex => vertex.key),protectedPath);
+  const outsideCrossing = item => item.key === '1:0,0|0,1:1';
+  assert.deepEqual(after.map.crossings.filter(outsideCrossing),before.map.crossings.filter(outsideCrossing));
+  const built = g.buildRegionRiverNetwork(after.map.rivers,[],after.map.regions,after.map.candidateHexes,
+    new Map(Object.entries(after.map.terrainByHexKey)),true);
+  assert.deepEqual(serial(built.issues),[]);
+  assert.equal(validateRiverNetwork(built.network).valid,true);
+  assertUndoRedo(h,before,after);
+  const fresh = setup(42).h;
   await load(fresh,after);
   assert.deepEqual(stable(fresh.render()).map,after.map);
 });

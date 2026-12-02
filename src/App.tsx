@@ -1369,6 +1369,159 @@ function exteriorRoadAdditions(checkpoint: MapSnapshot, current: MapSnapshot, ex
   }
   return {roads,crossings};
 }
+function withoutDeletedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
+  const live = new Set(current.rivers.map(river => river.id));
+  const exterior = new Set(current.regions.slice(0,-1).map(region => region.id));
+  const referencedParents = new Set(checkpoint.rivers.map(river => river.deltaParentRiverId));
+  const deleted = checkpoint.rivers.filter(river => !live.has(river.id) && river.deltaParentRiverId === undefined &&
+    !referencedParents.has(river.id) && exterior.has(river.regionId) &&
+    river.sectors.every(sector => exterior.has(sector.assignedRegionId ?? river.regionId)));
+  if (!deleted.length) return checkpoint;
+
+  const liveVertices = new Set(current.rivers.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+  const checkpointOwners = new Map<string,Set<number>>();
+  for (const river of checkpoint.rivers) for (const vertex of river.vertexPath) {
+    const owners = checkpointOwners.get(vertex.key) ?? new Set<number>();
+    owners.add(river.id);
+    checkpointOwners.set(vertex.key,owners);
+  }
+  // An absent id can also result from a merge or continuation. Keep any
+  // historical reach whose vertices are still used by another river.
+  const removed = deleted.filter(river => river.vertexPath.every(vertex =>
+    !liveVertices.has(vertex.key) && checkpointOwners.get(vertex.key)?.size === 1));
+  if (!removed.length) return checkpoint;
+
+  const ids = new Set(removed.map(river => river.id));
+  const rivers = checkpoint.rivers.filter(river => !ids.has(river.id));
+  const model = buildRegionRiverNetwork(rivers,[],checkpoint.regions,checkpoint.candidateHexes,checkpoint.hexTerrainByKey,true);
+  if (model.issues.length || !validateRiverNetwork(model.network).valid) return checkpoint;
+  const vertices = new Set(removed.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+  const {rapids,waterfalls} = checkpoint.riverFeatures ?? emptyRiverFeatures();
+  const editorNames = Object.fromEntries(Object.entries(checkpoint.editorNames).filter(([key]) =>
+    !(key.startsWith('rapid:') && ids.has(Number(key.split(':')[1]))) &&
+    !(key.startsWith('waterfall:') && vertices.has(key.slice('waterfall:'.length)))));
+  return {...checkpoint,rivers,
+    crossings:checkpoint.crossings.filter(crossing => !ids.has(crossing.riverId)),
+    riverFeatures:{rapids:rapids.filter(mark => !ids.has(mark.riverId)),waterfalls:waterfalls.filter(mark => !vertices.has(mark.vertexKey))},
+    nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId),editorNames};
+}
+function withEditedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
+  const exterior = new Set(checkpoint.regions.map(region => region.id));
+  const whollyExterior = (river: River) => exterior.has(river.regionId) &&
+    river.sectors.every(sector => exterior.has(sector.assignedRegionId ?? river.regionId));
+  const old = new Map(checkpoint.rivers.map(river => [river.id,river]));
+  const attached = new Set([...checkpoint.rivers,...current.rivers].flatMap(river =>
+    river.deltaParentRiverId === undefined ? [] : [river.id,river.deltaParentRiverId]));
+  const crossed = new Set([...checkpoint.crossings,...current.crossings].map(crossing => crossing.riverId));
+  const wanted = current.rivers.filter(river => {
+    const previous = old.get(river.id);
+    return whollyExterior(river) && (!previous || whollyExterior(previous)) && !attached.has(river.id) &&
+      !crossed.has(river.id) && JSON.stringify(previous) !== JSON.stringify(river);
+  });
+  if (!wanted.length) return checkpoint;
+
+  const supported = new Set(checkpoint.regions.flatMap(region => region.hexes.flatMap(hex => [...getHexEdgeKeys(hex)])));
+  const roadEdges = new Set(checkpoint.roads.flatMap(road => road.segments.flatMap(segment => {
+    const edge = getSharedHexEdgeVertexKeys(segment.from,segment.to);
+    return edge ? [[...edge].sort().join('|')] : [];
+  })));
+  const otherOwners = new Map<string,Set<number>>();
+  for (const river of [...checkpoint.rivers,...current.rivers]) for (const vertex of river.vertexPath) {
+    const owners = otherOwners.get(vertex.key) ?? new Set<number>();
+    owners.add(river.id);
+    otherOwners.set(vertex.key,owners);
+  }
+  const isolated = (vertices: readonly RiverVertex[]) => vertices.every(vertex => otherOwners.get(vertex.key)?.size === 1);
+  const replacements = new Map(wanted.filter(river => isolated(river.vertexPath) &&
+    isolated(old.get(river.id)?.vertexPath ?? []) && river.vertexPath.slice(1).every((vertex,index) => {
+      const key = edgeKey(river.vertexPath[index],vertex);
+      return supported.has(key) && !roadEdges.has(key);
+    })).map(river => [river.id,river]));
+  if (!replacements.size) return checkpoint;
+
+  const rivers = checkpoint.rivers.map(river => replacements.get(river.id) ?? river)
+    .concat([...replacements.values()].filter(river => !old.has(river.id)));
+  const model = buildRegionRiverNetwork(rivers,[],checkpoint.regions,checkpoint.candidateHexes,checkpoint.hexTerrainByKey,true);
+  if (model.issues.length || !validateRiverNetwork(model.network).valid) return checkpoint;
+
+  const affectedVertices = new Set([...replacements.values()].flatMap(river =>
+    [...river.vertexPath,...(old.get(river.id)?.vertexPath ?? [])].map(vertex => vertex.key)));
+  const acceptedVertices = new Set([...replacements.values()].flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+  const names = (key: string, vertices: ReadonlySet<string>) =>
+    key.startsWith('rapid:') && replacements.has(Number(key.split(':')[1])) ||
+    key.startsWith('waterfall:') && vertices.has(key.slice('waterfall:'.length));
+  const editorNames = Object.fromEntries([
+    ...Object.entries(checkpoint.editorNames).filter(([key]) => !names(key,affectedVertices)),
+    ...Object.entries(current.editorNames).filter(([key]) => names(key,acceptedVertices))
+  ]);
+  const previous = checkpoint.riverFeatures ?? emptyRiverFeatures();
+  return {...checkpoint,rivers,editorNames,nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId),riverFeatures:{
+    rapids:[...previous.rapids.filter(mark => !replacements.has(mark.riverId)),
+      ...current.riverFeatures.rapids.filter(mark => replacements.has(mark.riverId))],
+    waterfalls:[...previous.waterfalls.filter(mark => !affectedVertices.has(mark.vertexKey)),
+      ...current.riverFeatures.waterfalls.filter(mark => acceptedVertices.has(mark.vertexKey))]
+  }};
+}
+// Keep the exterior run of a river with one replaceable end. Its old
+// confluences and road contacts must still refer to the same physical nodes.
+function withExteriorSectorsOfMixedRivers(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
+  const exterior = new Set(checkpoint.regions.map(region => region.id));
+  const live = new Map(current.rivers.map(river => [river.id,river]));
+  const delta = new Set([...checkpoint.rivers,...current.rivers].flatMap(river =>
+    river.deltaParentRiverId === undefined ? [] : [river.id,river.deltaParentRiverId]));
+  const projected = new Map<number,River>();
+  for (const previous of checkpoint.rivers) {
+    const actual = live.get(previous.id);
+    if (!actual || delta.has(previous.id) || actual.sectors.length < 2) continue;
+    const keep = actual.sectors.filter(sector => exterior.has(sector.assignedRegionId ?? actual.regionId));
+    if (!keep.length || actual.sectors.length === keep.length ||
+        keep.some((sector,index) => index > 0 && keep[index-1].endVertexKey !== sector.startVertexKey)) continue;
+    const lostStart = actual.sectors[0] !== keep[0];
+    const lostEnd = actual.sectors[actual.sectors.length-1] !== keep[keep.length-1];
+    if (lostStart === lostEnd) continue;
+    const vertexPath = [keep[0].vertexPath[0], ...keep.flatMap(sector => sector.vertexPath.slice(1))];
+    if (vertexPath.some(vertex => !vertex)) continue;
+    if (vertexPath.length === previous.vertexPath.length && vertexPath.every((vertex,index) => vertex.key === previous.vertexPath[index].key)) continue;
+    const sectors = keep.map((sector,index): RiverSector => ({
+      ...sector, sectorIndex:index+1,
+      startReason:lostStart && index === 0 ? 'river_start' : sector.startReason,
+      endReason:lostEnd && index === keep.length-1 ? 'river_end' : sector.endReason
+    }));
+    const {controlPoints:discarded,...rest} = actual;
+    projected.set(previous.id,{...rest,vertexPath,sectors});
+  }
+  if (!projected.size) return checkpoint;
+
+  const roads = new Set(checkpoint.roads.flatMap(road => road.segments.flatMap(segment => {
+    const edge = getSharedHexEdgeVertexKeys(segment.from,segment.to);
+    return edge ? [[...edge].sort().join('|')] : [];
+  })));
+  const touches = (river: River) => new Set(river.vertexPath.slice(1)
+    .map((vertex,index) => edgeKey(river.vertexPath[index],vertex)).filter(key => roads.has(key)));
+  const otherOwners = new Map<string,Set<number>>();
+  for (const river of checkpoint.rivers) for (const vertex of river.vertexPath) {
+    const owners = otherOwners.get(vertex.key) ?? new Set<number>();
+    owners.add(river.id);
+    otherOwners.set(vertex.key,owners);
+  }
+  let changed = false;
+  const rivers = checkpoint.rivers.map(previous => {
+    const candidate = projected.get(previous.id);
+    if (!candidate) return previous;
+    const oldRoads = touches(previous), nextRoads = touches(candidate);
+    const joins = (route: River) => new Set(route.vertexPath.map(vertex => vertex.key)
+      .filter(key => [...(otherOwners.get(key) ?? [])].some(id => id !== route.id)));
+    const oldJoins = joins(previous), nextJoins = joins(candidate);
+    if (oldRoads.size !== nextRoads.size || [...oldRoads].some(key => !nextRoads.has(key)) ||
+        oldJoins.size !== nextJoins.size || [...oldJoins].some(key => !nextJoins.has(key))) return previous;
+    changed = true;
+    return candidate;
+  });
+  if (!changed) return checkpoint;
+  const model = buildRegionRiverNetwork(rivers,[],checkpoint.regions,checkpoint.candidateHexes,checkpoint.hexTerrainByKey,true);
+  if (model.issues.length || !validateRiverNetwork(model.network).valid) return checkpoint;
+  return {...checkpoint,rivers,nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId)};
+}
 // Reapply current exterior edits to the temporary Classic generation map
 // where the checkpoint still provides the same geometry.
 function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
@@ -14864,6 +15017,8 @@ export function App() {
         savedCheckpoint.nextRoadId = replaced.nextRoadId;
         savedCheckpoint.crossings = structuredClone(replaced.crossings);
         savedCheckpoint.riverFeatures = structuredClone(replaced.riverFeatures);
+        savedCheckpoint.rivers = structuredClone(replaced.rivers);
+        savedCheckpoint.nextRiverId = replaced.nextRiverId;
         savedCheckpoint.editorNames = structuredClone(replaced.editorNames);
         savedCheckpoint.poiDiscovery = structuredClone(replaced.poiDiscovery);
         savedCheckpoint.vttPoiSourceIds = structuredClone(replaced.vttPoiSourceIds);
@@ -15481,7 +15636,14 @@ export function App() {
     const lastKingdom = kingdoms.find(k=>k.regionIds.includes(lastRegion.id));
     const oldSnapshot = history[history.length - 1];
     const classicReroll = !lastKingdom && generationMode === 'classic';
-    const snapshot = classicReroll ? currentClassicRerollCheckpoint(oldSnapshot,captureMap()) : oldSnapshot;
+    const current = classicReroll ? captureMap() : null;
+    let snapshot = oldSnapshot;
+    if (current) {
+      snapshot = withoutDeletedExteriorRivers(snapshot,current);
+      snapshot = withEditedExteriorRivers(snapshot,current);
+      snapshot = withExteriorSectorsOfMixedRivers(snapshot,current);
+      snapshot = currentClassicRerollCheckpoint(snapshot,current);
+    }
     let currentNames = editorNamesRef.current;
     let replacedNames = 0;
     if (classicReroll) {
