@@ -1,0 +1,72 @@
+{
+  "head_sha": "5187c1a14c4710eb25af413bc5ccb0624f9b5aa7",
+  "tree_sha": "49a3d4c7c8aaf84d86b3ca9a7d6b451c0876d7bd",
+  "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "prior_review_ref": "agent-work/results/2026-12-02-reviewer-HX078-F22-f328df3.json",
+  "programmer_evidence_ref": "agent-work/evidence/HX-BL-078/f22/5187c1a/nearest-stroke.json",
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46872734984",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      "check",
+      "browser",
+      "world-random"
+    ]
+  },
+  "independence": "Отдельный проверяющий проверял точный SHA в свежем контексте. Владелец claim отдельно повторил мобильный сценарий.",
+  "mobile": {
+    "suite": "test/browser/vtt-editor-inline.mjs",
+    "viewport": [
+      390,
+      844
+    ],
+    "exit_code": 0,
+    "checks": [
+      "вход и возврат справа сверху",
+      "работа на исходной карте",
+      "добавление региона и POI",
+      "два гостя и общий ход",
+      "восстановление кэша и личного JSON"
+    ]
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/f22/5187c1a/mobile-edit.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5187c1a/mobile-play.jpg"
+  ],
+  "accepted": true,
+  "passed_findings": [
+    "F22-R01 (подтверждён ранее, совместимые сценарии повторены)",
+    "F22-R02",
+    "F22-R03 (подтверждён ранее, совместимые сценарии повторены)"
+  ],
+  "independent_checks": [
+    {
+      "suite": "npm run test:browser:vtt-production",
+      "exit_code": 0
+    },
+    {
+      "suite": "node --test test/vttRoutes.test.mjs",
+      "passed": 12,
+      "total": 12
+    },
+    {
+      "suite": "Одинаковая геометрия двух дорог",
+      "results": "В гексе 0,1 при (834,486) выбран только верхний участок road:6:0,1_1,1; повторный тап снял выделение."
+    },
+    {
+      "suite": "Пунктир на карте Classic seed 42",
+      "painted_samples": 149,
+      "ranking_differences": 0
+    }
+  ],
+  "observations": [
+    "В точке (808,464) выбран только ближайший участок реки river:1:0,28_24d249,14; повторный тап снимает выделение.",
+    "Просветы пунктира не перехватывают выбор гекса.",
+    "Повторены сквозные сценарии локальной production HTTPS-сборки и общий мобильный редактор с двумя гостями."
+  ],
+  "limitations": [
+    "Сенсорный ввод проверялся эмуляцией Chromium; физический телефон и боевой сайт для этого SHA не проверены."
+  ],
+  "findings": []
+}
