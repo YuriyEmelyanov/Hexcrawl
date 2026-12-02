@@ -1,0 +1,124 @@
+{
+  "task_id": "HX-BL-071",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "seed": 42,
+  "candidate": {
+    "q": 4,
+    "r": -6
+  },
+  "settings": {
+    "size": "locality",
+    "other": "auto"
+  },
+  "old_river_id": 1,
+  "lake_id": 1,
+  "lake_hexes": [
+    "1,-1",
+    "2,-1"
+  ],
+  "inlet": "72.746,-70",
+  "outlet": "24.249,-14",
+  "start_region_count": 6,
+  "end_region_count": 7,
+  "start_river_count": 4,
+  "end_river_count": 5,
+  "sectors": [
+    {
+      "id": "1:sector:5",
+      "start_reason": "region_boundary",
+      "start": "72.746,-98",
+      "end_reason": "lake",
+      "end": "72.746,-70",
+      "fullness": 3,
+      "assigned_region_id": 3,
+      "edge_keys": [
+        "72.746,-70|72.746,-98"
+      ],
+      "vertices": [
+        "72.746,-98",
+        "72.746,-70"
+      ]
+    },
+    {
+      "id": "1:sector:6",
+      "start_reason": "lake",
+      "start": "72.746,-70",
+      "end_reason": "lake",
+      "end": "48.497,-56",
+      "fullness": 3,
+      "assigned_region_id": 3,
+      "edge_keys": [
+        "48.497,-56|72.746,-70"
+      ],
+      "vertices": [
+        "72.746,-70",
+        "48.497,-56"
+      ]
+    },
+    {
+      "id": "1:sector:7",
+      "start_reason": "lake",
+      "start": "48.497,-56",
+      "end_reason": "lake",
+      "end": "48.497,-28",
+      "fullness": 3,
+      "assigned_region_id": 1,
+      "edge_keys": [
+        "48.497,-28|48.497,-56"
+      ],
+      "vertices": [
+        "48.497,-56",
+        "48.497,-28"
+      ]
+    },
+    {
+      "id": "1:sector:8",
+      "start_reason": "lake",
+      "start": "48.497,-28",
+      "end_reason": "lake",
+      "end": "24.249,-14",
+      "fullness": 3,
+      "assigned_region_id": 1,
+      "edge_keys": [
+        "24.249,-14|48.497,-28"
+      ],
+      "vertices": [
+        "48.497,-28",
+        "24.249,-14"
+      ]
+    },
+    {
+      "id": "1:sector:9",
+      "start_reason": "lake",
+      "start": "24.249,-14",
+      "end_reason": "region_boundary",
+      "end": "-24.249,98",
+      "fullness": 3,
+      "assigned_region_id": 1,
+      "edge_keys": [
+        "24.249,-14|24.249,14",
+        "0,28|24.249,14",
+        "0,28|0,56",
+        "-24.249,70|0,56",
+        "-24.249,70|-24.249,98"
+      ],
+      "vertices": [
+        "24.249,-14",
+        "24.249,14",
+        "0,28",
+        "0,56",
+        "-24.249,70",
+        "-24.249,98"
+      ]
+    }
+  ],
+  "identical_chain_digest": "95b938ab9b412a02e37a67d15ded852b98bc17f5c3a7402c298976fac9274b08",
+  "verified": [
+    "current normal generation",
+    "Undo",
+    "Redo",
+    "fresh JSON import"
+  ],
+  "method": "Actual App handler and hex corner geometry through generation-harness. Lake inlet and outlet both verified against source water geometry."
+}
