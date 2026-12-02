@@ -23530,5 +23530,57 @@
       "restoration_performed": false,
       "errors": []
     }
+  },
+  "last_dispatch_sequence": {
+    "started_at": "2026-12-02T07:59:09.054Z",
+    "closed_at": "2026-12-02T08:40:34.210Z",
+    "stages": [
+      {
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-legacy-provenance.json"
+      },
+      {
+        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json"
+      },
+      {
+        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX068-lake.json"
+      },
+      {
+        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX064-coast-d3.json"
+      },
+      {
+        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX069-multiple-regions.json"
+      },
+      {
+        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX065-auto-delta.json"
+      }
+    ],
+    "release": {
+      "task_id": "HX-BL-078",
+      "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-32974e9-release.json",
+      "waiting_for": "owner_release_approval"
+    },
+    "next_reserve": {
+      "task_id": "HX-BL-066",
+      "next_role": "business_analyst",
+      "status": "deferred_by_time_threshold",
+      "remaining_ms": 1114844,
+      "required_strictly_more_than_ms": 1200000
+    },
+    "automation_health": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "checked_at": "2026-12-02T07:59:22.731Z",
+        "status": "checked",
+        "is_enabled": true,
+        "method": "automations.peek"
+      },
+      "end": {
+        "checked_at": "2026-12-02T08:40:32.907Z",
+        "status": "checked",
+        "is_enabled": true,
+        "method": "automations.peek"
+      }
+    }
   }
 }
