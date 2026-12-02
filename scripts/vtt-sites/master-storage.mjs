@@ -1,4 +1,5 @@
 import {encodeRoomSnapshot, SnapshotCapacityError} from './room-snapshot.mjs';
+import {compactPointDescriptions} from '../vtt-preview/room-model.mjs';
 
 const masterFields = ['authorSave', 'detachedMasterRecords'];
 // Base64 keeps each part below the row limit and bounds the statements needed
@@ -22,6 +23,7 @@ function encodeParts(value) {
 
 export async function packMasterStorage(snapshot, previous) {
   const {masterParts: _old, ...room} = snapshot;
+  if (room.pois && room.authorSave) room.pois = compactPointDescriptions(room.pois, room.authorSave);
   const prior = previous?.masterParts ?? {};
   const refs = {...prior};
   const parts = new Map();

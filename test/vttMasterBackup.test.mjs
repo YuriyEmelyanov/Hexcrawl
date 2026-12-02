@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
+import {createHash, randomBytes} from 'node:crypto';
 import test from 'node:test';
 import {
   applyMasterBackup, candidateRoom, confirmedMasterBackup, currentMasterDocument,
-  editedRoom, roomView, withNotesRoomId
+  editedRoom, hydratePointDescriptions, needsPointDescriptions, nextRoom, restoreRoom, roomView,
+  serialiseRoom, withNotesRoomId
 } from '../scripts/vtt-preview/room-model.mjs';
+
+import {hydrateMasterStorage, packMasterStorage} from '../scripts/vtt-sites/master-storage.mjs';
+import {decodeRoomSnapshot, maxSnapshotBytes} from '../scripts/vtt-sites/room-snapshot.mjs';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const icon = '/icons/monastery.svg';
@@ -88,4 +92,82 @@ test('stale, altered, and foreign backups leave the newer room and its pending t
   assert.equal(live.state.proposal, 2);
   assert.deepEqual(live.state.position, newHex);
   assert.equal(live.authorSave.map.gmNotesByHexKey['0,2'], 'detached notes');
+});
+
+test('newer names follow surviving objects, including a point that moved since the backup', async () => {
+  const position = {q:0, r:0};
+  const moved = {q:0, r:1};
+  const movedLocator = 'poi:1:0,1';
+  const sourceId = '80a10b2c-73bd-48ff-9c6a-7cc75058c2cb';
+  const save = makeSave(initial, {}, 'old point name');
+  const name = text => ({ru:text, en:text});
+  save.map.roads = [1, 2].map(id => ({id,segments:[{from:position,to:moved}]}));
+  save.map.vttPoiSourceIds = {[locator]:sourceId};
+  const base = {...keyedRoom(save, 'old point name'),masterKey:'M'.repeat(32),
+    playerPath:'/play/'+'A'.repeat(22),retiredPlayerKeys:[]};
+  const id = base.pois.get('0,0')[0].noteId;
+  const old = {...base, fieldPermissions:{[id]:['name']},visibilityOverrides:{[point.visibilityKey]:'show'}};
+  const backup = await confirmedMasterBackup(old, digest);
+  const changes = {...save,map:{...save.map,
+    roads:[...save.map.roads,{id:3,segments:[{from:position,to:moved}]}],
+    vttPoiSourceIds:{[movedLocator]:sourceId},
+    editorNames:{'road:1':name('First name for a surviving road'),'road:3':name('Later road'),[movedLocator]:name('new point name')}
+  }};
+  const movedPoint = {...point,...moved,visibilityKey:'poi:'+movedLocator+':monastery',authorFields:{name:'new point name'}};
+  const candidate = {...candidateRoom({save:changes,position,routes:[],marks:[],pois:[movedPoint],crossingArtworkVersion:6}, poiPaths),
+    mapDigest:digest(['classic',changes.map])};
+  const live = editedRoom(old,candidate,0,'b'.repeat(36));
+  assert.equal(live.pois.get('0,1')[0].noteId,id);
+  const restored = await applyMasterBackup(live,{snapshot:backup,save,expectedRevision:1,policy:'keep-newer'},digest,poiPaths);
+  const doc = currentMasterDocument(restored.room);
+  assert.deepEqual(doc.save.map.editorNames,{[locator]:name('new point name'),'road:1':name('First name for a surviving road')});
+  assert.deepEqual(doc.detachedRecords,[{kind:'editorNames',key:'road:3',value:name('Later road')}]);
+  assert.deepEqual(roomView(restored.room,false).pois[0].fields,{name:'new point name'});
+});
+
+test('large point descriptions fit in storage and a signed backup without leaking to players', async () => {
+  const description = randomBytes(880_000).toString('base64');
+  const save = makeSave(initial, {'0,0':description}, 'old name');
+  const original = await withNotesRoomId({...keyedRoom(save, 'old name'), masterKey:'M'.repeat(32),
+    playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[], visibilityOverrides:{[point.visibilityKey]:'show'}}, digest);
+  const noteId = original.pois.get('0,0')[0].noteId;
+  const backup = await confirmedMasterBackup(original, digest);
+  assert.equal(JSON.stringify(backup).includes(description), false);
+  assert.equal(backup.recovery.artwork.pois[0].descriptionFromSave, true);
+
+  const packed = await packMasterStorage(serialiseRoom(original));
+  assert.ok(Buffer.byteLength(packed.snapshot) < maxSnapshotBytes);
+  const parts = packed.parts.get('authorSave');
+  assert.ok(parts.length > 1);
+  const row = await decodeRoomSnapshot(packed.snapshot);
+  assert.equal(row.pois[0].descriptionFromSave, true);
+  assert.equal(row.pois[0].authorFields.description, undefined);
+  const stored = {...restoreRoom(row, poiPaths), masterParts:row.masterParts};
+  assert.equal(needsPointDescriptions(stored), true);
+  assert.equal(needsPointDescriptions(stored, roomView(stored, false)), false);
+
+  const db = {prepare: () => ({bind: () => ({all: () => ({
+    results: parts.map((body, part_index) => ({part_index, body}))
+  })})})};
+  const document = await hydrateMasterStorage(db, stored, ['authorSave']);
+  const hydrated = hydratePointDescriptions(document);
+  assert.equal(roomView(hydrated, true).pois[0].fields.description, description);
+  assert.equal(roomView(hydrated, false).pois[0].fields?.description, undefined);
+  const open = await nextRoom(hydrated, {kind:'set-poi-fields', revision:0, noteId, fields:['description'], open:true}, true, {});
+  const exposed = {...stored, fieldPermissions:open.fieldPermissions};
+  const guest = roomView(exposed, false);
+  assert.equal(needsPointDescriptions(exposed, guest), true);
+  const shared = roomView(hydratePointDescriptions(exposed, document.authorSave), false).pois[0];
+  assert.deepEqual(shared.fields, {description});
+  assert.equal('descriptionFromSave' in shared, false);
+
+  const liveSave = makeSave(initial, {'0,0':'new description'}, 'old name');
+  const live = editedRoom(original, keyedRoom(liveSave, 'old name'), 0, 'c'.repeat(36));
+  for (const policy of ['replace-all', 'keep-newer']) {
+    const {room} = await applyMasterBackup(live, {snapshot:backup, save, expectedRevision:1, policy}, digest, poiPaths);
+    const expected = policy === 'replace-all' ? description : 'new description';
+    assert.equal(currentMasterDocument(room).save.map.gmNotesByHexKey['0,0'], expected);
+    assert.equal(roomView(room, true).pois[0].fields.description, expected);
+    assert.equal(roomView(room, false).pois[0].fields?.description, undefined);
+  }
 });

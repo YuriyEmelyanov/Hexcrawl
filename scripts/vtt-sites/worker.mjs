@@ -1,4 +1,4 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {decodeRoomSnapshot} from './room-snapshot.mjs';
@@ -60,9 +60,11 @@ async function access(request, db, masterOnly = false, masterFields = []) {
       const master = await db.prepare('SELECT snapshot FROM vtt_rooms WHERE master_key = ?').bind(masterKey).first();
       if (!master) break;
       const room = await storedRoom(master);
-      if (!masterFields.some(field => room.masterParts?.[field])) return {room, master:true};
-      const hydrated = await hydrateMasterStorage(db, room, masterFields);
-      if (hydrated) return {room:hydrated, master:true};
+      const descriptions = masterFields.includes('pointDescriptions') && needsPointDescriptions(room);
+      const fields = descriptions ? [...new Set([...masterFields, 'authorSave'])] : masterFields;
+      const hydrated = fields.some(field => room.masterParts?.[field])
+        ? await hydrateMasterStorage(db, room, fields) : room;
+      if (hydrated) return {room:descriptions ? hydratePointDescriptions(hydrated) : hydrated, master:true};
       // A replacement can remove the parts between the two reads. Re-read the
       // authoritative row instead of pairing parts from two document versions.
       if (attempt + 1 === maxWriteAttempts) throw new Error('Master document unavailable');
@@ -154,7 +156,7 @@ async function openRoom(request, env, url) {
   if (input.resume === true || input.resolveEdit !== undefined) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const reopen = input.resolveEdit === undefined && input.editRevision === undefined && input.verifyOnly !== true;
-      const current = await access(request, db, true, reopen ? ['authorSave'] : ['detachedMasterRecords']);
+      const current = await access(request, db, true, reopen ? ['authorSave', 'pointDescriptions'] : ['detachedMasterRecords', 'pointDescriptions']);
       if (!current) return json(404, {error: 'Room unavailable'});
       const {room} = current;
       if (input.resolveEdit !== undefined) {
@@ -229,11 +231,24 @@ async function activateRoom(request, db, origin) {
     : json(404, {error: 'Room unavailable'});
 }
 
+async function guestView(db, room, origin) {
+  const view = roomView(room, false, origin);
+  if (!needsPointDescriptions(room, view)) return view;
+  const hydrated = room.authorSave ? room : await hydrateMasterStorage(db, room, ['authorSave']);
+  return hydrated && roomView(hydratePointDescriptions(hydrated), false, origin);
+}
+
 async function roomState(request, db, origin) {
   if (request.method === 'GET') {
     const playerView = new URL(request.url).searchParams.get('view') === 'player';
-    const current = await access(request, db, false, playerView ? [] : ['detachedMasterRecords']);
-    return current ? json(200, roomView(current.room, current.master && !playerView, origin)) : roomUnavailable(request, db);
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const current = await access(request, db, false, playerView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
+      if (!current) return roomUnavailable(request, db);
+      const view = current.master && !playerView ? roomView(current.room, true, origin)
+        : await guestView(db, current.room, origin);
+      if (view) return json(200, view);
+    }
+    return json(503, {error:'Room state unavailable'});
   }
   if (request.method !== 'POST') return json(405, {error: 'Method unavailable'});
   let action;
@@ -244,14 +259,13 @@ async function roomState(request, db, origin) {
     return json(400, {error: 'Invalid action'});
   }
   for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
-    const current = await access(request, db, false, ['detachedMasterRecords']);
+    const current = await access(request, db, false, ['detachedMasterRecords', 'pointDescriptions']);
     if (!current) return roomUnavailable(request, db);
     const {room, master} = current;
     const next = await nextRoom(room, action, master, {newPlayerPath, digestMap});
     if (!next) return json(409, {error: 'Action not applied'});
-    if (await updateRoom(db, room, next)) {
-      return json(200, {ok: true, view: roomView(next, master, origin)});
-    }
+    const view = master ? roomView(next, true, origin) : await guestView(db, next, origin);
+    if (view && await updateRoom(db, room, next)) return json(200, {ok: true, view});
   }
   return json(409, {error: 'Room changed'});
 }

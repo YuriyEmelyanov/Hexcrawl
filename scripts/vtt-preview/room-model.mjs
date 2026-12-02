@@ -313,6 +313,37 @@ function canonicalMasterMap({schema, version, generation, map, counters, ui}) {
   return {schema, version, ...(generation !== undefined && {generation}), map, counters, ui};
 }
 
+// The master document is already stored and exported. Refer to its exact text
+// for matching point descriptions, which can be much larger than the artwork.
+export function compactPointDescriptions(points, save) {
+  const notes = save?.map?.gmNotesByHexKey;
+  if (!notes) return points;
+  return points.map(point => {
+    const {description, ...authorFields} = point.authorFields ?? {};
+    if (description === undefined || notes[key(point)] !== description) return point;
+    return {...point, descriptionFromSave:true, authorFields:Object.keys(authorFields).length ? authorFields : undefined};
+  });
+}
+
+export function needsPointDescriptions(room, guestView) {
+  const visible = guestView && new Set(guestView.pois.map(point => point.noteId));
+  return [...room.pois.values()].some(points => points.some(point => {
+    if (!point.descriptionFromSave || point.authorFields?.description) return false;
+    const id = noteIdOf(point);
+    return !visible || (visible.has(id) && room.fieldPermissions?.[id]?.includes('description'));
+  }));
+}
+
+export function hydratePointDescriptions(room, save = room.authorSave) {
+  if (!needsPointDescriptions(room)) return room;
+  return {...room, pois:new Map([...room.pois].map(([hex, points]) => [hex, points.map(point => {
+    if (!point.descriptionFromSave || point.authorFields?.description) return point;
+    const description = save?.map?.gmNotesByHexKey?.[hex];
+    if (typeof description !== 'string' || !description.trim()) throw new Error('Saved point description unavailable');
+    return {...point, authorFields:{...point.authorFields, description}};
+  })]))};
+}
+
 export async function confirmedMasterBackup(room, digestMap) {
   const snapshot = {
     ...confirmedRoomSnapshot(room),
@@ -324,7 +355,7 @@ export async function confirmedMasterBackup(room, digestMap) {
       fieldPermissions: room.fieldPermissions ?? {},
       pointIdentities: Object.fromEntries([...room.pois.values()].flat()
         .filter(point => point.visibilityKey).map(point => [point.visibilityKey, noteIdOf(point)])),
-      artwork: {cells: [...room.cells.values()], pois: [...room.pois.values()].flat(),
+      artwork: {cells: [...room.cells.values()], pois: compactPointDescriptions([...room.pois.values()].flat(), room.authorSave),
         routes: room.routes, marks: room.marks, masterLines: room.masterLines,
         crossingArtworkVersion: room.crossingArtworkVersion},
       detachedRecords: room.detachedMasterRecords ?? []
@@ -345,31 +376,62 @@ export function currentMasterDocument(room) {
   };
 }
 
+function mapObjectNameKeys(map, room) {
+  const keys = new Set(Object.keys(map.editorNames ?? {}).filter(name =>
+    name.startsWith('rapid:') || name.startsWith('waterfall:')));
+  for (const road of map.roads ?? []) {
+    if (road.segments?.length) keys.add('road:' + road.id);
+  }
+  for (const sea of map.seas ?? []) keys.add('sea:' + sea.id);
+  for (const obstacle of map.obstacles ?? []) keys.add('obstacle:' + obstacle.id);
+  for (const crossing of map.crossings ?? []) keys.add('crossing:' + crossing.key);
+  for (const route of room.routes) {
+    if (route.kind !== 'rapid' || !route.visibilityKey) continue;
+    const [, riverId, edge] = route.visibilityKey.split(':');
+    if (edge) keys.add('rapid:' + riverId + ':' + edge.replace(/d/g,'.').replace(/_/g,'|'));
+  }
+  const waterfalls = room.marks.filter(mark => mark.kind === 'waterfall');
+  for (const river of map.rivers ?? []) {
+    for (const vertex of river.vertexPath ?? []) {
+      if (waterfalls.some(mark => Math.hypot(mark.x - vertex.x, mark.y - vertex.y) < 1e-7)) {
+        keys.add('waterfall:' + vertex.key);
+      }
+    }
+  }
+  return keys;
+}
+
+function pointNamesByLocator(room) {
+  return new Map([...room.pois.values()].flat().filter(point => point.visibilityKey)
+    .map(point => [pointSourceLocator(point.visibilityKey), noteIdOf(point)]));
+}
+
 function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached) {
   const next = {...savedMap};
   const latest = liveRoom.authorSave.map;
   const detached = new Map(firstDetached.map(record => [record.kind + ':' + record.key, record]));
-  const oldPoints = new Map([...restoredRoom.pois.values()].flat().filter(p => p.visibilityKey)
-    .map(p => [p.visibilityKey.slice(4, p.visibilityKey.lastIndexOf(':')), noteIdOf(p)]));
-  const livePoints = new Map([...liveRoom.pois.values()].flat().filter(p => p.visibilityKey)
-    .map(p => [p.visibilityKey.slice(4, p.visibilityKey.lastIndexOf(':')), noteIdOf(p)]));
-  const acceptedNames = new Set();
+  const restoredPointLocators = new Map([...pointNamesByLocator(restoredRoom)].map(([locator, id]) => [id, locator]));
+  const livePointIds = pointNamesByLocator(liveRoom);
+  const oldObjects = mapObjectNameKeys(savedMap, restoredRoom);
+  const liveObjects = mapObjectNameKeys(latest, liveRoom);
+  const namesTransferred = new Set();
   for (const kind of ['gmNotesByHexKey', 'editorNames']) {
     const values = {...savedMap[kind]};
     for (const [locator, value] of Object.entries(latest[kind] ?? {})) {
-      if (JSON.stringify(value) === JSON.stringify(values[locator])) continue;
       const point = locator.startsWith('poi:') || locator.startsWith('waterPoi:');
-      const belongs = kind === 'gmNotesByHexKey' ? restoredRoom.cells.has(locator)
-        : point ? oldPoints.has(locator) && oldPoints.get(locator) === livePoints.get(locator)
-        : Object.hasOwn(values, locator);
-      if (belongs) {
-        values[locator] = value;
-        if (kind === 'editorNames') acceptedNames.add(locator);
+      const sameLocation = kind === 'gmNotesByHexKey' ? restoredRoom.cells.has(locator)
+        : !point && oldObjects.has(locator) && liveObjects.has(locator);
+      const target = sameLocation ? locator :
+        kind === 'editorNames' && point ? restoredPointLocators.get(livePointIds.get(locator)) : undefined;
+      if (target !== undefined) {
+        if (JSON.stringify(value) === JSON.stringify(values[target])) continue;
+        values[target] = value;
+        if (kind === 'editorNames') namesTransferred.add(target);
       } else detached.set(kind + ':' + locator, {kind, key:locator, value});
     }
     if (Object.keys(values).length) next[kind] = values;
   }
-  return {map:next, detachedMasterRecords:[...detached.values()], acceptedNames};
+  return {map:next, detachedMasterRecords:[...detached.values()], namesTransferred};
 }
 
 export async function applyMasterBackup(room, request, digestMap, poiPaths) {
@@ -387,20 +449,20 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
 
   const state = {position:confirmed.position, revision:room.state.revision + 1, rotated:confirmed.rotated,
     mapMode:confirmed.mapMode, proposal:null};
-  const restored = restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
+  const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, mapMemory:recovery.mapMemory,
-    visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths);
+    visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths), save);
   let map = save.map;
   let detachedMasterRecords = recovery.detachedRecords ?? [];
   if (policy === 'keep-newer') {
     const merged = mergeNewerMasterRecords(map, room, restored, [...detachedMasterRecords, ...(room.detachedMasterRecords ?? [])]);
     ({map, detachedMasterRecords} = merged);
     const currentPoints = new Map([...room.pois.values()].flat().map(point => [noteIdOf(point), point]));
-    restored.pois = new Map([...restored.pois].map(([hex, points]) => [hex, points.map(point => {
-      const locator = point.visibilityKey?.slice(4, point.visibilityKey.lastIndexOf(':'));
+    restored.pois = new Map([...restored.pois].map(([hex, points]) => [hex, points.map(({descriptionFromSave: _previousDescription, ...point}) => {
+      const locator = pointSourceLocator(point.visibilityKey);
       const current = currentPoints.get(noteIdOf(point));
-      const name = current && merged.acceptedNames.has(locator) ? current.authorFields?.name : point.authorFields?.name;
+      const name = current && merged.namesTransferred.has(locator) ? current.authorFields?.name : point.authorFields?.name;
       const authorFields = readPointFields({name, description:map.gmNotesByHexKey?.[hex]});
       return {...point, authorFields};
     })]));
@@ -526,13 +588,14 @@ function readPois(supplied, cells, paths, descriptions, sourceIds) {
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
+    const descriptionFromSave = descriptions === undefined && point.descriptionFromSave === true;
     const authorFields = readPointFields(descriptions === undefined ? point.authorFields
       : {name:point.authorFields?.name, description:descriptions[key]});
     const source = sourceIds === undefined ? point.sourceId : sourceIds[pointSourceLocator(visibilityKey)];
     const sourceId = typeof source === 'string' && pointSourceIdPattern.test(source) ? source : undefined;
     const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
       ? point.noteId : undefined;
-    atHex.push({q, r, icon, fill, ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;
