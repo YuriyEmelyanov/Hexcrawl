@@ -4105,16 +4105,16 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "next_step": "Реализовать F3.1 от опубликованного PR №525. Начать с карточки монастыря и личной заметки с повторным входом, затем добавить JSON игрока и оба варианта восстановления старого JSON мастера.",
+      "next_step": "Реализовать полный приватный снимок мастера и оба явных варианта восстановления старого JSON по F3-R03–R05. Повторить на той же карте F3-AC03 и F3-AC05, затем передать полный F3.1 на независимую приёмку.",
       "approved_at": "2026-11-26T10:33:08.573Z",
-      "updated_at": "2026-12-02T13:25:55.796Z",
+      "updated_at": "2026-12-02T14:43:16.893Z",
       "stage_id": "VTT-RELEASE-2",
       "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
       "draft_spec_version": "D2.1",
       "ui_preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/mixed-selection-v2.png",
       "ui_preview_version": "v2",
       "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
-      "execution_state": "vtt_release_3_spec_ready",
+      "execution_state": "vtt_release_3_programmer_continuation_ready",
       "interview_status": "deferred_by_owner_for_current_release",
       "interview_completed": true,
       "ui_preview_status": "prepared_for_current_chat",
@@ -4195,13 +4195,13 @@
             9,
             15
           ],
-          "state": "awaiting_owner_answers",
+          "state": "implementation_checkpoint",
           "acceptance": [
             "VTT-AC05",
             "VTT-AC06",
             "VTT-AC11"
           ],
-          "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-vtt3-owner-decisions.json",
+          "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-master-json-continuation.json",
           "baseline_sha": "fd1f90173679a018833c9618a471d9d66241790c",
           "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.1.md",
           "draft_spec_version": "D3.1",
@@ -4212,7 +4212,10 @@
             "VTT3-Q02",
             "VTT3-Q03"
           ],
-          "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729"
+          "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+          "draft_pr": 526,
+          "head_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
+          "release_authorized": false
         }
       ],
       "forecast": {
@@ -4447,7 +4450,7 @@
       "score_model_version": "1.3-rc8",
       "current_candidate_score_update_status": "completed",
       "preliminary_score_delta": 0,
-      "next_step_authorization": "owner_directed_F3.1",
+      "next_step_authorization": "existing_approved_F31_scope",
       "owner_sites_publication_and_audience_pending": false,
       "confirmed_publication_blocker": "HX078-PRODUCTION-TLS-AND-BUNDLE-NOT-CURRENT",
       "visible_progress": "Выпуск 1 опубликован из main. Учёт PR №522 и №523 закрыт по действующей модели.",
@@ -4478,7 +4481,7 @@
       "availability_blocker": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
       "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
       "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F31-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-master-json-continuation.json",
       "latest_sites_resume_review": {
         "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
         "result_ref": "agent-work/results/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
@@ -6358,7 +6361,7 @@
         "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-D3.1.md",
         "open_question_ids": [],
         "preview_ref": "agent-work/evidence/HX-BL-078/vtt-release-3/D3.0-card-journal.svg",
-        "status": "final_spec_ready",
+        "status": "implementation_in_progress",
         "draft_spec_version": "D3.1",
         "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
         "preview_version": "D3.0",
@@ -6369,7 +6372,10 @@
         "final_spec_version": "F3.1",
         "implementation_authorized": true,
         "publication_authorized": false,
-        "ui_preview_pending": true
+        "ui_preview_pending": true,
+        "programmer_checkpoint_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
+        "head_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
+        "pr": 526
       },
       "post_release_ux": {
         "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-PR524-ui-corrections.json",
