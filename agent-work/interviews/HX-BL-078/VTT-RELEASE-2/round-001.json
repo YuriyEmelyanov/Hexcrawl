@@ -6,7 +6,7 @@
   "draft_spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-D2.1.md",
   "final_independent_scope_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.0.md",
   "parent_decision_ref": "agent-work/interviews/HX-BL-078/VTT-FIRST/decisions.json#VTT-Q05",
-  "status": "terrain_height_confirmed_boundary_line_pending",
+  "status": "terrain_rule_confirmed",
   "questions": [
     {
       "question_id": "VTT2-Q01",
@@ -66,7 +66,7 @@
         "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-terrain-equal-height.json"
       },
       "selected_option_id": "B",
-      "status": "partially_answered",
+      "status": "answered",
       "previous_answer_source": {
         "kind": "owner_chat",
         "date": "2026-12-01",
@@ -74,15 +74,20 @@
         "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json"
       },
       "confirmed_rule": "Промежуточный гекс закрывает обзор на цель, если его высота равна высоте цели или выше неё. Промежуточный гекс ниже цели сам по себе обзор не закрывает.",
-      "remaining_decision": "Как трактовать две равноценные линии обзора по границе гексов, если одна перекрыта, а другая свободна."
+      "boundary_owner_answer": "По вопросу - оставь цель видимой.",
+      "boundary_answer_source": {
+        "kind": "owner_chat",
+        "date": "2026-12-02",
+        "channel": "current_task_chat",
+        "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-terrain-boundary-visible.json"
+      },
+      "boundary_rule": "Если на границе гексов есть две равноценные линии обзора, цель в пределах дальности видна, пока хотя бы одна линия свободна. Цель скрыта рельефом, когда перекрыты обе линии."
     }
   ],
-  "open_question_ids": [
-    "VTT2-Q02"
-  ],
+  "open_question_ids": [],
   "independent_scope_authorized": "VTT2-R01–R06, VTT-AC04/06/07",
   "created_at": "2026-12-01T20:04:48.569Z",
   "presentation_status": "presented_in_owner_chat",
   "deferred_question_ids": [],
-  "updated_at": "2026-12-02T10:45:27.985Z"
+  "updated_at": "2026-12-02T18:55:55.764Z"
 }
