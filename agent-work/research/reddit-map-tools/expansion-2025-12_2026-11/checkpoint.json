@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T13:44:32.227Z",
+  "as_of": "2026-12-02T13:46:27.856Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -765,13 +765,16 @@
       "prior_period_source_partial": true,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-003151.json",
-      "new_period_status": "november_archive_partial_source_timeout",
+      "new_period_status": "november_archive_partial_connect_tunnel_403",
       "previous_staged_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-003151.json",
       "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-coverage.json",
       "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-evidence.json",
       "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-comparison.json",
       "accepted_pairs_in_november_available": 0,
-      "status_detail": "Получено и проверено 595 постов и 199 комментариев; точные курсоры сохранены, остаток не закрыт из-за ошибки источника."
+      "status_detail": "Получено и проверено 595 постов и 199 комментариев; точные курсоры сохранены, остаток не закрыт из-за ошибки источника.",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json",
+      "posts_resume_before_epoch": 1794477007,
+      "comments_resume_before_epoch": 1796067455
     },
     {
       "subreddit": "DMAcademy",
@@ -1013,13 +1016,16 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-133357-comparison.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-evidence.json",
-    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-comparison.json"
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-comparison.json"
   ],
   "next": {
-    "queue": 27,
-    "subreddit": "imaginarymaps",
-    "procedure": "Resume the exact deferred November cursors; after a source error continue down the deferred queue; keep r/DnD last.",
-    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json"
+    "queue": 28,
+    "subreddit": "DMAcademy",
+    "procedure": "Try the next deferred community; keep r/imaginarymaps exact cursors and keep r/DnD last.",
+    "resume_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json"
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
@@ -1311,8 +1317,8 @@
       }
     ]
   },
-  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-evidence.json",
-  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-comparison.json",
+  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-evidence.json",
+  "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
   "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
@@ -1491,11 +1497,10 @@
       }
     },
     "imaginarymaps": {
-      "status": "archive_partial_timeout",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-coverage.json",
+      "status": "archive_partial_connect_tunnel_403",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json",
       "posts_resume_before_epoch": 1794477007,
       "comments_resume_before_epoch": 1796067455,
-      "after_epoch": 1793491199,
       "cause_status": "unknown"
     },
     "DMAcademy": {
@@ -1560,7 +1565,7 @@
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json"
   },
   "latest_small_communities_summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-small-communities-123028-summary.json",
-  "latest_imaginarymaps_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-124204-coverage.json",
+  "latest_imaginarymaps_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume-134539-coverage.json",
   "latest_next_available_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
   "latest_dungeonmasters_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-coverage.json",
   "latest_foundryvtt_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-foundryvtt-130136-coverage.json",
