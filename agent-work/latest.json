@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-02-reviewer-HX078-32974e9",
+  "run_id": "2026-12-02-programmer-HX078-publish-PR524",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "release_2_accepted_awaiting_owner_publication",
+  "status": "release_2_published_score_update_pending",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,14 +58,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
-  "next_role": null,
+  "current_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F2.1",
-  "result_path": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
+  "result_path": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Ожидается отдельное разрешение владельца выпустить PR №524 на 32974e9. После разрешения программист сверяет принятый пакет и публикует только этот SHA по правилу main-only.",
+  "next_step": "Проверяющему сверить опубликованный PR №524 с принятой сборкой и учесть выпуск по 1.3-rc8.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -154,7 +154,7 @@
       "source": "Идентичные Git-деревья принятого SHA и squash-коммита"
     }
   },
-  "score_update_status": "completed",
+  "score_update_status": "pending",
   "score_update_task_id": "HX-BL-078",
   "score_update_release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
@@ -172,13 +172,13 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T08:23:03.835Z",
+      "checked_at": "2026-12-02T08:42:47.654Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
     },
     "end": {
-      "checked_at": "2026-12-02T08:29:41.136Z",
+      "checked_at": "2026-12-02T08:49:29.110Z",
       "status": "checked",
       "is_enabled": true,
       "method": "automations.peek"
@@ -623,11 +623,11 @@
     "score_update_awarded_points": 0
   },
   "score_update_responsible": "reviewer",
-  "merge_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "merge_sha": "fd1f90173679a018833c9618a471d9d66241790c",
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 520,
-  "last_material_result_path": "agent-work/results/2026-12-02-analyst-reserve-HX065-auto-delta.json",
+  "last_material_result_path": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -793,7 +793,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T08:30:48.550Z",
+  "updated_at": "2026-12-02T08:50:15.526Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1057,7 +1057,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/production.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1434,7 +1434,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-32974e9-release.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR524-score-review.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2257,7 +2257,7 @@
   },
   "full_editor_ready": false,
   "current_task_score_assessment_status": "accepted_pre_release",
-  "published": false,
+  "published": true,
   "main_changed": false,
   "ui_actual": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -2307,7 +2307,7 @@
     "score_update_handoff_ref": "agent-work/handoffs/2026-11-06-PR490-release-score.json",
     "full_editor_ready": false
   },
-  "release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "release_sha": "fd1f90173679a018833c9618a471d9d66241790c",
   "score_update_handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-score-PR522-523-release-2-analyst.json",
   "latest_feedback_event": {
     "feedback_id": "HX-FB-014",
@@ -5531,7 +5531,7 @@
     "score_update_result_ref": "agent-work/results/2026-11-06-strategist-score-PR491.json",
     "score_update_awarded_points": 0
   },
-  "current_package_published": false,
+  "current_package_published": true,
   "latest_PR491_score": {
     "task_id": "HX-BL-023",
     "feedback_id": "HX-FB-010",
@@ -6009,7 +6009,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-publish-PR524.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6445,7 +6445,7 @@
   },
   "published_scope": "VTT · первый выпуск",
   "public_book_corpus_approval_scope": "Only exact72MC1 corpus/tree98970e; NATURE2/other corpora excluded",
-  "previous_run_id": "2026-12-02-programmer-HX078-legacy-provenance",
+  "previous_run_id": "2026-12-02-reviewer-HX078-32974e9",
   "next_role_after_approval": "business_analyst",
   "latest_MC1_EN_intake": {
     "schema_version": 1,
@@ -6812,7 +6812,7 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-editor-minimum-continue.json",
-  "role": "reviewer",
+  "role": "programmer",
   "latest_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
   "checks": {
     "exact_ci": {
@@ -7110,7 +7110,7 @@
     }
   },
   "overview_owner_direction_ref": "agent-work/proposals/2026-11-09-hex-scale-owner-direction.json",
-  "previous_result_ref": "agent-work/results/2026-12-02-programmer-HX078-legacy-provenance.json",
+  "previous_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
   "last_strategy_queue_extension": {
     "run_id": "2026-11-09T0304-strategist-BASE1-proposal",
     "result_ref": "agent-work/results/2026-11-09T0304-strategist-BASE1-proposal.json",
@@ -7853,7 +7853,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-32974e9-release.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-publish-PR524-score-review.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8302,7 +8302,7 @@
       "Update existing PR496 only after coherent implementation; independent combined review+score_assessment1.2; separate owner publication gate."
     ]
   },
-  "pr_draft": true,
+  "pr_draft": false,
   "latest_DETAIL1_marker_extent": {
     "run_id": "2026-11-10T0800-programmer-HX-BL-051-marker-extent",
     "head_sha": "a4e8a484efcdf1bd8c38efb9e37a22c4e39a9dd9",
@@ -10111,7 +10111,7 @@
   },
   "latest_PR496_CI_retry_claim_ref": "agent-work/claims/2026-11-11T1803-programmer-PR496-CI-retry.json",
   "next_actor": "programmer",
-  "publication_authorized": false,
+  "publication_authorized": true,
   "previous_root_release_approval_before_PR496": {
     "task_id": "HX-BL-054",
     "stage_id": "PF2-BATCH1",
@@ -10508,7 +10508,7 @@
     "release_approved": false,
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-unified-grid-correction.json"
   },
-  "completed_claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-32974e9.json",
+  "completed_claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-publish-PR524.json",
   "actual_UI": {
     "head_sha": "3344159406c3619bc3903e7185f7b0a5c4d13de5",
     "shown_in_chat": true,
@@ -13541,7 +13541,7 @@
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
   "result_commit": "6a716c8b7f508a3fea6332128d1027ecc4fc3cc3",
-  "score_update_pending": false,
+  "score_update_pending": true,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -13596,7 +13596,7 @@
     "old_queues_superseded": true,
     "updated_at": "2026-11-15T20:46:38.231Z"
   },
-  "execution_state": "release_2_accepted_awaiting_owner_publication",
+  "execution_state": "release_2_published_score_update_pending",
   "latest_PR503_score": {
     "result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json",
     "release_sha": "b7d0a5637ac5980efc8b91ed425dd7bab5577c8f",
@@ -14601,10 +14601,10 @@
   ],
   "task_status": "release_2_accepted_awaiting_owner_publication",
   "current_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-scoped-F21.json",
-  "result_commit_sha": "6a716c8b7f508a3fea6332128d1027ecc4fc3cc3",
+  "result_commit_sha": "31ee3bc0a7de643f0212611a3b40c2bfff072add",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
-  "execution_lock_generation": 1350,
+  "execution_lock_generation": 1361,
   "execution_lock_released": true,
   "acceptance_trace_ref": "agent-work/evidence/HX-BL-021-F1/review-7b6f908/review.json",
   "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
@@ -16079,7 +16079,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "execution_lock_release_commit": "f5f5866ecc05a1dd31481a29a0231995c6f89e94",
+  "execution_lock_release_commit": "c71a218c9448492089193eb196034b8896c0a4c3",
   "ci_checkout": "e5a1f57c7ea8f45a4c61a06a5a39c50ba8d59b55",
   "measurements_ref": "agent-work/results/2026-11-22T2258-reviewer-HX061.json",
   "visual_ref": "agent-work/evidence/HX-BL-061-F1/a9253b2/bridge-mouth.jpg",
@@ -17492,7 +17492,7 @@
     "publication_approved": false,
     "note": "Legacy PF2 handoff absent from the canonical backlog. Preserve its evidence and historical approval outside the ready execution queue."
   },
-  "last_run_role": "reviewer",
+  "last_run_role": "programmer",
   "last_full_daily_summary_date": "2026-11-30",
   "last_full_daily_summary_ref": "agent-work/results/2026-11-30-daily-summary.md",
   "latest_strategy_coordination": {
@@ -20213,7 +20213,7 @@
   "integration_review_completed": false,
   "integration_review_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
   "integration_review_sha": null,
-  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "main_sha": "fd1f90173679a018833c9618a471d9d66241790c",
   "latest_HX_BL_078_integration_review": {
     "task_id": "HX-BL-078",
     "stage_id": "VTT-FIRST",
@@ -23584,5 +23584,12 @@
         "method": "automations.peek"
       }
     }
+  },
+  "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
+  "latest_release_2_publication": {
+    "release_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_7e17815d8cac819181b9407ad4726073",
+    "deployment_id": "appgdep_6b0fdb684f488191a5dbf871009b554a",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/production.json"
   }
 }
