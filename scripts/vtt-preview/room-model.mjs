@@ -1,6 +1,6 @@
 import {applyAction, directions, isProposedRoute, mapCells, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
-import {mergeMemory, updateMemory} from './map-memory.mjs';
+import {forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
 
@@ -41,7 +41,10 @@ export function editedRoom(room, candidate, revision, editId) {
   const allowed = visibilityTargets(candidate);
   const visibilityOverrides = room.visibilityOverrides &&
     Object.fromEntries(Object.entries(room.visibilityOverrides).filter(([key]) => allowed.has(key)));
-  return remember({...room, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
+  const removedHidden = new Set(Object.entries(room.visibilityOverrides ?? {})
+    .filter(([target, mode]) => mode === 'hide' && !allowed.has(target)).map(([target]) => target));
+  const mapMemory = forgetHiddenTargets(room.mapMemory, removedHidden);
+  return remember({...room, mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells, routes: candidate.routes, marks: candidate.marks,
     pois: candidate.pois, masterLines: candidate.masterLines, mapDigest: candidate.mapDigest,
     crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId,
     state: {...room.state, rotated: candidate.state.rotated, revision: revision + 1}}, room.state.position, shownTargets(room));

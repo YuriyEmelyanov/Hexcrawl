@@ -16106,7 +16106,11 @@ export function App() {
     void refresh();
     return () => { controller.abort(); clearTimeout(retry); };
   }, [vttKey]);
-  const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave}>();
+  const vttPendingImport = useRef<{save: HexcrawlSaveData; layer: VttMasterSave; revision: number}>();
+  const [vttImportUpgrade, setVttImportUpgrade] = useState<{
+    pending: NonNullable<typeof vttPendingImport.current>;
+    snapshot: VttRoomSnapshot;
+  }>();
   const [vttExportFailed, setVttExportFailed] = useState(false);
   const vttNativeSave = (save: ReturnType<typeof createSaveData>): ReturnType<typeof createSaveData> => {
     const grid = save.map.physicalGrid;
@@ -16225,15 +16229,17 @@ export function App() {
   };
 
   const requestVttRoom = (url: string, save: HexcrawlSaveData, position: AxialHex, masterKey?: string,
-    {verifyOnly, editRevision, editBase, editId}: {verifyOnly?: boolean; editRevision?: number; editBase?: string; editId?: string} = {}) =>
+    {verifyOnly, editRevision, editBase, editId, signal}: {
+      verifyOnly?: boolean; editRevision?: number; editBase?: string; editId?: string; signal?: AbortSignal;
+    } = {}) =>
     fetch(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
-      ...(editRevision !== undefined ? {signal: AbortSignal.timeout(8000)} : {}),
+      signal: signal ?? (editRevision !== undefined || verifyOnly ? AbortSignal.timeout(8000) : undefined),
       body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
-        editRevision, editBase, editId,
+        editRevision, editBase, editId, crossingArtworkVersion: 5,
         ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
-        crossingArtworkVersion: 5, routes: captureVttRoutes(), marks: captureVttMarks(),
+        routes: captureVttRoutes(), marks: captureVttMarks(),
         pois: captureVttPois(), masterLines: captureVttMasterLines()
       })})
     });
@@ -16654,11 +16660,20 @@ export function App() {
     }
   };
 
-  const resumeImportedVtt = async (save: HexcrawlSaveData, layer: VttMasterSave) => {
-    if (!vttPreview) return;
+  const resumeImportedVtt = async () => {
+    const pending = vttPendingImport.current;
+    if (!vttPreview || !pending) return;
+    const {save, layer, revision} = pending;
+    const isCurrent = () => vttPendingImport.current === pending && documentRevision.current === revision;
+    if (!isCurrent()) {
+      vttPendingImport.current = undefined;
+      setVttLaunchStatus('invalid-save');
+      return;
+    }
     setVttLaunchStatus('pending');
     try {
       const response = await requestVttRoom(vttPreview.url, save, layer.snapshot.position, layer.masterKey, {verifyOnly:true});
+      if (!isCurrent()) return;
       if ([400, 401, 403, 404, 409].includes(response.status)) {
         vttPendingImport.current = undefined;
         await writeVttMapDraft(vttPreview.url, save).catch(() => setVttCacheStatus('write-error'));
@@ -16666,22 +16681,76 @@ export function App() {
         return;
       }
       if (!response.ok) throw new Error('Room unavailable');
-      const {masterPath, snapshot} = await response.json();
+      const {masterPath, snapshot, artworkUpgradeNeeded} = await response.json();
       if (masterPath !== '/master#' + layer.masterKey || !isVttSnapshot(snapshot)) throw new Error('Unexpected master room');
-
-      await saveConfirmedVtt(layer.masterKey, snapshot);
-      const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
-      const version = 'mapVersion' in snapshot && typeof snapshot.mapVersion === 'string' ? snapshot.mapVersion : undefined;
-      await cacheVttMap(aligned, layer.masterKey, undefined, 'explicit', snapshot.revision, version);
-      setIsMapRotated(snapshot.rotated);
-      vttPendingImport.current = undefined;
-      attachVttRoom(layer.masterKey);
-      setVttImportIsOlder(snapshot.revision > layer.snapshot.revision);
-      setVttLaunchStatus('idle');
+      if (!isCurrent()) return;
+      if (artworkUpgradeNeeded === true) {
+        setIsMapRotated(snapshot.rotated);
+        setVttImportUpgrade({pending, snapshot});
+        return;
+      }
+      await finishImportedVtt(save, layer, snapshot, isCurrent);
     } catch {
-      setVttLaunchStatus('restore-unavailable');
+      if (vttPendingImport.current === pending) setVttLaunchStatus('restore-unavailable');
     }
   };
+
+  const finishImportedVtt = async (save: HexcrawlSaveData, layer: VttMasterSave, snapshot: VttRoomSnapshot,
+    isCurrent: () => boolean, restoredRevision = snapshot.revision) => {
+    if (!isCurrent()) return;
+    await saveConfirmedVtt(layer.masterKey, snapshot);
+    if (!isCurrent()) return;
+    const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
+    const version = 'mapVersion' in snapshot && typeof snapshot.mapVersion === 'string' ? snapshot.mapVersion : undefined;
+    await cacheVttMap(aligned, layer.masterKey, isCurrent, 'explicit', snapshot.revision, version);
+    if (!isCurrent()) return;
+    setIsMapRotated(snapshot.rotated);
+    vttPendingImport.current = undefined;
+    attachVttRoom(layer.masterKey);
+    setVttImportIsOlder(restoredRevision > layer.snapshot.revision);
+    setVttLaunchStatus('idle');
+  };
+
+  useEffect(() => {
+    if (!vttPreview || !vttImportUpgrade || !renderDetails || isImporting ||
+      isMapRotated !== vttImportUpgrade.snapshot.rotated) return;
+    const {pending, snapshot} = vttImportUpgrade;
+    const {save, layer, revision} = pending;
+    const isCurrent = () => vttPendingImport.current === pending && documentRevision.current === revision;
+    if (renderedDocumentRevision !== revision || !isCurrent()) {
+      setVttImportUpgrade(undefined);
+      if (vttPendingImport.current === pending) {
+        vttPendingImport.current = undefined;
+        setVttLaunchStatus('invalid-save');
+      }
+      return;
+    }
+    // The imported editor SVG has committed. Resume rechecks the exact map
+    // digest before replacing legacy artwork in the existing live room.
+    setVttImportUpgrade(undefined);
+    importInFlight.current = true;
+    setIsImporting(true);
+    const upgrade = async () => {
+      try {
+        const resume = await requestVttRoom(vttPreview.url, save, snapshot.position, layer.masterKey,
+          {signal:AbortSignal.timeout(8000)});
+        if (!resume.ok) throw new Error('Unable to upgrade room artwork');
+        if (!isCurrent()) return;
+        const verify = await requestVttRoom(vttPreview.url, save, snapshot.position, layer.masterKey, {verifyOnly:true});
+        if (!verify.ok) throw new Error('Unable to verify room artwork');
+        const restored = await verify.json();
+        if (restored.masterPath !== '/master#' + layer.masterKey || restored.artworkUpgradeNeeded !== false ||
+          !isVttSnapshot(restored.snapshot)) throw new Error('Unexpected artwork upgrade');
+        await finishImportedVtt(save, layer, restored.snapshot, isCurrent, snapshot.revision);
+      } catch {
+        if (vttPendingImport.current === pending) setVttLaunchStatus('restore-unavailable');
+      } finally {
+        importInFlight.current = false;
+        setIsImporting(false);
+      }
+    };
+    void upgrade();
+  }, [vttImportUpgrade, renderDetails, isImporting, isMapRotated, renderedDocumentRevision]);
 
   const loadLatestVttMap = async () => {
     if (!vttPreview || !vttKey || !vttView || vttCommand.current || mutationBlocked()) return;
@@ -16906,8 +16975,8 @@ export function App() {
         if (launchSaved) setVttCacheStatus('restored');
         if (launchStatus === 'unavailable') setVttLaunchStatus('room-check-unavailable');
         if (staged) {
-          vttPendingImport.current = {save: saved, layer: staged.layer};
-          await resumeImportedVtt(saved, staged.layer);
+          vttPendingImport.current = {save: saved, layer: staged.layer, revision: documentRevision.current};
+          await resumeImportedVtt();
         }
       } catch {
         if (!cancelled) setVttCacheStatus('restore-error');
@@ -16945,6 +17014,7 @@ export function App() {
       vttStagedRoom.current = undefined;
       vttRecoveryTarget.current = undefined;
       vttPendingImport.current = undefined;
+      setVttImportUpgrade(undefined);
       setVttLaunchStatus('idle');
       setVttExportFailed(false);
       trackGoal('import_json');
@@ -16957,9 +17027,9 @@ export function App() {
             return;
           }
           const nativeSave = vttNativeSave(save);
-          vttPendingImport.current = {save: nativeSave, layer: vttMaster};
+          vttPendingImport.current = {save: nativeSave, layer: vttMaster, revision: documentRevision.current};
           await writeVttMapDraft(vttPreview.url, {save: nativeSave, vttMaster}).catch(() => setVttCacheStatus('write-error'));
-          await resumeImportedVtt(nativeSave, vttMaster);
+          await resumeImportedVtt();
         }
       }
     } catch(error) {
@@ -19644,7 +19714,7 @@ export function App() {
               if (!pending || importInFlight.current) return;
               importInFlight.current = true;
               setIsImporting(true);
-              void resumeImportedVtt(pending.save, pending.layer).finally(() => {
+              void resumeImportedVtt().finally(() => {
                 importInFlight.current = false;
                 setIsImporting(false);
               });

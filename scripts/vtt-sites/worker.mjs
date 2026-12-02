@@ -141,7 +141,8 @@ async function openRoom(request, env, url) {
         return json(409, {code: 'different-map', error: 'The room belongs to another map'});
       }
       if (input.verifyOnly === true) {
-        return json(200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room)});
+        return json(200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room),
+          artworkUpgradeNeeded: legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion});
       }
       // An intervening proposal may have changed the revision. Rebuild the
       // artwork update from the latest room so the pending move survives.

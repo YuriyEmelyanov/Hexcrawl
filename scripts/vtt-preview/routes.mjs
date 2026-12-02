@@ -260,48 +260,73 @@ function clipSegment(a, b, polygon) {
   return samePoint(first, last) ? null : [first, last];
 }
 
-export function routesAt(routes, position, visibleMarks) {
-  const polygon = hexPolygon(position);
-  const visible = [];
-  const crossings = new Set(visibleMarks.filter(mark => mark.kind !== 'waterfall')
-    .map(({kind, x, y}) => `${kind}:${x},${y}`));
-  for (const route of routes) {
-    if (route.crossing) {
-      const kind = route.kind === 'rail' ? 'bridge' : route.kind === 'ferry' ? 'ferry' : 'ford';
-      if (crossings.has(`${kind}:${route.crossing.join(',')}`)) visible.push(route);
-      continue;
-    }
-    // Short river symbols belong to their anchor on the current hex edge.
-    // Their strokes can overlap the adjoining hex, as in the editor.
-    if (route.kind === 'rapid' || route.kind === 'river-arrow') {
-      const [[x1, y1], [x2, y2]] = route.points;
-      if (containsPoint(polygon, (x1 + x2) / 2, (y1 + y2) / 2)) visible.push(route);
-      continue;
-    }
-    const dashed = route.kind === 'trail' && !route.solid;
-    let dashOffset = trailInitialDashOffset;
-    let current = null;
-    for (let i = 1; i < route.points.length; i++) {
-      const from = route.points[i - 1], to = route.points[i];
-      const section = clipSegment(from, to, polygon);
-      const segmentOffset = dashOffset;
-      if (dashed) dashOffset = (dashOffset + distance(from, to)) % trailDashPeriod;
-      if (!section) {
-        current = null;
-        continue;
-      }
-      const [first, last] = section;
-      if (current && samePoint(current.at(-1), first) && (!dashed || samePoint(from, first))) {
-        current.push(last);
-      } else {
+function routeSections(route, sections) {
+  const result = [];
+  const dashed = route.kind === 'trail' && !route.solid;
+  let dashOffset = route.dashOffset ?? trailInitialDashOffset;
+  let current = null;
+  for (let i = 1; i < route.points.length; i++) {
+    const from = route.points[i - 1], to = route.points[i];
+    const segmentOffset = dashOffset;
+    if (dashed) dashOffset = (dashOffset + distance(from, to)) % trailDashPeriod;
+    const parts = sections(from, to);
+    for (const [first, last] of parts) {
+      if (current && samePoint(from, first) && samePoint(current.at(-1), first)) current.push(last);
+      else {
         current = [first, last];
         // Retain only the phase needed to draw the allowed stroke.
         const phase = dashed ? (segmentOffset + distance(from, first)) % trailDashPeriod : undefined;
-        visible.push({...route, points: current, ...(Number.isFinite(phase) ? {dashOffset: phase} : {})});
+        result.push({...route, points: current, ...(Number.isFinite(phase) ? {dashOffset: phase} : {})});
       }
     }
+    if (!parts.length || !samePoint(parts.at(-1)[1], to)) current = null;
   }
-  return visible;
+  return result;
+}
+
+// Short river symbols belong to their anchor on the hex edge, like crossings.
+function symbolAnchor(route) {
+  if (route.kind !== 'rapid' && route.kind !== 'river-arrow') return;
+  const [[x1, y1], [x2, y2]] = route.points;
+  return [(x1 + x2) / 2, (y1 + y2) / 2];
+}
+
+export function routesAt(routes, position, visibleMarks) {
+  const polygon = hexPolygon(position);
+  const crossings = new Set(visibleMarks.filter(mark => mark.kind !== 'waterfall')
+    .map(({kind, x, y}) => `${kind}:${x},${y}`));
+  return routes.flatMap(route => {
+    if (route.crossing) {
+      const kind = route.kind === 'rail' ? 'bridge' : route.kind === 'ferry' ? 'ferry' : 'ford';
+      return crossings.has(`${kind}:${route.crossing.join(',')}`) ? [route] : [];
+    }
+    const anchor = symbolAnchor(route);
+    if (anchor) return containsPoint(polygon, ...anchor) ? [route] : [];
+    return routeSections(route, (a, b) => {
+      const inside = clipSegment(a, b, polygon);
+      return inside ? [inside] : [];
+    });
+  });
+}
+
+export function artworkOutside(area, position, keep) {
+  const polygon = hexPolygon(position);
+  const marks = area.marks.filter(mark => keep(mark) || !containsPoint(polygon, mark.x, mark.y));
+  const routes = area.routes.flatMap(route => {
+    if (keep(route)) return [route];
+    const anchor = route.crossing ?? symbolAnchor(route);
+    if (anchor) return containsPoint(polygon, ...anchor) ? [] : [route];
+    let overlaps = false;
+    const outside = routeSections(route, (a, b) => {
+      const inside = clipSegment(a, b, polygon);
+      if (!inside) return [[a, b]];
+      overlaps = true;
+      const [first, last] = inside;
+      return [[a, first], [last, b]].filter(([from, to]) => !samePoint(from, to));
+    });
+    return overlaps ? outside : [route];
+  });
+  return {...area, marks, routes};
 }
 
 // Group explicitly disclosed artwork by hex so revisiting one section can

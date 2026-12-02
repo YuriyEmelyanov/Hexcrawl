@@ -231,7 +231,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           }
         }
         if (room && verifyOnly === true) {
-          return json(res, 200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room)});
+          return json(res, 200, {masterPath: '/master#' + room.masterKey, snapshot: confirmedMasterView(room),
+            artworkUpgradeNeeded: legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion});
         }
         try {
           if (!room) {

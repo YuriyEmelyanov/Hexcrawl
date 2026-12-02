@@ -217,8 +217,40 @@ test('the room remembers only disclosed artwork through a route, map edits, and 
   const restored = restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(changed))), new Set([icon]));
   assert.equal(restored.playerPath, legacy.playerPath);
   assert.deepEqual(roomView(restored, false), roomView(changed, false));
+  const hidden = await step(opened, 'set-object-visibility', {visibility:'hide', targets:['poi:old']});
+  const hiddenEdit = editedRoom(hidden, {...hidden, pois: changed.pois, mapDigest:changed.mapDigest},
+    hidden.state.revision, '4adf4b9d-a2fa-4a18-9f73-f3c3139db756');
+  const reloadedHide = restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(hiddenEdit))), new Set([icon]));
+  assert.deepEqual(roomView(reloadedHide, false).pois, [], 'an out-of-view removal cannot reveal the hidden old point or its replacement');
   const returned = await move(restored, [3, 3, 3]);
   assert.deepEqual(roomView(returned, false).pois.map(point => point.label), ['New ruins']);
   const nowOnly = await step(returned, 'set-visibility-mode', {mode:'current'});
   assert.equal(roomView(nowOnly, false).routes.length, 0, 'the revisited hex no longer shows the removed route');
+});
+
+test('reobserving a river edge removes the old shared stroke and preserves the off-view continuation', async () => {
+  const edgeX = 14 * Math.sqrt(3);
+  const edge = [[edgeX, -12], [edgeX, 12]];
+  const oldApproach = [-8, -12];
+  const room = restoreRoom({
+    cells: [0, 1, 2, 3, 4].map(q => ({q, r:0, biome:null, height:1, water:null})),
+    state: {position:{q:0, r:0}, proposal:null, revision:0, mapMode:'classic', rotated:false},
+    history: ['0,0'], masterKey: 'm'.repeat(32), playerPath: '/play/' + 'p'.repeat(22),
+    mapDigest: '0'.repeat(64), crossingArtworkVersion:5,
+    routes: [{kind:'river', width:4, points:[oldApproach, ...edge], visibilityKey:'river:shared'}], marks:[], pois:[]
+  }, new Set());
+  const step = (room, kind, options = {}) =>
+    nextRoom(room, {kind, revision:room.state.revision, ...options}, true, {});
+  const move = async (room, route) => step(await step(room, 'propose-route', {route}), 'confirm');
+  const travelled = await move(room, [0, 0, 0, 0]);
+  const opened = await step(travelled, 'set-visibility-mode', {mode:'remembered'});
+  const edited = editedRoom(opened, {...opened, routes:[], mapDigest:'1'.repeat(64)}, opened.state.revision,
+    '145a7708-52d6-4e30-abed-9d66e014aa6e');
+  const remembered = roomView(edited, false).routes;
+  assert.ok(remembered.some(route => route.points.some(point => point[1] === 12)), 'the unobserved edit keeps the known edge');
+  const revisited = await move(edited, [3, 3, 3]);
+  assert.deepEqual(revisited.state.position, {q:1, r:0});
+  const [remaining, ...duplicates] = roomView(revisited, false).routes;
+  assert.deepEqual(remaining.points, [oldApproach, edge[0]]);
+  assert.deepEqual(duplicates, []);
 });

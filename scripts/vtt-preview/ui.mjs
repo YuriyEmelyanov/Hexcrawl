@@ -59,7 +59,7 @@ let pendingActions = 0;
 let revoked = false;
 let connected = false;
 let masterActivated = false;
-// null follows the party; a separate camera is available only to the master.
+// An unset camera follows the party.
 let camera;
 
 function displayPoint(point) {
@@ -74,13 +74,17 @@ function partyFrame() {
 
 function wholeMapFrame() {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-  for (const cell of view.cells) {
-    const [x, y] = displayPoint(cell);
+  const include = (x, y) => {
     left = Math.min(left, x);
     right = Math.max(right, x);
     top = Math.min(top, y);
     bottom = Math.max(bottom, y);
+  };
+  for (const cell of [view.position, ...view.cells, ...(view.pois ?? [])]) include(...displayPoint(cell));
+  for (const {points} of view.routes ?? []) {
+    for (const [x, y] of points) include(...(view.rotated ? [-y, x] : [x, y]));
   }
+  for (const {x, y} of view.marks ?? []) include(...(view.rotated ? [-y, x] : [x, y]));
   const padding = HEX_SIZE + 12;
   return [left - padding, top - padding, right - left + 2 * padding, bottom - top + 2 * padding];
 }
@@ -104,49 +108,55 @@ function zoomCamera(factor) {
   drawCamera();
 }
 
-if (master) {
-  map.dataset.masterCamera = '';
-  map.setAttribute('tabindex', '0');
-  get('fit-map').addEventListener('click', () => {
-    if (!view) return;
-    camera = wholeMapFrame();
-    drawCamera();
-  });
-  get('focus-party').addEventListener('click', () => {
-    if (!view) return;
-    camera = null;
-    drawCamera();
-  });
-  get('zoom-in').addEventListener('click', () => zoomCamera(.8));
-  get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
-  map.addEventListener('keydown', event => {
-    const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
-    const direction = directions[event.key];
-    if (!view || !direction) return;
-    event.preventDefault();
-    const [, , width, height] = camera ?? partyFrame();
-    panCamera(direction[0] * width / 8, direction[1] * height / 8);
-  });
-  let drag;
-  let moved = false;
-  map.addEventListener('click', event => { if (moved) event.stopImmediatePropagation(); }, true);
-  map.addEventListener('pointerdown', event => {
-    if (!view || !event.isPrimary || event.button !== 0) return;
-    const scale = map.getScreenCTM()?.a;
-    if (!scale) return;
-    moved = false;
-    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, scale};
+get('fit-map').addEventListener('click', () => {
+  if (!view) return;
+  camera = wholeMapFrame();
+  drawCamera();
+});
+get('focus-party').addEventListener('click', () => {
+  if (!view) return;
+  camera = null;
+  drawCamera();
+});
+get('zoom-in').addEventListener('click', () => zoomCamera(.8));
+get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
+map.addEventListener('keydown', event => {
+  const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+  const direction = directions[event.key];
+  if (!view || !direction) return;
+  event.preventDefault();
+  const [, , width, height] = camera ?? partyFrame();
+  panCamera(direction[0] * width / 8, direction[1] * height / 8);
+});
+let drag;
+let moved = false;
+map.addEventListener('click', event => { if (moved) event.stopImmediatePropagation(); }, true);
+map.addEventListener('pointerdown', event => {
+  if (!view || !event.isPrimary || event.button !== 0) return;
+  const scale = map.getScreenCTM()?.a;
+  if (!scale) return;
+  moved = false;
+  drag = {id: event.pointerId, x: event.clientX, y: event.clientY, scale};
+});
+map.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  if (!moved) {
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
+    moved = true;
     map.setPointerCapture(event.pointerId);
-  });
-  map.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
-    if (drag.x !== event.clientX || drag.y !== event.clientY) moved = true;
-    panCamera((drag.x - event.clientX) / drag.scale, (drag.y - event.clientY) / drag.scale);
-    drag.x = event.clientX;
-    drag.y = event.clientY;
-  });
-  map.addEventListener('lostpointercapture', () => { drag = null; });
-}
+  }
+  panCamera((drag.x - event.clientX) / drag.scale, (drag.y - event.clientY) / drag.scale);
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+});
+map.addEventListener('pointerup', () => { drag = null; });
+map.addEventListener('pointercancel', () => { drag = null; });
+map.addEventListener('pointerleave', () => { if (!moved) drag = null; });
+map.addEventListener('wheel', event => {
+  if (!view || event.ctrlKey || !event.deltaY) return;
+  event.preventDefault();
+  zoomCamera(event.deltaY < 0 ? .8 : 1.25);
+}, {passive: false});
 
 function shape(name, attrs) {
   const element = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -155,7 +165,7 @@ function shape(name, attrs) {
 }
 
 function draw(next) {
-  const fit = master && (!view || view.rotated !== next.rotated);
+  const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
   view = next;
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
@@ -173,7 +183,7 @@ function draw(next) {
     confirm.disabled = cancel.disabled = !connected || next.proposal === null;
   }
   setMoveEnabled(connected);
-  if (fit) camera = wholeMapFrame();
+  if (resetCamera) camera = master ? wholeMapFrame() : undefined;
   drawCamera();
   const {defs, layer} = drawRoomMap(next, {
     moving: movement.getAttribute('aria-pressed') === 'true',

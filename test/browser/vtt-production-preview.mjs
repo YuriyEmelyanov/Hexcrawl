@@ -172,7 +172,10 @@ try {
     assert.equal(page.url(), url, 'the game opens in the current editor tab');
     return page;
   };
+  const initialMap = editor.waitForRequest(request => new URL(request.url()).pathname === '/open' &&
+    request.method() === 'POST');
   const master = await openRoom(editor, launch);
+  const initialArtwork = (await initialMap).postDataJSON();
   assert.equal(new URL(master.url()).origin, editorOrigin);
   const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
@@ -361,6 +364,41 @@ try {
     await expectMode('remembered', true);
     const viewButton = master.locator('[data-vtt-player-view]');
     const rememberedKey = `${rememberedPoint.q},${rememberedPoint.r}`;
+    for (const [guest, size] of [[player, 'narrow'], [routeGuest, 'wide']]) {
+      const map = guest.locator('#map');
+      const frame = () => map.getAttribute('viewBox');
+      const initial = await frame();
+      await guest.locator('#fit-map').click();
+      const fit = await frame();
+      assert.notEqual(fit, initial);
+      const pointOnScreen = await guest.locator(`[data-poi="${rememberedKey}"] image`).first().evaluate(icon => {
+        const view = icon.ownerSVGElement.getBoundingClientRect();
+        const point = icon.getBoundingClientRect();
+        return point.left >= view.left && point.right <= view.right &&
+          point.top >= view.top && point.bottom <= view.bottom;
+      });
+      assert.equal(pointOnScreen, true, 'fitting includes art the player previously saw');
+      await guest.screenshot({path:join(evidenceDir, `remembered-map-${size}.jpg`), quality:79});
+      await guest.locator('#zoom-out').click();
+      const zoomed = await frame();
+      assert.notEqual(zoomed, fit);
+      await map.press('ArrowRight');
+      const panned = await frame();
+      assert.notEqual(panned, zoomed);
+      const bounds = await map.boundingBox();
+      const beforeDrag = await guestState(guest);
+      await guest.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      await guest.mouse.down();
+      await guest.mouse.move(bounds.x + bounds.width / 2 + 50, bounds.y + bounds.height / 2, {steps: 5});
+      await guest.mouse.up();
+      assert.notEqual(await frame(), panned);
+      assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'panning cannot send a move');
+      const beforeWheel = Number((await frame()).split(' ')[2]);
+      await guest.mouse.wheel(0, -120);
+      await guest.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width, beforeWheel);
+      await guest.locator('#focus-party').click();
+      assert.equal(await frame(), initial);
+    }
     await master.locator(`[data-vtt-object^="poi:"][data-vtt-object*=":${rememberedKey}:"][data-vtt-object-visibility="earlier"]`).first().waitFor({state:'attached'});
     assert.ok(await master.locator('[data-vtt-object^="hex:"][data-vtt-object-visibility="current"]').count());
     assert.ok(await master.locator('[data-vtt-object^="river:"]').count());
@@ -517,6 +555,67 @@ try {
   await secondPlayer.close();
   await imported.screenshot({path: join(evidenceDir, 'master-after-private-import.jpg'), quality: 80});
   await imported.close();
+  const legacyContext = await browser.newContext({ignoreHTTPSErrors:true});
+  try {
+    // Recreate the first release's saved artwork format using the same map.
+    const withoutKeys = items => items.map(({visibilityKey, ...item}) => item);
+    const headers = {origin:editorOrigin};
+    const open = roomOrigin + '/open';
+    const oldRoom = await legacyContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false,
+      crossingArtworkVersion:4, routes:withoutKeys(initialArtwork.routes), marks:withoutKeys(initialArtwork.marks),
+      pois:withoutKeys(initialArtwork.pois)}});
+    assert.equal(oldRoom.status(), 200);
+    const {masterPath} = await oldRoom.json();
+    const masterKey = masterPath.slice('/master#'.length);
+    const auth = {...headers, authorization:'Bearer ' + masterKey};
+    const saved = await legacyContext.request.get(open, {headers:auth});
+    assert.equal(saved.status(), 200);
+    const {mapVersion, ...snapshot} = await saved.json();
+    const state = async () => (await legacyContext.request.get(roomOrigin + '/state', {headers:auth})).json();
+    const before = await state();
+    assert.ok(before.pois.length > 0 && before.routes.length > 0);
+    assert.ok([...before.pois, ...before.routes].every(item => !item.visibilityKey));
+    const proposal = await legacyContext.request.post(roomOrigin + '/state', {headers:auth,
+      data:{kind:'propose-route', route:[2], revision:before.revision}});
+    assert.equal(proposal.status(), 200);
+    const recovered = await legacyContext.newPage();
+    await recovered.goto(editorOrigin);
+    await recovered.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await recovered.locator('input[type=file]').setInputFiles({name:'legacy-master.json', mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1, masterKey, snapshot}}))});
+    await waitPosition(recovered, '0,1');
+    await recovered.locator('[data-vtt-proposal="2"]').waitFor();
+    const after = await state();
+    assert.equal(after.playerPath, before.playerPath);
+    assert.equal(after.mapVersion, mapVersion);
+    assert.deepEqual(after.position, before.position);
+    assert.equal(after.revision, before.revision + 2, 'one proposal and one artwork upgrade');
+    assert.equal(after.pois.length, before.pois.length);
+    assert.ok(after.pois.every(point => point.visibilityKey?.startsWith('poi:')));
+    assert.ok(after.routes.some(route => route.visibilityKey?.startsWith('road:')));
+    assert.ok(after.routes.some(route => route.visibilityKey?.startsWith('river:')));
+    await recovered.locator('[data-vtt-visibility-select]').click();
+    const icon = recovered.locator('.emoji-layer > [data-vtt-poi-owner] circle').first();
+    await icon.scrollIntoViewIfNeeded();
+    const bounds = await icon.boundingBox();
+    assert.ok(bounds);
+    await recovered.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    const choice = recovered.locator('[data-vtt-visibility-choice^="poi:"]').first();
+    if (await choice.count()) await choice.click();
+    await recovered.locator('[data-vtt-selection-count]').filter({hasText:/1$/}).waitFor();
+    const [shown] = await Promise.all([
+      recovered.waitForResponse(response => isState(response) && response.request().method() === 'POST'),
+      recovered.locator('[data-vtt-visibility-show]').click()
+    ]);
+    assert.equal(shown.status(), 200);
+    const {targets} = shown.request().postDataJSON();
+    assert.equal(targets.length, 1);
+    assert.ok(targets[0].startsWith('poi:'));
+    assert.equal((await shown.json()).view.visibility[targets[0]], 'current');
+    await recovered.screenshot({path:join(evidenceDir, 'legacy-room-selection.jpg'), quality:79});
+  } finally {
+    await legacyContext.close();
+  }
   await restoredMaster.screenshot({path: join(evidenceDir, 'master-after-restart.jpg'), quality: 76});
   await player.screenshot({path: join(evidenceDir, 'player-after-restart.jpg'), quality: 76});
 
@@ -1005,6 +1104,7 @@ try {
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
     sameMapEditorRecovery: true, linkedEditorTabsIsolated: true, privateMasterFileReopened: true,
+    guestCameraOnWideAndNarrowScreens: true, legacyPrivateImportUpgradesObjectSelection: true,
     failedNewGameKeepsExistingRoom: true,
     delayedNewGameKeepsImportedEditorIndependent: true,
     delayedNewGameReservationReleased: true,
