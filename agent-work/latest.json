@@ -179,7 +179,7 @@
     },
     "end": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-02T09:37:11.207Z",
+      "checked_at": "2026-12-02T09:40:42.109Z",
       "is_enabled": true,
       "status": "enabled"
     },
@@ -23587,13 +23587,26 @@
         "role": "business_analyst",
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX066-river-relief.json",
         "reserve_draft_ref": "agent-work/specs/HX-BL-066-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-070",
+        "role": "business_analyst",
+        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
+        "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
       "role": "reviewer",
       "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-reviewer.json",
-      "condition": "Check success at exact head"
+      "pr": 525,
+      "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780",
+      "ci_status": "completed",
+      "ci_conclusion": "success",
+      "status": "deferred_by_time_threshold",
+      "remaining_ms": 1101623,
+      "required_strictly_more_than_ms": 1200000
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -23605,7 +23618,7 @@
       },
       "end": {
         "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-        "checked_at": "2026-12-02T09:37:11.207Z",
+        "checked_at": "2026-12-02T09:40:42.109Z",
         "is_enabled": true,
         "status": "enabled"
       },
@@ -23614,8 +23627,13 @@
       "errors": []
     },
     "next_reserve": {
-      "status": "after_rechecking_PR525"
-    }
+      "task_id": "HX-BL-071",
+      "role": "business_analyst",
+      "status": "deferred_by_time_threshold",
+      "remaining_ms": 1101623,
+      "required_strictly_more_than_ms": 1200000
+    },
+    "closed_at": "2026-12-02T09:40:42.109Z"
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
@@ -23645,9 +23663,9 @@
     "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780"
   },
   "last_reserve_result": {
-    "task_id": "HX-BL-066",
-    "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX066-river-relief.json",
-    "reserve_draft_ref": "agent-work/specs/HX-BL-066-reserve-draft.md",
-    "recorded_at": "2026-12-02T09:37:11.207Z"
+    "task_id": "HX-BL-070",
+    "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
+    "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
+    "recorded_at": "2026-12-02T09:39:41.275Z"
   }
 }
