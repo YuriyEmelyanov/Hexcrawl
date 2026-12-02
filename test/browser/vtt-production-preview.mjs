@@ -1177,19 +1177,20 @@ try {
       name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))
     });
     const unavailable = route => route.fulfill({status: 503, json: {error: 'Room storage unavailable'}});
+    const readLiveDocument = url => url.pathname === '/open' && url.searchParams.get('document') === '1';
     const pendingMessage = page => page.getByText(/Живая комната недоступна|The live room is unavailable/);
 
     const importEditor = await freshContext.newPage();
     await importEditor.goto(editorOrigin);
     await importEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await importEditor.route('**/open', unavailable);
+    await importEditor.route(readLiveDocument, unavailable);
     await upload(importEditor, 'private-game.json', file);
     await pendingMessage(importEditor).waitFor();
     const [copy] = await Promise.all([
       importEditor.waitForEvent('popup'),
       importEditor.evaluate(() => { window.open('about:blank', '_blank'); })
     ]);
-    await copy.route('**/open', unavailable);
+    await copy.route(readLiveDocument, unavailable);
     await copy.goto(editorOrigin);
     await pendingMessage(copy).waitFor();
     await upload(copy, 'ordinary-map.json', ordinaryFile);
@@ -1198,7 +1199,7 @@ try {
     await copy.close();
     await importEditor.reload();
     await pendingMessage(importEditor).waitFor();
-    await importEditor.unroute('**/open', unavailable);
+    await importEditor.unroute(readLiveDocument, unavailable);
     await importEditor.getByRole('button', {name: /Повторить подключение|Reconnect/}).click();
     await waitPosition(importEditor, '0,1');
     assert.equal(await invite(importEditor).getAttribute('href'), playerLink,
