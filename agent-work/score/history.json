@@ -8188,6 +8188,167 @@
       "applied_at": "2026-12-02T13:04:15.827Z",
       "verification_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
       "publication_ref": "https://app.hexcrawl.ru/"
+    },
+    {
+      "pr": 526,
+      "release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+      "accepted_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+      "release_tree_sha": "27544c26c4f485375b206d8dd0622bd7cb884cc1",
+      "site_source_sha": "ab98fc5db739a9e275e1cb1c882ed2475775cb71",
+      "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_31f824a161688191b832c29b5d360e27",
+      "site_version_number": 5,
+      "site_deployment_id": "appgdep_6b106a03867081918fc0b4ef92338441",
+      "published_at": "2026-12-02T18:57:20.975493+00:00",
+      "provider_archive_hash": "sha256:50e031ca3f4404709583ecd70f99c7ff027c55ee1bcf782cdf47cb2aab551ebc",
+      "provider_archive_file_count": 209,
+      "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/score-assessment.json",
+      "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/production.json",
+      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46937841826",
+      "task_id": "HX-BL-078",
+      "stage_id": "VTT-RELEASE-3",
+      "model_version": "1.3-rc8",
+      "score_update_status": "completed",
+      "verified_at": "2026-12-02T19:12:11.502Z",
+      "verified_by": "reviewer",
+      "delta": 0,
+      "confirmed_increment": 0,
+      "level_totals": {
+        "L1": {
+          "before": 212.79061577987846,
+          "after": 212.79061577987846,
+          "delta": 0
+        },
+        "L2": {
+          "before": null,
+          "after": null,
+          "delta": 0
+        },
+        "L3": {
+          "before": null,
+          "after": null,
+          "delta": 0
+        }
+      },
+      "l1_before": 212.79061577987846,
+      "l1_after": 212.79061577987846,
+      "l2_before": null,
+      "l2_after": null,
+      "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-assessment.json",
+      "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-production-recheck.json",
+      "criterion_ids": [
+        "S04-C03",
+        "S02-C05"
+      ],
+      "level": "L2",
+      "criterion_id": "S04-C03",
+      "before": {
+        "grade": null,
+        "points": null,
+        "implementation": "Имеются отдельные проекции мастера и гостя, текущая и запоминаемая видимость и ручное управление объектами."
+      },
+      "after": {
+        "grade": null,
+        "points": null,
+        "implementation": "Подтверждены выборочное открытие полей, перенос разрешённой карты, личные заметки и оба режима восстановления с сохранностью отдельно перенесённых записей."
+      },
+      "assessment_status": "insufficient_evidence_for_grade_transition",
+      "method": "Сверка последнего выпущенного дерева и сценария Classic в Chromium. Реальный архив гостя, разграничение прав, две политики на Sites Worker и SQLite, штатные сценарии других режимов.",
+      "evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/verification.json",
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/verification.json",
+        "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-production-recheck.json"
+      ],
+      "limitation": "В утверждённом срезе величина L2 ещё не установлена. Проверена сборка на локальном Worker с SQLite, без выкладки и управляемого D1.",
+      "limitations": [
+        "Побайтово сверены опубликованные редактор и гостевой JS со свежей сборкой совпадающего дерева. Главный HTML отличается только вставкой Cloudflare, после её удаления совпадает.",
+        "Служебный SHA Sites отображается в API, GitHub вернул 404. Серверный файл независимо пересобран локально, его опубликованные байты и управляемый D1 напрямую не исследовались. Рабочие комнаты не изменялись.",
+        "В модели нет утверждённого численного итога L2. Изменений в приёмке общего валидатора L1 нет."
+      ],
+      "status": "completed",
+      "key": "HX-BL-078|686f8227a4ecb8b1504f0d5869471daddd0d3725|1.3-rc8|S04-C03",
+      "idempotency_key": "HX-BL-078|686f8227a4ecb8b1504f0d5869471daddd0d3725|1.3-rc8|S04-C03",
+      "applied_at": "2026-12-02T19:12:11.502Z",
+      "verification_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR526.json",
+      "publication_ref": "https://app.hexcrawl.ru/"
+    },
+    {
+      "pr": 526,
+      "release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+      "accepted_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+      "release_tree_sha": "27544c26c4f485375b206d8dd0622bd7cb884cc1",
+      "site_source_sha": "ab98fc5db739a9e275e1cb1c882ed2475775cb71",
+      "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_31f824a161688191b832c29b5d360e27",
+      "site_version_number": 5,
+      "site_deployment_id": "appgdep_6b106a03867081918fc0b4ef92338441",
+      "published_at": "2026-12-02T18:57:20.975493+00:00",
+      "provider_archive_hash": "sha256:50e031ca3f4404709583ecd70f99c7ff027c55ee1bcf782cdf47cb2aab551ebc",
+      "provider_archive_file_count": 209,
+      "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/score-assessment.json",
+      "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/production.json",
+      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46937841826",
+      "task_id": "HX-BL-078",
+      "stage_id": "VTT-RELEASE-3",
+      "model_version": "1.3-rc8",
+      "score_update_status": "completed",
+      "verified_at": "2026-12-02T19:12:11.502Z",
+      "verified_by": "reviewer",
+      "delta": 0,
+      "confirmed_increment": 0,
+      "level_totals": {
+        "L1": {
+          "before": 212.79061577987846,
+          "after": 212.79061577987846,
+          "delta": 0
+        },
+        "L2": {
+          "before": null,
+          "after": null,
+          "delta": 0
+        },
+        "L3": {
+          "before": null,
+          "after": null,
+          "delta": 0
+        }
+      },
+      "l1_before": 212.79061577987846,
+      "l1_after": 212.79061577987846,
+      "l2_before": null,
+      "l2_after": null,
+      "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-assessment.json",
+      "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-production-recheck.json",
+      "criterion_ids": [
+        "S04-C03",
+        "S02-C05"
+      ],
+      "level": "L1",
+      "criterion_id": "S02-C05",
+      "before": {
+        "grade": "75/75 принятых единиц веса",
+        "points": 7.407407407407407
+      },
+      "after": {
+        "grade": "75/75 принятых единиц веса",
+        "points": 7.407407407407407
+      },
+      "assessment_status": "score_neutral",
+      "method": "Сверка правил VAL-01–VAL-04 и исходной приёмки PR515. F3.1 не добавляет приёмку по правилам общего валидатора мира.",
+      "evidence": [
+        "agent-work/score/rules/S02-C05.md",
+        "agent-work/evidence/HX-BL-073/release-b1b8c1b/score-assessment.json",
+        "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-production-recheck.json"
+      ],
+      "limitations": [
+        "Побайтово сверены опубликованные редактор и гостевой JS со свежей сборкой совпадающего дерева. Главный HTML отличается только вставкой Cloudflare, после её удаления совпадает.",
+        "Служебный SHA Sites отображается в API, GitHub вернул 404. Серверный файл независимо пересобран локально, его опубликованные байты и управляемый D1 напрямую не исследовались. Рабочие комнаты не изменялись.",
+        "В модели нет утверждённого численного итога L2. Изменений в приёмке общего валидатора L1 нет."
+      ],
+      "status": "completed",
+      "key": "HX-BL-078|686f8227a4ecb8b1504f0d5869471daddd0d3725|1.3-rc8|S02-C05",
+      "idempotency_key": "HX-BL-078|686f8227a4ecb8b1504f0d5869471daddd0d3725|1.3-rc8|S02-C05",
+      "applied_at": "2026-12-02T19:12:11.502Z",
+      "verification_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR526.json",
+      "publication_ref": "https://app.hexcrawl.ru/"
     }
   ],
   "baseline": {
@@ -8198,5 +8359,5 @@
     "unverified_weight": 70,
     "note": "Исходный ограниченный аудит сохранён; запись baseline не является повторным начислением."
   },
-  "last_updated_at": "2026-12-02T13:04:15.827Z"
+  "last_updated_at": "2026-12-02T19:12:11.502Z"
 }
