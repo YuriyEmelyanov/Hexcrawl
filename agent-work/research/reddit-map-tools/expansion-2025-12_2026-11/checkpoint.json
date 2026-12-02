@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_window_rollover",
-  "as_of": "2026-12-02T20:46:43.850Z",
+  "as_of": "2026-12-02T20:53:53.567Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -827,16 +827,16 @@
       "prior_period_source_partial": false,
       "accepted_pairs_materialized_in_seed": 0,
       "overlap_source_ref": null,
-      "new_period_status": "november_posts_and_comments_persistent_timeout",
+      "new_period_status": "november_posts_persistent_invalid_response_comments_partial_timeout",
       "annual_work_status": "partial",
       "annual_windows_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-available-124903-source-coverage.json",
-      "status_detail": "После 992 дополнительных комментариев в двух предыдущих этапах точный comments cursor повторно заблокирован до первой страницы; оба курсора сохранены, очередь продолжена.",
-      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-source-check.json",
+      "status_detail": "Посты остаются частичными (100). В этом этапе проверены ещё 1 980 уникальных комментариев и 19 кандидатов; целевых пар нет. Продолжение comments before=1795480678.",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume8-204756-coverage.json",
       "posts_resume_before_epoch": 1795462350,
-      "comments_resume_before_epoch": 1795752200,
-      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-source-check.json",
-      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-evidence.json",
-      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-comparison.json"
+      "comments_resume_before_epoch": 1795480678,
+      "november_2026_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume8-204756-coverage.json",
+      "november_2026_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume8-204756-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume8-204756-comparison.json"
     },
     {
       "subreddit": "DungeonMasters",
@@ -1717,16 +1717,16 @@
   "latest_hexroll_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexroll-134328-coverage.json",
   "latest_dmacademy_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dndbehindthescreen_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-resume2-204543-source-check.json",
-  "latest_dndnext_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume7-153605-source-check.json",
+  "latest_dndnext_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume8-204756-coverage.json",
   "latest_fantasygrounds_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-135711-coverage.json",
   "latest_owlbearrodeo_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-140443-coverage.json",
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
     "subreddit": "dndnext",
-    "action": "continue_posts",
+    "action": "continue_comments",
     "posts_before_epoch": 1795462350,
-    "comments_before_epoch": 1795752200,
-    "reason": "r/DnDBehindTheScreen повторно заблокирован до первой страницы; переходим к следующему разрешённому срезу, r/DnD остаётся последним."
+    "comments_before_epoch": 1795480678,
+    "reason": "Комментарный архив продуктивен; r/DnD остаётся последним."
   },
   "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json"
 }
