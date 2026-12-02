@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-dungeonmasters-resume-135500",
+  "status": "checkpoint_archive_partial_timeout",
+  "subreddit": "DungeonMasters",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "posts": {
+    "status": "partial_retry_timeout_before_page",
+    "available_unique_rows_screened": 398,
+    "resume_before_epoch": 1794556821,
+    "previous_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-coverage.json",
+    "observed_error": "Timeout. Maybe slow down a bit"
+  },
+  "comments": {
+    "status": "partial",
+    "previous_rows_screened": 100,
+    "additional_rows_screened": 199,
+    "available_unique_rows_screened": 299,
+    "resume_before_epoch": 1795733784,
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-resume-135500-comment-manifest.json",
+    "observed_error": "Timeout. Maybe slow down a bit"
+  },
+  "screening": {
+    "available_records_total": 697,
+    "additional_records_this_stage": 199,
+    "passes": [
+      "topic",
+      "tool names/domains"
+    ],
+    "regional_hex_candidates_this_stage": 0
+  },
+  "limitations": [
+    "Posts remain at the previous exact cursor.",
+    "Comments before 2026-11-26T22:56:23Z remain uncollected."
+  ],
+  "exact_continuation": "posts before=1794556821; comments before=1795733784",
+  "recorded_at": "2026-12-02T13:56:08.661Z"
+}
