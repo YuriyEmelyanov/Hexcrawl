@@ -3435,7 +3435,7 @@
     {
       "task_id": "HX-BL-070",
       "title": "Построение целого региона Classic без запуска интерфейса",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -3453,25 +3453,25 @@
       "acceptance_outline": [
         "На одинаковых входных данных прямой вызов без React и команда в Classic дают одинаковую карту и состояние генератора для следующего шага."
       ],
-      "implementation_authorized": false,
+      "implementation_authorized": true,
       "release_authorized": false,
-      "ready_for_development": false,
-      "updated_at": "2026-12-02T21:05:55.386Z",
+      "ready_for_development": true,
+      "updated_at": "2026-12-02T23:42:27.076Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "approved_analyst_ready",
+      "execution_state": "ready_for_development",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
-      "execution_deferred": true,
-      "next_role": "business_analyst",
+      "execution_deferred": false,
+      "next_role": "programmer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Аналитик продолжает подготовку спецификации на основе резервного черновика и согласует существенные открытые вопросы.",
+      "next_step": "Реализовать первый сквозной ход CORE02-F1. На одном пустом документе Classic показать равенство прямой команды Node.js 24 и штатного действия в редакторе, затем проверить продолжения и атомарный отказ.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
@@ -3481,7 +3481,14 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-070-analyst.json"
+      "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX070-classic-region-F1-programmer.json",
+      "publication_authorized": false,
+      "spec_version": "F1",
+      "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+      "result_ref": "agent-work/results/2026-12-02-analyst-HX070-classic-region-F1.json",
+      "interview_status": "no_material_questions",
+      "open_question_ids": []
     },
     {
       "task_id": "HX-BL-071",
