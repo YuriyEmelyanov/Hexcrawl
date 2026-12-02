@@ -58,22 +58,22 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "business_analyst",
+  "current_role": "programmer",
   "next_role": "programmer",
   "current_task_id": "HX-BL-078",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F2.1",
-  "result_path": "agent-work/results/2026-12-02-analyst-HX078-vtt3-published-baseline.json",
+  "result_path": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать F3.1 от опубликованного PR №525. Начать с карточки монастыря и личной заметки с повторным входом, затем добавить JSON игрока и оба варианта восстановления старого JSON мастера.",
+  "next_step": "Реализовать полный приватный снимок мастера и оба явных варианта восстановления старого JSON по F3-R03–R05. Повторить на той же карте F3-AC03 и F3-AC05, затем передать полный F3.1 на независимую приёмку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
   "branch_name": "agent/hx078-vtt-f21",
-  "pr": 524,
-  "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
-  "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+  "pr": 526,
+  "head_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
+  "tree_sha": "c1bba4e2ff07b11b620370986314df429cf4c1cd",
   "checks_status": "passed",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
   "review_verdict": "accepted",
@@ -172,12 +172,11 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-02T13:00:08.742Z",
-      "is_enabled": true,
-      "initial_error": "unexpected connector response shape; corrected on retry"
+      "checked_at": "2026-12-02T14:01:20.724Z",
+      "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-02T13:08:52.917Z",
+      "checked_at": "2026-12-02T14:43:16.892Z",
       "is_enabled": true
     },
     "restoration_performed": false
@@ -788,7 +787,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-02T13:09:52.960Z",
+  "updated_at": "2026-12-02T14:44:30.184Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -5336,7 +5335,7 @@
       }
     }
   ],
-  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
   "active_claim_scope": null,
   "other_active_claims": [
     {
@@ -7848,7 +7847,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F31-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-master-json-continuation.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13591,7 +13590,7 @@
     "old_queues_superseded": true,
     "updated_at": "2026-11-15T20:46:38.231Z"
   },
-  "execution_state": "vtt_release_3_spec_ready",
+  "execution_state": "vtt_release_3_programmer_continuation_ready",
   "latest_PR503_score": {
     "result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json",
     "release_sha": "b7d0a5637ac5980efc8b91ed425dd7bab5577c8f",
@@ -14595,8 +14594,8 @@
     }
   ],
   "task_status": "release_2_accepted_awaiting_owner_publication",
-  "current_result_ref": "agent-work/results/2026-12-02-analyst-HX078-vtt3-published-baseline.json",
-  "result_commit_sha": "2bc703031161fb36af63c50a750c77525bd43030",
+  "current_result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
+  "result_commit_sha": "f2d72dfa8fc51a26253dcc91544649f97890d0b1",
   "independent_review_status": "pending",
   "execution_locks_ref": "agent-work/execution-locks.json",
   "execution_lock_generation": 1361,
@@ -23567,42 +23566,35 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-02T12:59:32.053Z",
+    "started_at": "2026-12-02T14:01:06.490Z",
     "stages": [
       {
         "task_id": "HX-BL-078",
-        "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
-        "result_sha": "0cd324e745a576b3e09b3516d4c7a6475b8f5c0e"
-      },
-      {
-        "task_id": "HX-BL-078",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-analyst-HX078-vtt3-published-baseline.json",
-        "result_sha": "2bc703031161fb36af63c50a750c77525bd43030"
-      },
-      {
-        "task_id": "HX-BL-068",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX068-freshwater-contact.json",
-        "result_sha": "8caf5f71e6bfe8f4ebe4953fc359e33645a5a54f"
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
+        "result_sha": "f2d72dfa8fc51a26253dcc91544649f97890d0b1"
       }
     ],
     "next": {
       "task_id": "HX-BL-078",
-      "role": "business_analyst",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-vtt3-owner-decisions.json",
-      "status": "vtt_release_3_awaiting_owner_answers"
+      "role": "programmer",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-master-json-continuation.json",
+      "status": "vtt_release_3_programmer_continuation_ready",
+      "time_gate": {
+        "checked_at": "2026-12-02T14:44:30.184Z",
+        "remaining_ms": 996306,
+        "required_more_than_minutes": 30,
+        "outcome": "deferred_insufficient_time"
+      }
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-02T13:00:08.742Z",
-        "is_enabled": true,
-        "initial_error": "unexpected connector response shape; corrected on retry"
+        "checked_at": "2026-12-02T14:01:20.724Z",
+        "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-02T13:08:52.917Z",
+        "checked_at": "2026-12-02T14:43:16.892Z",
         "is_enabled": true
       },
       "restoration_performed": false
@@ -23668,5 +23660,10 @@
     "owner_decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-vtt3-personal-notes.json",
     "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX078-F31-programmer.json",
     "completed_at": "2026-12-02T13:25:55.796Z"
+  },
+  "latest_HX078_F31_checkpoint": {
+    "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-personal-notes.json",
+    "head_sha": "a68b5b011bba3f40eb9fcbf71879bdadf2c32ce8",
+    "pr": 526
   }
 }
