@@ -193,7 +193,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         assert.equal(await player.locator('[data-master-fog]').count(), 0);
         assert.equal(await player.locator('#fog-legend').isVisible(), false);
       }
-      assert.equal(await master.locator('#fog-legend').isVisible(), true);
+      assert.equal(await master.locator('#fog-legend').count(), 0, 'fog is shown on the map');
       return {seen: rendered.filter(([,state]) => state === 'seen').length,
         unseen: rendered.filter(([,state]) => state === 'unseen').length,
         current: current.size};

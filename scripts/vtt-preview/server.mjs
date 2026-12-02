@@ -44,6 +44,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
     ['/vtt-map-cache.mjs', 'text/javascript; charset=utf-8', '../../src/vttMapCache.ts'],
     ['/style.css', 'text/css; charset=utf-8', './style.css'],
+    ['/vtt-app.css', 'text/css; charset=utf-8', '../../src/styles.css'],
     ['/base-hex-artwork.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/baseHexArtwork.ts'],
     ['/vtt-map-artwork.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/vttMapArtwork.ts'],
     ['/terrain-blend.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/terrainBlend.ts'],

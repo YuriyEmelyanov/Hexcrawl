@@ -184,6 +184,43 @@ try {
     (document.querySelector('[data-vtt-position]')?.textContent ??
       document.querySelector('#position')?.value) === position, expected);
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
+  // F22-R02: the painted river and road overlap in hex 0,0 at this point.
+  // The river is closer to the pointer even though the road is painted above it.
+  const chooseObjects = master.locator('[data-vtt-visibility-select]');
+  const overlap = {x: 808, y: 464};
+  const overlapRiver = master.locator('[data-vtt-selected="river:1:0,28_24d249,14"]');
+  await chooseObjects.click();
+  await master.mouse.click(overlap.x, overlap.y);
+  assert.ok(await overlapRiver.count(), 'overlapping strokes select the nearest river');
+  assert.equal(await master.locator('[data-vtt-selected^="road:"]').count(), 0);
+  await mkdir(evidenceDir, {recursive: true});
+  await master.screenshot({path: join(evidenceDir, 'nearest-overlap-river.jpg'), quality: 85});
+  const masterTouch = await masterContext.newCDPSession(master);
+  await masterTouch.send('Emulation.setTouchEmulationEnabled', {enabled: true});
+  try {
+    await masterTouch.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [overlap]});
+    await masterTouch.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    await overlapRiver.first().waitFor({state: 'detached'});
+    assert.equal(await master.locator('[data-vtt-selected]').count(), 0, 'a repeat tap clears the same stroke');
+  } finally {
+    await masterTouch.send('Emulation.setTouchEmulationEnabled', {enabled: false});
+    await masterTouch.detach();
+  }
+  await chooseObjects.click();
+  const toolbarColor = page => page.locator('.map-toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
+  assert.equal(await toolbarColor(player), await toolbarColor(master), 'guest and master use the same map panel style');
+  assert.equal(await player.locator('[data-vtt-player-view], [data-vtt-map-edit]').count(), 0);
+  assert.equal(await player.locator('#master-controls').isVisible(), false);
+  const playerViewport = player.viewportSize();
+  await player.setViewportSize({width: 390, height: 844});
+  const viewedWidth = () => player.locator('#map').evaluate(element => element.viewBox.baseVal.width);
+  const referenceWidth = await viewedWidth();
+  await player.getByRole('button', {name: 'Приблизить карту', exact: true}).click();
+  assert.ok(await viewedWidth() < referenceWidth, 'guest can zoom in at the narrow breakpoint');
+  await player.getByRole('button', {name: 'Отдалить карту', exact: true}).click();
+  assert.ok(Math.abs(await viewedWidth() - referenceWidth) < .01);
+  await player.locator('#focus-party').click();
+  await player.setViewportSize(playerViewport);
   const beforeCells = await player.locator('[data-cell]').count();
   assert.ok(beforeCells > 0 && beforeCells < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count());
   const isState = response => new URL(response.url()).pathname === '/state';
@@ -272,6 +309,41 @@ try {
     const beforeBatch = await guestState(player);
     await master.locator('[data-vtt-visibility-select]').click();
     assert.equal(await master.locator('[data-vtt-movement]').getAttribute('aria-pressed'), 'false');
+    const trail = await master.evaluate(() => {
+      const strokes = [...document.querySelectorAll('.rivers-layer > polyline, .rivers-layer > line, .roads-layer polyline, .roads-layer line')];
+      const hits = (stroke, point) => stroke.isPointInStroke(point.matrixTransform(stroke.getScreenCTM().inverse()));
+      for (const stroke of strokes) {
+        if (!stroke.matches('polyline.trail-line[data-road-id]')) continue;
+        const matrix = stroke.getScreenCTM();
+        const samples = {};
+        for (let distance = 1; distance < stroke.getTotalLength() - 1; distance += .5) {
+          const projected = stroke.getPointAtLength(distance).matrixTransform(matrix);
+          const point = new DOMPoint(Math.round(projected.x), Math.round(projected.y));
+          if (strokes.some(other => other !== stroke && hits(other, point))) continue;
+          const hex = document.elementsFromPoint(point.x, point.y).find(element =>
+            element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
+          if (!hex || document.querySelector(`[data-engraved-poi="${hex.getAttribute('data-hex-key')}"]`)) continue;
+          const type = hits(stroke, point) ? 'paint' : 'gap';
+          samples[type] ??= {x: point.x, y: point.y, hexKey: hex.getAttribute('data-hex-key')};
+          if (samples.paint && samples.gap) {
+            const segment = stroke.dataset.sourceSegment.replaceAll('|', '_');
+            return {...samples, roadKey: `road:${stroke.dataset.roadId}:${segment}`};
+          }
+        }
+      }
+      return null;
+    });
+    assert.ok(trail, 'fixture contains an unobstructed dashed trail');
+    await master.mouse.click(trail.gap.x, trail.gap.y);
+    assert.ok(await master.locator(`[data-vtt-selected="hex:${trail.gap.hexKey}"]`).count(), 'gap selects the hex: ' + JSON.stringify(trail) + ' selected=' + await master.locator('[data-vtt-selected]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-vtt-selected'))));
+    assert.equal(await master.locator(`[data-vtt-selected="${trail.roadKey}"]`).count(), 0, 'gap does not select the trail');
+    await master.mouse.click(trail.gap.x, trail.gap.y);
+    await master.mouse.click(trail.paint.x, trail.paint.y);
+    const selectedTrail = master.locator(`[data-vtt-selected="${trail.roadKey}"][stroke-dasharray]`);
+    assert.ok(await selectedTrail.count(), 'a painted dash selects the trail and highlights its dashed stroke');
+    assert.ok(await master.locator(`[data-vtt-object="${trail.roadKey}"][stroke-dasharray]`).count(), 'visibility overlay keeps the dash pattern');
+    await master.mouse.click(trail.paint.x, trail.paint.y);
+
     const selectors = [
       'polygon.hex[data-hex-key="0,0"]:not(.candidate)',
       '.rivers-layer > polyline[data-river-id]',
@@ -283,24 +355,35 @@ try {
       for (const [index, selector] of selectors.entries()) {
         const geometry = master.locator(selector).first();
         await geometry.scrollIntoViewIfNeeded();
-        const point = await geometry.evaluate(element => {
+        const point = await geometry.evaluate((element, family) => {
           const shape = element instanceof SVGGeometryElement ? element : element.querySelector('circle');
           const matrix = shape.getScreenCTM();
           if (shape instanceof SVGPolylineElement) {
-            const {x, y} = shape.getPointAtLength(shape.getTotalLength()/2).matrixTransform(matrix);
+            const middle = shape.getTotalLength() / 2;
+            let position = shape.getPointAtLength(middle);
+            for (let offset = .25; !shape.isPointInStroke(position) && offset <= 5; offset += .25) {
+              position = shape.getPointAtLength(middle + offset);
+            }
+            const {x, y} = position.matrixTransform(matrix);
             return {x, y};
           }
           const bounds = shape.getBBox();
-          const {x, y} = new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2).matrixTransform(matrix);
+          const {x, y} = new DOMPoint(bounds.x + bounds.width * (family === 'hex:' ? .2 : .5), bounds.y + bounds.height / 2).matrixTransform(matrix);
           return {x, y};
-        });
+        }, families[index]);
         await master.mouse.click(point.x, point.y);
-        const choice = master.locator(`[data-vtt-visibility-choice^="${families[index]}"]`).first();
-        if (await choice.count()) await choice.click();
+        const selected = master.locator(`[data-vtt-selected^="${families[index]}"]`);
+        assert.ok(await selected.count(), `direct click selects ${families[index]}`);
+        if (index === 0) {
+          await master.mouse.click(point.x, point.y);
+          assert.equal(await selected.count(), 0, 'second click removes the selected hex');
+          await master.mouse.click(point.x, point.y);
+        }
         assert.match(await master.locator('[data-vtt-selection-count]').textContent(), new RegExp(`${index + 1}$`));
       }
     };
     await pickMapTargets();
+    assert.equal(await master.locator('[data-vtt-visibility-choice], .vtt-visibility-legend, text[data-vtt-object]').count(), 0);
     await master.screenshot({path: join(evidenceDir, 'mixed-selection-master.jpg'), quality: 78});
     const changeVisibility = async button => {
       const [reply] = await Promise.all([
@@ -393,9 +476,37 @@ try {
       await guest.mouse.up();
       assert.notEqual(await frame(), panned);
       assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'panning cannot send a move');
+      const focal = {x: Math.round(bounds.x + bounds.width * .67), y: Math.round(bounds.y + bounds.height * .42)};
+      const project = point => map.evaluate((svg, {x, y}) => {
+        const world = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+        return [world.x, world.y];
+      }, point);
+      const beforeAnchor = await project(focal);
       const beforeWheel = Number((await frame()).split(' ')[2]);
+      await guest.mouse.move(focal.x, focal.y);
       await guest.mouse.wheel(0, -120);
       await guest.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width, beforeWheel);
+      const afterAnchor = await project(focal);
+      assert.ok(Math.hypot(afterAnchor[0] - beforeAnchor[0], afterAnchor[1] - beforeAnchor[1]) < .02,
+        'wheel zoom keeps the map point under the cursor');
+      if (size === 'narrow') {
+        const cdp = await guest.context().newCDPSession(guest);
+        const center = {x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2};
+        const touches = radius => [-1, 1].map((sign, index) => ({x: center.x + sign * radius, y: center.y, id: index}));
+        const beforePinch = Number((await frame()).split(' ')[2]);
+        try {
+          await cdp.send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 2});
+          await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: touches(27)});
+          await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: touches(49)});
+          await guest.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width,
+            beforePinch, {timeout: 3000});
+        } finally {
+          await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+          await cdp.send('Emulation.setTouchEmulationEnabled', {enabled: false});
+          await cdp.detach();
+        }
+        assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'pinching cannot send a move');
+      }
       await guest.locator('#focus-party').click();
       assert.equal(await frame(), initial);
     }
@@ -439,6 +550,32 @@ try {
     assert.deepEqual(await camera(), masterCamera);
     assert.equal((await guestState(player)).visibilityMode, 'current', 'leaving local player view does not switch the room mode');
     await changeVisibility(memoryMode);
+    const originalViewport = master.viewportSize();
+    const beforeCameraActions = await guestState(player);
+    await viewButton.click();
+    await master.locator('[data-vtt-player-projection="ready"]').waitFor();
+    for (const [size, viewport] of [['wide', originalViewport], ['narrow', {width: 390, height: 844}]]) {
+      await master.setViewportSize(viewport);
+      await master.locator('[data-vtt-map-fit]').click();
+      const insideMap = async locator => locator.evaluate(element => {
+        const viewport = element.closest('.map-viewport').getBoundingClientRect();
+        const item = element.getBoundingClientRect();
+        return item.left >= viewport.left && item.right <= viewport.right &&
+          item.top >= viewport.top && item.bottom <= viewport.bottom;
+      });
+      const remotePoi = master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"] image`).first();
+      assert.equal(await insideMap(remotePoi), true, `master fit includes previously seen POI on ${size} screen`);
+      const fitted = await camera();
+      await master.locator('[data-vtt-map-focus]').click();
+      assert.notDeepEqual(await camera(), fitted, `master focus changes the fitted camera on ${size} screen`);
+      assert.equal(await insideMap(master.locator('[data-vtt-player-projection] [data-party]')), true);
+      await master.screenshot({path:join(evidenceDir, `master-camera-controls-${size}.jpg`), quality:79});
+    }
+    await master.setViewportSize(originalViewport);
+    await viewButton.click();
+    await master.locator('[data-vtt-map-fit]').click();
+    await master.locator('[data-vtt-map-focus]').click();
+    assert.equal((await guestState(player)).revision, beforeCameraActions.revision, 'master camera commands cannot change room state');
   } finally {
     await routeGuestContext.close();
   }
@@ -600,8 +737,6 @@ try {
     const bounds = await icon.boundingBox();
     assert.ok(bounds);
     await recovered.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    const choice = recovered.locator('[data-vtt-visibility-choice^="poi:"]').first();
-    if (await choice.count()) await choice.click();
     await recovered.locator('[data-vtt-selection-count]').filter({hasText:/1$/}).waitFor();
     const [shown] = await Promise.all([
       recovered.waitForResponse(response => isState(response) && response.request().method() === 'POST'),

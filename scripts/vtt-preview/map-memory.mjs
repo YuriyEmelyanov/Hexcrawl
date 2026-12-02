@@ -10,7 +10,7 @@ const emptyArea = () => ({pois: [], marks: [], routes: []});
 const samePoi = (a, b) => a.q === b.q && a.r === b.r && a.icon === b.icon && a.fill === b.fill;
 const sameMark = (a, b) => a.kind === b.kind && a.x === b.x && a.y === b.y;
 
-export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}) {
+export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}, {remapRoutes = false, bindUnkeyed = true} = {}) {
   if (!snapshot) return snapshot;
   const observed = new Map(Object.keys(snapshot.areas).filter(coord => cells.has(coord))
     .map(coord => [coord, cells.get(coord)]));
@@ -22,11 +22,18 @@ export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}) {
 
   // Keep the historical artwork itself. The exact-map import provides only
   // identities for matches, never fresh labels or previously unseen geometry.
-  const bind = (items, candidates, match, matchResized) => items.flatMap(item => {
-    if (item.visibilityKey) return [item];
-    let keys = new Set(candidates.filter(candidate => match(candidate, item)).map(candidate => candidate.visibilityKey));
+  const bind = (items, candidates, match, matchResized, splitLegacyKeys = false) => items.flatMap(item => {
+    const key = item.visibilityKey;
+    // A previous route key denotes a whole road or river. Migrate only artwork
+    // proven to belong to one of its current sections, while keeping the observed geometry.
+    const eligible = key
+      ? splitLegacyKeys && /^(?:road|river):[^:]+$/.test(key)
+        ? candidates.filter(candidate => candidate.visibilityKey.startsWith(key + ':'))
+        : []
+      : bindUnkeyed ? candidates : [];
+    let keys = new Set(eligible.filter(candidate => match(candidate, item)).map(candidate => candidate.visibilityKey));
     if (!keys.size && matchResized) {
-      const resized = new Set(candidates.filter(candidate => matchResized(candidate, item))
+      const resized = new Set(eligible.filter(candidate => matchResized(candidate, item))
         .map(candidate => candidate.visibilityKey));
       // Do not guess which river owns an old unkeyed observation on ambiguous geometry.
       if (resized.size === 1) keys = resized;
@@ -38,8 +45,8 @@ export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}) {
     const previous = areas[coord];
     areas[coord] = {
       pois: bind(previous.pois, art.pois, samePoi),
-      marks: bind(previous.marks, art.marks, sameMark),
-      routes: bind(previous.routes, art.routes, routeCovers, resizedRiverCovers)
+      marks: bind(previous.marks, art.marks, sameMark, undefined, remapRoutes),
+      routes: bind(previous.routes, art.routes, routeCovers, resizedRiverCovers, remapRoutes)
     };
   }
   return {...snapshot, areas};

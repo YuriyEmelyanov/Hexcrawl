@@ -10,7 +10,7 @@ const editorUrl = externalUrl ?? preview.editorUrl;
 const evidence = process.env.VTT_EVIDENCE_DIR;
 if (evidence) await mkdir(evidence, {recursive: true});
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
-const options = {ignoreHTTPSErrors: Boolean(externalUrl), locale: 'ru-RU', viewport: {width: 1120, height: 720}};
+const options = {ignoreHTTPSErrors: Boolean(externalUrl), locale: 'ru-RU', viewport: {width: 390, height: 844}};
 const editor = await browser.newPage(options);
 const faults = [];
 editor.on('pageerror', error => faults.push(error.message));
@@ -22,6 +22,11 @@ try {
   await editor.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
   await editor.locator('[data-selected-hex="-1,1"]').waitFor({state:'attached'});
   const launch = editor.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+  const inUpperRight = async button => {
+    const bounds = await button.boundingBox();
+    assert.ok(bounds && bounds.y < 55 && bounds.x + bounds.width / 2 > 195, `mode control is in the upper-right on a phone: ${JSON.stringify(bounds)}`);
+  };
+  await inUpperRight(launch);
   const originalUrl = editor.url();
   await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
   await launch.click();
@@ -33,7 +38,10 @@ try {
   const guests=[await browser.newPage(options),await browser.newPage(options)];
   for(const guest of guests){await guest.goto(link);await guest.waitForFunction(()=>document.querySelector('#position')?.value==='-1,1');}
   if (evidence) await editor.screenshot({path: join(evidence, 'play.jpg'), quality: 80});
-  await editor.getByRole('button',{name:/Создание карты|Map tools/}).click();
+  const mapTools = editor.getByRole('button',{name:/Создание карты|Map tools/});
+  await inUpperRight(mapTools);
+  assert.equal(await editor.locator('.vtt-game-controls [data-vtt-map-edit]').count(), 0);
+  await mapTools.click();
   assert.ok(await editor.locator('[data-vtt-party="-1,1"]').isVisible());
   const state=async()=>guests[0].evaluate(async()=> (await fetch('/state',{headers:{'x-preview-room':location.pathname}})).json());
   const before=await state();

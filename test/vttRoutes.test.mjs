@@ -400,3 +400,68 @@ test('hiding a resized legacy river removes its remembered stroke and arrow only
   assert.deepEqual(roomView(reopened, false).routes, before.filter(route => route.points[0][0] === -14));
   assert.equal(roomView(reopened, false).routes.length, 2);
 });
+
+test('legacy route overrides survive section upgrade and adjacent sections can change independently', async () => {
+  const snapshot = {
+    cells: [0, 1, 2, 3].map(q => ({q, r: 0, biome: 'forest', height: 1, water: null})),
+    state: {position: {q: 0, r: 0}, proposal: null, revision: 0, mapMode: 'classic', rotated: false},
+    masterKey: 'm'.repeat(32), playerPath: '/play/' + 'p'.repeat(22), history: ['0,0'],
+    mapDigest: 'a'.repeat(64), crossingArtworkVersion: 5, marks: [], pois: [],
+    routes: [
+      {kind:'river', width:2, points:[[-20, 0], [26, 0]], visibilityKey:'river:1'},
+      {kind:'river', width:2, points:[[26, 0], [85, 0]], visibilityKey:'river:1'},
+      {kind:'road', width:2, points:[[-20, 9], [26, 9]], visibilityKey:'road:1'},
+      {kind:'road', width:2, points:[[26, 9], [85, 9]], visibilityKey:'road:1'}
+    ]
+  };
+  const icons = new Set();
+  const restart = room => restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(room))), icons);
+  const old = restoreRoom(snapshot, icons);
+  const step = (room, kind, options = {}) =>
+    nextRoom(room, {kind, revision: room.state.revision, ...options}, true, {});
+  const visibility = (room, mode, targets) =>
+    step(room, 'set-object-visibility', {visibility: mode, targets});
+  const hidden = await visibility(old, 'hide', ['river:1', 'road:1']);
+  const candidate = {...hidden, crossingArtworkVersion: 6,
+    routes: readRoutes(snapshot.routes.map((route, index) => ({
+      ...route, visibilityKey: route.visibilityKey + (index % 2 ? ':far' : ':near')
+    })))};
+  const upgraded = restart(reopenedRoom(hidden, candidate, false));
+  assert.equal(upgraded.playerPath, snapshot.playerPath);
+  assert.deepEqual(roomView(upgraded, false).routes, []);
+  assert.equal(roomView(upgraded, true).visibility['river:1:far'], 'hidden');
+  assert.equal(roomView(upgraded, true).visibility['road:1:far'], 'hidden');
+
+  const showNear = restart(await visibility(upgraded, 'show', ['river:1:near', 'road:1:near']));
+  assert.deepEqual(roomView(showNear, false).routes.map(route => route.points), [
+    snapshot.routes[0].points, snapshot.routes[2].points
+  ]);
+  const showFar = await visibility(showNear, 'show', ['river:1:far', 'road:1:far']);
+  const hideNear = restart(await visibility(showFar, 'hide', ['river:1:near', 'road:1:near']));
+  assert.deepEqual(roomView(hideNear, false).routes.map(route => route.points), [
+    snapshot.routes[1].points, snapshot.routes[3].points
+  ]);
+  assert.equal(roomView(hideNear, true).visibility['river:1:near'], 'hidden');
+
+  const base = {...old, ...candidate, visibilityOverrides: {}, mapMemory: undefined};
+  const auto = restart(reopenedRoom(old, base, false));
+  assert.equal(roomView(auto, true).visibility['river:1:near'], 'current');
+  assert.equal(roomView(auto, true).visibility['road:1:near'], 'current');
+  assert.equal(roomView(auto, true).visibility['river:1:far'], 'unseen');
+  assert.equal(roomView(auto, true).visibility['road:1:far'], 'unseen');
+
+  const travelled = await step(await step(old, 'propose-route', {route:[0, 0, 0]}), 'confirm');
+  const remembered = await step(travelled, 'set-visibility-mode', {mode:'remembered'});
+  const migratedMemory = restart(reopenedRoom(remembered, base, false));
+  assert.equal(roomView(migratedMemory, true).visibility['river:1:near'], 'earlier');
+  assert.equal(roomView(migratedMemory, true).visibility['river:1:far'], 'earlier');
+  assert.equal(roomView(migratedMemory, true).visibility['road:1:far'], 'earlier');
+  const hideRemembered = await visibility(migratedMemory, 'hide', ['river:1:near']);
+  const rememberedView = roomView(hideRemembered, false);
+  assert.ok(rememberedView.routes.some(route => route.kind === 'river' && route.points.flat().includes(85)),
+    'the far part remains visible in map memory');
+  assert.ok(rememberedView.routes.filter(route => route.kind === 'river').every(route =>
+    route.points.every(([x]) => x >= 26)), 'no remembered near stroke leaks after hiding');
+  assert.equal(await visibility(auto, 'hide', ['river:1']), null, 'the obsolete whole-route key is no longer a target');
+  assert.ok(!JSON.stringify(roomView(auto, false)).includes('visibilityKey'));
+});

@@ -99,12 +99,16 @@ function panCamera(dx, dy) {
   drawCamera();
 }
 
-function zoomCamera(factor) {
+function zoomCamera(factor, clientX, clientY) {
   if (!view) return;
   const [x, y, width, height] = camera ?? partyFrame();
   const nextWidth = width * factor, nextHeight = height * factor;
   if (Math.min(nextWidth, nextHeight) < 2 * HEX_SIZE || Math.max(nextWidth, nextHeight) > 1e7) return;
-  camera = [x + (width - nextWidth) / 2, y + (height - nextHeight) / 2, nextWidth, nextHeight];
+  const matrix = map.getScreenCTM();
+  const anchor = matrix && clientX !== undefined && clientY !== undefined
+    ? new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse())
+    : {x: x + width / 2, y: y + height / 2};
+  camera = [anchor.x + (x - anchor.x) * factor, anchor.y + (y - anchor.y) * factor, nextWidth, nextHeight];
   drawCamera();
 }
 
@@ -123,13 +127,41 @@ get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
 map.addEventListener('keydown', event => {
   const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
   const direction = directions[event.key];
-  if (!view || !direction) return;
+  const scale = map.getScreenCTM()?.a;
+  if (!view || !direction || !scale) return;
   event.preventDefault();
-  const [, , width, height] = camera ?? partyFrame();
-  panCamera(direction[0] * width / 8, direction[1] * height / 8);
+  const step = (event.shiftKey ? 120 : 40) / scale;
+  panCamera(direction[0] * step, direction[1] * step);
 });
 let drag;
 let moved = false;
+let pinchDistance;
+function readPinch(touches) {
+  if (touches.length !== 2) return null;
+  const [first, second] = touches;
+  return {
+    distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY),
+    x: (first.clientX + second.clientX) / 2,
+    y: (first.clientY + second.clientY) / 2
+  };
+}
+map.addEventListener('touchstart', event => {
+  const pinch = readPinch(event.touches);
+  pinchDistance = pinch?.distance;
+  if (!pinch) return;
+  drag = null;
+  moved = true;
+}, {passive: true});
+map.addEventListener('touchmove', event => {
+  const pinch = readPinch(event.touches);
+  if (!view || !pinch?.distance || !pinchDistance) return;
+  event.preventDefault();
+  zoomCamera(pinchDistance / pinch.distance, pinch.x, pinch.y);
+  pinchDistance = pinch.distance;
+}, {passive: false});
+const finishPinch = () => { pinchDistance = undefined; };
+map.addEventListener('touchend', finishPinch);
+map.addEventListener('touchcancel', finishPinch);
 map.addEventListener('click', event => { if (moved) event.stopImmediatePropagation(); }, true);
 map.addEventListener('pointerdown', event => {
   if (!view || !event.isPrimary || event.button !== 0) return;
@@ -153,9 +185,10 @@ map.addEventListener('pointerup', () => { drag = null; });
 map.addEventListener('pointercancel', () => { drag = null; });
 map.addEventListener('pointerleave', () => { if (!moved) drag = null; });
 map.addEventListener('wheel', event => {
-  if (!view || event.ctrlKey || !event.deltaY) return;
+  if (!view || !event.deltaY) return;
   event.preventDefault();
-  zoomCamera(event.deltaY < 0 ? .8 : 1.25);
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? map.clientHeight : 1);
+  zoomCamera(Math.exp(delta * .0015), event.clientX, event.clientY);
 }, {passive: false});
 
 function shape(name, attrs) {
