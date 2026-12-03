@@ -58,14 +58,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
-  "next_role": "programmer",
+  "current_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-064",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261203T190148Z-reviewer-HX064-owner-delete-dialog.json",
+  "result_path": "agent-work/results/20261203T194046Z-programmer-HX064-coastal-delete.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить подтверждение «Удалить последний регион» в Classic на прибрежной карте по замечанию владельца. Проверить запасной путь отката воды и берега без coastalTurn, точные Undo/Redo и приватный стенд на новом SHA.",
+  "next_step": "Завершить независимую приёмку bbceb57 после GitHub Check. Мобильное и настольное воспроизведение подтверждены, приватный стенд v9 сверен по байтам. При сбое CI вернуть конкретное замечание, при успехе передать владельцу на приватную приёмку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -166,20 +166,18 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "changes_requested",
+  "last_completed_stage": "awaiting_check",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T19:34:33Z",
-      "is_enabled": true,
-      "error": null
+      "checked_at": "2026-12-03T19:40:46Z",
+      "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-03T19:39:09Z",
-      "is_enabled": true,
-      "error": null
+      "checked_at": "2026-12-03T19:48:59Z",
+      "is_enabled": true
     },
     "restoration_performed": false,
     "errors": []
@@ -613,7 +611,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 525,
-  "last_material_result_path": "agent-work/results/20261203T190148Z-reviewer-HX064-owner-delete-dialog.json",
+  "last_material_result_path": "agent-work/results/20261203T194046Z-programmer-HX064-coastal-delete.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -779,7 +777,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T19:39:09Z",
+  "updated_at": "2026-12-03T19:48:59Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -7806,7 +7804,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261203T190148Z-reviewer-HX064-owner-delete-dialog-fix.json",
+  "next_handoff_ref": "agent-work/handoffs/20261203T194046Z-programmer-HX064-coastal-delete-review.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23413,120 +23411,27 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T19:01:48Z",
+    "started_at": "2026-12-03T19:40:46Z",
+    "completed_at": "2026-12-03T19:48:59Z",
     "stages": [
       {
-        "task_id": "HX-BL-070",
-        "role": "reviewer",
-        "pr": 529,
-        "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
-        "result_ref": "agent-work/results/20261203T190148Z-reviewer-HX070-7afc86e.json",
-        "result_sha": "6b85c68b2e93bcf879a449f3e6179df95eb4218c",
-        "status": "changes_requested"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "pr": 529,
-        "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
-        "status": "awaiting_check",
-        "result_ref": "agent-work/results/20261203T190148Z-programmer-HX070-contract-fixes.json",
-        "result_sha": "8ebeb2ade62256d4ea489e00da28b95dcfc28b94",
-        "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47182780269"
-      },
-      {
-        "task_id": "HX-BL-065",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX065-rng-input.json",
-        "result_sha": "0dd1cbd39be1198730394d5207e0245a6a3920c2",
-        "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX075-water-poi.json",
-        "result_sha": "437fa329b10c83808868580268e05ec759829acb",
-        "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-079",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX079-local-cache-refusal.json",
-        "result_sha": "beb3c724c28a6ed44acd18e9795b0ea0df342f4d",
-        "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-072",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX072-type-boundary.json",
-        "result_sha": "45219022c6d373965ac9f909e46787d046efed8c",
-        "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-080",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX080-crows-stages.json",
-        "result_sha": "8faf6980dc2c3bbd77a7a08647fa4b2a4d931a83",
-        "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md"
-      },
-      {
         "task_id": "HX-BL-064",
-        "role": "reviewer",
-        "status": "changes_requested",
-        "result_ref": "agent-work/results/20261203T190148Z-reviewer-HX064-owner-delete-dialog.json",
-        "result_sha": "f5d8df05457b6f6018e93e8c4603059ed8eff4d7",
-        "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/owner-delete-dialog.json",
-        "handoff_ref": "agent-work/handoffs/20261203T190148Z-reviewer-HX064-owner-delete-dialog-fix.json",
-        "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657"
+        "role": "programmer",
+        "status": "awaiting_check",
+        "head_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+        "result_ref": "agent-work/results/20261203T194046Z-programmer-HX064-coastal-delete.json",
+        "handoff_ref": "agent-work/handoffs/20261203T194046Z-programmer-HX064-coastal-delete-review.json"
       }
     ],
     "next": {
       "task_id": "HX-BL-064",
-      "role": "programmer",
-      "step": "Исправить подтверждение «Удалить последний регион» в Classic на прибрежной карте по замечанию владельца. Проверить запасной путь отката воды и берега без coastalTurn, точные Undo/Redo и приватный стенд на новом SHA.",
-      "handoff_ref": "agent-work/handoffs/20261203T190148Z-reviewer-HX064-owner-delete-dialog-fix.json",
+      "role": "reviewer",
+      "step": "Завершить независимую приёмку bbceb57 после GitHub Check. Мобильное и настольное воспроизведение подтверждены, приватный стенд v9 сверен по байтам. При сбое CI вернуть конкретное замечание, при успехе передать владельцу на приватную приёмку.",
+      "handoff_ref": "agent-work/handoffs/20261203T194046Z-programmer-HX064-coastal-delete-review.json",
       "pr": 531,
-      "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
-      "awaiting": "next_dispatch_window"
-    },
-    "automation_health": {
-      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "start": {
-        "checked_at": "2026-12-03T19:01:48Z",
-        "is_enabled": true,
-        "error": null
-      },
-      "end": {
-        "checked_at": "2026-12-03T19:29:58Z",
-        "is_enabled": true,
-        "error": null
-      },
-      "restoration_performed": false,
-      "errors": []
-    },
-    "completed_at": "2026-12-03T19:39:09Z",
-    "queue_observations": [
-      {
-        "task_id": "HX-BL-070",
-        "pr": 529,
-        "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
-        "status": "failed_exact_check",
-        "conclusion": "Full Check failed. Browser and World RNG passed. Existing rollback test hooks throw ReferenceError after the shared rollRegionSizeInCategory moved out of App.tsx.",
-        "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47182780269/job/144526560438",
-        "affected_tests": [
-          "test/worldAcceptance.test.mjs:120",
-          "test/worldContinuation.test.mjs:125"
-        ],
-        "next_step": "Route exact failure through the present HX070 review handoff. Retarget both VM test hooks at the shared module and confirm intended rollback, then rerun exact Check before independent review.",
-        "handoff_ref": "agent-work/handoffs/20261203T190148Z-programmer-HX070-contract-fixes-review.json"
-      }
-    ],
-    "stop_reason": "Next ready owner-directed stage is programmer; insufficient remaining time to start under team dispatch."
+      "head_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+      "awaiting": "exact_check"
+    }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
@@ -24052,5 +23957,127 @@
     "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/owner-delete-dialog.json",
     "owner_private_acceptance": "blocked",
     "release_approved": false
+  },
+  "previous_dispatch_sequence": {
+    "started_at": "2026-12-03T19:01:48Z",
+    "stages": [
+      {
+        "task_id": "HX-BL-070",
+        "role": "reviewer",
+        "pr": 529,
+        "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+        "result_ref": "agent-work/results/20261203T190148Z-reviewer-HX070-7afc86e.json",
+        "result_sha": "6b85c68b2e93bcf879a449f3e6179df95eb4218c",
+        "status": "changes_requested"
+      },
+      {
+        "task_id": "HX-BL-070",
+        "role": "programmer",
+        "pr": 529,
+        "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
+        "status": "awaiting_check",
+        "result_ref": "agent-work/results/20261203T190148Z-programmer-HX070-contract-fixes.json",
+        "result_sha": "8ebeb2ade62256d4ea489e00da28b95dcfc28b94",
+        "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47182780269"
+      },
+      {
+        "task_id": "HX-BL-065",
+        "role": "business_analyst",
+        "status": "reserve_draft_updated",
+        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX065-rng-input.json",
+        "result_sha": "0dd1cbd39be1198730394d5207e0245a6a3920c2",
+        "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-075",
+        "role": "business_analyst",
+        "status": "reserve_draft_updated",
+        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX075-water-poi.json",
+        "result_sha": "437fa329b10c83808868580268e05ec759829acb",
+        "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-079",
+        "role": "business_analyst",
+        "status": "reserve_draft_updated",
+        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX079-local-cache-refusal.json",
+        "result_sha": "beb3c724c28a6ed44acd18e9795b0ea0df342f4d",
+        "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-072",
+        "role": "business_analyst",
+        "status": "reserve_draft_updated",
+        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX072-type-boundary.json",
+        "result_sha": "45219022c6d373965ac9f909e46787d046efed8c",
+        "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-080",
+        "role": "business_analyst",
+        "status": "reserve_draft_updated",
+        "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX080-crows-stages.json",
+        "result_sha": "8faf6980dc2c3bbd77a7a08647fa4b2a4d931a83",
+        "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-064",
+        "role": "reviewer",
+        "status": "changes_requested",
+        "result_ref": "agent-work/results/20261203T190148Z-reviewer-HX064-owner-delete-dialog.json",
+        "result_sha": "f5d8df05457b6f6018e93e8c4603059ed8eff4d7",
+        "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/owner-delete-dialog.json",
+        "handoff_ref": "agent-work/handoffs/20261203T190148Z-reviewer-HX064-owner-delete-dialog-fix.json",
+        "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657"
+      }
+    ],
+    "next": {
+      "task_id": "HX-BL-064",
+      "role": "programmer",
+      "step": "Исправить подтверждение «Удалить последний регион» в Classic на прибрежной карте по замечанию владельца. Проверить запасной путь отката воды и берега без coastalTurn, точные Undo/Redo и приватный стенд на новом SHA.",
+      "handoff_ref": "agent-work/handoffs/20261203T190148Z-reviewer-HX064-owner-delete-dialog-fix.json",
+      "pr": 531,
+      "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+      "awaiting": "next_dispatch_window"
+    },
+    "automation_health": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "checked_at": "2026-12-03T19:01:48Z",
+        "is_enabled": true,
+        "error": null
+      },
+      "end": {
+        "checked_at": "2026-12-03T19:29:58Z",
+        "is_enabled": true,
+        "error": null
+      },
+      "restoration_performed": false,
+      "errors": []
+    },
+    "completed_at": "2026-12-03T19:39:09Z",
+    "queue_observations": [
+      {
+        "task_id": "HX-BL-070",
+        "pr": 529,
+        "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
+        "status": "failed_exact_check",
+        "conclusion": "Full Check failed. Browser and World RNG passed. Existing rollback test hooks throw ReferenceError after the shared rollRegionSizeInCategory moved out of App.tsx.",
+        "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47182780269/job/144526560438",
+        "affected_tests": [
+          "test/worldAcceptance.test.mjs:120",
+          "test/worldContinuation.test.mjs:125"
+        ],
+        "next_step": "Route exact failure through the present HX070 review handoff. Retarget both VM test hooks at the shared module and confirm intended rollback, then rerun exact Check before independent review.",
+        "handoff_ref": "agent-work/handoffs/20261203T190148Z-programmer-HX070-contract-fixes-review.json"
+      }
+    ],
+    "stop_reason": "Next ready owner-directed stage is programmer; insufficient remaining time to start under team dispatch."
+  },
+  "latest_HX064_PR531_coastal_land_fix": {
+    "head_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+    "site_version": 9,
+    "result_ref": "agent-work/results/20261203T194046Z-programmer-HX064-coastal-delete.json",
+    "handoff_ref": "agent-work/handoffs/20261203T194046Z-programmer-HX064-coastal-delete-review.json"
   }
 }
