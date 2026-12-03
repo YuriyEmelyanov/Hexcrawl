@@ -1584,10 +1584,7 @@ test('Classic reroll keeps a new named trail entirely outside the replacement', 
   assert.deepEqual(stable(fresh.render()).map,after.map);
 });
 
-test('Classic reroll preserves an edited independent exterior river', async () => {
-  const {h} = setup(42);
-  const app = () => h.render();
-  const g = h.geometry;
+function makeExteriorRerollRiver(app,g) {
   app().addFallbackTractToMap({q:0,r:0});
   const initial = app().captureDocument().map, a={q:0,r:0}, b={q:1,r:0};
   const region = {...initial.regions[0],hexes:[a,b],centerHex:a,anchorHex:a,finalSize:2,targetSize:2,
@@ -1599,6 +1596,14 @@ test('Classic reroll preserves an edited independent exterior river', async () =
     candidateHexes:g.getCandidateHexes([a,b],new Set()),nextRiverId:1,nextRoadId:1});
   assert.equal(app().editRiverDocument({type:'create',regionId:region.id,path:originalPath,fullness:2}),true);
   const riverId = app().rivers[0].id;
+  return {from:a,to:b,id:riverId};
+}
+
+test('Classic reroll preserves an edited independent exterior river', async () => {
+  const {h} = setup(42);
+  const app = () => h.render();
+  const g = h.geometry;
+  const {from:a,to:b,id:riverId} = makeExteriorRerollRiver(app,g);
   assert.equal(app().editRoadDocument({type:'create',path:[a,b],kind:'trail'}),true,app().editError);
   const crossing = stable(app()).map.crossings[0];
   assert.equal(crossing.riverId,riverId);
@@ -2033,6 +2038,109 @@ test('Classic reroll leaves a manual dry shore beside the replacement area', asy
   assert.deepEqual(after.map.seas,before.map.seas);
   assert.deepEqual(after.map.editorNames['sea:7'],before.map.editorNames['sea:7']);
   assert.equal(warnings.length,0);
+  assertUndoRedo(h,before,after);
+  const fresh = setup().h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
+
+test('Classic reroll retains a newly recreated named exterior trail on the same edge', async () => {
+  const {h} = setup(42);
+  const app = () => h.render();
+  const source = JSON.parse(fs.readFileSync(new URL('./fixtures/e6-water-editor.json',import.meta.url)));
+  const from = {q:0,r:-1}, to = {q:1,r:-1};
+  source.map.regions[0].pointsOfInterest = [to];
+  source.map.regions[0].pointOfInterestKinds = {'1,-1':'ruins'};
+  source.map.roads = [{id:1,regionId:1,segments:[{from,to,kind:'trail'}]}];
+  source.counters.nextRoadId = 2;
+  await load(h,source);
+  assert.equal(app().safelyAddRegionToMap(app().candidateHexes[0],{targetSize:8,coastalPreference:'mainland',mode:'classic'}).success,true);
+  app().requestRoadRemoval(1);
+  assert.equal(app().confirmNamedRoadRemoval(),true,app().editError);
+  app().setSelectedHex(from);
+  app().setSelectedPoiKind('ruins');
+  const id = stable(app()).counters.nextRoadId;
+  assert.equal(app().editRoadDocument({type:'create',path:[from,to],kind:'trail'}),true,app().editError);
+  app().showNameTarget('road:'+id);
+  app().changeNameDraft('Новая тропа',app().nameDraft);
+  app().changeOtherNameDraft('New trail',app().nameDraft);
+  assert.equal(app().saveNameDraft(),true);
+  const before = stable(app());
+  app().regenerateLastRegion();
+  assert.ok(app().pendingRegen,app().editError);
+  app().finishPendingRegeneration();
+
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assert.ok(!after.map.roads.some(road => road.id === 1));
+  assert.deepEqual(after.map.roads.find(road => road.id === id),before.map.roads.find(road => road.id === id));
+  assert.deepEqual(after.map.editorNames['road:'+id],before.map.editorNames['road:'+id]);
+  assertUndoRedo(h,before,after);
+  const fresh = setup().h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
+
+test('Classic reroll keeps the edited exterior river reach and its existing bridge', async () => {
+  const {h} = setup(42);
+  const app = () => h.render();
+  const g = h.geometry;
+  const {from,to,id} = makeExteriorRerollRiver(app,g);
+  assert.equal(app().editRoadDocument({type:'create',path:[from,to],kind:'trail'}),true,app().editError);
+  const bridge = stable(app()).map.crossings[0];
+  app().addFallbackTractToMap(app().candidateHexes[0]);
+  const originalAndExtended = ['24.249,-14','24.249,14','0,28'];
+  const path = originalAndExtended.map(key => g.getHexCornerPoints(from).find(vertex => vertex.key === key));
+  assert.equal(app().editRiverDocument({type:'replace',riverId:id,path,fullness:2},{confirmed:true}),true,app().editError);
+  const before = stable(app());
+  assert.deepEqual(before.map.crossings.find(item => item.key === bridge.key),bridge);
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  const savedPath = after.map.rivers.find(river => river.id === id).vertexPath.map(vertex => vertex.key);
+  const start = savedPath.indexOf(originalAndExtended[0]);
+  assert.ok(start >= 0);
+  assert.deepEqual(savedPath.slice(start,start+originalAndExtended.length),originalAndExtended);
+  assert.deepEqual(after.map.crossings.find(item => item.key === bridge.key),bridge);
+  assertUndoRedo(h,before,after);
+  const fresh = setup().h;
+  await load(fresh,after);
+  assert.deepEqual(stable(fresh.render()).map,after.map);
+});
+
+test('Classic reroll retains a cleared exterior waterfall name on a mixed river', async () => {
+  const {h} = setup(42);
+  const app = () => h.render();
+  const {id} = makeExteriorRerollRiver(app,h.geometry);
+  const vertexKey = '24.249,14', owner = 'waterfall:'+vertexKey;
+  assert.equal(app().editRiverFeatures([{type:'waterfall',vertexKey,state:'on'}]),true,app().editError);
+  const name = (ru,en) => {
+    app().showNameTarget(owner);
+    app().changeNameDraft(ru,app().nameDraft);
+    app().changeOtherNameDraft(en,app().nameDraft);
+    assert.equal(app().saveNameDraft(),true);
+  };
+  name('Серебряный каскад','Silver cascade');
+  app().setGenSizeCategory('locality');
+  app().setGenCoastal('mainland');
+  app().generateAt({q:-1,r:0});
+  assert.equal(app().regions.length,2);
+  assert.ok(app().rivers.find(river => river.id === id).sectors.some(sector => sector.assignedRegionId === 2));
+  name('','');
+  const before = stable(app());
+  assert.equal(before.map.editorNames[owner],undefined);
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+
+  const after = stable(app());
+  assert.equal(app().generationError,null);
+  assert.notDeepEqual(after.map.regions[1],before.map.regions[1]);
+  assert.equal(after.map.editorNames[owner],undefined);
+  assert.deepEqual(after.map.riverFeatures,before.map.riverFeatures);
   assertUndoRedo(h,before,after);
   const fresh = setup().h;
   await load(fresh,after);

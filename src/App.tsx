@@ -1337,7 +1337,15 @@ function exteriorRoadAdditions(checkpoint: MapSnapshot, current: MapSnapshot, ex
     road.segments.every(segment => onDryExterior(segment.from) && onDryExterior(segment.to)));
   if (!additions.length) return {roads:[] as Road[],crossings:[] as RiverCrossing[]};
 
-  const occupied = new Set(checkpoint.roads.flatMap(road => road.segments.map(segment => normalizeRoadSegmentKey(segment.from,segment.to))));
+  const liveRoads = new Map(current.roads.map(road => [road.id,road]));
+  const occupied = new Set(checkpoint.roads.flatMap(road => {
+    const live = liveRoads.get(road.id);
+    const liveKeys = new Set(live?.segments.map(segment => normalizeRoadSegmentKey(segment.from,segment.to)));
+    return road.segments.flatMap(segment => {
+      const key = normalizeRoadSegmentKey(segment.from,segment.to);
+      return liveKeys.has(key) || !key.split('|').every(cell => exterior.has(cell)) ? [key] : [];
+    });
+  }));
   const obstacles = new Set((checkpoint.obstacles ?? []).map(obstacle => obstacle.edgeKey));
   const riverContacts = new Map<string,River[]>();
   for (const river of checkpoint.rivers) for (let i = 1; i < river.vertexPath.length; i++) {
@@ -1412,24 +1420,18 @@ function withEditedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot)
   const old = new Map(checkpoint.rivers.map(river => [river.id,river]));
   const attached = new Set([...checkpoint.rivers,...current.rivers].flatMap(river =>
     river.deltaParentRiverId === undefined ? [] : [river.id,river.deltaParentRiverId]));
-  const crossed = new Set(current.crossings.map(crossing => crossing.riverId));
   const exteriorHexes = new Set(current.regions.slice(0,-1).flatMap(region => region.hexes.map(hexKey)));
   const exteriorCrossing = (crossing: RiverCrossing) =>
     crossing.roadSegmentKey.split('|').every(key => exteriorHexes.has(key));
   const wanted = current.rivers.filter(river => {
     const previous = old.get(river.id);
     return whollyExterior(river) && (!previous || whollyExterior(previous)) && !attached.has(river.id) &&
-      !crossed.has(river.id) &&
-      checkpoint.crossings.every(crossing => crossing.riverId !== river.id || exteriorCrossing(crossing)) &&
+      [...checkpoint.crossings,...current.crossings].every(crossing => crossing.riverId !== river.id || exteriorCrossing(crossing)) &&
       JSON.stringify(previous) !== JSON.stringify(river);
   });
   if (!wanted.length) return checkpoint;
 
   const supported = new Set(checkpoint.regions.flatMap(region => region.hexes.flatMap(hex => [...getHexEdgeKeys(hex)])));
-  const roadEdges = new Set(checkpoint.roads.flatMap(road => road.segments.flatMap(segment => {
-    const edge = getSharedHexEdgeVertexKeys(segment.from,segment.to);
-    return edge ? [[...edge].sort().join('|')] : [];
-  })));
   const otherOwners = new Map<string,Set<number>>();
   for (const river of [...checkpoint.rivers,...current.rivers]) for (const vertex of river.vertexPath) {
     const owners = otherOwners.get(vertex.key) ?? new Set<number>();
@@ -1459,11 +1461,33 @@ function withEditedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot)
     const trunk = exteriorTrunk(previous);
     return trunk !== undefined && exteriorTrunk(river) === trunk;
   };
-  const replacements = new Map(wanted.filter(river => keepsExteriorAttachments(river) &&
-    river.vertexPath.slice(1).every((vertex,index) => {
-      const key = edgeKey(river.vertexPath[index],vertex);
-      return supported.has(key) && !roadEdges.has(key);
-    })).map(river => [river.id,river]));
+  const replacements = new Map<number,River>();
+  const acceptedCrossings: RiverCrossing[] = [];
+  for (const river of wanted) {
+    if (!keepsExteriorAttachments(river) ||
+        !river.vertexPath.slice(1).every((vertex,index) => supported.has(edgeKey(river.vertexPath[index],vertex)))) continue;
+    const previous = old.get(river.id);
+    const oldCrossings = checkpoint.crossings.filter(crossing => crossing.riverId === river.id);
+    const liveCrossings = current.crossings.filter(crossing => crossing.riverId === river.id);
+    const oldKinds = new Map(oldCrossings.map(crossing => [crossing.key,crossing.kind]));
+    const changedKinds = Object.fromEntries(liveCrossings.filter(crossing => oldKinds.get(crossing.key) !== crossing.kind)
+      .map(crossing => [crossing.key,crossing.kind]));
+    try {
+      const predicted = prepareEditedRiverCrossings(
+        previous ? [previous] : [], [river], checkpoint.roads, oldCrossings,
+        (a,b) => getSharedHexEdgeVertexKeys(a,b)?.sort().join('|'), changedKinds
+      );
+      if (predicted.length !== liveCrossings.length ||
+          predicted.some(mark => !liveCrossings.some(live => live.key === mark.key &&
+            live.riverEdgeKey === mark.riverEdgeKey && live.kind === mark.kind))) continue;
+      replacements.set(river.id,river);
+      acceptedCrossings.push(...liveCrossings);
+    } catch {
+      // The historical road support cannot carry this accepted set of crossings.
+      // Leave the existing checkpoint warning and fallback in charge.
+      continue;
+    }
+  }
   if (!replacements.size) return checkpoint;
 
   let rivers = checkpoint.rivers.map(river => replacements.get(river.id) ?? river)
@@ -1492,21 +1516,19 @@ function withEditedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot)
   const affectedVertices = new Set([...replacements.values()].flatMap(river =>
     [...river.vertexPath,...(old.get(river.id)?.vertexPath ?? [])].map(vertex => vertex.key)));
   const acceptedVertices = new Set([...replacements.values()].flatMap(river => river.vertexPath.map(vertex => vertex.key)));
-  // A manually rerouted river may have moved away from an exterior bridge.
-  // Its new channel has no road contacts, so the detached map must lose the
-  // old crossing and any name owned by it along with the old channel.
-  const removedCrossings = new Set(checkpoint.crossings.filter(crossing => replacements.has(crossing.riverId))
-    .map(crossing => crossing.key));
+  const replacedCrossingNames = new Set(checkpoint.crossings.filter(crossing => replacements.has(crossing.riverId))
+    .map(crossing => `crossing:${crossing.key}`));
+  const acceptedCrossingNames = new Set(acceptedCrossings.map(crossing => `crossing:${crossing.key}`));
   const names = (key: string, vertices: ReadonlySet<string>) =>
     key.startsWith('rapid:') && replacements.has(Number(key.split(':')[1])) ||
     key.startsWith('waterfall:') && vertices.has(key.slice('waterfall:'.length));
   const editorNames = Object.fromEntries([
     ...Object.entries(checkpoint.editorNames).filter(([key]) => !names(key,affectedVertices) &&
-      !(key.startsWith('crossing:') && removedCrossings.has(key.slice('crossing:'.length)))),
-    ...Object.entries(current.editorNames).filter(([key]) => names(key,acceptedVertices))
+      !replacedCrossingNames.has(key)),
+    ...Object.entries(current.editorNames).filter(([key]) => names(key,acceptedVertices) || acceptedCrossingNames.has(key))
   ]);
   const previous = checkpoint.riverFeatures ?? emptyRiverFeatures();
-  return {...checkpoint,rivers,crossings:checkpoint.crossings.filter(crossing => !removedCrossings.has(crossing.key)),
+  return {...checkpoint,rivers,crossings:[...checkpoint.crossings.filter(crossing => !replacements.has(crossing.riverId)),...acceptedCrossings],
     editorNames,nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId),riverFeatures:{
     rapids:[...previous.rapids.filter(mark => !replacements.has(mark.riverId)),
       ...current.riverFeatures.rapids.filter(mark => replacements.has(mark.riverId))],
@@ -1777,7 +1799,7 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
   const liveByRoad = new Map(current.roads.map(road => [road.id,
     new Map(road.segments.map(segment => [normalizeRoadSegmentKey(segment.from,segment.to),segment]))]));
   const liveRoadSegments = new Set([...liveByRoad.values()].flatMap(segments => [...segments.keys()]));
-  const roads = checkpoint.roads.flatMap(road => {
+  const checkpointRoadCandidates = checkpoint.roads.flatMap(road => {
     const segments = road.segments.flatMap(segment => {
       const key = normalizeRoadSegmentKey(segment.from,segment.to);
       if (key.split('|').some(cell => changedCells.has(cell) && !exterior.has(cell))) return [];
@@ -1790,6 +1812,13 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
     });
     return segments.length ? [{...road,segments}] : [];
   });
+  const added = exteriorRoadAdditions({...checkpoint,roads:checkpointRoadCandidates},current,exterior);
+  const replacedSegments = new Set(added.roads.flatMap(road =>
+    road.segments.map(segment => normalizeRoadSegmentKey(segment.from,segment.to))));
+  const roads = checkpointRoadCandidates.flatMap(road => {
+    const segments = road.segments.filter(segment => !replacedSegments.has(normalizeRoadSegmentKey(segment.from,segment.to)));
+    return segments.length ? [{...road,segments}] : [];
+  });
   const checkpointRoads = new Map(roads.map(road => [road.id,road]));
   const liveCrossings = new Map(current.crossings.map(crossing => [crossing.key,crossing]));
   const crossings = checkpoint.crossings.flatMap(crossing => {
@@ -1799,7 +1828,6 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
     if (!live || live.riverEdgeKey !== crossing.riverEdgeKey || !exteriorRoadSegment(crossing.roadSegmentKey)) return [crossing];
     return [live.kind === crossing.kind ? crossing : {...crossing,kind:live.kind}];
   });
-  const added = exteriorRoadAdditions({...checkpoint,roads,crossings},current,exterior);
   const editorNames = keepCurrent(checkpoint.editorNames,current.editorNames);
   const syncName = (key: string) => {
     const live = current.editorNames[key];
@@ -1825,6 +1853,22 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
   ]);
   const retainedCrossings = [...crossings,...added.crossings];
   const riverFeatures = currentClassicRerollRiverFeatures({...checkpoint,crossings:retainedCrossings},current);
+  const riverObjectNames = new Set([...Object.keys(checkpoint.editorNames),...Object.keys(current.editorNames)]
+    .filter(key => key.startsWith('rapid:') || key.startsWith('waterfall:')));
+  if (riverObjectNames.size) {
+    const exteriorEdges = new Map(current.rivers.map(river => [river.id,new Set(river.sectors
+      .filter(sector => retained.has(sector.assignedRegionId ?? river.regionId))
+      .flatMap(sector => sector.edgeKeys))]));
+    const exteriorVertices = new Set([...exteriorEdges.values()].flatMap(edges => [...edges].flatMap(key => key.split('|'))));
+    const acceptedObjects = editorNameLocators({...checkpoint,crossings:retainedCrossings,riverFeatures});
+    for (const key of riverObjectNames) {
+      const [,riverId,edge] = key.split(':');
+      const isExterior = key.startsWith('rapid:') ? exteriorEdges.get(Number(riverId))?.has(edge) : exteriorVertices.has(riverId);
+      if (!isExterior) continue;
+      if (acceptedObjects.has(key)) syncName(key);
+      else if (!current.editorNames[key]) delete editorNames[key];
+    }
+  }
   return {...checkpoint,regions,roads:[...roads,...added.roads],crossings:retainedCrossings,riverFeatures,
     nextRoadId:Math.max(checkpoint.nextRoadId,current.nextRoadId),
     editorNames,gmNotesByHexKey,
