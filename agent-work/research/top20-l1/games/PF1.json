@@ -611,19 +611,23 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
-        "historical_evidence": {
-          "ref": "agent-work/research/audits/PF1-L1-2026-11-14.json#PF1-UC-004-L1",
-          "sha": null,
-          "model_reported_status": "absent",
-          "finding": "Независимая PF1 пара terrain/element и её происхождение не представлены отдельным профилем; свободный текст пары не выполняет два броска.",
-          "scope": "unresolved_or_analogy",
-          "matching_prior_operation": null
-        },
-        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile"
+        "current_status": "not_implemented",
+        "evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_scope": "Exact static audit of all six acceptance components.",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-pf1-element-d20-045453.json",
+        "check_ids": [
+          "PF1-UC-004-L1-AC01",
+          "PF1-UC-004-L1-AC02",
+          "PF1-UC-004-L1-AC03",
+          "PF1-UC-004-L1-AC04",
+          "PF1-UC-004-L1-AC05",
+          "PF1-UC-004-L1-AC06"
+        ],
+        "finding": "PF1-UC-004-L1 is not implemented on the exact published SHA. There is no independent second-d20 profile, six PF1 element categories, Standard outcome, 400-pair resolver, or separate terrain/element provenance. Existing biome, POI, river and settlement persistence are supporting primitives only.",
+        "remaining": "Owner decision before product work; no research unknown remains on this SHA."
       },
       "open_checks": [
-        "Выполнить указанные сценарии на точном опубликованном SHA. Историческая проверка считается только отдельным наблюдением."
+        "Recheck only after a published SHA adds an explicit PF1 Terrain Element profile/resolver."
       ],
       "disposition_reason": "Второй независимый бросок определяет содержимое гекса; не событие или ежедневная встреча.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
