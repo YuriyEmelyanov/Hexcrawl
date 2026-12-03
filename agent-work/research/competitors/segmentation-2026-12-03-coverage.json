@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "run_id": "2026-12-03-102932-competitor-segmentation",
-  "checked_at": "2026-12-03T10:55:51Z",
-  "status": "full_id_join_with_runtime_verified_delta",
+  "run_id": "2026-12-03-113419-competitor-near-triples",
+  "checked_at": "2026-12-03T12:03:07Z",
+  "status": "full_id_join_and_pinned_source_delta",
   "inputs": {
     "registry": {
       "path": "agent-work/research/competitors/registry.json",
-      "blob_sha": "eaafd6062d23da9048fe04d77290f253e5c211f2"
+      "blob_sha": "543397f48452f86365154a7d3fd14ae2a56c897d"
     },
     "segmentation": {
       "path": "agent-work/research/competitors/segmentation-2026-12-03.csv",
-      "blob_sha": "63fb4ece7d2b487343f488ee3d94d01c1ddbd284"
+      "blob_sha": "9cfc23569018c08185e8efded731e34c49d12216"
     }
   },
   "audit": {
-    "registry_rows": 300,
-    "registry_ids": 300,
-    "segmentation_rows": 300,
-    "segmentation_ids": 300,
+    "registry_rows": 301,
+    "registry_ids": 301,
+    "segmentation_rows": 301,
+    "segmentation_ids": 301,
     "registry_only": [],
     "segmentation_only": [],
     "duplicate_registry": [],
@@ -31,7 +31,7 @@
       "Да, отдельный режим генерации рельефа": 1,
       "Да, региональная гекс-карта": 106,
       "Мир и регион на основе симуляции": 1,
-      "Не подтверждена": 150,
+      "Не подтверждена": 151,
       "Отрисовка или преобразование данных": 4,
       "Растровое изображение карты": 1,
       "Регион или мир с наложенной гекс-сеткой": 2,
@@ -41,13 +41,13 @@
       "Указана в реестре, масштаб генерации требует проверки": 1
     },
     "edit_labels": {
-      "Да, объекты или содержимое на существующей карте": 19,
+      "Да, объекты или содержимое на существующей карте": 20,
       "Да, региональная карта": 153,
       "Да, редактирование сгенерированной карты": 1,
       "Да, ручная графическая сборка": 25,
-      "Да, средствами модуля VTT": 4,
+      "Да, средствами модуля VTT": 5,
       "Да, средствами сцены или карты платформы": 6,
-      "Не подтверждено": 92
+      "Не подтверждено": 91
     },
     "vtt_labels": {
       "Да, собственная совместная сессия": 13,
@@ -55,7 +55,7 @@
       "Подтверждён только показ": 17,
       "Подтверждён только экспорт": 3,
       "Самостоятельная сессия не подтверждена": 250,
-      "Через Foundry VTT": 16
+      "Через Foundry VTT": 17
     },
     "segments": {
       "VTT и менеджеры кампаний": 24,
@@ -63,7 +63,7 @@
       "Генератор наполнения гексов": 13,
       "Генератор региональной карты": 45,
       "ИИ общего назначения": 2,
-      "Модули карт в других программах": 18,
+      "Модули карт в других программах": 19,
       "Общая картография": 11,
       "Решение для НРИ или сеттинга": 53,
       "Технические инструменты": 13,
@@ -71,11 +71,10 @@
     },
     "cross": {
       "100": 55,
-      "101": 1,
       "110": 56,
-      "111": 2,
+      "111": 3,
       "000": 36,
-      "010": 140,
+      "010": 141,
       "011": 10
     },
     "strict_triple": [
@@ -141,7 +140,7 @@
         "inkdrifter",
         "Inkdrifter",
         "Да, региональная гекс-карта",
-        "Не подтверждено",
+        "Да, объекты или содержимое на существующей карте",
         "Игроки подключаются по коду, предлагают ход. Мастер перемещает маркер группы и управляет туманом.",
         "https://github.com/ProgrammingAce/inkdrifter"
       ],
@@ -204,6 +203,23 @@
         "Argo",
         "Онлайн-стол с картами, туманом, бросками, голосом и видео. Веб-менеджер кампании доступен отдельно.",
         "https://argo.games/"
+      ]
+    ],
+    "any_edit_triple": [
+      [
+        "hexer",
+        "Hexer",
+        "Да, региональная карта"
+      ],
+      [
+        "hexroll",
+        "HEXROLL",
+        "Да, редактирование сгенерированной карты"
+      ],
+      [
+        "inkdrifter",
+        "Inkdrifter",
+        "Да, объекты или содержимое на существующей карте"
       ]
     ]
   },
@@ -303,8 +319,8 @@
   ],
   "next": "After any registry update, compare both sets of IDs, add rows for new tools, and verify the three axes independently.",
   "previous_validation": {
-    "run_id": "2026-12-03-competitor-segmentation-audit-093232",
-    "blob_sha": "a7ff796a8d53f8bbb1c64c4e1dd658cf43d520c8",
-    "result_ref": "agent-work/research/runs/2026-12-03-competitor-segmentation-audit-093232.json"
-  }
+    "run_id": "2026-12-03-102932-competitor-segmentation",
+    "blob_sha": "8efa73ec0cd86b7b78f4c48310cc7b3e306721f2"
+  },
+  "current_function_evidence_ref": "agent-work/research/competitors/functional-boundaries-2026-12-03-113419.json"
 }
