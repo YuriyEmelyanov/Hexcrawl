@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T21:03:02Z",
+  "updated_at": "2026-12-03T21:06:07Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3685,7 +3685,7 @@
     {
       "task_id": "HX-BL-071",
       "title": "Перенос правил генерации региона из интерфейса в ядро",
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -3718,19 +3718,19 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "awaiting_core02_fix",
+      "execution_state": "awaiting_private_stand_destination",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": true,
-      "next_role": "reviewer",
+      "next_role": "owner",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После исправления сохранности заметок в общем пакете PR529 и зелёного Check перепроверить CORE-03 на новом совмещённом SHA.",
+      "next_step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX071-combined-7a1ccde-blocked.json",
+      "next_handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
       "final_spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
       "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
       "spec_version": "F1",
@@ -3753,7 +3753,10 @@
       "implementation_completed": true,
       "combined_pr": 529,
       "combined_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
-      "review_verdict": "blocked_by_linked_core02_defect"
+      "review_verdict": "accepted_technical",
+      "technical_acceptance_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+      "latest_review_result_ref": "agent-work/results/20261203T203704Z-reviewer-HX071-ce87d85-combined.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-071/2026-12-03-combined-ce87d85/score-assessment.json"
     },
     {
       "task_id": "HX-BL-072",
