@@ -65,15 +65,17 @@
     "record_alternatives": true
   },
   "next_candidate": {
-    "id": "reddit_dmacademy_november_resume",
-    "description": "Продолжить r/DMAcademy comments before=1795012276; posts complete; r/DnD оставить последним."
+    "id": "reddit_dnd_gap19_retry",
+    "description": "После cooldown повторить r/DnD 2026-11-19T10:37:12Z–12:00:00Z с after=1795084631, не сдвигать timestamp по одиночной строке, overlap ID 19sv8jf3snznk."
   },
   "active_task": {
-    "id": "reddit_dnd_gap18_retry",
-    "run_id": "2026-12-03-reddit-dnd-gap18-retry-023504",
-    "stage": "r/DnD gap18 exact archive recovery retry",
-    "status": "active",
-    "started_at": "2026-12-03T02:36:11.355Z"
+    "id": "top20_l1_awn_no_enclave",
+    "run_id": "2026-12-03-top20-l1-awn-no-enclave-030222",
+    "stage": "AWN-obs-02 no-enclave runtime verification",
+    "status": "completed",
+    "started_at": "2026-12-03T03:02:22.352Z",
+    "completed_at": "2026-12-03T03:12:32.759Z",
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-no-enclave-030222.json"
   },
   "claim": {
     "claim_id": "2026-12-03-top20-l1-awn-no-enclave-030222",
@@ -81,7 +83,7 @@
     "status": "active",
     "acquired_at": "2026-12-03T03:02:22.352Z"
   },
-  "last_completed_run": "2026-12-03-top20-l1-awn-structural-links-020231",
+  "last_completed_run": "2026-12-03-top20-l1-awn-no-enclave-030222",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -423,7 +425,8 @@
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap16-retry-014545.json",
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap17-015625.json",
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-020035.json",
-    "agent-work/research/runs/2026-12-03-top20-l1-awn-structural-links-020231.json"
+    "agent-work/research/runs/2026-12-03-top20-l1-awn-structural-links-020231.json",
+    "agent-work/research/runs/2026-12-03-top20-l1-awn-no-enclave-030222.json"
   ],
   "awaiting_owner_approval": [],
   "conflicts_observed": [
@@ -493,7 +496,7 @@
     "restoration_performed": false,
     "errors": []
   },
-  "last_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-025830.json",
+  "last_result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-no-enclave-030222.json",
   "blocked_source_work": [],
   "owner_scope_ref": "owner-decision-2026-11-06-knave-complete-rules-audit",
   "checkpoint_ref": "agent-work/research/top20-l1/index.json",
@@ -1236,7 +1239,7 @@
     "runtime_verified": false,
     "new_knowledge": "Worldographer documents an actual blank-completion operation (Terrain Wizard),not only repaint. Geometric Shapes offer a different multiscale alternative from artwork resizing. This weakens unsupported uniqueness claims for empty-terrain completion; matching safe regeneration,automatic POI footprints and exactscale semantics remain unverified."
   },
-  "updated_at": "2026-12-03T03:02:22.352Z",
+  "updated_at": "2026-12-03T03:12:32.759Z",
   "latest_TW2000_creation_disposition": {
     "ref": "agent-work/research/market/TW2000-create-zero-2026-11-12.json",
     "checks_ref": "agent-work/research/market/TW2000-create-zero-2026-11-12-checks.json",
@@ -1378,7 +1381,7 @@
     "active_inputs_changed": false,
     "development_effect": "HX-BL-043 source-note-only workflow; no new game rule/binding/task."
   },
-  "last_run_id": "2026-12-03-reddit-dnd-gap19-025830",
+  "last_run_id": "2026-12-03-top20-l1-awn-no-enclave-030222",
   "latest_KNAVE2_handdrawn_map": {
     "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
     "prior_evidence_refs": [
@@ -1434,8 +1437,20 @@
     "ref": "agent-work/research/market/Foundry2026-2026-11-14.json",
     "active_numeric_method_changed": false
   },
-  "last_run": "2026-12-02-reddit-roll20-130940",
-  "checkpoint": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume4-141202-coverage.json",
+  "last_run": {
+    "run_id": "2026-12-03-top20-l1-awn-no-enclave-030222",
+    "status": "completed",
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-no-enclave-030222.json",
+    "completed_at": "2026-12-03T03:12:32.759Z"
+  },
+  "checkpoint": {
+    "status": "ready_for_next_stage",
+    "ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-no-enclave-030222.json",
+    "exact_continuation": {
+      "primary": "Return to r/DnD exact gap19 after archive-source cooldown, preserving after=1795084631 and overlap ID 19sv8jf3snznk.",
+      "AWN_remaining": "Implement/verify a native typed relation enclave→water/resource ID, then round-trip E→W1,R with same-named W2."
+    }
+  },
   "latest_recent_survey_audit": {
     "ref": "agent-work/research/market/recent-survey-2026-11-14.json",
     "source_ref": "agent-work/research/market/recent-survey-2026-11-14-source.json",
@@ -2328,7 +2343,7 @@
     "research_outcome_completed": false,
     "selected_source_result_retained": true
   },
-  "last_run_at": "2026-12-03T03:00:06.984Z",
+  "last_run_at": "2026-12-03T03:12:32.759Z",
   "last_bounded_completed_run": "2026-12-03-reddit-dnd-gap11-005410",
   "scope_audit": {
     "status": "in_progress_across_games",
@@ -3270,7 +3285,11 @@
     "needs_owner_action": false,
     "owner_action": null
   },
-  "last_run_outcome": "completed",
+  "last_run_outcome": {
+    "status": "completed",
+    "new_knowledge": "The no-enclave branch of AWN-obs-02 passes live JSON round-trip: 0 settlements remain 0 while two ruins and lake terrain persist.",
+    "consequence": "AWN-obs-02 stays partial only because the typed enclave→water/resource relation is absent; the independent no-enclave uncertainty is closed."
+  },
   "latest_PF2_GMC3_applicability": {
     "status": "checkpoint_available_sections_screened_printed_chapter_incomplete",
     "audit_ref": "agent-work/research/requirements/PF2-Remaster-v2-GMC3-applicability.json",
@@ -5927,5 +5946,12 @@
     "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-structural-links-020231.json",
     "implementation_status": "partial",
     "updated_at": "2026-12-03T02:07:29.813Z"
+  },
+  "latest_AWN_no_enclave_runtime": {
+    "status": "passed",
+    "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-no-enclave-030222.json",
+    "operation_id": "AWN-obs-02",
+    "checked_at": "2026-12-03T03:12:32.759Z",
+    "remaining_open_check": "typed enclave→specific water/resource relation"
   }
 }
