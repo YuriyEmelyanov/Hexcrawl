@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
-  "current_task_id": "HX-BL-071",
+  "next_role": "reviewer",
+  "current_task_id": "HX-BL-069",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После CI 11dc58b вынести поиск и продолжение геометрии русла, включая замыкание истока и устья, затем проверить общий кандидат с HX-BL-070 по CORE03-AC01–AC05.",
+  "next_step": "Независимо проверить f5d4041 по F1-AC1–AC9, включая RV07–RV09, регрессии RV01–RV06, тестовую правку HTTPS и границу города.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-071",
+  "next_task_id": "HX-BL-069",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T02:16:36.155Z",
+      "checked_at": "2026-12-03T02:24:58.502Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T02:24:10.855Z",
+      "checked_at": "2026-12-03T02:25:38.944Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T02:24:35.651Z",
+  "updated_at": "2026-12-03T02:26:06.610Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2082,7 +2082,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-071",
+  "last_completed_stage_task_id": "HX-BL-069",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-programmer-HX071-river-model-adapter.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-f5d4041.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-river-model-adapter-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-ci-f5d4041-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23573,23 +23573,29 @@
         "role": "programmer",
         "result_ref": "agent-work/results/2026-12-03-programmer-HX071-river-model-adapter.json",
         "result_sha": "f4894006feeea3443687af34bef33358bcf50a65"
+      },
+      {
+        "task_id": "HX-BL-069",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-f5d4041.json",
+        "result_sha": "69f9334c41e401621f9c907757a870b7c339fce2"
       }
     ],
     "next": {
-      "task_id": "HX-BL-071",
-      "role": "programmer",
-      "step": "После CI 11dc58b вынести поиск и продолжение геометрии русла, включая замыкание истока и устья, затем проверить общий кандидат с HX-BL-070 по CORE03-AC01–AC05.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-river-model-adapter-continue.json"
+      "task_id": "HX-BL-069",
+      "role": "reviewer",
+      "step": "Независимо проверить f5d4041 по F1-AC1–AC9, включая RV07–RV09, регрессии RV01–RV06, тестовую правку HTTPS и границу города.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-ci-f5d4041-reviewer.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T02:16:36.155Z",
+        "checked_at": "2026-12-03T02:24:58.502Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T02:24:10.855Z",
+        "checked_at": "2026-12-03T02:25:38.944Z",
         "is_enabled": true,
         "error": null
       },
@@ -23848,12 +23854,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX069-ci-f5d4041",
-    "generation": 1725,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX069-ci-f5d4041.json"
   }
 }
