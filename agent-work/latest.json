@@ -177,7 +177,7 @@
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T22:05:59Z",
+      "checked_at": "2026-12-03T22:07:05Z",
       "is_enabled": true,
       "error": null
     },
@@ -23157,10 +23157,10 @@
   "production_cutover_status": "production_main_verified",
   "production_blocker": null,
   "latest_analyst_reserve": {
-    "task_id": "HX-BL-065",
-    "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX065-final-water.json",
-    "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
-    "saved_at": "2026-12-03T22:05:59Z"
+    "task_id": "HX-BL-075",
+    "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX075-bilingual-persistence.json",
+    "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md",
+    "saved_at": "2026-12-03T22:07:05Z"
   },
   "site_public_ready": true,
   "latest_manual_product_result": {
@@ -23380,7 +23380,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-03T22:03:21Z",
-    "completed_at": "2026-12-03T22:05:59Z",
+    "completed_at": "2026-12-03T22:07:05Z",
     "stages": [
       {
         "task_id": "HX-BL-065",
@@ -23389,13 +23389,21 @@
         "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX065-final-water.json",
         "result_sha": "c6e613f4ca5b827de972b023e6f453917aa16f6a",
         "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-075",
+        "role": "business_analyst",
+        "status": "reserve_draft_updated",
+        "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX075-bilingual-persistence.json",
+        "result_sha": "95db910ce61e5e87b7ef254afda9cd7e6b5ee8e2",
+        "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md"
       }
     ],
     "next": {
-      "task_id": "HX-BL-065",
+      "task_id": "HX-BL-075",
       "role": "owner",
-      "step": "Ожидается решение DELTA-AUTO-Q01 о границе работы, затем аналитик зафиксирует план подтверждения автоматической дельты.",
-      "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json"
+      "step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
