@@ -213,7 +213,9 @@
       "latest_settlement_controller_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
       "settlement_controller_status": "partial_typed_relation_not_implemented",
       "latest_port_fields_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json",
-      "coastal_port_status": "partial_name_kind_only"
+      "coastal_port_status": "partial_name_kind_only",
+      "latest_island_identity_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json",
+      "island_quota_status": "partial_geometry_only"
     },
     {
       "game_id": "AWN",
@@ -414,7 +416,7 @@
     "new_source_verified_drafts_this_run": 0,
     "source_reviewed_excluded_from_L1": 6
   },
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-port-034204",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-islands-034456",
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "latest_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
   "formalization_status": "second_pass_in_progress",
@@ -463,22 +465,24 @@
   "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
   "latest_continuation_reconciliation_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
   "next_pending_l1_verification": {
-    "operation_id": "SI-obs-01",
+    "operation_id": "SI-obs-02",
     "disposition": "keep_L1",
     "criterion_ids": [
-      "S01-C03"
+      "S01-C03",
+      "S01-C05"
     ],
-    "action": "Создать выбранную стартовую акваторию с квотой 4/3/2 главных островов и отдельными малыми островками.",
-    "inputs": "ветка Myriads/Margins/Reaches; контуры главных и дополнительных островов.",
-    "expected_output": "В сохранённом наборе ровно 4/3/2 главных острова для ветки; дополнительные островки адресуемы и не уменьшают квоту.",
+    "action": "Назвать остров и сохранить его size/terrain/vitality на том же устойчивом islandId.",
+    "inputs": "Контур острова; name; size; terrain; vitality.",
+    "expected_output": "После save/reopen тот же контур имеет те же свойства у одного islandId.",
     "current_status": "unknown",
-    "observed": "Продукт поддерживает сушу/море и несколько регионов, но точный островной объект/квота не проверены.",
-    "gap": "Не установлено, различает ли модель главный остров и дополнительный островок и контролирует ли квоту.",
-    "completion_condition": "На точном SHA установить island identity/quota semantics и save/reopen; простое число регионов не считать числом островов."
+    "observed": "Region/sea names and terrain exist, but island identity is absent.",
+    "gap": "No object to own island-level name/size/terrain/vitality; region properties may not equal island properties.",
+    "completion_condition": "Verify exact island-level entity and structured fields; do not substitute region name/biome without one-island invariant."
   },
-  "updated_at": "2026-12-03T03:43:11.750Z",
+  "updated_at": "2026-12-03T03:46:03.336Z",
   "latest_si_sea_route_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
   "latest_si_river_navigability_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
   "latest_si_settlement_controller_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
-  "latest_si_port_fields_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json"
+  "latest_si_port_fields_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json",
+  "latest_si_island_identity_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json"
 }
