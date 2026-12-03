@@ -219,8 +219,8 @@
       "common_links": 7,
       "historical_evidence_sha": 0,
       "ref": "games/AWN.json",
-      "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
-      "current_runtime_implementation_status": "seven_partial_checks_on_published_sha"
+      "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json",
+      "current_runtime_implementation_status": "AWN-REGION-L1-004 exact boundary refreshed on published main; remains partial"
     },
     {
       "game_id": "VAARN",
@@ -403,8 +403,8 @@
     "new_source_verified_drafts_this_run": 0,
     "source_reviewed_excluded_from_L1": 6
   },
-  "latest_formalization_run_id": "2026-11-27-top20-l1-pf1-corpus-1330",
-  "latest_formalization_base_sha": "4eff25018c56f3dd1181c0b3eb736a23b1aaaf4a",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-awn-export-013721",
+  "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "latest_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
   "formalization_status": "second_pass_in_progress",
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-maus-corpus-0730.json",
@@ -447,24 +447,23 @@
   "latest_scale_axis_ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json",
   "latest_place_sign_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-02-place-sign-092036.json",
   "latest_dcc_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json",
-  "latest_awn_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+  "latest_awn_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json",
   "latest_si_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
   "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
   "latest_continuation_reconciliation_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
   "next_pending_l1_verification": {
-    "operation_id": "AWN-REGION-L1-004",
+    "operation_id": "AWN-obs-01",
     "disposition": "keep_L1",
     "criterion_ids": [
-      "S04-C03",
       "S04-C04"
     ],
-    "action": "From the master map, export a player-facing map containing only the explicitly known places while preserving the full master key.",
-    "inputs": "Master map with known city E, known ruin R and unknown base B; allowlist E,R; player audience.",
-    "expected_output": "Player export marks E and R but not B; reopened master data still contains E,R,B.",
+    "action": "Create and reopen a regional base map with an exact metric hex step and independently chosen rows/columns.",
+    "inputs": "23×28 and 5 km/hex; separately 20×30 and 5 km/hex; save/reopen and zoom change.",
+    "expected_output": "Dimensions and 5 km step persist; nominal footprint helpers show 115×140 km and 100×150 km without zoom altering physical data.",
     "current_status": "partial",
-    "observed": "Published UI exported PNG and full master JSON; no audience selector was present in the checked PNG menu.",
-    "gap": "Selective player export remains unknown on the latest product version; the newer player-view/VTT work creates a concrete reason to recheck on a fresh published SHA.",
-    "completion_condition": "Record exact published SHA and source pins, run the deterministic E/R/B scenario, save output evidence, and distinguish export support from live-session projection."
+    "observed": "Prior published replay exposed only 1 mile and 5–6 mile choices and rejected a synthetic 5 km source payload.",
+    "gap": "Exact metric step and independent row/column dimensions remain unverified; measurement convention remains unresolved.",
+    "completion_condition": "On a fresh published SHA, execute both deterministic dimension cases, save/reopen, change zoom, and record exact JSON/UI evidence without inferring side-to-side versus vertex-to-vertex geometry."
   },
-  "updated_at": "2026-12-02T23:08:53.371Z"
+  "updated_at": "2026-12-03T01:41:23.716Z"
 }

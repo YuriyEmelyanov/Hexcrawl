@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-awn-export-013721",
+  "game_id": "AWN",
+  "operation_id": "AWN-REGION-L1-004",
+  "verified_at": "2026-12-03T01:41:23.716Z",
+  "published_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "status": "partial_exact_boundary_verified",
+  "source_requirement": {
+    "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+    "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+    "locator": "с. 143, Exploration Campaigns, шаг 4; с. 144, Creating the Base Map; с. 145, Placing Major Ruins, абзац о знании персонажей",
+    "action": "Master prepares a player map from the full regional map and the selected known places.",
+    "inputs": {
+      "master_places": [
+        "E: known city",
+        "R: known ruin",
+        "B: unknown base"
+      ],
+      "allowlist": [
+        "E",
+        "R"
+      ],
+      "audience": "players"
+    },
+    "expected_output": "Player artifact contains E and R but not B; master data still contains E, R, B.",
+    "criterion_ids": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "disposition": "keep_L1"
+  },
+  "evidence": {
+    "merge_pr": {
+      "number": 526,
+      "merge_commit_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+      "title": "VTT F3.1: карточка точки, личные заметки и JSON игрока",
+      "merged": true
+    },
+    "ci": {
+      "head_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+      "workflow_run_id": 46937841826,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "source_pins": {
+      "src/vttPlayerArchive.ts": {
+        "blob_sha": "f427ea46899d8cd6bafd106ac68e81ee574a5bc8",
+        "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
+      },
+      "scripts/vtt-preview/ui.mjs": {
+        "blob_sha": "82591eb47397d7c84b125672269905dfb11e9fff",
+        "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
+      },
+      "test/vttPlayerArchive.test.mjs": {
+        "blob_sha": "ddd873fa4f364a33bfcf77f1164fb5b3d5d18e52",
+        "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
+      },
+      "scripts/vtt-preview/index.html": {
+        "blob_sha": "ea94b35608681f5cd8e0bcf762ddd3eba0e68041",
+        "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
+      }
+    },
+    "code_observations": [
+      {
+        "path": "src/vttPlayerArchive.ts",
+        "finding": "makePlayerArchive serializes the supplied player RoomArtwork view and personal notes; the parser retains only approved cells, routes, marks, POIs and player fields."
+      },
+      {
+        "path": "scripts/vtt-preview/ui.mjs",
+        "finding": "Export returns unless master is false, a view exists, and the guest is connected; it writes hexcrawl-player-map.json from the guest view."
+      },
+      {
+        "path": "test/vttPlayerArchive.test.mjs",
+        "finding": "The deterministic test preserves the known point and player note while excluding MASTER_KEY, MASTER_RECORD, PRIVATE_NOTE, PLAYER_PATH, HIDDEN_HISTORY and a hidden 99,99 reference."
+      },
+      {
+        "path": "scripts/vtt-preview/index.html",
+        "finding": "The player archive controls expose JSON export/import under the player map section."
+      }
+    ]
+  },
+  "acceptance_assessment": {
+    "exact_ERB_manual_runtime": "not_run",
+    "component_test_on_merged_sha": "passed_in_CI",
+    "known_only_portable_artifact": "verified",
+    "hidden_master_data_excluded": "verified",
+    "master_data_preservation": "verified_by_separate_master_document_path_not_by_same_player_export_test",
+    "master_side_pre_session_selective_export": "not_present_in_checked_code_path",
+    "live_session_projection": "present",
+    "result": "partial",
+    "rationale": "The application now creates a portable known-only player artifact, but only the connected guest exports the live player view. The AWN L1 trigger requires the master to prepare/export an allowlisted player map before play. The new VTT path is a concrete L2 bridge, not full L1 completion."
+  },
+  "expected_scenario": {
+    "given": "Master data contains E, R and B; the live player projection exposes E and R only.",
+    "when": "The connected guest exports the player JSON.",
+    "expected": "The archive contains E and R and excludes B/master authority; the master document remains unchanged.",
+    "observed": "Code and passing component test verify the known-only serialization boundary; the literal three-place E/R/B production runtime was not executed."
+  },
+  "implementation_status": "partial",
+  "implementation_evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "remaining_gap": "Add or verify a master-side pre-session action that creates an allowlisted player artifact directly from the master map; then run the literal E/R/B scenario and reopen the master document.",
+  "scope_boundary": "Do not count live-session VTT projection as complete L1 preparation. No rating, score, method, backlog or product-status change."
+}

@@ -808,24 +808,25 @@
       },
       "implementation": {
         "current_status": "partial",
-        "evidence_sha": null,
-        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
-        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_scope": "Exact current-main code and passing merged CI verify a portable known-only guest archive; no literal production E/R/B run and no master-side pre-session export.",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
         "runtime_evidence": {
-          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json",
           "check_ids": [
             "AWN-REGION-L1-004"
           ],
-          "observed": "Штатный экспорт отдал PNG и полный JSON мастера. После повторного открытия JSON содержит все три точки. Выбор аудитории в проверенном меню PNG отсутствует.",
-          "unverified": "Выборочный экспорт только города и известных руин остаётся unknown. Режим сессии и серверную проекцию игроков здесь не открывали."
+          "observed": "На published main игрок может выгрузить переносимый JSON только из подключённого гостевого представления. Сериализатор оставляет известную геометрию/поля и личные заметки; тест исключает master key, приватные записи, путь игрока, историю и скрытую координату.",
+          "unverified": "Мастер не может из своей полной карты заранее выбрать E,R и напрямую экспортировать отдельную карту игрока; буквальный production-сценарий E/R/B не выполнен. Текущий путь — L2-проекция живой комнаты с переносимым результатом."
         }
       },
       "open_checks": [
-        "Отдельного binding AWN на исходном SHA нет. Сценарий на опубликованном SHA пока не проверен."
+        "Для полного L1 проверить/добавить действие мастера до игры: allowlist E,R из полного E,R,B → переносимый player artifact; повторно открыть master и подтвердить E,R,B.",
+        "Не считать гостевой экспорт live VTT доказательством полного master-side L1 workflow."
       ]
     }
   ],
-  "latest_formalization_base_sha": "a0cc6a5febb6603f2c59e265b8df0947766fe6c9",
-  "latest_formalization_run_id": "2026-11-25-top20-l1-awn-region-1930",
-  "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json"
+  "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-awn-export-013721",
+  "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json"
 }
