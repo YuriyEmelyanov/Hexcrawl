@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-competitor-vtt-core-operations-082555",
+  "status": "completed_vtt_four_axis_source_audit",
+  "as_of": "2026-12-03T08:33:47Z",
+  "input_blob": "dff11b4817714f0ebdc0e767db99c606363d842d",
+  "coverage": {
+    "reviewed": 13,
+    "closed_alpha_excluded": 1,
+    "evidence_counts": {
+      "movement": {
+        "player_pc_token": 2,
+        "optional_player_party_marker": 1,
+        "editor_moves_objects": 1,
+        "owner_token": 3,
+        "gm_approves_route": 1,
+        "shared_objects": 1,
+        "tactical_token": 1,
+        "player_proposes_journey": 1,
+        "player_proposes_gm_moves_party": 1,
+        "scene_tokens_regional_approval_unknown": 1
+      },
+      "visibility": {
+        "selective_hex_reveal": 4,
+        "shared_fog": 2,
+        "scene_layers": 1,
+        "scene_fog": 3,
+        "scene_zones": 1,
+        "unknown": 1,
+        "regional_and_scene_separate": 1
+      },
+      "free_text_chat": {
+        "unknown": 6,
+        "confirmed": 7
+      },
+      "dice": {
+        "local_only_evidence": 1,
+        "unknown": 3,
+        "table_visible": 8,
+        "player_roll_available": 1
+      }
+    },
+    "free_chat_and_table_visible_dice": [
+      "roll20-vtt",
+      "fantasy-grounds",
+      "tabletop-simulator",
+      "foundry-vtt",
+      "rp-tools-maptool",
+      "rstevenson1237-osr-vtt"
+    ],
+    "regional_hex_focused_products": [
+      "hexroll",
+      "hexer",
+      "hextml",
+      "wvaske-hexcrawl-vtt",
+      "cartovox",
+      "inkdrifter"
+    ],
+    "regional_hex_focused_public_documentation_confirms_both": []
+  },
+  "comparators": {
+    "strict_gm_route_approval": [
+      "fantasy-grounds"
+    ],
+    "gm_moves_after_player_signal": [
+      "inkdrifter"
+    ],
+    "player_can_propose_journey": [
+      "cartovox"
+    ],
+    "regional_hex_fog_and_table_visible_game_rolls": [
+      "wvaske-hexcrawl-vtt"
+    ],
+    "hex_native_chat_confirmed": [
+      "hexer",
+      "rstevenson1237-osr-vtt"
+    ]
+  },
+  "rows": [
+    {
+      "tool_id": "hexroll",
+      "deployment": "browser_service",
+      "scope": "regional_hex_play",
+      "movement": {
+        "status": "player_pc_token",
+        "operation": "Игрок перемещает жетон персонажа, ведущий управляет всеми типами жетонов."
+      },
+      "visibility": {
+        "status": "selective_hex_reveal",
+        "operation": "Первое открытие гекса раскрывает рельеф, полное добавляет значки и тропы."
+      },
+      "free_text_chat": {
+        "status": "unknown",
+        "operation": "Текстовый чат в прочитанном руководстве совместной сессии не описан."
+      },
+      "dice": {
+        "status": "local_only_evidence",
+        "operation": "Встроенная панель бросает кубик на экране. Показ результата другим участникам не подтверждён."
+      },
+      "sources": [
+        "https://docs.hexroll.app/playing-with-hexroll/vtt-projection/",
+        "https://docs.hexroll.app/playing-with-hexroll/dice/"
+      ]
+    },
+    {
+      "tool_id": "hexer",
+      "deployment": "browser_service",
+      "scope": "regional_hex_play",
+      "movement": {
+        "status": "optional_player_party_marker",
+        "operation": "Ведущий может разрешить игрокам ставить и двигать маркер группы. Travel и тепловая карта доступны ведущему."
+      },
+      "visibility": {
+        "status": "selective_hex_reveal",
+        "operation": "В Pro ведущий рисует четыре уровня видимости. Динамическое зрение раскрывает карту при движении."
+      },
+      "free_text_chat": {
+        "status": "confirmed",
+        "operation": "Текстовый чат достигает игроков по сохранённой общей ссылке."
+      },
+      "dice": {
+        "status": "unknown",
+        "operation": "Броски для игровой сессии не подтверждены. Кнопки случайной генерации карты не учитываются."
+      },
+      "sources": [
+        "https://hexermap.com/help/running-a-session-in-play-mode",
+        "https://hexermap.com/help/sharing-with-players"
+      ]
+    },
+    {
+      "tool_id": "hextml",
+      "deployment": "browser_service",
+      "scope": "regional_hex_play",
+      "movement": {
+        "status": "editor_moves_objects",
+        "operation": "Перетаскивать поставленные объекты между гексами можно на карте. Права гостя на движение конкретного жетона неизвестны."
+      },
+      "visibility": {
+        "status": "shared_fog",
+        "operation": "Карта доступна по ссылке в совместном режиме с опциональным туманом."
+      },
+      "free_text_chat": {
+        "status": "unknown",
+        "operation": "Свободный чат не подтверждён."
+      },
+      "dice": {
+        "status": "unknown",
+        "operation": "Броски не подтверждены."
+      },
+      "sources": [
+        "https://hextml.playest.net/tutorial.html",
+        "https://hextml.playest.net/"
+      ]
+    },
+    {
+      "tool_id": "roll20-vtt",
+      "deployment": "browser_service",
+      "scope": "general_vtt_applied_to_regional_hexes",
+      "movement": {
+        "status": "owner_token",
+        "operation": "Ведущий назначает доступ к жетону. Применимость к маршруту группы на региональном гексе отдельно не установлена."
+      },
+      "visibility": {
+        "status": "scene_layers",
+        "operation": "Руководство по большой гекс-карте показывает слои и сокрытие объектов, а Dynamic Lighting относится к настройке сцены."
+      },
+      "free_text_chat": {
+        "status": "confirmed",
+        "operation": "Игрок пишет текст и использует личные сообщения в чате."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Публичный /roll и приватные режимы доступны как команды сессии."
+      },
+      "sources": [
+        "https://help.roll20.net/hc/en-us/articles/29620515876375-Invite-Promote-and-Manage-Players",
+        "https://blog.roll20.net/posts/tutorial-hex-maps-and-hidden-information-on-roll20/",
+        "https://help.roll20.net/hc/en-us/articles/360037256754-Mod-Scripts-Chat"
+      ]
+    },
+    {
+      "tool_id": "fantasy-grounds",
+      "deployment": "desktop_cloud_lobby_or_lan",
+      "scope": "general_vtt_applied_to_regional_hexes",
+      "movement": {
+        "status": "gm_approves_route",
+        "operation": "Включить Token Locking на сцене. Ведущий подтверждает либо отклоняет построенный игроком маршрут одного жетона или всех жетонов."
+      },
+      "visibility": {
+        "status": "scene_fog",
+        "operation": "Документирован динамический туман и линии видимости сцены."
+      },
+      "free_text_chat": {
+        "status": "confirmed",
+        "operation": "Текстовый чат игроков доступен в открытой кампании."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Броски с листа и из панели появляются в окне чата и видны участникам по правилам ролей."
+      },
+      "sources": [
+        "https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/996640805/Token%2BLocking%2B-%2BGM-Approved%2BPlayer%2BMovement",
+        "https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/2028306433",
+        "https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/1103691877"
+      ]
+    },
+    {
+      "tool_id": "tabletop-simulator",
+      "deployment": "desktop_steam_multiplayer",
+      "scope": "general_multiplayer_table",
+      "movement": {
+        "status": "shared_objects",
+        "operation": "Участники физически двигают доступные объекты стола; отдельного маршрута гекскроула не доказано."
+      },
+      "visibility": {
+        "status": "scene_zones",
+        "operation": "Зоны скрывают объекты по цвету игроков; специальный объект раскрывает зону тумана."
+      },
+      "free_text_chat": {
+        "status": "confirmed",
+        "operation": "В лобби есть текстовый чат комнаты и команды."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Участники манипулируют физическими объектами-кубиками на общем столе; журнал бросков отдельно не проверялся."
+      },
+      "sources": [
+        "https://kb.tabletopsimulator.com/player-guides/basic-controls/",
+        "https://kb.tabletopsimulator.com/game-tools/zone-tools/",
+        "https://kb.tabletopsimulator.com/getting-started/in-game-communication/"
+      ]
+    },
+    {
+      "tool_id": "foundry-vtt",
+      "deployment": "self_hosted",
+      "scope": "general_vtt_applied_to_regional_hexes",
+      "movement": {
+        "status": "owner_token",
+        "operation": "Участник управляет доступным ему жетоном сцены. Отдельный маршрут регионального гекскроула зависит от режима и модулей."
+      },
+      "visibility": {
+        "status": "scene_fog",
+        "operation": "Настройки сцены задают зрение токена и исследованный туман."
+      },
+      "free_text_chat": {
+        "status": "confirmed",
+        "operation": "Общие сообщения, сообщения от лица персонажа и приватная переписка в журнале."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Броски превращаются в записи чата, режим определяет круг видимости."
+      },
+      "sources": [
+        "https://foundryvtt.com/article/tokens/",
+        "https://foundryvtt.com/article/scenes/",
+        "https://foundryvtt.com/article/chat/",
+        "https://foundryvtt.com/article/dice/"
+      ]
+    },
+    {
+      "tool_id": "rp-tools-maptool",
+      "deployment": "self_hosted",
+      "scope": "general_multiplayer_table",
+      "movement": {
+        "status": "owner_token",
+        "operation": "Хост назначает владельца, игрок перемещает свой доступный жетон."
+      },
+      "visibility": {
+        "status": "scene_fog",
+        "operation": "Мастер управляет топологией/туманом и раскрывает карту по зрению токена."
+      },
+      "free_text_chat": {
+        "status": "confirmed",
+        "operation": "Интегрированный чат MapTool."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Бросок выполняется внутри встроенного чата. Права скрытых бросков в этом срезе не проверены."
+      },
+      "sources": [
+        "https://www.rptools.net/toolbox/maptool/",
+        "https://wiki.rptools.info/index.php/Introduction_to_Game_Hosting",
+        "https://www.rptools.net/2019/03/blast-from-the-past-interview-with-azhrei/"
+      ]
+    },
+    {
+      "tool_id": "jayrfink-wayworlds-vtt",
+      "deployment": "self_hosted",
+      "scope": "system_regional_atlas_and_multiplayer_vtt",
+      "movement": {
+        "status": "tactical_token",
+        "operation": "Жетоны двигаются на квадратной сцене. Эквивалентный сетевой маршрут по региональным гексам не подтверждён."
+      },
+      "visibility": {
+        "status": "unknown",
+        "operation": "Сверенный README показывает атлас и тактический стол; способ раскрытия региональных гексов не подтверждён."
+      },
+      "free_text_chat": {
+        "status": "unknown",
+        "operation": "Свободный текстовый чат участников не подтверждён в README."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Лог 20 бросков с автором синхронизируется участникам."
+      },
+      "sources": [
+        "https://github.com/jayrfink/wayworlds-vtt/blob/HEAD/README.md"
+      ]
+    },
+    {
+      "tool_id": "wvaske-hexcrawl-vtt",
+      "deployment": "self_hosted",
+      "scope": "regional_hex_play",
+      "movement": {
+        "status": "player_pc_token",
+        "operation": "Игрок тащит свой PC-токен; карта и события обновляются по WebSocket."
+      },
+      "visibility": {
+        "status": "selective_hex_reveal",
+        "operation": "Сервер вычисляет раскрытие вокруг жетона, сохраняет найденное и выдаёт игроку его представление."
+      },
+      "free_text_chat": {
+        "status": "unknown",
+        "operation": "Есть журнал событий и заметки. Свободный чат в доступных источниках не подтверждён."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Игровые броски персонажей привязаны к гексу и имеют для результата режимы own/all/DM-only. Произвольный общий /roll в чате отдельно не подтверждён."
+      },
+      "sources": [
+        "https://github.com/wvaske/hex-crawl-app/blob/HEAD/README.md",
+        "https://github.com/wvaske/hex-crawl-app/blob/HEAD/packages/server/src/dice-rolls.test.ts"
+      ],
+      "test_source_blob_sha": "d7e9c4b4c62f091b3bbd3ed26fabbbf38bc3fffc"
+    },
+    {
+      "tool_id": "cartovox",
+      "deployment": "lan_host",
+      "scope": "regional_campaign_with_tabletop",
+      "movement": {
+        "status": "player_proposes_journey",
+        "operation": "Локальный гость может двигать свой жетон и предложить путь в рамках ограничений ведущего."
+      },
+      "visibility": {
+        "status": "regional_and_scene_separate",
+        "operation": "Кампания хранит общий вид обнаруженных мест, игровая сцена использует собственный туман. Синхронный перенос уровней между ними неизвестен."
+      },
+      "free_text_chat": {
+        "status": "unknown",
+        "operation": "Заметки доступны. Свободный текстовый чат в руководстве не описан."
+      },
+      "dice": {
+        "status": "player_roll_available",
+        "operation": "Игроки могут бросать кубики в LAN-сессии. Видимость результата всем участникам и журнал не установлены."
+      },
+      "sources": [
+        "https://cartovox.org/guide/play/",
+        "https://cartovox.org/releases/v1.1/"
+      ]
+    },
+    {
+      "tool_id": "inkdrifter",
+      "deployment": "source_deployment_hosted_availability_unknown",
+      "scope": "regional_hex_play",
+      "movement": {
+        "status": "player_proposes_gm_moves_party",
+        "operation": "Игрок кликает на гекс назначения, ведущий получает предложение и двигает общий маркер."
+      },
+      "visibility": {
+        "status": "shared_fog",
+        "operation": "Ведущий независимо переключает туман у себя и у игроков."
+      },
+      "free_text_chat": {
+        "status": "unknown",
+        "operation": "Свободный чат не подтверждён."
+      },
+      "dice": {
+        "status": "unknown",
+        "operation": "Броски не подтверждены."
+      },
+      "sources": [
+        "https://github.com/ProgrammingAce/inkdrifter/blob/HEAD/README.md"
+      ]
+    },
+    {
+      "tool_id": "rstevenson1237-osr-vtt",
+      "deployment": "source_deployment_hosted_availability_unknown",
+      "scope": "general_osr_vtt_with_hex_tools",
+      "movement": {
+        "status": "scene_tokens_regional_approval_unknown",
+        "operation": "Проект различает токены сцены и редактирование гексов. Штатное подтверждение мастером маршрута отряда на гексах в прочитанном коде не установлено."
+      },
+      "visibility": {
+        "status": "selective_hex_reveal",
+        "operation": "Тест описывает, как мастер открывает и скрывает сами гексы выбором или кистью."
+      },
+      "free_text_chat": {
+        "status": "confirmed",
+        "operation": "Тест описывает получение текста двумя клиентами с автором и временем."
+      },
+      "dice": {
+        "status": "table_visible",
+        "operation": "Тест описывает синхронизацию результата /r и журнала двумя клиентами."
+      },
+      "sources": [
+        "https://github.com/rstevenson1237/osr-vtt/blob/HEAD/README.md",
+        "https://github.com/rstevenson1237/osr-vtt/blob/HEAD/apps/web/tests/e2e/log-chat.spec.ts",
+        "https://github.com/rstevenson1237/osr-vtt/blob/HEAD/apps/web/tests/e2e/hex-map.spec.ts"
+      ],
+      "test_source_blob_sha": "931902cb5560c57cbcce277f69a0709d53f5d553"
+    }
+  ],
+  "limitation": "Проверены официальные руководства, README и исходники тестов. Тесты самих продуктов в этом запуске не исполнялись. Туман и движение на общей или тактической сцене не приравниваются к региональным гексам. Чат, бросок, сетевой показ и журнал проверены независимо. Способ хранения в браузере не выведен из вида пользовательского интерфейса.",
+  "rating_update": false,
+  "development_queue_update": false
+}
