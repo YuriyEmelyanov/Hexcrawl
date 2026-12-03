@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "program_id": "HX-RSR-001",
-  "status": "idle",
+  "status": "active",
   "automation": {
     "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "title": "Исследователь HexCrawl",
@@ -70,13 +70,23 @@
     "independent_stage": "next top20-l1 game after BSH",
     "gate": "Start only if start+60min-current >20min; current run expected to stop below threshold."
   },
-  "active_task": null,
+  "active_task": {
+    "task_id": "HX-RSR-001",
+    "role": "research_agent",
+    "run_id": "2026-12-03-top20-l1-pf1-nexthex-040559",
+    "stage": "PF1 start and next hex exact-SHA verification",
+    "status": "in_progress",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-pf1-nexthex-040559.json",
+    "started_at": "2026-12-03T04:06:35.221Z",
+    "base_sha": "e1332c12f2ec322d65b2c0e989f11947b07df732",
+    "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "result_condition": "Exact component verdict and safe checkpoint for next PF1 row."
+  },
   "claim": {
-    "claim_id": "2026-12-03-top20-l1-bsh-040349",
-    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-bsh-040349.json",
-    "status": "released",
-    "acquired_at": "2026-12-03T04:04:21.819Z",
-    "released_at": "2026-12-03T04:05:05.467Z"
+    "claim_id": "2026-12-03-top20-l1-pf1-nexthex-040559",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-pf1-nexthex-040559.json",
+    "status": "active",
+    "acquired_at": "2026-12-03T04:06:35.221Z"
   },
   "last_completed_run": "2026-12-03-top20-l1-bsh-040349",
   "run_history_refs": [
