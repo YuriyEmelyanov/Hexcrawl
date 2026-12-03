@@ -231,8 +231,8 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": "DND5-2014-016-L1-v2-draft"
         },
-        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
-        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "evidence_scope": "Exact current-main static document-schema, export/import, validation and POI-address audit; prior browser replay retained separately.",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
         "runtime_evidence": {
           "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
           "check_ids": [
@@ -240,10 +240,23 @@
           ],
           "observed": "Анклав E сохранился как деревня в 1/0 вместе с именем и заметкой мастера о W1 и R.",
           "unverified": "Структурные ссылки на конкретную воду W1 среди одноимённых объектов и ресурс R требуют отдельного сценария. Заметка адресована гексу. Вариант без анклавов отдельно не проверен."
+        },
+        "evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "static_schema_evidence": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-structural-links-020231.json",
+          "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+          "blobs": {
+            "src/App.tsx": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+            "src/manualPois.ts": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+            "src/saveValidation.ts": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530"
+          },
+          "observed": "Нативная модель хранит адрес/тип POI, имена, discovery identity и свободную заметку по гексу, но не хранит ссылку анклава на конкретные ID воды и ресурса. createSaveData/prepareSavedDocument не сериализуют и не восстанавливают такую связь.",
+          "consequence": "Одноимённые W1/W2 нельзя проверить как структурно различённые связи; запись W1/R в gmNotesByHexKey не удовлетворяет требованию. Случай без анклава допустим схемой, но отдельный runtime round-trip не выполнен."
         }
       },
       "open_checks": [
-        "Нет отдельного игрового binding на исходном SHA. Проверка нового сценария на действующей версии открыта."
+        "Для полного L1 нужен нативный типизированный relation анклав→water/resource ID (не свободный текст), затем round-trip E→W1,R при одноимённом W2.",
+        "Выполнить отдельный save/reopen сценарий карты с водой и руинами без устойчивого анклава; статически схема не требует settlement, но runtime evidence ещё нет."
       ],
       "disposition_reason": "Карточка конкретного поселения и согласованное с местностью размещение. Связь с S01-C05 косвенная. Размещение одного анклава не подтверждает общий критерий правдоподобия."
     },
@@ -829,5 +842,7 @@
   ],
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "latest_formalization_run_id": "2026-12-03-top20-l1-awn-metric-014217",
-  "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json"
+  "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json",
+  "latest_static_audit_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-structural-links-020231.json",
+  "latest_static_audit_run_id": "2026-12-03-top20-l1-awn-structural-links-020231"
 }

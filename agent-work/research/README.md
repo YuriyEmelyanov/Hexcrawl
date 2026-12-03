@@ -1,3 +1,9 @@
+## Top20 L1 · AWN structural enclave links boundary
+
+На current main `e8aa93e910e1` адреса POI, вода, руины и заметки сохраняются, но нативной типизированной связи «анклав → конкретная вода/ресурс» в схеме, JSON-экспорте и импорте нет. Поэтому заметка E о W1/R не различает одноимённые W1 и W2 и не считается реализацией. Сценарий без анклава допустим схемой, однако его runtime round-trip ещё не выполнен. AWN-obs-02 остаётся partial; рейтинг, score и backlog не менялись.
+
+[Проверка](top20-l1/coverage/2026-12-03-top20-l1-awn-structural-links-020231.json) · [Результат](runs/2026-12-03-top20-l1-awn-structural-links-020231.json)
+
 # Исследователь HexCrawl
 
 ## Top20 L1 · AWN exact metric grid boundary

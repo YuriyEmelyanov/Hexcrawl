@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-structural-links-020231",
+  "status": "completed",
+  "stage": "Top20 L1 AWN-obs-02 structural-link schema audit",
+  "started_at_utc": "2026-12-03T02:02:57.518Z",
+  "completed_at_utc": "2026-12-03T02:07:29.813Z",
+  "selected_goal": "Close the exact static implementation boundary for AWN-obs-02 on fresh main.",
+  "completion_condition": "Exact current-main document schema/export/import/validation paths audited and requirement status updated without equating free text with structural evidence.",
+  "alternatives": [
+    {
+      "task": "Retry r/DnD gap18 immediately",
+      "decision": "deferred",
+      "reason": "Archive forward query had just returned repeated Timeout; exact cursor already checkpointed for cooldown."
+    },
+    {
+      "task": "Start another AWN browser replay",
+      "decision": "deferred",
+      "reason": "Static schema audit first establishes whether the W1/W2 relation can exist at all and fits the bounded remaining stage."
+    }
+  ],
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-structural-links-020231.json",
+  "findings": [
+    "POI identity and coordinates are structural, but no native settlement→water/resource relation is stored.",
+    "gmNotesByHexKey is free text keyed to a hex; it cannot disambiguate same-named W1/W2 as linked targets.",
+    "The no-enclave state is representable by the schema, but its save/reopen behavior remains runtime-unverified."
+  ],
+  "impact": {
+    "operation_id": "AWN-obs-02",
+    "requirement_readiness": "ready",
+    "implementation": "partial",
+    "rating": false,
+    "score": false,
+    "backlog": false
+  },
+  "saved_results": [
+    "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-structural-links-020231.json",
+    "agent-work/research/top20-l1/games/AWN.json",
+    "agent-work/research/top20-l1/index.json",
+    "agent-work/research/README.md",
+    "agent-work/research/state.json"
+  ],
+  "exact_continuation": "After Reddit cooldown, retry r/DnD gap18 forward limit=5 from after=1795043367 and reconcile the saved reverse boundary. For AWN, later execute the no-enclave round-trip and typed relation round-trip if a native relation exists.",
+  "needs_owner_action": false
+}
