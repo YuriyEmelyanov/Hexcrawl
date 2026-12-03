@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "owner",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-075",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
+  "next_step": "Сверить падение HTTPS на b040ed4, перенести проверенную синхронизацию ревизии комнаты из PR №530, повторить обязательный CI и передать RV07–RV09 на независимую приёмку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-075",
+  "next_task_id": "HX-BL-069",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -177,7 +177,7 @@
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T01:37:48.867Z",
+      "checked_at": "2026-12-03T01:39:09.239Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T01:38:10.047Z",
+  "updated_at": "2026-12-03T01:39:12.954Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-fix-rv07-rv08-ci.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23603,10 +23603,10 @@
       }
     ],
     "next": {
-      "task_id": "HX-BL-075",
-      "role": "owner",
-      "step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json"
+      "task_id": "HX-BL-069",
+      "role": "programmer",
+      "step": "Сверить падение HTTPS на b040ed4, перенести проверенную синхронизацию ревизии комнаты из PR №530, повторить обязательный CI и передать RV07–RV09 на независимую приёмку.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-fix-rv07-rv08-ci.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -23616,13 +23616,117 @@
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T01:37:48.867Z",
+        "checked_at": "2026-12-03T01:39:09.239Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    }
+    },
+    "stop": {
+      "reason": "insufficient_remaining_time_for_programmer",
+      "remaining_seconds": 1410,
+      "threshold_minutes": 30,
+      "next": {
+        "task_id": "HX-BL-069",
+        "role": "programmer",
+        "step": "Сверить падение HTTPS на b040ed4, перенести проверенную синхронизацию ревизии комнаты из PR №530, повторить обязательный CI и передать RV07–RV09 на независимую приёмку.",
+        "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-fix-rv07-rv08-ci.json"
+      },
+      "selected_at": "2026-12-03T01:39:09.239Z",
+      "head_sha": "b040ed4f77bce14a0ac86205fa1bc5b4c1853ab7",
+      "failed_evidence": {
+        "job_id": 143929937056,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47011411624/job/143929937056",
+        "step": "Verify VTT production build over HTTPS",
+        "symptom": "Timeout 30000ms waiting for Player link in openRoom at test/browser/vtt-production-preview.mjs:1531 after same-slot POI replacement.",
+        "room_recovery": "success",
+        "other_browser": "success",
+        "verified_fix_source": {
+          "pr": 530,
+          "sha": "81d0ce434347627af2a991d7085c4d4c78426ce0",
+          "scope": "test/browser/vtt-production-preview.mjs",
+          "precedent_ref": "agent-work/results/2026-12-03-programmer-HX071-stabilize-https-ci.json"
+        }
+      }
+    },
+    "latest_ci_observations": [
+      {
+        "run_id": "47011411624",
+        "jobs": [
+          {
+            "name": "browser",
+            "conclusion": "failure",
+            "status": "completed"
+          },
+          {
+            "name": "check",
+            "conclusion": null,
+            "status": "in_progress"
+          },
+          {
+            "name": "world-random",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "engraved-map-comparison",
+            "conclusion": "skipped",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "run_id": "47011878681",
+        "jobs": [
+          {
+            "name": "check",
+            "conclusion": null,
+            "status": "in_progress"
+          },
+          {
+            "name": "world-random",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "browser",
+            "conclusion": null,
+            "status": "in_progress"
+          },
+          {
+            "name": "engraved-map-comparison",
+            "conclusion": "skipped",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "run_id": "47012133525",
+        "jobs": [
+          {
+            "name": "world-random",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "browser",
+            "conclusion": null,
+            "status": "in_progress"
+          },
+          {
+            "name": "check",
+            "conclusion": null,
+            "status": "in_progress"
+          },
+          {
+            "name": "engraved-map-comparison",
+            "conclusion": "skipped",
+            "status": "completed"
+          }
+        ]
+      }
+    ]
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
