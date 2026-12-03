@@ -1,0 +1,84 @@
+{
+  "task_id": "HX-BL-080",
+  "method": "Read-only source and existing JSON fixture analysis; proposed Crows rules not implemented or exercised.",
+  "source_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "sources": [
+    {
+      "path": "scripts/vtt-preview/room.mjs",
+      "sha": "80393491b30b1bd2955564779365210a06af4e8a",
+      "lines": [
+        89,
+        95,
+        98,
+        101,
+        102,
+        104
+      ]
+    },
+    {
+      "path": "scripts/vtt-preview/room-model.mjs",
+      "sha": "3bc42853cc6f3761569ddc8218f6ca04551c5c2d",
+      "lines": [
+        560,
+        563,
+        564,
+        565
+      ]
+    },
+    {
+      "path": "test/fixtures/classic-six-regions-seed42.json",
+      "sha": "6b1aed51aedbe33a56771fb86f92b51424d6fb17"
+    }
+  ],
+  "coordinates": [
+    "0,-1",
+    "0,-2",
+    "0,-3",
+    "0,-4"
+  ],
+  "shared_edges": [
+    {
+      "x": -1,
+      "y": -2,
+      "edge": [
+        "-48.497,-56",
+        "-24.249,-70"
+      ],
+      "road": [],
+      "river": []
+    },
+    {
+      "x": -2,
+      "y": -3,
+      "edge": [
+        "-72.746,-98",
+        "-48.497,-112"
+      ],
+      "road": [],
+      "river": []
+    },
+    {
+      "x": -3,
+      "y": -4,
+      "edge": [
+        "-96.995,-140",
+        "-72.746,-154"
+      ],
+      "road": [],
+      "river": []
+    }
+  ],
+  "new_acceptance": [
+    "CROWS-DAY-RSV-AC02",
+    "CROWS-DAY-RSV-AC03"
+  ],
+  "decision_candidate": "CROWS-DAY-Q02",
+  "rules": [
+    "CROWS-PT3-010",
+    "CROWS-PT3-011",
+    "CROWS-PT3-012",
+    "CROWS-PT3-022"
+  ],
+  "existing_gate": "HX-BL-079 completed",
+  "score": "unknown"
+}
