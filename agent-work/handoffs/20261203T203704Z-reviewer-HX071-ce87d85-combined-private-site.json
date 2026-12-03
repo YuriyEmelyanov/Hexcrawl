@@ -48,5 +48,23 @@
     "Classic locality 4,-6: river crosses existing lake and map opens as player in VTT.",
     "Sea-pocket seed1 mainland 3,-3: with note on 3,-5 refuses, without note continues; export and re-open."
   ],
-  "publication_authorized": false
+  "publication_authorized": false,
+  "production_integration": {
+    "status": "merge_conflicts_confirmed",
+    "observed_at": "2026-12-03T22:10:20Z",
+    "main_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "common_base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "affected_files": [
+      "src/App.tsx",
+      "test/helpers/generation-harness.mjs"
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-03-PR529-main-33200307-conflicts.json",
+    "next_step": "Integrate the combined branch against current main in an isolated branch, preserve released PR531 behavior, then independently check exact integrated SHA and follow the private acceptance and explicit release gates.",
+    "regression_acceptance": [
+      "Coastal region growth and island creation from published PR 531",
+      "Classic generator parity and deterministic RNG from PR 529/530",
+      "Last coastal land deletion without confirmation and exact Undo/Redo",
+      "Classic export/import, legacy maps, VTT editor and guest view"
+    ]
+  }
 }
