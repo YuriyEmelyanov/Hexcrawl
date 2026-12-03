@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-075",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Разобрать сбой браузера и mapTransactions на b6edcd1 относительно c775f2c. Затем подключить общий набор правил к клику Classic и проверить на том же SHA два хода с ручной точкой, отказ, Undo/Redo и импорт. Передать независимому проверяющему после полного CI.",
+  "next_step": "После зелёного Check 47170235115 на 59da279 независимо принять PR №529 по CORE02-AC01–AC05. Если Check завершится с ошибкой, вернуть программисту конкретное замечание.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -166,18 +166,18 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "implementation_checkpoint",
+  "last_completed_stage": "awaiting_check",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T16:35:54Z",
+      "checked_at": "2026-12-03T17:55:33Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T17:33:51Z",
+      "checked_at": "2026-12-03T18:16:30Z",
       "is_enabled": true,
       "error": null
     },
@@ -613,7 +613,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 525,
-  "last_material_result_path": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
+  "last_material_result_path": "agent-work/results/20261203T175533Z-programmer-HX070-editor-binding.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T17:56:44Z",
+  "updated_at": "2026-12-03T18:16:30Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -6766,7 +6766,7 @@
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
   "role": "reviewer",
-  "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
+  "latest_result_ref": "agent-work/results/20261203T175533Z-programmer-HX070-editor-binding.json",
   "checks": {
     "exact_ci": {
       "run_id": 46821901906,
@@ -7806,7 +7806,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-integration-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/20261203T175533Z-programmer-HX070-editor-binding-review.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8479,7 +8479,7 @@
   },
   "current_role_completed": true,
   "previous_approved_local_head_sha": "3e00851a9247d35e535b4439e35f64b30f5b1dc8",
-  "last_completed_run_id": "2026-12-03T163554Z-programmer-HX070-integration",
+  "last_completed_run_id": "20261203T175533Z-programmer-HX070-editor-binding",
   "storage_verification": {
     "materials_commit_sha": "c87d02f7fd7fe7c5ed3117bb790cbf40ecd91ae0",
     "result_readback": true,
@@ -16475,7 +16475,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261203T175533Z-programmer-HX070-editor-binding",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19416,24 +19416,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-070",
-    "role": "programmer",
-    "run_id": "20261203T175533Z-programmer-HX070-editor-binding",
-    "claim_ref": "agent-work/claims/20261203T175533Z-programmer-HX070-editor-binding.json",
-    "branch": "agent/hx070-native-classic-integration-c775-7689",
-    "base_sha": "b6edcd195b886574eff856a590f54b79563f209b",
-    "pr": 529,
-    "pr_head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
-    "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
-    "generation": 2344,
-    "acquired_at": "2026-12-03T17:56:44Z",
-    "heartbeat_at": "2026-12-03T17:56:44Z",
-    "launch_started_at": "2026-12-03T17:55:33Z",
-    "status": "active",
-    "execution_running": true,
-    "scope": "Preserve exact Classic map transactions while binding the native region command, and diagnose candidate checks."
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -23432,72 +23415,35 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T16:35:54Z",
+    "started_at": "2026-12-03T17:55:33Z",
     "stages": [
       {
-        "task_id": "HX-BL-068",
-        "role": "programmer",
-        "pr": 532,
-        "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
-        "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
-        "result_sha": "2d54f088cdf83012a4ca074744efc3a4b354ac25",
-        "site_url": "https://hexcrawl-great-lake-pr532.peppyhull9.chatgpt.site"
-      },
-      {
         "task_id": "HX-BL-070",
         "role": "programmer",
         "pr": 529,
-        "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
-        "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
-        "result_sha": "77c8f10376ae94e7d9ea696be6f9d94e362378ab",
-        "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191"
-      },
-      {
-        "task_id": "HX-BL-065",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/2026-12-03T163554Z-analyst-reserve-HX065-mouth-identity.json",
-        "result_sha": "0160dfe95b6e83141c99dd129dabf087b2a9b9f1",
-        "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/2026-12-03T163554Z-analyst-reserve-HX075-road-reroll.json",
-        "result_sha": "5ef5f5389283d8f6539a0a6cb9a952b7e5bc02f5",
-        "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "pr": 529,
-        "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
-        "checkpoint_sha": "b6edcd195b886574eff856a590f54b79563f209b",
-        "checkpoint_branch": "agent/hx070-native-classic-integration-c775-7689",
-        "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
-        "result_sha": "569276108409a785e76f90694e6b357e1039bcb3",
-        "status": "implementation_checkpoint"
+        "head_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+        "result_ref": "agent-work/results/20261203T175533Z-programmer-HX070-editor-binding.json",
+        "result_sha": "17f4caedac989ec1139a6d22744c1a17cc13b26b",
+        "status": "awaiting_check"
       }
     ],
     "next": {
       "task_id": "HX-BL-070",
-      "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-integration-continue.json",
-      "step": "Разобрать сбой браузера и mapTransactions на b6edcd1 относительно c775f2c. Затем подключить общий набор правил к клику Classic и проверить на том же SHA два хода с ручной точкой, отказ, Undo/Redo и импорт. Передать независимому проверяющему после полного CI.",
-      "awaiting": "next_launch_time_threshold",
-      "remaining_seconds_at_dispatch": 106,
-      "minimum_seconds_exclusive": 1800
+      "role": "reviewer",
+      "handoff_ref": "agent-work/handoffs/20261203T175533Z-programmer-HX070-editor-binding-review.json",
+      "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47170235115",
+      "step": "После зелёного Check 47170235115 на 59da279 независимо принять PR №529 по CORE02-AC01–AC05. Если Check завершится с ошибкой, вернуть программисту конкретное замечание.",
+      "awaiting": "exact_check"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T16:35:54Z",
+        "checked_at": "2026-12-03T17:55:33Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T17:33:51Z",
+        "checked_at": "2026-12-03T18:16:30Z",
         "is_enabled": true,
         "error": null
       },
