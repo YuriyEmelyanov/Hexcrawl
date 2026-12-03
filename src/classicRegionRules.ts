@@ -22,6 +22,7 @@ import { createRegionRoadGenerator, getRegionCenterHexKeys } from './regionRoadG
 import { getRoadEndpointHexKeysImpl } from './regionRoadConnections.ts';
 import { assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl } from './regionPoi.ts';
 import type { createGenerationLogger } from './generationDiagnostics.ts';
+import { rollRegionSizeInCategory } from './modes/regionSize.ts';
 import {
   AUTOMATIC_BIOMES, FALLBACK_BIOME_ID, type Biome, chooseBiomeId as pickBiome,
   chooseBiomeIdAtHeightLevel as pickBiomeAtHeight, isBiomeAllowedByRiverHeightConstraint,
@@ -126,21 +127,6 @@ export function createClassicRegionRules(
     if (sizeCategory === 'land' || sizeCategory === 'large_region') return 'city';
     if (sizeCategory === 'region' || sizeCategory === 'small_region') return 'town';
     return 'village';
-  }
-
-  const REGION_SIZE_CATEGORY_RANGES: Record<Region['sizeCategory'], [number, number]> = {
-    tract: [5, 8],
-    locality: [6, 10],
-    small_region: [11, 20],
-    region: [21, 30],
-    large_region: [31, 40],
-    land: [41, 50],
-    vast_land: [51, 60]
-  };
-
-  function rollRegionSizeInCategory(category: Region['sizeCategory'], rng: RandomStreams = fallbackRandomStreams): number {
-    const [min, max] = REGION_SIZE_CATEGORY_RANGES[category];
-    return randomInt(min, max, rng);
   }
 
   function rollTractTargetSize(rng: RandomStreams = fallbackRandomStreams): number {

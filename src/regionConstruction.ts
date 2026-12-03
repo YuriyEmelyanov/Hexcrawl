@@ -15,7 +15,8 @@ import { hasCentralPoi } from './manualPois.ts';
 import { nextRegionId } from './regionSplit.ts';
 import { reserveGeneratedRiverIds } from './manualRivers.ts';
 import { assignWoodlandStyle } from './modes/woodlandStyle.ts';
-import { modeRegionSize } from './modes/regionSize.ts';
+import { modeRegionSize, rollRegionSizeInCategory } from './modes/regionSize.ts';
+import { assertGeneratedIds, SaveValidationError } from './saveValidation.ts';
 import { initialMythicPoints } from './modes/pointsOfInterest.ts';
 import { pairKey } from './modes/obstacles.ts';
 import { validateRiverNetwork } from './riverModel/core.ts';
@@ -34,6 +35,7 @@ export type GenerationOptions = {
   fixedCenter?: AxialHex;
   forbiddenHexes?: Set<string>;
   targetSize?: number;
+  sizeCategory?: Exclude<Region['sizeCategory'], 'tract'>;
   landType?: BiomeLandType;
   biomeId?: BiomeId;
   coastalPreference?: CoastalPreference;
@@ -964,12 +966,25 @@ export function createRegionCommand<Prepared = never>(
     }
     const context = regionContext(accepted, checkpointGeneration);
     const generation = cloneGenerationState(startingGeneration);
-    return runRegionTrials({
+    // Draw a manual category once, before any trials, using the command's detached stream.
+    const trialOptions = options.targetSize === undefined && options.sizeCategory !== undefined
+      ? { ...options, targetSize: rollRegionSizeInCategory(options.sizeCategory, streamsFor(generation)) }
+      : options;
+    const result = runRegionTrials({
       anchor: anchorHex, terrain: accepted.hexTerrainByKey, candidates: accepted.candidateHexes,
       landHexes: context.allRegionHexes, rivers: accepted.rivers, recoverSea, action,
-      attempt: (terrain, candidates) => prepareRegion(context, generation, anchorHex, options, terrain, candidates),
+      attempt: (terrain, candidates) => prepareRegion(context, generation, anchorHex, trialOptions, terrain, candidates),
       onRecovery: (keys, reason) => generationLog.warning('Retrying generation with local sea reclamation', { keys, reason })
     }, generationProgress);
+    if (result.success && requireClassicCandidate) {
+      try {
+        assertGeneratedIds(result.proposal.map);
+      } catch (error) {
+        if (!(error instanceof SaveValidationError)) throw error;
+        return { success: false as const, reason: `invalid_generated_ids:${error.path}` };
+      }
+    }
+    return result;
   }
 
   function buildTract({

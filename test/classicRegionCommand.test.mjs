@@ -42,7 +42,63 @@ test('standalone Classic command builds the first region and rejects an occupied
   assert.deepEqual(command.buildRegion({accepted: occupied, anchorHex, options}), {
     success: false, reason: 'occupied_anchor'
   });
+  // The JavaScript caller cannot opt into internal rerolls or bypass anchor validation.
+  for (const internalOptions of [
+    {requireClassicCandidate: false},
+    {action: 'regenerate'},
+    {options: {...options, mode: 'mythic', targetSize: 1}}
+  ]) {
+    assert.deepEqual(command.buildRegion({accepted: occupied, anchorHex, options, ...internalOptions}), {
+      success: false, reason: 'occupied_anchor'
+    });
+  }
   assert.deepEqual(occupied, after);
+});
+
+test('the direct Classic command uses the editor size category from the original RNG', () => {
+  const editor = createGenerationHarness(42);
+  editor.render().setGenCoastal('mainland');
+  editor.render().setGenSizeCategory('locality');
+  const accepted = editor.render().captureDocument().map;
+  const before = structuredClone(accepted);
+  const command = createClassicRegionCommand(createRegionTrialProgress(), log);
+  const result = command.buildRegion({
+    accepted, anchorHex, options: {...options, sizeCategory: 'locality'}
+  });
+  assert.equal(result.success, true);
+  assert.deepEqual(structuredClone(accepted), before);
+
+  editor.render().generateAt(anchorHex);
+  assert.deepEqual(comparableMap(result.proposal.map), comparableMap(editor.render().captureDocument().map));
+  assert.equal(result.proposal.builtRegion.targetSize, 9);
+  assert.equal(result.proposal.map.generation.streams.geography, 2200060437);
+});
+
+test('an exhausted road ID counter rejects the same candidate in both Classic entries', async () => {
+  const data = JSON.parse(readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+  data.counters.nextRoadId = Number.MAX_SAFE_INTEGER;
+  const editor = createGenerationHarness(42);
+  editor.injectFunction('readTextFile', async file => file.text);
+  editor.setWindow({alert: message => assert.fail(message)});
+  await editor.render().handleImportJson({target: {files: [{text: JSON.stringify(data)}], value: 'fixture'}});
+  editor.render().setGenCoastal('mainland');
+  const current = editor.render();
+  const accepted = current.captureDocument().map;
+  assert.equal(accepted.nextRoadId, Number.MAX_SAFE_INTEGER);
+  const before = structuredClone(accepted);
+  const history = structuredClone([current.undoHistory, current.redoHistory]);
+  const next = {q: -1, r: 0};
+  const command = createClassicRegionCommand(createRegionTrialProgress(), log);
+  const result = command.buildRegion({accepted, anchorHex: next, options});
+  assert.equal(result.success, false);
+  assert.match(result.reason, /^invalid_generated_ids:map\.roads\[/);
+  current.generateAt(next);
+
+  const after = editor.render();
+  assert.equal(after.generationError.reason, result.reason);
+  assert.deepEqual(structuredClone(accepted), before);
+  assert.deepEqual(structuredClone(after.captureDocument().map), before);
+  assert.deepEqual(structuredClone([after.undoHistory, after.redoHistory]), history);
 });
 
 test('Classic click and direct command preserve a manually named point through two turns and reload', async () => {

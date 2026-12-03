@@ -100,7 +100,7 @@ import { MANUAL_BIOMES, manualBiome, type ManualBiomeId } from './rendering/manu
 import { WATER_PALETTE } from './rendering/terrainStyle';
 import { validateKingdomLayers } from './modes/persistence';
 import { findKingdomOrigin, kingdomHexes, kingdomKeys, connectionPath, distance, type Kingdom, type GenerationMode } from './modes/kingdoms';
-import { modeRegionSize } from './modes/regionSize';
+import { modeRegionSize, rollRegionSizeInCategory } from './modes/regionSize';
 import { MYTHIC_POI, mythicPoiChoices, allocateKingdomPoi, type MythicPoi } from './modes/pointsOfInterest';
 import { createObstacles, pairKey, type Obstacle } from './modes/obstacles';
 import {prepareObstacleEdit,migrateLegacyObstacles,normalizeObstacleCounter,type ObstacleEdit,type EditableObstacle} from './manualObstacles';
@@ -2564,21 +2564,6 @@ function getCentralPoiEmoji(region: Region): string {
 
 function getCentralPoiLabel(region: Region, language: Language): string {
   return region.centralPoiKind ? CENTRAL_POI_DETAILS[region.centralPoiKind]?.label[language] ?? UI_TEXT[language].centralPoi : UI_TEXT[language].centralPoi;
-}
-
-const REGION_SIZE_CATEGORY_RANGES: Record<Region['sizeCategory'], [number, number]> = {
-  tract: [5, 8],
-  locality: [6, 10],
-  small_region: [11, 20],
-  region: [21, 30],
-  large_region: [31, 40],
-  land: [41, 50],
-  vast_land: [51, 60]
-};
-
-function rollRegionSizeInCategory(category: Region['sizeCategory'], rng: RandomStreams = fallbackRandomStreams): number {
-  const [min, max] = REGION_SIZE_CATEGORY_RANGES[category];
-  return randomInt(min, max, rng);
 }
 
 function rollTractTargetSize(rng: RandomStreams = fallbackRandomStreams): number {
@@ -9636,7 +9621,8 @@ export function App() {
   const generationProgress = createRegionTrialProgress();
   const generationEvent = (anchorHex: AxialHex, options: GenerationOptions, kind: GenerationEvent['kind'], reason: string, result: GenerationEvent['result'], context?: GenerationActionContext): GenerationEvent => ({
     kind, reason, result, action: context?.action ?? generationProgress.action, anchorHex,
-    options: { mode: options.mode ?? 'classic', targetSize: options.targetSize ?? 'auto', landType: options.landType ?? 'auto',
+    options: { mode: options.mode ?? 'classic', targetSize: options.targetSize ?? 'auto',
+      ...(options.sizeCategory === undefined ? {} : { sizeCategory: options.sizeCategory }), landType: options.landType ?? 'auto',
       biomeId: options.biomeId ?? 'auto', coastalPreference: options.coastalPreference ?? 'auto' },
     attempt: generationProgress.attempt, tractAttempt: generationProgress.tractAttempt, stage: generationProgress.stage,
     seaRecoveryAttempt: generationProgress.seaRecoveryAttempt, reclaimedSeaKeys: generationProgress.reclaimedSeaKeys,
@@ -10915,16 +10901,14 @@ export function App() {
     const backup = captureGenerationBackup();
     try {
       const workGeneration = cloneGenerationState(backup.map.generation);
-      const options = buildGenerationOptions(streamsFor(workGeneration));
+      const options = buildGenerationOptions();
       safelyAddRegionToMap(anchor, options, backup, workGeneration);
     } catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
   };
 
-  // Текущие параметры генерации, собранные из выпадающих списков.
-  // Размер перебрасывается в момент вызова, чтобы каждая генерация в рамках
-  // выбранной категории давала новое случайное значение из её диапазона.
-  const buildGenerationOptions = (streams: RandomStreams = rng): GenerationOptions => ({
-    targetSize: genSizeCategory === 'auto' ? undefined : rollRegionSizeInCategory(genSizeCategory, streams),
+  // Pass the category and untouched RNG to the same command used outside the editor.
+  const buildGenerationOptions = (): GenerationOptions => ({
+    sizeCategory: genSizeCategory === 'auto' ? undefined : genSizeCategory,
     landType: genLandType === 'auto' ? undefined : genLandType,
     biomeId: genBiome === 'auto' ? undefined : genBiome,
     coastalPreference: genCoastal === 'auto' ? undefined : genCoastal
@@ -11161,9 +11145,14 @@ export function App() {
       activeGenerationBefore.current = cloneGenerationState(backup.map.generation);
       // Mythic owns its size/biome controls. Hidden classic controls must not
       // consume RNG before startKingdom captures its regeneration checkpoint.
-      options = lastKingdom
-        ? { mode: 'mythic', previousToponyms: toponyms }
-        : { ...buildGenerationOptions(), mode: 'classic', previousToponyms: toponyms };
+      if (lastKingdom) {
+        options = { mode: 'mythic', previousToponyms: toponyms };
+      } else {
+        // Keep the existing reroll draw on the live stream before restoring the checkpoint.
+        const { sizeCategory, ...settings } = buildGenerationOptions();
+        const targetSize = sizeCategory === undefined ? undefined : rollRegionSizeInCategory(sizeCategory, rng);
+        options = { ...settings, targetSize, mode: 'classic', previousToponyms: toponyms };
+      }
       backup.fineRegeneration=backup.map.physicalGrid?structuredClone(backup.map.physicalGrid):undefined;
       backup.fineRetainedPoiOwners=[...poiNameLocators(snapshot,true)];
       let biomeOverrides = snapshot.biomeOverrideByHexKey;
