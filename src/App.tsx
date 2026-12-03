@@ -1,3 +1,8 @@
+import {
+  candidateTouchesRoadEndpoint, getConnectedSeaComponent, getConnectedSeaComponents,
+  getRiverSeaHeightViolation, getSeaEdgeKeysFromSeaKeys, getSeaVertexKeysFromSeaKeys,
+  hexTouchesLake, resolveRegionShoreline, seaHexTouchesAnyRiverMouth, seaHexTouchesRiverMouth
+} from './regionShoreline';
 import { beginRegularRegionGrowth, getRegionSizeCategory, getSeaHexKeysWithout, prepareRegularRegionGeometry, regionCenterCandidates } from './regionFootprint';
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress, prepareRegionProposal, runRegionTrials, type RegionAttemptContext, type RegionProposal } from './regionTrials';
@@ -329,7 +334,6 @@ const WATER_COLOR = 'var(--water-color)';
 // Море (прибрежные воды) — заметно темнее озёр и рек (BR-006).
 const SEA_HEX_COLOR = '#2b6b9e';
 const SEA_EMOJI = '🌊';
-const SEA_HEIGHT_LEVEL = 0;
 const MOBILE_LAYOUT_QUERY = '(max-width: 900px)';
 const MIN_MAP_SCALE = 0.2;
 const MAX_MAP_SCALE = 6;
@@ -6257,17 +6261,6 @@ function seaKeysTouchExistingSea(seaKeys: Set<string>, existingSeaKeys: Set<stri
   return false;
 }
 
-function seaHexTouchesRiverMouth(seaHex: AxialHex, mouth: RiverVertex): boolean {
-  return getHexCornerPoints(seaHex).some((vertex) => vertex.key === mouth.key);
-}
-
-function seaHexTouchesAnyRiverMouth(seaHex: AxialHex, rivers: River[]): boolean {
-  return rivers.some((river) => {
-    const mouth = river.vertexPath?.[river.vertexPath.length - 1];
-    return Boolean(mouth && seaHexTouchesRiverMouth(seaHex, mouth));
-  });
-}
-
 function getSeaFlowingRiversForRegion(rivers: River[], regionId: number, existingRegions: Region[]): River[] {
   return rivers.filter((river) => {
     if (!river.vertexPath?.length) return false;
@@ -6305,105 +6298,6 @@ function chooseSeaCandidateKeyForRiverMouth(
   return touching[0]?.[0] ?? null;
 }
 
-function getConnectedSeaComponent(startKeys: Iterable<string>, seaKeys: Set<string>): Set<string> {
-  const connected = new Set<string>();
-  const queue: string[] = [];
-  for (const startKey of startKeys) {
-    if (!seaKeys.has(startKey) || connected.has(startKey)) continue;
-    connected.add(startKey);
-    queue.push(startKey);
-  }
-
-  for (let cursor = 0; cursor < queue.length; cursor += 1) {
-    const currentKey = queue[cursor];
-    for (const neighbor of getHexNeighbors(parseHexKey(currentKey))) {
-      const neighborKey = hexKey(neighbor);
-      if (!seaKeys.has(neighborKey) || connected.has(neighborKey)) continue;
-      connected.add(neighborKey);
-      queue.push(neighborKey);
-    }
-  }
-  return connected;
-}
-
-function getConnectedSeaComponents(seaKeys: Set<string>): Set<string>[] {
-  const remaining = new Set(seaKeys);
-  const components: Set<string>[] = [];
-
-  while (remaining.size > 0) {
-    const startKey = Array.from(remaining)[0];
-    const component = getConnectedSeaComponent([startKey], seaKeys);
-    components.push(component);
-    for (const key of component) remaining.delete(key);
-  }
-
-  return components;
-}
-
-function splitNewSeaKeysByMouthConnectedComponent(newSeaKeys: string[], existingSeaKeys: Iterable<string>, rivers: River[]): { connectedSeaKeys: string[]; disconnectedSeaKeys: string[] } {
-  const uniqueNewSeaKeys = Array.from(new Set(newSeaKeys));
-  const existingSeaSet = new Set(existingSeaKeys);
-  const combinedSeaKeys = new Set(existingSeaSet);
-  for (const key of uniqueNewSeaKeys) combinedSeaKeys.add(key);
-
-  const newSeaKeySet = new Set(uniqueNewSeaKeys);
-  const mouthSeaKeys = uniqueNewSeaKeys.filter((key) => seaHexTouchesAnyRiverMouth(parseHexKey(key), rivers));
-
-  let selectedComponent: Set<string> | null = null;
-  if (mouthSeaKeys.length > 0) {
-    // Если в прибрежном регионе есть устье, сохраняем старое поведение:
-    // оставляем только связанную область моря, достижимую от гекса устья.
-    // Новая логика выбора океанского/самого большого компонента нужна только
-    // для побережья без устья.
-    selectedComponent = getConnectedSeaComponent(mouthSeaKeys, combinedSeaKeys);
-  } else if (existingSeaSet.size > 0) {
-    selectedComponent = getConnectedSeaComponent(existingSeaSet, combinedSeaKeys);
-  } else {
-    const components = getConnectedSeaComponents(newSeaKeySet);
-    selectedComponent = components.sort((a, b) => b.size - a.size)[0] ?? null;
-  }
-
-  if (!selectedComponent) return { connectedSeaKeys: [], disconnectedSeaKeys: uniqueNewSeaKeys };
-  return {
-    connectedSeaKeys: uniqueNewSeaKeys.filter((key) => selectedComponent.has(key)),
-    disconnectedSeaKeys: uniqueNewSeaKeys.filter((key) => !selectedComponent.has(key))
-  };
-}
-
-
-function filterCreatedSeaKeysForRegionAdjacentExistingSea(
-  createdSeaKeys: string[],
-  regionHexes: AxialHex[],
-  existingSeaKeys: Set<string>,
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  rivers: River[]
-): string[] {
-  if (createdSeaKeys.length === 0 || existingSeaKeys.size === 0) return createdSeaKeys;
-
-  const regionKeys = new Set(regionHexes.map(hexKey));
-  const eligibleCreatedSeaKeys = new Set<string>();
-  for (const key of new Set(createdSeaKeys)) {
-    const hex = parseHexKey(key);
-    const touchesCreatedRegion = getHexNeighbors(hex).some((neighbor) => regionKeys.has(hexKey(neighbor)));
-    if (!touchesCreatedRegion) continue;
-    if (hexTouchesLake(hex, hexTerrainByKey)) continue;
-    if (getRiversForHex(hex, rivers).length > 0) continue;
-    eligibleCreatedSeaKeys.add(key);
-  }
-  if (eligibleCreatedSeaKeys.size === 0) return [];
-
-  const connectedToExistingSea = getConnectedSeaComponent(existingSeaKeys, new Set([...existingSeaKeys, ...eligibleCreatedSeaKeys]));
-  return Array.from(eligibleCreatedSeaKeys).filter((key) => connectedToExistingSea.has(key));
-}
-
-function addCandidateHexKeys(candidateHexes: AxialHex[], keysToAdd: Iterable<string>, blockedKeys: Set<string> = new Set()): AxialHex[] {
-  const nextByKey = new Map(candidateHexes.map((hex) => [hexKey(hex), hex]));
-  for (const key of keysToAdd) {
-    if (blockedKeys.has(key) || nextByKey.has(key)) continue;
-    nextByKey.set(key, parseHexKey(key));
-  }
-  return Array.from(nextByKey.values());
-}
 function seaKeysAreConnected(seaKeys: Set<string>): boolean {
   if (seaKeys.size <= 1) return true;
   const firstKey = Array.from(seaKeys)[0];
@@ -8537,11 +8431,6 @@ function excludeWaterFromGeneratedLandPoi(region: Region, terrain: Map<string, H
   };
 }
 
-function hexTouchesLake(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'lake'
-    || getHexNeighbors(hex).some((neighbor) => hexTerrainByKey.get(hexKey(neighbor))?.terrainOverride === 'lake');
-}
-
 function hexTouchesRiverOrLake(hex: AxialHex, rivers: River[], hexTerrainByKey: Map<string, HexTerrainData>): boolean {
   return getRiversOnHexEdges(hex, rivers).length > 0 || hexTouchesLake(hex, hexTerrainByKey);
 }
@@ -10524,82 +10413,6 @@ function getRiverStartingFromSea(rivers: River[], seaVertexKeys: Set<string>, se
   }) ?? null;
 }
 
-function getSeaVertexKeysFromSeaKeys(seaKeys: Iterable<string>): Set<string> {
-  const vertexKeys = new Set<string>();
-  for (const seaKey of seaKeys) {
-    for (const corner of getHexCornerPoints(parseHexKey(seaKey))) vertexKeys.add(corner.key);
-  }
-  return vertexKeys;
-}
-
-function getSeaEdgeKeysFromSeaKeys(seaKeys: Iterable<string>): Set<string> {
-  const edgeKeys = new Set<string>();
-  for (const seaKey of seaKeys) {
-    for (const edge of getHexEdgesAsVertexPairs(parseHexKey(seaKey))) edgeKeys.add(edge.edgeKey);
-  }
-  return edgeKeys;
-}
-
-
-type RiverSeaHeightViolationReason =
-  | 'source_vertex_sea'
-  | 'first_edge_sea'
-  | 'source_and_mouth_sea'
-  | 'non_mouth_vertex_sea'
-  | 'non_mouth_edge_sea';
-
-function getRiverSeaHeightViolation(
-  rivers: River[],
-  seaKeys: Iterable<string>
-): { river: River; reason: RiverSeaHeightViolationReason } | null {
-  const seaKeyList = Array.from(seaKeys);
-  if (seaKeyList.length === 0) return null;
-
-  const seaVertexKeys = getSeaVertexKeysFromSeaKeys(seaKeyList);
-  const seaEdgeKeys = getSeaEdgeKeysFromSeaKeys(seaKeyList);
-  if (seaVertexKeys.size === 0 && seaEdgeKeys.size === 0) return null;
-
-  for (const river of rivers) {
-    const path = river.vertexPath ?? [];
-    if (path.length < 2) continue;
-
-    const mouthIndex = path.length - 1;
-    const sourceHeight = seaVertexKeys.has(path[0].key) ? SEA_HEIGHT_LEVEL : null;
-    const mouthHeight = seaVertexKeys.has(path[mouthIndex].key) ? SEA_HEIGHT_LEVEL : null;
-
-    if (sourceHeight === SEA_HEIGHT_LEVEL && mouthHeight === SEA_HEIGHT_LEVEL) {
-      return { river, reason: 'source_and_mouth_sea' };
-    }
-    if (sourceHeight === SEA_HEIGHT_LEVEL) {
-      return { river, reason: 'source_vertex_sea' };
-    }
-    if (seaEdgeKeys.has(edgeKey(path[0], path[1]))) {
-      return { river, reason: 'first_edge_sea' };
-    }
-
-    for (let index = 1; index < path.length; index += 1) {
-      const currentEdgeKey = edgeKey(path[index - 1], path[index]);
-      const isLastEdgeToMouth = index === mouthIndex;
-      const isPenultimateVertexOnSeaMouthEdge = index === mouthIndex - 1 && seaEdgeKeys.has(edgeKey(path[index], path[mouthIndex]));
-
-      // A river that flows into an existing sea can share the final sea edge
-      // with the coastline: both endpoints of that last edge are corners of
-      // the sea hex. Treat the penultimate endpoint as part of the mouth, not
-      // as an inland "river touches sea away from mouth" violation.
-      if (index !== mouthIndex && !isPenultimateVertexOnSeaMouthEdge && seaVertexKeys.has(path[index].key)) {
-        return { river, reason: 'non_mouth_vertex_sea' };
-      }
-
-      if (!seaEdgeKeys.has(currentEdgeKey)) continue;
-      if (!isLastEdgeToMouth) {
-        return { river, reason: 'non_mouth_edge_sea' };
-      }
-    }
-  }
-
-  return null;
-}
-
 function getRiverMouthVertexKeys(rivers: River[]): Set<string> {
   const mouthKeys = new Set<string>();
   for (const river of rivers) {
@@ -10772,12 +10585,6 @@ function getRoadEndpointHexKeysImpl(roads: Road[], centerHexKeys = new Set<strin
 }
 // Профилируется: вложенный roads.some() → ~O(дороги²·концы) (см. ?profile).
 const getRoadEndpointHexKeys = __profiled('getRoadEndpointHexKeys (концы дорог, O(дороги²))', getRoadEndpointHexKeysImpl);
-
-function candidateTouchesRoadEndpoint(hex: AxialHex, roadEndpointKeys: Set<string>): boolean {
-  if (roadEndpointKeys.size === 0) return false;
-  if (roadEndpointKeys.has(hexKey(hex))) return true;
-  return getHexNeighbors(hex).some((neighbor) => roadEndpointKeys.has(hexKey(neighbor)));
-}
 
 function filterSeaCandidatesByRoadEndpoints(
   candidates: Map<string, AxialHex>,
@@ -12913,111 +12720,16 @@ export function App() {
         generationLog.warning('Candidate region final river edge fullness changed old rivers', { attempt, regionId, acceptedOnFinalAttempt: isLastRegionAttempt });
         if (!isLastRegionAttempt) { rejectAttempt('old_fullness_final'); continue; }
       }
-      // Запертые кандидатные карманы больше не поглощаются морем: после
-      // построения береговой линии они присоединяются к биому строящегося
-      // региона ниже, чтобы серые/невидимые гексы между морем и сушей стали
-      // сушей, а не заливом.
-      const enclosedPocketKeys: string[] = [];
-      const pocketKeySet = new Set(enclosedPocketKeys);
-      // «Дырки» в море: пустой гекс (не регион, не озеро, не море), у которого >=5 из 6
-      // соседей — море, заливается морем. Порог 5 закрывает и двойные дырки (пара пустых
-      // гексов в кольце моря): первый добирается по 5 соседям, после чего у второго их 6.
-      // Гоняем до фикспоинта. Перед заливкой каждый гекс проверяется по рекам
-      // (getRiverSeaHeightViolation): из моря не вытекает река и река не касается моря вне
-      // устья — такой гекс не заливаем.
-      const seaHoleKeys: string[] = [];
-      {
-        const seaSoFar = new Set<string>([...allSeaKeys, ...enclosedPocketKeys]);
-        const landKeys = new Set<string>(allRegionHexes.map(hexKey));
-        let holeFillChanged = true;
-        while (holeFillChanged) {
-          holeFillChanged = false;
-          const checkKeys = new Set<string>();
-          for (const seaKey of seaSoFar) {
-            for (const neighbor of getHexNeighbors(parseHexKey(seaKey))) {
-              const neighborKey = hexKey(neighbor);
-              if (!seaSoFar.has(neighborKey)) checkKeys.add(neighborKey);
-            }
-          }
-          for (const key of checkKeys) {
-            if (landKeys.has(key)) continue;
-            const terrainOverride = nextHexTerrainByKeyPreview.get(key)?.terrainOverride;
-            if (terrainOverride === 'lake' || terrainOverride === 'sea') continue;
-            if (candidateTouchesRoadEndpoint(parseHexKey(key), roadEndpointKeysBeforeRoads)) continue;
-            const seaNeighborCount = getHexNeighbors(parseHexKey(key)).filter((neighbor) => seaSoFar.has(hexKey(neighbor))).length;
-            if (seaNeighborCount < 5) continue;
-            if (getRiverSeaHeightViolation(riversWithDeltas, [key])) continue;
-            seaSoFar.add(key);
-            seaHoleKeys.push(key);
-            pocketKeySet.add(key);
-            holeFillChanged = true;
-          }
-        }
-      }
-      const initialCreatedSeaKeys = [...allNewSeaKeys, ...enclosedPocketKeys, ...seaHoleKeys];
-      let createdSeaKeys = initialCreatedSeaKeys;
-      const finalRegionTouchesExistingSea = finalRegion.hexes.some((hex) => getHexNeighbors(hex).some((neighbor) => existingSeaKeysBeforeRegion.has(hexKey(neighbor))));
-      if (finalRegion.sizeCategory === 'tract' && finalRegionTouchesExistingSea) {
-        createdSeaKeys = filterCreatedSeaKeysForRegionAdjacentExistingSea(
-          createdSeaKeys,
-          finalRegion.hexes,
-          existingSeaKeysBeforeRegion,
-          nextHexTerrainByKeyPreview,
-          riversWithDeltas
-        );
-      }
-      const { connectedSeaKeys: finalSeaKeysToWrite, disconnectedSeaKeys: seaKeysDemotedToCandidates } = splitNewSeaKeysByMouthConnectedComponent(createdSeaKeys, existingSeaKeysBeforeRegion, riversWithDeltas);
-      const finalSeaKeySetToWrite = new Set(finalSeaKeysToWrite);
-      const demotedSeaKeySet = new Set(seaKeysDemotedToCandidates);
-      for (const key of initialCreatedSeaKeys) {
-        if (!finalSeaKeySetToWrite.has(key)) demotedSeaKeySet.add(key);
-      }
-      for (const demotedKey of demotedSeaKeySet) pocketKeySet.delete(demotedKey);
-
-      // После окончательного выбора морских гексов проверяем, не заперло ли море
-      // между собой и сушей область из кандидатных или ещё невидимых гексов. Такие
-      // карманы становятся частью строящегося региона, чтобы на карте не оставалось
-      // недоступных серых островков между биомом региона и береговой линией.
-      const occupiedForLandPockets = new Set<string>(finalSeaKeySetToWrite);
-      for (const key of existingSeaKeysBeforeRegion) occupiedForLandPockets.add(key);
-      for (const region of regions) for (const hex of region.hexes) occupiedForLandPockets.add(hexKey(hex));
-      const enclosedLandPocketKeys = new Set<string>();
-      for (const area of findFillableEnclosedEmptyAreas(new Set(finalRegion.hexes.map(hexKey)), occupiedForLandPockets)) {
-        for (const hex of area) if (!options.forbiddenHexes?.has(hexKey(hex))) enclosedLandPocketKeys.add(hexKey(hex));
-      }
-      for (const key of enclosedLandPocketKeys) pocketKeySet.add(key);
-      const enclosedLandPocketHexes = Array.from(enclosedLandPocketKeys).map(parseHexKey);
-      const finalRegionAfterLandPockets = enclosedLandPocketHexes.length > 0
-        ? (() => {
-          const mergedHexes = [...finalRegion.hexes, ...enclosedLandPocketHexes];
-          const updatedSize = mergedHexes.length;
-          const updatedSizeCategory = getRegionSizeCategory(updatedSize);
-          return {
-            ...finalRegion,
-            hexes: mergedHexes,
-            finalSize: updatedSize,
-            sizeCategory: updatedSizeCategory.sizeCategory,
-            sizeLabel: updatedSizeCategory.sizeLabel
-          };
-        })()
-        : finalRegion;
-      const finalLandHexesForCandidates = [...nextAllHexes, ...enclosedLandPocketHexes];
-
-      let finalCandidateHexes = pocketKeySet.size > 0
-        ? nextCandidateHexesExclSea.filter((hex) => !pocketKeySet.has(hexKey(hex)))
-        : nextCandidateHexesExclSea;
-      if (enclosedLandPocketHexes.length > 0) {
-        finalCandidateHexes = getCandidateHexes(finalLandHexesForCandidates, new Set([...existingSeaKeysBeforeRegion, ...finalSeaKeySetToWrite]));
-      }
-      if (demotedSeaKeySet.size > 0) {
-        const blockedCandidateKeys = new Set<string>(finalLandHexesForCandidates.map(hexKey));
-        for (const key of existingSeaKeysBeforeRegion) blockedCandidateKeys.add(key);
-        for (const key of finalSeaKeySetToWrite) blockedCandidateKeys.add(key);
-        finalCandidateHexes = addCandidateHexKeys(finalCandidateHexes, demotedSeaKeySet, blockedCandidateKeys);
-      }
+      const { seaKeys: finalSeaKeysToWrite, region: finalRegionAfterLandPockets,
+        landHexes: finalLandHexesForCandidates, candidates: finalCandidateHexes } = resolveRegionShoreline({
+        region: finalRegion, previousLand: allRegionHexes, previousSea: existingSeaKeysBeforeRegion,
+        newSea: allNewSeaKeys, terrain: nextHexTerrainByKeyPreview, rivers: riversWithDeltas,
+        roadEndpoints: roadEndpointKeysBeforeRoads, forbiddenHexes: options.forbiddenHexes,
+        candidates: nextCandidateHexesExclSea
+      });
       if (sizeCategory === 'tract') {
         const finalSeaKeysForRiverTrim = new Set<string>(existingSeaKeysBeforeRegion);
-        for (const key of finalSeaKeySetToWrite) finalSeaKeysForRiverTrim.add(key);
+        for (const key of finalSeaKeysToWrite) finalSeaKeysForRiverTrim.add(key);
         const trimmedRivers = trimTractRiverSourcesAwayFromSea(riversWithDeltas, regionHexes, finalSeaKeysForRiverTrim);
         if (trimmedRivers !== riversWithDeltas) {
           riversWithDeltas = assignRiverSectors(
