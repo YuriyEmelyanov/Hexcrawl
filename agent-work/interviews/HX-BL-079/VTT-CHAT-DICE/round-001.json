@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "stage_id": "VTT-CHAT-DICE",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-D1.md",
+  "draft_spec_version": "D1",
+  "trigger": "Первый согласованный продуктовый этап по чату и броскам",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-03-HX079-vtt-chat-dice.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CHAT-Q01",
+      "topic": "Имя игрока",
+      "requirement_refs": [
+        "CHAT-R01",
+        "CHAT-AC01"
+      ],
+      "situation": "По общей ссылке в комнату входят несколько гостей.",
+      "options": [
+        {
+          "id": "A",
+          "behavior": "Локальный псевдоним с запасным именем и различием одноимённых сеансов",
+          "effect": "В ленте видно автора. Мастер отмечен ролью комнаты."
+        },
+        {
+          "id": "B",
+          "behavior": "Автоматическое обозначение «Игрок 1», «Игрок 2»",
+          "effect": "Вход без выбора имени. Подпись менее удобна между сессиями."
+        }
+      ],
+      "recommendation": "A — участники узнают себя и товарищей без нового аккаунта.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "CHAT-Q02",
+      "topic": "Формат броска",
+      "requirement_refs": [
+        "CHAT-R02",
+        "CHAT-AC01"
+      ],
+      "situation": "Игроку нужен быстрый бросок и бросок с модификатором.",
+      "options": [
+        {
+          "id": "A",
+          "behavior": "Открытые d6, d20 и поле NdS±M для обычных граней",
+          "effect": "Можно сразу бросить 2d6+1."
+        },
+        {
+          "id": "B",
+          "behavior": "Только кнопки стандартных кубов в F1",
+          "effect": "Формулы переносятся на следующий этап."
+        }
+      ],
+      "recommendation": "A — покрывает обычный бросок с модификатором в существующей комнате.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "CHAT-Q03",
+      "topic": "События при обрыве связи",
+      "requirement_refs": [
+        "CHAT-R02",
+        "CHAT-R04",
+        "CHAT-AC02"
+      ],
+      "situation": "Игрок переподключился после сообщения или потерял подтверждение броска.",
+      "options": [
+        {
+          "id": "A",
+          "behavior": "Получают текущие подключённые. Пропущенное не догружается",
+          "effect": "Простая граница локальной истории. Неизвестный результат отправки виден без автоматического дубля."
+        },
+        {
+          "id": "B",
+          "behavior": "Догрузка из короткого оперативного буфера при технической поддержке",
+          "effect": "Короткий разрыв реже теряет события. Потребуется доказать совместимость канала и отсутствие постоянной записи."
+        }
+      ],
+      "recommendation": "A — проверяемые границы хранения и первый выпуск с меньшим объёмом.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "CHAT-Q04",
+      "topic": "Хранение в браузере",
+      "requirement_refs": [
+        "CHAT-R03",
+        "CHAT-AC03"
+      ],
+      "situation": "Локальная история комнаты растёт между сессиями.",
+      "options": [
+        {
+          "id": "A",
+          "behavior": "Очистка у себя, до 1 000 событий в комнате без срока",
+          "effect": "Сохраняются последние 1 000 событий, пока хранение доступно."
+        },
+        {
+          "id": "B",
+          "behavior": "Та же очистка и предел, плюс срок 30 дней",
+          "effect": "Старая история исчезает независимо от размера."
+        }
+      ],
+      "recommendation": "A — меньше неожиданного исчезновения истории при повторном входе.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "presented_in_chat_at": "2026-12-03T07:09:48.362Z",
+  "presented_in_chat_ref": null,
+  "presentation_note": "Развилки и макеты ПК/390 px предъявлены сообщением текущего чата. Идентификатор сообщения инструмент не предоставляет.",
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "CHAT-Q01",
+    "CHAT-Q02",
+    "CHAT-Q03",
+    "CHAT-Q04"
+  ],
+  "new_question_ids": [
+    "CHAT-Q01",
+    "CHAT-Q02",
+    "CHAT-Q03",
+    "CHAT-Q04"
+  ],
+  "status": "presented",
+  "next_role": "owner",
+  "next_step": "Решения владельца по CHAT-Q01–Q04, затем чистовая спецификация и проверка возможности эфемерной доставки в действующем окружении.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T07:03:45.243Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T07:09:47.016Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
