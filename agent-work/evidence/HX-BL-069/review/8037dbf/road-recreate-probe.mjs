@@ -1,0 +1,42 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const root=process.argv[2], {createGenerationHarness}=await import(pathToFileURL(root+'/test/helpers/generation-harness.mjs'));
+const h=createGenerationHarness(42),a=()=>h.render();
+const first={q:0,r:-1},last={q:1,r:-1};
+h.injectFunction('readTextFile',async f=>f.text);
+h.setWindow({alert:m=>assert.fail(m),confirm:()=>true});
+const read=()=>{const {savedAt,...data}=JSON.parse(JSON.stringify(a().createSaveData()));return data;};
+const input=JSON.parse(fs.readFileSync(root+'/test/fixtures/e6-water-editor.json','utf8'));
+input.map.regions[0].pointsOfInterest=[last];
+input.map.regions[0].pointOfInterestKinds={'1,-1':'ruins'};
+input.map.roads=[{id:1,regionId:1,segments:[{from:first,to:last,kind:'trail'}]}];
+input.counters.nextRoadId=2;
+await a().handleImportJson({target:{files:[{text:JSON.stringify(input)}],value:'fixture'}});
+fs.writeFileSync('/tmp/hx069-road-recreate-input.json',JSON.stringify(read()));
+assert.equal(a().safelyAddRegionToMap(a().candidateHexes[0],{targetSize:8,coastalPreference:'mainland',mode:'classic'}).success,true);
+a().requestRoadRemoval(1);
+assert.equal(a().confirmNamedRoadRemoval(),true,a().editError);
+assert.ok(!a().roads.some(x=>x.id===1));
+a().setSelectedHex(first);a().setSelectedPoiKind('ruins');
+const id=read().counters.nextRoadId;
+const possible = a().rivers.filter(r=>r.vertexPath.slice(1).some((p,i)=>{
+  const shared=new Set(h.geometry.getHexCornerPoints(first).map(v=>v.key).filter(k=>h.geometry.getHexCornerPoints(last).some(v=>v.key===k)));
+  return shared.has(p.key)&&shared.has(r.vertexPath[i].key);
+}));
+const choices=Object.fromEntries(possible.map(r=>[`${id}:0,-1|1,-1:${r.id}`,'bridge']));
+const ok=a().editRoadDocument({type:'create',path:[first,last],kind:'trail',crossingKinds:choices});
+if(!ok)console.error({id,crossingIds:possible.map(r=>r.id),roads:read().map.roads,edited:a().editError});
+assert.equal(ok,true,a().editError);
+if(process.argv[3]!=='unnamed'){
+ a().showNameTarget('road:'+id);
+ a().changeNameDraft('Новая тропа',a().nameDraft);
+ a().changeOtherNameDraft('New trail',a().nameDraft);
+ assert.equal(a().saveNameDraft(),true);
+}
+const before=read(),undo=a().undoHistory.length;
+fs.writeFileSync('/tmp/hx069-road-recreate-before-'+(process.argv[3]??'named')+'.json',JSON.stringify(before));
+a().regenerateLastRegion();const pending=!!a().pendingRegen;a().finishPendingRegeneration();
+const after=read(),seen=after.map.roads.filter(r=>r.segments.some(s=>[s.from,s.to].map(h.geometry.hexKey).sort().join('|')==='0,-1|1,-1'));
+fs.writeFileSync('/tmp/hx069-road-recreate-after-'+(process.argv[3]??'named')+'.json',JSON.stringify(after));
+console.log(JSON.stringify({id,before:{roads:before.map.roads,names:before.map.editorNames},after:{sameKey:seen,names:after.map.editorNames},pending,error:a().editError,generationError:a().generationError,changed:JSON.stringify(before.map.regions.at(-1))!==JSON.stringify(after.map.regions.at(-1)),undoDelta:a().undoHistory.length-undo}));
