@@ -1,0 +1,73 @@
+{
+  "run_id": "2026-12-03-162510-roll20-june",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/Roll20 — июньские посты",
+  "base_sha": "6effb2034188da4ac3129e9e3e05be2449b58093",
+  "completed_at": "2026-12-03T16:31:26Z",
+  "last_successful_step": "Checked date bounds, archive ID sets, thematic and registry matches and context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm remaining UTC intervals bidirectionally",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "Roll20",
+        "month_utc": "2026-06",
+        "kind": "posts",
+        "from_epoch": 1780621200,
+        "to_epoch_exclusive": 1780622100,
+        "asc": null,
+        "desc": 0,
+        "errors": {
+          "asc": "curl: (28) Connection timed out after 10002 milliseconds"
+        },
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Exact archive remainder remains open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-roll20-june-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-roll20-june.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-roll20-june-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-roll20-june.json",
+  "cell_changes": [
+    {
+      "community": "Roll20",
+      "month_utc": "2026-06",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 159,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1780621200,
+          "to_epoch_exclusive": 1780622100
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 216,
+    "annual_confirmed": 216,
+    "annual_conditional": 224,
+    "annual_delta": 0,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 307,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": {
+    "subreddit": "FoundryVTT",
+    "selection": "Remaining March posts, then June–July archive posts already collecting."
+  },
+  "needs_owner_action": false
+}
