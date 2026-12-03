@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "stage_id": "CLASSIC-COASTAL-SEA-F2",
+  "role": "programmer",
+  "pr": 531,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/531",
+  "base_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+  "head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+  "tree_sha": "24294b66db0cc71fbe12eeb3718a825d7a107695",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.md",
+  "publication_authorized": false,
+  "created_at": "2026-12-03T13:46:58Z",
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "status": "ready",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-programmer-F2-3d3006e/verification.json",
+  "result_ref": "agent-work/results/2026-12-03T130142Z-programmer-HX064-F2.json",
+  "required_result": "Independent acceptance or concrete defects for exact SHA, with F2 probability/shape checks, regression evidence, private-stand source marker, test necessity assessment and preliminary score_assessment.",
+  "checks_to_repeat": [
+    "Confirm every eligible sea hex receives one 2% seed opportunity and only seed-neighbors receive one non-cascading 10% expansion opportunity.",
+    "Confirm multiple disconnected island groups can coexist and each gets independent Classic content based on dry area.",
+    "Confirm rejected unsafe groups do not suppress valid groups and the sea remains connected to the clicked anchor.",
+    "Confirm no-island marine continuation, Undo/Redo, JSON import, candidate frontier and ordinary land generation remain valid.",
+    "Confirm owner-only stand marker names 3d3006ea939961cb1da61ba483801fcfd9d1603c."
+  ],
+  "publication_gate": "No public merge or deployment: owner has not approved this exact reviewed package."
+}
