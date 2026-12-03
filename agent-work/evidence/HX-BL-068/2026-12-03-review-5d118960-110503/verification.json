@@ -1,0 +1,295 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "5d118960e4277b99547f7c21503af0bd147b29a5",
+  "base_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+  "head_source_blobs": [
+    [
+      "src/App.tsx",
+      "f547a0b4a985109eb137e1c19afd93b7a3ec6901"
+    ],
+    [
+      "src/manualWater.ts",
+      "58e92bc7a328c4984fe05ae53a7d8b07dd1dcf22"
+    ],
+    [
+      "docs/region-generation.md",
+      "74bf2e7d6cfbfe0ffc97b4ffc91ee094a4e24ffe"
+    ],
+    [
+      "test/browser/generation.smoke.mjs",
+      "51e68bcfcc8caa6b1b982aef22193ce95f1b45cd"
+    ]
+  ],
+  "ci": {
+    "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47095716855",
+    "conclusion": "success",
+    "jobs": [
+      [
+        "world-random",
+        "5d118960e4277b99547f7c21503af0bd147b29a5",
+        "success"
+      ],
+      [
+        "check",
+        "5d118960e4277b99547f7c21503af0bd147b29a5",
+        "success"
+      ],
+      [
+        "browser",
+        "5d118960e4277b99547f7c21503af0bd147b29a5",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "5d118960e4277b99547f7c21503af0bd147b29a5",
+        "skipped"
+      ]
+    ]
+  },
+  "checks_completed": [
+    "Точные сценарии слияния двух ID, ожидание выбора и явных согласий с потерями, отказ устаревшего подтверждения, блокировка импорта/Undo/Redo во время черновика, сброс и одно действие Undo/Redo после принятия.",
+    "На верхнем размере факт 51 воды и стабильный JSON на 1440 и 390.",
+    "На неизменённой исходной карте seed 42 воспроизведён цикл при расширении одного ID; проверены экспорт и повторное открытие.",
+    "Стандартные отрицательный сценарий стыка с морем и положительные сценарии F1 прошли на точном GitHub Check."
+  ],
+  "reviewer_independence": "Отдельный свежий проверяющий и основной независимо повторили цикл на браузерной сборке и разобрали граф. Для первой проблемы подтверждены источник, широкое и узкое окна и геометрическая вместимость.",
+  "findings": [
+    {
+      "finding_id": "HX068-REV-SINGLE-LAKE-CYCLE",
+      "severity": "P1",
+      "rule_ids": [
+        "GL-R05",
+        "GL-R06",
+        "GL-AC02",
+        "RIV-016"
+      ],
+      "input_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/test/fixtures/classic-six-regions-seed42.json",
+      "steps": [
+        "Открыть исходный seed 42. Выбрать «Великое озеро» и «Местность».",
+        "Кликнуть по кандидату (3,-5). Выгрузить JSON до и после. Проверить оба экспорта одним buildManualRiverGeometryContext и validateRiverNetwork."
+      ],
+      "actual": "Ход добавляет 7 клеток к lakeId 2 без предупреждения. Принятое русло оказывается циклом из шести рёбер. JSON повторно открывается с тем же состоянием.",
+      "expected": "Сохранить валидную гидрологию. Если это невозможно, отклонить до изменения карты, истории, ID и RNG; следующий разрешённый ход совпадает с контролем.",
+      "source_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/src/App.tsx#L3325",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/src/App.tsx#L3352",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/src/App.tsx#L4622"
+      ],
+      "runtime": {
+        "seed": 42,
+        "anchor": "3,-5",
+        "lakeId": 2,
+        "newWater": 7,
+        "regionsBefore": 6,
+        "regionsAfter": 7,
+        "riversUnchanged": true,
+        "uiAlerts": [],
+        "roundtrip": true
+      },
+      "graph_before_after": [
+        {
+          "mode": "before",
+          "issues": [],
+          "cycle": null
+        },
+        {
+          "mode": "after",
+          "issues": [
+            [
+              "RIV-016",
+              "CYCLE"
+            ]
+          ],
+          "cycle": [
+            [
+              "lake:2",
+              "-72.746,-266",
+              2,
+              5
+            ],
+            [
+              "-72.746,-266",
+              "-72.746,-238",
+              2,
+              5
+            ],
+            [
+              "-72.746,-238",
+              "-48.497,-224",
+              2,
+              5
+            ],
+            [
+              "-48.497,-224",
+              "-48.497,-196",
+              2,
+              5
+            ],
+            [
+              "-48.497,-196",
+              "-24.249,-182",
+              2,
+              5
+            ],
+            [
+              "-24.249,-182",
+              "lake:2",
+              2,
+              5
+            ]
+          ]
+        }
+      ],
+      "method": "Повторено двумя независимыми браузерными сеансами, проверены фактические JSON через действующий валидатор."
+    },
+    {
+      "finding_id": "HX068-REV-ISLAND-SIZE-ONE",
+      "severity": "P2",
+      "rule_ids": [
+        "GL-R03",
+        "GL-AC01",
+        "GL-AC04"
+      ],
+      "input": "Classic, пустая карта, seed 7, «Великое озеро», «Обширный край», старт (0,0).",
+      "actual": "51 водный гекс и 1 сухопутный. Независимый просмотр кода показал: ветви enclosed жёстко задаются minimum=target=1 и берётся islandShape[0]. Размер не связан с вместимостью чаши.",
+      "expected": "Общий алгоритм рассчитывает связную форму острова с ограничением окружения водой данного озера. В чаше с достаточным местом возможна форма из нескольких клеток. Сохраняются число новых водных гексов, выбранный водный гекс и отсутствие добавленного материкового берега.",
+      "source_refs": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/src/App.tsx#L3045",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/src/App.tsx#L3055",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/src/App.tsx#L3226",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5d118960e4277b99547f7c21503af0bd147b29a5/src/App.tsx#L3247"
+      ],
+      "geometry": {
+        "seed7": {
+          "seed": 7,
+          "water": 51,
+          "dry": [
+            "-1,3"
+          ],
+          "legalPair": [
+            "0,1",
+            "1,1"
+          ],
+          "waterBudgetMaintainedByAdding": "3,-3"
+        },
+        "test": "Две соседние внутренние клетки (0,1) и (1,1) можно окружить связной водой. Свободная граничная клетка (3,-3) восстанавливает бюджет 51. Проверка геометрии показывает вместимость, это не предложенный итоговый контур генератора.",
+        "bounded_samples": [
+          {
+            "seed": 4,
+            "water": 60,
+            "dry": [
+              "0,-3"
+            ],
+            "legalPair": [
+              "1,-1",
+              "2,-1"
+            ],
+            "waterBudgetMaintainedByAdding": "-4,2"
+          },
+          {
+            "seed": 6,
+            "water": 56,
+            "dry": [
+              "1,0"
+            ],
+            "legalPair": [
+              "-1,0",
+              "0,-1"
+            ],
+            "waterBudgetMaintainedByAdding": "-4,4"
+          },
+          {
+            "seed": 7,
+            "water": 51,
+            "dry": [
+              "-1,3"
+            ],
+            "legalPair": [
+              "0,1",
+              "1,1"
+            ],
+            "waterBudgetMaintainedByAdding": "3,-3"
+          },
+          {
+            "seed": 8,
+            "water": 52,
+            "dry": [],
+            "legalPair": [
+              "1,-1",
+              "2,-1"
+            ]
+          },
+          {
+            "seed": 9,
+            "water": 52,
+            "dry": [],
+            "legalPair": [
+              "1,0",
+              "2,0"
+            ]
+          },
+          {
+            "seed": 10,
+            "water": 56,
+            "dry": [],
+            "legalPair": [
+              "-1,1",
+              "0,1"
+            ]
+          },
+          {
+            "seed": 13,
+            "water": 56,
+            "dry": [],
+            "legalPair": [
+              "1,0",
+              "2,0"
+            ]
+          },
+          {
+            "seed": 24,
+            "water": 54,
+            "dry": [],
+            "legalPair": [
+              "1,-1",
+              "2,-1"
+            ]
+          },
+          {
+            "seed": 42,
+            "water": 57,
+            "dry": [],
+            "legalPair": [
+              "0,1",
+              "1,1"
+            ]
+          }
+        ],
+        "independent_agent_seeds": "0–20: 11 результатов с островом, каждый ровно 1 сухопутный гекс."
+      },
+      "browser": [
+        {
+          "width": 1440,
+          "seed": 7,
+          "water": 51,
+          "dry": [
+            "-1,3"
+          ],
+          "roundtrip": true
+        },
+        {
+          "width": 390,
+          "seed": 7,
+          "water": 51,
+          "dry": [
+            "-1,3"
+          ],
+          "roundtrip": true
+        }
+      ],
+      "preview_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5d118960-110503/upper-lake-1440.webp"
+    }
+  ],
+  "verdict": "changes_requested"
+}
