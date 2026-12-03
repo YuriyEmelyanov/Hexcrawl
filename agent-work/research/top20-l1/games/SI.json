@@ -396,26 +396,27 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
-        "historical_evidence": {
-          "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-ST-002-v2",
-          "sha": null,
-          "model_reported_status": "partial",
-          "finding": "Имя и положение поселения проверены. Набор свойств и отрасль именно этого порта не проверены.",
-          "scope": "unresolved_or_analogy",
-          "matching_prior_operation": "PF2-RM-ST-002-v2"
+        "current_status": "partial",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "components": {
+          "addressed_name": "implemented",
+          "generic_settlement_kind_as_size": "partial",
+          "selected_shore_edge_constraint": "not_implemented",
+          "shore_focus": "not_implemented",
+          "save_reopen": "implemented_for_existing_name_and_kind"
         },
-        "adjacent_evidence": [
+        "evidence": [
           {
-            "sha": "292428e970dbe66e2146d8f9528dd6f97f32666d",
-            "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-ST-002-v2",
-            "scope": "other_game_analogy_only",
-            "finding": "В аудите PF2 проверено сохранение пространственных привязок; нет теста порта Sundered Isles и сохранения занятия."
+            "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json#evidence",
+            "kind": "exact_code_contract"
           }
-        ]
+        ],
+        "finding": "Имя и общий тип поселения сохраняются; region.isCoastal не привязывает порт к выбранной береговой грани, а shore_focus отсутствует.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial"
       },
       "open_checks": [
-        "Прогнать приёмочные случаи на проверяемом опубликованном SHA. Точного игрового binding в реестре пока нет."
+        "Повторить оба приёмочных случая после published SHA с portShoreEdge и shoreFocus; generic notes не засчитывать."
       ],
       "disposition_reason": "Применимо условно, когда мастер сам выбирает гекс-карту акватории для отображения географии. Только устойчивое положение порта у моря и сведения его карточки. Источник не требует связи поселения с ресурсным объектом или расчёта экономики."
     },
@@ -889,10 +890,11 @@
     }
   ],
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-controller-033859",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-port-034204",
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-si-atlas-1630.json",
   "latest_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
   "latest_sea_route_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
   "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
-  "latest_settlement_controller_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json"
+  "latest_settlement_controller_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
+  "latest_port_fields_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json"
 }
