@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T07:19:29.994Z",
+      "checked_at": "2026-12-03T07:03:45.243Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T07:21:32.635Z",
+      "checked_at": "2026-12-03T07:22:42.734Z",
       "is_enabled": true,
       "error": null
     },
@@ -23451,25 +23451,68 @@
       }
     ],
     "next": {
-      "task_id": "HX-BL-072",
-      "role": "owner",
-      "step": "У кандидата HX-BL-072 готов контроль автономной генерации. Для штатной работы требуются согласование старта и стабильные входы после HX-BL-070/071.",
-      "handoff_ref": null
+      "task_id": "HX-BL-064",
+      "role": "reviewer",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coastal-compactness-review.json",
+      "step": "После освобождения HX-BL-064 и успешного Check принять на точном SHA c179eed морской ход исходной карты seed 42, включая заполнение замкнутых пустот.",
+      "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+      "waiting_on": [
+        "release_of_programmer_claim",
+        "exact_github_check"
+      ],
+      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T07:19:29.994Z",
+        "checked_at": "2026-12-03T07:03:45.243Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T07:21:32.635Z",
+        "checked_at": "2026-12-03T07:22:42.734Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
+    },
+    "completed_at": "2026-12-03T07:22:44.215Z",
+    "remaining_ms": 2445785,
+    "next_when_programmer_slot_free": {
+      "task_id": "HX-BL-070",
+      "role": "programmer",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-prepare-water-050133-continue.json",
+      "step": "При освобождении слота программиста применить приоритет готовой очереди и продолжить выделение полного хода Classic в PR №529.",
+      "head_sha": "5573e965c3f40207fece01a507ac0adfab3ffcf3"
+    },
+    "status": "completed_available_stages",
+    "remaining_queue": {
+      "programmer": {
+        "held_by": "agent-work/claims/2026-12-03-programmer-HX064-closed-region-voids.json",
+        "ready": [
+          "HX-BL-070",
+          "HX-BL-071",
+          "HX-BL-068"
+        ]
+      },
+      "review": {
+        "task_id": "HX-BL-064",
+        "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+        "check_status": "in_progress",
+        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923"
+      },
+      "owner_answers": [
+        "HX-BL-065",
+        "HX-BL-075",
+        "HX-BL-079"
+      ],
+      "reserve_completed": [
+        "HX-BL-075",
+        "HX-BL-066",
+        "HX-BL-072"
+      ],
+      "reserve_exhausted": "Отозванные HX-BL-057/063 недоступны. Независимые части активных черновиков уже зафиксированы, решения по оставшимся развилкам ожидаются."
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
