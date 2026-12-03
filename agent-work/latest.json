@@ -29,7 +29,7 @@
   "run_id": "2026-12-03T130142Z-programmer-HX064-F2",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "in_progress",
+  "status": "review_ready",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,20 +59,20 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать F2: погексовый проход 2%, один некскаскадный проход расширения 10%, затем Classic-наполнение каждого острова по сухой площади.",
+  "next_step": "Независимо проверить PR 531 на точном SHA 3d3006ea939961cb1da61ba483801fcfd9d1603c по F2 и приватному стенду; записать заключение и предварительный score_assessment. Этап оставлен следующему запуску: на 13:46:58Z от старта оставалось 14:44, что не превышает порог проверяющего 20 минут.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 526,
-  "head_sha": "956049f4a6684fc5b77fec676985b4cef8d0d64d",
+  "head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
   "tree_sha": "27544c26c4f485375b206d8dd0622bd7cb884cc1",
   "checks_status": "passed_locally",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
@@ -170,16 +170,18 @@
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
   "automation_health": {
-    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T12:56:49.899Z",
-      "is_enabled": true
+      "checked_at": "2026-12-03T13:02:00Z",
+      "is_enabled": true,
+      "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T12:57:06.566Z",
-      "is_enabled": true
+      "checked_at": "2026-12-03T13:46:58Z",
+      "is_enabled": true,
+      "error": null
     },
-    "restoration_performed": false
+    "restored": false
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_no_confirmed_increment",
@@ -776,7 +778,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T13:05:00Z",
+  "updated_at": "2026-12-03T13:46:58Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1018,7 +1020,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/independent/verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-programmer-F2-3d3006e/verification.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -4240,7 +4242,7 @@
     "materials_commit_sha": "317189e45278245dfced11645c528b5bff8320a9",
     "result_ref": "agent-work/results/2026-11-04-developer-HX-BL-023-E5-solver.json"
   },
-  "stage_id": "VTT-RELEASE-3",
+  "stage_id": "CLASSIC-COASTAL-SEA-F2",
   "release_approved": false,
   "ui_actual_shown": true,
   "ui_actual_responsible": "programmer",
@@ -5970,7 +5972,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-analyst-HX064-island-growth-125615.json",
+  "result_ref": "agent-work/results/2026-12-03T130142Z-programmer-HX064-F2.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7814,7 +7816,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/claims/2026-12-03T130142Z-programmer-HX064-F2.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-F2-3d3006e-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -19424,19 +19426,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-064",
-    "role": "programmer",
-    "run_id": "2026-12-03T130142Z-programmer-HX064-F2",
-    "claim_ref": "agent-work/claims/2026-12-03T130142Z-programmer-HX064-F2.json",
-    "branch": "agent/hx064-coastal-growth-f1",
-    "base_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
-    "acquired_at": "2026-12-03T13:05:00Z",
-    "heartbeat_at": "2026-12-03T13:05:00Z",
-    "generation": 1,
-    "status": "active",
-    "execution_running": true
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -23901,6 +23891,37 @@
       "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F2.md",
       "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX068-island-growth-125653-programmer.json",
       "pr": 532
+    }
+  },
+  "run_started_at": "2026-12-03T13:01:42Z",
+  "reason": "Owner-corrected island growth F2 was the highest-priority approved programmer stage and the programmer slot was available.",
+  "latest_HX064_coastal_growth_F2": {
+    "task_id": "HX-BL-064",
+    "stage_id": "CLASSIC-COASTAL-SEA-F2",
+    "pr": 531,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/531",
+    "head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+    "tree_sha": "24294b66db0cc71fbe12eeb3718a825d7a107695",
+    "result_ref": "agent-work/results/2026-12-03T130142Z-programmer-HX064-F2.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-programmer-F2-3d3006e/verification.json",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-F2-3d3006e-reviewer.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47114899891",
+    "private_site": {
+      "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+      "version": 5,
+      "source_head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+      "access": "owner-only",
+      "deployment_id": "appgdep_6b117286443481918c8ef09f07520774"
+    },
+    "status": "review_ready",
+    "next_role": "reviewer",
+    "publication_authorized": false,
+    "test_change_summary": {
+      "base_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+      "head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+      "added": 1,
+      "removed": 0,
+      "modified": 1
     }
   }
 }
