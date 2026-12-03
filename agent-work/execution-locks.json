@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "revision": 1908,
-  "state": "idle",
+  "revision": 1909,
+  "state": "active",
   "owners": [
     {
       "task_id": "HX-RSR-001-annual-search-ranking",
@@ -17,6 +17,28 @@
       "status": "active",
       "execution_running": true,
       "scope": "Existing annual research ranking CSV, preserve Reddit fields and L1 model."
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-03-competitor-worldbinder-082555",
+      "branch": "agent-operations",
+      "base_sha": "d9be871ad4313779acb7cba162a53a206a89a2c2",
+      "launch_started_at": "2026-12-03T08:25:55.819649Z",
+      "started_at": "2026-12-03T08:38:35Z",
+      "acquired_at": "2026-12-03T08:38:35Z",
+      "heartbeat_at": "2026-12-03T08:38:35Z",
+      "stage": "Реестр конкурентов и сегментация",
+      "first_stage": "Реестр конкурентов и сегментация",
+      "scope": "Проверка Worldbinder и совместное обновление registry.json и сегментации.",
+      "status": "active",
+      "execution_running": true,
+      "result_condition": "Первичный источник, дедупликация и полное совпадение составов двух файлов.",
+      "reddit_checkpoint_sha": "77550a3eb0a12c082e19c5897ed7de45696a66b1",
+      "contract_sha": "94937a76b04887b385ab917ecf7210987e601041",
+      "claim_ref": "agent-work/claims/2026-12-03-competitor-worldbinder-082555.json",
+      "generation": 1909
     }
   ],
   "history": [
@@ -19183,10 +19205,11 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T08:38:28.092Z",
+  "updated_at": "2026-12-03T08:38:35Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-03-reddit-dnd-gap19-retry-041553"
+    "2026-12-03-reddit-dnd-gap19-retry-041553",
+    "2026-12-03-competitor-worldbinder-082555"
   ],
   "generation": 1791,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json"
