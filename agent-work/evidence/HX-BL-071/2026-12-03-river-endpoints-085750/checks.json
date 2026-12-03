@@ -1,0 +1,255 @@
+{
+  "task_id": "HX-BL-071",
+  "pr": 530,
+  "head_sha": "32aa2cda582c4325bd954a1a97a4d5510f761380",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "previous_head_sha": "a0e4a53284e9f34f996a452b6600ff38aae2b04a",
+  "first_extraction_sha": "114fee8d4a98df1b1869d447db306d768098c88f",
+  "paired_pr": 529,
+  "paired_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
+  "model_version": "1.3-rc8",
+  "production_path": "App Classic normal generation uses createRegionRiverGenerator from src/riverModel/regionRouting.ts; the same module runs in Node with no renderer or DOM.",
+  "boundary_check": {
+    "witnesses": 6,
+    "geography_draws": 43,
+    "poi_draws": 0,
+    "unchanged_document_and_rng": true,
+    "source_fixtures": "Old and final App runs produced byte-identical diagnostic JSON for the four controlled scenarios. The pure module replay independently reproduced all outputs and terrain changes.",
+    "cases": [
+      {
+        "name": "continuation",
+        "witnesses": 3,
+        "digest": "b7eceb2f91f65d1df1c30d09d57cc97f383531230de803cae3f7913d923dcc38",
+        "geographyDraws": 17,
+        "poiDraws": 0,
+        "failures": [
+          "mountain_fullness_two_or_three_outgoing_path_not_found"
+        ],
+        "chain": [
+          {
+            "input": {
+              "q": -1,
+              "r": 0
+            },
+            "digest": "fc28074af87c2f81e373e2a0bf5492f4ed08d4a469457a7d5697927cf6d66204",
+            "regions": 7,
+            "rivers": 5,
+            "rng": {
+              "geography": 3090076986,
+              "poi": 2327153446
+            },
+            "sec": 12,
+            "head": "48.497,140"
+          },
+          {
+            "input": {
+              "q": 1,
+              "r": 3
+            },
+            "digest": "478dbf66cb70aefc568c00a3829ade625b05427d19df96e1d409633a8169cea3",
+            "regions": 8,
+            "rivers": 6,
+            "rng": {
+              "geography": 611522903,
+              "poi": 2703224328
+            },
+            "sec": 13,
+            "head": "193.99,140"
+          }
+        ]
+      },
+      {
+        "name": "lake",
+        "witnesses": 1,
+        "digest": "4b12bc1c00026993697ae2285ee70838f15a3e675ce6e176fafa82b3d1ee681e",
+        "geographyDraws": 4,
+        "poiDraws": 0,
+        "failures": [],
+        "chain": [
+          {
+            "input": {
+              "q": 4,
+              "r": -6
+            },
+            "digest": "444912e210f40b5b367bf84dd2f9b2ea9bc7f48da4a3cf243abe43aafb91d457",
+            "regions": 7,
+            "rivers": 5,
+            "rng": {
+              "geography": 1786108055,
+              "poi": 3910530771
+            },
+            "sec": 10,
+            "head": "48.497,140"
+          }
+        ]
+      },
+      {
+        "name": "initial",
+        "witnesses": 1,
+        "digest": "ce23c6b037238c8ff8fa31772707fc109b3e90c7150c30c03a984303b87dbad9",
+        "geographyDraws": 10,
+        "poiDraws": 0,
+        "failures": [],
+        "chain": [
+          {
+            "input": {
+              "q": 0,
+              "r": 0
+            },
+            "digest": "a6391bb66c6afe3dc66db631480c986475cdca63471df294e6f75c283ed078db",
+            "regions": 1,
+            "rivers": 2,
+            "rng": {
+              "geography": 2985838198,
+              "poi": 631046327
+            },
+            "sec": 2,
+            "head": "-48.497,-56"
+          }
+        ]
+      },
+      {
+        "name": "coastal-initial",
+        "witnesses": 1,
+        "digest": "205bb7b9861500753f1ed09ce0a4bb568a398ad75b11c668a154748699176c28",
+        "geographyDraws": 12,
+        "poiDraws": 0,
+        "failures": [],
+        "chain": [
+          {
+            "input": {
+              "q": 0,
+              "r": 0
+            },
+            "digest": "8c2abf2eab7b01cc403bcaf29f3393d69c5a7fbe55ad274cf19f1b8698fc432c",
+            "regions": 1,
+            "rivers": 2,
+            "rng": {
+              "geography": 3986168511,
+              "poi": 2902624294
+            },
+            "sec": 2,
+            "head": "145.492,-56"
+          }
+        ]
+      }
+    ]
+  },
+  "browser_exact": {
+    "browser": {
+      "regions": [
+        6,
+        7,
+        8
+      ],
+      "candidates": [
+        42,
+        46,
+        58
+      ],
+      "undoRedo": true,
+      "import": true,
+      "authoredNote": true,
+      "explicitBiome": "hilly_woodland",
+      "vtt": {
+        "master": "1,3",
+        "guest": "1,3",
+        "profile": "Classic",
+        "localService": true
+      },
+      "errors": []
+    },
+    "geometry_hashes": [
+      {
+        "regions": 7,
+        "canonical_sorted_sha256": "4c29781acef436da50760a09dffc175763ca586233e4d13dbe4bfc0e6106ff41"
+      },
+      {
+        "regions": 8,
+        "canonical_sorted_sha256": "02e4dff6c6e66865c2d54b59026ea3b042c3f5bc5cd577ae63b5d5e0bdc5ab62"
+      }
+    ]
+  },
+  "paired_build": {
+    "typescript": "passed",
+    "vite": "passed",
+    "browser": {
+      "browser": true,
+      "regions": [
+        6,
+        7,
+        8
+      ],
+      "candidates": [
+        42,
+        46,
+        58
+      ],
+      "undoRedo": true
+    },
+    "native_fixture_replay": "identical",
+    "full_map_compare": "Equal to the standalone and previous editor documents excluding savedAt for both clicks, both RNG streams included.",
+    "limitations": "Temporary pair with PR #529 at its recorded SHA. Its whole-region autonomous entry still depends on the pending routes/command work in HX-BL-070."
+  },
+  "regressions": {
+    "typescript": "passed",
+    "vite": "passed",
+    "node_and_generation_browser": {
+      "head_sha": "114fee8d4a98df1b1869d447db306d768098c88f",
+      "passed": 41,
+      "affected_suites": [
+        "riverEndpoints",
+        "riverIntegration",
+        "generationDiagnostics",
+        "lakeReentry",
+        "worldRandom"
+      ],
+      "browser": {
+        "clicks": 19,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 6
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      }
+    },
+    "save_safety": {
+      "head_sha": "32aa2cda582c4325bd954a1a97a4d5510f761380",
+      "passed": 61,
+      "includes_knave_generation_failure": true
+    }
+  },
+  "git_check": {
+    "id": 47078573476,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47078573476",
+    "head_sha": "32aa2cda582c4325bd954a1a97a4d5510f761380",
+    "status": "in_progress",
+    "conclusion": null,
+    "attempt": 1
+  },
+  "test_change_summary": {
+    "base_sha": "a0e4a53284e9f34f996a452b6600ff38aae2b04a",
+    "head_sha": "32aa2cda582c4325bd954a1a97a4d5510f761380",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Product tree",
+    "scenario": "Seeded river routing, terrain changes and Knave rollback",
+    "reuse_or_new_reason": "Use existing permanent tests and separate temporary comparison witnesses.",
+    "source": "Verified tree includes only src changes."
+  }
+}
