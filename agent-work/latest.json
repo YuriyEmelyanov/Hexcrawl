@@ -60,12 +60,12 @@
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
   "next_role": "programmer",
-  "current_task_id": "HX-BL-063",
+  "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После CI на 6737680 перенести целую попытку подготовки региона, включая биом, реки, дороги и итоговый документ, за границу App. Затем подтвердить прямой запуск полной команды по CORE02-AC01–AC05.",
+  "next_step": "На проверенном CI SHA 194ad70 вынести построение нового русла из App и повторно проверить совместную работу с №529.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-070",
+  "next_task_id": "HX-BL-071",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T04:19:09.922Z",
+      "checked_at": "2026-12-03T04:22:10.492Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T04:19:58.365Z",
+      "checked_at": "2026-12-03T04:40:22.717Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T04:20:21.129Z",
+  "updated_at": "2026-12-03T04:40:46.748Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2082,7 +2082,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-063",
+  "last_completed_stage_task_id": "HX-BL-070",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-detach-attempt-document-035723.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-land-attempt-035723-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-river-routing-035723-continue.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23560,23 +23560,29 @@
         "role": "business_analyst",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json",
         "result_sha": "ec56b7d20e5e120fa3fa7af49e27b1b99a393408"
+      },
+      {
+        "task_id": "HX-BL-070",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX070-detach-attempt-document-035723.json",
+        "result_sha": "d32dea8e213d4afdf72e51d702fae2351203d795"
       }
     ],
     "next": {
-      "task_id": "HX-BL-070",
+      "task_id": "HX-BL-071",
       "role": "programmer",
-      "step": "После CI на 6737680 перенести целую попытку подготовки региона, включая биом, реки, дороги и итоговый документ, за границу App. Затем подтвердить прямой запуск полной команды по CORE02-AC01–AC05.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-land-attempt-035723-continue.json"
+      "step": "На проверенном CI SHA 194ad70 вынести построение нового русла из App и повторно проверить совместную работу с №529.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-river-routing-035723-continue.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T04:19:09.922Z",
+        "checked_at": "2026-12-03T04:22:10.492Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T04:19:58.365Z",
+        "checked_at": "2026-12-03T04:40:22.717Z",
         "is_enabled": true,
         "error": null
       },
@@ -23835,12 +23841,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-070",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX070-detach-attempt-document-035723",
-    "generation": 1791,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX070-detach-attempt-document-035723.json"
   }
 }
