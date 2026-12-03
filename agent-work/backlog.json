@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T05:35:35.768Z",
+  "updated_at": "2026-12-03T05:38:19.764Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2792,7 +2792,7 @@
     {
       "task_id": "HX-BL-064",
       "title": "Морской старт и продолжение карты от открытого моря",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-request-2026-11-21-sea-frontier.json"
@@ -2811,11 +2811,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Ожидаются решения MARINE-Q01, Q05, Q06 и Q10. После ответов аналитик завершит прибрежную спецификацию и приёмку.",
-      "ready_for_development": false,
-      "implementation_authorized": false,
+      "next_step": "Реализовать прибрежный рост Classic по F1. Первый проход на береговой карте seed 42 — морской клик (2,3) и сухопутный клик (4,1), затем острова, водные POI и сохранение.",
+      "ready_for_development": true,
+      "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-02T21:07:44.390Z",
+      "updated_at": "2026-12-03T05:38:19.764Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2901,23 +2901,18 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "owner",
+      "next_role": "programmer",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "awaiting_owner_answers",
+      "execution_state": "final_spec_ready",
       "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
       "draft_spec_version": "D4",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
-      "interview_status": "awaiting_owner_answers",
-      "interview_completed": false,
+      "interview_status": "interview_completed",
+      "interview_completed": true,
       "interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/decisions.json",
       "interview_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-004.json",
-      "open_question_ids": [
-        "MARINE-Q10",
-        "MARINE-Q01",
-        "MARINE-Q05",
-        "MARINE-Q06"
-      ],
+      "open_question_ids": [],
       "ui_preview_pending": true,
       "ui_preview_owner": "business_analyst",
       "next_role_after_answers": "business_analyst",
@@ -2944,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX064-coastal-sea-D4-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-coastal-growth-F1-programmer.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2959,7 +2954,12 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "result_ref": "agent-work/results/2026-12-02-analyst-HX064-coastal-sea-D4.json"
+      "result_ref": "agent-work/results/2026-12-02-analyst-HX064-coastal-sea-D4.json",
+      "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
+      "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+      "final_spec_version": "F1",
+      "publication_authorized": false,
+      "ui_preview_responsible": "programmer"
     },
     {
       "task_id": "HX-BL-065",
