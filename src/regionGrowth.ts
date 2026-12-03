@@ -17,6 +17,20 @@ export const NEIGHBOR_DIRECTIONS: readonly AxialHex[] = [
   { q: 0, r: 1 }
 ];
 
+export function hexDistance(a: AxialHex, b: AxialHex): number {
+  const x1 = a.q;
+  const z1 = a.r;
+  const y1 = -x1 - z1;
+  const x2 = b.q;
+  const z2 = b.r;
+  const y2 = -x2 - z2;
+  return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2), Math.abs(z1 - z2));
+}
+
+export function isSameHex(a: AxialHex, b: AxialHex): boolean {
+  return a.q === b.q && a.r === b.r;
+}
+
 export function hexKey(hex: AxialHex): string {
   return `${hex.q},${hex.r}`;
 }
