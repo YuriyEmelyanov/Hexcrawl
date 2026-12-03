@@ -739,10 +739,14 @@
           "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
           "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
           "finding": "Биом участка отредактирован в лес, река и поселение сохранились одновременно после JSON. Ручная граница подтипов внутри исходного гекса не проверялась."
-        }
+        },
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-four-historical-072653.json",
+        "evidence_scope": "Published main code, isolated component tests, historical UI evidence pinned separately.",
+        "finding": "Подтверждены раздельные региональный лес, локальная замена биома на уровне ячейки и река. В проверенной схеме нет отдельной геометрии поляны внутри той же адресной ячейки, которую можно сохранить одновременно с её преобладающим видом. Правило не требует вычислять доли."
       },
       "open_checks": [
-        "Биом участка отредактирован в лес, река и поселение сохранились одновременно после JSON. Ручная граница подтипов внутри исходного гекса не проверялась."
+        "Подготовить гекс с основным лесом, отдельной рекой и адресуемой поляной внутри гекса, затем открыть JSON и проверить все три. Требуется решение о масштабе и представлении поляны до принятия продуктовой задачи."
       ],
       "disposition_reason": "Основной рельеф и локальная география — принятые объекты карты.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -1614,10 +1618,14 @@
           "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
           "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
           "finding": "Импортирован и сохранён тип ruins в (1,0); операция перемещения имеющегося POI и его тип проверены на тестах. Табличный каталог Feature и автоклассификация Landmark не проверялись."
-        }
+        },
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-four-historical-072653.json",
+        "evidence_scope": "Published main code, isolated component tests, historical UI evidence pinned separately.",
+        "finding": "Подтверждены адресные POI, вид, имя с двумя языками и отдельные виды для водных объектов; существует типизированный мост на пересечении. Профиль PF1 Feature и точная типизация всех восьми примеров не подтверждены."
       },
       "open_checks": [
-        "Импортирован и сохранён тип ruins в (1,0); операция перемещения имеющегося POI и его тип проверены на тестах. Табличный каталог Feature и автоклассификация Landmark не проверялись."
+        "Проверить восемь вариантов в основном интерфейсе по исходным критериям. В частности, подтвердить, что затопленные руины в болоте имеют отдельный адресуемый тип при нужном сочетании воды и рельефа и отсутствует автоматическое добавление встречи."
       ],
       "disposition_reason": "Выбранные курган/руины/мост — конкретное наполнение карты; особенность не всегда ориентир.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -2628,10 +2636,14 @@
           "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
           "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
           "finding": "Биом (2,0) изменён на лес. Имеющаяся деревня осталась в том же гексе вместе с биомом после JSON. Специфичный профиль Settlement и скрытое поселение не проверялись."
-        }
+        },
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-four-historical-072653.json",
+        "evidence_scope": "Published main code, isolated component tests, historical UI evidence pinned separately.",
+        "finding": "Поселение и подстилающий лес представлены отдельно. Режим секретного места доступен на адресе POI в Classic, а по умолчанию деревня видима при прохождении на обеих границах случайного диапазона. Отдельная модель входа скрытого поселения на проверенном пути не подтверждена."
       },
       "open_checks": [
-        "Биом (2,0) изменён на лес. Имеющаяся деревня осталась в том же гексе вместе с биомом после JSON. Специфичный профиль Settlement и скрытое поселение не проверялись."
+        "На фиксированном лесном гексе задать деревню и отдельный скрытый вход, затем проверить, что после повторного открытия исходный лес, поселение и состояние адреса входа различимы."
       ],
       "disposition_reason": "Поселение не заменяет подстилающий рельеф; оба объекта карты нужны для отображения места.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -2764,10 +2776,14 @@
           "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
           "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
           "finding": "Река и тропа вместе пережили JSON. Отдельный штатный тест подтвердил сохранение типизированной переправы. Наследование соседнего типа для берега в профиле Pathfinder не проверялось."
-        }
+        },
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-four-historical-072653.json",
+        "evidence_scope": "Published main code, isolated component tests, historical UI evidence pinned separately.",
+        "finding": "Подтверждены водное тело и смежный сухопутный регион, а на пересечении дороги и реки — самостоятельный тип моста. Поле водной геометрии хранит вид воды и ID озера. Отдельная запись типа берега водного гекса и автоматическое наследование леса не найдены в проверенной схеме."
       },
       "open_checks": [
-        "Река и тропа вместе пережили JSON. Отдельный штатный тест подтвердил сохранение типизированной переправы. Наследование соседнего типа для берега в профиле Pathfinder не проверялось."
+        "Создать лесной сосед водного гекса, привязать лесной берег и выбранный мост, проверить раздельные параметры после повторного открытия. Переход через озеро не вытекает из проверенной поддержки моста над речным ребром."
       ],
       "disposition_reason": "Берег и существующий мост/проход — геометрия воды и перехода, не симуляция плавания.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -2829,5 +2845,11 @@
   "latest_formalization_run_id": "2026-11-27-top20-l1-pf1-corpus-1330",
   "latest_formalization_base_sha": "4eff25018c56f3dd1181c0b3eb736a23b1aaaf4a",
   "development_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
-  "latest_scale_axis_ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json"
+  "latest_scale_axis_ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json",
+  "latest_pf1_four_operation_review": {
+    "run_id": "2026-12-03-top20-pf1-four-historical-072653",
+    "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-four-historical-072653.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-pf1-four-historical-072653.json"
+  }
 }
