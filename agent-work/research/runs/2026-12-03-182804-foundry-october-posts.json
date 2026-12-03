@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-182804-foundry-october-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — остатки октябрьских постов",
+  "base_sha": "32828964db886eec314f1f3d5d766a00af0556cc",
+  "launch_started_at": "2026-12-03T18:28:04Z",
+  "recorded_at": "2026-12-03T18:53:26Z",
+  "last_successful_step": "Scoped UTC archive reconciliation and screening",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile both search orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "stop_reason": "Unmatched or unavailable archive ranges remain for exact continuation",
+  "cause_status": "unknown",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-foundry-october-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-foundry-october-posts.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 310,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1792826100,
+          "to_epoch_exclusive": 1792828800
+        },
+        {
+          "from_epoch": 1792828800,
+          "to_epoch_exclusive": 1792830600
+        },
+        {
+          "from_epoch": 1792835100,
+          "to_epoch_exclusive": 1792837800
+        },
+        {
+          "from_epoch": 1792837800,
+          "to_epoch_exclusive": 1792839600
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 222,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "next": {
+    "subreddit": "Roll20",
+    "selection": "Fresh narrow checks of four reachable month/type cells, after intervening archive stages."
+  },
+  "needs_owner_action": false
+}
