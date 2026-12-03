@@ -278,6 +278,7 @@ try {
     return length + geometry.getHexNeighbors({q, r}).filter(hex => !newKeys.has(geometry.hexKey(hex))).length;
   }, 0);
   assert.equal(newKeys.size, 53);
+  assert.deepEqual(compactAfter.map.regions, compactBefore.map.regions);
   assert.ok(perimeter <= 80, `Marine turn perimeter is ${perimeter} edges`);
   assert.equal(compactAfter.map.waterPoiByHexKey['4,1'], 'underwater_cave');
   assert.equal(await onCoast('4,1').getAttribute('data-sea-depth'), 'coastal');
@@ -335,8 +336,25 @@ try {
   const roadExitAfter = await snapshot();
   assert.equal(roadExitAfter.map.terrainByHexKey['2,3'].terrainOverride, 'sea');
   assert.equal(roadExitAfter.map.terrainByHexKey['0,3'], undefined);
-  assert.deepEqual(roadExitAfter.map.roads.slice(0, roadExitBefore.map.roads.length), roadExitBefore.map.roads);
-  assert.equal(await onCoast('0,3').getAttribute('data-growth-kind'), 'land');
+  const destination = { q: 0, r: 3 };
+  const destinationRegion = roadExitAfter.map.regions.find(region => region.id === roadRegion.id);
+  assert.deepEqual(destinationRegion.hexes, [...roadRegion.hexes, destination]);
+  assert.deepEqual(destinationRegion.pointsOfInterest, [...roadRegion.pointsOfInterest, destination]);
+  const oldRoad = roadExitBefore.map.roads[0];
+  assert.deepEqual(roadExitAfter.map.roads[0], {
+    ...oldRoad, segments: [...oldRoad.segments, { from: { q: -1, r: 3 }, to: destination, kind: 'road' }]
+  });
+  assert.deepEqual(roadExitAfter.map.rivers.slice(0, roadExitBefore.map.rivers.length), roadExitBefore.map.rivers);
+  assert.equal(await onCoast('0,3').getAttribute('data-growth-kind'), null);
+  const occupiedBeforeRoadGrowth = occupiedKeys(roadExitBefore.map);
+  const roadGrowth = new Set([...occupiedKeys(roadExitAfter.map)].filter(key => !occupiedBeforeRoadGrowth.has(key)));
+  assert.equal(geometry.findFillableEnclosedEmptyAreas(roadGrowth, occupiedBeforeRoadGrowth).length, 0);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()), stable(roadExitBefore));
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()), stable(roadExitAfter));
+  await importCoast(roadExitAfter);
+  assert.deepEqual(stable(await snapshot()), stable(roadExitAfter));
 
   // The same island exercise uses a legal save with no room for the next ID.
   const roadLimitFixture = structuredClone(coastalFixture);

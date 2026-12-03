@@ -3156,6 +3156,76 @@ function prepareClassicIsland(
   };
 }
 
+type CoastalRoadExit = { roadId: number; regionId: number; endpoint: AxialHex; atStart: boolean };
+
+function getCoastalRoadExits(before: MapSnapshot, occupied: ReadonlySet<string>, endpointKeys: ReadonlySet<string>) {
+  const regionsByHex = new Map(before.regions.flatMap(region => region.hexes.map(hex => [hexKey(hex), region] as const)));
+  const connected = new Map<string, Set<string>>();
+  for (const road of before.roads) for (const { from, to } of road.segments) {
+    const fromKey = hexKey(from), toKey = hexKey(to);
+    if (!connected.has(fromKey)) connected.set(fromKey, new Set());
+    if (!connected.has(toKey)) connected.set(toKey, new Set());
+    connected.get(fromKey)!.add(toKey);
+    connected.get(toKey)!.add(fromKey);
+  }
+  const exits = new Map<string, CoastalRoadExit[]>();
+  const found = new Set<string>();
+  for (const road of before.roads) {
+    const start = road.segments[0], end = road.segments[road.segments.length - 1];
+    for (const [segment, atStart] of [[start, true], [end, false]] as const) {
+      if (segment?.kind !== 'road') continue;
+      const endpoint = atStart ? segment.from : segment.to;
+      const key = hexKey(endpoint), region = regionsByHex.get(key);
+      if (!region || !endpointKeys.has(key) || connected.get(key)?.size !== 1 || found.has(key)
+        || isLakeHex(endpoint, before.hexTerrainByKey) || isSeaHex(endpoint, before.hexTerrainByKey)
+        || hasCentralPoi(region) && isSameHex(endpoint, region.centerHex)
+        || region.pointsOfInterest.some(poi => isSameHex(endpoint, poi))) continue;
+      const free = getHexNeighbors(endpoint).filter(hex => !occupied.has(hexKey(hex)));
+      if (free.length !== 1) continue;
+      const exit = hexKey(free[0]);
+      if (!exits.has(exit)) exits.set(exit, []);
+      exits.get(exit)!.push({ roadId: road.id, regionId: region.id, endpoint, atStart });
+      found.add(key);
+    }
+  }
+  return exits;
+}
+
+function buildCoastalRoadDestinations(regions: Region[], roads: Road[], destinations: ReadonlyMap<string, CoastalRoadExit[]>) {
+  const byRegion = new Map<number, AxialHex[]>();
+  const byRoad = new Map<number, { start?: RoadSegment; end?: RoadSegment }>();
+  for (const [key, exits] of destinations) {
+    const hex = parseHexKey(key);
+    // One destination cell, even when two roads share the same exit.
+    const regionId = exits[0].regionId;
+    if (!byRegion.has(regionId)) byRegion.set(regionId, []);
+    byRegion.get(regionId)!.push(hex);
+    for (const { roadId, endpoint, atStart } of exits) {
+      const pieces = byRoad.get(roadId) ?? {};
+      if (atStart) pieces.start = { from: hex, to: endpoint, kind: 'road' };
+      else pieces.end = { from: endpoint, to: hex, kind: 'road' };
+      byRoad.set(roadId, pieces);
+    }
+  }
+  return {
+    regions: regions.map(region => {
+      const extra = byRegion.get(region.id);
+      return extra ? {
+        ...region, hexes: [...region.hexes, ...extra], finalSize: region.hexes.length + extra.length,
+        pointsOfInterest: [...region.pointsOfInterest, ...extra]
+      } : region;
+    }),
+    roads: roads.map(road => {
+      const pieces = byRoad.get(road.id);
+      if (!pieces) return road;
+      const segments = [...road.segments];
+      if (pieces.start) segments.unshift(pieces.start);
+      if (pieces.end) segments.push(pieces.end);
+      return { ...road, segments };
+    })
+  };
+}
+
 function prepareCoastalGrowth(
   before: MapSnapshot,
   anchor: AxialHex,
@@ -3170,28 +3240,38 @@ function prepareCoastalGrowth(
 
   const occupied = actualHexKeys(before);
   const roadEndpointKeys = getRoadEndpointHexKeys(before.roads);
+  const roadExits = getCoastalRoadExits(before, occupied, roadEndpointKeys);
   const riverVertices = new Set(before.rivers.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
   const generation = cloneGenerationState(before.generation);
   const rng = streamsFor(generation);
   const target = rollRegionSizeInCategory(category, rng);
   const min = REGION_SIZE_CATEGORY_RANGES[category][0];
   const additions = new Set<string>();
+  const water = new Set<string>();
+  const destinations = new Map<string, CoastalRoadExit[]>();
+  const add = (key: string) => {
+    additions.add(key);
+    const exits = roadExits.get(key);
+    if (exits) destinations.set(key, exits);
+    else water.add(key);
+  };
   const frontier = new Map<string, AxialHex>();
   const skippedClosures = new Set<string>();
-  const canAddSea = (hex: AxialHex) => {
+  const canBuild = (hex: AxialHex) => {
     const touchesOtherSea = getHexNeighbors(hex).some(neighbor => {
       const id = seaAt.get(hexKey(neighbor));
       return id !== undefined && !sourceSeas.has(id);
     });
-    // Both the frontier and enclosed pockets must preserve road exits and river channels.
-    return !touchesOtherSea && !candidateTouchesRoadEndpoint(hex, roadEndpointKeys)
+    // A sole exit can be built as dry land. Other road exits and river channels keep their protection.
+    return !touchesOtherSea && (roadExits.has(hexKey(hex)) || !candidateTouchesRoadEndpoint(hex, roadEndpointKeys))
       && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
   };
   const offer = (hex: AxialHex) => {
     const key = hexKey(hex);
-    if (occupied.has(key) || additions.has(key) || frontier.has(key) || skippedClosures.has(key) || !canAddSea(hex)) return;
+    if (occupied.has(key) || additions.has(key) || frontier.has(key) || skippedClosures.has(key) || !canBuild(hex)) return;
     frontier.set(key, hex);
   };
+  if (roadExits.has(hexKey(anchor))) return null;
   offer(anchor);
   while (additions.size < target && frontier.size) {
     const next = additions.size === 0 ? anchor : weightedPickCandidate(
@@ -3203,41 +3283,45 @@ function prepareCoastalGrowth(
     if (!next) break;
     const key = hexKey(next);
     frontier.delete(key);
-    additions.add(key);
+    add(key);
     const neighbors = getHexNeighbors(next);
     const pockets = findFillableEnclosedEmptyAreas(additions, occupied, neighbors).flat();
     // Keep an opening when filling a pocket would change an existing feature.
-    if (pockets.some(hex => !canAddSea(hex))) {
+    if (pockets.some(hex => !canBuild(hex))) {
       additions.delete(key);
+      water.delete(key);
+      destinations.delete(key);
       skippedClosures.add(key);
       continue;
     }
     for (const hex of pockets) {
       const pocketKey = hexKey(hex);
-      additions.add(pocketKey);
+      add(pocketKey);
       frontier.delete(pocketKey);
     }
-    neighbors.forEach(offer);
+    if (water.has(key)) neighbors.forEach(offer);
   }
-  if (additions.size < min) return null;
+  if (additions.size < min || getConnectedSeaComponent([hexKey(anchor)], water).size !== water.size) return null;
 
   const ocean = new Map(before.hexTerrainByKey);
-  for (const key of additions) ocean.set(key, { terrainOverride: 'sea' });
-  const oldLand = before.regions.flatMap(region => region.hexes);
-  const islandShape = chooseCoastalIsland(additions, anchor, dryRegionHexKeys(oldLand, before.hexTerrainByKey), rng);
+  for (const key of water) ocean.set(key, { terrainOverride: 'sea' });
+  const roadPlan = destinations.size ? buildCoastalRoadDestinations(before.regions, before.roads, destinations) : null;
+  const coast = roadPlan ? { ...before, ...roadPlan } : before;
+  const coastalLand = coast.regions.flatMap(region => region.hexes);
+  const islandShape = chooseCoastalIsland(water, anchor, dryRegionHexKeys(coastalLand, before.hexTerrainByKey), rng);
   const islandGeneration = cloneGenerationState(generation);
   let island: ReturnType<typeof prepareClassicIsland> = null;
   // Try ordinary island contents with a small, fixed retry budget. Failed
   // trials affect neither existing features nor the all-water result.
   for (let attempt = 0; attempt < 3 && islandShape.length && !island; attempt++) {
-    island = prepareClassicIsland(before, ocean, islandShape, islandGeneration);
+    island = prepareClassicIsland(coast, ocean, islandShape, islandGeneration);
   }
   const hexTerrainByKey = island?.hexTerrainByKey ?? ocean;
-  const regions = island?.regions ?? before.regions;
+  const regions = island?.regions ?? coast.regions;
   const sea = prepareSeaIdentity(before, hexTerrainByKey);
   if (sea.choices.length || sea.removedSeaIds.length) return null;
   const dry = dryRegionHexKeys(regions.flatMap(region => region.hexes), hexTerrainByKey);
-  const newWater = [...additions].filter(key => {
+  const newWater = [...water].filter(key => {
     const surface = hexTerrainByKey.get(key)?.terrainOverride;
     return surface === 'lake' || surface === 'sea' && hasDrySideNeighbor(parseHexKey(key), dry);
   });
@@ -3245,11 +3329,11 @@ function prepareCoastalGrowth(
   const waterPoiByKey = assignWaterPoiLayer(
     before.waterPoiByKey, regions, hexTerrainByKey, newWater, 'classic', streamsFor(finalGeneration)
   );
-  const candidateHexes = island
+  const candidateHexes = island || roadPlan
     ? getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()))
     : before.candidateHexes.filter(hex => !additions.has(hexKey(hex)));
   const map = {
-    ...before, ...island, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
+    ...coast, ...island, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
     seas: sea.seas, nextSeaId: sea.nextSeaId, candidateHexes
   };
   return checkedRiverMap(prepareSourceTransition(before, map));
