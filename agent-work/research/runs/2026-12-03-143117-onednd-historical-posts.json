@@ -1,0 +1,104 @@
+{
+  "run_id": "2026-12-03-143117-onednd-historical-posts",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/onednd — декабрьские и январь–февральские посты",
+  "base_sha": "25cee8f19bde6f60082978cb6d2d7207bdd12a14",
+  "completed_at": "2026-12-03T14:57:13Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "onednd",
+        "kind": "posts",
+        "from_epoch": 1769639400,
+        "to_epoch_exclusive": 1769641425,
+        "asc": 0,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "onednd",
+        "kind": "posts",
+        "from_epoch": 1769641425,
+        "to_epoch_exclusive": 1769643450,
+        "asc": 0,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-onednd-historical-posts-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-onednd-historical-posts.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-onednd-historical-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-onednd-historical-posts.json",
+  "cell_changes": [
+    {
+      "community": "onednd",
+      "month_utc": "2025-12",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 347,
+      "new_ids": 347,
+      "open_epochs": []
+    },
+    {
+      "community": "onednd",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 366,
+      "new_ids": 366,
+      "open_epochs": [
+        {
+          "from_epoch": 1769639400,
+          "to_epoch_exclusive": 1769641425
+        },
+        {
+          "from_epoch": 1769641425,
+          "to_epoch_exclusive": 1769643450
+        }
+      ]
+    },
+    {
+      "community": "onednd",
+      "month_utc": "2026-02",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 304,
+      "new_ids": 304,
+      "open_epochs": []
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 306,
+    "rows_added": 0,
+    "tool_changes": [],
+    "annual_delta": 0
+  },
+  "next": "Для r/onednd × январь × posts перепроверять только [1769639400,1769641425) и [1769641425,1769643450). Затем мартовские посты и исторические комментарии. Ближайший независимый этап r/dndnext.",
+  "needs_owner_action": false
+}
