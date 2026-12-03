@@ -3029,40 +3029,61 @@ function classifySeaFrontier(
   return { deep, marine, land };
 }
 
-function chooseCoastalIsland(
+const CLASSIC_WATER_SEED_CHANCE = 0.02;
+const LAKE_EXPANSION_CHANCE = 0.10;
+
+function rollCoastalIslandShapes(
   water: ReadonlySet<string>,
   marineAnchor: AxialHex,
   oldLand: ReadonlySet<string>,
   rng: RandomStreams
-): AxialHex[] {
+): AxialHex[][] {
   const anchorKey = hexKey(marineAnchor);
-  const minSize = REGION_SIZE_CATEGORY_RANGES.locality[0];
   const eligible = [...water].filter(key => key !== anchorKey && !hasDrySideNeighbor(parseHexKey(key), oldLand));
-  if (water.size < 2 * minSize || eligible.length < minSize || rng.geography() >= 1 / 3) return [];
-  const target = Math.min(rollRegionSizeInCategory('locality', rng), eligible.length);
-  const eligibleKeys = new Set(eligible);
+  const firstPass = new Set<string>();
+  for (const key of eligible) {
+    if (rng.geography() < CLASSIC_WATER_SEED_CHANCE) firstPass.add(key);
+  }
 
-  for (const start of shuffleArray(eligible, rng)) {
-    const sea = new Set(water);
-    const island = new Set<string>();
-    const frontier = new Set([start]);
-    while (frontier.size && island.size < target) {
-      const key = randomFrom([...frontier], rng);
-      frontier.delete(key);
-      sea.delete(key);
-      if (getConnectedSeaComponent([anchorKey], sea).size !== sea.size) {
-        sea.add(key);
-        continue;
-      }
-      island.add(key);
-      for (const neighbor of getHexNeighbors(parseHexKey(key))) {
-        const neighborKey = hexKey(neighbor);
-        if (sea.has(neighborKey) && eligibleKeys.has(neighborKey)) frontier.add(neighborKey);
+  // Match the ordinary Classic lake algorithm: only the first-pass cells
+  // cause expansion rolls, and a shared neighbour is rolled exactly once.
+  const selected = new Set(firstPass);
+  for (const key of eligible) {
+    if (selected.has(key)) continue;
+    const touchesFirstPass = getHexNeighbors(parseHexKey(key)).some(neighbor => firstPass.has(hexKey(neighbor)));
+    if (touchesFirstPass && rng.geography() < LAKE_EXPANSION_CHANCE) selected.add(key);
+  }
+
+  const groups: string[][] = [];
+  const visited = new Set<string>();
+  for (const start of selected) {
+    if (visited.has(start)) continue;
+    const group = [start];
+    visited.add(start);
+    for (let index = 0; index < group.length; index++) {
+      for (const neighbor of getHexNeighbors(parseHexKey(group[index]!))) {
+        const key = hexKey(neighbor);
+        if (!selected.has(key) || visited.has(key)) continue;
+        visited.add(key);
+        group.push(key);
       }
     }
-    if (island.size >= minSize) return [...island].map(parseHexKey);
+    groups.push(group);
   }
-  return [];
+
+  // An island is optional, but the sea created by this turn is not. Keep the
+  // anchor water and reject only a rolled group whose conversion would split
+  // the accepted water. Earlier accepted groups remain part of this check.
+  const sea = new Set(water);
+  const accepted: AxialHex[][] = [];
+  for (const group of groups) {
+    const nextSea = new Set(sea);
+    group.forEach(key => nextSea.delete(key));
+    if (!nextSea.has(anchorKey) || getConnectedSeaComponent([anchorKey], nextSea).size !== nextSea.size) continue;
+    group.forEach(key => sea.delete(key));
+    accepted.push(group.map(parseHexKey));
+  }
+  return accepted;
 }
 
 function prepareClassicIsland(
@@ -3314,16 +3335,27 @@ function prepareCoastalGrowth(
   const roadPlan = destinations.size ? buildCoastalRoadDestinations(before.regions, before.roads, destinations) : null;
   const coast = roadPlan ? { ...before, ...roadPlan } : before;
   const coastalLand = coast.regions.flatMap(region => region.hexes);
-  const islandShape = chooseCoastalIsland(water, anchor, dryRegionHexKeys(coastalLand, before.hexTerrainByKey), rng);
-  const islandGeneration = cloneGenerationState(generation);
-  let island: ReturnType<typeof prepareClassicIsland> = null;
-  // Try ordinary island contents with a small, fixed retry budget. Failed
-  // trials affect neither existing features nor the all-water result.
-  for (let attempt = 0; attempt < 3 && islandShape.length && !island; attempt++) {
-    island = prepareClassicIsland(coast, ocean, islandShape, islandGeneration);
+  const islandShapes = rollCoastalIslandShapes(water, anchor, dryRegionHexKeys(coastalLand, before.hexTerrainByKey), rng);
+  let islandMap = coast;
+  let hexTerrainByKey = ocean;
+  let finalGeneration = generation;
+  let hasIsland = false;
+  // Each side-connected group is an independent Classic island. Its ordinary
+  // content uses its own dry area and the IDs left by earlier accepted islands.
+  // Failed content trials discard only that optional island and their RNG use.
+  for (const shape of islandShapes) {
+    const islandGeneration = cloneGenerationState(finalGeneration);
+    let island: ReturnType<typeof prepareClassicIsland> = null;
+    for (let attempt = 0; attempt < 3 && !island; attempt++) {
+      island = prepareClassicIsland(islandMap, hexTerrainByKey, shape, islandGeneration);
+    }
+    if (!island) continue;
+    hasIsland = true;
+    finalGeneration = islandGeneration;
+    hexTerrainByKey = island.hexTerrainByKey;
+    islandMap = { ...islandMap, ...island, generation: finalGeneration };
   }
-  const hexTerrainByKey = island?.hexTerrainByKey ?? ocean;
-  const regions = island?.regions ?? coast.regions;
+  const regions = islandMap.regions;
   const sea = prepareSeaIdentity(before, hexTerrainByKey);
   if (sea.choices.length || sea.removedSeaIds.length) return null;
   const dry = dryRegionHexKeys(regions.flatMap(region => region.hexes), hexTerrainByKey);
@@ -3331,15 +3363,14 @@ function prepareCoastalGrowth(
     const surface = hexTerrainByKey.get(key)?.terrainOverride;
     return surface === 'lake' || surface === 'sea' && hasDrySideNeighbor(parseHexKey(key), dry);
   });
-  const finalGeneration = island ? islandGeneration : generation;
   const waterPoiByKey = assignWaterPoiLayer(
     before.waterPoiByKey, regions, hexTerrainByKey, newWater, 'classic', streamsFor(finalGeneration)
   );
-  const candidateHexes = island || roadPlan
+  const candidateHexes = hasIsland || roadPlan
     ? getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()))
     : before.candidateHexes.filter(hex => !additions.has(hexKey(hex)));
   const map = {
-    ...coast, ...island, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
+    ...islandMap, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
     seas: sea.seas, nextSeaId: sea.nextSeaId, candidateHexes
   };
   return checkedRiverMap(prepareSourceTransition(before, map));
@@ -10007,8 +10038,6 @@ function getLakeChanceForBiome(biomeId: BiomeId): number {
   if (biomeId === 'swamp' || biomeId === 'swamp_forest') return 0.04;
   return 0.02;
 }
-const LAKE_EXPANSION_CHANCE = 0.10;
-
 const assignLakesForRegion = __profiled('assignLakesForRegion', assignLakesForRegionImpl);
 function assignLakesForRegionImpl(
   regionHexes: AxialHex[],
