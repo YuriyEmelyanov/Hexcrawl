@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap19-retry-041553",
+  "status": "completed",
+  "stage": "r/DnD gap19 exact archive recovery retry",
+  "started_at": "2026-12-03T04:15:53.285Z",
+  "completed_at": "2026-12-03T04:34:05.092Z",
+  "branch": "agent-operations",
+  "result_condition": "Fully bounded same-second-safe bidirectional closure and thematic/registry screen, or exact source checkpoint without unsafe cursor advance.",
+  "selection": {
+    "chosen": "Close the saved r/DnD gap19 because Reddit archival completion is the owner priority and the source recovered for bounded minute slices.",
+    "alternatives": [
+      {
+        "task": "PF1-UC-003-L1",
+        "reason": "Independent fallback only if archive remained blocked."
+      },
+      {
+        "task": "Top20 L1 new game",
+        "reason": "Lower priority than active Reddit checkpoint."
+      }
+    ]
+  },
+  "result": {
+    "fully_closed": true,
+    "forward_rows": 159,
+    "reverse_rows": 159,
+    "sets_match": true,
+    "duplicate_seconds_reconciled": 3,
+    "thematic_candidates": 0,
+    "registry_patterns_checked": 441,
+    "accepted_pairs": 0,
+    "cursor_advanced_to_epoch": 1795089599,
+    "open_exact_windows_before": 34,
+    "open_exact_windows_after": 33,
+    "totals_changed": false
+  },
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-041553-gap19-final-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-041553-coverage.json",
+    "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json"
+  ],
+  "impact": {
+    "strict_annual_author_tool_pairs": 204,
+    "november_author_tool_pairs": 19,
+    "verified_registry_total": 298,
+    "monthly_ranks_changed": false,
+    "annual_rank_ranges_changed": false,
+    "global_dedup_changed": false,
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "product_changed": false
+  },
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "start_inclusive": "2026-11-19T12:54:23Z",
+    "end_exclusive": "2026-11-19T18:00:00Z",
+    "resume_after_epoch": 1795092862,
+    "forward_overlap_ids": [
+      "19svenolrspr5"
+    ]
+  },
+  "observed_transient_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "needs_owner_action": false
+}
