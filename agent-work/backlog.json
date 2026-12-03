@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T21:06:07Z",
+  "updated_at": "2026-12-03T21:07:15Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3630,16 +3630,16 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "awaiting_linked_acceptance",
+      "execution_state": "awaiting_private_stand_destination",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "reviewer",
+      "next_role": "owner",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Сверить гидрологию CORE-03 на ce87d85 с исходным PR530. После совмещённой технической приёмки подготовить личную проверку пакета на приватном стенде.",
+      "next_step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
@@ -3649,7 +3649,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX070-ce87d85-accepted-combined.json",
+      "next_handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
       "publication_authorized": false,
       "spec_version": "F1",
       "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
@@ -3680,7 +3680,8 @@
       "technical_acceptance_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
       "review_verdict": "accepted_technical",
       "latest_review_result_ref": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-accepted.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/score-assessment.json"
+      "score_assessment_ref": "agent-work/evidence/HX-BL-070/core02-F1/ce87d85/score-assessment.json",
+      "combined_acceptance_ref": "agent-work/results/20261203T203704Z-reviewer-HX071-ce87d85-combined.json"
     },
     {
       "task_id": "HX-BL-071",
