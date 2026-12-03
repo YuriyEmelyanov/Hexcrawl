@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-controller-033859",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T03:38:59.635Z",
+  "completed_at": "2026-12-03T03:40:25.428Z",
+  "game_id": "SI",
+  "operation_id": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "SI settlement controller typed relation",
+    "why": "Следующий recorded frontier; prior runtime proved only text persistence.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Unchanged source timeout."
+      },
+      {
+        "task": "SI river navigability",
+        "not_chosen": "Completed and released immediately before this stage."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 101, Set Faction Influence; с. 103, Build a Seaside Settlement, Who is in control here?",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+    "locator": "с. 101, 103",
+    "trigger_or_user_action": "Назначить фракцию F3 контролёром конкретного берегового поселения A и сохранить карту.",
+    "inputs_and_units": {
+      "settlement_id": "один адресуемый порт A",
+      "faction_id": "F3",
+      "control_relation": "одно отношение A→F3",
+      "control_case": "порт B сохраняет F2"
+    },
+    "constraints": [
+      "Не превращать фракционный ранг в территорию.",
+      "Дипломатия и смена контроля в игре — L2.",
+      "region.kingdomId не доказывает контролёра конкретного поселения.",
+      "Свободная заметка не является ссылкой settlementId→factionId."
+    ],
+    "exact_output": "После save/reopen A→F3 и B→F2; адреса и география обоих портов неизменны.",
+    "acceptance": [
+      {
+        "given": "Порты A/B имеют F1/F2.",
+        "when": "Сменить только A на F3 и открыть сохранение.",
+        "expected": "A→F3, B→F2, адреса A/B прежние, территория не пересчитана."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/modes/kingdoms.ts",
+      "sha": "a33b80de2f5de74785a90432f2736c907eddcf71",
+      "lines": "1–9",
+      "finding": "Kingdom хранит origin, regionIds, name, color, anchor; это территориальная сущность, не ссылка на POI."
+    },
+    {
+      "ref": "src/manualPois.ts",
+      "sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "lines": "6–18, 39–70, 124–147",
+      "finding": "POI адресуются через regionId+hexKey; поддержаны тип, имя, теги и перенос. Поля контролирующей фракции нет; region.kingdomId применяется к региону/правилам переноса."
+    },
+    {
+      "ref": "src/crowsSettlements.ts",
+      "sha": "bf12b51d39f57a508f1f2e5b3c488d1a9cd559fc",
+      "lines": "19–24, 86–116",
+      "finding": "Адресуемый слой byPoi хранит home/prosperity/buildings и не имеет controller/faction reference."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "88–135, 149–154",
+      "finding": "Region kingdomId и POI type валидируются отдельно; заметки — строки по гексу. Отношение settlement→faction не сериализуется."
+    },
+    {
+      "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
+      "sha": "9cc97b61d545f14b4af43bee990112c04d28315c",
+      "finding": "Runtime сохранил независимый текст F1→F3 у A, не изменив B и адреса; структурная ссылка не подтверждена."
+    }
+  ],
+  "verdict": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "independent_addressed_notes": "implemented",
+    "territorial_kingdom_relation": "implemented_but_not_equivalent",
+    "typed_settlement_controller": "not_implemented",
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "Текст на адресе порта независим, но нет структурного faction entity/reference на конкретном POI; region.kingdomId слишком крупнозернист.",
+    "recheck_trigger": "Опубликованный SHA с controllerFactionId на устойчивом POI locator и отдельным реестром/ID фракций."
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}
