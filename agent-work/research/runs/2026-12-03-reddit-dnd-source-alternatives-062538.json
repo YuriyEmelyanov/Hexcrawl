@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-source-alternatives-062538",
+  "stage": "r/DnD — проверка независимых путей к ноябрьскому и январскому архиву",
+  "status": "checkpoint_alternative_archives_unavailable_for_exact_window",
+  "started_at": "2026-12-03T06:41:31Z",
+  "completed_at": "2026-12-03T06:43:17Z",
+  "last_successful_step": "Verified the public catalog and the exact January comments file; recovered no additional archive records.",
+  "checks": [
+    {
+      "source": "PullPush",
+      "reference": "https://forum.pullpush.io/",
+      "failed_operation": {
+        "tool": "curl",
+        "action": "Fetch one public r/DnD minute with UTC filters",
+        "locator": "https://api.pullpush.io/comment?subreddit=DnD&after=1795092862&before=1795092923&size=100"
+      },
+      "observed_error": "Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're interested in a paid scraping service.",
+      "http_status": 429,
+      "cause_status": "confirmed",
+      "result": "Provider explicitly rejects this use. No retry, outreach or purchase."
+    },
+    {
+      "source": "Arctic Shift public dump catalog",
+      "reference": "https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md",
+      "result": "Through October 2026 in the inspected listing. November 2026 absent in the catalog."
+    },
+    {
+      "source": "Arctic Shift January public dump",
+      "reference": "https://academictorrents.com/details/8412b89151101d88c915334c45d9c223169a1a60",
+      "file": "comments/RC_2026-01.zst",
+      "size_as_published": "42.03 GB",
+      "result": "Source exists. One compressed month file in torrent catalog, no subreddit/time-range access observed. It was not downloaded and availability of a complete operational route was not established."
+    },
+    {
+      "source": "Dk587/arctic Parquet conversion",
+      "reference": "https://huggingface.co/datasets/Dk587/arctic",
+      "failed_operation": {
+        "tool": "curl",
+        "action": "Fetch repository tree for the January comment shards",
+        "locator": "https://huggingface.co/api/datasets/Dk587/arctic/tree/main/data/comments/2026/01"
+      },
+      "observed_error": "data/comments/2026/01 does not exist on \"main\"",
+      "http_status": 404,
+      "cause_status": "confirmed",
+      "result": "Dataset card lists January submissions but verified path has no January comments."
+    },
+    {
+      "source": "THINKPOL public search",
+      "reference": "https://think-pol.com/tools/reddit-search",
+      "result": "Public search for terms may supplement evidence. Bulk date range and export are described as full-access features. No publicly demonstrated complete unfiltered extraction for the requested UTC window."
+    }
+  ],
+  "stop_reason": "The accessible alternatives do not establish an exact November or January interval. November remains blocked by archive access, with January monthly source recorded but not sampled.",
+  "cause_status": "unknown",
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-reddit-dnd-source-alternatives-062538.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "new_archive_rows": 0
+}
