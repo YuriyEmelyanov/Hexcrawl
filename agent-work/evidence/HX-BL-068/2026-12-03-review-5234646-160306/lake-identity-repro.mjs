@@ -1,0 +1,112 @@
+// Node.js 24. Pass a checkout of 52346462e21decc798f937b9b6efa231371c6782 as the first argument.
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+const {createGenerationHarness} = await import(pathToFileURL(process.argv[2]+'/test/helpers/generation-harness.mjs'));
+const {createGenerationState} = await import(pathToFileURL(process.argv[2]+'/src/worldRandom.ts'));
+const hash = value => createHash('sha256').update(value).digest('hex');
+const read = h => {
+  const save=h.render().createSaveData();
+  delete save.savedAt;
+  return JSON.stringify(save);
+};
+const snap = h => JSON.parse(read(h));
+const template = createGenerationHarness(8);
+template.render().setSeedInput('8');
+template.render().setGenCoastal('great_lake');
+template.render().setGenSizeCategory('locality');
+template.render().generateAt({q:0,r:0});
+const ordinary = template.render().captureDocument().map.regions[0];
+assert.ok(ordinary.suppressCentralPoi);
+
+function buildFixture(hexes, candidate, seed=8) {
+  const h=createGenerationHarness(seed);
+  h.render();
+  h.guardRandom();
+  h.injectFunction('readTextFile',async file=>file.text);
+  h.setWindow({alert:message=>assert.fail(message)});
+  const old = h.render().captureDocument().map;
+  const heights = hexes.map((hex,i)=>({...ordinary,id:i+1,hexes:[hex],centerHex:hex,anchorHex:hex,targetSize:1,finalSize:1}));
+  const prevNames = {'lake:1':{en:'Fog Lake',ru:'Туманное',kind:'lake',model:'germanic',revision:1},'lake:2':{en:'Mirror Lake',ru:'Зеркальное',kind:'lake',model:'germanic',revision:2}};
+  const key=h.geometry.hexKey;
+  const allCandidates = new Map(hexes.flatMap(h.geometry.getHexNeighbors).filter(g=>!hexes.some(k=>key(k)===key(g))).map(h=>[key(h),h]));
+  assert.ok(allCandidates.has(key(candidate)));
+  const terrain=new Map(hexes.map((hex,i)=>[key(hex),{terrainOverride:'lake',lakeId:i+1}]));
+  h.render().restoreSnapshot({ ...old, regions:heights, candidateHexes:[...allCandidates.values()],
+    hexTerrainByKey:terrain, waterPoiByKey:new Map([[key(hexes[0]),'rocks']]), toponyms:prevNames,
+    gmNotesByHexKey:{[key(hexes[0])]:'note survives'}, nextLakeId:3,generation:createGenerationState(seed) });
+  h.render().setGenCoastal('great_lake');
+  h.render().setGenSizeCategory('locality');
+  return h;
+}
+const anchor={q:0,r:0}, left={q:-1,r:0}, right={q:1,r:0};
+const h=buildFixture([left,right],anchor);
+h.render().setSelectedHex(left);
+h.render().changeNotesText("-1,0","note survives");
+h.render().finishNotesGroup();
+const before=read(h);
+const startSave=JSON.parse(before);
+assert.equal(startSave.map.gmNotesByHexKey["-1,0"],"note survives");
+assert.equal(startSave.map.waterPoiByHexKey["-1,0"],"rocks");
+assert.equal(startSave.map.toponyms.names["lake:2"].en,"Mirror Lake");
+h.geometry.assertHexcrawlSaveData(startSave);
+const history=[h.render().undoHistory.length,h.render().redoHistory.length];
+h.render().generateAt(anchor);
+let a=h.render(), draft=a.waterDraft;
+assert.ok(draft?.greatLake, a.editError ?? 'Expected two-ID merge preview');
+assert.deepEqual([...draft.greatLake.choice.allowed],[1,2]);
+assert.equal(read(h),before);
+assert.deepEqual([a.undoHistory.length,a.redoHistory.length],history);
+a.resetWaterDraft();
+assert.equal(read(h),before);
+assert.equal(h.render().waterDraft,null);
+h.render().generateAt(anchor);
+a=h.render();draft=a.waterDraft;
+a.changeWaterDraft(draft,{edit:{...draft.edit,mergeKeep:{[draft.greatLake.choice.key]:2}}});
+a=h.render();draft=a.waterDraft;
+const losses=[...a.waterPreview.plan.losses.map(loss=>loss.id)];
+assert.ok(losses.includes('lake:1'));
+assert.ok(losses.includes('name:lake:1'));
+assert.equal(a.finishWaterDraft(draft,true),false,'losses require acknowledgment');
+assert.equal(read(h),before);
+a=h.render();draft=a.waterDraft;
+a.changeWaterDraft(draft,{options:{...draft.options,acceptedLosses:losses}});
+a=h.render();draft=a.waterDraft;
+assert.equal(a.finishWaterDraft(draft,true),true, JSON.stringify(a.editError));
+const mixed=read(h), b=JSON.parse(mixed);
+h.geometry.assertHexcrawlSaveData(b);
+assert.equal(b.map.terrainByHexKey['0,0'].lakeId,2);
+assert.equal(b.map.terrainByHexKey['-1,0'].lakeId,2);
+assert.equal(b.map.terrainByHexKey['1,0'].lakeId,2);
+assert.deepEqual(b.map.toponyms.names['lake:2'],startSave.map.toponyms.names['lake:2']);
+assert.equal(b.map.toponyms.names['lake:1'],undefined);
+assert.equal(b.map.waterPoiByHexKey['-1,0'],startSave.map.waterPoiByHexKey['-1,0']);
+assert.equal(b.map.gmNotesByHexKey['-1,0'], startSave.map.gmNotesByHexKey['-1,0']);
+assert.equal(b.counters.nextLakeId,3);
+assert.deepEqual([h.render().undoHistory.length,h.render().redoHistory.length],[history[0]+1,0]);
+h.render().undoMap();
+assert.equal(hash(read(h)),hash(before));
+h.render().redoMap();
+assert.equal(hash(read(h)),hash(mixed));
+await h.render().handleImportJson({target:{files:[{text:mixed}],value:'snapshot'}});
+assert.equal(hash(read(h)),hash(mixed));
+console.log(JSON.stringify({scenario:'GL-AC02 multi-ID choice, cancellation, losses, name, water point, note, Undo/Redo and reimport',before_sha256:hash(before),merged_sha256:hash(mixed),retained_id:2,losses,new_water_count:Object.keys(b.map.terrainByHexKey).length-2}));
+
+const gapAnchor={q:0,r:0};
+let found=null;
+const nearRing = [{q:3,r:0},{q:0,r:3},{q:3,r:-3},{q:-3,r:3},{q:-3,r:0},{q:0,r:-3},{q:2,r:-3},{q:2,r:1},{q:1,r:2},{q:-2,r:-1}];
+for (const far of nearRing) {
+  const k=buildFixture([left,far],gapAnchor);
+  k.render().generateAt(gapAnchor);
+  if(k.render().waterDraft||k.render().editError) continue;
+  const output=snap(k);
+  if(output.map.terrainByHexKey['0,0']?.lakeId!==1||output.map.terrainByHexKey[k.geometry.hexKey(far)]?.lakeId!==2)continue;
+  const edgeNeighbors=k.geometry.getHexNeighbors(far).map(k.geometry.hexKey);
+  assert.equal(edgeNeighbors.some(key=>output.map.terrainByHexKey[key]?.lakeId===1),false);
+  const closeNeighbor=edgeNeighbors.some(key=>k.geometry.getHexNeighbors({q:Number(key.split(',')[0]),r:Number(key.split(',')[1])}).some(hex=>output.map.terrainByHexKey[k.geometry.hexKey(hex)]?.lakeId===1));
+  if(!closeNeighbor)continue;
+  found={scenario:'GL-AC02 nearby bodies without a shared edge stay separate',existing1:'-1,0',existing2:k.geometry.hexKey(far),ids:[1,2],sha256:hash(read(k))};
+  break;
+}
+assert.ok(found);
+console.log(JSON.stringify(found));
