@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-2026-12-03-HX080-crows-vtt-after-chat-dice",
+  "task_id": "HX-BL-080",
+  "type": "owner_task_start_approval",
+  "status": "active",
+  "source": "Прямое сообщение владельца в чате проекта HexCrawl",
+  "owner_quote": "Значит после чата с кубами будем встраивать конкретные механики Crows .",
+  "recorded_at": "2026-12-03T07:42:19.302Z",
+  "date_local": "2026-12-03",
+  "start_authorized": true,
+  "release_authorized": false,
+  "scope": "Следующее направление VTT после опубликованного чата и кубов. Конкретный игровой объём определяется спецификацией Crows.",
+  "execution_gate": {
+    "task_id": "HX-BL-079",
+    "condition": "completed",
+    "decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-crows-vtt-after-chat-dice.json"
+  },
+  "first_role_after_gate": "business_analyst",
+  "next_step": "После публикации и проверки HX-BL-079 аналитик сверяет правила Crows с существующим режимом и готовит первый сквозной сценарий с критериями приёмки.",
+  "related_tasks": [
+    "HX-BL-077",
+    "HX-BL-078",
+    "HX-BL-079"
+  ]
+}
