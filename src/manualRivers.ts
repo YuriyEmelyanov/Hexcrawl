@@ -206,7 +206,7 @@ export function directedRiverCycles(network:RiverNetwork):Set<string>{
   for(const id of order.reverse())if(!seen.has(id)){
     const ids=new Set<string>(),queue=[id];
     while(queue.length){const key=queue.pop()!;if(seen.has(key))continue;seen.add(key);ids.add(key);queue.push(...(incoming.get(key)??[]).filter(k=>!seen.has(k)));}
-    if(ids.size>1||network.edges.some(e=>e.from===id&&e.to===id))cycles.add(JSON.stringify(['RIV-016','CYCLE',[...ids].sort(),sortedEdges(network,ids)]));
+    if(ids.size>1||outgoing.get(id)?.includes(id))cycles.add(JSON.stringify(['RIV-016','CYCLE',[...ids].sort(),sortedEdges(network,ids)]));
   }
   return cycles;
 }

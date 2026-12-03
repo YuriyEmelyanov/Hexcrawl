@@ -1,8 +1,8 @@
 import { key as hexKey, neighbors as getHexNeighbors, type Hex as AxialHex, type GenerationMode } from '../modes/kingdoms.ts';
-import type { EditableRiver as River, EditableRiverSector as RiverSector, RiverVertexValue as RiverVertex } from '../manualRivers.ts';
+import { directedRiverCycles, type EditableRiver as River, type EditableRiverSector as RiverSector, type RiverVertexValue as RiverVertex } from '../manualRivers.ts';
 import type { RiverFullness } from '../riverFullness.ts';
 import { buildRiverGraphForRegion, findRiverPath, getRegionExteriorVertices } from './regionGeometry.ts';
-import { createInitialRiverSectors, edgeKey, getHexCornerPoints, getLakesForRegions, getNextLakeIdFromTerrain, getRiverSectorFullnessByEdge, getSeaHexKeys, getSeaVertexKeysFromSeaKeys, mergeAdjacentLakeIds, reconcileRegionRiverModel, type HexTerrainData, type Lake } from './generation.ts';
+import { buildRegionRiverNetwork, createInitialRiverSectors, edgeKey, getHexCornerPoints, getLakesForRegions, getNextLakeIdFromTerrain, getRiverSectorFullnessByEdge, getSeaHexKeys, getSeaVertexKeysFromSeaKeys, mergeAdjacentLakeIds, reconcileRegionRiverModel, type HexTerrainData, type Lake } from './generation.ts';
 
 type Region = Parameters<typeof reconcileRegionRiverModel>[2] & { generationMode?: GenerationMode };
 
@@ -69,6 +69,8 @@ export function completeRegionRiverEnds(
     if (!frontier.has(vertex.key)) affected.add(vertex.key);
   }
   for (const key of forcedClosedEnds) { frontier.delete(key); affected.add(key); }
+  const previousRegions = regions.filter(r => r.id !== region.id);
+  let previousCycles: Set<string> | undefined;
   let budget = 128;
   let lastReason = 'No compatible river termination';
   const search = (current: River[], currentTerrain: Map<string, HexTerrainData>, depth: number): ReturnType<typeof reconcileRegionRiverModel> => {
@@ -103,10 +105,25 @@ export function completeRegionRiverEnds(
       const result = reconcileRegionRiverModel(current, previous, region, regions, candidates, currentTerrain, true, affected);
       if (result.success) {
         const violation = getNewRiverLakeReentryViolation(result.rivers, regions, result.terrain,
-          previous, regions.filter(r => r.id !== region.id), previousTerrain);
+          previous, previousRegions, previousTerrain);
         if (violation) {
           lastReason = `river_lake_reentry: river ${violation.riverId}, lake ${violation.lakeId}, vertex ${violation.vertexKey}`;
           return { success: false, reason: lastReason };
+        }
+        // The local solver clips unchanged reaches. In the full graph several
+        // rivers can form a cycle through lakes without a geometric loop.
+        if (previous.length > 0) {
+          const full = buildRegionRiverNetwork(result.rivers, [], regions, candidates, result.terrain, true);
+          const cycles = directedRiverCycles(full.network);
+          if (cycles.size > 0) {
+            const acceptedCycles = previousCycles ??= directedRiverCycles(
+              buildRegionRiverNetwork(previous, [], previousRegions, previousCandidates, previousTerrain, true).network
+            );
+            if ([...cycles].some(cycle => !acceptedCycles.has(cycle))) {
+              lastReason = 'RIV-016: new directed river cycle';
+              return { success: false, reason: lastReason };
+            }
+          }
         }
       } else lastReason = result.reason;
       return result;

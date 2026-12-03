@@ -283,27 +283,30 @@ export function buildRegionRiverNetwork(
   // A changed lake must account for all its ports, including fixed old rivers.
   for (const [key, lake] of internalLakeEdges) if (!previousEdges.has(key)) active.add(lake);
   const network: ModelNetwork = { nodes: [], edges: [] };
+  const incoming = new Map<string, number>(), outgoing = new Map<string, number>();
   for (const { edge } of physical.values()) {
     if (!active.has(edge.from) && !active.has(edge.to)) continue;
     const from = active.has(edge.from) ? edge.from : `fixed:start:${edge.id}`;
     const to = active.has(edge.to) ? edge.to : `fixed:end:${edge.id}`;
     network.edges.push({ ...edge, from, to });
+    outgoing.set(from, (outgoing.get(from) ?? 0) + 1);
+    incoming.set(to, (incoming.get(to) ?? 0) + 1);
     if (from !== edge.from) network.nodes.push({ id: from, kind: 'open' });
     if (to !== edge.to) network.nodes.push({ id: to, kind: 'open' });
   }
   for (const id of active) {
-    const ins = network.edges.filter(e => e.to === id), outs = network.edges.filter(e => e.from === id);
-    if (!ins.length && !outs.length) continue;
+    const ins = incoming.get(id) ?? 0, outs = outgoing.get(id) ?? 0;
+    if (!ins && !outs) continue;
     if (lakeHexes.has(id)) network.nodes.push({ id, kind: 'lake', lakeHexCount: lakeHexes.get(id)!.size });
     else if (sea.has(id)) {
-      if (outs.length) issues.push(`River flows out of sea at ${id}`);
+      if (outs) issues.push(`River flows out of sea at ${id}`);
       network.nodes.push({ id, kind: 'sea' });
-    } else if (ins.length + outs.length === 1 && frontier.has(id)) network.nodes.push({ id, kind: 'open' });
-    else if (ins.length === 0 && outs.length === 1) network.nodes.push({ id, kind: 'source' });
-    else if (ins.length === 1 && outs.length === 0) {
+    } else if (ins + outs === 1 && frontier.has(id)) network.nodes.push({ id, kind: 'open' });
+    else if (ins === 0 && outs === 1) network.nodes.push({ id, kind: 'source' });
+    else if (ins === 1 && outs === 0) {
       // A closed inland mouth needs a real sink lake, never an invented open border.
       network.nodes.push({ id, kind: 'lake', lakeHexCount: 0 });
-    } else network.nodes.push({ id, kind: ins.length === 2 && outs.length === 1 ? 'confluence' : 'continuation' });
+    } else network.nodes.push({ id, kind: ins === 2 && outs === 1 ? 'confluence' : 'continuation' });
   }
   return { network, issues, vertices, previousEdges, internalLakeEdges };
 }
