@@ -1,0 +1,7193 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-community-sensitivity-072653",
+  "status": "completed_composition_sensitivity",
+  "as_of": "2026-12-03T07:56:57Z",
+  "period_utc": [
+    "2025-12-01T00:00:00Z",
+    "2026-12-01T00:00:00Z"
+  ],
+  "inputs": {
+    "independent_activity": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/activity-stage-evidence-2026-12-03-072653.json",
+    "coverage_matrix": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-072653.json",
+    "original_historical_baseline": "agent-work/research/reddit-map-tools/hex-only/evidence.csv",
+    "original_historical_baseline_blob": "d4795f7fe455b3bc2159758be43d509a36cbcbaa",
+    "registry_blob": "b91c704658185aab97a97f4106d24e4a36745e52"
+  },
+  "model": "Одна пара автор–инструмент с подтверждённым независимым использованием за период. Одна и та же исходная база и фильтр для исходной тройки, остальных сообществ и объединения. Строки по месяцу считают пары внутри месяца. Чувствительность — повторный пересчёт на наблюдаемых данных после исключения одного сообщества.",
+  "coverage_limit": "Это проверка зависимости наблюдаемых мест от состава выборки. Пределы качества источника и отсутствие годового архива у части сообществ сохраняются. Результат не оценивает будущие места или рыночные доли. Исторический период исходной выборки сохранён отдельно.",
+  "diagnostics": {
+    "strict_pairs": 204,
+    "original_three_pairs": 96,
+    "nonbaseline_pairs": 115,
+    "overlap_pairs": 7,
+    "original_only_pairs": 89,
+    "added_by_other_communities": 108
+  },
+  "ranks": {
+    "all": {
+      "pairs": 204,
+      "tools": 61,
+      "external_pairs": 203,
+      "observed_tools_excluding_owner": 60,
+      "owner_pair_count": 1,
+      "keys": [
+        "-scraw-|hex-kit",
+        "-scraw-|ubera90-hex-map-editor",
+        "911whatsyremergency|gimp",
+        "911whatsyremergency|worldographer",
+        "adamspecial|perilous-shores",
+        "alvig|mb-bastionland-tools",
+        "apcud7|hex-kit",
+        "arronkau|hexfriend",
+        "audioelf|hexton-hills",
+        "ausricho|hexer",
+        "b0rgullet|inkarnate",
+        "badrepresentative198|inkarnate",
+        "badtactic|excalidraw",
+        "badtactic|photoshop",
+        "bartosso-spiral|gimp",
+        "bath_imaginable|sketchbook-pro",
+        "big_atmosphere_109|worldographer",
+        "bigrisklowrolls|inkarnate",
+        "bperk101|hexroll",
+        "caganbrk1|canva",
+        "calamistrognon|worldographer",
+        "camohunter19|inkarnate",
+        "capable-special6995|hexwander",
+        "chelos-de|gimp",
+        "chydos|photoshop",
+        "claudiosavanti|dungeondraft",
+        "craig_the_weirdo|inkarnate",
+        "dampbag117|hexroll",
+        "dard1998|geoffao-solocanvas",
+        "dard1998|hexroll",
+        "darthmaren|hex-kit",
+        "death_symphony|confluence-chronicles",
+        "dependent_bit_543|worldographer",
+        "desperate-macaron898|inkarnate",
+        "desperate-macaron898|wonderdraft",
+        "disc0m4n|hexfriend",
+        "dndnoob1278|worldographer",
+        "drloser|hexatlas-nerdygm",
+        "dromedary_pit|mapeditor-tiled",
+        "dromedary_pit|photoshop",
+        "elven-tower|photoshop",
+        "eroue|wonderdraft",
+        "fistfullofflour|hexton-hills",
+        "fixer43|hexroll",
+        "fixervictor|augur-hexlands",
+        "fresh_match1744|fracterra-wilbur",
+        "fresh_match1744|gimp",
+        "gaussianrifle|inkarnate",
+        "geminifactor|foundry-vtt",
+        "geminifactor|wwn-world-builder-stories-with-dice",
+        "geschwader_geralt|aseprite",
+        "gnome-lackey|wonderdraft",
+        "h_s_gerard|hexxmap-colling",
+        "hagschlag|illustrator",
+        "hephaistosfnord|google-sheets",
+        "hopsupper|gimp",
+        "huskyl|hex-kit",
+        "i_built_a_table|hexroll",
+        "iamleiama|hexcrawl-ru",
+        "icemaverick13|hexroll",
+        "idraluna_archives|qgis",
+        "ingomon|inkarnate",
+        "interventor_au|worldographer",
+        "ipainthings|zsviczian-obsidian-excalidraw",
+        "ironbeard3|hextml",
+        "jade_mans_eyes|paint-net",
+        "jakezemeckis|mapeditor-tiled",
+        "jay_magpie|procreate",
+        "jbre23|wonderdraft",
+        "johannisvayne|confluence-chronicles",
+        "johnnydejaneiro|dungeondraft",
+        "jukebredd10|inkwell-hexlands-web",
+        "justplayadnd|affinity-family",
+        "kadzar|camaxtlilopez-wizardawn",
+        "kadzar|hexfriend",
+        "kalvator|inkarnate",
+        "kandrix23|mb-bastionland-tools",
+        "khaaaan1001|worldographer",
+        "kogen0|dungeondraft",
+        "kogen0|dungeondraft-custom-snap-mod",
+        "kogen0|dungeondraft-order-objects-hex-maps",
+        "kosen_|foundry-vtt",
+        "kosen_|worldographer",
+        "lazy_chaperone|nortantis",
+        "lighking|inkarnate",
+        "limette23|hextml",
+        "lixuni98|worldographer",
+        "lord_tiny_hat|procreate",
+        "lughaidh_|worldographer",
+        "lykadre|photoshop",
+        "magehand_painter|krita",
+        "magentadelendaest|gimp",
+        "mapthusiast2|phairos-studio",
+        "mazuffxi|hexroll",
+        "memorit_|aseprite",
+        "meridian_wylde|dungeondraft",
+        "microfen|m3rl1n0f4mb3r-campaign-mapper",
+        "mixmastashizz|worldographer",
+        "monk1971|hex-kit",
+        "mttcaval|clip-studio-paint",
+        "narsiph|wonderdraft",
+        "nautical_d|worldographer",
+        "nerdwerds|worldographer",
+        "nervous_ad3387|hexer",
+        "networkedouija|mb-bastionland-tools",
+        "neverwynrealm|worldographer",
+        "newchallenger13|hex-kit",
+        "newchallenger13|krita",
+        "nicohenriqueds|google-slides",
+        "nics_atlas|photoshop",
+        "nics_atlas|procreate",
+        "nikoricecz|inkarnate",
+        "no_insurance_55|inkarnate",
+        "nosams_reliquary|photoleap",
+        "notsuta|inkarnate",
+        "oegen|hex-kit",
+        "ojuararpg|hexfriend",
+        "ok_baker4497|dungeon-scrawl",
+        "ok_philosophy_7156|wonderdraft",
+        "ok-duty-2038|worldographer",
+        "okchipmunk3238|illustrator",
+        "okinamii|inkarnate",
+        "ombrediruolo|confluence-chronicles",
+        "onlythedankestmemes|hex-kit",
+        "onlythedankestmemes|tabletop-simulator",
+        "over_barber2800|hexxmap-colling",
+        "p0ochie|confluence-chronicles",
+        "pariah76|worldographer",
+        "paulhodgson777|dungeondraft",
+        "petragieus|hexer",
+        "postpartum-blues|dungeondraft",
+        "practical_shift5760|inkarnate",
+        "protroklos|inkarnate",
+        "proud_heretic|dungeondraft",
+        "racoon-trenchcoat|hexroll",
+        "randoboomer|worldographer",
+        "rcv0015|worldographer",
+        "readingmission3856|affinity-family",
+        "readingmission3856|wonderdraft",
+        "reapingking|worldographer",
+        "rhundalworld|procreate",
+        "risky_biscuitss|inkarnate",
+        "robertsconley|coreldraw",
+        "rubadub423|inkarnate",
+        "saelstrow|wonderdraft",
+        "sagebrush_sky|procreate",
+        "secondhandspock|worldographer",
+        "separate-fly-1680|wonderdraft",
+        "shawnthedm|inkarnate",
+        "shawnthedm|paint-net",
+        "shinyshiny27|worldographer",
+        "shrrg_wolf|anthropic-claude",
+        "shrrg_wolf|azgaar",
+        "shuagh|mb-bastionland-tools",
+        "significant_motor_81|gimp",
+        "skalchemisto|hex-kit",
+        "skalchemisto|inkscape",
+        "skeeletor|worldographer",
+        "snoo_15399|inkarnate",
+        "snufleufugus|inkarnate",
+        "some_weird_air|heroes-of-might-and-magic-iii-map-editor",
+        "spy_the_dev|hexmap-world-creator",
+        "suddenlybernal|inkarnate",
+        "suicidix|hexer",
+        "superjpgman|photoshop",
+        "surrealsage|worldographer",
+        "theargotect|affinity-family",
+        "theargotect|wonderdraft",
+        "thenextknight|gimp",
+        "thenextknight|worldographer",
+        "thirdrevolt|dungeondraft",
+        "this-is-such-a-mess|hex-kit",
+        "thomascookandroid|wonderdraft",
+        "timothywestwind|worldographer",
+        "trick_difficulty7742|hive-hex-glass-menhir",
+        "twistedtechmike|worldographer",
+        "udy_kumra|mb-bastionland-tools",
+        "umpteenthidiot|cc3",
+        "unusual_event3571|inkscape",
+        "unusual_event3571|paint-net",
+        "vladar|latex-wargame",
+        "warpspeednyancat|dungeondraft",
+        "warpspeednyancat|dungeondraft-custom-snap-mod",
+        "warpspeednyancat|krita",
+        "welshpiper|affinity-family",
+        "welshpiper|azgaar",
+        "wendigo_bob|hexomap-bartdebruin",
+        "wendigo_bob|worldographer",
+        "whatsvaporwave1|inkarnate",
+        "willbottomforbanana|gimp",
+        "willbottomforbanana|worldographer",
+        "wilmannator|cc3",
+        "wilmannator|inkarnate",
+        "wilmannator|photoshop",
+        "wookieebate2020|inkarnate",
+        "wotttts|inkarnate",
+        "wraithdrit|affinity-family",
+        "xenokraft|affinity-family",
+        "xenokraft|xournalpp",
+        "yhmnos|hexroll",
+        "your-old-memes|photoshop",
+        "zendrix1|hex-kit",
+        "zi_mishkal|illustrator",
+        "zircher|hex-kit"
+      ],
+      "ranking": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 28,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 26,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 12,
+          "min": 3,
+          "max": 3
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 11,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 9,
+          "min": 5,
+          "max": 8
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 9,
+          "min": 5,
+          "max": 8
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 9,
+          "min": 5,
+          "max": 8
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 9,
+          "min": 5,
+          "max": 8
+        },
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 6,
+          "min": 9,
+          "max": 9
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 5,
+          "min": 10,
+          "max": 11
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 5,
+          "min": 10,
+          "max": 11
+        },
+        {
+          "tool_id": "confluence-chronicles",
+          "tool": "Confluence Chronicles — Hex Map Editor",
+          "pairs": 4,
+          "min": 12,
+          "max": 14
+        },
+        {
+          "tool_id": "hexer",
+          "tool": "Hexer",
+          "pairs": 4,
+          "min": 12,
+          "max": 14
+        },
+        {
+          "tool_id": "hexfriend",
+          "tool": "Hexfriend",
+          "pairs": 4,
+          "min": 12,
+          "max": 14
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 3,
+          "min": 15,
+          "max": 17
+        },
+        {
+          "tool_id": "krita",
+          "tool": "Krita",
+          "pairs": 3,
+          "min": 15,
+          "max": 17
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 3,
+          "min": 15,
+          "max": 17
+        },
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "azgaar",
+          "tool": "Azgaar’s Fantasy Map Generator",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "cc3",
+          "tool": "Campaign Cartographer",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "dungeondraft-custom-snap-mod",
+          "tool": "Custom Snap Mod (Dungeondraft)",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "foundry-vtt",
+          "tool": "Foundry Virtual Tabletop",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "hextml",
+          "tool": "Hextml",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "hexton-hills",
+          "tool": "Hexton Hills Map Maker",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "hexxmap-colling",
+          "tool": "Hexxmap",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "inkscape",
+          "tool": "Inkscape",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled (mapeditor.org)",
+          "pairs": 2,
+          "min": 18,
+          "max": 27
+        },
+        {
+          "tool_id": "anthropic-claude",
+          "tool": "Claude (Anthropic)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "augur-hexlands",
+          "tool": "Augur: Hexlands",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "camaxtlilopez-wizardawn",
+          "tool": "Wizardawn",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "canva",
+          "tool": "Canva",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "clip-studio-paint",
+          "tool": "Clip Studio Paint",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "coreldraw",
+          "tool": "CorelDRAW",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "dungeon-scrawl",
+          "tool": "Dungeon Scrawl",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "dungeondraft-order-objects-hex-maps",
+          "tool": "Order Objects For Hex Maps (Dungeondraft)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "excalidraw",
+          "tool": "Excalidraw",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "fracterra-wilbur",
+          "tool": "Wilbur",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "geoffao-solocanvas",
+          "tool": "SoloCanvas",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "google-sheets",
+          "tool": "Google Sheets",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "google-slides",
+          "tool": "Google Slides",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "heroes-of-might-and-magic-iii-map-editor",
+          "tool": "Heroes of Might and Magic III Map Editor",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "hexatlas-nerdygm",
+          "tool": "HexAtlas (The NerdyGentleman)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "hexcrawl-ru",
+          "tool": "HexCrawl.ru",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "hexmap-world-creator",
+          "tool": "Hexmap World Creator",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "hexomap-bartdebruin",
+          "tool": "Hexomap",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "hexwander",
+          "tool": "HexWander",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "hive-hex-glass-menhir",
+          "tool": "Hive Hex (Glass Menhir)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "inkwell-hexlands-web",
+          "tool": "HexLands Web Hex Mapper (Inkwell Ideas)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "latex-wargame",
+          "tool": "wargame (LaTeX)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "m3rl1n0f4mb3r-campaign-mapper",
+          "tool": "Campaign Mapper (m3rl1n0f4mb3r)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "nortantis",
+          "tool": "Nortantis",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "perilous-shores",
+          "tool": "Perilous Shores",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "phairos-studio",
+          "tool": "Phairos Studio",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "photoleap",
+          "tool": "Photoleap",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "qgis",
+          "tool": "QGIS",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "sketchbook-pro",
+          "tool": "Sketchbook Pro",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "tabletop-simulator",
+          "tool": "Tabletop Simulator",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "ubera90-hex-map-editor",
+          "tool": "Hex Map Editor (Ubera90)",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "wwn-world-builder-stories-with-dice",
+          "tool": "WWN World Builder",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "xournalpp",
+          "tool": "Xournal++",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        },
+        {
+          "tool_id": "zsviczian-obsidian-excalidraw",
+          "tool": "Excalidraw for Obsidian",
+          "pairs": 1,
+          "min": 28,
+          "max": 61
+        }
+      ]
+    },
+    "original_three": {
+      "pairs": 96,
+      "tools": 40,
+      "external_pairs": 95,
+      "observed_tools_excluding_owner": 39,
+      "owner_pair_count": 1,
+      "keys": [
+        "-scraw-|ubera90-hex-map-editor",
+        "audioelf|hexton-hills",
+        "ausricho|hexer",
+        "b0rgullet|inkarnate",
+        "badtactic|excalidraw",
+        "badtactic|photoshop",
+        "bartosso-spiral|gimp",
+        "caganbrk1|canva",
+        "calamistrognon|worldographer",
+        "capable-special6995|hexwander",
+        "chelos-de|gimp",
+        "chydos|photoshop",
+        "dependent_bit_543|worldographer",
+        "desperate-macaron898|inkarnate",
+        "desperate-macaron898|wonderdraft",
+        "dndnoob1278|worldographer",
+        "drloser|hexatlas-nerdygm",
+        "dromedary_pit|mapeditor-tiled",
+        "dromedary_pit|photoshop",
+        "elven-tower|photoshop",
+        "eroue|wonderdraft",
+        "fresh_match1744|fracterra-wilbur",
+        "fresh_match1744|gimp",
+        "gaussianrifle|inkarnate",
+        "geschwader_geralt|aseprite",
+        "h_s_gerard|hexxmap-colling",
+        "hagschlag|illustrator",
+        "hephaistosfnord|google-sheets",
+        "i_built_a_table|hexroll",
+        "iamleiama|hexcrawl-ru",
+        "icemaverick13|hexroll",
+        "idraluna_archives|qgis",
+        "interventor_au|worldographer",
+        "ipainthings|zsviczian-obsidian-excalidraw",
+        "ironbeard3|hextml",
+        "jade_mans_eyes|paint-net",
+        "jukebredd10|inkwell-hexlands-web",
+        "justplayadnd|affinity-family",
+        "kadzar|camaxtlilopez-wizardawn",
+        "kadzar|hexfriend",
+        "khaaaan1001|worldographer",
+        "lighking|inkarnate",
+        "lixuni98|worldographer",
+        "lughaidh_|worldographer",
+        "lykadre|photoshop",
+        "mapthusiast2|phairos-studio",
+        "memorit_|aseprite",
+        "microfen|m3rl1n0f4mb3r-campaign-mapper",
+        "mixmastashizz|worldographer",
+        "nautical_d|worldographer",
+        "nerdwerds|worldographer",
+        "nervous_ad3387|hexer",
+        "nicohenriqueds|google-slides",
+        "nics_atlas|photoshop",
+        "nics_atlas|procreate",
+        "no_insurance_55|inkarnate",
+        "notsuta|inkarnate",
+        "ojuararpg|hexfriend",
+        "ok_philosophy_7156|wonderdraft",
+        "ok-duty-2038|worldographer",
+        "okchipmunk3238|illustrator",
+        "over_barber2800|hexxmap-colling",
+        "pariah76|worldographer",
+        "petragieus|hexer",
+        "postpartum-blues|dungeondraft",
+        "rcv0015|worldographer",
+        "rhundalworld|procreate",
+        "robertsconley|coreldraw",
+        "saelstrow|wonderdraft",
+        "secondhandspock|worldographer",
+        "shinyshiny27|worldographer",
+        "significant_motor_81|gimp",
+        "skalchemisto|hex-kit",
+        "skeeletor|worldographer",
+        "spy_the_dev|hexmap-world-creator",
+        "theargotect|affinity-family",
+        "theargotect|wonderdraft",
+        "thirdrevolt|dungeondraft",
+        "this-is-such-a-mess|hex-kit",
+        "thomascookandroid|wonderdraft",
+        "timothywestwind|worldographer",
+        "twistedtechmike|worldographer",
+        "udy_kumra|mb-bastionland-tools",
+        "unusual_event3571|inkscape",
+        "unusual_event3571|paint-net",
+        "vladar|latex-wargame",
+        "wendigo_bob|hexomap-bartdebruin",
+        "wendigo_bob|worldographer",
+        "willbottomforbanana|gimp",
+        "willbottomforbanana|worldographer",
+        "wookieebate2020|inkarnate",
+        "wotttts|inkarnate",
+        "wraithdrit|affinity-family",
+        "yhmnos|hexroll",
+        "your-old-memes|photoshop",
+        "zendrix1|hex-kit"
+      ],
+      "ranking": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 20,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 8,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 7,
+          "min": 3,
+          "max": 3
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 6,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 5,
+          "min": 5,
+          "max": 5
+        },
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 3,
+          "min": 6,
+          "max": 9
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 3,
+          "min": 6,
+          "max": 9
+        },
+        {
+          "tool_id": "hexer",
+          "tool": "Hexer",
+          "pairs": 3,
+          "min": 6,
+          "max": 9
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 3,
+          "min": 6,
+          "max": 9
+        },
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 2,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 2,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "tool_id": "hexfriend",
+          "tool": "Hexfriend",
+          "pairs": 2,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "tool_id": "hexxmap-colling",
+          "tool": "Hexxmap",
+          "pairs": 2,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 2,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 2,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 2,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "tool_id": "camaxtlilopez-wizardawn",
+          "tool": "Wizardawn",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "canva",
+          "tool": "Canva",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "coreldraw",
+          "tool": "CorelDRAW",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "excalidraw",
+          "tool": "Excalidraw",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "fracterra-wilbur",
+          "tool": "Wilbur",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "google-sheets",
+          "tool": "Google Sheets",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "google-slides",
+          "tool": "Google Slides",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "hexatlas-nerdygm",
+          "tool": "HexAtlas (The NerdyGentleman)",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "hexcrawl-ru",
+          "tool": "HexCrawl.ru",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "hexmap-world-creator",
+          "tool": "Hexmap World Creator",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "hexomap-bartdebruin",
+          "tool": "Hexomap",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "hextml",
+          "tool": "Hextml",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "hexton-hills",
+          "tool": "Hexton Hills Map Maker",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "hexwander",
+          "tool": "HexWander",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "inkscape",
+          "tool": "Inkscape",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "inkwell-hexlands-web",
+          "tool": "HexLands Web Hex Mapper (Inkwell Ideas)",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "latex-wargame",
+          "tool": "wargame (LaTeX)",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "m3rl1n0f4mb3r-campaign-mapper",
+          "tool": "Campaign Mapper (m3rl1n0f4mb3r)",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled (mapeditor.org)",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "phairos-studio",
+          "tool": "Phairos Studio",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "qgis",
+          "tool": "QGIS",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "ubera90-hex-map-editor",
+          "tool": "Hex Map Editor (Ubera90)",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        },
+        {
+          "tool_id": "zsviczian-obsidian-excalidraw",
+          "tool": "Excalidraw for Obsidian",
+          "pairs": 1,
+          "min": 17,
+          "max": 40
+        }
+      ]
+    },
+    "other_communities": {
+      "pairs": 115,
+      "tools": 41,
+      "external_pairs": 115,
+      "observed_tools_excluding_owner": 41,
+      "owner_pair_count": 0,
+      "keys": [
+        "-scraw-|hex-kit",
+        "911whatsyremergency|gimp",
+        "911whatsyremergency|worldographer",
+        "adamspecial|perilous-shores",
+        "alvig|mb-bastionland-tools",
+        "apcud7|hex-kit",
+        "arronkau|hexfriend",
+        "badrepresentative198|inkarnate",
+        "bath_imaginable|sketchbook-pro",
+        "big_atmosphere_109|worldographer",
+        "bigrisklowrolls|inkarnate",
+        "bperk101|hexroll",
+        "camohunter19|inkarnate",
+        "claudiosavanti|dungeondraft",
+        "craig_the_weirdo|inkarnate",
+        "dampbag117|hexroll",
+        "dard1998|geoffao-solocanvas",
+        "dard1998|hexroll",
+        "darthmaren|hex-kit",
+        "death_symphony|confluence-chronicles",
+        "disc0m4n|hexfriend",
+        "dromedary_pit|mapeditor-tiled",
+        "dromedary_pit|photoshop",
+        "fistfullofflour|hexton-hills",
+        "fixer43|hexroll",
+        "fixervictor|augur-hexlands",
+        "geminifactor|foundry-vtt",
+        "geminifactor|wwn-world-builder-stories-with-dice",
+        "gnome-lackey|wonderdraft",
+        "hopsupper|gimp",
+        "huskyl|hex-kit",
+        "ingomon|inkarnate",
+        "ipainthings|zsviczian-obsidian-excalidraw",
+        "jakezemeckis|mapeditor-tiled",
+        "jay_magpie|procreate",
+        "jbre23|wonderdraft",
+        "johannisvayne|confluence-chronicles",
+        "johnnydejaneiro|dungeondraft",
+        "kalvator|inkarnate",
+        "kandrix23|mb-bastionland-tools",
+        "kogen0|dungeondraft",
+        "kogen0|dungeondraft-custom-snap-mod",
+        "kogen0|dungeondraft-order-objects-hex-maps",
+        "kosen_|foundry-vtt",
+        "kosen_|worldographer",
+        "lazy_chaperone|nortantis",
+        "limette23|hextml",
+        "lixuni98|worldographer",
+        "lord_tiny_hat|procreate",
+        "magehand_painter|krita",
+        "magentadelendaest|gimp",
+        "mazuffxi|hexroll",
+        "meridian_wylde|dungeondraft",
+        "monk1971|hex-kit",
+        "mttcaval|clip-studio-paint",
+        "narsiph|wonderdraft",
+        "networkedouija|mb-bastionland-tools",
+        "neverwynrealm|worldographer",
+        "newchallenger13|hex-kit",
+        "newchallenger13|krita",
+        "nikoricecz|inkarnate",
+        "nosams_reliquary|photoleap",
+        "oegen|hex-kit",
+        "ok_baker4497|dungeon-scrawl",
+        "okinamii|inkarnate",
+        "ombrediruolo|confluence-chronicles",
+        "onlythedankestmemes|hex-kit",
+        "onlythedankestmemes|tabletop-simulator",
+        "p0ochie|confluence-chronicles",
+        "paulhodgson777|dungeondraft",
+        "postpartum-blues|dungeondraft",
+        "practical_shift5760|inkarnate",
+        "protroklos|inkarnate",
+        "proud_heretic|dungeondraft",
+        "racoon-trenchcoat|hexroll",
+        "randoboomer|worldographer",
+        "readingmission3856|affinity-family",
+        "readingmission3856|wonderdraft",
+        "reapingking|worldographer",
+        "risky_biscuitss|inkarnate",
+        "rubadub423|inkarnate",
+        "sagebrush_sky|procreate",
+        "separate-fly-1680|wonderdraft",
+        "shawnthedm|inkarnate",
+        "shawnthedm|paint-net",
+        "shrrg_wolf|anthropic-claude",
+        "shrrg_wolf|azgaar",
+        "shuagh|mb-bastionland-tools",
+        "skalchemisto|hex-kit",
+        "skalchemisto|inkscape",
+        "snoo_15399|inkarnate",
+        "snufleufugus|inkarnate",
+        "some_weird_air|heroes-of-might-and-magic-iii-map-editor",
+        "suddenlybernal|inkarnate",
+        "suicidix|hexer",
+        "superjpgman|photoshop",
+        "surrealsage|worldographer",
+        "theargotect|wonderdraft",
+        "thenextknight|gimp",
+        "thenextknight|worldographer",
+        "trick_difficulty7742|hive-hex-glass-menhir",
+        "umpteenthidiot|cc3",
+        "warpspeednyancat|dungeondraft",
+        "warpspeednyancat|dungeondraft-custom-snap-mod",
+        "warpspeednyancat|krita",
+        "welshpiper|affinity-family",
+        "welshpiper|azgaar",
+        "whatsvaporwave1|inkarnate",
+        "wilmannator|cc3",
+        "wilmannator|inkarnate",
+        "wilmannator|photoshop",
+        "xenokraft|affinity-family",
+        "xenokraft|xournalpp",
+        "zi_mishkal|illustrator",
+        "zircher|hex-kit"
+      ],
+      "ranking": [
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 18,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 10,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 9,
+          "min": 3,
+          "max": 3
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 8,
+          "min": 4,
+          "max": 4
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 6,
+          "min": 5,
+          "max": 6
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 6,
+          "min": 5,
+          "max": 6
+        },
+        {
+          "tool_id": "confluence-chronicles",
+          "tool": "Confluence Chronicles — Hex Map Editor",
+          "pairs": 4,
+          "min": 7,
+          "max": 9
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 4,
+          "min": 7,
+          "max": 9
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 4,
+          "min": 7,
+          "max": 9
+        },
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 3,
+          "min": 10,
+          "max": 13
+        },
+        {
+          "tool_id": "krita",
+          "tool": "Krita",
+          "pairs": 3,
+          "min": 10,
+          "max": 13
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 3,
+          "min": 10,
+          "max": 13
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 3,
+          "min": 10,
+          "max": 13
+        },
+        {
+          "tool_id": "azgaar",
+          "tool": "Azgaar’s Fantasy Map Generator",
+          "pairs": 2,
+          "min": 14,
+          "max": 19
+        },
+        {
+          "tool_id": "cc3",
+          "tool": "Campaign Cartographer",
+          "pairs": 2,
+          "min": 14,
+          "max": 19
+        },
+        {
+          "tool_id": "dungeondraft-custom-snap-mod",
+          "tool": "Custom Snap Mod (Dungeondraft)",
+          "pairs": 2,
+          "min": 14,
+          "max": 19
+        },
+        {
+          "tool_id": "foundry-vtt",
+          "tool": "Foundry Virtual Tabletop",
+          "pairs": 2,
+          "min": 14,
+          "max": 19
+        },
+        {
+          "tool_id": "hexfriend",
+          "tool": "Hexfriend",
+          "pairs": 2,
+          "min": 14,
+          "max": 19
+        },
+        {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled (mapeditor.org)",
+          "pairs": 2,
+          "min": 14,
+          "max": 19
+        },
+        {
+          "tool_id": "anthropic-claude",
+          "tool": "Claude (Anthropic)",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "augur-hexlands",
+          "tool": "Augur: Hexlands",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "clip-studio-paint",
+          "tool": "Clip Studio Paint",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "dungeon-scrawl",
+          "tool": "Dungeon Scrawl",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "dungeondraft-order-objects-hex-maps",
+          "tool": "Order Objects For Hex Maps (Dungeondraft)",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "geoffao-solocanvas",
+          "tool": "SoloCanvas",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "heroes-of-might-and-magic-iii-map-editor",
+          "tool": "Heroes of Might and Magic III Map Editor",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "hexer",
+          "tool": "Hexer",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "hextml",
+          "tool": "Hextml",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "hexton-hills",
+          "tool": "Hexton Hills Map Maker",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "hive-hex-glass-menhir",
+          "tool": "Hive Hex (Glass Menhir)",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "inkscape",
+          "tool": "Inkscape",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "nortantis",
+          "tool": "Nortantis",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "perilous-shores",
+          "tool": "Perilous Shores",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "photoleap",
+          "tool": "Photoleap",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "sketchbook-pro",
+          "tool": "Sketchbook Pro",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "tabletop-simulator",
+          "tool": "Tabletop Simulator",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "wwn-world-builder-stories-with-dice",
+          "tool": "WWN World Builder",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "xournalpp",
+          "tool": "Xournal++",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        },
+        {
+          "tool_id": "zsviczian-obsidian-excalidraw",
+          "tool": "Excalidraw for Obsidian",
+          "pairs": 1,
+          "min": 20,
+          "max": 41
+        }
+      ]
+    }
+  },
+  "per_community_leave_one_out": [
+    {
+      "subreddit": "osr",
+      "local_pairs": 67,
+      "global_loss": 61,
+      "scope_ranks": {
+        "worldographer": [
+          13,
+          2,
+          2
+        ],
+        "inkarnate": [
+          23,
+          1,
+          1
+        ],
+        "hex-kit": [
+          11,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          9,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          8,
+          5,
+          5
+        ],
+        "gimp": [
+          5,
+          8,
+          9
+        ],
+        "hexroll": [
+          6,
+          6,
+          7
+        ],
+        "photoshop": [
+          6,
+          6,
+          7
+        ],
+        "affinity-family": [
+          4,
+          10,
+          12
+        ],
+        "mb-bastionland-tools": [
+          5,
+          8,
+          9
+        ],
+        "procreate": [
+          4,
+          10,
+          12
+        ],
+        "confluence-chronicles": [
+          4,
+          10,
+          12
+        ],
+        "hexer": [
+          2,
+          15,
+          23
+        ],
+        "hexfriend": [
+          2,
+          15,
+          23
+        ]
+      },
+      "remaining_pairs": 143
+    },
+    {
+      "subreddit": "MythicBastionland",
+      "local_pairs": 45,
+      "global_loss": 40,
+      "scope_ranks": {
+        "worldographer": [
+          26,
+          1,
+          1
+        ],
+        "inkarnate": [
+          22,
+          2,
+          2
+        ],
+        "hex-kit": [
+          4,
+          8,
+          12
+        ],
+        "wonderdraft": [
+          10,
+          3,
+          3
+        ],
+        "dungeondraft": [
+          5,
+          6,
+          7
+        ],
+        "gimp": [
+          5,
+          6,
+          7
+        ],
+        "hexroll": [
+          9,
+          4,
+          4
+        ],
+        "photoshop": [
+          8,
+          5,
+          5
+        ],
+        "affinity-family": [
+          4,
+          8,
+          12
+        ],
+        "mb-bastionland-tools": [
+          1,
+          24,
+          57
+        ],
+        "procreate": [
+          4,
+          8,
+          12
+        ],
+        "confluence-chronicles": [
+          4,
+          8,
+          12
+        ],
+        "hexer": [
+          4,
+          8,
+          12
+        ],
+        "hexfriend": [
+          3,
+          13,
+          15
+        ],
+        "hexcrawl-ru": [
+          1,
+          24,
+          57
+        ]
+      },
+      "remaining_pairs": 164
+    },
+    {
+      "subreddit": "rpg",
+      "local_pairs": 8,
+      "global_loss": 7,
+      "scope_ranks": {
+        "worldographer": [
+          26,
+          1,
+          2
+        ],
+        "inkarnate": [
+          26,
+          1,
+          2
+        ],
+        "hex-kit": [
+          11,
+          3,
+          4
+        ],
+        "wonderdraft": [
+          11,
+          3,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          7
+        ],
+        "gimp": [
+          9,
+          5,
+          7
+        ],
+        "hexroll": [
+          9,
+          5,
+          7
+        ],
+        "photoshop": [
+          8,
+          8,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          4,
+          11,
+          14
+        ],
+        "procreate": [
+          5,
+          10,
+          10
+        ],
+        "confluence-chronicles": [
+          4,
+          11,
+          14
+        ],
+        "hexer": [
+          4,
+          11,
+          14
+        ],
+        "hexfriend": [
+          4,
+          11,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          60
+        ]
+      },
+      "remaining_pairs": 197
+    },
+    {
+      "subreddit": "mapmaking",
+      "local_pairs": 22,
+      "global_loss": 20,
+      "scope_ranks": {
+        "worldographer": [
+          26,
+          1,
+          1
+        ],
+        "inkarnate": [
+          21,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          8,
+          6,
+          7
+        ],
+        "dungeondraft": [
+          9,
+          4,
+          5
+        ],
+        "gimp": [
+          8,
+          6,
+          7
+        ],
+        "hexroll": [
+          9,
+          4,
+          5
+        ],
+        "photoshop": [
+          7,
+          8,
+          8
+        ],
+        "affinity-family": [
+          5,
+          9,
+          10
+        ],
+        "mb-bastionland-tools": [
+          5,
+          9,
+          10
+        ],
+        "procreate": [
+          4,
+          11,
+          13
+        ],
+        "confluence-chronicles": [
+          4,
+          11,
+          13
+        ],
+        "hexer": [
+          3,
+          14,
+          16
+        ],
+        "hexfriend": [
+          4,
+          11,
+          13
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          59
+        ]
+      },
+      "remaining_pairs": 184
+    },
+    {
+      "subreddit": "Solo_Roleplaying",
+      "local_pairs": 10,
+      "global_loss": 7,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          11,
+          3,
+          4
+        ],
+        "wonderdraft": [
+          11,
+          3,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          7
+        ],
+        "gimp": [
+          9,
+          5,
+          7
+        ],
+        "hexroll": [
+          5,
+          9,
+          10
+        ],
+        "photoshop": [
+          9,
+          5,
+          7
+        ],
+        "affinity-family": [
+          6,
+          8,
+          8
+        ],
+        "mb-bastionland-tools": [
+          5,
+          9,
+          10
+        ],
+        "procreate": [
+          4,
+          11,
+          14
+        ],
+        "confluence-chronicles": [
+          4,
+          11,
+          14
+        ],
+        "hexer": [
+          4,
+          11,
+          14
+        ],
+        "hexfriend": [
+          4,
+          11,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          60
+        ]
+      },
+      "remaining_pairs": 197
+    },
+    {
+      "subreddit": "shadowdark",
+      "local_pairs": 11,
+      "global_loss": 10,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          22,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          7
+        ],
+        "gimp": [
+          9,
+          5,
+          7
+        ],
+        "hexroll": [
+          8,
+          8,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          7
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          59
+        ]
+      },
+      "remaining_pairs": 194
+    },
+    {
+      "subreddit": "inkarnate",
+      "local_pairs": 10,
+      "global_loss": 10,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          18,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          7
+        ],
+        "gimp": [
+          9,
+          5,
+          7
+        ],
+        "hexroll": [
+          9,
+          5,
+          7
+        ],
+        "photoshop": [
+          8,
+          8,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          61
+        ]
+      },
+      "remaining_pairs": 194
+    },
+    {
+      "subreddit": "Pathfinder2e",
+      "local_pairs": 8,
+      "global_loss": 6,
+      "scope_ranks": {
+        "worldographer": [
+          26,
+          1,
+          1
+        ],
+        "inkarnate": [
+          25,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          7
+        ],
+        "gimp": [
+          9,
+          5,
+          7
+        ],
+        "hexroll": [
+          8,
+          8,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          7
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          60
+        ]
+      },
+      "remaining_pairs": 198
+    },
+    {
+      "subreddit": "dungeondraft",
+      "local_pairs": 8,
+      "global_loss": 2,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          60
+        ]
+      },
+      "remaining_pairs": 202
+    },
+    {
+      "subreddit": "wonderdraft",
+      "local_pairs": 4,
+      "global_loss": 1,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          10,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 203
+    },
+    {
+      "subreddit": "FantasyMapGenerator",
+      "local_pairs": 4,
+      "global_loss": 4,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          5,
+          9,
+          11
+        ],
+        "mb-bastionland-tools": [
+          5,
+          9,
+          11
+        ],
+        "procreate": [
+          5,
+          9,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          59
+        ]
+      },
+      "remaining_pairs": 200
+    },
+    {
+      "subreddit": "Mausritter",
+      "local_pairs": 2,
+      "global_loss": 2,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          59
+        ]
+      },
+      "remaining_pairs": 202
+    },
+    {
+      "subreddit": "Dolmentown",
+      "local_pairs": 3,
+      "global_loss": 3,
+      "scope_ranks": {
+        "worldographer": [
+          27,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          10
+        ],
+        "procreate": [
+          4,
+          11,
+          13
+        ],
+        "confluence-chronicles": [
+          4,
+          11,
+          13
+        ],
+        "hexer": [
+          4,
+          11,
+          13
+        ],
+        "hexfriend": [
+          3,
+          14,
+          17
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 201
+    },
+    {
+      "subreddit": "Pathfinder_RPG",
+      "local_pairs": 2,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "crowsrpg",
+      "local_pairs": 2,
+      "global_loss": 2,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          25,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          13
+        ],
+        "hexer": [
+          3,
+          14,
+          17
+        ],
+        "hexfriend": [
+          4,
+          12,
+          13
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 202
+    },
+    {
+      "subreddit": "FantasyMaps",
+      "local_pairs": 5,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "PirateBorg",
+      "local_pairs": 2,
+      "global_loss": 1,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          60
+        ]
+      },
+      "remaining_pairs": 203
+    },
+    {
+      "subreddit": "WWN",
+      "local_pairs": 3,
+      "global_loss": 3,
+      "scope_ranks": {
+        "worldographer": [
+          27,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          60
+        ]
+      },
+      "remaining_pairs": 201
+    },
+    {
+      "subreddit": "ForbiddenLands",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "HexCrawl",
+      "local_pairs": 5,
+      "global_loss": 5,
+      "scope_ranks": {
+        "worldographer": [
+          27,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "hexer": [
+          4,
+          12,
+          13
+        ],
+        "hexfriend": [
+          4,
+          12,
+          13
+        ],
+        "hexcrawl-ru": [
+          1,
+          27,
+          60
+        ]
+      },
+      "remaining_pairs": 199
+    },
+    {
+      "subreddit": "OSE",
+      "local_pairs": 1,
+      "global_loss": 1,
+      "scope_ranks": {
+        "worldographer": [
+          27,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 203
+    },
+    {
+      "subreddit": "worldbuilding",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "hexroll",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "KnaveRPG",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "legendkeeper",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "WorldAnvil",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "imaginarymaps",
+      "local_pairs": 1,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "DMAcademy",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "DnDBehindTheScreen",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "dndnext",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "DungeonMasters",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "FantasyGrounds",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "FoundryVTT",
+      "local_pairs": 1,
+      "global_loss": 1,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          60
+        ]
+      },
+      "remaining_pairs": 203
+    },
+    {
+      "subreddit": "onednd",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "Roll20",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    },
+    {
+      "subreddit": "DnD",
+      "local_pairs": 0,
+      "global_loss": 0,
+      "scope_ranks": {
+        "worldographer": [
+          28,
+          1,
+          1
+        ],
+        "inkarnate": [
+          26,
+          2,
+          2
+        ],
+        "hex-kit": [
+          12,
+          3,
+          3
+        ],
+        "wonderdraft": [
+          11,
+          4,
+          4
+        ],
+        "dungeondraft": [
+          9,
+          5,
+          8
+        ],
+        "gimp": [
+          9,
+          5,
+          8
+        ],
+        "hexroll": [
+          9,
+          5,
+          8
+        ],
+        "photoshop": [
+          9,
+          5,
+          8
+        ],
+        "affinity-family": [
+          6,
+          9,
+          9
+        ],
+        "mb-bastionland-tools": [
+          5,
+          10,
+          11
+        ],
+        "procreate": [
+          5,
+          10,
+          11
+        ],
+        "confluence-chronicles": [
+          4,
+          12,
+          14
+        ],
+        "hexer": [
+          4,
+          12,
+          14
+        ],
+        "hexfriend": [
+          4,
+          12,
+          14
+        ],
+        "hexcrawl-ru": [
+          1,
+          28,
+          61
+        ]
+      },
+      "remaining_pairs": 204
+    }
+  ],
+  "leading_tool_sensitivity": {
+    "worldographer": {
+      "all": {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "pairs": 28,
+        "min": 1,
+        "max": 1
+      },
+      "baseline": {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "pairs": 20,
+        "min": 1,
+        "max": 1
+      },
+      "nonbaseline": {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "pairs": 9,
+        "min": 3,
+        "max": 3
+      },
+      "leave_one_min_rank": 1,
+      "leave_one_max_rank": 2,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            13,
+            2,
+            2
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            26,
+            1,
+            1
+          ]
+        ],
+        [
+          "rpg",
+          [
+            26,
+            1,
+            2
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            26,
+            1,
+            1
+          ]
+        ],
+        [
+          "Pathfinder2e",
+          [
+            26,
+            1,
+            1
+          ]
+        ],
+        [
+          "Dolmentown",
+          [
+            27,
+            1,
+            1
+          ]
+        ],
+        [
+          "WWN",
+          [
+            27,
+            1,
+            1
+          ]
+        ],
+        [
+          "HexCrawl",
+          [
+            27,
+            1,
+            1
+          ]
+        ],
+        [
+          "OSE",
+          [
+            27,
+            1,
+            1
+          ]
+        ]
+      ]
+    },
+    "inkarnate": {
+      "all": {
+        "tool_id": "inkarnate",
+        "tool": "Inkarnate",
+        "pairs": 26,
+        "min": 2,
+        "max": 2
+      },
+      "baseline": {
+        "tool_id": "inkarnate",
+        "tool": "Inkarnate",
+        "pairs": 8,
+        "min": 2,
+        "max": 2
+      },
+      "nonbaseline": {
+        "tool_id": "inkarnate",
+        "tool": "Inkarnate",
+        "pairs": 18,
+        "min": 1,
+        "max": 1
+      },
+      "leave_one_min_rank": 1,
+      "leave_one_max_rank": 2,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            23,
+            1,
+            1
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            22,
+            2,
+            2
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            21,
+            2,
+            2
+          ]
+        ],
+        [
+          "shadowdark",
+          [
+            22,
+            2,
+            2
+          ]
+        ],
+        [
+          "inkarnate",
+          [
+            18,
+            2,
+            2
+          ]
+        ],
+        [
+          "Pathfinder2e",
+          [
+            25,
+            2,
+            2
+          ]
+        ],
+        [
+          "crowsrpg",
+          [
+            25,
+            2,
+            2
+          ]
+        ]
+      ]
+    },
+    "hex-kit": {
+      "all": {
+        "tool_id": "hex-kit",
+        "tool": "Hex Kit",
+        "pairs": 12,
+        "min": 3,
+        "max": 3
+      },
+      "baseline": {
+        "tool_id": "hex-kit",
+        "tool": "Hex Kit",
+        "pairs": 3,
+        "min": 6,
+        "max": 9
+      },
+      "nonbaseline": {
+        "tool_id": "hex-kit",
+        "tool": "Hex Kit",
+        "pairs": 10,
+        "min": 2,
+        "max": 2
+      },
+      "leave_one_min_rank": 3,
+      "leave_one_max_rank": 12,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            11,
+            3,
+            3
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            4,
+            8,
+            12
+          ]
+        ],
+        [
+          "rpg",
+          [
+            11,
+            3,
+            4
+          ]
+        ],
+        [
+          "Solo_Roleplaying",
+          [
+            11,
+            3,
+            4
+          ]
+        ]
+      ]
+    },
+    "wonderdraft": {
+      "all": {
+        "tool_id": "wonderdraft",
+        "tool": "Wonderdraft",
+        "pairs": 11,
+        "min": 4,
+        "max": 4
+      },
+      "baseline": {
+        "tool_id": "wonderdraft",
+        "tool": "Wonderdraft",
+        "pairs": 6,
+        "min": 4,
+        "max": 4
+      },
+      "nonbaseline": {
+        "tool_id": "wonderdraft",
+        "tool": "Wonderdraft",
+        "pairs": 6,
+        "min": 5,
+        "max": 6
+      },
+      "leave_one_min_rank": 3,
+      "leave_one_max_rank": 7,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            9,
+            4,
+            4
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            10,
+            3,
+            3
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            8,
+            6,
+            7
+          ]
+        ],
+        [
+          "wonderdraft",
+          [
+            10,
+            4,
+            4
+          ]
+        ]
+      ]
+    },
+    "dungeondraft": {
+      "all": {
+        "tool_id": "dungeondraft",
+        "tool": "Dungeondraft",
+        "pairs": 9,
+        "min": 5,
+        "max": 8
+      },
+      "baseline": {
+        "tool_id": "dungeondraft",
+        "tool": "Dungeondraft",
+        "pairs": 2,
+        "min": 10,
+        "max": 16
+      },
+      "nonbaseline": {
+        "tool_id": "dungeondraft",
+        "tool": "Dungeondraft",
+        "pairs": 8,
+        "min": 4,
+        "max": 4
+      },
+      "leave_one_min_rank": 4,
+      "leave_one_max_rank": 8,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            8,
+            5,
+            5
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            5,
+            6,
+            7
+          ]
+        ]
+      ]
+    },
+    "gimp": {
+      "all": {
+        "tool_id": "gimp",
+        "tool": "GIMP",
+        "pairs": 9,
+        "min": 5,
+        "max": 8
+      },
+      "baseline": {
+        "tool_id": "gimp",
+        "tool": "GIMP",
+        "pairs": 5,
+        "min": 5,
+        "max": 5
+      },
+      "nonbaseline": {
+        "tool_id": "gimp",
+        "tool": "GIMP",
+        "pairs": 4,
+        "min": 7,
+        "max": 9
+      },
+      "leave_one_min_rank": 5,
+      "leave_one_max_rank": 9,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            5,
+            8,
+            9
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            5,
+            6,
+            7
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            8,
+            6,
+            7
+          ]
+        ]
+      ]
+    },
+    "hexroll": {
+      "all": {
+        "tool_id": "hexroll",
+        "tool": "HEXROLL",
+        "pairs": 9,
+        "min": 5,
+        "max": 8
+      },
+      "baseline": {
+        "tool_id": "hexroll",
+        "tool": "HEXROLL",
+        "pairs": 3,
+        "min": 6,
+        "max": 9
+      },
+      "nonbaseline": {
+        "tool_id": "hexroll",
+        "tool": "HEXROLL",
+        "pairs": 6,
+        "min": 5,
+        "max": 6
+      },
+      "leave_one_min_rank": 4,
+      "leave_one_max_rank": 10,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            6,
+            6,
+            7
+          ]
+        ],
+        [
+          "Solo_Roleplaying",
+          [
+            5,
+            9,
+            10
+          ]
+        ],
+        [
+          "shadowdark",
+          [
+            8,
+            8,
+            8
+          ]
+        ],
+        [
+          "Pathfinder2e",
+          [
+            8,
+            8,
+            8
+          ]
+        ]
+      ]
+    },
+    "photoshop": {
+      "all": {
+        "tool_id": "photoshop",
+        "tool": "Adobe Photoshop",
+        "pairs": 9,
+        "min": 5,
+        "max": 8
+      },
+      "baseline": {
+        "tool_id": "photoshop",
+        "tool": "Adobe Photoshop",
+        "pairs": 7,
+        "min": 3,
+        "max": 3
+      },
+      "nonbaseline": {
+        "tool_id": "photoshop",
+        "tool": "Adobe Photoshop",
+        "pairs": 3,
+        "min": 10,
+        "max": 13
+      },
+      "leave_one_min_rank": 5,
+      "leave_one_max_rank": 8,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            6,
+            6,
+            7
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            8,
+            5,
+            5
+          ]
+        ],
+        [
+          "rpg",
+          [
+            8,
+            8,
+            8
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            7,
+            8,
+            8
+          ]
+        ],
+        [
+          "inkarnate",
+          [
+            8,
+            8,
+            8
+          ]
+        ]
+      ]
+    },
+    "affinity-family": {
+      "all": {
+        "tool_id": "affinity-family",
+        "tool": "Affinity (Designer, Photo, Affinity)",
+        "pairs": 6,
+        "min": 9,
+        "max": 9
+      },
+      "baseline": {
+        "tool_id": "affinity-family",
+        "tool": "Affinity (Designer, Photo, Affinity)",
+        "pairs": 3,
+        "min": 6,
+        "max": 9
+      },
+      "nonbaseline": {
+        "tool_id": "affinity-family",
+        "tool": "Affinity (Designer, Photo, Affinity)",
+        "pairs": 3,
+        "min": 10,
+        "max": 13
+      },
+      "leave_one_min_rank": 8,
+      "leave_one_max_rank": 12,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            4,
+            10,
+            12
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            4,
+            8,
+            12
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            5,
+            9,
+            10
+          ]
+        ],
+        [
+          "FantasyMapGenerator",
+          [
+            5,
+            9,
+            11
+          ]
+        ]
+      ]
+    },
+    "mb-bastionland-tools": {
+      "all": {
+        "tool_id": "mb-bastionland-tools",
+        "tool": "The Tool — Realm Maker",
+        "pairs": 5,
+        "min": 10,
+        "max": 11
+      },
+      "baseline": {
+        "tool_id": "mb-bastionland-tools",
+        "tool": "The Tool — Realm Maker",
+        "pairs": 1,
+        "min": 17,
+        "max": 40
+      },
+      "nonbaseline": {
+        "tool_id": "mb-bastionland-tools",
+        "tool": "The Tool — Realm Maker",
+        "pairs": 4,
+        "min": 7,
+        "max": 9
+      },
+      "leave_one_min_rank": 8,
+      "leave_one_max_rank": 57,
+      "losing_communities": [
+        [
+          "MythicBastionland",
+          [
+            1,
+            24,
+            57
+          ]
+        ],
+        [
+          "rpg",
+          [
+            4,
+            11,
+            14
+          ]
+        ]
+      ]
+    },
+    "procreate": {
+      "all": {
+        "tool_id": "procreate",
+        "tool": "Procreate",
+        "pairs": 5,
+        "min": 10,
+        "max": 11
+      },
+      "baseline": {
+        "tool_id": "procreate",
+        "tool": "Procreate",
+        "pairs": 2,
+        "min": 10,
+        "max": 16
+      },
+      "nonbaseline": {
+        "tool_id": "procreate",
+        "tool": "Procreate",
+        "pairs": 3,
+        "min": 10,
+        "max": 13
+      },
+      "leave_one_min_rank": 8,
+      "leave_one_max_rank": 14,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            4,
+            10,
+            12
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            4,
+            8,
+            12
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            4,
+            11,
+            13
+          ]
+        ],
+        [
+          "Solo_Roleplaying",
+          [
+            4,
+            11,
+            14
+          ]
+        ],
+        [
+          "Dolmentown",
+          [
+            4,
+            11,
+            13
+          ]
+        ]
+      ]
+    },
+    "confluence-chronicles": {
+      "all": {
+        "tool_id": "confluence-chronicles",
+        "tool": "Confluence Chronicles — Hex Map Editor",
+        "pairs": 4,
+        "min": 12,
+        "max": 14
+      },
+      "baseline": null,
+      "nonbaseline": {
+        "tool_id": "confluence-chronicles",
+        "tool": "Confluence Chronicles — Hex Map Editor",
+        "pairs": 4,
+        "min": 7,
+        "max": 9
+      },
+      "leave_one_min_rank": 8,
+      "leave_one_max_rank": 14,
+      "losing_communities": [
+        [
+          "HexCrawl",
+          null
+        ]
+      ]
+    },
+    "hexer": {
+      "all": {
+        "tool_id": "hexer",
+        "tool": "Hexer",
+        "pairs": 4,
+        "min": 12,
+        "max": 14
+      },
+      "baseline": {
+        "tool_id": "hexer",
+        "tool": "Hexer",
+        "pairs": 3,
+        "min": 6,
+        "max": 9
+      },
+      "nonbaseline": {
+        "tool_id": "hexer",
+        "tool": "Hexer",
+        "pairs": 1,
+        "min": 20,
+        "max": 41
+      },
+      "leave_one_min_rank": 8,
+      "leave_one_max_rank": 23,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            2,
+            15,
+            23
+          ]
+        ],
+        [
+          "mapmaking",
+          [
+            3,
+            14,
+            16
+          ]
+        ],
+        [
+          "crowsrpg",
+          [
+            3,
+            14,
+            17
+          ]
+        ]
+      ]
+    },
+    "hexfriend": {
+      "all": {
+        "tool_id": "hexfriend",
+        "tool": "Hexfriend",
+        "pairs": 4,
+        "min": 12,
+        "max": 14
+      },
+      "baseline": {
+        "tool_id": "hexfriend",
+        "tool": "Hexfriend",
+        "pairs": 2,
+        "min": 10,
+        "max": 16
+      },
+      "nonbaseline": {
+        "tool_id": "hexfriend",
+        "tool": "Hexfriend",
+        "pairs": 2,
+        "min": 14,
+        "max": 19
+      },
+      "leave_one_min_rank": 11,
+      "leave_one_max_rank": 23,
+      "losing_communities": [
+        [
+          "osr",
+          [
+            2,
+            15,
+            23
+          ]
+        ],
+        [
+          "MythicBastionland",
+          [
+            3,
+            13,
+            15
+          ]
+        ],
+        [
+          "Dolmentown",
+          [
+            3,
+            14,
+            17
+          ]
+        ]
+      ]
+    },
+    "hexcrawl-ru": {
+      "all": {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "pairs": 1,
+        "min": 28,
+        "max": 61
+      },
+      "baseline": {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "pairs": 1,
+        "min": 17,
+        "max": 40
+      },
+      "nonbaseline": null,
+      "leave_one_min_rank": 24,
+      "leave_one_max_rank": 61,
+      "losing_communities": [
+        [
+          "osr",
+          null
+        ]
+      ]
+    }
+  },
+  "months": {
+    "2025-12": {
+      "baseline_pairs": 5,
+      "all_pairs": 16,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 1,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "tool_id": "m3rl1n0f4mb3r-campaign-mapper",
+          "tool": "Campaign Mapper (m3rl1n0f4mb3r)",
+          "pairs": 1,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "tool_id": "ubera90-hex-map-editor",
+          "tool": "Hex Map Editor (Ubera90)",
+          "pairs": 1,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 1,
+          "max": 5
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 2,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "dungeondraft-custom-snap-mod",
+          "tool": "Custom Snap Mod (Dungeondraft)",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "dungeondraft-order-objects-hex-maps",
+          "tool": "Order Objects For Hex Maps (Dungeondraft)",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "hive-hex-glass-menhir",
+          "tool": "Hive Hex (Glass Menhir)",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "m3rl1n0f4mb3r-campaign-mapper",
+          "tool": "Campaign Mapper (m3rl1n0f4mb3r)",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "ubera90-hex-map-editor",
+          "tool": "Hex Map Editor (Ubera90)",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 1,
+          "min": 3,
+          "max": 13
+        }
+      ]
+    },
+    "2026-01": {
+      "baseline_pairs": 10,
+      "all_pairs": 27,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "canva",
+          "tool": "Canva",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "google-sheets",
+          "tool": "Google Sheets",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "hexatlas-nerdygm",
+          "tool": "HexAtlas (The NerdyGentleman)",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "inkscape",
+          "tool": "Inkscape",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "inkwell-hexlands-web",
+          "tool": "HexLands Web Hex Mapper (Inkwell Ideas)",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 1,
+          "max": 10
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 3,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 3,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 2,
+          "min": 4,
+          "max": 5
+        },
+        {
+          "tool_id": "inkscape",
+          "tool": "Inkscape",
+          "pairs": 2,
+          "min": 4,
+          "max": 5
+        },
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "canva",
+          "tool": "Canva",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "cc3",
+          "tool": "Campaign Cartographer",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "dungeon-scrawl",
+          "tool": "Dungeon Scrawl",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "google-sheets",
+          "tool": "Google Sheets",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "hexatlas-nerdygm",
+          "tool": "HexAtlas (The NerdyGentleman)",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "inkwell-hexlands-web",
+          "tool": "HexLands Web Hex Mapper (Inkwell Ideas)",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "krita",
+          "tool": "Krita",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 6,
+          "max": 18
+        }
+      ]
+    },
+    "2026-02": {
+      "baseline_pairs": 11,
+      "all_pairs": 18,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 2,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 2,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "hexton-hills",
+          "tool": "Hexton Hills Map Maker",
+          "pairs": 1,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "tool_id": "latex-wargame",
+          "tool": "wargame (LaTeX)",
+          "pairs": 1,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled (mapeditor.org)",
+          "pairs": 1,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 3,
+          "max": 9
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 2,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled (mapeditor.org)",
+          "pairs": 2,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 2,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        },
+        {
+          "tool_id": "hexton-hills",
+          "tool": "Hexton Hills Map Maker",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        },
+        {
+          "tool_id": "latex-wargame",
+          "tool": "wargame (LaTeX)",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        },
+        {
+          "tool_id": "perilous-shores",
+          "tool": "Perilous Shores",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 5,
+          "max": 12
+        }
+      ]
+    },
+    "2026-03": {
+      "baseline_pairs": 7,
+      "all_pairs": 20,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 1,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 1,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "tool_id": "latex-wargame",
+          "tool": "wargame (LaTeX)",
+          "pairs": 1,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 1,
+          "max": 7
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 2,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 2,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 2,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 2,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "heroes-of-might-and-magic-iii-map-editor",
+          "tool": "Heroes of Might and Magic III Map Editor",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "hexfriend",
+          "tool": "Hexfriend",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "hexton-hills",
+          "tool": "Hexton Hills Map Maker",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "latex-wargame",
+          "tool": "wargame (LaTeX)",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "photoleap",
+          "tool": "Photoleap",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 5,
+          "max": 16
+        }
+      ]
+    },
+    "2026-04": {
+      "baseline_pairs": 9,
+      "all_pairs": 21,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "hexfriend",
+          "tool": "Hexfriend",
+          "pairs": 2,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 2,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "camaxtlilopez-wizardawn",
+          "tool": "Wizardawn",
+          "pairs": 1,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "tool_id": "coreldraw",
+          "tool": "CorelDRAW",
+          "pairs": 1,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "tool_id": "phairos-studio",
+          "tool": "Phairos Studio",
+          "pairs": 1,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 1,
+          "min": 3,
+          "max": 7
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 3,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 3,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "hexfriend",
+          "tool": "Hexfriend",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "camaxtlilopez-wizardawn",
+          "tool": "Wizardawn",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "cc3",
+          "tool": "Campaign Cartographer",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "clip-studio-paint",
+          "tool": "Clip Studio Paint",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "coreldraw",
+          "tool": "CorelDRAW",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "geoffao-solocanvas",
+          "tool": "SoloCanvas",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled (mapeditor.org)",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "phairos-studio",
+          "tool": "Phairos Studio",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        },
+        {
+          "tool_id": "zsviczian-obsidian-excalidraw",
+          "tool": "Excalidraw for Obsidian",
+          "pairs": 1,
+          "min": 5,
+          "max": 15
+        }
+      ]
+    },
+    "2026-05": {
+      "baseline_pairs": 8,
+      "all_pairs": 21,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 2,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "fracterra-wilbur",
+          "tool": "Wilbur",
+          "pairs": 1,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 1,
+          "min": 3,
+          "max": 4
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 3,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "clip-studio-paint",
+          "tool": "Clip Studio Paint",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "fracterra-wilbur",
+          "tool": "Wilbur",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "hextml",
+          "tool": "Hextml",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "krita",
+          "tool": "Krita",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "mb-bastionland-tools",
+          "tool": "The Tool — Realm Maker",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "sketchbook-pro",
+          "tool": "Sketchbook Pro",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "tabletop-simulator",
+          "tool": "Tabletop Simulator",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        }
+      ]
+    },
+    "2026-06": {
+      "baseline_pairs": 5,
+      "all_pairs": 8,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 2,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "coreldraw",
+          "tool": "CorelDRAW",
+          "pairs": 1,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 2,
+          "max": 4
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 2,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 2,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "coreldraw",
+          "tool": "CorelDRAW",
+          "pairs": 1,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "tool_id": "sketchbook-pro",
+          "tool": "Sketchbook Pro",
+          "pairs": 1,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 1,
+          "min": 3,
+          "max": 6
+        }
+      ]
+    },
+    "2026-07": {
+      "baseline_pairs": 11,
+      "all_pairs": 20,
+      "baseline_owner_pairs": 1,
+      "expanded_owner_pairs": 1,
+      "baseline_ranks": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 2,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "hexcrawl-ru",
+          "tool": "HexCrawl.ru",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "hextml",
+          "tool": "Hextml",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "hexwander",
+          "tool": "HexWander",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 1,
+          "min": 2,
+          "max": 10
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 3,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 3,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "foundry-vtt",
+          "tool": "Foundry Virtual Tabletop",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "hexcrawl-ru",
+          "tool": "HexCrawl.ru",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "hextml",
+          "tool": "Hextml",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "hexwander",
+          "tool": "HexWander",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "inkscape",
+          "tool": "Inkscape",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "nortantis",
+          "tool": "Nortantis",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 5,
+          "max": 14
+        }
+      ]
+    },
+    "2026-08": {
+      "baseline_pairs": 11,
+      "all_pairs": 18,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 1,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "tool_id": "hexxmap-colling",
+          "tool": "Hexxmap",
+          "pairs": 1,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 1,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "tool_id": "qgis",
+          "tool": "QGIS",
+          "pairs": 1,
+          "min": 2,
+          "max": 8
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 2,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 2,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "hexroll",
+          "tool": "HEXROLL",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "hexxmap-colling",
+          "tool": "Hexxmap",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "procreate",
+          "tool": "Procreate",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "qgis",
+          "tool": "QGIS",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "tool_id": "xournalpp",
+          "tool": "Xournal++",
+          "pairs": 1,
+          "min": 4,
+          "max": 12
+        }
+      ]
+    },
+    "2026-09": {
+      "baseline_pairs": 13,
+      "all_pairs": 17,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 2,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "tool_id": "hexer",
+          "tool": "Hexer",
+          "pairs": 2,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 1,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "tool_id": "excalidraw",
+          "tool": "Excalidraw",
+          "pairs": 1,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "tool_id": "google-slides",
+          "tool": "Google Slides",
+          "pairs": 1,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "tool_id": "zsviczian-obsidian-excalidraw",
+          "tool": "Excalidraw for Obsidian",
+          "pairs": 1,
+          "min": 4,
+          "max": 9
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "hexer",
+          "tool": "Hexer",
+          "pairs": 3,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 2,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "tool_id": "aseprite",
+          "tool": "Aseprite",
+          "pairs": 1,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "tool_id": "excalidraw",
+          "tool": "Excalidraw",
+          "pairs": 1,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "tool_id": "google-slides",
+          "tool": "Google Slides",
+          "pairs": 1,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "tool_id": "photoshop",
+          "tool": "Adobe Photoshop",
+          "pairs": 1,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "tool_id": "zsviczian-obsidian-excalidraw",
+          "tool": "Excalidraw for Obsidian",
+          "pairs": 1,
+          "min": 5,
+          "max": 10
+        }
+      ]
+    },
+    "2026-10": {
+      "baseline_pairs": 8,
+      "all_pairs": 18,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 2,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 1,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "tool_id": "hexmap-world-creator",
+          "tool": "Hexmap World Creator",
+          "pairs": 1,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "tool_id": "hexxmap-colling",
+          "tool": "Hexxmap",
+          "pairs": 1,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 1,
+          "min": 2,
+          "max": 7
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "azgaar",
+          "tool": "Azgaar’s Fantasy Map Generator",
+          "pairs": 2,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 2,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 2,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "tool_id": "affinity-family",
+          "tool": "Affinity (Designer, Photo, Affinity)",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "anthropic-claude",
+          "tool": "Claude (Anthropic)",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "foundry-vtt",
+          "tool": "Foundry Virtual Tabletop",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "hex-kit",
+          "tool": "Hex Kit",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "hexmap-world-creator",
+          "tool": "Hexmap World Creator",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "hexxmap-colling",
+          "tool": "Hexxmap",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        },
+        {
+          "tool_id": "mapeditor-tiled",
+          "tool": "Tiled (mapeditor.org)",
+          "pairs": 1,
+          "min": 5,
+          "max": 13
+        }
+      ]
+    },
+    "2026-11": {
+      "baseline_pairs": 7,
+      "all_pairs": 19,
+      "baseline_owner_pairs": 0,
+      "expanded_owner_pairs": 0,
+      "baseline_ranks": [
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "tool_id": "hexer",
+          "tool": "Hexer",
+          "pairs": 1,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "tool_id": "hexomap-bartdebruin",
+          "tool": "Hexomap",
+          "pairs": 1,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 1,
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "expanded_ranks": [
+        {
+          "tool_id": "confluence-chronicles",
+          "tool": "Confluence Chronicles — Hex Map Editor",
+          "pairs": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "tool_id": "worldographer",
+          "tool": "Worldographer",
+          "pairs": 3,
+          "min": 2,
+          "max": 2
+        },
+        {
+          "tool_id": "augur-hexlands",
+          "tool": "Augur: Hexlands",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "dungeondraft",
+          "tool": "Dungeondraft",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "dungeondraft-custom-snap-mod",
+          "tool": "Custom Snap Mod (Dungeondraft)",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "gimp",
+          "tool": "GIMP",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "hexer",
+          "tool": "Hexer",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "hexfriend",
+          "tool": "Hexfriend",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "hexomap-bartdebruin",
+          "tool": "Hexomap",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "inkarnate",
+          "tool": "Inkarnate",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "krita",
+          "tool": "Krita",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "paint-net",
+          "tool": "Paint.NET",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "wonderdraft",
+          "tool": "Wonderdraft",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        },
+        {
+          "tool_id": "wwn-world-builder-stories-with-dice",
+          "tool": "WWN World Builder",
+          "pairs": 1,
+          "min": 3,
+          "max": 14
+        }
+      ]
+    }
+  }
+}
