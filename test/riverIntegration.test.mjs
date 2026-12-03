@@ -346,6 +346,7 @@ test('the Classic lake continuation sends the same path and terrain to the stand
   h.setWindow({alert:message => assert.fail(message)});
   await h.render().handleImportJson({target:{files:[{text:raw}],value:'file'}});
   h.render().setGenSizeCategory('locality');
+  h.render().setGenCoastal('auto');
   h.render().generateAt({q:4,r:-6});
   const app = h.render();
   assert.equal(app.regions.length, 7);
