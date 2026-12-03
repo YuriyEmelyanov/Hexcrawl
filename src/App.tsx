@@ -1,7 +1,11 @@
 import {
-  candidateTouchesRoadEndpoint, getConnectedSeaComponent, getConnectedSeaComponents,
+  getNonSolitarySeaHexKeys, mergeAdjacentLakeIds, prepareTractRegionWater,
+  prepareRegularRegionWaterTerrain, prepareRegularRegionWater
+} from './regionWater';
+import {
+  candidateTouchesRoadEndpoint, getConnectedSeaComponent,
   getRiverSeaHeightViolation, getSeaEdgeKeysFromSeaKeys, getSeaVertexKeysFromSeaKeys,
-  hexTouchesLake, resolveRegionShoreline, seaHexTouchesAnyRiverMouth, seaHexTouchesRiverMouth
+  hexTouchesLake, resolveRegionShoreline, seaHexTouchesRiverMouth
 } from './regionShoreline';
 import { beginRegularRegionGrowth, getRegionSizeCategory, getSeaHexKeysWithout, prepareRegularRegionGeometry, regionCenterCandidates } from './regionFootprint';
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
@@ -684,62 +688,6 @@ function removeSeaOverridesForCandidateHexes(
   }
   return next ?? hexTerrainByKey;
 }
-// Морские гексы без единого морского соседа — одиночные артефакты. Реки об них спотыкаются
-// (non_mouth_vertex_sea), хотя по сути такого моря быть не должно. Для проверок реки-vs-море
-// их игнорируем, а на коммите лечим (удаляем). Так старые артефакты не блокируют генерацию.
-function getSolitarySeaHexKeys(seaKeys: Set<string>): Set<string> {
-  const solitary = new Set<string>();
-  for (const key of seaKeys) {
-    if (!getHexNeighbors(parseHexKey(key)).some((neighbor) => seaKeys.has(hexKey(neighbor)))) solitary.add(key);
-  }
-  return solitary;
-}
-function getNonSolitarySeaHexKeys(hexTerrainByKey: Map<string, HexTerrainData>): Set<string> {
-  const seaKeys = getSeaHexKeys(hexTerrainByKey);
-  const solitary = getSolitarySeaHexKeys(seaKeys);
-  if (solitary.size === 0) return seaKeys;
-  const result = new Set<string>();
-  for (const key of seaKeys) if (!solitary.has(key)) result.add(key);
-  return result;
-}
-
-function convertLandlockedSeaComponentsToLakes(
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  regions: Region[],
-  firstLakeId: number
-): { terrainByKey: Map<string, HexTerrainData>; nextLakeId: number } {
-  const seaKeys = getSeaHexKeys(hexTerrainByKey);
-  if (seaKeys.size === 0) return { terrainByKey: hexTerrainByKey, nextLakeId: firstLakeId };
-
-  const landKeys = new Set<string>();
-  for (const region of regions) for (const hex of region.hexes) landKeys.add(hexKey(hex));
-
-  let next: Map<string, HexTerrainData> | null = null;
-  let lakeIdCursor = firstLakeId;
-  for (const component of getConnectedSeaComponents(seaKeys)) {
-    let isFullyEnclosedByLand = true;
-    for (const key of component) {
-      for (const neighbor of getHexNeighbors(parseHexKey(key))) {
-        const neighborKey = hexKey(neighbor);
-        if (component.has(neighborKey)) continue;
-        if (!landKeys.has(neighborKey)) {
-          isFullyEnclosedByLand = false;
-          break;
-        }
-      }
-      if (!isFullyEnclosedByLand) break;
-    }
-
-    if (!isFullyEnclosedByLand) continue;
-    if (!next) next = new Map(hexTerrainByKey);
-    const lakeId = lakeIdCursor;
-    lakeIdCursor += 1;
-    for (const key of component) next.set(key, { terrainOverride: 'lake', lakeId });
-  }
-
-  return { terrainByKey: next ?? hexTerrainByKey, nextLakeId: lakeIdCursor };
-}
-
 function getBoundaryHexes(region: Region): AxialHex[] {
   const regionKeys = new Set(region.hexes.map(hexKey));
   return region.hexes.filter((h) => getHexNeighbors(h).some((n) => !regionKeys.has(hexKey(n))));
@@ -4864,53 +4812,6 @@ function mergeRiversWithConnectorImpl(
 }
 const mergeRiversWithConnector = __profiled('  ↳ mergeRiversWithConnector', mergeRiversWithConnectorImpl);
 
-
-function mergeAdjacentLakeIds(terrainMap: Map<string, HexTerrainData>): void {
-  const lakeKeys = Array.from(terrainMap.entries())
-    .filter(([, terrain]) => terrain.terrainOverride === 'lake' && terrain.lakeId !== undefined)
-    .map(([key]) => key);
-  if (lakeKeys.length < 2) return;
-
-  const parent = new Map<number, number>();
-  const find = (lakeId: number): number => {
-    const currentParent = parent.get(lakeId) ?? lakeId;
-    if (currentParent === lakeId) {
-      parent.set(lakeId, lakeId);
-      return lakeId;
-    }
-    const root = find(currentParent);
-    parent.set(lakeId, root);
-    return root;
-  };
-  const union = (leftLakeId: number, rightLakeId: number): void => {
-    const leftRoot = find(leftLakeId);
-    const rightRoot = find(rightLakeId);
-    if (leftRoot === rightRoot) return;
-    const mergedRoot = Math.min(leftRoot, rightRoot);
-    const mergedChild = Math.max(leftRoot, rightRoot);
-    parent.set(mergedChild, mergedRoot);
-    parent.set(mergedRoot, mergedRoot);
-  };
-
-  for (const key of lakeKeys) {
-    const terrain = terrainMap.get(key);
-    if (terrain?.terrainOverride !== 'lake' || terrain.lakeId === undefined) continue;
-    find(terrain.lakeId);
-
-    for (const neighbor of getHexNeighbors(parseHexKey(key))) {
-      const neighborTerrain = terrainMap.get(hexKey(neighbor));
-      if (neighborTerrain?.terrainOverride !== 'lake' || neighborTerrain.lakeId === undefined) continue;
-      union(terrain.lakeId, neighborTerrain.lakeId);
-    }
-  }
-
-  for (const key of lakeKeys) {
-    const terrain = terrainMap.get(key);
-    if (terrain?.terrainOverride !== 'lake' || terrain.lakeId === undefined) continue;
-    const mergedLakeId = find(terrain.lakeId);
-    if (terrain.lakeId !== mergedLakeId) terrainMap.set(key, { ...terrain, lakeId: mergedLakeId });
-  }
-}
 
 function getHexCenterDistanceToVertex(hex: AxialHex, vertex: RiverVertex): number {
   const center = toPixel(hex.q, hex.r);
@@ -12146,30 +12047,8 @@ export function App() {
       Array.from(finalSeaKeys).filter((key) => !existingSeaKeys.has(key))
     );
     const finalCandidateHexes = getCandidateHexes(finalRegions.flatMap((region) => region.hexes), finalSeaKeys);
-    const nextLakeIdAfterLandlockedSea = (() => {
-      const terrainForLandlockedSeaCheck = new Map(tractTerrain);
-      for (const regionKey of regionKeySet) terrainForLandlockedSeaCheck.delete(regionKey);
-      for (const key of finalSeaKeys) terrainForLandlockedSeaCheck.set(key, { terrainOverride: 'sea' });
-      return convertLandlockedSeaComponentsToLakes(
-        terrainForLandlockedSeaCheck,
-        finalRegions,
-        getNextLakeIdFromTerrain(terrainForLandlockedSeaCheck)
-      ).nextLakeId;
-    })();
-
-    const finalHexTerrainByKey = (() => {
-      let next = new Map(tractTerrain);
-      // Новый fallback-регион всегда становится сушей: очищаем старые terrain override
-      // у всех его гексов перед записью актуального моря.
-      for (const regionKey of regionKeySet) if (next.get(regionKey)?.terrainOverride !== 'lake') next.delete(regionKey);
-      for (const key of finalSeaKeys) next.set(key, { terrainOverride: 'sea' });
-      next = convertLandlockedSeaComponentsToLakes(
-        next,
-        finalRegions,
-        getNextLakeIdFromTerrain(next)
-      ).terrainByKey;
-      return next;
-    })();
+    const { terrainByKey: finalHexTerrainByKey, nextLakeId: nextLakeIdAfterLandlockedSea } =
+      prepareTractRegionWater(tractTerrain, regionKeySet, finalSeaKeys, finalRegions);
     generationProgress.stage = 'tract_river_endpoints';
     let completed = completeRegionRiverEnds(riversAfterTractGeneration, rivers, tractRegion,
       finalRegions, finalCandidateHexes, finalHexTerrainByKey, candidateHexes, accepted.hexTerrainByKey, recoveryClosedEnds(anchorHex));
@@ -12756,45 +12635,10 @@ export function App() {
         continue;
       }
 
-      const modelTerrain = (() => {
-        let next = new Map(nextHexTerrainByKeyPreview);
-        // Перед финальной записью состояния новый регион всегда удаляется из
-        // старого моря/override-данных, затем записывается только актуальное море.
-        const finalRegionKeySet = new Set(finalRegionAfterLandPockets.hexes.map(hexKey));
-        for (const regionKey of finalRegionKeySet) {
-          const terrain = next.get(regionKey);
-          if (terrain?.terrainOverride === 'lake') continue;
-          next.delete(regionKey);
-        }
-        for (const key of finalSeaKeysToWrite) {
-          if (!finalRegionKeySet.has(key)) next.set(key, { terrainOverride: 'sea' });
-        }
-        const landlockedSeaResult = convertLandlockedSeaComponentsToLakes(
-          next,
-          [...regions, finalRegionAfterLandPockets],
-          Math.max(computedNextLakeId, getNextLakeIdFromTerrain(next))
-        );
-        next = landlockedSeaResult.terrainByKey;
-        // BR-004: озеро, соседствующее с морем, удаляется (гекс возвращается к биому региона).
-        // Запускаем при наличии ЛЮБОГО моря (включая существующее), а не только когда регион
-        // добавил новое море — иначе озеро в кармане у старого моря оставалось у берега.
-        const seaSet = getSeaHexKeys(next);
-        if (seaSet.size > 0) {
-          for (const [key, terrain] of next) {
-            if (terrain.terrainOverride !== 'lake') continue;
-            const touchesSea = getHexNeighbors(parseHexKey(key)).some((n) => seaSet.has(hexKey(n)));
-            if (touchesSea) next.delete(key);
-          }
-        }
-        // Лечение одиночного моря: морской гекс без морских соседей обычно артефакт,
-        // но одиночный гекс у устья — валидный однотайловый прибрежный выход реки.
-        for (const key of getSolitarySeaHexKeys(getSeaHexKeys(next))) {
-          if (seaHexTouchesAnyRiverMouth(parseHexKey(key), riversWithDeltas)) continue;
-          next.delete(key);
-        }
-        mergeAdjacentLakeIds(next);
-        return next;
-      })();
+      const modelTerrain = prepareRegularRegionWater(
+        nextHexTerrainByKeyPreview, finalRegionAfterLandPockets, finalSeaKeysToWrite,
+        [...regions, finalRegionAfterLandPockets], computedNextLakeId, riversWithDeltas
+      );
       generationProgress.stage = 'river_model';
       const modelResult = completeRegionRiverEnds(
         riversWithDeltas, rivers, finalRegionAfterLandPockets,
@@ -12853,23 +12697,9 @@ export function App() {
         }, rng)
       };
       const finalRegions = [...regions, assignWoodlandStyle(finalRegionWithPoiKinds, regions, biomeOverrideByHexKey)];
-      const nextLakeIdAfterLandlockedSea = (() => {
-        const terrainForLandlockedSeaCheck = new Map(nextHexTerrainByKeyPreview);
-        const finalRegionKeySet = new Set(finalRegionWithPoiKinds.hexes.map(hexKey));
-        for (const regionKey of finalRegionKeySet) {
-          const terrain = terrainForLandlockedSeaCheck.get(regionKey);
-          if (terrain?.terrainOverride === 'lake') continue;
-          terrainForLandlockedSeaCheck.delete(regionKey);
-        }
-        for (const key of finalSeaKeysToWrite) {
-          if (!finalRegionKeySet.has(key)) terrainForLandlockedSeaCheck.set(key, { terrainOverride: 'sea' });
-        }
-        return convertLandlockedSeaComponentsToLakes(
-          terrainForLandlockedSeaCheck,
-          finalRegions,
-          Math.max(computedNextLakeId, getNextLakeIdFromTerrain(terrainForLandlockedSeaCheck))
-        ).nextLakeId;
-      })();
+      const nextLakeIdAfterLandlockedSea = prepareRegularRegionWaterTerrain(
+        nextHexTerrainByKeyPreview, finalRegionWithPoiKinds, finalSeaKeysToWrite, finalRegions, computedNextLakeId
+      ).nextLakeId;
 
       if (options.mode === 'mythic') {
         const full = buildRegionRiverNetwork(riversWithDeltas, [], finalRegions, finalCandidateHexes, finalHexTerrainByKey, true);

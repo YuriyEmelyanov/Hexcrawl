@@ -72,9 +72,10 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   const diagnostics = { exports: {} };
   let regionDocument;
   let regionFootprint;
+  let regionWater;
   const context = vm.createContext({ module, exports: module.exports, Math: seededMath, Map, Set, JSON, crypto: {getRandomValues(a){ a[0]=seed >>> 0; return a; }},
     console: Object.fromEntries(['log', 'warn', 'error'].map(level => [level, (...args) => logs.push({ level, args })])),
-    require: name => name === './regionDocument' ? regionDocument : name === './regionFootprint' ? regionFootprint : name === './regionTrials' ? loadMode(new URL('../../src/regionTrials.ts', import.meta.url)) : name==='./rendering/LakeWater'?{LakeWater:()=>null}:name==='./RefinedGeographyArtwork'?{RefinedGeographyArtwork:()=>null,RefinedLakeWater:()=>null}:name==='./OneMileArtwork'?{OneMileArtwork:()=>null}:name==='./OneMilePanel'?{OneMilePanel:()=>null}:name==='./MapWorldInfo'?{MapWorldInfo:()=>null}:name==='./CrowsVillageInfo'?{CrowsVillageInfo:()=>null}:name==='./tags/TagRow'?{TagRow:()=>null}:name==='./tags/KnaveContentRow'?{KnaveContentRow:()=>null}: (name.startsWith('./modes/') || name.startsWith('./rendering/') || name.startsWith('./tags/') || name === './worldRandom' || name === './saveValidation' || name === './manualWater' || name === './knaveClassic' || name === './seaIdentity' || name === './manualRivers' || name === './manualRiverGeometry' || name === './manualRiverDependencies') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name === './generationDiagnostics' ? diagnostics.exports : name === 'react' ? hooks : localRequire(name.startsWith('./') ? `${name}.ts` : name),
+    require: name => name === './regionDocument' ? regionDocument : name === './regionWater' ? regionWater : name === './regionFootprint' ? regionFootprint : name === './regionTrials' ? loadMode(new URL('../../src/regionTrials.ts', import.meta.url)) : name==='./rendering/LakeWater'?{LakeWater:()=>null}:name==='./RefinedGeographyArtwork'?{RefinedGeographyArtwork:()=>null,RefinedLakeWater:()=>null}:name==='./OneMileArtwork'?{OneMileArtwork:()=>null}:name==='./OneMilePanel'?{OneMilePanel:()=>null}:name==='./MapWorldInfo'?{MapWorldInfo:()=>null}:name==='./CrowsVillageInfo'?{CrowsVillageInfo:()=>null}:name==='./tags/TagRow'?{TagRow:()=>null}:name==='./tags/KnaveContentRow'?{KnaveContentRow:()=>null}: (name.startsWith('./modes/') || name.startsWith('./rendering/') || name.startsWith('./tags/') || name === './worldRandom' || name === './saveValidation' || name === './manualWater' || name === './knaveClassic' || name === './seaIdentity' || name === './manualRivers' || name === './manualRiverGeometry' || name === './manualRiverDependencies') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name === './generationDiagnostics' ? diagnostics.exports : name === 'react' ? hooks : localRequire(name.startsWith('./') ? `${name}.ts` : name),
     performance, TextEncoder, TextDecoder, URLSearchParams, structuredClone, setTimeout, clearTimeout, window: { location: { search } }
   });
   const modeCache = new Map();
@@ -94,6 +95,15 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
             const original = chooseRegionCenter;
             chooseRegionCenter = replacement;
             return () => { chooseRegionCenter = original; };
+          };
+        `;
+      }
+      if (url.pathname.endsWith('/regionWater.ts')) {
+        code += `
+          exports.replaceLandlockedSeaConversion = replacement => {
+            const original = convertLandlockedSeaComponentsToLakes;
+            convertLandlockedSeaComponentsToLakes = replacement;
+            return () => { convertLandlockedSeaComponentsToLakes = original; };
           };
         `;
       }
@@ -123,6 +133,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   }
   regionDocument = loadMode(new URL('../../src/regionDocument.ts', import.meta.url));
   regionFootprint = loadMode(new URL('../../src/regionFootprint.ts', import.meta.url));
+  regionWater = loadMode(new URL('../../src/regionWater.ts', import.meta.url));
   if (onPrepareRegionDocument) {
     const prepare = regionDocument.prepareGeneratedRegionDocument;
     regionDocument.prepareGeneratedRegionDocument = (...args) => {
@@ -156,6 +167,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
     setWindow(value) { context.window={...windowDefaults,...value}; },
     injectFunction(name, replacement) {
       if (name === 'chooseRegionCenter') return regionFootprint.replaceCenterSearch(replacement);
+      if (name === 'convertLandlockedSeaComponentsToLakes') return regionWater.replaceLandlockedSeaConversion(replacement);
       const restoreStep = regionDocument.replaceDocumentStep(name,replacement);
       if (Object.hasOwn(regionDocument,name)) {
         const original = regionDocument[name];
