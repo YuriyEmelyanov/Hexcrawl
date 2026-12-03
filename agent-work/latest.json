@@ -177,7 +177,7 @@
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T22:11:17Z",
+      "checked_at": "2026-12-03T22:11:42Z",
       "is_enabled": true,
       "error": null
     },
@@ -23380,7 +23380,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-03T22:03:21Z",
-    "completed_at": "2026-12-03T22:11:17Z",
+    "completed_at": "2026-12-03T22:11:42Z",
     "stages": [
       {
         "task_id": "HX-BL-065",
@@ -23424,10 +23424,50 @@
       }
     ],
     "next": {
-      "task_id": "HX-BL-080",
-      "role": null,
-      "step": "Разбить механику Crows на игровые этапы и согласовать объём первого. Этапы VTT Crows планируются после выпуска чата и кубов HX-BL-079."
-    }
+      "task_id": "HX-BL-070",
+      "role": "owner",
+      "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+      "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
+      "production_integration_finding_ref": "agent-work/evidence/HX-BL-070/2026-12-03-PR529-main-33200307-conflicts.json"
+    },
+    "pending_owner_routes": [
+      {
+        "task_id": "HX-BL-065",
+        "role": "owner",
+        "step": "Ожидается решение DELTA-AUTO-Q01 о границе работы, затем аналитик зафиксирует план подтверждения автоматической дельты.",
+        "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json"
+      },
+      {
+        "task_id": "HX-BL-068",
+        "role": "owner",
+        "step": "Лично проверить PR №532 на приватном стенде. Для публичного выпуска точного совместимого пакета с PR №531 потребуется отдельное разрешение.",
+        "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX068-private-stand-owner.json"
+      },
+      {
+        "task_id": "HX-BL-070",
+        "role": "owner",
+        "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
+      },
+      {
+        "task_id": "HX-BL-071",
+        "role": "owner",
+        "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
+      },
+      {
+        "task_id": "HX-BL-075",
+        "role": "owner",
+        "step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
+        "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json"
+      },
+      {
+        "task_id": "HX-BL-079",
+        "role": "owner",
+        "step": "Решения владельца по CHAT-Q01–Q04, затем чистовая спецификация и проверка возможности эфемерной доставки в действующем окружении.",
+        "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX079-chat-dice-070330-owner.json"
+      }
+    ]
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
