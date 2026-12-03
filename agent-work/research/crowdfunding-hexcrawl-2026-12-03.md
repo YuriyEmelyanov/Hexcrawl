@@ -173,3 +173,7 @@ The Lantern подтверждён как соло-НРИ с постепенн�
 ### CrowdRepublic × 2023
 
 Зафиксирован исходный сбор Zaibatsu с 192 участниками и 446 800 ₽. Гексовый регион в проверенном корпусе не установлен. Кориолис относится к 2017, Кольцо Всевластья 2e к 2025. [Свидетельства и границы](crowdfunding/crowdrepublic-2023-2026-12-03.json).
+
+### Kickstarter × 2022
+
+Подтверждены Gods of the Forbidden North, Orbital Debris, физический Hexcrawl Toolbox и Ylera Valley. Pixen Intrigue перенесён за пределы строгого среза из-за масштаба форта. Исходная Bloodmarch датирована 2021 годом. [Свидетельства и границы](crowdfunding/kickstarter-2022-2026-12-03.json).
