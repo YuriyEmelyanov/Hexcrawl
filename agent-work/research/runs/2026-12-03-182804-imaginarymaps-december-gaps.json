@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-182804-imaginarymaps-december-gaps",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/imaginarymaps — девять декабрьских интервалов",
+  "base_sha": "05236cfa6c0e621e7c7740ec5389f229b56ae88e",
+  "launch_started_at": "2026-12-03T18:28:04Z",
+  "recorded_at": "2026-12-03T18:36:16Z",
+  "last_successful_step": "Scoped UTC archive reconciliation and screening",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile both search orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10008 milliseconds",
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "stop_reason": "Unmatched or unavailable archive ranges remain for exact continuation",
+  "cause_status": "unknown",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-imaginarymaps-december-gaps-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-imaginarymaps-december-gaps.json",
+  "changes": [
+    {
+      "community": "imaginarymaps",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 18225,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1765718842,
+          "to_epoch_exclusive": 1765718932
+        },
+        {
+          "from_epoch": 1765718932,
+          "to_epoch_exclusive": 1765719000
+        },
+        {
+          "from_epoch": 1766532780,
+          "to_epoch_exclusive": 1766532870
+        },
+        {
+          "from_epoch": 1766532870,
+          "to_epoch_exclusive": 1766532960
+        },
+        {
+          "from_epoch": 1766532960,
+          "to_epoch_exclusive": 1766533050
+        },
+        {
+          "from_epoch": 1766533050,
+          "to_epoch_exclusive": 1766533140
+        },
+        {
+          "from_epoch": 1766533140,
+          "to_epoch_exclusive": 1766533230
+        },
+        {
+          "from_epoch": 1766533320,
+          "to_epoch_exclusive": 1766533410
+        },
+        {
+          "from_epoch": 1766533500,
+          "to_epoch_exclusive": 1766533590
+        },
+        {
+          "from_epoch": 1766533590,
+          "to_epoch_exclusive": 1766533680
+        },
+        {
+          "from_epoch": 1766533860,
+          "to_epoch_exclusive": 1766533950
+        },
+        {
+          "from_epoch": 1766533950,
+          "to_epoch_exclusive": 1766534040
+        },
+        {
+          "from_epoch": 1766566440,
+          "to_epoch_exclusive": 1766566530
+        },
+        {
+          "from_epoch": 1766566530,
+          "to_epoch_exclusive": 1766566620
+        },
+        {
+          "from_epoch": 1766687670,
+          "to_epoch_exclusive": 1766687760
+        },
+        {
+          "from_epoch": 1766688120,
+          "to_epoch_exclusive": 1766688210
+        },
+        {
+          "from_epoch": 1766688210,
+          "to_epoch_exclusive": 1766688300
+        },
+        {
+          "from_epoch": 1766688660,
+          "to_epoch_exclusive": 1766688750
+        },
+        {
+          "from_epoch": 1766688750,
+          "to_epoch_exclusive": 1766688840
+        },
+        {
+          "from_epoch": 1766755620,
+          "to_epoch_exclusive": 1766755710
+        },
+        {
+          "from_epoch": 1766755710,
+          "to_epoch_exclusive": 1766755800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 222,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "next": {
+    "subreddit": "Roll20",
+    "selection": "January comment microgaps with earlier cached bidirectional responses, followed by April post gaps."
+  },
+  "needs_owner_action": false
+}
