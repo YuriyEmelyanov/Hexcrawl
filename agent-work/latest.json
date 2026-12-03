@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать исключение COAST-R02a в PR №531: построить один сухой гекс с POI на единственном выходе дороги и продлить дорогу к нему. Проверить COAST-AC02b, компактность, отсутствие пустот и сохранность карты. Затем передать новый SHA на независимую проверку.",
+  "next_step": "После зелёного Check независимо принять c492df8c по COAST-AC02a/b и COAST-AC05, повторить ход с дорогой на карте и проверить весь пакет PR №531, включая оценку до согласования выпуска.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T09:11:49.908Z",
+      "checked_at": "2026-12-03T09:20:06.940Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T09:19:13.369Z",
+      "checked_at": "2026-12-03T09:26:12.832Z",
       "is_enabled": true,
       "error": null
     },
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-programmer-HX068-ci-one-mile-085750.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX064-road-destination-085750.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-HX064-sea-road-land-poi-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-road-destination-085750-review.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23443,23 +23443,29 @@
         "role": "programmer",
         "result_ref": "agent-work/results/2026-12-03-programmer-HX068-ci-one-mile-085750.json",
         "result_sha": "1b374b82457d75e913ddc480b656d50a8f347882"
+      },
+      {
+        "task_id": "HX-BL-064",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX064-road-destination-085750.json",
+        "result_sha": "5a500349313ba93f1bdfbf3d7dffb0548dfb1be1"
       }
     ],
     "next": {
       "task_id": "HX-BL-064",
-      "role": "programmer",
-      "step": "Реализовать исключение COAST-R02a в PR №531: построить один сухой гекс с POI на единственном выходе дороги и продлить дорогу к нему. Проверить COAST-AC02b, компактность, отсутствие пустот и сохранность карты. Затем передать новый SHA на независимую проверку.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-HX064-sea-road-land-poi-programmer.json"
+      "role": "reviewer",
+      "step": "После зелёного Check независимо принять c492df8c по COAST-AC02a/b и COAST-AC05, повторить ход с дорогой на карте и проверить весь пакет PR №531, включая оценку до согласования выпуска.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-road-destination-085750-review.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T09:11:49.908Z",
+        "checked_at": "2026-12-03T09:20:06.940Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T09:19:13.369Z",
+        "checked_at": "2026-12-03T09:26:12.832Z",
         "is_enabled": true,
         "error": null
       },
@@ -23875,26 +23881,5 @@
     "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923",
     "next_role": "reviewer",
     "release_authorized": false
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-064",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX064-road-destination-085750",
-    "stage_id": "MARINE-F1-road-destination",
-    "branch": "agent/hx064-coastal-growth-f1",
-    "head_sha": "3e09348027d577755456c68ba289cb432bcbf058",
-    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-    "pr": 531,
-    "handoff_ref": "agent-work/handoffs/2026-12-03-HX064-sea-road-land-poi-programmer.json",
-    "scope": "Реализовать согласованное исключение COAST-R02a: один сухой гекс с POI на единственном выходе и продление существующей дороги.",
-    "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-sea-road-land-poi.json",
-    "generation": 1940,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX064-road-destination-085750.json",
-    "started_at": "2026-12-03T09:20:18.004Z",
-    "acquired_at": "2026-12-03T09:20:18.004Z",
-    "heartbeat_at": "2026-12-03T09:20:18.004Z",
-    "dispatch_started_at": "2026-12-03T08:57:50Z",
-    "status": "active",
-    "execution_running": true
   }
 }
