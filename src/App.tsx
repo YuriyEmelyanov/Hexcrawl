@@ -3197,7 +3197,20 @@ type GreatLakeMerge = { choice: LakeMergeChoice; waterKeys: string[]; losses: Wa
 
 function prepareGreatLake(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize, mergeKeep?: number
-): MapSnapshot | GreatLakeMerge | 'sea_contact' | null {
+) {
+  const proposal = prepareGreatLakeAttempt(before,anchor,seed,category,mergeKeep);
+  if (proposal !== 'river_conflict' || mergeKeep !== undefined) return proposal;
+  // A single bounded retry can preserve a compatible neighbouring lake
+  // without changing its accepted channel or the pending merge identity.
+  const protectedVertices = new Set(before.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
+  const retry = prepareGreatLakeAttempt(before,anchor,seed,category,undefined,protectedVertices);
+  return retry && typeof retry !== 'string' && !('choice' in retry) ? retry : proposal;
+}
+
+function prepareGreatLakeAttempt(
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize, mergeKeep?: number,
+  protectedVertices: ReadonlySet<string> = new Set()
+): MapSnapshot | GreatLakeMerge | 'sea_contact' | 'river_conflict' | null {
   const occupied = actualHexKeys(before);
   const anchorKey = hexKey(anchor);
   if (occupied.has(anchorKey) || (!occupied.size && anchorKey !== hexKey(START_HEX))) return null;
@@ -3215,7 +3228,8 @@ function prepareGreatLake(
   }
   const canBuild = (hex: AxialHex) => {
     const key = hexKey(hex);
-    return !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex);
+    return !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
+      (!protectedVertices.size || !getHexCornerPoints(hex).some(vertex=>protectedVertices.has(vertex.key)));
   };
   if (!canBuild(anchor)) return null;
 
@@ -3322,30 +3336,36 @@ function prepareGreatLake(
     ...(identity ? {tags:identity.tags} : {}),
     waterPoiByKey: assignWaterPoiLayer(before.waterPoiByKey, regions, hexTerrainByKey, waterKeys, 'classic', streamsFor(finalGeneration)),
     toponyms: synchronizeToponyms(identity ? identity.retainedNames : before.toponyms, getToponymEntities(regions, rivers, hexTerrainByKey), base.toponymSeed) };
-  if (merge) {
-    // The river paths and their markers are existing map objects. Rebuild only
-    // lake-dependent sectors, then reject an incompatible merge atomically.
+  if (before.rivers.length || map.rivers.length) {
+    // Adding water can change a river's lake contacts even when the basin
+    // retains its only existing identity. Check every proposed transition.
     const oldGeometry = buildManualRiverGeometryContext(before);
     const newGeometry = buildManualRiverGeometryContext(map);
     const lakeChanged = (river: River) => river.vertexPath.some(v => {
       const oldLake = oldGeometry.geometry.lakeByVertex.get(v.key);
       const newLake = newGeometry.geometry.lakeByVertex.get(v.key);
       return oldLake !== newLake ||
-        oldGeometry.geometry.lakeHexCount.get(oldLake ?? '') !== newGeometry.geometry.lakeHexCount.get(newLake ?? '');
+        oldGeometry.geometry.lakeHexCount.get(oldLake ?? '') !== newGeometry.geometry.lakeHexCount.get(newLake ?? '') ||
+        oldGeometry.geometry.openVertices.has(v.key) !== newGeometry.geometry.openVertices.has(v.key);
     });
     const existingIds = new Set(before.rivers.map(river=>river.id));
-    const rebuilt = map.rivers.map(river => existingIds.has(river.id) && lakeChanged(river)
-      ? rebuildRiverWaterSectors(river,newGeometry) as River : river);
-    validateEditedRiverNetwork(before.rivers,rebuilt,newGeometry,oldGeometry);
-    validateEditedRiverDeltas(before.rivers,rebuilt,newGeometry.geometry,oldGeometry.geometry);
-    if (getNewRiverLakeReentryViolation(rebuilt,regions,hexTerrainByKey,before.rivers,before.regions,before.hexTerrainByKey)) return null;
-    const crossings = prepareEditedRiverCrossings(before.rivers,rebuilt,before.roads,before.crossings,
-      (a,b)=>getSharedHexEdgeVertexKeys(a,b)?.sort().join('|'));
-    if (crossings!==before.crossings) return null;
-    const eligibility = riverFeatureEligibility(rebuilt,regions,hexTerrainByKey,map.crossings);
-    if (before.riverFeatures.rapids.some(mark=>mark.state==='on'&&!eligibility.rapid(mark.riverId,mark.edgeKey)) ||
-        before.riverFeatures.waterfalls.some(mark=>mark.state==='on'&&!eligibility.waterfall(mark.vertexKey))) return null;
-    map = {...map,rivers:rebuilt};
+    try {
+      const rebuilt = map.rivers.map(river => existingIds.has(river.id) && lakeChanged(river)
+        ? rebuildRiverWaterSectors(river,newGeometry) as River : river);
+      validateEditedRiverNetwork(before.rivers,rebuilt,newGeometry,oldGeometry);
+      validateEditedRiverDeltas(before.rivers,rebuilt,newGeometry.geometry,oldGeometry.geometry);
+      if (getNewRiverLakeReentryViolation(rebuilt,regions,hexTerrainByKey,before.rivers,before.regions,before.hexTerrainByKey)) return 'river_conflict';
+      const crossings = prepareEditedRiverCrossings(before.rivers,rebuilt,before.roads,before.crossings,
+        (a,b)=>getSharedHexEdgeVertexKeys(a,b)?.sort().join('|'));
+      if (crossings!==before.crossings) return 'river_conflict';
+      const eligibility = riverFeatureEligibility(rebuilt,regions,hexTerrainByKey,map.crossings);
+      if (before.riverFeatures.rapids.some(mark=>mark.state==='on'&&!eligibility.rapid(mark.riverId,mark.edgeKey)) ||
+          before.riverFeatures.waterfalls.some(mark=>mark.state==='on'&&!eligibility.waterfall(mark.vertexKey))) return 'river_conflict';
+      map = {...map,rivers:rebuilt};
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== 'Error') throw error;
+      return 'river_conflict';
+    }
   }
   // A larger freshwater component can change the river graph. Keep old
   // channels only when their combined network and ownership remain valid.
@@ -15750,7 +15770,7 @@ export function App() {
     const {seed,category,choice}=draft.greatLake;
     const selected=draft.edit.mergeKeep?.[choice.key];
     const result=prepareGreatLake(original,parseHexKey(draft.originKey),seed,category,selected);
-    if(!result||result==='sea_contact'||!('choice' in result))throw new WaterEditError('lake_generation');
+    if(!result||typeof result==='string'||!('choice' in result))throw new WaterEditError('lake_generation');
     const geometry={choices:[result.choice],unresolved:selected===undefined?[result.choice]:[]};
     return {map:result.map??original,geometry,sea:{choices:[],unresolved:[]},losses:result.losses,
       smallLakeLosses:[],unresolvedLosses:result.losses.filter(loss=>!draft.options.acceptedLosses?.includes(loss.id)),
@@ -16314,8 +16334,10 @@ export function App() {
       const before = captureDocument();
       try {
         const map = prepareGreatLake(before.map, anchor, seed, genSizeCategory);
-        if (map === 'sea_contact') {
-          setEditError(language === 'ru' ? 'Пресное озеро не может соединяться с морем.' : 'A freshwater lake cannot join the sea.');
+        if (map === 'sea_contact' || map === 'river_conflict') {
+          setEditError(map === 'sea_contact'
+            ? language === 'ru' ? 'Пресное озеро не может соединяться с морем.' : 'A freshwater lake cannot join the sea.'
+            : language === 'ru' ? 'Озеро нарушит течение существующих рек. Карта сохранена.' : 'The lake would disrupt the existing rivers. The map was preserved.');
           setIsSidePanelCollapsed(false);
           return;
         }

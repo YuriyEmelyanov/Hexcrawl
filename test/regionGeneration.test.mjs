@@ -276,3 +276,29 @@ test('Classic Great Lake expands one existing lake and refuses a coastal join at
   assert.deepEqual(read(), coast);
   assert.deepEqual([h.render().undoHistory.length, h.render().redoHistory.length], history);
 });
+
+test('Classic Great Lake rejects a river cycle when expanding a single existing lake', async () => {
+  const h = createGenerationHarness(42);
+  h.render();
+  h.setWindow({ alert: message => { throw Error(message); }, matchMedia: () => ({ matches: false }) });
+  h.injectFunction('readTextFile', async file => file.text);
+  const fixture = await readFile(new URL('fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8');
+  await h.render().handleImportJson({ target: { files: [{ text: fixture }], value: 'fixture' } });
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenCoastal('great_lake');
+  const initial = savedState(h.render());
+  h.render().generateAt({ q: 3, r: -6 });
+  const accepted = savedState(h.render());
+  assert.notEqual(accepted, initial);
+
+  h.render().undoMap();
+  const before = h.render();
+  const history = [before.undoHistory.length, before.redoHistory.length];
+  h.render().generateAt({ q: 3, r: -5 });
+  const refused = h.render();
+  assert.match(refused.editError, /нарушит течение существующих рек/);
+  assert.equal(savedState(refused), initial);
+  assert.deepEqual([refused.undoHistory.length, refused.redoHistory.length], history);
+  refused.redoMap();
+  assert.equal(savedState(h.render()), accepted);
+});
