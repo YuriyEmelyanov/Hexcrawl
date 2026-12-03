@@ -1,0 +1,110 @@
+{
+  "task_id": "HX-BL-068",
+  "run_id": "2026-12-03T160306Z-reviewer-HX068-F2",
+  "role": "reviewer",
+  "launch_started_at": "2026-12-03T16:03:06Z",
+  "claim_ref": "agent-work/claims/2026-12-03T160306Z-reviewer-HX068-F2.json",
+  "pr": 532,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/532",
+  "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
+  "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "tree_sha": "f42c3f88bfe49524d694bd299d1c4a5bd9b91e16",
+  "branch": "agent/hx068-great-lake-f1",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F2.md",
+  "spec_version": "F2",
+  "github_check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47133769445",
+  "technical_verdict": "accepted",
+  "reviewed": true,
+  "owner_acceptance": "pending_private_stand",
+  "publication_authorized": false,
+  "published": false,
+  "main_changed": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/independent-runtime.json",
+    "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/lake-identity.json",
+    "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json"
+  ],
+  "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json",
+  "score_status": "preliminary",
+  "score_model_version": "1.3-rc8",
+  "preliminary_L1_delta": 0.6535947712418301,
+  "score_applied": false,
+  "test_change_summary": {
+    "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+    "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
+    "added": 5,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node regionGeneration",
+    "scenario": "Separate cases for first lake with an island, all-water first lake, archipelago at the upper size, ID preservation with sea refusal, and refusal of an existing river cycle.",
+    "reason": "Distinct acceptance paths and errors on normal user commands. Shared rolling tests in exact PR531 base are reused, and unchanged suite cases were excluded.",
+    "source": "Exact GitHub base→head diff, test declarations and separately reported diagnostic probes."
+  },
+  "known_limits": [
+    "Fresh-world geography and RNG are deterministic separately from the opaque UUIDs allocated by the existing VTT POI layer. Same-document Undo/Redo/import preserve them.",
+    "Full review covers the exact integrated candidate with PR531. This dependency has separate owner acceptance and publication authorization.",
+    "The owner uses a separate private interactive stand for personal acceptance. PR531's private site stays assigned to PR531."
+  ],
+  "next_role": "programmer",
+  "next_step": "Подготовить отдельный приватный интерактивный стенд точного SHA 5234646 для личной приёмки. Сценарий: «Великое озеро» в Classic, seed 281 на размере «Местность» и seed 7 на размере «Земли», затем экспорт PNG/JSON и отмена/повтор. Выпуск решается отдельно после личной приёмки и согласования совместимого пакета с PR №531.",
+  "result_ref": "agent-work/results/2026-12-03T160306Z-reviewer-HX068-F2.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-03T160306Z-reviewer-HX068-F2-private-stand.json",
+  "completed_at": "2026-12-03T16:31:22Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T16:23:23Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T16:31:22Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "independence": {
+    "fresh_reviewer": "lake532review",
+    "verified_source_tree": "f42c3f88bfe49524d694bd299d1c4a5bd9b91e16",
+    "source_manifest": {
+      "matched": 440,
+      "expected": 440,
+      "missing": [],
+      "changed": []
+    },
+    "reviewer_rebuilt": true
+  },
+  "verdict": "accepted_technical_awaiting_owner_private_acceptance",
+  "findings": [],
+  "observations": [
+    {
+      "id": "HX068-F2-PNG-hint",
+      "severity": "cosmetic",
+      "message": "The inherited onboarding message Click Me! appears in the six-water-hex PNG. Water geometry, attribution and island remain visible."
+    }
+  ],
+  "review_coverage": [
+    "GL-AC01 exposed anchor and optional enclosed islands: six water hexes with and without dry cells.",
+    "GL-AC02 original lake ID retained, name, water POI and note preserved, exact river model checks; two-ID selection/cancel/confirm plus no shared edge control.",
+    "GL-AC03 blocked sea and narrow shape preserve RNG, counters, Undo/Redo and document; exact next Mainland move follows untouched control.",
+    "GL-AC04 actual 6, 51 and 60 water budgets and exhaustive 244 weighted draw outcomes with manual edges and shared non-cascading draw.",
+    "GL-AC05 physical PNG inspection, JSON fresh session, exact per-map undo/redo, combined prior coastal and ordinary modes plus 390/1440 refusal."
+  ],
+  "image_source_refs": [
+    "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/lake-f2-281.jpg",
+    "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/lake-f2-7.jpg"
+  ],
+  "recent_queue_change": {
+    "task_id": "HX-BL-070",
+    "pr": 529,
+    "ci": {
+      "head_sha": "1007b2c3dcff40160b3f7d537fb368db49d5aac5",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-12-03T16:26:22Z",
+      "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47148026432"
+    }
+  }
+}
