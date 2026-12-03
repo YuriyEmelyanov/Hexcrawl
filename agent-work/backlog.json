@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T05:38:19.764Z",
+  "updated_at": "2026-12-03T05:52:39.903Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3154,7 +3154,7 @@
       "task_id": "HX-BL-068",
       "title": "Генерация региона «Великое озеро» с островами",
       "proposal_fixture_evidence_ref": "agent-work/evidence/HX-BL-068/proposal-fixture-controls-3858b05.json",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S01-C03.md"
@@ -3173,13 +3173,13 @@
       "acceptance_outline": [
         "В базовом Classic построить регион «Великое озеро» и показать острова, созданные генератором внутри озера без ручного изменения гексов."
       ],
-      "implementation_authorized": false,
+      "implementation_authorized": true,
       "release_authorized": false,
-      "ready_for_development": false,
-      "updated_at": "2026-12-02T21:12:02.914Z",
-      "execution_state": "awaiting_owner_answers",
-      "next_role": "owner",
-      "next_step": "Ожидаются ответы GL-Q01–Q04: точка клика, размер, число островов и поведение у существующего озера.",
+      "ready_for_development": true,
+      "updated_at": "2026-12-03T05:52:39.903Z",
+      "execution_state": "final_spec_ready",
+      "next_role": "programmer",
+      "next_step": "Реализовать «Великое озеро» по F1. Первый сквозной проход — клик, шесть водных гексов, общий с морем алгоритм островов и открытие JSON. Затем проверить слияние, размеры и сохранность.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3286,21 +3286,24 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX068-great-lake-D1-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX068-great-lake-F1-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
-      "open_question_ids": [
-        "GL-Q01",
-        "GL-Q02",
-        "GL-Q03",
-        "GL-Q04"
-      ],
+      "open_question_ids": [],
       "ui_preview_ref": "agent-work/evidence/HX-BL-068/great-lake-D1/preview.json",
       "ui_preview_version": "D1-UI",
       "ui_preview_pending": true,
       "ui_preview_owner": "business_analyst",
-      "result_ref": "agent-work/results/2026-12-02-analyst-HX068-great-lake-D1.json"
+      "result_ref": "agent-work/results/2026-12-02-analyst-HX068-great-lake-D1.json",
+      "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json",
+      "final_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F1.md",
+      "final_spec_version": "F1",
+      "size_evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-hydrolakes-size-calibration.md",
+      "publication_authorized": false,
+      "interview_completed": true,
+      "interview_status": "interview_completed",
+      "ui_preview_responsible": "programmer"
     },
     {
       "task_id": "HX-BL-069",
