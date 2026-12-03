@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-islands-034456",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T03:44:56.247Z",
+  "completed_at": "2026-12-03T03:46:03.336Z",
+  "game_id": "SI",
+  "operation_id": "SI-obs-01",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "SI island identity and 4/3/2 quota",
+    "why": "Next recorded SI frontier; closes a whole source operation without confusing regions with islands.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Source blocker unchanged."
+      },
+      {
+        "task": "SI port",
+        "not_chosen": "Completed and released immediately before this stage."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 100, шаг 3 Envision the Starting Area; с. 103, шаг 4 Build a Seaside Settlement",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, PDF MUH051V200, июнь 2024, EN",
+    "locator": "с. 100, 103",
+    "trigger_or_user_action": "Выбрать ветку акватории и нанести 4/3/2 главных острова плюс отдельные меньшие островки.",
+    "inputs_and_units": {
+      "branch": "Myriads|Margins|Reaches",
+      "main_island_quota": "4|3|2 объекта",
+      "islets": "0..N дополнительных объектов",
+      "geometry": "контуры и координаты каждого острова"
+    },
+    "constraints": [
+      "Не считать административные регионы островами.",
+      "Дополнительные островки не расходуют квоту главных островов.",
+      "Масштаб/гекс-сетка — продуктовая проекция."
+    ],
+    "exact_output": "После save/reopen ровно 4/3/2 объекта с role=main_island; островки имеют отдельные ID/координаты и role=islet, не уменьшая квоту.",
+    "acceptance": [
+      {
+        "given": "Ветка Margins, три главных острова I1–I3 и два островка J1–J2.",
+        "when": "Сохранить и открыть.",
+        "expected": "I1–I3 остаются main_island, J1–J2 islet; квота main=3."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/seaIdentity.ts",
+      "sha": "4e65f346cfcd741e2256c514296e9af2d749ef57",
+      "lines": "3–18, 22–40, 50–87",
+      "finding": "Отдельная устойчивая идентичность реализована для связных морских компонентов, не для островов суши."
+    },
+    {
+      "ref": "src/manualRegions.ts",
+      "sha": "97c413e41eba79f2342b12d6e8d28e22741c7d45",
+      "lines": "7–16, 30–49, 74–110",
+      "finding": "Суша хранится как связные административные регионы; операции меняют высоту/передают гекс. Island identity/role/quota отсутствуют."
+    },
+    {
+      "ref": "src/manualWater.ts",
+      "sha": "40ff56988bad6c7e9a5e94551e1d8ce197f699e0",
+      "lines": "3–12, 33–45, 45–120",
+      "finding": "Редактор меняет land/lake/sea и принадлежность возвращённой суши региону; не создаёт island entity."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "87–121, 145–165",
+      "finding": "Сохранение валидирует regions и sea/lake terrain; полей islandId, islandRole или quota branch нет."
+    }
+  ],
+  "verdict": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "components": {
+      "land_sea_geometry_and_coordinates": "implemented",
+      "save_reopen_of_regions_and_water": "implemented",
+      "stable_island_identity": "not_implemented",
+      "main_vs_islet_role": "not_implemented",
+      "branch_quota_4_3_2": "not_implemented"
+    },
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "География сохраняется, но административный регион не эквивалентен острову. Нет island entity/role/quota.",
+    "recheck_trigger": "Опубликованный SHA с connected-land island registry, stable islandId, role and quota profile."
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}
