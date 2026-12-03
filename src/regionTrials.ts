@@ -1,0 +1,87 @@
+import { getCandidateHexes, getHexNeighbors, getSeaHexKeys, hexKey, parseHexKey, type AxialHex } from './regionGrowth.ts';
+import { getHexCornerPoints, type HexTerrainData, type River } from './regionDocument.ts';
+
+export function createRegionTrialProgress(action: 'add' | 'regenerate' = 'add') {
+  return {
+    attempt: 0, tractAttempt: 0, stage: 'region', lastRejection: null as string | null,
+    fallbackReason: null as string | null, constraintFailure: null as string | null, exhausted: false,
+    targetSize: null as number | null, action,
+    seaRecoveryAttempt: 0, reclaimedSeaKeys: [] as string[],
+    rejectionCounts: {} as Record<string, number>
+  };
+}
+
+type RegionTrialProgress = ReturnType<typeof createRegionTrialProgress>;
+
+function* seaRecoveryPlans(
+  anchor: AxialHex,
+  landHexes: AxialHex[],
+  rivers: readonly River[],
+  terrainByKey: ReadonlyMap<string, HexTerrainData>
+): Generator<string[]> {
+  const land = new Set(landHexes.map(hexKey));
+  const mouths = new Set(rivers.flatMap(r => r.vertexPath.length ? [r.vertexPath[r.vertexPath.length - 1].key] : []));
+  const eligible = new Set([...terrainByKey].filter(([key, terrain]) => {
+    if (terrain.terrainOverride !== 'sea' || land.has(key)) return false;
+    const { q, r } = parseHexKey(key);
+    if (Math.max(Math.abs(q - anchor.q), Math.abs(r - anchor.r), Math.abs(q + r - anchor.q - anchor.r)) > 3) return false;
+    return !getHexCornerPoints({ q, r }).some(v => mouths.has(v.key));
+  }).map(([key]) => key));
+  // Breadth first: fewer removed cells first. A bounded local search, not a
+  // claim of a global minimum or a guarantee for arbitrary coastlines.
+  const queue: string[][] = [[]];
+  const seen = new Set<string>();
+  let tried = 0;
+  for (let index = 0; index < queue.length && tried < 30; index++) {
+    const keys = queue[index];
+    if (keys.length) { tried++; yield keys; }
+    if (keys.length >= 6) continue;
+    const frontier = [anchor, ...keys.map(parseHexKey)];
+    for (const hex of frontier) for (const neighbor of getHexNeighbors(hex)) {
+      const key = hexKey(neighbor);
+      if (!eligible.has(key) || keys.includes(key)) continue;
+      const next = [...keys, key].sort();
+      const signature = next.join(';');
+      if (!seen.has(signature)) { seen.add(signature); queue.push(next); }
+    }
+  }
+}
+
+type RegionTrialInput = {
+  anchor: AxialHex;
+  terrain: Map<string, HexTerrainData>;
+  candidates: AxialHex[];
+  landHexes: AxialHex[];
+  rivers: readonly River[];
+  recoverSea: boolean;
+  action: RegionTrialProgress['action'];
+  attempt: (terrain: Map<string, HexTerrainData>, candidates: AxialHex[]) => void;
+  onRecovery: (keys: string[], reason: string) => void;
+};
+
+type RegionTrialOutcome =
+  | { success: true; fallbackReason: string | null }
+  | { success: false; reason: string };
+
+export function runRegionTrials(input: RegionTrialInput, progress: RegionTrialProgress): RegionTrialOutcome {
+  Object.assign(progress, createRegionTrialProgress(input.action));
+  input.attempt(input.terrain, input.candidates);
+  if (progress.constraintFailure && input.recoverSea) {
+    for (const keys of seaRecoveryPlans(input.anchor, input.landHexes, input.rivers, input.terrain)) {
+      input.onRecovery(keys, progress.constraintFailure);
+      progress.seaRecoveryAttempt++;
+      progress.reclaimedSeaKeys = keys;
+      progress.tractAttempt = 0;
+      progress.constraintFailure = null;
+      progress.exhausted = false;
+      const trialTerrain = new Map(input.terrain);
+      for (const key of keys) trialTerrain.delete(key);
+      const trialCandidates = getCandidateHexes(input.landHexes, getSeaHexKeys(trialTerrain));
+      input.attempt(trialTerrain, trialCandidates);
+      if (!progress.constraintFailure) break;
+    }
+  }
+  return progress.constraintFailure
+    ? { success: false, reason: progress.constraintFailure }
+    : { success: true, fallbackReason: progress.fallbackReason };
+}

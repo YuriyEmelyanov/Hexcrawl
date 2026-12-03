@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRegionTrialProgress, runRegionTrials } from '../src/regionTrials.ts';
+import { hexKey } from '../src/regionGrowth.ts';
 import { createGenerationHarness } from './helpers/generation-harness.mjs';
 const saved=JSON.parse(fs.readFileSync(new URL('./fixtures/sea-pocket-map.json',import.meta.url)));
 function load(h){const m=structuredClone(saved.map);h.render().restoreSnapshot({...m,...saved.counters,
@@ -58,4 +60,42 @@ test('exhausted sea recovery and programming errors leave map and history unchan
  assert.ok(failed.diagnostic.seaRecoveryAttempt>0);
  assert.equal(stable(h.render()),original);assert.equal(h.render().history.length,0);
  undo();
+});
+
+test('the editor and the standalone trial runner build the same coastal retry sequence',()=>{
+  const h=createGenerationHarness(1,'?generationDebug=1');
+  const before=load(h);
+  const anchor={q:3,r:-3};
+  const terrain=new Map(before.hexTerrainByKey);
+  const frontier=structuredClone(before.candidateHexes);
+  const snapshot=JSON.stringify([...terrain]);
+  const result=before.safelyAddRegionToMap(anchor,{coastalPreference:'mainland'});
+  assert.equal(result.success,true);
+  const [summary]=h.logs.filter(entry=>entry.args[0]==='[generation]').map(entry=>entry.args[1]);
+  const retries=h.logs.filter(entry=>entry.args.includes('Retrying generation with local sea reclamation'))
+    .map(entry=>Array.from(entry.args.at(-1).keys));
+  assert.equal(retries.length,summary.seaRecoveryAttempt);
+  assert.ok(retries.length>0);
+
+  const progress=createRegionTrialProgress();
+  const seen=[];
+  const outcome=runRegionTrials({
+    anchor,terrain,candidates:frontier,landHexes:before.regions.flatMap(region=>region.hexes),
+    rivers:before.rivers,recoverSea:true,action:'add',
+    onRecovery:keys=>seen.push(keys),
+    attempt:(trialTerrain,trialFrontier)=>{
+      if (!progress.seaRecoveryAttempt) {
+        assert.equal(trialTerrain,terrain);
+        assert.equal(trialFrontier,frontier);
+      } else {
+        assert.notEqual(trialTerrain,terrain);
+        assert.deepEqual(progress.reclaimedSeaKeys,Array.from(terrain.keys()).filter(key=>!trialTerrain.has(key)).sort());
+        assert.ok(trialFrontier.every(hex=>trialTerrain.get(hexKey(hex))?.terrainOverride!=='sea'));
+      }
+      progress.constraintFailure=progress.seaRecoveryAttempt<retries.length?'controlled refusal':null;
+    }
+  },progress);
+  assert.deepEqual(seen,retries);
+  assert.equal(outcome.success,true);
+  assert.equal(JSON.stringify([...terrain]),snapshot);
 });

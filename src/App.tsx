@@ -1,3 +1,4 @@
+import { createRegionTrialProgress, runRegionTrials } from './regionTrials';
 import {
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
   type SettlementPoiKind, type SecondaryPoiKind, type PoiKind, type WaterPoiKind,
@@ -11,7 +12,7 @@ import {
   getRiverCrossingFullnessByEdge, getRiverCrossingKey, reconcileRiverCrossings, prepareGeneratedRegionDocument
 } from './regionDocument';
 import {
-  classicRegionAnchorRejection, findFillableEnclosedEmptyAreas as scanRegionEnclosures,
+  classicRegionAnchorRejection, getSeaHexKeys, getCandidateHexes as getCandidateHexesImpl, findFillableEnclosedEmptyAreas as scanRegionEnclosures,
   getFrontierCandidateHexes as regionGrowthFrontier, getHexNeighbors, growConnectedRegion,
   growFallbackTract, hexKey, NEIGHBOR_DIRECTIONS, parseHexKey, START_HEX, type AxialHex
 } from './regionGrowth';
@@ -672,14 +673,6 @@ function isLakeHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>):
 }
 function isSeaHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
   return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'sea';
-}
-// Все ключи гексов-моря из карты terrain-данных.
-function getSeaHexKeys(hexTerrainByKey: Map<string, HexTerrainData>): Set<string> {
-  const keys = new Set<string>();
-  for (const [key, terrain] of hexTerrainByKey) {
-    if (terrain.terrainOverride === 'sea') keys.add(key);
-  }
-  return keys;
 }
 function getSeaHexKeysWithout(
   hexTerrainByKey: Map<string, HexTerrainData>,
@@ -6017,23 +6010,6 @@ function getBiomeColor(biomeId: BiomeId | undefined): string {
 }
 
 export const getCandidateHexes = __profiled('getCandidateHexes', getCandidateHexesImpl);
-function getCandidateHexesImpl(allRegionHexes: AxialHex[], excludeKeys?: Set<string>): AxialHex[] {
-  const occupied = new Set(allRegionHexes.map(hexKey));
-  const candidates = new Map<string, AxialHex>();
-
-  for (const hex of allRegionHexes) {
-    for (const neighbor of getHexNeighbors(hex)) {
-      const key = hexKey(neighbor);
-      if (occupied.has(key)) continue;
-      // Гексы-море нельзя занять сушей — они не предлагаются как точки роста.
-      if (excludeKeys?.has(key)) continue;
-      candidates.set(key, neighbor);
-    }
-  }
-
-  return Array.from(candidates.values());
-}
-
 // BR-002: вероятность побережья для нового региона по протяжённости карты.
 // Берётся максимальная протяжённость уже сгенерированной карты по трём осям
 // гекс-сетки, ограничивается 400, и делится на 400.
@@ -12024,13 +12000,7 @@ export function App() {
   const [generationError, setGenerationError] = useState<GenerationDiagnostic | null>(null);
   useEffect(()=>{if(obstacleDraftRef.current&&obstacleDraftRef.current.revision!==documentRevision.current)updateObstacleDraft(null);},[renderedDocumentRevision]);
   const captureGenerationInputs = () => ({ sizeCategory: genSizeCategory, landType: genLandType, biome: genBiome, coastal: genCoastal, mode: generationMode });
-  const generationProgress = {
-    attempt: 0, tractAttempt: 0, stage: 'region', lastRejection: null as string | null,
-    fallbackReason: null as string | null, constraintFailure: null as string | null, exhausted: false,
-    targetSize: null as number | null, action: 'add' as 'add' | 'regenerate',
-    seaRecoveryAttempt: 0, reclaimedSeaKeys: [] as string[],
-    rejectionCounts: {} as Record<string, number>
-  };
+  const generationProgress = createRegionTrialProgress();
   const rejectAttempt = (reason: string) => {
     generationProgress.lastRejection = reason;
     generationProgress.rejectionCounts[reason] = (generationProgress.rejectionCounts[reason] ?? 0) + 1;
@@ -12260,35 +12230,6 @@ export function App() {
   const originalGenerationCandidates = candidateHexes;
   const recoveryClosedEnds = (anchor: AxialHex) => generationProgress.seaRecoveryAttempt
     ? new Set(getHexCornerPoints(anchor).map(v => v.key)) : new Set<string>();
-  const seaRecoveryPlans = function* (anchor: AxialHex): Generator<string[]> {
-    const land = new Set(allRegionHexes.map(hexKey));
-    const mouths = new Set(rivers.flatMap(r => r.vertexPath.length ? [r.vertexPath[r.vertexPath.length - 1].key] : []));
-    const eligible = new Set([...hexTerrainByKey].filter(([key, terrain]) => {
-      if (terrain.terrainOverride !== 'sea' || land.has(key)) return false;
-      const [q, r] = key.split(',').map(Number);
-      if (Math.max(Math.abs(q - anchor.q), Math.abs(r - anchor.r), Math.abs(q + r - anchor.q - anchor.r)) > 3) return false;
-      return !getHexCornerPoints({ q, r }).some(v => mouths.has(v.key));
-    }).map(([key]) => key));
-    // Breadth first: fewer removed cells first. A bounded local search, not a
-    // claim of a global minimum or a guarantee for arbitrary coastlines.
-    const queue: string[][] = [[]];
-    const seen = new Set<string>();
-    let tried = 0;
-    for (let index = 0; index < queue.length && tried < 30; index++) {
-      const keys = queue[index];
-      if (keys.length) { tried++; yield keys; }
-      if (keys.length >= 6) continue;
-      const frontier = [anchor, ...keys.map(key => { const [q, r] = key.split(',').map(Number); return { q, r }; })];
-      for (const hex of frontier) for (const neighbor of getHexNeighbors(hex)) {
-        const key = hexKey(neighbor);
-        if (!eligible.has(key) || keys.includes(key)) continue;
-        const next = [...keys, key].sort();
-        const signature = next.join(';');
-        if (!seen.has(signature)) { seen.add(signature); queue.push(next); }
-      }
-    }
-  };
-
   const addFallbackTractToMap = (anchorHex: AxialHex, forceCoastalSea = false, options: GenerationOptions = {}, reason = 'direct_fallback', tractAttempt = 1, hexTerrainByKey = originalGenerationTerrain, candidateHexes = originalGenerationCandidates): void => {
     generationProgress.tractAttempt = tractAttempt;
     generationProgress.stage = 'tract';
@@ -14135,44 +14076,23 @@ export function App() {
     activeGenerationBackup.current = backup;
     setGenerationError(null);
     generationLog.begin();
-    generationProgress.action = pendingRegen ? 'regenerate' : 'add';
-    generationProgress.exhausted = false;
-    generationProgress.targetSize = null;
-    generationProgress.rejectionCounts = {};
-    generationProgress.seaRecoveryAttempt = 0;
-    generationProgress.reclaimedSeaKeys = [];
-    generationProgress.attempt = 0;
-    generationProgress.tractAttempt = 0;
-    generationProgress.stage = 'region';
-    generationProgress.lastRejection = null;
-    generationProgress.fallbackReason = null;
-    generationProgress.constraintFailure = null;
     try {
       __profileBeginClick();
-      addRegionToMap(anchorHex, options);
-      if (generationProgress.constraintFailure) {
-        for (const keys of (kingdomJob ? [] : seaRecoveryPlans(anchorHex))) {
-          generationLog.warning('Retrying generation with local sea reclamation', { keys, reason: generationProgress.constraintFailure });
-          generationProgress.seaRecoveryAttempt++;
-          generationProgress.reclaimedSeaKeys = keys;
-          generationProgress.tractAttempt = 0;
-          generationProgress.constraintFailure = null;
-          generationProgress.exhausted = false;
-          const trialTerrain = new Map(hexTerrainByKey);
-          for (const key of keys) trialTerrain.delete(key);
-          const trialCandidates = getCandidateHexes(allRegionHexes, getSeaHexKeys(trialTerrain));
-          addRegionToMap(anchorHex, options, trialTerrain, trialCandidates);
-          if (!generationProgress.constraintFailure) break;
-        }
-      }
-      if (generationProgress.constraintFailure) {
+      const outcome = runRegionTrials({
+        anchor: anchorHex, terrain: hexTerrainByKey, candidates: candidateHexes,
+        landHexes: allRegionHexes, rivers, recoverSea: !kingdomJob,
+        action: pendingRegen ? 'regenerate' : 'add',
+        attempt: (terrain, candidates) => addRegionToMap(anchorHex, options, terrain, candidates),
+        onRecovery: (keys, reason) => generationLog.warning('Retrying generation with local sea reclamation', { keys, reason })
+      }, generationProgress);
+      if (!outcome.success) {
         restoreGenerationBackup(backup);
         const diagnostic = generationLog.finish(generationEvent(anchorHex, options,
-          'constraint-rejection', generationProgress.constraintFailure, 'rolled-back'));
+          'constraint-rejection', outcome.reason, 'rolled-back'));
         setGenerationError(diagnostic);
         return { success: false as const, diagnostic };
       }
-      return { success: true as const, fallbackReason: generationProgress.fallbackReason };
+      return outcome;
     } catch (error) {
       return reportGenerationFailure(error, anchorHex, options, backup);
     }

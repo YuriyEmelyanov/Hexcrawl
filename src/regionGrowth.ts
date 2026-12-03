@@ -1,3 +1,4 @@
+import type { HexTerrainData } from './regionDocument.ts';
 import { fallbackRandomStreams, type RandomStreams } from './worldRandom.ts';
 
 export type AxialHex = {
@@ -313,3 +314,28 @@ export function growFallbackTract(
   return Array.from(regionKeys).map(parseHexKey);
 }
 
+// Все ключи гексов-моря из карты terrain-данных.
+export function getSeaHexKeys(hexTerrainByKey: Map<string, HexTerrainData>): Set<string> {
+  const keys = new Set<string>();
+  for (const [key, terrain] of hexTerrainByKey) {
+    if (terrain.terrainOverride === 'sea') keys.add(key);
+  }
+  return keys;
+}
+
+export function getCandidateHexes(allRegionHexes: AxialHex[], excludeKeys?: Set<string>): AxialHex[] {
+  const occupied = new Set(allRegionHexes.map(hexKey));
+  const candidates = new Map<string, AxialHex>();
+
+  for (const hex of allRegionHexes) {
+    for (const neighbor of getHexNeighbors(hex)) {
+      const key = hexKey(neighbor);
+      if (occupied.has(key)) continue;
+      // Гексы-море нельзя занять сушей — они не предлагаются как точки роста.
+      if (excludeKeys?.has(key)) continue;
+      candidates.set(key, neighbor);
+    }
+  }
+
+  return Array.from(candidates.values());
+}
