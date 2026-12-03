@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Check №532 прошёл. Проверить на существующей карте рост Великого озера, затем слияние озёр и отказ рядом с морем.",
+  "next_step": "Check №532 прошёл. Проверить рост Великого озера на существующей карте, слияние и отказ рядом с морем.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T09:27:00.083Z",
+      "checked_at": "2026-12-03T08:58:04.817Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T09:43:10.712Z",
+      "checked_at": "2026-12-03T09:44:21.282Z",
       "is_enabled": true,
       "error": null
     },
@@ -23460,24 +23460,55 @@
     "next": {
       "task_id": "HX-BL-068",
       "role": "programmer",
-      "step": "Check №532 прошёл. Проверить на существующей карте рост Великого озера, затем слияние озёр и отказ рядом с морем.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-ci-one-mile-085750-continue.json"
+      "step": "Check №532 прошёл. Проверить рост Великого озера на существующей карте, слияние и отказ рядом с морем.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-ci-one-mile-085750-continue.json",
+      "status": "queued_time_threshold"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T09:27:00.083Z",
+        "checked_at": "2026-12-03T08:58:04.817Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T09:43:10.712Z",
+        "checked_at": "2026-12-03T09:44:21.282Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    }
+    },
+    "completed_at": "2026-12-03T09:44:22.045Z",
+    "exact_check_status": {
+      "HX-BL-064": {
+        "id": 47075845693,
+        "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47075845693",
+        "attempt": 1,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      "HX-BL-068": {
+        "id": 47066798481,
+        "head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47066798481",
+        "attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "HX-BL-070": null,
+      "HX-BL-071": {
+        "id": 47078573476,
+        "head_sha": "32aa2cda582c4325bd954a1a97a4d5510f761380",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47078573476",
+        "attempt": 1,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    },
+    "remaining_ms_at_finish": 805451,
+    "reason": "next_ready_stage_does_not_meet_role_time_threshold"
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
