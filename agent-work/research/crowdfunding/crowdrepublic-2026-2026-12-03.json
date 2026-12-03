@@ -1,0 +1,115 @@
+{
+  "platform": "CrowdRepublic",
+  "year": 2026,
+  "coverage": {
+    "catalog": "https://crowdrepublic.ru/projects/RPG",
+    "numeric_project_links_before_rpg_route_filter_settled": 352,
+    "counts_are_not_deduplicated": true,
+    "annual_denominator": null,
+    "result": "Рубрика НРИ доступна интерактивно; карточки видны без входа, годы старта и статусы требуют отдельных карточек. Первые видимые названия тематически просмотрены. Число ссылок в DOM смены маршрута не используется в измерении годового покрытия."
+  },
+  "queries": [
+    [
+      "catalog",
+      "CrowdRepublic краудфандинг каталог настольные ролевые игры 2026 краудрепаблик официальный"
+    ],
+    [
+      "hex",
+      "site:crowdrepublic.ru 2026 гекскроул OR гекскраул OR гексагональная OR гексовая настольная ролевая игра"
+    ],
+    [
+      "loc",
+      "site:crowdrepublic.ru 2026 «Запретные земли» OR Shadowdark OR Dolmenwood OR «Старые добрые подземелья» OR Old-School Essentials"
+    ],
+    [
+      "pf",
+      "site:crowdrepublic.ru 2026 Pathfinder Kingmaker «Кингмейкер» «Следопыт» гексы"
+    ],
+    [
+      "nat",
+      "site:crowdrepublic.ru НРИ 2026 «песочница» мир карта исследование регионы"
+    ],
+    [
+      "alt",
+      "site:crowdrepublic.ru 2026 «гексы» карта путешествие исследовать ролевая система приключение"
+    ],
+    [
+      "end",
+      "site:crowdrepublic.ru 2026 кроуфандинг настольная ролевая игра 2026 кампания RPG ролевые книги"
+    ],
+    [
+      "second",
+      "краудрепаблик «гексы» «гекскроул» Forbidden Lands Запретные земли Pathfinder 2026 НРИ CrowdRepublic"
+    ]
+  ],
+  "source_reports": [
+    {
+      "title": "Pathfinder. Основная книга игрока 2 (+ «В когтях Деспота»)",
+      "type": "localized_player_supplement_adventure_bundle",
+      "startup_report_date": "2026-02-28",
+      "source": "https://ixbt.games/news/2026/02/28/otkrylsia-predzakaz-na-osnovnuiu-knigu-igroka-2-dlia-nastolnoi-igry-pathfinder.amp.html",
+      "platform_announcement": "https://t.me/crowd_republic/3919",
+      "reason": "Карточка видна в каталоге. Даты сообщены издателем и свежей новостью. Состав — игровые классы и три отдельных приключения. Региональные гексы по описанию не подтверждаются. Число спонсоров не извлечено."
+    },
+    {
+      "title": "Pathfinder: Kingmaker. Серия приключений",
+      "type": "localized_adventure_existing_PF2",
+      "source": "https://crowdrepublic.ru/projects/RPG",
+      "reason": "Каталог подтверждает существование русской локализации. Дата старта и сумма не подтверждены. Сопоставлять с приключением Kingmaker, не добавлять вторую игру и не переносить год/спонсоров с Paizo."
+    },
+    {
+      "title": "Корни. Путники и Чужаки",
+      "type": "localized_supplement_existing_ROOT",
+      "source": "https://t.me/crowd_republic/3930",
+      "reason": "Публикация о выдаче наград 22 октября 2026. Дата старта и региональная гекс-операция неизвестны. Не считать годом запуска дату рассылки."
+    },
+    {
+      "title": "Земли былых легенд: Молчание Богов — Колыбель интриг",
+      "type": "native_setting_and_adventure",
+      "source": "https://crowdrepublic.ru/projects/RPG",
+      "reason": "Дополнение про город Заккиру и окружающие земли. Размер региона, сетка и год запуска не подтверждены."
+    },
+    {
+      "title": "Берсерк Приключения. Хигарт",
+      "type": "tactical_boardgame_excluded",
+      "source": "https://teseraru.com/new/preorders_2026_13/",
+      "reason": "Тематический граничный случай 2026. Самостоятельная настольная игра с тактическими боями. Не сопоставлять с региональным походом в НРИ."
+    },
+    {
+      "title": "Запретные Земли",
+      "type": "known_existing_FL_retail_separate",
+      "source": "https://hobbygames.ru/zapretnie-zemli-nri",
+      "reason": "Русскоязычное издание найдено у продавца. Карточка отдельного сбора 2026 не подтверждена."
+    }
+  ],
+  "catalog_join": {
+    "existing_systems": [
+      "PF2",
+      "ROOT",
+      "FL"
+    ],
+    "known_titles_awaiting_primary": [
+      "Земли былых легенд"
+    ],
+    "ef": "Русскоязычные локализации связываются с исходной системой; издания, публичные отчёты и рассылки не дублируют кампании."
+  },
+  "diagnostic": {
+    "status": "checkpoint_public_catalog_partial",
+    "last_successful_step": "Раздел «Ролевые игры» загрузил названия нескольких десятков карточек, включая Kingmaker, ROOT и PF2. Годовые границы требуют прямых карточек.",
+    "failed_operation": {
+      "tool": "Cloud browser",
+      "action": "извлечь ссылки на карточки после открытия категории",
+      "locator": "https://crowdrepublic.ru/projects/RPG"
+    },
+    "observed_error": "Runtime.evaluate timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.",
+    "cause_status": "unknown",
+    "stop_reason": "Чтение внутреннего списка вернуло тайм-аут; текстовый индекс платформы показывает основные страницы без карточек.",
+    "needs_owner_action": false,
+    "resume": "Открывать первичные карточки из категории по отдельности или через публичные объявления издателей. Для Kingmaker/RU получить точный URL на карточку, начало сбора, подтверждение сценария и сумму; для Колыбели Интриг — дату и гекс-локатор."
+  },
+  "next": {
+    "platform": "Kickstarter",
+    "year": 2025,
+    "step": "Очередь по файлу. Начать с сверки Beyond the Woods, When Dusk Falls, Western Reaches и Solarcrawl, затем наполнить год. Сохраняются условные открытые окна площадок 2026 и поиск прямой карточки издательской серии 2026 Populated Hexes."
+  }
+}
