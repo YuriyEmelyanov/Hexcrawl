@@ -755,7 +755,7 @@
         "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
         "locator": "Random Map Generation — examples of climate adaptation, PRD строки 345–347",
         "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
-        "recorded_facts": "Подсистема предлагает таблицу для умеренного климата. Мастер вправе интерпретировать её типы для своей местности, например превратить равнину в ледяное поле.",
+        "recorded_facts": "Таблица описывает обобщённые типы умеренной зоны. Автор разрешает ведущему адаптировать категории: Plain может изображать ледяной простор в холодной местности или щелочную равнину в засушливой. Оба примера — варианты, а не обязательные соответствия.",
         "access_level": "public_publisher_prd_republication",
         "verification": "primary_text_rechecked",
         "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
@@ -806,7 +806,11 @@
           "interpretation": "icefield chosen by GM",
           "source_parameters": {
             "default_climate": "temperate",
-            "adaptation": "GM judgement"
+            "adaptation": "GM judgement",
+            "author_examples": {
+              "frozen": "icefield",
+              "arid": "alkali flat"
+            }
           }
         },
         "product_operation": "Сохранить явную авторскую интерпретацию категории отдельно от исходного результата таблицы.",
@@ -827,6 +831,12 @@
             "given": "Климатическая интерпретация не выбрана.",
             "when": "Разрешитьplain.",
             "expected": "Обычный исходный тип, не автоматический арктический профиль."
+          },
+          {
+            "id": "PF1-UC-006-L1-AC03",
+            "given": "Гекс (3,−1), первый d20=11, исходная категория plain. Мастер выбирает щелочную равнину.",
+            "when": "Зафиксировать трактовку, сохранить и открыть карту.",
+            "expected": "У того же гекса исходный результат остаётся 11 → plain, а отображаемый вариант — щелочная равнина. Соседние гексы сохраняют свой прежний вид."
           }
         ],
         "source_vs_product_interpretation": "Источник задаёт игровую процедуру/совет. Сохранение, границы входов и защита существующей карты — исследовательская продуктовая интерпретация, не авторское требование к ПО или готовая спецификация.",
@@ -843,7 +853,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/audits/PF1-L1-2026-11-14.json#PF1-UC-006-L1; src/App.tsx; src/knaveClassic.ts; score13-surface.mjs",
           "sha": null,
@@ -852,10 +862,14 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": null
         },
-        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile"
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-climate-062538.json",
+        "evidence_scope": "Статическая проверка на точном main SHA. Прямо подтверждены общие примитивы редактора и сериализации.",
+        "finding": "Мастер может применить snow_plains к существующему сухопутному гексу. Код хранит биом региона отдельно от локальной правки и восстанавливает её при импорте. В поддерживаемой схеме нет отдельных PF1 category, d20 и authored interpretation; значение open_plains у соседского профиля snow_plains описывает совместимость биомов, а не сохранённый результат броска. Щелочная равнина как отдельный тип в просмотренной палитре не найдена."
       },
       "open_checks": [
-        "Выполнить указанные сценарии на точном опубликованном SHA. Историческая проверка считается только отдельным наблюдением."
+        "Повторить точное воспроизведение PF1 profile после появления структурированной игровой трактовки. Не переносить исторический тест заметки на игровой профиль."
       ],
       "disposition_reason": "Выбранная ведущим климатическая трактовка меняет отображаемый рельеф; не требуется климатический движок.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -2435,6 +2449,12 @@
             "given": "Та же местность, выбран тёплый сезон/оттепель.",
             "when": "Изменить трактовку мастером.",
             "expected": "Для применения Exploration отмечено marsh; нет автоматического мирового календаря."
+          },
+          {
+            "id": "PF1-UC-013-L1-AC03",
+            "given": "Холодная пустыня в (1,0), сохранены поселение E, река R и имя участка.",
+            "when": "Мастер вручную переключает трактовку мерзлота → оттепель и открывает сохранение.",
+            "expected": "Эффективная категория меняется plain → marsh, холодная пустыня остаётся исходным типом. Поселение E, река R и имя сохранены. Календарь сам не переключает трактовку."
           }
         ],
         "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
@@ -2449,7 +2469,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "score13-surface.mjs; agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-013-L1",
           "sha": null,
@@ -2458,10 +2478,14 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": null
         },
-        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile"
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-climate-062538.json",
+        "evidence_scope": "Статическая проверка на точном main SHA. Прямо подтверждены общие примитивы редактора и сериализации.",
+        "finding": "Код допускает смену локального биома между сухопутной равниной и болотом. Обновление распространяет захваченную карту, меняя слой biomeOverrideByHexKey. Импорт и экспорт включают слой, реки, дороги и данные мест. Нет отдельной исходной категории холодная пустыня и поля выбранного состояния мерзлота/оттепель со сценарием plain/marsh. Один override на адрес не хранит одновременно оба сезонных состояния и исходную категорию."
       },
       "open_checks": [
-        "Выполнить указанные сценарии на точном опубликованном SHA. Историческая проверка считается только отдельным наблюдением."
+        "Повторить точное воспроизведение PF1 profile после появления структурированной игровой трактовки. Не переносить исторический тест заметки на игровой профиль."
       ],
       "disposition_reason": "Сезонная трактовка холодной пустыни относится к выбранному рельефу карты; автоматический календарь/климат не требуются.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
