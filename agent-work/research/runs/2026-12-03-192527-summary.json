@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-192527-summary",
+  "task_id": "HX-RSR-001",
+  "status": "completed_available_reddit_stages_annual_work_open",
+  "stage": "Final result and projection verification",
+  "base_sha": "38e0c5c57b53e3ae591fd48cc0958e245d483439",
+  "started_at": "2026-12-03T19:25:27Z",
+  "completed_at": "2026-12-03T20:06:56Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-03-192527-dma-remaining-posts-started.json",
+  "last_successful_step": "Immutable stage, monthly and annual ranking, archived cursor, and exact registry/segmentation readback.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm uncapped matched traversals",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Connection timed out after 10001 milliseconds",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 10003 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Post-release check reached the contract's next-stage time limit. Remaining archive names and errors have exact saved UTC bounds.",
+  "coverage": {
+    "start_utc": "2026-12-03T19:25:27Z",
+    "finish_utc": "2026-12-03T20:06:56Z",
+    "checked_before": 770,
+    "checked_after": 780,
+    "total": 888,
+    "open": 108,
+    "annual_communities": 28,
+    "annual_open_communities": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "Roll20",
+      "DnD"
+    ],
+    "november_communities": 36,
+    "archive_new_ids": 3023,
+    "closed_cells": [
+      [
+        "DMAcademy",
+        "2026-10",
+        "posts",
+        1039
+      ],
+      [
+        "worldbuilding",
+        "2026-03",
+        "posts",
+        3764
+      ],
+      [
+        "Roll20",
+        "2026-05",
+        "comments",
+        1850
+      ],
+      [
+        "worldbuilding",
+        "2026-10",
+        "posts",
+        2983
+      ],
+      [
+        "DMAcademy",
+        "2026-08",
+        "posts",
+        1173
+      ],
+      [
+        "DMAcademy",
+        "2026-09",
+        "posts",
+        1104
+      ],
+      [
+        "dndnext",
+        "2026-06",
+        "posts",
+        580
+      ],
+      [
+        "dndnext",
+        "2026-10",
+        "posts",
+        527
+      ],
+      [
+        "FoundryVTT",
+        "2026-08",
+        "posts",
+        435
+      ],
+      [
+        "FoundryVTT",
+        "2026-10",
+        "posts",
+        310
+      ]
+    ],
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-192527-foundry-short-post-context.json"
+  },
+  "rank": {
+    "annual_pairs": 223,
+    "annual_before": 223,
+    "annual_delta": 0,
+    "annual_tools": 67,
+    "november_pairs": 19,
+    "monthly_rows": 170,
+    "search_values_preserved": [
+      "search_year_volume_or_index",
+      "search_rank",
+      "search_source",
+      "search_status",
+      "search_period_start",
+      "search_period_end",
+      "search_geo",
+      "search_channel",
+      "search_query_applied",
+      "search_batch",
+      "search_batch_interest",
+      "search_scale_factor"
+    ],
+    "comparable_rows": 38,
+    "annual_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-annual.csv",
+    "monthly_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-monthly.csv",
+    "owner_product": {
+      "tool_id": "hexcrawl-ru",
+      "tool": "HexCrawl.ru",
+      "unique_author_tool_pairs": "1",
+      "rank_min": "31",
+      "rank_max": "67",
+      "coverage_status": "confirmed_minimum",
+      "brand_search_queries": "hexcrawl.ru | app.hexcrawl.ru | HexCrawl ru",
+      "search_year_volume_or_index": "",
+      "search_rank": "",
+      "reddit_rank_comparable": "",
+      "mean_reddit_search_rank": "",
+      "search_source": "Google Trends via Supermetrics",
+      "search_status": "insufficient_trends_data",
+      "search_period_start": "2025-12-01",
+      "search_period_end": "2026-11-30",
+      "search_geo": "worldwide",
+      "search_channel": "google_web",
+      "search_query_applied": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+      "search_batch": "",
+      "search_batch_interest": "",
+      "search_scale_factor": ""
+    },
+    "changes": []
+  },
+  "competitors": {
+    "registry": 308,
+    "segmented": 308,
+    "delta": 0
+  },
+  "automation_start": {
+    "research_enabled": true,
+    "team_enabled": true,
+    "recorded_status": "in_progress at start checks"
+  },
+  "automations_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "210edea2-b3e4-8321-8fc2-ef3eb76a18ec",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T19:30:00Z",
+        "started_at": "2026-12-03T19:57:30.088883Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "be02ef8f-6be0-8325-aeb8-c919f63a7074",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T20:00:00Z",
+        "started_at": "2026-12-03T20:03:56.841709Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  ],
+  "stage_refs": [
+    "agent-work/research/runs/2026-12-03-192527-dma-remaining-posts.json",
+    "agent-work/research/runs/2026-12-03-192527-worldbuilding-spring-posts.json",
+    "agent-work/research/runs/2026-12-03-192527-dndnext-june-oct-posts.json",
+    "agent-work/research/runs/2026-12-03-192527-foundry-post-gaps.json",
+    "agent-work/research/runs/2026-12-03-192527-worldbuilding-october-posts.json",
+    "agent-work/research/runs/2026-12-03-192527-roll20-comment-context.json",
+    "agent-work/research/runs/2026-12-03-192527-worldbuilding-post-gaps-context.json",
+    "agent-work/research/runs/2026-12-03-192527-dma-post-context.json",
+    "agent-work/research/runs/2026-12-03-192527-dndnext-post-context.json",
+    "agent-work/research/runs/2026-12-03-192527-foundry-short-post-context.json"
+  ],
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-192527-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-192527-foundry-short-post-context.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-monthly.csv"
+  ],
+  "r_dnd_cursor_preserved": true,
+  "next": "Продолжение с двух апрельских окон постов r/worldbuilding 6 апреля 2026 года в 12:00–12:30 UTC. Затем десять июньских разрывов постов r/FoundryVTT и другие доступные окна из матрицы. Курсор r/DnD сохранён.",
+  "needs_owner_action": false,
+  "report_clarifications": [
+    {
+      "result_ref": "agent-work/research/runs/2026-12-03-192527-dma-remaining-posts.json",
+      "clarification": "Five was the number of parent intervals attempted. The 10 new queries returned two already-known archive IDs; October was verified across three parent intervals."
+    }
+  ]
+}

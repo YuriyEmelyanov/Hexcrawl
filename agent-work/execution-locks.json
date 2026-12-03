@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 2461,
+  "revision": 2462,
   "state": "active",
   "owners": [
     {
@@ -16,24 +16,6 @@
       "acquired_at": "2026-12-03T20:06:23Z",
       "heartbeat_at": "2026-12-03T20:06:23Z",
       "generation": 2459,
-      "status": "active",
-      "execution_running": true
-    },
-    {
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "run_id": "2026-12-03-192527-summary",
-      "stage": "Итоговая сверка исследования",
-      "first_stage": "Итоговая сверка исследования",
-      "scope": "Verify artifact and archive result and update only the research projection",
-      "claim_ref": "agent-work/claims/2026-12-03-192527-summary.json",
-      "branch": "agent-operations",
-      "base_sha": "58390364d4637ef7ab63cf951a6518dcb907846d",
-      "started_at": "2026-12-03T20:06:45Z",
-      "launch_started_at": "2026-12-03T19:25:27Z",
-      "acquired_at": "2026-12-03T20:06:45Z",
-      "heartbeat_at": "2026-12-03T20:06:45Z",
-      "generation": 2461,
       "status": "active",
       "execution_running": true
     }
@@ -25315,6 +25297,27 @@
       "no_writing_processes_running": true,
       "released_at": "2026-12-03T20:06:35Z",
       "result_ref": "agent-work/research/runs/2026-12-03-192527-foundry-short-post-context.json"
+    },
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-03-192527-summary",
+      "stage": "Итоговая сверка исследования",
+      "first_stage": "Итоговая сверка исследования",
+      "scope": "Verify artifact and archive result and update only the research projection",
+      "claim_ref": "agent-work/claims/2026-12-03-192527-summary.json",
+      "branch": "agent-operations",
+      "base_sha": "58390364d4637ef7ab63cf951a6518dcb907846d",
+      "started_at": "2026-12-03T20:06:45Z",
+      "launch_started_at": "2026-12-03T19:25:27Z",
+      "acquired_at": "2026-12-03T20:06:45Z",
+      "heartbeat_at": "2026-12-03T20:06:45Z",
+      "generation": 2461,
+      "status": "checkpoint_released",
+      "execution_running": false,
+      "no_writing_processes_running": true,
+      "released_at": "2026-12-03T20:06:56Z",
+      "result_ref": "agent-work/research/runs/2026-12-03-192527-summary.json"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -25336,7 +25339,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T20:06:45Z",
+  "updated_at": "2026-12-03T20:06:56Z",
   "programmer_slot": {
     "task_id": "HX-BL-070",
     "role": "programmer",
@@ -25354,8 +25357,7 @@
     "execution_running": true
   },
   "active_owners": [
-    "20261203T200414Z-programmer-HX070-test-hooks",
-    "2026-12-03-192527-summary"
+    "20261203T200414Z-programmer-HX070-test-hooks"
   ],
   "generation": 2461,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
