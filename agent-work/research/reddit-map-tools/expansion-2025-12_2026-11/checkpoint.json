@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_source_blocked",
-  "as_of": "2026-12-03T03:16:43.579Z",
+  "as_of": "2026-12-03T03:29:38.780Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -1229,7 +1229,7 @@
   ],
   "next": {
     "subreddit": "DnD",
-    "action": "recover_exact_comment_window_with_same_second_safe_bidirectional_query",
+    "action": "retry_after_archive_source_recovers_or_use_verified_alternate_archive",
     "posts_complete": true,
     "resume_after_epoch": 1795084631,
     "window": {
@@ -1240,7 +1240,8 @@
       "19sv8jf3snznk"
     ],
     "saved_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json",
-    "reason": "One 10-minute slice returned 14 forward rows, but eight slices and reverse confirmation timed out; cursor remains before the full window."
+    "latest_blocker_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-032623-gap19-retry.json",
+    "reason": "All 17 five-minute partitions timed out; cursor remains before the full window and the prior 14-row fragment is preserved."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
@@ -1442,7 +1443,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 23,
-    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-031312.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1534,7 +1535,7 @@
       }
     ]
   },
-  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json",
+  "current_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-032623-gap19-retry.json",
   "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-015625-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
@@ -1800,7 +1801,7 @@
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
     "subreddit": "DnD",
-    "action": "recover_exact_comment_window_with_same_second_safe_bidirectional_query",
+    "action": "retry_after_archive_source_recovers_or_use_verified_alternate_archive",
     "posts_complete": true,
     "resume_after_epoch": 1795084631,
     "window": {
@@ -1811,7 +1812,8 @@
       "19sv8jf3snznk"
     ],
     "saved_partial_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json",
-    "reason": "One 10-minute slice returned 14 forward rows, but eight slices and reverse confirmation timed out; cursor remains before the full window."
+    "latest_blocker_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-032623-gap19-retry.json",
+    "reason": "All 17 five-minute partitions timed out; cursor remains before the full window and the prior 14-row fragment is preserved."
   },
   "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dungeonmasters_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",
@@ -1840,23 +1842,23 @@
     "open_windows_after": 34
   },
   "latest_exact_gap_blocker": {
-    "run_id": "2026-12-03-reddit-dnd-gap19-retry-031312",
-    "status": "partial_forward_fragment_saved_reverse_blocked",
+    "run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
+    "status": "all_five_minute_partitions_timeout",
     "window": {
       "start_inclusive": "2026-11-19T10:37:12Z",
       "end_exclusive": "2026-11-19T12:00:00Z",
       "resume_after_epoch": 1795084631
     },
-    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json",
+    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-032623-gap19-retry.json",
     "observed_error": "Timeout. Maybe slow down a bit",
     "cause_status": "unknown",
-    "saved_forward_rows": 14,
-    "reverse_confirmed_rows": 0,
+    "new_rows": 0,
+    "failed_slices": 17,
     "open_windows_unchanged": 34
   },
   "latest_exact_gap_checkpoint": {
-    "run_id": "2026-12-03-reddit-dnd-gap19-retry-031312",
-    "status": "partial_forward_fragment_saved_reverse_blocked",
+    "run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
+    "status": "source_blocked_no_new_rows",
     "window": {
       "start_inclusive": "2026-11-19T10:37:12Z",
       "end_exclusive": "2026-11-19T12:00:00Z"
@@ -1864,14 +1866,15 @@
     "saved_forward_rows": 14,
     "saved_fragment": {
       "start_inclusive_epoch": 1795088232,
-      "end_exclusive_epoch": 1795088832
+      "end_exclusive_epoch": 1795088832,
+      "source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json"
     },
     "forward_overlap_ids": [
       "19sv8jf3snznk"
     ],
     "accepted_pairs": 0,
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-031312.json",
-    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json",
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
+    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-032623-gap19-retry.json",
     "open_windows_unchanged": 34
   }
 }
