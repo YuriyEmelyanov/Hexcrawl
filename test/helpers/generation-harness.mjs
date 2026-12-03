@@ -123,6 +123,11 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
     guardRandom() { seededMath.random = () => { throw Error("Unexpected Math.random in world operation"); }; },
     setWindow(value) { context.window={...windowDefaults,...value}; },
     injectFunction(name, replacement) {
+      if (name === 'reconcileRegionRiverModel') {
+        const original = generatedRiverModel.reconcileRegionRiverModel;
+        generatedRiverModel.reconcileRegionRiverModel = replacement;
+        return () => { generatedRiverModel.reconcileRegionRiverModel = original; };
+      }
       const original = vm.runInContext(name, context);
       context.__replacement = replacement;
       vm.runInContext(`${name} = __replacement`, context);
