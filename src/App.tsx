@@ -1,6 +1,6 @@
 import { beginRegularRegionGrowth, getRegionSizeCategory, getSeaHexKeysWithout, prepareRegularRegionGeometry, regionCenterCandidates } from './regionFootprint';
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
-import { createRegionTrialProgress, runRegionTrials, type RegionProposal } from './regionTrials';
+import { createRegionTrialProgress, prepareRegionProposal, runRegionTrials, type RegionAttemptContext, type RegionProposal } from './regionTrials';
 import {
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
   type SettlementPoiKind, type SecondaryPoiKind, type PoiKind, type WaterPoiKind,
@@ -11,7 +11,7 @@ import {
   type MapSnapshot, getToponymEntities, getHexCornerPoints, getRiverEdgeKey,
   getRiverSectorFullnessByEdge, getRiverFallbackFullness, getNextLakeIdFromTerrain, edgeKey,
   getWaterPoiKindPool, biomeHasForest, getSharedHexEdgeVertexKeys,
-  getRiverCrossingFullnessByEdge, getRiverCrossingKey, reconcileRiverCrossings, prepareGeneratedRegionDocument
+  getRiverCrossingFullnessByEdge, getRiverCrossingKey, reconcileRiverCrossings, cloneRoads
 } from './regionDocument';
 import {
   classicRegionAnchorRejection, getSeaHexKeys, getCandidateHexes as getCandidateHexesImpl, findFillableEnclosedEmptyAreas as scanRegionEnclosures,
@@ -631,16 +631,6 @@ function getRoadHexKeys(roads: Road[]): Set<string> {
   const keys = new Set<string>();
   for (const road of roads) for (const s of road.segments) { keys.add(hexKey(s.from)); keys.add(hexKey(s.to)); }
   return keys;
-}
-function cloneRoads(roads: Road[]): Road[] {
-  return roads.map((road) => ({
-    ...road,
-    segments: road.segments.map((segment) => ({
-      from: { ...segment.from },
-      to: { ...segment.to },
-      kind: segment.kind
-    }))
-  }));
 }
 function pruneRoadsToRegionHexes(roads: Road[], regions: Region[]): Road[] {
   const regionHexKeys = new Set(regions.flatMap((region) => region.hexes.map(hexKey)));
@@ -12179,21 +12169,13 @@ export function App() {
     return map;
   }, [regions, candidateHexes]);
 
-  // Trial terrain is local to the synchronous generation call, never written on its own.
-  const originalGenerationTerrain = hexTerrainByKey;
-  const originalGenerationCandidates = candidateHexes;
   const recoveryClosedEnds = (anchor: AxialHex) => generationProgress.seaRecoveryAttempt
     ? new Set(getHexCornerPoints(anchor).map(v => v.key)) : new Set<string>();
-  const captureRegionCheckpoint = (workGeneration: GenerationState): MapSnapshot => ({
-    ...captureMap(),
-    poiDiscovery: {...discoveries.current}, vttPoiSourceIds: {...vttPoiSourceIds.current},
-    knave: structuredClone(knaveRef.current), editorNames: structuredClone(editorNamesRef.current),
-    tags: structuredClone(tagsRef.current), gmNotesByHexKey: {...notesMapRef.current},
-    generation: cloneGenerationState(activeGenerationBefore.current ?? workGeneration),
-    roads: cloneRoads(roads)
-  });
 
-  const prepareFallbackTract = (workGeneration: GenerationState, anchorHex: AxialHex, forceCoastalSea = false, options: GenerationOptions = {}, reason = 'direct_fallback', tractAttempt = 1, hexTerrainByKey = originalGenerationTerrain, candidateHexes = originalGenerationCandidates): RegionProposal | undefined => {
+  const prepareFallbackTract = (context: RegionAttemptContext, workGeneration: GenerationState, anchorHex: AxialHex, forceCoastalSea = false, options: GenerationOptions = {}, reason = 'direct_fallback', tractAttempt = 1, hexTerrainByKey = context.accepted.hexTerrainByKey, candidateHexes = context.accepted.candidateHexes): RegionProposal | undefined => {
+    const { accepted, checkpointGeneration, allRegionHexes } = context;
+    const { regions, roads, rivers, nextLakeId, nextRoadId, nextRiverId, biomeOverrideByHexKey } = accepted;
+    const obstacles = accepted.obstacles ?? [];
     const rng = streamsFor(workGeneration);
     generationProgress.tractAttempt = tractAttempt;
     generationProgress.stage = 'tract';
@@ -12368,7 +12350,6 @@ export function App() {
       ).nextLakeId;
     })();
 
-    const snapshot = captureRegionCheckpoint(workGeneration);
     const finalHexTerrainByKey = (() => {
       let next = new Map(tractTerrain);
       // Новый fallback-регион всегда становится сушей: очищаем старые terrain override
@@ -12384,14 +12365,14 @@ export function App() {
     })();
     generationProgress.stage = 'tract_river_endpoints';
     let completed = completeRegionRiverEnds(riversAfterTractGeneration, rivers, tractRegion,
-      finalRegions, finalCandidateHexes, finalHexTerrainByKey, candidateHexes, originalGenerationTerrain, recoveryClosedEnds(anchorHex));
+      finalRegions, finalCandidateHexes, finalHexTerrainByKey, candidateHexes, accepted.hexTerrainByKey, recoveryClosedEnds(anchorHex));
     if (!completed.success && riversAfterTractGeneration !== rivers) {
-      completed = completeRegionRiverEnds(rivers, rivers, tractRegion, finalRegions, finalCandidateHexes, finalHexTerrainByKey, candidateHexes, originalGenerationTerrain, recoveryClosedEnds(anchorHex));
+      completed = completeRegionRiverEnds(rivers, rivers, tractRegion, finalRegions, finalCandidateHexes, finalHexTerrainByKey, candidateHexes, accepted.hexTerrainByKey, recoveryClosedEnds(anchorHex));
     }
     if (!completed.success) {
       generationLog.warning('Tract river endpoints rejected', { tractAttempt, reason: completed.reason });
       if (tractAttempt < MAX_REGION_ATTEMPTS) {
-        return prepareFallbackTract(workGeneration, anchorHex, forceCoastalSea, options, reason, tractAttempt + 1, hexTerrainByKey, candidateHexes);
+        return prepareFallbackTract(context, workGeneration, anchorHex, forceCoastalSea, options, reason, tractAttempt + 1, hexTerrainByKey, candidateHexes);
       }
       generationProgress.constraintFailure = completed.reason;
       return;
@@ -12400,7 +12381,7 @@ export function App() {
       const full = buildRegionRiverNetwork(completed.rivers, [], finalRegions, finalCandidateHexes, completed.terrain, true);
       if (full.issues.length || !validateRiverNetwork(full.network).valid) {
         if (tractAttempt < MAX_REGION_ATTEMPTS) {
-          return prepareFallbackTract(workGeneration, anchorHex, forceCoastalSea, options, reason, tractAttempt + 1, hexTerrainByKey, candidateHexes);
+          return prepareFallbackTract(context, workGeneration, anchorHex, forceCoastalSea, options, reason, tractAttempt + 1, hexTerrainByKey, candidateHexes);
         } else generationProgress.constraintFailure = 'mythic_full_river_network';
         return;
       }
@@ -12427,21 +12408,23 @@ export function App() {
     finalRegions[finalRegions.length - 1] = assignWoodlandStyle(finalRegions[finalRegions.length - 1], regions, biomeOverrideByHexKey);
     const newlyCheckedWaterHexKeys = new Set([...regionKeySet, ...finalSeaKeysToWrite]);
     generationProgress.stage = 'prepare_commit';
-    const preparedMap = prepareGeneratedRegionDocument({
-      ...captureMap(), generation: workGeneration,
-      regions: finalRegions, candidateHexes: finalCandidateHexes,
+    const proposal = prepareRegionProposal(accepted, checkpointGeneration, {
+      generation: workGeneration, regions: finalRegions, candidateHexes: finalCandidateHexes,
       rivers: riversAfterTractGeneration, roads: tractRoadResult.roads, hexTerrainByKey: finalHexTerrainByKey,
       nextRoadId: tractRoadResult.nextRoadId, nextRiverId: allocatedTractRivers.nextRiverId
-    }, newlyCheckedWaterHexKeys, options.mode, nextLakeIdAfterLandlockedSea, options.previousToponyms);
+    }, { kind: 'tract', reason, selection: anchorHex },
+      newlyCheckedWaterHexKeys, options.mode, nextLakeIdAfterLandlockedSea, options.previousToponyms);
     const finalRoadPairs = new Set(tractRoadResult.roads.flatMap(r=>r.segments.map(s=>pairKey(s.from,s.to))));
     if (obstacles.some(o => finalRoadPairs.has(pairKey(o.hex,o.neighborHex)))) throw new Error('Дорога пересекает препятствие.');
-    return { kind: 'tract', reason, checkpoint: snapshot, map: preparedMap, selection: anchorHex };
+    return proposal;
   };
 
-  const prepareRegion = (workGeneration: GenerationState, anchorHex: AxialHex, options: GenerationOptions = {}, hexTerrainByKey = originalGenerationTerrain, candidateHexes = originalGenerationCandidates): RegionProposal | undefined => {
+  const prepareRegion = (context: RegionAttemptContext, workGeneration: GenerationState, anchorHex: AxialHex, options: GenerationOptions = {}, hexTerrainByKey = context.accepted.hexTerrainByKey, candidateHexes = context.accepted.candidateHexes): RegionProposal | undefined => {
+    const { accepted, checkpointGeneration, allRegionHexes } = context;
+    const { regions, roads, rivers, nextLakeId, nextRoadId, nextRiverId, biomeOverrideByHexKey } = accepted;
     const rng = streamsFor(workGeneration);
     if (options.mode === 'mythic' && (options.targetSize ?? 12) <= 5) {
-      return prepareFallbackTract(workGeneration, anchorHex, false, options, 'mythic_d12_tract', 1, hexTerrainByKey, candidateHexes);
+      return prepareFallbackTract(context, workGeneration, anchorHex, false, options, 'mythic_d12_tract', 1, hexTerrainByKey, candidateHexes);
     }
     const maxRegionAttempts = MAX_REGION_ATTEMPTS;
     const growth = beginRegularRegionGrowth(anchorHex, allRegionHexes, hexTerrainByKey, options, rng);
@@ -12466,7 +12449,7 @@ export function App() {
         });
         if (isLastRegionAttempt) {
           generationProgress.exhausted = true;
-          return prepareFallbackTract(workGeneration, anchorHex, false, options, 'region_too_small', 1, hexTerrainByKey, candidateHexes);
+          return prepareFallbackTract(context, workGeneration, anchorHex, false, options, 'region_too_small', 1, hexTerrainByKey, candidateHexes);
         }
         continue;
       }
@@ -12523,7 +12506,7 @@ export function App() {
         });
         if (!isLastRegionAttempt) continue;
         generationProgress.exhausted = true;
-        return prepareFallbackTract(workGeneration, anchorHex, true, options, 'coastal_river_endpoints_incompatible', 1, hexTerrainByKey, candidateHexes);
+        return prepareFallbackTract(context, workGeneration, anchorHex, true, options, 'coastal_river_endpoints_incompatible', 1, hexTerrainByKey, candidateHexes);
       }
       generationProgress.stage = 'biome';
       const biomeLandType = options.landType ?? (regions.length === 0 ? 'settled' : chooseCoastalAwareLandType(isCoastalRegion, rng));
@@ -12643,7 +12626,7 @@ export function App() {
       if (!biomeId) {
         rejectAttempt(biomeChoice.reason ?? 'no_compatible_biome');
         generationProgress.exhausted = true;
-        return prepareFallbackTract(workGeneration, anchorHex, isCoastalRegion, options, biomeChoice.reason ?? 'no_compatible_biome', 1, hexTerrainByKey, candidateHexes);
+        return prepareFallbackTract(context, workGeneration, anchorHex, isCoastalRegion, options, biomeChoice.reason ?? 'no_compatible_biome', 1, hexTerrainByKey, candidateHexes);
       }
       const biome = BIOMES[biomeId] ?? BIOMES[FALLBACK_BIOME_ID];
       const heightLevel = BIOMES[biomeId]?.heightLevel ?? 1;
@@ -13103,7 +13086,7 @@ export function App() {
       generationProgress.stage = 'river_model';
       const modelResult = completeRegionRiverEnds(
         riversWithDeltas, rivers, finalRegionAfterLandPockets,
-        [...regions, finalRegionAfterLandPockets], finalCandidateHexes, modelTerrain, candidateHexes, originalGenerationTerrain, recoveryClosedEnds(anchorHex)
+        [...regions, finalRegionAfterLandPockets], finalCandidateHexes, modelTerrain, candidateHexes, accepted.hexTerrainByKey, recoveryClosedEnds(anchorHex)
       );
       if (!modelResult.success) {
         rejectAttempt(modelResult.reason);
@@ -13176,7 +13159,6 @@ export function App() {
         ).nextLakeId;
       })();
 
-      const snapshot = captureRegionCheckpoint(workGeneration);
       if (options.mode === 'mythic') {
         const full = buildRegionRiverNetwork(riversWithDeltas, [], finalRegions, finalCandidateHexes, finalHexTerrainByKey, true);
         if (full.issues.length || !validateRiverNetwork(full.network).valid) { rejectAttempt('mythic_full_river_network'); continue; }
@@ -13185,13 +13167,12 @@ export function App() {
       const finalRegionKeySet = new Set(finalRegionWithPoiKinds.hexes.map(hexKey));
       const newlyCheckedWaterHexKeys = new Set([...finalRegionKeySet, ...finalSeaKeysToWrite]);
       generationProgress.stage = 'prepare_commit';
-      const preparedMap = prepareGeneratedRegionDocument({
-        ...captureMap(), generation: workGeneration,
-        regions: finalRegions, candidateHexes: finalCandidateHexes,
+      return prepareRegionProposal(accepted, checkpointGeneration, {
+        generation: workGeneration, regions: finalRegions, candidateHexes: finalCandidateHexes,
         rivers: riversWithDeltas, roads: roadResult.roads, hexTerrainByKey: finalHexTerrainByKey,
         nextRoadId: roadResult.nextRoadId, nextRiverId: allocatedRegionRivers.nextRiverId
-      }, newlyCheckedWaterHexKeys, options.mode, nextLakeIdAfterLandlockedSea, options.previousToponyms);
-      return { kind: 'region', checkpoint: snapshot, map: preparedMap, selection: finalCenterHex, builtRegion: finalRegionWithPoiKinds };
+      }, { kind: 'region', selection: finalCenterHex, builtRegion: finalRegionWithPoiKinds },
+        newlyCheckedWaterHexKeys, options.mode, nextLakeIdAfterLandlockedSea, options.previousToponyms);
     }
 
     generationProgress.exhausted = true;
@@ -13200,9 +13181,8 @@ export function App() {
       maxRegionAttempts,
       fallback: 'tract'
     });
-    return prepareFallbackTract(workGeneration, anchorHex, false, options, generationProgress.lastRejection ?? 'attempts_exhausted', 1, hexTerrainByKey, candidateHexes);
+    return prepareFallbackTract(context, workGeneration, anchorHex, false, options, generationProgress.lastRejection ?? 'attempts_exhausted', 1, hexTerrainByKey, candidateHexes);
   };
-
 
   const applyRegionProposal = (proposal: RegionProposal, anchor: AxialHex, options: GenerationOptions) => {
     const { checkpoint, map, selection } = proposal;
@@ -13227,7 +13207,12 @@ export function App() {
   };
 
   const addFallbackTractToMap = (anchor: AxialHex, forceCoastalSea = false, options: GenerationOptions = {}) => {
-    const proposal = prepareFallbackTract(generationRef.current, anchor, forceCoastalSea, options);
+    const accepted = captureMap();
+    const context: RegionAttemptContext = {
+      accepted, checkpointGeneration: activeGenerationBefore.current ?? accepted.generation,
+      allRegionHexes: accepted.regions.flatMap(region => region.hexes)
+    };
+    const proposal = prepareFallbackTract(context, cloneGenerationState(accepted.generation), anchor, forceCoastalSea, options);
     if (proposal) applyRegionProposal(proposal, anchor, options);
   };
 
@@ -13953,7 +13938,7 @@ export function App() {
     return { success: false as const, diagnostic };
   };
 
-  const safelyAddRegionToMap = (anchorHex: AxialHex, options: GenerationOptions = {}, rollback?: GenerationBackup) => {
+  const safelyAddRegionToMap = (anchorHex: AxialHex, options: GenerationOptions = {}, rollback?: GenerationBackup, startingGeneration?: GenerationState) => {
     if (importInFlight.current) return { success: false as const, diagnostic: generationError! };
     const backup = rollback ?? captureGenerationBackup();
     activeGenerationBefore.current = cloneGenerationState(backup.map.generation);
@@ -13962,15 +13947,18 @@ export function App() {
     generationLog.begin();
     try {
       __profileBeginClick();
-      const workGeneration = cloneGenerationState(generationRef.current);
+      const accepted = captureMap();
+      const workGeneration = cloneGenerationState(startingGeneration ?? accepted.generation);
+      const context: RegionAttemptContext = {
+        accepted, checkpointGeneration: backup.map.generation,
+        allRegionHexes: accepted.regions.flatMap(region => region.hexes)
+      };
+      if (options.mode !== 'mythic' || (options.targetSize ?? 12) > 5) setCoastNotice(null);
       const outcome = runRegionTrials({
-        anchor: anchorHex, terrain: hexTerrainByKey, candidates: candidateHexes,
-        landHexes: allRegionHexes, rivers, recoverSea: !kingdomJob,
+        anchor: anchorHex, terrain: accepted.hexTerrainByKey, candidates: accepted.candidateHexes,
+        landHexes: context.allRegionHexes, rivers: accepted.rivers, recoverSea: !kingdomJob,
         action: pendingRegen ? 'regenerate' : 'add',
-        attempt: (terrain, candidates) => {
-          if (options.mode !== 'mythic' || (options.targetSize ?? 12) > 5) setCoastNotice(null);
-          return prepareRegion(workGeneration, anchorHex, options, terrain, candidates);
-        },
+        attempt: (terrain, candidates) => prepareRegion(context, workGeneration, anchorHex, options, terrain, candidates),
         onRecovery: (keys, reason) => generationLog.warning('Retrying generation with local sea reclamation', { keys, reason })
       }, generationProgress);
       if (!outcome.success) {
@@ -14213,15 +14201,18 @@ export function App() {
     documentRevision.current++;
     if (generationMode === 'mythic') { startKingdom(anchor); return; }
     const backup = captureGenerationBackup();
-    try { const options = buildGenerationOptions(); safelyAddRegionToMap(anchor, options, backup); }
-    catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
+    try {
+      const workGeneration = cloneGenerationState(backup.map.generation);
+      const options = buildGenerationOptions(streamsFor(workGeneration));
+      safelyAddRegionToMap(anchor, options, backup, workGeneration);
+    } catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
   };
 
   // Текущие параметры генерации, собранные из выпадающих списков.
   // Размер перебрасывается в момент вызова, чтобы каждая генерация в рамках
   // выбранной категории давала новое случайное значение из её диапазона.
-  const buildGenerationOptions = (): GenerationOptions => ({
-    targetSize: genSizeCategory === 'auto' ? undefined : rollRegionSizeInCategory(genSizeCategory, rng),
+  const buildGenerationOptions = (streams: RandomStreams = rng): GenerationOptions => ({
+    targetSize: genSizeCategory === 'auto' ? undefined : rollRegionSizeInCategory(genSizeCategory, streams),
     landType: genLandType === 'auto' ? undefined : genLandType,
     biomeId: genBiome === 'auto' ? undefined : genBiome,
     coastalPreference: genCoastal === 'auto' ? undefined : genCoastal

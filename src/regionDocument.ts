@@ -240,6 +240,17 @@ const WILD_LAKE_WATER_POI_KIND_ORDER: WaterPoiKind[] = ['whirlpool', 'underwater
 
 const SETTLED_WATER_POI_KIND_ORDER: WaterPoiKind[] = ['underwater_ruins', 'rocks', 'underwater_cave'];
 
+export function cloneRoads(roads: Road[]): Road[] {
+  return roads.map((road) => ({
+    ...road,
+    segments: road.segments.map((segment) => ({
+      from: { ...segment.from },
+      to: { ...segment.to },
+      kind: segment.kind
+    }))
+  }));
+}
+
 export function normalizeRoadSegmentKey(a: AxialHex, b: AxialHex): string {
   const keyA = hexKey(a);
   const keyB = hexKey(b);

@@ -1,5 +1,9 @@
 import { getCandidateHexes, getHexNeighbors, getSeaHexKeys, hexKey, parseHexKey, type AxialHex } from './regionGrowth.ts';
-import { getHexCornerPoints, type HexTerrainData, type River, type MapSnapshot, type Region } from './regionDocument.ts';
+import { cloneRoads, getHexCornerPoints, prepareGeneratedRegionDocument, type HexTerrainData, type River, type MapSnapshot, type Region } from './regionDocument.ts';
+
+import { cloneGenerationState, type GenerationState } from './worldRandom.ts';
+import type { GenerationMode } from './modes/kingdoms.ts';
+import type { ToponymRegistry } from './toponyms.ts';
 
 export function createRegionTrialProgress(action: 'add' | 'regenerate' = 'add') {
   return {
@@ -47,11 +51,44 @@ function* seaRecoveryPlans(
   }
 }
 
-export type RegionProposal = {
-  checkpoint: MapSnapshot;
-  map: MapSnapshot;
-  selection: AxialHex;
-} & ({ kind: 'region'; builtRegion: Region } | { kind: 'tract'; reason: string });
+export type RegionAttemptContext = {
+  accepted: MapSnapshot;
+  checkpointGeneration: GenerationState;
+  allRegionHexes: AxialHex[];
+};
+
+type RegionProposalOutcome = { selection: AxialHex } &
+  ({ kind: 'region'; builtRegion: Region } | { kind: 'tract'; reason: string });
+
+export type RegionProposal = RegionProposalOutcome & { checkpoint: MapSnapshot; map: MapSnapshot };
+
+type ProposedRegionGeometry = Pick<MapSnapshot,
+  'generation' | 'regions' | 'candidateHexes' | 'rivers' | 'roads' | 'hexTerrainByKey' | 'nextRoadId' | 'nextRiverId'>;
+
+export function prepareRegionProposal(
+  accepted: MapSnapshot,
+  checkpointGeneration: GenerationState,
+  geometry: ProposedRegionGeometry,
+  outcome: RegionProposalOutcome,
+  checkedWaterHexes: Iterable<string>,
+  mode: GenerationMode | undefined,
+  nextLakeId: number,
+  previousToponyms?: ToponymRegistry
+): RegionProposal {
+  const checkpoint: MapSnapshot = {
+    ...accepted,
+    poiDiscovery: { ...accepted.poiDiscovery },
+    vttPoiSourceIds: { ...accepted.vttPoiSourceIds },
+    knave: structuredClone(accepted.knave),
+    editorNames: structuredClone(accepted.editorNames),
+    tags: structuredClone(accepted.tags),
+    gmNotesByHexKey: { ...accepted.gmNotesByHexKey },
+    generation: cloneGenerationState(checkpointGeneration),
+    roads: cloneRoads(accepted.roads)
+  };
+  const map = prepareGeneratedRegionDocument({ ...accepted, ...geometry }, checkedWaterHexes, mode, nextLakeId, previousToponyms);
+  return { ...outcome, checkpoint, map };
+}
 
 type RegionTrialInput<T> = {
   anchor: AxialHex;
