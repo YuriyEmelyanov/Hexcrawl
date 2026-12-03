@@ -874,7 +874,18 @@
           ],
           "observed": "На published main игрок может выгрузить переносимый JSON только из подключённого гостевого представления. Сериализатор оставляет известную геометрию/поля и личные заметки; тест исключает master key, приватные записи, путь игрока, историю и скрытую координату.",
           "unverified": "Мастер не может из своей полной карты заранее выбрать E,R и напрямую экспортировать отдельную карту игрока; буквальный production-сценарий E/R/B не выполнен. Текущий путь — L2-проекция живой комнаты с переносимым результатом."
-        }
+        },
+        "static_component_audit": {
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-region-004-044904.json",
+          "checked_at": "2026-12-03T04:51:10.243Z",
+          "master_pre_session_allowlist_export": "not_implemented",
+          "portable_guest_projection_archive": "implemented",
+          "live_visibility_layer": "L2"
+        },
+        "open_checks": [
+          "No further research check on this SHA. Owner decision is required before any product work for master-side pre-session allowlist export.",
+          "Recheck only after a product SHA implements or changes the E/R/B export workflow."
+        ]
       },
       "open_checks": [
         "Для полного L1 проверить/добавить действие мастера до игры: allowlist E,R из полного E,R,B → переносимый player artifact; повторно открыть master и подтвердить E,R,B.",
