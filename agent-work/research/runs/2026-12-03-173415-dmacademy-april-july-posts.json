@@ -1,0 +1,139 @@
+{
+  "run_id": "2026-12-03-173415-dmacademy-april-july-posts",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DMAcademy — посты апреля–июля",
+  "base_sha": "94a46e59b8fa0a53351588463421a34ed8abd7c1",
+  "completed_at": "2026-12-03T17:43:48Z",
+  "last_successful_step": "Verified archived date bounds, compared distinct ID sets and screened text and registry terms.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm open intervals bidirectionally",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "DMAcademy",
+        "month_utc": "2026-04",
+        "kind": "posts",
+        "from_epoch": 1776311100,
+        "to_epoch_exclusive": 1776313800,
+        "asc": null,
+        "desc": 0,
+        "errors": {
+          "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "DMAcademy",
+        "month_utc": "2026-04",
+        "kind": "posts",
+        "from_epoch": 1776321900,
+        "to_epoch_exclusive": 1776324600,
+        "asc": null,
+        "desc": 1,
+        "errors": {
+          "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "DMAcademy",
+        "month_utc": "2026-05",
+        "kind": "posts",
+        "from_epoch": 1780218000,
+        "to_epoch_exclusive": 1780220700,
+        "asc": null,
+        "desc": null,
+        "errors": {
+          "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+          "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Remaining intervals or month tail checkpointed.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-173415-dmacademy-april-july-posts-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-173415-dmacademy-april-july-posts.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-173415-dmacademy-april-july-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-173415-dmacademy-april-july-posts.json",
+  "cell_changes": [
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-04",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1275,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1776311100,
+          "to_epoch_exclusive": 1776313800
+        },
+        {
+          "from_epoch": 1776321900,
+          "to_epoch_exclusive": 1776324600
+        }
+      ]
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-05",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1163,
+      "new_ids": 36,
+      "open_epochs": [
+        {
+          "from_epoch": 1780218000,
+          "to_epoch_exclusive": 1780220700
+        }
+      ]
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-06",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 1203,
+      "new_ids": 1203,
+      "open_epochs": []
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-07",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 1286,
+      "new_ids": 1286,
+      "open_epochs": []
+    }
+  ],
+  "rank": {
+    "annual_before": 222,
+    "annual_confirmed": 222,
+    "annual_conditional": 230,
+    "annual_delta": 0,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 67,
+    "registry_plus_owner_rows": 308,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": {
+    "subreddit": "imaginarymaps",
+    "selection": "Extend December comment archive through 20 December and reconcile known failed intervals."
+  },
+  "needs_owner_action": false
+}
