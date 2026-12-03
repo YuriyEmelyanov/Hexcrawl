@@ -66,7 +66,7 @@
   },
   "next_candidate": {
     "id": "reddit_dnd_gap19_retry",
-    "description": "Retry the saved failed 10-minute slices and reverse-confirm 1795088232–1795088832; keep resume_after_epoch=1795084631 until 141-style same-second-safe closure."
+    "description": "Retry the saved failed 10-minute slices and reverse-confirm 1795088232–1795088832; keep resume_after_epoch=1795084631 until same-second-safe closure."
   },
   "active_task": {
     "id": "reddit_dnd_gap19_retry",
@@ -446,57 +446,26 @@
   "setup_commit": "88448b734a8e9a1a35fba9352c2a6845eff98ae5",
   "last_setup_result_ref": "agent-work/research/runs/2026-11-06-setup.json",
   "automation_health": {
-    "research": {
+    "checked_at": "2026-12-03T03:18:02.600Z",
+    "research_agent": {
       "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
-      "enabled": true,
-      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
-      "timezone": "Europe/Moscow",
-      "last_run": {
-        "id": "1a257782-7614-8325-975c-ee582624d706",
-        "recorded_status": "in_progress",
-        "scheduled_for": "2026-11-30T17:30:00Z",
-        "started_at": "2026-11-30T17:28:55.268936Z",
-        "completed_at": null,
-        "chat_ref": null
-      },
-      "checked_at": "2026-11-30T17:38:53.306Z",
-      "status": "enabled"
+      "is_enabled": true,
+      "schedule_status": "active",
+      "observed_run_status": "in_progress",
+      "observed_run_id": "a09066b0-d9e4-8325-a1cb-52567a50d41b",
+      "note": "Recorded in_progress does not by itself prove worker liveness; this repository result and released claims are the evidence of completed work."
     },
     "main_team": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "enabled": true,
-      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
-      "timezone": "Europe/Moscow",
-      "last_run": {
-        "id": "963118f8-4ce8-832e-93ae-3b9da8fc6a04",
-        "recorded_status": "completed",
-        "scheduled_for": "2026-11-30T17:00:00Z",
-        "started_at": "2026-11-30T16:59:36.235614Z",
-        "completed_at": "2026-11-30T17:13:56.993717Z",
-        "chat_ref": {
-          "type": "chatgpt",
-          "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
-        }
-      },
-      "checked_at": "2026-11-30T17:38:54.184Z",
-      "status": "enabled"
+      "is_enabled": true,
+      "schedule_status": "active",
+      "last_recorded_run_status": "failed",
+      "last_recorded_run_id": "341f09f9-1dc4-8323-837c-125ebf928fc8",
+      "observed_error": "There was a problem with your scheduled task.",
+      "cause_status": "unknown",
+      "requires_user_action": false,
+      "next_run_time": "2026-12-03T07:00:00+03:00"
     },
-    "end": {
-      "checked_at": "2026-12-02T17:45:56.066Z",
-      "research": {
-        "automation_id": "Automation_7690c42b2a7881919aaca4103dcd338f",
-        "enabled": true,
-        "schedule_status": "active",
-        "recorded_status": "in_progress"
-      },
-      "team": {
-        "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-        "enabled": true,
-        "schedule_status": "active",
-        "recorded_status": "in_progress"
-      }
-    },
-    "restoration_attempted": false,
     "restoration_performed": false,
     "errors": []
   },
@@ -1243,7 +1212,7 @@
     "runtime_verified": false,
     "new_knowledge": "Worldographer documents an actual blank-completion operation (Terrain Wizard),not only repaint. Geometric Shapes offer a different multiscale alternative from artwork resizing. This weakens unsupported uniqueness claims for empty-terrain completion; matching safe regeneration,automatic POI footprints and exactscale semantics remain unverified."
   },
-  "updated_at": "2026-12-03T03:17:09.436Z",
+  "updated_at": "2026-12-03T03:18:02.600Z",
   "latest_TW2000_creation_disposition": {
     "ref": "agent-work/research/market/TW2000-create-zero-2026-11-12.json",
     "checks_ref": "agent-work/research/market/TW2000-create-zero-2026-11-12-checks.json",
@@ -1286,7 +1255,7 @@
     "resume_quote": "Запускай исследователя - интервал 2 часа."
   },
   "authority_status": "owner_authorized_research",
-  "execution_status": "running",
+  "execution_status": "checkpoint_saved_claims_released",
   "owner_resume": {
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-research-resume-2h.json",
     "requested_at": "2026-11-15T20:50:37.888Z",
