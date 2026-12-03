@@ -233,6 +233,36 @@ test('Classic Great Lake can start with six water hexes and no land', () => {
   h.geometry.assertHexcrawlSaveData(JSON.parse(JSON.stringify(save)));
 });
 
+test('Classic Great Lake can generate a multi-hex island within an upper-size water budget', () => {
+  const h = createGenerationHarness(7);
+  h.render().setSeedInput('7');
+  h.render().setGenSizeCategory('vast_land');
+  h.render().setGenCoastal('great_lake');
+  h.render().generateAt({ q: 0, r: 0 });
+  const accepted = JSON.parse(JSON.stringify(h.render().createSaveData()));
+  const { map } = accepted;
+  const lake = map.terrainByHexKey['0,0'];
+  assert.equal(lake?.terrainOverride, 'lake');
+  const water = Object.values(map.terrainByHexKey).filter(cell => cell.lakeId === lake.lakeId);
+  assert.ok(water.length >= 51 && water.length <= 60);
+  const land = new Set(map.regions.flatMap(region => region.hexes).map(h.geometry.hexKey)
+    .filter(key => !map.terrainByHexKey[key]));
+  assert.ok(land.size > 1, 'a large lake can hold more than a one-hex island');
+  for (const key of land) {
+    const [q, r] = key.split(',').map(Number);
+    for (const neighbor of h.geometry.getHexNeighbors({ q, r })) {
+      const other = h.geometry.hexKey(neighbor);
+      if (!land.has(other)) assert.equal(map.terrainByHexKey[other]?.lakeId, lake.lakeId);
+    }
+  }
+  h.geometry.assertHexcrawlSaveData(accepted);
+  const network = h.geometry.buildRegionRiverNetwork(
+    map.rivers, [], map.regions, map.candidateHexes, new Map(Object.entries(map.terrainByHexKey)), true
+  );
+  assert.deepEqual(Array.from(network.issues), []);
+  assert.equal(validateRiverNetwork(network.network).valid, true);
+});
+
 test('Classic Great Lake expands one existing lake and refuses a coastal join atomically', async () => {
   const h = createGenerationHarness(42);
   h.render();

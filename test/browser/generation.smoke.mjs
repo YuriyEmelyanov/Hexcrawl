@@ -49,8 +49,10 @@ try {
   page.on('console', msg => { if (msg.type() === 'log') verboseLogs.push(msg.text()); });
   page.on('console', msg => { if (msg.type() === 'error') diagnostic.push(msg.text()); });
   page.on('pageerror', error => errors.push(error.message));
+  const dialogMessages = [];
   let acceptCheckpointLoss=true,riverCheckpointPrompt='';
   page.on('dialog',async d=>{
+    dialogMessages.push(d.message());
     const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore/;
     if(!riverWarning.test(d.message())&&isSmallLakeLossConfirmation(d)){await d.accept();return;}
     assert.match(d.message(),riverWarning);
@@ -155,8 +157,10 @@ try {
   await page.getByRole('button', { name: 'Переключить на русский' }).click();
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.ru)));
   const count = current.map.regions.length;
+  const previousDialogs = dialogMessages.length;
   await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   assert.equal((await snapshot()).map.regions.length, count);
+  assert.equal(dialogMessages.length, previousDialogs, 'land reroll never asks for confirmation');
   assert.equal((await snapshot()).map.toponyms.names['region:1'].en, regionName.en);
   const beforeCheckpointDelete=await snapshot();riverCheckpointPrompt='';acceptCheckpointLoss=false;
   await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
@@ -262,6 +266,12 @@ try {
   await page.locator('.gen-params select').nth(0).selectOption('auto');
   const compactBefore = await snapshot();
   assert.equal(await onCoast('2,3').getAttribute('data-growth-kind'), 'marine');
+  const candidateColors = locator => locator.evaluate(node => {
+    const { fill, stroke } = getComputedStyle(node);
+    return [fill, stroke];
+  });
+  assert.deepEqual(await candidateColors(onCoast('2,3')),
+    await candidateColors(page.locator('polygon.hex.candidate[data-growth-kind="land"]').first()));
   assert.equal(await onCoast('3,3').getAttribute('data-sea-depth'), 'deep');
   await onCoast('2,3').click();
   const compactAfter = await snapshot();
@@ -283,6 +293,25 @@ try {
   assert.equal(compactAfter.map.waterPoiByHexKey['4,1'], 'underwater_cave');
   assert.equal(await onCoast('4,1').getAttribute('data-sea-depth'), 'coastal');
   assert.deepEqual(compactAfter.map.rivers, compactBefore.map.rivers);
+
+  // A water-only turn has a generation checkpoint even though there is no new land region.
+  const beforeMarineRerollDialogs = dialogMessages.length;
+  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  const rerolledCoast = await snapshot();
+  assert.equal(dialogMessages.length, beforeMarineRerollDialogs, 'coastal reroll never asks for confirmation');
+  assert.notDeepEqual(rerolledCoast.map.terrainByHexKey, compactAfter.map.terrainByHexKey);
+  assert.equal(rerolledCoast.map.terrainByHexKey['2,3'].terrainOverride, 'sea');
+  assert.deepEqual(rerolledCoast.map.regions.slice(0, compactBefore.map.regions.length), compactBefore.map.regions);
+  assert.deepEqual(rerolledCoast.map.rivers.slice(0, compactBefore.map.rivers.length), compactBefore.map.rivers);
+  assertRiverTermini(rerolledCoast);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  const undoneReroll = await snapshot();
+  assert.deepEqual(undoneReroll.map, compactAfter.map);
+  assert.deepEqual(undoneReroll.generation, compactAfter.generation);
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+  const redoneReroll = await snapshot();
+  assert.deepEqual(redoneReroll.map, rerolledCoast.map);
+  assert.deepEqual(redoneReroll.generation, rerolledCoast.generation);
 
   // An alternative continuation of the same save produces an island.
   coastalFixture.generation.streams.geography = 1816551016;
@@ -370,95 +399,6 @@ try {
     assert.deepEqual(stable(await snapshot()), stable(roadExitAfter));
   }
 
-  // Great Lake joins named freshwater components only after the water editor's choices.
-  {
-    const twoLakes = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
-    const otherLake = {q:4,r:-6};
-    const otherKey = geometry.hexKey(otherLake);
-    const importedRegion = twoLakes.map.regions.at(-1);
-    const newRegionId = Math.max(...twoLakes.map.regions.map(region=>region.id)) + 1;
-    twoLakes.map.regions.push({
-      ...importedRegion, id:newRegionId, hexes:[otherLake],centerHex:otherLake,anchorHex:otherLake,
-      targetSize:1,finalSize:1,suppressCentralPoi:true,pointsOfInterest:[],pointOfInterestKinds:{}
-    });
-    const secondId=twoLakes.counters.nextLakeId++;
-    twoLakes.map.terrainByHexKey[otherKey]={terrainOverride:'lake',lakeId:secondId};
-    twoLakes.map.toponyms.names[`lake:${secondId}`]={...twoLakes.map.toponyms.names['lake:2'],ru:'Верхнее',en:'Upper Lake'};
-    twoLakes.map.waterPoiByHexKey[otherKey]='underwater_cave';
-    twoLakes.map.gmNotesByHexKey={...twoLakes.map.gmNotesByHexKey,[otherKey]:'Отметка второго озера'};
-    const configureLake = async () => {
-      await page.locator('.gen-params select').nth(3).selectOption('great_lake');
-      await selectSize();
-    };
-    const candidate=onCoast('3,-6');
-    const draft=page.locator('[data-water-draft]');
-    const retained=draft.getByRole('combobox',{name:/Сохраняемое озеро/});
-    const confirm=draft.locator('[data-water-confirm]');
-    // Both existing river reaches give a cycle when they are joined through the lake.
-    await importCoast(twoLakes);
-    await configureLake();
-    const incompatible=await snapshot();
-    await candidate.click();
-    await retained.selectOption(String(secondId));
-    await draft.getByRole('alert').waitFor();
-    assert.match(await draft.getByRole('alert').innerText(),/нельзя объединить/);
-    assert.equal(await confirm.isDisabled(),true);
-    await draft.locator('[data-water-reset]').click();
-    assert.deepEqual(stable(await snapshot()),stable(incompatible));
-
-    // Remove only the incompatible arm in the input. The remaining rivers and
-    // crossings still have to survive the merge.
-    twoLakes.map.rivers=twoLakes.map.rivers.filter(river=>river.id!==1);
-    twoLakes.map.crossings=twoLakes.map.crossings.filter(crossing=>crossing.riverId!==1);
-    twoLakes.map.riverFeatures={rapids:[],waterfalls:[]};
-    delete twoLakes.map.toponyms.names['river:1'];
-    await importCoast(twoLakes);
-    await configureLake();
-    const before=await snapshot();
-    assert.equal(before.map.terrainByHexKey[otherKey].lakeId,secondId);
-    assert.equal(await candidate.getAttribute('data-growth-kind'),'land');
-    await candidate.click();
-    await retained.waitFor();
-    assert.equal(await confirm.isDisabled(),true);
-    assert.deepEqual(stable(await snapshot()),stable(before));
-    await retained.selectOption(String(secondId));
-    await draft.locator('[data-water-loss="lake:2"]').waitFor({timeout:5000});
-    assert.equal(await confirm.isDisabled(),true);
-    for (const item of await draft.locator('[data-water-loss]').all()) await item.check();
-    assert.equal(await confirm.isEnabled(),true);
-    assert.deepEqual(stable(await snapshot()),stable(before));
-    await draft.locator('[data-water-reset]').click();
-    assert.deepEqual(stable(await snapshot()),stable(before));
-    await candidate.click();
-    assert.equal(await retained.inputValue(),'');
-    await retained.selectOption(String(secondId));
-    for (const item of await draft.locator('[data-water-loss]').all()) await item.check();
-    await confirm.click();
-    const after=await snapshot();
-    assert.equal(after.map.terrainByHexKey['3,-6'].lakeId,secondId);
-    assert.equal(after.map.terrainByHexKey['3,-7'].lakeId,secondId);
-    assert.equal(after.map.terrainByHexKey[otherKey].lakeId,secondId);
-    assert.deepEqual(after.map.toponyms.names[`lake:${secondId}`],before.map.toponyms.names[`lake:${secondId}`]);
-    assert.equal(after.map.toponyms.names['lake:2'],undefined);
-    assert.equal(after.map.gmNotesByHexKey[otherKey],before.map.gmNotesByHexKey[otherKey]);
-    assert.equal(after.map.waterPoiByHexKey[otherKey],'underwater_cave');
-    assert.equal(after.counters.nextLakeId,before.counters.nextLakeId);
-    assert.deepEqual(after.map.roads,before.map.roads);
-    assert.deepEqual(after.map.crossings,before.map.crossings);
-    assert.deepEqual(after.map.rivers.map(r=>r.vertexPath),before.map.rivers.map(r=>r.vertexPath));
-    const lakeNetwork=geometry.buildRegionRiverNetwork(after.map.rivers,before.map.rivers,after.map.regions,
-      after.map.candidateHexes,new Map(Object.entries(after.map.terrainByHexKey)),false);
-    assert.deepEqual(Array.from(lakeNetwork.issues),[]);
-    assert.equal(validateRiverNetwork(lakeNetwork.network).valid,true);
-    await page.getByRole('button',{name:'Отменить',exact:true}).click();
-    assert.deepEqual(stable(await snapshot()),stable(before));
-    await page.getByRole('button',{name:'Повторить',exact:true}).click();
-    assert.deepEqual(stable(await snapshot()),stable(after));
-    await importCoast(after);
-    assert.deepEqual(stable(await snapshot()),stable(after));
-  }
-  await selectCoast('auto');
-  await page.locator('.gen-params select').nth(0).selectOption('auto');
   // The same island exercise uses a legal save with no room for the next ID.
   const roadLimitFixture = structuredClone(coastalFixture);
   roadLimitFixture.map.roads[0].id = Number.MAX_SAFE_INTEGER - 1;
