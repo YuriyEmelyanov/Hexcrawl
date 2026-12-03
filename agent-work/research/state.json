@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "program_id": "HX-RSR-001",
-  "status": "active",
+  "status": "idle",
   "automation": {
     "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "title": "Исследователь HexCrawl",
@@ -67,28 +67,18 @@
   "next_candidate": {
     "priority": "reddit_when_source_recovers",
     "reddit_resume": "r/DnD after=1795084631",
-    "independent_stage": "SI keep_L1 corpus reconciliation",
+    "independent_stage": "next top20-l1 game after SI corpus closure; select from current checkpoint",
     "gate": "After release, start only if start+60min-current >20min."
   },
-  "active_task": {
-    "task_id": "HX-RSR-001",
-    "role": "research_agent",
-    "run_id": "2026-12-03-top20-l1-si-reconcile-035338",
-    "stage": "SI keep_L1 corpus exact-SHA reconciliation",
-    "status": "in_progress",
-    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-reconcile-035338.json",
-    "started_at": "2026-12-03T03:54:08.598Z",
-    "base_sha": "e11d6b9de32fb420a805bede9a2452df0101af95",
-    "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "result_condition": "Immutable whole-corpus matrix with no unknown keep_L1 implementation status and exact next frontier."
-  },
+  "active_task": null,
   "claim": {
     "claim_id": "2026-12-03-top20-l1-si-reconcile-035338",
     "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-reconcile-035338.json",
-    "status": "active",
-    "acquired_at": "2026-12-03T03:54:08.598Z"
+    "status": "released",
+    "acquired_at": "2026-12-03T03:54:08.598Z",
+    "released_at": "2026-12-03T03:54:49.331Z"
   },
-  "last_completed_run": "2026-12-03-top20-l1-si-locations-035104",
+  "last_completed_run": "2026-12-03-top20-l1-si-reconcile-035338",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -435,7 +425,8 @@
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-031312.json",
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
     "agent-work/research/runs/2026-12-03-top20-l1-si-island-props-034731.json",
-    "agent-work/research/runs/2026-12-03-top20-l1-si-locations-035104.json"
+    "agent-work/research/runs/2026-12-03-top20-l1-si-locations-035104.json",
+    "agent-work/research/runs/2026-12-03-top20-l1-si-reconcile-035338.json"
   ],
   "awaiting_owner_approval": [],
   "conflicts_observed": [
@@ -1416,10 +1407,10 @@
     "active_numeric_method_changed": false
   },
   "last_run": {
-    "run_id": "2026-12-03-top20-l1-si-locations-035104",
+    "run_id": "2026-12-03-top20-l1-si-reconcile-035338",
     "status": "completed",
-    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-locations-035104.json",
-    "completed_at": "2026-12-03T03:52:45.463Z"
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-reconcile-035338.json",
+    "completed_at": "2026-12-03T03:54:49.331Z"
   },
   "checkpoint": {
     "status": "source_blocked",
