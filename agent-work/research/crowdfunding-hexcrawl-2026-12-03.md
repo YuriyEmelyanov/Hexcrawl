@@ -177,3 +177,7 @@ The Lantern подтверждён как соло-НРИ с постепенн�
 ### Kickstarter × 2022
 
 Подтверждены Gods of the Forbidden North, Orbital Debris, физический Hexcrawl Toolbox и Ylera Valley. Pixen Intrigue перенесён за пределы строгого среза из-за масштаба форта. Исходная Bloodmarch датирована 2021 годом. [Свидетельства и границы](crowdfunding/kickstarter-2022-2026-12-03.json).
+
+### BackerKit × 2022
+
+Исходный Land of Eem собрал 2 608 спонсоров и 239 820 USD. У Mucklands подтверждены готовая гекс-карта шести регионов и собственные таблицы наполнения. В SRD есть отдельно проверяемые дневные и ночные лимиты хода. [Свидетельства и границы](crowdfunding/backerkit-2022-2026-12-03.json).
