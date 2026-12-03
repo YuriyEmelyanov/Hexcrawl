@@ -2792,7 +2792,7 @@
     {
       "task_id": "HX-BL-064",
       "title": "Морской старт и продолжение карты от открытого моря",
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-request-2026-11-21-sea-frontier.json"
@@ -2811,11 +2811,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "После Check независимо принять точный SHA PR №531. Проверить морской и наземный перебросы, отмену, повтор, данные берега, остров и приватную сборку.",
+      "next_step": "Заменить один общий бросок на два погексовых прохода по F2, проверить несколько островов и передать новый SHA для независимой приёмки и приватного стенда.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-03T12:21:56.444Z",
+      "updated_at": "2026-12-03T12:56:32.339Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2901,10 +2901,10 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "reviewer",
+      "next_role": "programmer",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "awaiting_check",
+      "execution_state": "ready_for_development",
       "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
       "draft_spec_version": "D4",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
@@ -2939,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coastal-owner-feedback-115642-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-island-growth-125615-programmer.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2956,15 +2956,15 @@
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
       "result_ref": "agent-work/results/2026-12-02-analyst-HX064-coastal-sea-D4.json",
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
-      "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
-      "final_spec_version": "F1",
+      "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.md",
+      "final_spec_version": "F2",
       "publication_authorized": false,
       "ui_preview_responsible": "programmer",
       "branch": "agent/hx064-coastal-growth-f1",
       "pr": 531,
       "head_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
-      "last_result_ref": "agent-work/results/2026-12-03-programmer-HX064-coastal-owner-feedback-115642.json",
-      "latest_result_ref": "agent-work/results/2026-12-03-programmer-HX064-coastal-owner-feedback-115642.json",
+      "last_result_ref": "agent-work/results/2026-12-03-analyst-HX064-island-growth-125615.json",
+      "latest_result_ref": "agent-work/results/2026-12-03-analyst-HX064-island-growth-125615.json",
       "reviewed_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
       "review_result_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-d5e2eb45-110503/verification.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-d5e2eb45-110503/score-assessment.json",
@@ -2984,7 +2984,8 @@
         "known_island_fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-island-demo.json",
         "desktop_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/coastal-island-desktop.png",
         "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json"
-      }
+      },
+      "island_generation_owner_ref": "agent-work/decisions/owner-2026-12-03-islands-like-inland-lakes.json"
     },
     {
       "task_id": "HX-BL-065",
