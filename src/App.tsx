@@ -1,3 +1,40 @@
+import {
+  getHexEdgesAsVertexPairs,
+  getHexEdgeKeys,
+  riverPathTouchesCenterHex,
+  getRegionExteriorVertices,
+  getCandidateBoundaryEdgesForRegion,
+  getRiverSlopeVector,
+  getRiverSlopeProjection,
+  hasDuplicateEdgeKeys,
+  riverPathAvoidsOccupiedVertices,
+  isRegionExteriorVertex,
+  type HexEdge,
+  type RiverGraphNode,
+  type RiverGraphEdge,
+  type RiverGraph,
+  buildRiverGraphForRegion as buildRiverGraphForRegionCore,
+  findRiverPath as findRiverPathCore,
+  getRiverPathEdgeKeys as getRiverPathEdgeKeysCore,
+  buildRiverPathViaControlPoints as buildRiverPathViaControlPointsCore,
+  findBestConnectorPathBetweenRiverEndpoints as findBestConnectorPathBetweenRiverEndpointsCore,
+  findBestFreeRiverPathFromEndpoints as findBestFreeRiverPathFromEndpointsCore,
+  validateRiverPathViaControlPoints as validateRiverPathViaControlPointsCore,
+  findBestFreeRiverPathToAnyTarget as findBestFreeRiverPathToAnyTargetCore
+} from './riverModel/regionGeometry';
+import {
+  buildUsedRiverEdges,
+  getRiverConfluences,
+  buildRiverDownstreamAdjacency,
+  validateRiverCycleSafety,
+  getMaxRiverSectorIndex,
+  withRiverSectorOrder,
+  prependRiverPathSector,
+  appendRiverPathSector,
+  getNewRiverLakeReentryViolation,
+  completeRegionRiverEnds,
+  type RiverConfluence
+} from './riverModel/regionCompletion';
 import { automaticCrowsEnvironment, CROWS_ENVIRONMENTS, CROWS_ENVIRONMENT_ORDER, validCrowsEnvironmentByHex, type CrowsEnvironment, type CrowsEnvironmentByHex } from './crowsEnvironment';
 import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSettlementKind, isCrowsStructureSite, rebindCrowsSettlements, rollCrowsPoint, starterCrowsSettlement, validCrowsSettlements, villageBeaconRadius, type CrowsSettlement, type CrowsSettlements } from './crowsSettlements';
 import { CrowsVillageInfo } from './CrowsVillageInfo';
@@ -254,13 +291,6 @@ type HexMeta = {
   isAnchor: boolean;
 };
 
-type HexEdge = {
-  from: RiverVertex;
-  to: RiverVertex;
-  neighborHex: AxialHex;
-  edgeKey: string;
-};
-
 type RiverSectorReason = 'river_start' | 'river_confluence' | 'lake' | 'region_boundary' | 'split' | 'unknown';
 type RiverStartMode = 'existing river endpoint' | 'red vertex' | 'mountain source';
 
@@ -290,13 +320,6 @@ type River = {
     endVertex: RiverVertex;
     startMode: RiverStartMode;
   };
-};
-
-type RiverConfluence = {
-  id: string;
-  tributaryRiverId: number;
-  mainRiverId: number;
-  vertexKey: string;
 };
 
 type RiverConnectorSplit = {
@@ -669,14 +692,6 @@ const NEIGHBOR_DIRECTIONS: AxialHex[] = [
   { q: -1, r: 0 },
   { q: -1, r: 1 },
   { q: 0, r: 1 }
-];
-const HEX_EDGE_DIRECTIONS: AxialHex[] = [
-  { q: 1, r: 0 },
-  { q: 0, r: 1 },
-  { q: -1, r: 1 },
-  { q: -1, r: 0 },
-  { q: 0, r: -1 },
-  { q: 1, r: -1 }
 ];
 const RIVER_SLOPE_RADIUS = 10;
 const RIVER_SLOPE_DIRECTIONS = ([
@@ -2447,39 +2462,10 @@ function getAdjacentRegionBiomesImpl(regionHexes: AxialHex[], regionByHexKey: Ma
   return Array.from(biomeIds);
 }
 
-function getHexEdgesAsVertexPairs(hex: AxialHex): HexEdge[] {
-  const corners = getHexCornerPoints(hex);
-  return HEX_EDGE_DIRECTIONS.map((direction, i) => ({
-    from: corners[i],
-    to: corners[(i + 1) % 6],
-    neighborHex: { q: hex.q + direction.q, r: hex.r + direction.r },
-    edgeKey: [corners[i].key, corners[(i + 1) % 6].key].sort().join('|')
-  }));
-}
-
 function getRiverVertexDistance(a: RiverVertex, b: RiverVertex): number {
   const dx = a.x - b.x;
   const dy = a.y - b.y;
   return Math.sqrt(dx * dx + dy * dy);
-}
-
-function getHexEdgeKeys(hex: AxialHex): Set<string> {
-  return new Set(getHexEdgesAsVertexPairs(hex).map((edge) => edge.edgeKey));
-}
-
-function riverPathTouchesCenterHex(
-  path: RiverVertex[],
-  centerHex: AxialHex | undefined,
-  riverGraph: RiverGraph
-): boolean {
-  if (!centerHex) return false;
-
-  const centerHexEdgeKeys = getHexEdgeKeys(centerHex);
-  const pathEdgeKeys = getRiverPathEdgeKeys(path, riverGraph);
-
-  if (!pathEdgeKeys) return false;
-
-  return pathEdgeKeys.some((pathEdgeKey) => centerHexEdgeKeys.has(pathEdgeKey));
 }
 
 function riverPathTouchesCenterHexVertex(
@@ -2492,47 +2478,6 @@ function riverPathTouchesCenterHexVertex(
 }
 
 
-
-function getAdjacentHexesForVertex(vertex: RiverVertex, sourceHex: AxialHex): AxialHex[] {
-  const corners = getHexCornerPoints(sourceHex);
-  const cornerIndex = corners.findIndex((corner) => corner.key === vertex.key);
-  if (cornerIndex === -1) return [sourceHex];
-  const leftDirection = (cornerIndex + 5) % 6;
-  const rightDirection = cornerIndex;
-  const adjacent = new Map<string, AxialHex>();
-  adjacent.set(hexKey(sourceHex), sourceHex);
-  const leftHex = getHexEdgeNeighbor(sourceHex, leftDirection);
-  const rightHex = getHexEdgeNeighbor(sourceHex, rightDirection);
-  if (leftHex) adjacent.set(hexKey(leftHex), leftHex);
-  if (rightHex) adjacent.set(hexKey(rightHex), rightHex);
-  return Array.from(adjacent.values());
-}
-
-function isRegionExteriorVertex(vertex: RiverVertex, regionHexes: AxialHex[]): boolean {
-  if (regionHexes.length === 0) return false;
-  const regionSet = new Set(regionHexes.map(hexKey));
-  const sourceHexes = regionHexes.filter((hex) => getHexCornerPoints(hex).some((corner) => corner.key === vertex.key));
-  if (sourceHexes.length === 0) return false;
-  const adjacentHexes = new Map<string, AxialHex>();
-  for (const sourceHex of sourceHexes) {
-    for (const adjacentHex of getAdjacentHexesForVertex(vertex, sourceHex)) {
-      adjacentHexes.set(hexKey(adjacentHex), adjacentHex);
-    }
-  }
-  return Array.from(adjacentHexes.keys()).some((key) => !regionSet.has(key));
-}
-
-function getRegionExteriorVertices(regionHexes: AxialHex[]): RiverVertex[] {
-  const unique = new Map<string, RiverVertex>();
-  for (const hex of regionHexes) {
-    for (const vertex of getHexCornerPoints(hex)) {
-      if (isRegionExteriorVertex(vertex, regionHexes)) {
-        unique.set(vertex.key, vertex);
-      }
-    }
-  }
-  return Array.from(unique.values());
-}
 
 function getRegionSharedVertices(
   region: Region,
@@ -2682,26 +2627,6 @@ function getRiverSectorFullness(edgeKeys: string[], fullnessByEdge: Map<string, 
   return fallback;
 }
 
-function getMaxRiverSectorIndex(river: River): number {
-  return Math.max(0, ...(river.sectors ?? []).map((sector) => sector.sectorIndex));
-}
-
-function getMinRiverSectorIndex(river: River): number {
-  return Math.min(1, ...(river.sectors ?? []).map((sector) => sector.sectorIndex));
-}
-
-function withRiverSectorOrder(riverId: number | string, sectors: RiverSector[], firstSectorIndex: number): RiverSector[] {
-  return sectors.map((sector, index) => {
-    const sectorIndex = firstSectorIndex + index;
-    return {
-      ...sector,
-      id: `${riverId}:sector:${sectorIndex}:${sector.startVertexKey}:${sector.endVertexKey}`,
-      riverId,
-      sectorIndex
-    };
-  });
-}
-
 function getRegionBoundaryVertexKeys(regions: Region[]): Set<string> {
   const regionIdsByVertexKey = new Map<string, Set<number>>();
 
@@ -2803,30 +2728,6 @@ function normalizeRiverSectorOrder(riverId: number | string, sectors: RiverSecto
     };
   });
 }
-
-function prependRiverPathSector(river: River, path: RiverVertex[], fullness: RiverFullness, assignedRegionId?: number): RiverSector[] {
-  const createdSectors = createInitialRiverSectors(river.id, path, fullness, { endReason: 'region_boundary' }, assignedRegionId);
-  if (createdSectors.length === 0) return river.sectors ?? [];
-
-  const firstSectorIndex = getMinRiverSectorIndex(river) - createdSectors.length;
-  return [
-    ...withRiverSectorOrder(river.id, createdSectors, firstSectorIndex),
-    ...(river.sectors ?? [])
-  ];
-}
-
-function appendRiverPathSector(river: River, path: RiverVertex[], fullness: RiverFullness, assignedRegionId?: number): RiverSector[] {
-  const createdSectors = createInitialRiverSectors(river.id, path, fullness, { startReason: 'region_boundary' }, assignedRegionId);
-  if (createdSectors.length === 0) return river.sectors ?? [];
-
-  const firstSectorIndex = getMaxRiverSectorIndex(river) + 1;
-  return [
-    ...(river.sectors ?? []),
-    ...withRiverSectorOrder(river.id, createdSectors, firstSectorIndex)
-  ];
-}
-
-
 
 function getRiverDownstreamFullness(river: River): RiverFullness {
   const downstreamVertexKey = river.vertexPath?.[river.vertexPath.length - 1]?.key;
@@ -3020,141 +2921,6 @@ function assignRiverSectorsImpl(
 }
 const assignRiverSectors = __profiled('assignRiverSectors', assignRiverSectorsImpl);
 
-// Complete every closed end touched by the new land. All trials are detached;
-// old edges/directions/fullness remain fixed in the numerical model.
-function completeRegionRiverEnds(
-  rivers: River[], previous: River[], region: Region, regions: Region[],
-  candidates: AxialHex[], terrain: Map<string, HexTerrainData>, previousCandidates: AxialHex[] = [],
-  previousTerrain: Map<string, HexTerrainData> = terrain,
-  forcedClosedEnds: Set<string> = new Set()
-): ReturnType<typeof reconcileRegionRiverModel> {
-  const affected = new Set(region.hexes.flatMap(h => getHexCornerPoints(h).map(v => v.key)));
-  const graph = buildRiverGraphForRegion(region.hexes, regions.flatMap(r => r.hexes), candidates);
-  const frontier = new Set(candidates.flatMap(h => getHexCornerPoints(h).map(v => v.key)));
-  for (const hex of previousCandidates) for (const vertex of getHexCornerPoints(hex)) {
-    if (!frontier.has(vertex.key)) affected.add(vertex.key);
-  }
-  for (const key of forcedClosedEnds) { frontier.delete(key); affected.add(key); }
-  let budget = 128;
-  let lastReason = 'No compatible river termination';
-  const search = (current: River[], currentTerrain: Map<string, HexTerrainData>, depth: number): ReturnType<typeof reconcileRegionRiverModel> => {
-    if (--budget < 0 || depth > 24) return { success: false, reason: 'River endpoint search budget exhausted' };
-    const sea = getSeaVertexKeysFromSeaKeys(getSeaHexKeys(currentTerrain));
-    const lakes = new Set(getLakesForRegions(regions, currentTerrain).flatMap(l => l.vertices.map(v => v.key)));
-    const ins = new Map<string, number>(), outs = new Map<string, number>();
-    for (const river of current.filter(r => r.deltaParentRiverId === undefined)) {
-      for (let i = 1; i < river.vertexPath.length; i++) {
-        const a = river.vertexPath[i - 1].key, b = river.vertexPath[i].key;
-        outs.set(a, (outs.get(a) ?? 0) + 1); ins.set(b, (ins.get(b) ?? 0) + 1);
-      }
-    }
-    let end: { river: River; vertex: RiverVertex; source: boolean; fullness: RiverFullness } | undefined;
-    for (const river of current.filter(r => r.deltaParentRiverId === undefined)) {
-      const values = getRiverSectorFullnessByEdge(river);
-      for (const source of [false, true]) {
-        const path = river.vertexPath;
-        if (path.length < 2) continue;
-        const vertex = source ? path[0] : path[path.length - 1];
-        if (!affected.has(vertex.key) || frontier.has(vertex.key) || lakes.has(vertex.key)) continue;
-        const terminal = source ? !ins.has(vertex.key) && outs.get(vertex.key) === 1 : !outs.has(vertex.key) && ins.get(vertex.key) === 1;
-        if (!terminal) continue;
-        const fullness = values.get(source ? edgeKey(path[0], path[1]) : edgeKey(path[path.length - 2], vertex)) ?? 1;
-        if ((!source && sea.has(vertex.key)) || (source && fullness === 1 && !sea.has(vertex.key))) continue;
-        end = { river, vertex, source, fullness };
-        break;
-      }
-      if (end) break;
-    }
-    if (!end) {
-      const result = reconcileRegionRiverModel(current, previous, region, regions, candidates, currentTerrain, true, affected);
-      if (result.success) {
-        const violation = getNewRiverLakeReentryViolation(result.rivers, regions, result.terrain,
-          previous, regions.filter(r => r.id !== region.id), previousTerrain);
-        if (violation) {
-          lastReason = `river_lake_reentry: river ${violation.riverId}, lake ${violation.lakeId}, vertex ${violation.vertexKey}`;
-          return { success: false, reason: lastReason };
-        }
-      } else lastReason = result.reason;
-      return result;
-    }
-    const { river, vertex, source, fullness } = end;
-    const used = buildUsedRiverEdges(current);
-    const occupied = new Set(current.flatMap(r => r.vertexPath.map(v => v.key)));
-    const available = region.hexes.filter(h => !currentTerrain.has(hexKey(h)) &&
-      !getHexNeighbors(h).some(n => currentTerrain.get(hexKey(n))?.terrainOverride === 'sea'));
-    const lakeSites = new Set(available.flatMap(h => getHexCornerPoints(h).map(v => v.key)));
-    const targets = [...graph.nodes.values()].filter(v => v.key !== vertex.key && (
-      source ? !sea.has(v.key) && (lakes.has(v.key) || frontier.has(v.key) || lakeSites.has(v.key) || ins.get(v.key) === 1 && !outs.has(v.key))
-        : sea.has(v.key) || lakes.has(v.key) || frontier.has(v.key) || lakeSites.has(v.key) || occupied.has(v.key)
-    ));
-    // Keep flowing through compatible existing water or into unexplored land
-    // before consuming new land for a source/sink lake.
-    const preferOpenContinuation = region.generationMode === 'mythic';
-    const priority = (key: string) => !source && sea.has(key) ? 0 : lakes.has(key) || occupied.has(key) ? 1
-      : frontier.has(key) ? (preferOpenContinuation ? 2 : 3) : (preferOpenContinuation ? 3 : 2);
-    const paths = targets.flatMap(target => {
-      const blocked = new Set(used);
-      // Block forbidden vertices during search, not only after finding a shortest
-      // path: otherwise a valid detour could be missed.
-      for (const edge of graph.edges.values()) {
-        if ([edge.a.key, edge.b.key].some(k => k !== vertex.key && k !== target.key && (occupied.has(k) || sea.has(k) || lakes.has(k)))) blocked.add(edge.key);
-        if (source && (sea.has(edge.a.key) || sea.has(edge.b.key))) blocked.add(edge.key);
-      }
-      const start = graph.nodes.get(vertex.key);
-      const path = start ? findRiverPath(start, target, graph, blocked).map(v => ({ key: v.key, x: v.x, y: v.y })) : [];
-      return path.length >= 2 ? [{ path, rank: priority(target.key) }] : [];
-    });
-    // An adequate lake directly at the old end is also a candidate.
-    if (lakeSites.has(vertex.key) && !sea.has(vertex.key)) paths.push({ path: [vertex], rank: preferOpenContinuation ? 3 : 2 });
-    paths.sort((a, b) => a.rank - b.rank || a.path.length - b.path.length);
-    for (const { path } of paths) {
-      if (budget <= 0) break;
-      const terminal = path[path.length - 1];
-      const terrainTrials: Map<string, HexTerrainData>[] = [];
-      const needsLake = !sea.has(terminal.key) && !lakes.has(terminal.key) && !frontier.has(terminal.key) && (!occupied.has(terminal.key) || path.length === 1);
-      if (needsLake) {
-        const count = source ? Math.max(1, fullness - 1) : fullness;
-        // Try each seed component; don't confuse one disconnected pocket with
-        // absence of enough connected lake area elsewhere at this vertex.
-        const selections: AxialHex[][] = [];
-        for (const seed of available.filter(h => getHexCornerPoints(h).some(v => v.key === terminal.key))) {
-          const trial = [seed], keys = new Set([hexKey(seed)]);
-          for (let i = 0; i < trial.length && trial.length < count; i++) {
-            for (const next of available) {
-              if (trial.length >= count) break;
-              if (!keys.has(hexKey(next)) && getHexNeighbors(trial[i]).some(n => hexKey(n) === hexKey(next))) { trial.push(next); keys.add(hexKey(next)); }
-            }
-          }
-          if (trial.length >= count) selections.push(trial);
-        }
-        for (const selected of selections) {
-          const nextTerrain = new Map(currentTerrain);
-          const lakeId = getNextLakeIdFromTerrain(nextTerrain);
-          for (const hex of selected) nextTerrain.set(hexKey(hex), { terrainOverride: 'lake', lakeId });
-          mergeAdjacentLakeIds(nextTerrain);
-          terrainTrials.push(nextTerrain);
-        }
-      } else terrainTrials.push(new Map(currentTerrain));
-      const directed = source ? [...path].reverse() : path;
-      const extended = path.length === 1 ? current : current.map(r => r.id !== river.id ? r : {
-        ...r,
-        vertexPath: source ? [...directed.slice(0, -1), ...r.vertexPath] : [...r.vertexPath, ...directed.slice(1)],
-        sectors: source ? prependRiverPathSector(r, directed, fullness, region.id) : appendRiverPathSector(r, directed, fullness, region.id)
-      });
-      if (!validateRiverCycleSafety(extended).valid) continue;
-      for (const nextTerrain of terrainTrials) {
-        if (budget <= 0) break;
-        const result = search(extended, nextTerrain, depth + 1);
-        if (result.success) return result;
-        lastReason = result.reason;
-      }
-    }
-    if (budget <= 0) lastReason = 'River endpoint search budget exhausted';
-    return { success: false, reason: `Unresolved ${source ? 'source' : 'mouth'} of river ${river.id} at ${vertex.key}: ${lastReason}` };
-  };
-  return search(rivers, terrain, 0);
-}
-
 function getRiverSectorsForHex(hex: AxialHex, rivers: River[]): RiverSector[] {
   const hexEdges = getHexEdgeKeys(hex);
   const hexVertexKeys = new Set(getHexCornerPoints(hex).map((vertex) => vertex.key));
@@ -3219,60 +2985,6 @@ function getRiverSectorsTouchingRegion(region: Region, rivers: River[]): RiverSe
   });
 }
 
-function getRiverConfluences(rivers: River[]): RiverConfluence[] {
-  const riversByVertexKey = new Map<string, River[]>();
-  for (const river of rivers) {
-    for (const vertex of river.vertexPath ?? []) {
-      const vertexRivers = riversByVertexKey.get(vertex.key) ?? [];
-      if (!vertexRivers.some((item) => item.id === river.id)) vertexRivers.push(river);
-      riversByVertexKey.set(vertex.key, vertexRivers);
-    }
-  }
-
-  const confluencesById = new Map<string, RiverConfluence>();
-  for (const [vertexKey, vertexRivers] of riversByVertexKey) {
-    if (vertexRivers.length < 2) continue;
-
-    for (const tributary of vertexRivers) {
-      const tributaryIndex = tributary.vertexPath.findIndex((vertex) => vertex.key === vertexKey);
-      if (tributaryIndex < 0 || tributaryIndex !== tributary.vertexPath.length - 1) continue;
-
-      const mainRivers = vertexRivers
-        .map((river) => ({
-          river,
-          vertexIndex: river.vertexPath.findIndex((vertex) => vertex.key === vertexKey)
-        }))
-        .filter(({ river, vertexIndex }) => river.id !== tributary.id && vertexIndex >= 0 && vertexIndex < river.vertexPath.length - 1);
-
-      for (const { river: mainRiver } of mainRivers) {
-        const id = `${tributary.id}->${mainRiver.id}@${vertexKey}`;
-        confluencesById.set(id, {
-          id,
-          tributaryRiverId: tributary.id,
-          mainRiverId: mainRiver.id,
-          vertexKey
-        });
-      }
-    }
-  }
-
-  return Array.from(confluencesById.values()).sort((a, b) => {
-    const tributaryCompare = a.tributaryRiverId - b.tributaryRiverId;
-    return tributaryCompare || a.mainRiverId - b.mainRiverId || a.vertexKey.localeCompare(b.vertexKey);
-  });
-}
-
-
-function buildRiverDownstreamAdjacency(rivers: River[]): Map<number, Set<number>> {
-  const downstreamByRiverId = new Map<number, Set<number>>();
-  for (const confluence of getRiverConfluences(rivers)) {
-    const downstream = downstreamByRiverId.get(confluence.tributaryRiverId) ?? new Set<number>();
-    downstream.add(confluence.mainRiverId);
-    downstreamByRiverId.set(confluence.tributaryRiverId, downstream);
-  }
-  return downstreamByRiverId;
-}
-
 function riverDrainsInto(
   downstreamByRiverId: Map<number, Set<number>>,
   sourceRiverId: number,
@@ -3306,72 +3018,6 @@ function wouldCreateRiverDrainageCycleImpl(
   return riverDrainsInto(buildRiverDownstreamAdjacency(rivers), downstreamRiverId, upstreamRiverId);
 }
 const wouldCreateRiverDrainageCycle = __profiled('  ↳ wouldCreateRiverDrainageCycle', wouldCreateRiverDrainageCycleImpl);
-
-function hasDirectedCycleInAdjacency<T>(adjacency: Map<T, Set<T>>): boolean {
-  const visiting = new Set<T>();
-  const visited = new Set<T>();
-
-  const visit = (node: T): boolean => {
-    if (visiting.has(node)) return true;
-    if (visited.has(node)) return false;
-
-    visiting.add(node);
-    for (const next of adjacency.get(node) ?? []) {
-      if (visit(next)) return true;
-    }
-    visiting.delete(node);
-    visited.add(node);
-    return false;
-  };
-
-  for (const node of adjacency.keys()) {
-    if (visit(node)) return true;
-  }
-  return false;
-}
-
-function riverPathHasDirectedCycle(river: River): boolean {
-  const adjacency = new Map<string, Set<string>>();
-  const edgeKeys = new Set<string>();
-  const path = river.vertexPath ?? [];
-
-  for (const vertex of path) {
-    if (!adjacency.has(vertex.key)) adjacency.set(vertex.key, new Set<string>());
-  }
-
-  for (let index = 1; index < path.length; index += 1) {
-    const fromKey = path[index - 1].key;
-    const toKey = path[index].key;
-    if (fromKey === toKey) return true;
-    const currentEdgeKey = `${fromKey}>${toKey}`;
-    if (edgeKeys.has(currentEdgeKey)) return true;
-    edgeKeys.add(currentEdgeKey);
-    const nextKeys = adjacency.get(fromKey) ?? new Set<string>();
-    nextKeys.add(toKey);
-    adjacency.set(fromKey, nextKeys);
-    if (!adjacency.has(toKey)) adjacency.set(toKey, new Set<string>());
-  }
-
-  return hasDirectedCycleInAdjacency(adjacency);
-}
-
-function riverDrainageGraphHasCycle(rivers: River[]): boolean {
-  return hasDirectedCycleInAdjacency(buildRiverDownstreamAdjacency(rivers));
-}
-
-function validateRiverCycleSafety(rivers: River[]): { valid: true } | { valid: false; reason: string; riverId?: number } {
-  for (const river of rivers) {
-    if (riverPathHasDirectedCycle(river)) {
-      return { valid: false, reason: 'river_flows_into_itself', riverId: river.id };
-    }
-  }
-
-  if (riverDrainageGraphHasCycle(rivers)) {
-    return { valid: false, reason: 'river_drainage_cycle' };
-  }
-
-  return { valid: true };
-}
 
 function getRiverConfluenceVertexKeys(rivers: River[]): Set<string> {
   return new Set(getRiverConfluences(rivers).map((confluence) => confluence.vertexKey));
@@ -4054,19 +3700,6 @@ function formatHexCount(count: number, language: Language = 'ru'): string {
 }
 
 
-function getRiverSlopeVector(riverSlope?: RiverSlopeInfo): { x: number; y: number } | null {
-  if (!riverSlope || riverSlope.direction === 'none' || riverSlope.strength <= 0) return null;
-  const length = Math.hypot(riverSlope.vector.x, riverSlope.vector.y);
-  if (length <= 0) return null;
-  return { x: riverSlope.vector.x / length, y: riverSlope.vector.y / length };
-}
-
-function getRiverSlopeProjection(vertex: RiverVertex, riverSlope?: RiverSlopeInfo): number | null {
-  const vector = getRiverSlopeVector(riverSlope);
-  if (!vector) return null;
-  return vertex.x * vector.x + vertex.y * vector.y;
-}
-
 function chooseRiverSlopeExtremeVertex(
   vertices: RiverVertex[],
   riverSlope: RiverSlopeInfo | undefined,
@@ -4214,32 +3847,7 @@ function validateRiverPathUsesExteriorEndpoints(
   return true;
 }
 
-function getRiverPathEdgeKeysImpl(vertexPath: RiverVertex[], riverGraph: RiverGraph): string[] | undefined {
-  if (!vertexPath || vertexPath.length < 2) return [];
-  const edgeKeys: string[] = [];
-  for (let i = 1; i < vertexPath.length; i += 1) {
-    const segmentEdge = riverGraph.edges.get(edgeKey(vertexPath[i - 1], vertexPath[i]));
-    if (!segmentEdge) return undefined;
-    edgeKeys.push(segmentEdge.key);
-  }
-  return edgeKeys;
-}
-const getRiverPathEdgeKeys = __profiled('  ↳ getRiverPathEdgeKeys', getRiverPathEdgeKeysImpl);
-
-function hasDuplicateEdgeKeys(edgeKeys: string[]): boolean {
-  return new Set(edgeKeys).size !== edgeKeys.length;
-}
-
-function buildUsedRiverEdges(rivers: River[]): Set<string> {
-  const used = new Set<string>();
-  for (const river of rivers) {
-    if (!river.vertexPath || river.vertexPath.length < 2) continue;
-    for (let i = 1; i < river.vertexPath.length; i += 1) {
-      used.add(edgeKey(river.vertexPath[i - 1], river.vertexPath[i]));
-    }
-  }
-  return used;
-}
+const getRiverPathEdgeKeys = __profiled('  ↳ getRiverPathEdgeKeys', getRiverPathEdgeKeysCore);
 
 function validateNoDuplicateRiverEdgesImpl(rivers: River[]): void {
   const seen = new Map<string, { regionId: number; riverId: number }>();
@@ -4881,205 +4489,13 @@ function getCoastalRiverEndpointHexes(
   return getCandidateHexesNearestToSea(candidateHexes, hexTerrainByKey);
 }
 
-function getBlockedRiverEndpointBoundaryEdgeKeys(
-  node: RiverGraphNode | undefined,
-  blockedEdgeKeys: Set<string>
-): Set<string> {
-  const nextBlockedEdgeKeys = new Set(blockedEdgeKeys);
-  if (!node?.isCandidateBoundaryVertex) return nextBlockedEdgeKeys;
+const buildRiverPathViaControlPoints = __profiled('  ↳ buildRiverPathViaControlPoints', buildRiverPathViaControlPointsCore);
 
-  // Candidate-facing river endpoints are selected at gate vertices: one edge
-  // leads into the region while two edges lie on the candidate/region border.
-  // The terminal river segment must use the inward edge, so boundary edges are
-  // blocked while pathfinding away from or toward such an endpoint.
-  for (const edgeKey of node.candidateBoundaryIncidentEdgeKeys) {
-    nextBlockedEdgeKeys.add(edgeKey);
-  }
-  return nextBlockedEdgeKeys;
-}
+const findBestConnectorPathBetweenRiverEndpoints = __profiled('  ↳ findBestConnectorPathBetweenRiverEndpoints', findBestConnectorPathBetweenRiverEndpointsCore);
 
-function isInteriorTerminalRiverEdge(
-  endpointVertex: RiverVertex,
-  adjacentVertex: RiverVertex,
-  riverGraph: RiverGraph
-): boolean {
-  const endpointNode = riverGraph.nodes.get(endpointVertex.key);
-  if (!endpointNode?.isCandidateBoundaryVertex) return true;
-  const terminalEdge = riverGraph.edges.get(edgeKey(endpointVertex, adjacentVertex));
-  return Boolean(terminalEdge?.isInsideRegionEdge && !terminalEdge.isCandidateBoundaryEdge);
-}
+const findBestFreeRiverPathFromEndpoints = __profiled('  ↳ findBestFreeRiverPathFromEndpoints', findBestFreeRiverPathFromEndpointsCore);
 
-function buildRiverPathViaControlPointsImpl(
-  controlPoints: { startVertex: RiverVertex; middlePurpleVertex?: RiverVertex; endVertex: RiverVertex },
-  riverGraph: RiverGraph,
-  blockedEdgeKeys: Set<string> = new Set()
-): RiverVertex[] {
-  const startNode = riverGraph.nodes.get(controlPoints.startVertex.key);
-  const endNode = riverGraph.nodes.get(controlPoints.endVertex.key);
-  if (!startNode || !endNode) return [];
-  if (!controlPoints.middlePurpleVertex) {
-    const endpointBlockedEdgeKeys = getBlockedRiverEndpointBoundaryEdgeKeys(
-      endNode,
-      getBlockedRiverEndpointBoundaryEdgeKeys(startNode, blockedEdgeKeys)
-    );
-    return findRiverPath(startNode, endNode, riverGraph, endpointBlockedEdgeKeys).map((node) => ({ key: node.key, x: node.x, y: node.y }));
-  }
-  const middleNode = riverGraph.nodes.get(controlPoints.middlePurpleVertex.key);
-  if (!middleNode) return [];
-  const path1 = findRiverPath(
-    startNode,
-    middleNode,
-    riverGraph,
-    getBlockedRiverEndpointBoundaryEdgeKeys(startNode, blockedEdgeKeys)
-  );
-  const path2 = findRiverPath(
-    middleNode,
-    endNode,
-    riverGraph,
-    getBlockedRiverEndpointBoundaryEdgeKeys(endNode, blockedEdgeKeys)
-  );
-  if (path1.length < 1 || path2.length < 1) return [];
-  const joined = [...path1, ...path2.slice(1)];
-  return joined.map((node) => ({ key: node.key, x: node.x, y: node.y }));
-}
-const buildRiverPathViaControlPoints = __profiled('  ↳ buildRiverPathViaControlPoints', buildRiverPathViaControlPointsImpl);
-
-function findBestConnectorPathBetweenRiverEndpointsImpl(
-  startVertex: RiverVertex,
-  endVertex: RiverVertex,
-  middleVertices: RiverVertex[],
-  riverGraph: RiverGraph,
-  blockedEdgeKeys: Set<string>,
-  occupiedVertexKeys: Set<string>
-): RiverVertex[] | null {
-  const allowedOccupiedVertexKeys = new Set([startVertex.key, endVertex.key]);
-  const candidates: RiverVertex[][] = [
-    buildRiverPathViaControlPoints({ startVertex, endVertex }, riverGraph, blockedEdgeKeys),
-    ...middleVertices
-      .filter((middlePurpleVertex) => middlePurpleVertex.key !== startVertex.key && middlePurpleVertex.key !== endVertex.key)
-      .map((middlePurpleVertex) => buildRiverPathViaControlPoints({ startVertex, middlePurpleVertex, endVertex }, riverGraph, blockedEdgeKeys))
-  ];
-
-  let bestPath: RiverVertex[] | null = null;
-  for (const path of candidates) {
-    if (path.length < 2) continue;
-    if (path[0].key !== startVertex.key || path[path.length - 1].key !== endVertex.key) continue;
-    if (new Set(path.map((vertex) => vertex.key)).size !== path.length) continue;
-    const pathEdgeKeys = getRiverPathEdgeKeys(path, riverGraph);
-    if (!pathEdgeKeys) continue;
-    if (pathEdgeKeys.some((pathEdgeKey) => blockedEdgeKeys.has(pathEdgeKey))) continue;
-    if (!riverPathAvoidsOccupiedVertices(path, occupiedVertexKeys, allowedOccupiedVertexKeys)) continue;
-    if (!bestPath || path.length < bestPath.length) bestPath = path;
-  }
-
-  return bestPath;
-}
-const findBestConnectorPathBetweenRiverEndpoints = __profiled('  ↳ findBestConnectorPathBetweenRiverEndpoints', findBestConnectorPathBetweenRiverEndpointsImpl);
-
-function findBestFreeRiverPathFromEndpointsImpl(
-  existingRiverEndpointVerticesInRegion: RiverVertex[],
-  redVertices: RiverVertex[],
-  purpleVertices: RiverVertex[],
-  riverGraph: RiverGraph,
-  blockedEdgeKeys: Set<string>,
-  centerHex: AxialHex | undefined,
-  occupiedVertexKeys: Set<string> = new Set(),
-  preferredEndVertices: RiverVertex[] = []
-): { controlPoints: { startVertex: RiverVertex; middlePurpleVertex: RiverVertex; endVertex: RiverVertex; startMode: 'existing river endpoint' }; path: RiverVertex[] } | null {
-  if (purpleVertices.length === 0) return null;
-  let bestTouchingCenter: { controlPoints: { startVertex: RiverVertex; middlePurpleVertex: RiverVertex; endVertex: RiverVertex; startMode: 'existing river endpoint' }; path: RiverVertex[] } | null = null;
-  let bestFallback: { controlPoints: { startVertex: RiverVertex; middlePurpleVertex: RiverVertex; endVertex: RiverVertex; startMode: 'existing river endpoint' }; path: RiverVertex[] } | null = null;
-  const preferredEndKeys = new Set(preferredEndVertices.map((vertex) => vertex.key));
-  const endVertices = preferredEndKeys.size > 0
-    ? redVertices.filter((vertex) => preferredEndKeys.has(vertex.key))
-    : redVertices;
-  if (endVertices.length === 0) return null;
-
-  for (const endpoint of existingRiverEndpointVerticesInRegion) {
-    for (const redVertex of endVertices) {
-      if (redVertex.key === endpoint.key) continue;
-      for (const middlePurpleVertex of purpleVertices) {
-        const controlPoints = { startVertex: endpoint, middlePurpleVertex, endVertex: redVertex, startMode: 'existing river endpoint' as const };
-        const path = buildRiverPathViaControlPoints(controlPoints, riverGraph, blockedEdgeKeys);
-        if (path.length < 2) continue;
-        if (!validateRiverPathViaControlPoints(
-          path,
-          controlPoints,
-          riverGraph,
-          redVertices,
-          existingRiverEndpointVerticesInRegion,
-          blockedEdgeKeys,
-          occupiedVertexKeys,
-          new Set([endpoint.key])
-        )) continue;
-        const touchesCenter = riverPathTouchesCenterHex(path, centerHex, riverGraph);
-        if (touchesCenter) {
-          if (!bestTouchingCenter || path.length < bestTouchingCenter.path.length) {
-            bestTouchingCenter = { controlPoints, path };
-          }
-        } else if (!bestFallback || path.length < bestFallback.path.length) {
-          bestFallback = { controlPoints, path };
-        }
-      }
-    }
-  }
-
-  return bestTouchingCenter ?? bestFallback;
-}
-const findBestFreeRiverPathFromEndpoints = __profiled('  ↳ findBestFreeRiverPathFromEndpoints', findBestFreeRiverPathFromEndpointsImpl);
-
-function riverPathAvoidsOccupiedVertices(
-  vertexPath: RiverVertex[],
-  occupiedVertexKeys: Set<string>,
-  allowedOccupiedVertexKeys: Set<string> = new Set()
-): boolean {
-  return vertexPath.every((vertex) => !occupiedVertexKeys.has(vertex.key) || allowedOccupiedVertexKeys.has(vertex.key));
-}
-
-function validateRiverPathViaControlPointsImpl(
-  vertexPath: RiverVertex[],
-  controlPoints: { startVertex: RiverVertex; middlePurpleVertex?: RiverVertex; endVertex: RiverVertex; startMode: RiverStartMode },
-  riverGraph: RiverGraph,
-  redVertices: RiverVertex[],
-  existingRiverEndpointVerticesInRegion: RiverVertex[],
-  usedRiverEdges: Set<string>,
-  occupiedVertexKeys: Set<string> = new Set(),
-  allowedOccupiedVertexKeys: Set<string> = new Set()
-): boolean {
-  if (!vertexPath || vertexPath.length < 2) return false;
-  const redSet = new Set(redVertices.map((vertex) => vertex.key));
-  const endpointSet = new Set(existingRiverEndpointVerticesInRegion.map((vertex) => vertex.key));
-  const hasCandidateBoundary = Array.from(riverGraph.nodes.values()).some((node) => node.isCandidateBoundaryVertex);
-  const isValidOutgoingBoundaryVertex = (vertex: RiverVertex): boolean => {
-    const node = riverGraph.nodes.get(vertex.key);
-    if (!node?.isRegionBoundaryVertex) return false;
-    if (hasCandidateBoundary && !node.isCandidateBoundaryVertex) return false;
-    return true;
-  };
-  if (vertexPath[0].key !== controlPoints.startVertex.key) return false;
-  if (vertexPath[vertexPath.length - 1].key !== controlPoints.endVertex.key) return false;
-  if (!redSet.has(controlPoints.endVertex.key)) return false;
-  if (!isValidOutgoingBoundaryVertex(controlPoints.endVertex)) return false;
-  if (controlPoints.startMode === 'red vertex' && !redSet.has(controlPoints.startVertex.key)) return false;
-  if (controlPoints.startMode === 'red vertex' && !isValidOutgoingBoundaryVertex(controlPoints.startVertex)) return false;
-  if (controlPoints.startMode === 'mountain source' && redSet.has(controlPoints.startVertex.key)) return false;
-  if (controlPoints.startMode === 'existing river endpoint' && !endpointSet.has(controlPoints.startVertex.key)) return false;
-  if (controlPoints.middlePurpleVertex && !vertexPath.some((vertex) => vertex.key === controlPoints.middlePurpleVertex?.key)) return false;
-  if (new Set(vertexPath.map((vertex) => vertex.key)).size !== vertexPath.length) return false;
-  const riverPathEdgeKeys = getRiverPathEdgeKeys(vertexPath, riverGraph);
-  if (!riverPathEdgeKeys) return false;
-  const firstEdge = riverGraph.edges.get(edgeKey(vertexPath[0], vertexPath[1]));
-  const lastEdge = riverGraph.edges.get(edgeKey(vertexPath[vertexPath.length - 2], vertexPath[vertexPath.length - 1]));
-  if (controlPoints.startMode === 'red vertex' && !firstEdge?.isInsideRegionEdge) return false;
-  if (!lastEdge?.isInsideRegionEdge) return false;
-  if (hasCandidateBoundary && controlPoints.startMode === 'red vertex' && !isInteriorTerminalRiverEdge(vertexPath[0], vertexPath[1], riverGraph)) return false;
-  if (hasCandidateBoundary && !isInteriorTerminalRiverEdge(vertexPath[vertexPath.length - 1], vertexPath[vertexPath.length - 2], riverGraph)) return false;
-  if (hasDuplicateEdgeKeys(riverPathEdgeKeys)) return false;
-  if (riverPathEdgeKeys.some((pathEdgeKey) => usedRiverEdges.has(pathEdgeKey))) return false;
-  if (!riverPathAvoidsOccupiedVertices(vertexPath, occupiedVertexKeys, allowedOccupiedVertexKeys)) return false;
-  return true;
-}
-const validateRiverPathViaControlPoints = __profiled('  ↳ validateRiverPathViaControlPoints', validateRiverPathViaControlPointsImpl);
+const validateRiverPathViaControlPoints = __profiled('  ↳ validateRiverPathViaControlPoints', validateRiverPathViaControlPointsCore);
 
 function getExistingRiverEndpointVerticesInRegion(region: Region, rivers: River[], riverGraph: RiverGraph): RiverVertex[] {
   void region;
@@ -5104,37 +4520,6 @@ function getHexNeighbor(hex: AxialHex, direction: number): AxialHex | undefined 
   const delta = NEIGHBOR_DIRECTIONS[direction];
   if (!delta) return undefined;
   return { q: hex.q + delta.q, r: hex.r + delta.r };
-}
-
-function getHexEdgeNeighbor(hex: AxialHex, edgeIndex: number): AxialHex | undefined {
-  const delta = HEX_EDGE_DIRECTIONS[edgeIndex];
-  if (!delta) return undefined;
-  return { q: hex.q + delta.q, r: hex.r + delta.r };
-}
-
-function getHexEdgeForDirection(hex: AxialHex, direction: number): HexEdge | undefined {
-  if (direction < 0 || direction >= HEX_EDGE_DIRECTIONS.length) return undefined;
-  return getHexEdgesAsVertexPairs(hex)[direction];
-}
-
-function getCandidateBoundaryEdgesForRegion(regionHexes: AxialHex[] = [], candidateHexes: AxialHex[] = []): HexEdge[] {
-  if (regionHexes.length === 0 || candidateHexes.length === 0) return [];
-  const regionSet = new Set(regionHexes.map(hexKey));
-  const candidateSet = new Set(candidateHexes.map(hexKey));
-  const edges = new Map<string, HexEdge>();
-  for (const hex of regionHexes) {
-    for (let direction = 0; direction < 6; direction += 1) {
-      const neighbor = getHexEdgeNeighbor(hex, direction);
-      if (!neighbor) continue;
-      const neighborKey = hexKey(neighbor);
-      if (regionSet.has(neighborKey)) continue;
-      if (!candidateSet.has(neighborKey)) continue;
-      const edge = getHexEdgeForDirection(hex, direction);
-      if (!edge) continue;
-      edges.set(edge.edgeKey, edge);
-    }
-  }
-  return Array.from(edges.values());
 }
 
 function getCandidateBoundaryVerticesForRegion(regionHexes: AxialHex[] = [], candidateHexes: AxialHex[] = []): RiverVertex[] {
@@ -5331,36 +4716,6 @@ function calculateRiverSlopeInfoImpl(
   };
 }
 
-type RiverGraphNode = {
-  key: string;
-  x: number;
-  y: number;
-  incidentEdgeKeys: string[];
-  regionIncidentEdgeKeys: string[];
-  boundaryIncidentEdgeKeys: string[];
-  candidateBoundaryIncidentEdgeKeys: string[];
-  isInsideRegion: boolean;
-  isRegionBoundaryVertex: boolean;
-  isCandidateBoundaryVertex: boolean;
-};
-
-type RiverGraphEdge = {
-  key: string;
-  a: RiverGraphNode;
-  b: RiverGraphNode;
-  hexA?: AxialHex;
-  hexB?: AxialHex;
-  touchesRegion: boolean;
-  isInsideRegionEdge: boolean;
-  isRegionBoundaryEdge: boolean;
-  isCandidateBoundaryEdge: boolean;
-};
-
-type RiverGraph = {
-  nodes: Map<string, RiverGraphNode>;
-  edges: Map<string, RiverGraphEdge>;
-};
-
 type RiverEndpointIssue =
   | 'start_not_region_boundary'
   | 'end_not_region_boundary'
@@ -5373,167 +4728,11 @@ type RiverEndpointIssue =
   | 'path_too_short'
   | 'segment_not_in_graph';
 
-function buildRiverGraphForRegionImpl(regionHexes: AxialHex[], allHexes: AxialHex[], candidateHexes: AxialHex[] = []): RiverGraph {
-  const regionKeys = new Set(regionHexes.map(hexKey));
-  const allHexSet = new Set(allHexes.map(hexKey));
-  const candidateBoundaryEdgeKeys = new Set(
-    getCandidateBoundaryEdgesForRegion(regionHexes, candidateHexes).map((edge) => edge.edgeKey)
-  );
-  const nodes = new Map<string, RiverGraphNode>();
-  const edges = new Map<string, RiverGraphEdge>();
+const buildRiverGraphForRegion = __profiled('  ↳ buildRiverGraphForRegion', buildRiverGraphForRegionCore);
 
-  for (const hex of regionHexes) {
-    for (const edge of getHexEdgesAsVertexPairs(hex)) {
-      if (!nodes.has(edge.from.key)) {
-        nodes.set(edge.from.key, {
-          key: edge.from.key,
-          x: edge.from.x,
-          y: edge.from.y,
-          incidentEdgeKeys: [],
-          regionIncidentEdgeKeys: [],
-          boundaryIncidentEdgeKeys: [],
-          candidateBoundaryIncidentEdgeKeys: [],
-          isInsideRegion: true,
-          isRegionBoundaryVertex: false,
-          isCandidateBoundaryVertex: false
-        });
-      }
-      if (!nodes.has(edge.to.key)) {
-        nodes.set(edge.to.key, {
-          key: edge.to.key,
-          x: edge.to.x,
-          y: edge.to.y,
-          incidentEdgeKeys: [],
-          regionIncidentEdgeKeys: [],
-          boundaryIncidentEdgeKeys: [],
-          candidateBoundaryIncidentEdgeKeys: [],
-          isInsideRegion: true,
-          isRegionBoundaryVertex: false,
-          isCandidateBoundaryVertex: false
-        });
-      }
-      if (edges.has(edge.edgeKey)) continue;
-      const hasRegionNeighbor = regionKeys.has(hexKey(edge.neighborHex));
-      const isInsideRegionEdge = hasRegionNeighbor;
-      const isRegionBoundaryEdge = !hasRegionNeighbor;
-      const isCandidateBoundaryEdge = candidateBoundaryEdgeKeys.has(edge.edgeKey);
-      const touchesRegion = true;
-      edges.set(edge.edgeKey, {
-        key: edge.edgeKey,
-        a: nodes.get(edge.from.key)!,
-        b: nodes.get(edge.to.key)!,
-        hexA: hex,
-        hexB: allHexSet.has(hexKey(edge.neighborHex)) ? edge.neighborHex : undefined,
-        touchesRegion,
-        isInsideRegionEdge,
-        isRegionBoundaryEdge,
-        isCandidateBoundaryEdge
-      });
-    }
-  }
+const findRiverPath = __profiled('findRiverPath', findRiverPathCore);
 
-  for (const edge of edges.values()) {
-    for (const node of [edge.a, edge.b]) {
-      node.incidentEdgeKeys.push(edge.key);
-      node.regionIncidentEdgeKeys.push(edge.key);
-      if (edge.isRegionBoundaryEdge) {
-        node.boundaryIncidentEdgeKeys.push(edge.key);
-        node.isRegionBoundaryVertex = true;
-      }
-      if (edge.isCandidateBoundaryEdge) {
-        node.candidateBoundaryIncidentEdgeKeys.push(edge.key);
-        node.isCandidateBoundaryVertex = true;
-      }
-    }
-  }
-
-  return { nodes, edges };
-}
-const buildRiverGraphForRegion = __profiled('  ↳ buildRiverGraphForRegion', buildRiverGraphForRegionImpl);
-
-function findRiverPathImpl(
-  startNode: RiverGraphNode,
-  endNode: RiverGraphNode,
-  riverGraph: RiverGraph,
-  blockedEdgeKeys: Set<string> = new Set()
-): RiverGraphNode[] {
-  const previous = new Map<string, string>();
-  const queue: string[] = [startNode.key];
-  const visited = new Set<string>([startNode.key]);
-  for (let queueIndex = 0; queueIndex < queue.length; queueIndex += 1) {
-    const currentKey = queue[queueIndex]!;
-    if (currentKey === endNode.key) break;
-    const currentNode = riverGraph.nodes.get(currentKey);
-    if (!currentNode) continue;
-    for (const edgeKey of currentNode.incidentEdgeKeys) {
-      if (blockedEdgeKeys.has(edgeKey)) continue;
-      const edge = riverGraph.edges.get(edgeKey);
-      if (!edge?.touchesRegion) continue;
-      const nextKey = edge.a.key === currentKey ? edge.b.key : edge.a.key;
-      if (visited.has(nextKey)) continue;
-      visited.add(nextKey);
-      previous.set(nextKey, currentKey);
-      queue.push(nextKey);
-    }
-  }
-  if (!visited.has(endNode.key)) return [];
-  const path: RiverGraphNode[] = [];
-  let currentKey: string | undefined = endNode.key;
-  while (currentKey) {
-    const node = riverGraph.nodes.get(currentKey);
-    if (!node) return [];
-    path.push(node);
-    if (currentKey === startNode.key) break;
-    currentKey = previous.get(currentKey);
-  }
-  return path.reverse();
-}
-const findRiverPath = __profiled('findRiverPath', findRiverPathImpl);
-
-function findBestFreeRiverPathToAnyTargetImpl(
-  startVertex: RiverVertex,
-  targetVertices: RiverVertex[],
-  riverGraph: RiverGraph,
-  blockedEdgeKeys: Set<string>,
-  excludedTargetVertexKeys: Set<string> = new Set(),
-  occupiedVertexKeys: Set<string> = new Set(),
-  allowedOccupiedVertexKeys: Set<string> = new Set(),
-  riverSlope?: RiverSlopeInfo
-): RiverVertex[] | null {
-  const startNode = riverGraph.nodes.get(startVertex.key);
-  if (!startNode || targetVertices.length === 0) return null;
-
-  let bestPath: RiverVertex[] | null = null;
-  for (const targetVertex of targetVertices) {
-    if (excludedTargetVertexKeys.has(targetVertex.key)) continue;
-    const targetNode = riverGraph.nodes.get(targetVertex.key);
-    if (!targetNode) continue;
-
-    const path = findRiverPath(startNode, targetNode, riverGraph, blockedEdgeKeys)
-      .map((node) => ({ key: node.key, x: node.x, y: node.y }));
-    if (path.length < 2) continue;
-    if (new Set(path.map((vertex) => vertex.key)).size !== path.length) continue;
-    const pathEdgeKeys = getRiverPathEdgeKeys(path, riverGraph);
-    if (!pathEdgeKeys) continue;
-    if (pathEdgeKeys.some((edgeKey) => blockedEdgeKeys.has(edgeKey))) continue;
-    if (!riverPathAvoidsOccupiedVertices(path, occupiedVertexKeys, allowedOccupiedVertexKeys)) continue;
-
-    if (!bestPath) {
-      bestPath = path;
-      continue;
-    }
-    const currentProjection = getRiverSlopeProjection(path[path.length - 1], riverSlope);
-    const bestProjection = getRiverSlopeProjection(bestPath[bestPath.length - 1], riverSlope);
-    if (currentProjection !== null && bestProjection !== null) {
-      if (currentProjection > bestProjection + 0.001 || (Math.abs(currentProjection - bestProjection) < 0.001 && path.length < bestPath.length)) bestPath = path;
-    } else if (path.length < bestPath.length) {
-      bestPath = path;
-    }
-  }
-
-  return bestPath;
-}
-const findBestFreeRiverPathToAnyTarget = __profiled('  ↳ findBestFreeRiverPathToAnyTarget', findBestFreeRiverPathToAnyTargetImpl);
+const findBestFreeRiverPathToAnyTarget = __profiled('  ↳ findBestFreeRiverPathToAnyTarget', findBestFreeRiverPathToAnyTargetCore);
 
 function buildBoundingBox(occupiedHexes: Set<string>, padding = 2): { minQ: number; maxQ: number; minR: number; maxR: number } {
   // Один проход вместо четырёх Math.min/max(...spread) с промежуточными .map().
@@ -6566,57 +5765,6 @@ function extendSeaToCoastalCenterCandidate(
 // Гексы-море для прибрежного региона: пустые гексы на отвёрнутой от центра
 // ("береговой") стороне региона. Никогда не ставятся на гексы какого-либо
 // региона и на гексы с уже заданным terrain (озёра/существующее море).
-type RiverLakeReentryViolation = {
-  riverId: number;
-  lakeId: number;
-  vertexKey: string;
-};
-
-// Compare each river/lake interaction, not the first violation on the whole map.
-// Unchanged legacy reentries may remain; new contacts, changed lake shapes and
-// changed paths between contacts must be validated even on the same old river.
-function getNewRiverLakeReentryViolation(
-  rivers: River[], regions: Region[], terrain: Map<string, HexTerrainData>,
-  previous: River[], previousRegions: Region[], previousTerrain: Map<string, HexTerrainData>
-): RiverLakeReentryViolation | null {
-  const collect = (items: River[], areas: Region[], water: Map<string, HexTerrainData>) => {
-    const lakes = getLakesForRegions(areas, water);
-    const byVertex = buildLakeIdByVertexKey(lakes);
-    const shapes = new Map<number, Set<string>>();
-    for (const lake of lakes) {
-      const keys = shapes.get(lake.lakeId) ?? new Set<string>();
-      for (const hex of lake.hexes) keys.add(hexKey(hex));
-      shapes.set(lake.lakeId, keys);
-    }
-    const violations: { signature: string; violation: RiverLakeReentryViolation }[] = [];
-    for (const river of items) {
-      const contacts = new Map<number, number[]>();
-      river.vertexPath.forEach((vertex, index) => {
-        const id = byVertex.get(vertex.key);
-        if (id !== undefined) contacts.set(id, [...(contacts.get(id) ?? []), index]);
-      });
-      for (const [lakeId, indices] of contacts) {
-        const reentry = indices.find((index, i) => i > 0 && index > indices[i - 1] + 1);
-        if (reentry === undefined) continue;
-        const path = river.vertexPath.slice(indices[0], indices[indices.length - 1] + 1).map(v => v.key);
-        violations.push({ signature: JSON.stringify([river.id, [...shapes.get(lakeId)!].sort(), path]),
-          violation: { riverId: river.id, lakeId, vertexKey: river.vertexPath[reentry].key } });
-      }
-    }
-    return violations;
-  };
-  const existing = new Set(collect(previous, previousRegions, previousTerrain).map(item => item.signature));
-  return collect(rivers, regions, terrain).find(item => !existing.has(item.signature))?.violation ?? null;
-}
-
-function buildLakeIdByVertexKey(lakes: Lake[]): Map<string, number> {
-  const map = new Map<string, number>();
-  for (const lake of lakes) {
-    for (const vertex of getRegionExteriorVertices(lake.hexes)) map.set(vertex.key, lake.lakeId);
-  }
-  return map;
-}
-
 // Море прибрежного региона по модели дяди:
 //   1. Берём гексы-кандидаты вокруг региона.
 //   2. Убираем «красные кресты» — кандидатов, касающихся «объектов»: вершин рек
