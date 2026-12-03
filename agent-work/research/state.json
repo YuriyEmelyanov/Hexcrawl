@@ -67,7 +67,7 @@
   "next_candidate": {
     "priority": "reddit_when_source_recovers",
     "reddit_resume": "r/DnD after=1795084631",
-    "independent_stage": "SI-CYC-SETTLEMENT-CONTROLLER-L1 typed relation",
+    "independent_stage": "SI-obs-03 port size/focus/name",
     "gate": "After release, start only if start+60min-current >20min."
   },
   "active_task": {
@@ -75,12 +75,17 @@
     "role": "research_agent",
     "run_id": "2026-12-03-top20-l1-si-controller-033859",
     "stage": "SI settlement controller typed relation exact-SHA verification",
-    "status": "in_progress",
+    "status": "result_saved",
     "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-controller-033859.json",
     "started_at": "2026-12-03T03:38:59.635Z",
     "base_sha": "a5d68ec8b97918130163e7777af0e503e6a68643",
     "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "result_condition": "Determine typed settlement→faction relation versus notes/territorial analogies."
+    "result_condition": "Determine typed settlement→faction relation versus notes/territorial analogies.",
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-controller-033859.json",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-controller-033859.json",
+    "completed_at": "2026-12-03T03:40:25.428Z",
+    "claim_status": "active_pending_release"
   },
   "claim": {
     "claim_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
@@ -5886,10 +5891,10 @@
     "registry_total": 298,
     "closed_exact_windows": 0,
     "remaining_exact_windows": 34,
-    "top20_operations_closed_this_run": 2,
+    "top20_operations_closed_this_run": 3,
     "top20_status_changes": {
       "unknown_to_not_implemented": 1,
-      "typed_gap_unknown_to_not_implemented": 1
+      "typed_gap_unknown_to_not_implemented": 2
     }
   },
   "needs_owner_action": false,
@@ -5960,5 +5965,15 @@
     "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-river-nav-033607.json",
     "operation_id": "SI-CYC-KNOWN-RIVER-L1",
     "updated_at": "2026-12-03T03:37:18.678Z"
+  },
+  "latest_si_l1_settlement_controller": {
+    "run_id": "2026-12-03-top20-l1-si-controller-033859",
+    "status": "partial",
+    "typed_controller": "not_implemented",
+    "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-controller-033859.json",
+    "operation_id": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
+    "updated_at": "2026-12-03T03:40:25.428Z"
   }
 }
