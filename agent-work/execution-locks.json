@@ -1,8 +1,29 @@
 {
   "schema_version": 1,
-  "revision": 1955,
-  "state": "idle",
-  "owners": [],
+  "revision": 1956,
+  "state": "active",
+  "owners": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-03-competitor-segmentation-audit-093232",
+      "branch": "agent-operations",
+      "base_sha": "a8aa9663a22a79b9ac93c655701fb3d3ecb24945",
+      "launch_started_at": "2026-12-03T09:32:32Z",
+      "started_at": "2026-12-03T09:59:45Z",
+      "acquired_at": "2026-12-03T09:59:45Z",
+      "heartbeat_at": "2026-12-03T09:59:45Z",
+      "first_stage": "Сверка сегментации конкурентов с действующим реестром",
+      "stage": "Сверка сегментации конкурентов с действующим реестром",
+      "scope": "Только производная сверка по ID и трём независимым признакам в действующих registry.json и segmentation CSV, карточка WorldBinder; обновить счётчики на свежих blob SHA.",
+      "result_condition": "Точный двусторонний join, отсутствие дубликатов, указание источника и границы подтверждения новой позиции; оставить активные рейтинги и CSV исключить из записи, если входы согласованы.",
+      "claim_ref": "agent-work/claims/2026-12-03-competitor-segmentation-audit-093232.json",
+      "status": "active",
+      "execution_running": true,
+      "generation": 1956
+    }
+  ],
   "history": [
     {
       "task_id": "HX-RSR-001",
@@ -19732,10 +19753,11 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T09:59:19Z",
+  "updated_at": "2026-12-03T09:59:45Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-03-reddit-dnd-gap19-retry-041553"
+    "2026-12-03-reddit-dnd-gap19-retry-041553",
+    "2026-12-03-competitor-segmentation-audit-093232"
   ],
   "generation": 1791,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json"
