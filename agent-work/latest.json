@@ -177,7 +177,7 @@
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T23:58:32Z",
+      "checked_at": "2026-12-03T23:59:33Z",
       "is_enabled": true,
       "error": null
     },
@@ -23157,10 +23157,10 @@
   "production_cutover_status": "production_main_verified",
   "production_blocker": null,
   "latest_analyst_reserve": {
-    "task_id": "HX-BL-079",
-    "result_ref": "agent-work/results/20261203T235602Z-analyst-reserve-HX079-independent-status.json",
-    "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
-    "saved_at": "2026-12-03T23:58:32Z"
+    "task_id": "HX-BL-080",
+    "result_ref": "agent-work/results/20261203T235602Z-analyst-reserve-HX080-batch-route.json",
+    "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+    "saved_at": "2026-12-03T23:59:33Z"
   },
   "site_public_ready": true,
   "latest_manual_product_result": {
@@ -23380,7 +23380,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-03T23:56:02Z",
-    "completed_at": "2026-12-03T23:58:32Z",
+    "completed_at": "2026-12-03T23:59:33Z",
     "stages": [
       {
         "task_id": "HX-BL-079",
@@ -23389,13 +23389,21 @@
         "result_ref": "agent-work/results/20261203T235602Z-analyst-reserve-HX079-independent-status.json",
         "result_sha": "0e7f9bde0f0712571783dee81a5acec49491c409",
         "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-080",
+        "role": "business_analyst",
+        "status": "reserve_draft_updated",
+        "result_ref": "agent-work/results/20261203T235602Z-analyst-reserve-HX080-batch-route.json",
+        "result_sha": "092f8a472a7225a46a54a9c8d4eea424b9f95491",
+        "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md"
       }
     ],
     "next": {
-      "task_id": "HX-BL-079",
-      "role": "owner",
-      "step": "Решения владельца по CHAT-Q01–Q04, затем чистовая спецификация и проверка возможности эфемерной доставки в действующем окружении.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX079-chat-dice-070330-owner.json"
+      "task_id": "HX-BL-080",
+      "role": null,
+      "step": "Разбить механику Crows на игровые этапы и согласовать объём первого. Этапы VTT Crows планируются после выпуска чата и кубов HX-BL-079.",
+      "handoff_ref": null
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
