@@ -113,20 +113,21 @@
             "finding": "Измерение в милях и отличие от зума проверены. Метрическая величина 5 км не проверена."
           }
         ],
-        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
-        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+        "evidence_scope": "Published UI inventory plus exact current-main App.tsx blob; prior synthetic 5 km import rejection retained as adjacent runtime evidence.",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
         "runtime_evidence": {
-          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json",
           "check_ids": [
             "AWN-obs-01"
           ],
-          "observed": "На штатном селекторе только «1 миля» и «5–6 миль». Проверенный JSON v15 с 5 км, переведёнными в 3,106856 мили, отклонён валидатором источника. Имевшаяся карта сохранена.",
-          "unverified": "Отдельный сценарий хранения размеров 23×28 и 20×30 с точным метрическим шагом и сменой зума не выполнен. Печатный ориентир 115×140 км — номинальные размеры, не измерение внешней геометрии гекса."
-        }
+          "observed": "На published main штатный селектор содержит только 1 mile и 5–6 miles; обработчик ограничен 1|6. Размер региона задаётся категориями, отдельных rows/columns нет. Ввести 23×28/20×30 и 5 km невозможно штатными контролами.",
+          "unverified": "Не проверен внешний поддерживаемый профиль/import с exact 5 km, потому что опубликованный интерфейс его не предлагает, а прежний synthetic DETAIL1 payload отклонялся. Конвенция измерения остаётся нерешённой."
+        },
+        "evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
       },
       "open_checks": [
-        "Нет отдельного игрового binding на исходном SHA. Проверка нового сценария на действующей версии открыта.",
-        "Не установлена конвенция измерения: расстояние между сторонами, вершинами или соседними центрами. До решения не пересчитывать координатную геометрию и не вводить обязательный режим."
+        "Для полного L1 нужен принятый 5 km/hex и независимые rows/columns либо документированный supported import/profile; затем оба save/reopen сценария и zoom check.",
+        "Не выводить side-to-side/vertex-to-vertex/center-spacing до решения конвенции источника."
       ],
       "disposition_reason": "Проверяется сохранение масштаба при переносе сохранения. Гидрология, маршруты и биомная правдоподобность не следуют из выбора длины гекса."
     },
@@ -827,6 +828,6 @@
     }
   ],
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-  "latest_formalization_run_id": "2026-12-03-top20-l1-awn-export-013721",
-  "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json"
+  "latest_formalization_run_id": "2026-12-03-top20-l1-awn-metric-014217",
+  "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json"
 }

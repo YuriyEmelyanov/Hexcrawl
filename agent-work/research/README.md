@@ -1,5 +1,11 @@
 # Исследователь HexCrawl
 
+## Top20 L1 · AWN exact metric grid boundary
+
+На published main `e8aa93e910e1` штатный размер гекса ограничен 1 mile и 5–6 miles; код принимает только 1|6. Размер региона задаётся категориями, независимых rows/columns нет. Поэтому сценарии 23×28 и 20×30 при 5 km/hex не исполнимы штатными контролами; AWN-obs-01 остаётся partial с evidence на точном SHA. Конвенция измерения не выдумана. Рейтинг, score и backlog не менялись.
+
+[Проверка](top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json) · [Результат](runs/2026-12-03-top20-l1-awn-metric-014217.json)
+
 ## Top20 L1 · AWN selective player export boundary
 
 На published main `e8aa93e910e1` подтверждён переносимый JSON известной игроку части карты: сериализатор и успешный CI исключают master key, приватные поля, скрытую координату и историю. Но экспорт запускает только подключённый гость из live VTT-view; прямого master-side L1 действия «E,R разрешены, B скрыта» до игры не подтверждено. AWN-REGION-L1-004 остаётся partial, теперь с точной границей L1/L2. Рейтинг, score и backlog не менялись.

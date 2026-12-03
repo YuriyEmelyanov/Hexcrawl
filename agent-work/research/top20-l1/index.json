@@ -219,8 +219,8 @@
       "common_links": 7,
       "historical_evidence_sha": 0,
       "ref": "games/AWN.json",
-      "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json",
-      "current_runtime_implementation_status": "AWN-REGION-L1-004 exact boundary refreshed on published main; remains partial"
+      "latest_runtime_replay_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json",
+      "current_runtime_implementation_status": "AWN-obs-01 exact native-control boundary refreshed on published main; remains partial"
     },
     {
       "game_id": "VAARN",
@@ -403,7 +403,7 @@
     "new_source_verified_drafts_this_run": 0,
     "source_reviewed_excluded_from_L1": 6
   },
-  "latest_formalization_run_id": "2026-12-03-top20-l1-awn-export-013721",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-awn-metric-014217",
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "latest_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
   "formalization_status": "second_pass_in_progress",
@@ -447,23 +447,24 @@
   "latest_scale_axis_ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json",
   "latest_place_sign_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-02-place-sign-092036.json",
   "latest_dcc_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-dcc-key-092845.json",
-  "latest_awn_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json",
+  "latest_awn_product_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json",
   "latest_si_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
   "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
   "latest_continuation_reconciliation_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
   "next_pending_l1_verification": {
-    "operation_id": "AWN-obs-01",
+    "operation_id": "AWN-obs-02",
     "disposition": "keep_L1",
     "criterion_ids": [
-      "S04-C04"
+      "S05-C01",
+      "S01-C05"
     ],
-    "action": "Create and reopen a regional base map with an exact metric hex step and independently chosen rows/columns.",
-    "inputs": "23×28 and 5 km/hex; separately 20×30 and 5 km/hex; save/reopen and zoom change.",
-    "expected_output": "Dimensions and 5 km step persist; nominal footprint helpers show 115×140 km and 100×150 km without zoom altering physical data.",
+    "action": "Place enclave E and structurally link it to specific water W1 and resource R while preserving same-named W2 as a separate object.",
+    "inputs": "E anchor q/r; W1 and W2 with identical names but distinct IDs/addresses; R; plus a no-enclave campaign case.",
+    "expected_output": "After save/reopen E links exactly W1 and R, not W2; the no-enclave map preserves water and ruins without inventing a settlement.",
     "current_status": "partial",
-    "observed": "Prior published replay exposed only 1 mile and 5–6 mile choices and rejected a synthetic 5 km source payload.",
-    "gap": "Exact metric step and independent row/column dimensions remain unverified; measurement convention remains unresolved.",
-    "completion_condition": "On a fresh published SHA, execute both deterministic dimension cases, save/reopen, change zoom, and record exact JSON/UI evidence without inferring side-to-side versus vertex-to-vertex geometry."
+    "observed": "Prior replay persisted E as a village with a master note naming W1 and R.",
+    "gap": "The note is attached to the hex, not verified structural references; same-name disambiguation and no-enclave case remain open.",
+    "completion_condition": "On a fresh published SHA, execute both deterministic cases and record exact JSON/UI evidence; do not count free text as structural linking."
   },
-  "updated_at": "2026-12-03T01:41:23.716Z"
+  "updated_at": "2026-12-03T01:44:55.165Z"
 }

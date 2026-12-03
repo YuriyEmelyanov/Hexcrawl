@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-awn-metric-014217",
+  "game_id": "AWN",
+  "operation_id": "AWN-obs-01",
+  "verified_at": "2026-12-03T01:44:55.165Z",
+  "published_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "status": "partial_exact_native_control_boundary_verified",
+  "source_requirement": {
+    "source_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+    "locator": "с. 144, Creating Your Region → Creating the Base Map, вводный абзац и шаг 2",
+    "action": "Create a regional base map with independently chosen rows, columns and a metric hex step.",
+    "inputs": [
+      {
+        "columns": 23,
+        "rows": 28,
+        "step": 5,
+        "unit": "km/hex"
+      },
+      {
+        "columns": 20,
+        "rows": 30,
+        "step": 5,
+        "unit": "km/hex"
+      }
+    ],
+    "expected_outputs": [
+      {
+        "dimensions": "23×28",
+        "nominal_footprint_km": "115×140"
+      },
+      {
+        "dimensions": "20×30",
+        "nominal_footprint_km": "100×150"
+      }
+    ],
+    "constraints": [
+      "Zoom must not change the stored physical step.",
+      "Do not infer side-to-side, vertex-to-vertex or center spacing; source convention is unresolved."
+    ],
+    "disposition": "keep_L1",
+    "criterion_ids": [
+      "S04-C04"
+    ]
+  },
+  "evidence": {
+    "source_pin": {
+      "path": "src/App.tsx",
+      "blob_sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
+    },
+    "published_ui": {
+      "url": "https://app.hexcrawl.ru/",
+      "observed_at": "2026-12-03T01:44:55.165Z",
+      "hex_size_options": [
+        "1 mile",
+        "5–6 miles"
+      ],
+      "generation_size_options": [
+        "Auto",
+        "Locality",
+        "Small region",
+        "Region",
+        "Large region",
+        "Land",
+        "Vast land"
+      ],
+      "independent_rows_control": false,
+      "independent_columns_control": false,
+      "metric_step_control": false,
+      "other_relevant_controls": [
+        "Mode",
+        "Knave 2e",
+        "Crows (Cornath)",
+        "Type",
+        "Biome",
+        "Coast",
+        "World seed",
+        "PNG",
+        "JSON",
+        "Master game JSON"
+      ]
+    },
+    "code_observation": {
+      "selector": "data-fine-step / fine-step-label",
+      "accepted_values": [
+        1,
+        6
+      ],
+      "handler_type": "1|6",
+      "labels": [
+        "1 mile",
+        "5–6 miles"
+      ],
+      "exact_metric_5km_option": false,
+      "explicit_row_column_inputs": false
+    },
+    "prior_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+    "prior_runtime_finding": "A synthetic 5 km DETAIL1 source was rejected while the prior map remained intact."
+  },
+  "acceptance_assessment": {
+    "case_23x28_5km": "not_executable_with_published_native_controls",
+    "case_20x30_5km": "not_executable_with_published_native_controls",
+    "save_reopen_exact_metric": "not_executable_with_published_native_controls",
+    "zoom_independence": "not_testable_for_5km_without_an_accepted_5km_document",
+    "result": "partial",
+    "rationale": "The published product creates and extends regional hex maps, but its native scale selector is closed to 1 and 6 miles and exposes categorical region sizes rather than exact rows/columns. The exact AWN inputs cannot be entered, so the expected outputs cannot be produced through the checked interface."
+  },
+  "implementation_status": "partial",
+  "implementation_evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "remaining_gap": "Provide an accepted exact physical step of 5 km and independent row/column dimensions, or document a supported import/profile path; then execute both save/reopen cases and zoom change.",
+  "scope_boundary": "No tactical-grid, printing, VTT, rating, score, backlog or measurement-convention change."
+}
