@@ -856,29 +856,36 @@
           "map.river_network"
         ],
         "unresolved_parameters": [
-          "Способ хранения судоходности на нынешней версии не подтверждён."
+          "Численный порог судоходности источник не задаёт; продукту нужен явный authored boolean/enum на riverId+edgeKey, если владелец примет функцию."
         ]
       },
       "implementation": {
         "current_status": "partial",
-        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
-        "evidence": [],
-        "finding": "Опубликованный SHA для конкретного сценария не проверялся; общая поддержка географии/мест не доказывает этот профиль.",
-        "evidence_scope": "Три узких сценария, включая отрицательную проверку наземного пути. См. предметные ограничения по операции.",
-        "runtime_evidence": {
-          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
-          "observation": "После JSON река сохранила последовательность вершин и устье у водной ячейки 0/1. Заметка к гексу сохранена, новых мест выше по течению нет.",
-          "unverified": "Судоходность не подтверждена как свойство участка. Браузер сохранил лишь текст мастера в гексе. Проверено повторное открытие готового русла; не проверено авторское нанесение нового русла."
-        }
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "components": {
+          "geometry_and_mouth": "implemented_for_saved_existing_river",
+          "no_invented_upstream_place": "passed_in_prior_runtime",
+          "typed_navigability": "not_implemented"
+        },
+        "evidence": [
+          {
+            "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json#evidence",
+            "kind": "exact_code_contract_and_prior_runtime"
+          }
+        ],
+        "finding": "Русло и устье сохраняются; место выше по течению не создаётся. Типизированной судоходности edge нет: RiverFeatures содержит только rapids/waterfalls, fullness не является судоходностью.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial"
       },
       "open_checks": [
-        "Выполнить сценарии на опубликованном SHA и сопоставить выход с точным ожидаемым."
+        "Повторить полный приёмочный случай после опубликованного SHA с типизированным navigable attribute; заметку не засчитывать."
       ]
     }
   ],
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-sea-route-033209",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-river-nav-033607",
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-si-atlas-1630.json",
   "latest_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
-  "latest_sea_route_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json"
+  "latest_sea_route_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
+  "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json"
 }
