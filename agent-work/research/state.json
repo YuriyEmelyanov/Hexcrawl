@@ -5889,50 +5889,48 @@
     "owner_action": false
   },
   "run_summary": {
-    "status": "completed_with_reddit_source_inconsistency",
-    "overall_result_ref": "agent-work/research/runs/2026-12-03-research-041553-summary.json",
-    "stages_saved": 5,
-    "reddit": {
-      "strict_annual_author_tool_pairs": 204,
-      "november_author_tool_pairs": 19,
-      "verified_registry_total": 298,
-      "open_exact_windows": 33,
-      "new_accepted_pairs": 0,
-      "next": {
-        "subreddit": "DnD",
-        "start_inclusive": "2026-11-19T12:54:23Z",
-        "end_exclusive": "2026-11-19T18:00:00Z",
-        "resume_after_epoch": 1795092862,
-        "overlap_ids": [
-          "19svenolrspr5"
-        ]
+    "status": "completed_research_slices_reddit_archive_checkpoint",
+    "overall_result_ref": "agent-work/research/runs/2026-12-03-research-062538-summary.json",
+    "stages_saved": 9,
+    "results": {
+      "reddit": {
+        "open_november_exact_windows": 33,
+        "prior_19_closed_mapped_to_manifest": true,
+        "open_original_duration_seconds": 428937,
+        "cursor_advanced": false,
+        "underlying_confirmed_annual_pairs": 204,
+        "underlying_confirmed_november_pairs": 19,
+        "conditional_annual_pairs": 212,
+        "conditional_november_pairs": 20,
+        "hexroll_strict": [
+          9,
+          5,
+          8
+        ],
+        "hexroll_conditional": [
+          9,
+          7,
+          8
+        ],
+        "new_pairs": 0
+      },
+      "segmentation": {
+        "registry_coverage": "298/298",
+        "registry_delta": 0,
+        "external_registry_size": 298,
+        "owner_product_separate": true,
+        "own_network_sessions_documented": 13,
+        "closed_alpha": 1,
+        "regional_generation_and_growth_labels_after": 113,
+        "verified_changes": 7,
+        "remaining_scale_unknown": "nevirr-simplemap"
+      },
+      "pf1": {
+        "partial_statuses_from_unknown": 5,
+        "exact_main_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "method": "Static code and schema evidence. Runtime acceptance remains open."
       }
-    },
-    "top20_l1": {
-      "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-      "operations_closed": [
-        "AWN-REGION-L1-004",
-        "PF1-UC-003-L1",
-        "PF1-UC-004-L1"
-      ],
-      "not_implemented_components": [
-        "AWN master pre-session known-place allowlist export",
-        "PF1 first terrain d20 profile",
-        "PF1 independent second element d20 profile"
-      ]
-    },
-    "final_gate": {
-      "checked_at": "2026-12-03T04:57:25.477Z",
-      "deadline_at": "2026-12-03T05:15:53.285Z",
-      "remaining_minutes": 18.463466666666665,
-      "start_next": false,
-      "rule": "strictly more than 20 minutes required"
-    },
-    "rating_changed": false,
-    "method_changed": false,
-    "score_changed": false,
-    "backlog_changed": false,
-    "product_changed": false
+    }
   },
   "needs_owner_action": false,
   "observed_error": "Timeout. Maybe slow down a bit",
@@ -5963,9 +5961,9 @@
   "execution": {
     "status": "idle",
     "execution_running": false,
+    "own_claims_released": true,
     "no_writing_processes_running": true,
-    "updated_at": "2026-12-03T04:57:25.477Z",
-    "own_claims_released": true
+    "updated_at": "2026-12-03T06:46:50Z"
   },
   "latest_top20_l1_awn_structural_link_audit": {
     "run_id": "2026-12-03-top20-l1-awn-structural-links-020231",
@@ -6043,12 +6041,12 @@
     "updated_at": "2026-12-03T03:46:03.336Z"
   },
   "overall_run_summary": {
-    "run_id": "2026-12-03-research-041553-summary",
-    "status": "completed_with_reddit_source_inconsistency",
-    "result_ref": "agent-work/research/runs/2026-12-03-research-041553-summary.json",
-    "started_at": "2026-12-03T04:15:53.285Z",
-    "completed_at": "2026-12-03T04:57:25.477Z",
-    "stop_reason": "time_gate_reached_after_fifth_released_stage"
+    "run_id": "2026-12-03-research-062538-summary",
+    "status": "completed_research_slices_reddit_archive_checkpoint",
+    "result_ref": "agent-work/research/runs/2026-12-03-research-062538-summary.json",
+    "started_at": "2026-12-03T06:25:38.427513Z",
+    "completed_at": "2026-12-03T06:46:50Z",
+    "stop_reason": "reddit_archive_blocked_preserved_exact_continuation"
   },
   "latest_reddit_exact_gap": {
     "run_id": "2026-12-03-reddit-dnd-gap19-retry-041553",
