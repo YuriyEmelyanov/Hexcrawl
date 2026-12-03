@@ -321,6 +321,39 @@ try {
   await selectCoast('auto');
   await onCoast('7,1').click();
   assert.ok((await snapshot()).map.regions.at(-1).hexes.some(hex => hex.q === 7 && hex.r === 1));
+  // This road ends at -1,3 and has just one free continuation.
+  const roadExitFixture = structuredClone(coastalFixture);
+  roadExitFixture.generation.streams.geography = 1;
+  for (const segment of roadExitFixture.map.roads[0].segments) segment.kind = 'road';
+  const roadRegion = roadExitFixture.map.regions.find(region => region.id === 2);
+  roadRegion.pointsOfInterest = roadRegion.pointsOfInterest.filter(hex => geometry.hexKey(hex) !== '-1,3');
+  delete roadRegion.pointOfInterestKinds['-1,3'];
+  await importCoast(roadExitFixture);
+  assert.equal(await onCoast('0,3').getAttribute('data-growth-kind'), 'land');
+  const roadExitBefore = await snapshot();
+  await onCoast('2,3').click();
+  const roadExitAfter = await snapshot();
+  assert.equal(roadExitAfter.map.terrainByHexKey['2,3'].terrainOverride, 'sea');
+  assert.equal(roadExitAfter.map.terrainByHexKey['0,3'], undefined);
+  assert.deepEqual(roadExitAfter.map.roads.slice(0, roadExitBefore.map.roads.length), roadExitBefore.map.roads);
+  assert.equal(await onCoast('0,3').getAttribute('data-growth-kind'), 'land');
+
+  // The same island exercise uses a legal save with no room for the next ID.
+  const roadLimitFixture = structuredClone(coastalFixture);
+  roadLimitFixture.map.roads[0].id = Number.MAX_SAFE_INTEGER - 1;
+  roadLimitFixture.counters.nextRoadId = Number.MAX_SAFE_INTEGER;
+  await importCoast(roadLimitFixture);
+  const limitBefore = await snapshot();
+  const undo = page.getByRole('button', { name: 'Отменить', exact: true });
+  const redo = page.getByRole('button', { name: 'Повторить', exact: true });
+  const historyBefore = [await undo.isDisabled(), await redo.isDisabled()];
+  await onCoast('2,3').click();
+  assert.match(await page.getByRole('alert').innerText(), /Не удалось достроить море/);
+  const limitAfter = await snapshot();
+  assert.deepEqual(stable(limitAfter), stable(limitBefore));
+  assert.deepEqual([await undo.isDisabled(), await redo.isDisabled()], historyBefore);
+  await importCoast(limitAfter);
+  assert.deepEqual(stable(await snapshot()), stable(limitBefore));
   // Detailed logs and the existing profiler can be enabled independently.
   for (const query of ['?generationDebug=1', '?profile=1']) {
     const probe = await browser.newPage();

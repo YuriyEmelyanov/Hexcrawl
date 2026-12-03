@@ -3169,6 +3169,7 @@ function prepareCoastalGrowth(
   if (sourceSeas.size !== 1) return null;
 
   const occupied = actualHexKeys(before);
+  const roadEndpointKeys = getRoadEndpointHexKeys(before.roads);
   const riverVertices = new Set(before.rivers.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
   const generation = cloneGenerationState(before.generation);
   const rng = streamsFor(generation);
@@ -3182,8 +3183,9 @@ function prepareCoastalGrowth(
       const id = seaAt.get(hexKey(neighbor));
       return id !== undefined && !sourceSeas.has(id);
     });
-    // Extending the sea must leave existing river mouths and channels intact.
-    return !touchesOtherSea && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
+    // Both the frontier and enclosed pockets must preserve road exits and river channels.
+    return !touchesOtherSea && !candidateTouchesRoadEndpoint(hex, roadEndpointKeys)
+      && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
   };
   const offer = (hex: AxialHex) => {
     const key = hexKey(hex);
@@ -16009,6 +16011,7 @@ export function App() {
     try {
       const map = prepareCoastalGrowth(before.map, anchor, genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory);
       if (map) {
+        assertGeneratedIds(map);
         const generationHistory = map.regions.length > before.map.regions.length
           ? [...before.generationHistory, before.map]
           : before.generationHistory;
