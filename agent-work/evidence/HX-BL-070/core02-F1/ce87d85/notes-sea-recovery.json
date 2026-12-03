@@ -1,0 +1,55 @@
+{
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "base_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
+  "tree_sha": "a77066d7409e5b3af4e5c4a933675d72fc42b3a1",
+  "affected_invariant": "GM notes only attached to coordinates still existing as land or water after Classic generation.",
+  "before": {
+    "sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
+    "focused_regression": "failed as expected: direct entry returned success with disappearing note"
+  },
+  "after": {
+    "node": {
+      "classic_direct": {
+        "executed": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "rollback_fixtures": {
+        "executed": 2,
+        "passed": 2,
+        "failed": 0
+      }
+    },
+    "typecheck": "pass",
+    "build": "pass",
+    "browser": {
+      "browser": "158.0.8127.0",
+      "noteCoordinate": "3,-5",
+      "candidate": "3,-3",
+      "annotated": "blocked and exact export preserved",
+      "unannotated": "one region added and Undo exact",
+      "pageErrors": []
+    },
+    "entry_bundle": {
+      "path": "/assets/index-oDR7rmY5.js",
+      "sha256": "a5f320c730e28bf839ba01821de183bfd3eca9e3bf05f23eaf5836669f431e58"
+    },
+    "check": {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47197136981",
+      "status": "in_progress"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
+    "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "test/classicRegionCommand.test.mjs",
+    "scenario": "valid sea fixture, note-bearing rejection with exact map/history, positive control when voluntarily removed",
+    "reuse_or_new_reason": "The exact orphan-note case was covered by neither the named dry-POI test nor the ordinary unannotated sea recovery browser fixture.",
+    "count_source": "exact parent/head diff, one case"
+  }
+}
