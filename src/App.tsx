@@ -16341,7 +16341,8 @@ export function App() {
     let checkpoint = history[history.length-1];
     const before = captureDocument();
     // An ordinary Classic land turn can also reshape the coast.
-    const restoresCoast = !!checkpoint.coastalTurn
+    const isMarineTurn = !!checkpoint.coastalTurn;
+    const restoresCoast = isMarineTurn
       || (generationMode === 'classic' && checkpointSeaLayoutChanged(checkpoint));
     const warnings:string[]=[];
     let exactLakeRollback=false;
@@ -16366,7 +16367,7 @@ export function App() {
       // A coastal rollback restores the checkpoint. Undo retains all later edits.
       const exactWater = restoresCoast || checkpointWaterChanged(checkpoint);
       const retainedNotes = exactWater ? checkpoint.gmNotesByHexKey : notesForSurvivingHexes(checkpoint);
-      if (!restoresCoast) {
+      if (!isMarineTurn) {
         const restoredLayers = checkpointWarnings(checkpoint);
         if (!restoredLayers) return;
         warnings.push(...restoredLayers);
