@@ -1,0 +1,113 @@
+{
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "previous_head_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+  "from_role": "programmer",
+  "next_role": "reviewer",
+  "status": "awaiting_check",
+  "ready_when": "Check on exact 7afc86e succeeds",
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47173455644",
+  "source_run_id": "20261203T175533Z-programmer-HX070-knave-rollback",
+  "result_ref": "agent-work/results/20261203T175533Z-programmer-HX070-knave-rollback.json",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/7afc86e/knave-rollback.json",
+  "previous_combined_evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-combined-59da279/classic-hydrology.json",
+  "source_equivalence": {
+    "changed_paths": [
+      "test/saveSafety.test.mjs"
+    ],
+    "production_identical": true,
+    "verified_browser_parent": {
+      "head_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+      "result": "success",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47170235115/job/144481512399"
+    },
+    "classic_browser_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/461792c/browser-ac02.json",
+    "combined_hydrology_evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-combined-59da279/classic-hydrology.json"
+  },
+  "publication_authorized": false,
+  "next_step": "После зелёного Check на 7afc86e провести независимую приёмку PR №529 и связанного HX-BL-071. При ошибке вернуть программисту конкретное замечание по точному SHA.",
+  "run_id": "20261203T175533Z-programmer-HX070-knave-rollback",
+  "role": "programmer",
+  "claim_ref": "agent-work/claims/20261203T175533Z-programmer-HX070-knave-rollback.json",
+  "completed_at": "2026-12-03T18:26:48Z",
+  "launch_started_at": "2026-12-03T17:55:33Z",
+  "handoff_ref": "agent-work/handoffs/20261203T175533Z-programmer-HX070-knave-rollback-review.json",
+  "verification": {
+    "task_id": "HX-BL-070",
+    "pr": 529,
+    "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+    "base_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+    "pr_base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "tree_sha": "015c7cb8bf0ec3a43d02751eea280cb11682c377",
+    "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47173455644",
+    "previous_failed_check": {
+      "head_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+      "job": "check",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47170235115/job/144481512943",
+      "actual": "E8 Knave generation succeeded because a legacy App randomInt mock did not affect the moved rule; document and both histories then legitimately changed.",
+      "local_reproduced": true
+    },
+    "fix": "Use the actual shared document-preparation call to inject a fault after trial RNG has advanced, assert the diagnostic, and compare the entire saved Knave document and both history stacks.",
+    "local": {
+      "focused": 3,
+      "saveSafety": 61,
+      "failed": 0
+    },
+    "source_equivalence": {
+      "changed_paths": [
+        "test/saveSafety.test.mjs"
+      ],
+      "production_identical": true,
+      "verified_browser_parent": {
+        "head_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+        "result": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47170235115/job/144481512399"
+      },
+      "classic_browser_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/461792c/browser-ac02.json",
+      "combined_hydrology_evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-combined-59da279/classic-hydrology.json"
+    },
+    "test_change_summary": {
+      "base_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+      "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+      "added": 0,
+      "removed": 0,
+      "modified": 1,
+      "suite": "test/saveSafety.test.mjs",
+      "scenario": "E8 import, named point and Knave rollback; real late failure preserves the accepted map, RNG and undo/redo state",
+      "source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/59da2798ea0af7890cd56479812b9ec3c7f10268...7afc86ec9a69e4bae6e5122927b45b12509c8cce"
+    },
+    "published": false
+  },
+  "test_change_summary": {
+    "base_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+    "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/saveSafety.test.mjs",
+    "scenario": "E8 import, named point and Knave rollback; real late failure preserves the accepted map, RNG and undo/redo state",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/59da2798ea0af7890cd56479812b9ec3c7f10268...7afc86ec9a69e4bae6e5122927b45b12509c8cce"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T18:23:06Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T18:26:48Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "implementation_completed": true,
+  "review_ready": false,
+  "no_writing_processes_running": true
+}
