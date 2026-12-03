@@ -1,0 +1,617 @@
+{
+  "period": {
+    "start": "2025-12-01",
+    "end": "2026-11-30"
+  },
+  "region": "worldwide",
+  "channel": "google_web",
+  "search_source": "Google Trends via Supermetrics",
+  "index_base": "Krita = 100 in reference batch ten. Values may exceed 100 after scaling.",
+  "index_method": "Source-reported period aggregate. Batch factors are the geometric mean of two ratios for positive identical anchor expressions. Anchor ratios above 16% relative divergence are not used; the reference group is kept as returned. Combined brand variants are OR expressions. Positive but contradictory or unlinked signals remain unranked.",
+  "anchor_factors": {
+    "ten": 1,
+    "general1": 22.505782074852764,
+    "general3": 1.0001304154376507,
+    "broadSmall": 1.5339302697310657,
+    "broadBridge": 113.38789653109122,
+    "map1": 0.16885958594733066,
+    "focus1": 0.00314883492231571,
+    "niche3": 0.0053153542873764885
+  },
+  "anchors": {
+    "general1": [
+      {
+        "id": "krita",
+        "parent": "ten",
+        "ratio": 22.45878812379284
+      },
+      {
+        "id": "inkscape",
+        "parent": "ten",
+        "ratio": 22.55287435853082
+      }
+    ],
+    "general3": [
+      {
+        "id": "krita",
+        "parent": "ten",
+        "ratio": 1
+      },
+      {
+        "id": "inkscape",
+        "parent": "ten",
+        "ratio": 1.0002608478834878
+      }
+    ],
+    "broadSmall": [
+      {
+        "id": "krita",
+        "parent": "ten",
+        "ratio": 1.532724433006914
+      },
+      {
+        "id": "inkscape",
+        "parent": "ten",
+        "ratio": 1.5351370551203354
+      }
+    ],
+    "broadBridge": [
+      {
+        "id": "photoshop",
+        "parent": "general1",
+        "ratio": 112.34083715256281
+      },
+      {
+        "id": "anthropic-claude",
+        "parent": "general1",
+        "ratio": 114.4447149017186
+      }
+    ],
+    "map1": [
+      {
+        "id": "worldographer",
+        "parent": "ten",
+        "ratio": 0.17409226946750242
+      },
+      {
+        "id": "wonderdraft",
+        "parent": "ten",
+        "ratio": 0.16378418096058275
+      }
+    ],
+    "focus1": [
+      {
+        "id": "worldographer",
+        "parent": "map1",
+        "ratio": 0.003180327151576456
+      },
+      {
+        "id": "hexroll",
+        "parent": "map1",
+        "ratio": 0.0031176545353455657
+      }
+    ],
+    "niche3": [
+      {
+        "id": "worldographer",
+        "parent": "map1",
+        "ratio": 0.0053685181630254205
+      },
+      {
+        "id": "hexroll",
+        "parent": "map1",
+        "ratio": 0.005262716888045263
+      }
+    ]
+  },
+  "batches": {
+    "focus1": {
+      "rows": {
+        "hexroll": {
+          "term": "HEXROLL + \"hexroll.app\"",
+          "y": 100
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": 94.026
+        },
+        "hextml": {
+          "term": "Hextml + \"hextml.playest.net\"",
+          "y": 15.4545
+        },
+        "hex-kit": {
+          "term": "\"Hex Kit map editor\"",
+          "y": null
+        },
+        "hexwander": {
+          "term": "\"HexWander hex map\"",
+          "y": null
+        },
+        "hexer": {
+          "term": "\"Hexer hex map\" + \"hexermap.com\"",
+          "y": null
+        },
+        "hexomap-bartdebruin": {
+          "term": "\"Hexomap hex map\"",
+          "y": null
+        },
+        "hexcrawl-ru": {
+          "term": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+          "y": null
+        },
+        "hexfriend": {
+          "term": "Hexfriend + \"hexfriend.net\"",
+          "y": null
+        }
+      }
+    },
+    "general1": {
+      "rows": {
+        "anthropic-claude": {
+          "term": "\"Anthropic Claude\" + \"Claude AI\" + \"claude.ai\"",
+          "y": 100
+        },
+        "photoshop": {
+          "term": "\"Adobe Photoshop\" + Photoshop",
+          "y": 47.786
+        },
+        "illustrator": {
+          "term": "\"Adobe Illustrator\"",
+          "y": 5.2276
+        },
+        "krita": {
+          "term": "Krita",
+          "y": 4.4526
+        },
+        "inkscape": {
+          "term": "Inkscape",
+          "y": 3.4686
+        },
+        "affinity-family": {
+          "term": "\"Affinity Designer\" + \"Affinity Photo\" + \"Affinity by Canva\"",
+          "y": 1.9188
+        },
+        "gimp": {
+          "term": "\"GIMP image editor\" + \"GIMP software\"",
+          "y": null
+        },
+        "paint-net": {
+          "term": "\"Paint.NET\" + \"getpaint.net\"",
+          "y": null
+        },
+        "procreate": {
+          "term": "\"Procreate app\" + \"Procreate drawing app\"",
+          "y": null
+        }
+      }
+    },
+    "general2": {
+      "rows": {
+        "canva": {
+          "term": "Canva",
+          "y": 100
+        },
+        "google-sheets": {
+          "term": "\"Google Sheets\"",
+          "y": 8.2077
+        },
+        "google-slides": {
+          "term": "\"Google Slides\"",
+          "y": 3.9244
+        },
+        "coreldraw": {
+          "term": "CorelDRAW",
+          "y": 1.2682
+        },
+        "inkscape": {
+          "term": "Inkscape",
+          "y": 1.2682
+        },
+        "krita": {
+          "term": "Krita",
+          "y": 1.2682
+        },
+        "qgis": {
+          "term": "QGIS",
+          "y": 1.2682
+        },
+        "clip-studio-paint": {
+          "term": "\"Clip Studio Paint\"",
+          "y": null
+        },
+        "photoleap": {
+          "term": "Photoleap",
+          "y": null
+        }
+      }
+    },
+    "general3": {
+      "rows": {
+        "krita": {
+          "term": "Krita",
+          "y": 100
+        },
+        "inkscape": {
+          "term": "Inkscape",
+          "y": 78.2065
+        },
+        "tabletop-simulator": {
+          "term": "\"Tabletop Simulator\"",
+          "y": 14.3639
+        },
+        "sketchbook-pro": {
+          "term": "\"Sketchbook Pro\" + \"Autodesk SketchBook\"",
+          "y": 3.6757
+        },
+        "xournalpp": {
+          "term": "\"Xournal++\"",
+          "y": 1.3816
+        }
+      }
+    },
+    "map1": {
+      "rows": {
+        "foundry-vtt": {
+          "term": "\"Foundry VTT\" + \"Foundry Virtual Tabletop\"",
+          "y": 100
+        },
+        "wonderdraft": {
+          "term": "Wonderdraft",
+          "y": 12.6569
+        },
+        "dungeon-scrawl": {
+          "term": "\"Dungeon Scrawl\"",
+          "y": 10.6718
+        },
+        "azgaar": {
+          "term": "\"Azgaar Fantasy Map Generator\" + \"Azgaar's Fantasy Map Generator\"",
+          "y": 10.6099
+        },
+        "mapeditor-tiled": {
+          "term": "\"Tiled map editor\" + \"mapeditor.org\"",
+          "y": 4.8538
+        },
+        "cc3": {
+          "term": "\"Campaign Cartographer\" + \"Campaign Cartographer 3\"",
+          "y": 2.2994
+        },
+        "nortantis": {
+          "term": "Nortantis",
+          "y": 1.9049
+        },
+        "hexroll": {
+          "term": "HEXROLL + \"hexroll.app\"",
+          "y": 1.8463
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": 1.7709
+        },
+        "perilous-shores": {
+          "term": "\"Perilous Shores Watabou\" + \"watabou perilous shores\"",
+          "y": null
+        }
+      }
+    },
+    "niche1": {
+      "rows": {
+        "confluence-chronicles": {
+          "term": "\"Confluence Chronicles Hex Map Editor\"",
+          "y": 100
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": 74.7541
+        },
+        "hexroll": {
+          "term": "HEXROLL + \"hexroll.app\"",
+          "y": 50.8197
+        },
+        "augur-hexlands": {
+          "term": "\"Augur Hexlands\" + \"Foundry Hexlands\"",
+          "y": null
+        },
+        "dungeondraft-custom-snap-mod": {
+          "term": "\"Dungeondraft Custom Snap Mod\" + \"Dungeondraft Snappy Mod\"",
+          "y": null
+        },
+        "hexton-hills": {
+          "term": "\"Hexton Hills Map Maker\"",
+          "y": null
+        },
+        "hexxmap-colling": {
+          "term": "\"Hexxmap map editor\"",
+          "y": null
+        },
+        "mb-bastionland-tools": {
+          "term": "\"The Tool Realm Maker\" + \"Mythic Bastionland The Tool Realm Maker\"",
+          "y": null
+        },
+        "camaxtlilopez-wizardawn": {
+          "term": "\"Wizardawn RPG\" + \"Wizardawn map generator\"",
+          "y": null
+        }
+      }
+    },
+    "niche2": {
+      "rows": {
+        "hexatlas-nerdygm": {
+          "term": "\"HexAtlas NerdyGentleman\" + \"hexatlas.net\"",
+          "y": 100
+        },
+        "heroes-of-might-and-magic-iii-map-editor": {
+          "term": "\"Heroes of Might and Magic III Map Editor\" + \"Heroes 3 Map Editor\" + \"H3Unleashed MapEditor\"",
+          "y": 78
+        },
+        "dungeondraft-order-objects-hex-maps": {
+          "term": "\"Dungeondraft Order Objects For Hex Maps\"",
+          "y": null
+        },
+        "hexmap-world-creator": {
+          "term": "\"Hexmap World Creator Obsidian\"",
+          "y": null
+        },
+        "hive-hex-glass-menhir": {
+          "term": "\"Hive Hex Glass Menhir\"",
+          "y": null
+        },
+        "geoffao-solocanvas": {
+          "term": "\"SoloCanvas RPG\"",
+          "y": null
+        },
+        "fracterra-wilbur": {
+          "term": "\"Wilbur terrain generator\" + \"Wilbur terrain software\"",
+          "y": null
+        },
+        "hexroll": {
+          "term": "HEXROLL + \"hexroll.app\"",
+          "y": null
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": null
+        }
+      }
+    },
+    "niche3": {
+      "rows": {
+        "zsviczian-obsidian-excalidraw": {
+          "term": "\"Excalidraw for Obsidian\" + \"Obsidian Excalidraw plugin\"",
+          "y": 100
+        },
+        "phairos-studio": {
+          "term": "\"Phairos Studio\"",
+          "y": 77.551
+        },
+        "m3rl1n0f4mb3r-campaign-mapper": {
+          "term": "\"m3rl1n0f4mb3r Campaign Mapper\"",
+          "y": 73.2426
+        },
+        "hexroll": {
+          "term": "HEXROLL + \"hexroll.app\"",
+          "y": 59.2404
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": 55.7013
+        },
+        "wwn-world-builder-stories-with-dice": {
+          "term": "\"WWN World Builder Stories with Dice\"",
+          "y": 6.4626
+        },
+        "inkwell-hexlands-web": {
+          "term": "\"HexLands Inkwell Ideas\" + \"HexLands Web Hex Mapper\"",
+          "y": null
+        },
+        "latex-wargame": {
+          "term": "\"LaTeX wargame package\" + \"CTAN wargame\"",
+          "y": null
+        },
+        "ubera90-hex-map-editor": {
+          "term": "\"Ubera90 Hex Map Editor\"",
+          "y": null
+        }
+      }
+    },
+    "broadBridge": {
+      "rows": {
+        "canva": {
+          "term": "Canva",
+          "y": 100
+        },
+        "anthropic-claude": {
+          "term": "\"Anthropic Claude\" + \"Claude AI\" + \"claude.ai\"",
+          "y": 19.6652
+        },
+        "photoshop": {
+          "term": "\"Adobe Photoshop\" + Photoshop",
+          "y": 9.5732
+        },
+        "google-sheets": {
+          "term": "\"Google Sheets\"",
+          "y": 8.0877
+        },
+        "google-slides": {
+          "term": "\"Google Slides\"",
+          "y": 3.867
+        },
+        "krita": {
+          "term": "Krita",
+          "y": 1.2497
+        }
+      }
+    },
+    "broadSmall": {
+      "rows": {
+        "qgis": {
+          "term": "QGIS",
+          "y": 100
+        },
+        "krita": {
+          "term": "Krita",
+          "y": 65.2433
+        },
+        "inkscape": {
+          "term": "Inkscape",
+          "y": 50.9576
+        },
+        "coreldraw": {
+          "term": "CorelDRAW",
+          "y": 42.2878
+        },
+        "clip-studio-paint": {
+          "term": "\"Clip Studio Paint\"",
+          "y": 30.0466
+        },
+        "paint-net": {
+          "term": "\"Paint.NET\" + \"getpaint.net\"",
+          "y": 8.2816
+        },
+        "procreate": {
+          "term": "\"Procreate app\" + \"Procreate drawing app\"",
+          "y": 2.1998
+        },
+        "gimp": {
+          "term": "\"GIMP image editor\" + \"GIMP software\"",
+          "y": 1.3716
+        },
+        "photoleap": {
+          "term": "Photoleap",
+          "y": 1.3716
+        }
+      }
+    },
+    "nicheBridge": {
+      "rows": {
+        "hexatlas-nerdygm": {
+          "term": "\"HexAtlas NerdyGentleman\" + \"hexatlas.net\"",
+          "y": 100
+        },
+        "heroes-of-might-and-magic-iii-map-editor": {
+          "term": "\"Heroes of Might and Magic III Map Editor\" + \"Heroes 3 Map Editor\" + \"H3Unleashed MapEditor\"",
+          "y": 78.4946
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": 56.2212
+        },
+        "hexroll": {
+          "term": "HEXROLL",
+          "y": 56.1828
+        },
+        "confluence-chronicles": {
+          "term": "\"Confluence Chronicles Hex Map Editor\"",
+          "y": null
+        }
+      }
+    },
+    "hexCrawlCheck": {
+      "rows": {
+        "hexfriend": {
+          "term": "Hexfriend + \"hexfriend.net\"",
+          "y": 100
+        },
+        "hextml": {
+          "term": "Hextml + \"hextml.playest.net\"",
+          "y": 12
+        },
+        "hex-kit": {
+          "term": "\"Hex Kit map editor\"",
+          "y": null
+        },
+        "hexer": {
+          "term": "\"Hexer hex map\" + \"hexermap.com\"",
+          "y": null
+        },
+        "hexcrawl-ru": {
+          "term": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+          "y": null
+        }
+      }
+    },
+    "nicheCheck": {
+      "rows": {
+        "zsviczian-obsidian-excalidraw": {
+          "term": "\"Excalidraw for Obsidian\" + \"Obsidian Excalidraw plugin\"",
+          "y": 100
+        },
+        "phairos-studio": {
+          "term": "\"Phairos Studio\"",
+          "y": 77.551
+        },
+        "m3rl1n0f4mb3r-campaign-mapper": {
+          "term": "\"m3rl1n0f4mb3r Campaign Mapper\"",
+          "y": 73.2426
+        },
+        "hexroll": {
+          "term": "HEXROLL",
+          "y": 54.932
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": 54.7781
+        },
+        "wwn-world-builder-stories-with-dice": {
+          "term": "\"WWN World Builder Stories with Dice\"",
+          "y": 6.4626
+        }
+      }
+    },
+    "ten": {
+      "rows": {
+        "krita": {
+          "term": "Krita",
+          "y": 100
+        },
+        "inkscape": {
+          "term": "Inkscape",
+          "y": 78.2269
+        },
+        "excalidraw": {
+          "term": "Excalidraw",
+          "y": 42.9726
+        },
+        "aseprite": {
+          "term": "Aseprite",
+          "y": 20.5476
+        },
+        "inkarnate": {
+          "term": "Inkarnate",
+          "y": 10.3859
+        },
+        "dungeondraft": {
+          "term": "Dungeondraft",
+          "y": 2.5267
+        },
+        "wonderdraft": {
+          "term": "Wonderdraft",
+          "y": 2.073
+        },
+        "hexroll": {
+          "term": "HEXROLL",
+          "y": 0.5528
+        },
+        "worldographer": {
+          "term": "Worldographer",
+          "y": 0.3083
+        },
+        "hexfriend": {
+          "term": "Hexfriend",
+          "y": null
+        }
+      }
+    }
+  },
+  "excluded_non_null_or_inconsistent": {
+    "confluence-chronicles": "inconsistent_repeated_signal",
+    "hexfriend": "inconsistent_repeated_signal",
+    "hexatlas-nerdygm": "no_stable_scale",
+    "heroes-of-might-and-magic-iii-map-editor": "no_stable_scale"
+  },
+  "counts": {
+    "total": 61,
+    "scored": 37
+  },
+  "reddit_baseline_sha": "c909b698b803504b192081e2b7dda6400267d857",
+  "reddit_method": "Original columns retained. For matching rows, both ranks are calculated on the identical subset using midpoint ties and averaged. Reddit count is the confirmed minimum, with partial archive coverage."
+}
