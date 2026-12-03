@@ -1,3 +1,9 @@
+## Top‑20 L1 · Vaults of Vaarn: Hexfill2024 закрыт на текущем SHA
+
+Все шесть `keep_L1` операций проверены на `e8aa93e910e1d32c7e7902338956e34d4b4cbf0b`: unknown 6→0, partial 4, not implemented 2. В продукте нет зарегистрированного VAARN/Hexfill‑адаптера. Generic POI, имена и типы дают лишь пространственные примитивы; заметки не засчитаны как d6/d8/d10‑профиль или provenance. Типизированная ссылка между гексами и составной результат двух бросков отсутствуют.
+
+Рейтинг, методика, score и очередь не менялись. Matrix: `agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-vaarn-040109.json`. VAARN повторно не открывать без published adapter/schema evidence. Следующий независимый game frontier — BSH; Reddit `r/DnD` остаётся на `after=1795084631`.
+
 ## Top‑20 L1 · Ashes Without Number: корпус закрыт на текущем SHA
 
 Сведены все семь `keep_L1` операций на `e8aa93e910e1d32c7e7902338956e34d4b4cbf0b`: 7 partial, 0 fully implemented, 0 unknown. Три старых runtime‑строки перепроверены по текущей схеме: адресуемые POI/имена/типы работают, но нет структурного future‑ruin status, d6‑профиля 1–2/3–6, плотности 1/3, таблицы d100 и provenance. Заметка доказательством структуры не считалась.
