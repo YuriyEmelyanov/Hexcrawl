@@ -2811,11 +2811,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Заменить один общий бросок на два погексовых прохода по F2, проверить несколько островов и передать новый SHA для независимой приёмки и приватного стенда.",
+      "next_step": "Независимо проверить точный SHA 3d3006ea939961cb1da61ba483801fcfd9d1603c по F2: погексовые 2%/10%, несколько островов, независимое Classic-наполнение, связность моря, историю/импорт и приватный стенд; записать score_assessment.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-03T12:56:32.339Z",
+      "updated_at": "2026-12-03T13:46:58Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2901,10 +2901,10 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "ready_for_development",
+      "execution_state": "review_ready",
       "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
       "draft_spec_version": "D4",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
@@ -2939,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-island-growth-125615-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-F2-3d3006e-reviewer.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2962,9 +2962,9 @@
       "ui_preview_responsible": "programmer",
       "branch": "agent/hx064-coastal-growth-f1",
       "pr": 531,
-      "head_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
-      "last_result_ref": "agent-work/results/2026-12-03-analyst-HX064-island-growth-125615.json",
-      "latest_result_ref": "agent-work/results/2026-12-03-analyst-HX064-island-growth-125615.json",
+      "head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+      "last_result_ref": "agent-work/results/2026-12-03T130142Z-programmer-HX064-F2.json",
+      "latest_result_ref": "agent-work/results/2026-12-03T130142Z-programmer-HX064-F2.json",
       "reviewed_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
       "review_result_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-d5e2eb45-110503/verification.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-d5e2eb45-110503/score-assessment.json",
@@ -2974,10 +2974,12 @@
       "private_acceptance_site": {
         "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
         "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
-        "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_704d2eb48e0c8191a1e01dea16ea45ef",
-        "deployment_id": "appgdep_6b115eab39008191be5718c80d38b99c",
-        "source_head_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
-        "site_source_commit": "54c1b070f3c478614cc616d21c24fb402e0b7adf",
+        "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_b82319e134d4819190b1a539193de70e",
+        "version_number": 5,
+        "deployment_id": "appgdep_6b117286443481918c8ef09f07520774",
+        "provider_deployment_id": "release---6b1157fa59588191a8f8f681cb79de87",
+        "source_head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+        "site_source_commit": "b955e437796778f97f6873da16847c2dcafd7f9b",
         "verified_status": "succeeded",
         "access": "owner-only",
         "fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-seed42.json",
@@ -2985,7 +2987,8 @@
         "desktop_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/coastal-island-desktop.png",
         "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json"
       },
-      "island_generation_owner_ref": "agent-work/decisions/owner-2026-12-03-islands-like-inland-lakes.json"
+      "island_generation_owner_ref": "agent-work/decisions/owner-2026-12-03-islands-like-inland-lakes.json",
+      "implementation_evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-programmer-F2-3d3006e/verification.json"
     },
     {
       "task_id": "HX-BL-065",
