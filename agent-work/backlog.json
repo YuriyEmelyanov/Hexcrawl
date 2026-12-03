@@ -2811,11 +2811,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Реализовать исключение COAST-R02a в PR №531: построить один сухой гекс с POI на единственном выходе дороги и продлить дорогу к нему. Проверить COAST-AC02b, компактность, отсутствие пустот и сохранность карты. Затем передать новый SHA на независимую проверку.",
+      "next_step": "После зелёного Check независимо принять c492df8c по COAST-AC02a/b и COAST-AC05, повторить ход с дорогой на карте и проверить весь пакет PR №531, включая оценку до согласования выпуска.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-03T09:10:16.780Z",
+      "updated_at": "2026-12-03T09:26:18.446Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2901,7 +2901,7 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
       "execution_state": "implementation_checkpoint",
@@ -2939,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-HX064-sea-road-land-poi-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-road-destination-085750-review.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
