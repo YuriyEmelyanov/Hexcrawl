@@ -3384,7 +3384,8 @@ type MapSnapshot = {
 
 // Kept only for the lifetime of a generation checkpoint, independently of the
 // bounded Undo stack. Manual actions may add history without changing lakes.
-type GenerationCheckpoint = MapSnapshot & { generatedLakeLayer?: SmallLakeLayer };
+type CoastalTurn = { anchor: AxialHex; result: MapSnapshot };
+type GenerationCheckpoint = MapSnapshot & { generatedLakeLayer?: SmallLakeLayer; coastalTurn?: CoastalTurn };
 
 type OneMileView = Pick<Detail1State, 'selectedCell' | 'selectedWorldPoint'>;
 // Exact rollback state: unlike user undo, error recovery never recalculates names or roads.
@@ -3397,7 +3398,7 @@ type DocumentSnapshot = {
 };
 type MapTransaction = { before: DocumentSnapshot; after: DocumentSnapshot };
 type GenerationBackup = {
-  checkpointWarnings?:string[];
+  skipRegenerationConfirmation?: boolean;
   fineRegeneration?:Detail1State;
   fineRetainedPoiOwners?:string[];
   map: MapSnapshot; history: GenerationCheckpoint[]; selectedHex: AxialHex | null;
@@ -15660,11 +15661,11 @@ export function App() {
     if (missing.length) throw new NotesLossConflict(missing);
     map.tags=reconcileTags(map.tags??emptyTags(),map,checkpoint,generationRef.current.masterSeed,generationMode==='mythic'||!!kingdomJob);
     map.gmNotesByHexKey = {...notes};
-    const lossMessages=[...(backup?.checkpointWarnings??[])];
-    if(fineLost.length)lossMessages.push(language==='ru'?`Будут удалены локальные правки одномильных гексов (${fineLost.length}): ${fineLost.join('; ')}.`:`Local one-mile edits will be removed (${fineLost.length}): ${fineLost.join('; ')}.`);
-    if(lossMessages.length){
-      lossMessages.push(language==='ru'?'«Отменить» восстановит прежнюю карту. Продолжить?':'Undo restores the previous map. Continue?');
-      if(!window.confirm(lossMessages.join('\n')))throw new FineRegenerationCancelled();
+    if(fineLost.length && !backup?.skipRegenerationConfirmation){
+      const message = language === 'ru'
+        ? `Будут удалены локальные правки одномильных гексов (${fineLost.length}): ${fineLost.join('; ')}. «Отменить» восстановит прежнюю карту. Продолжить?`
+        : `Local one-mile edits will be removed (${fineLost.length}): ${fineLost.join('; ')}. Undo restores the previous map. Continue?`;
+      if(!window.confirm(message))throw new FineRegenerationCancelled();
     }
     const savedCheckpoint: GenerationCheckpoint = structuredClone(withLegacySeas(checkpoint));
     // The reroll starts from a temporary map with its detailed grid detached.
@@ -16093,16 +16094,29 @@ export function App() {
     catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
   };
 
-  const growCoastalSea = (anchor: AxialHex) => {
-    if (mutationBlocked() || !seaFrontier.marine.has(hexKey(anchor))) return;
-    const before = captureDocument();
+  const coastalResultSignature = (document: DocumentSnapshot, map: MapSnapshot) => {
+    const saved = createSaveData({ ...document, map });
+    const { gmNotesByHexKey, world, ...layers } = saved.map;
+    return JSON.stringify([layers, saved.counters]);
+  };
+
+  const commitCoastalTurn = (anchor: AxialHex, before: DocumentSnapshot, previous?: GenerationCheckpoint) => {
     try {
-      const map = prepareCoastalGrowth(before.map, anchor, genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory);
+      const source = previous ?? before.map;
+      const { gmNotesByHexKey, world, generation } = before.map;
+      const map = prepareCoastalGrowth(
+        { ...source, gmNotesByHexKey, world, generation },
+        anchor,
+        genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory
+      );
       if (map) {
         assertGeneratedIds(map);
-        const generationHistory = map.regions.length > before.map.regions.length
-          ? [...before.generationHistory, before.map]
-          : before.generationHistory;
+        const occupied = actualHexKeys(map);
+        const missingNotes = Object.keys(gmNotesByHexKey).filter(key => !occupied.has(key));
+        if (missingNotes.length) throw new NotesLossConflict(missingNotes);
+        const initialMap = previous ? before.generationHistory.slice(0, -1) : before.generationHistory;
+        const checkpoint: GenerationCheckpoint = { ...source, coastalTurn: { anchor: { ...anchor }, result: map } };
+        const generationHistory = [...initialMap, checkpoint];
         const after = { ...before, map, generationHistory, selectedHex: anchor };
         recordTransaction(before, after);
         applyExactMap(map);
@@ -16115,10 +16129,29 @@ export function App() {
         ? 'Здесь не помещается море выбранного размера без изменения существующих объектов.'
         : 'A sea of this size does not fit here without changing existing features.');
     } catch (error) {
-      console.error('Coastal growth preparation failed', error);
-      setEditError(lakeSourceError(error) ?? (language === 'ru' ? 'Не удалось достроить море. Карта сохранена.' : 'The sea could not be extended. The map was preserved.'));
+      if (!(error instanceof NotesLossConflict)) console.error('Coastal growth preparation failed', error);
+      setEditError(error instanceof NotesLossConflict
+        ? (language === 'ru' ? `Гексы с заметками исчезнут: ${error.hexKeys.join('; ')}. Карта сохранена.` : error.message)
+        : lakeSourceError(error) ?? (language === 'ru' ? 'Не удалось достроить море. Карта сохранена.' : 'The sea could not be extended. The map was preserved.'));
     }
     setIsSidePanelCollapsed(false);
+  };
+
+  const growCoastalSea = (anchor: AxialHex) => {
+    if (mutationBlocked() || !seaFrontier.marine.has(hexKey(anchor))) return;
+    commitCoastalTurn(anchor, captureDocument());
+  };
+
+  const regenerateCoastalTurn = (checkpoint: GenerationCheckpoint, turn: CoastalTurn) => {
+    const before = captureDocument();
+    if (coastalResultSignature(before, before.map) !== coastalResultSignature(before, turn.result)) {
+      setEditError(language === 'ru'
+        ? 'После создания моря карта была изменена. Отмените эти правки, чтобы перегенерировать море.'
+        : 'The map has changed since this sea was created. Undo those edits to regenerate the sea.');
+      setIsSidePanelCollapsed(false);
+      return;
+    }
+    commitCoastalTurn(turn.anchor, before, checkpoint);
   };
 
   // Текущие параметры генерации, собранные из выпадающих списков.
@@ -16323,10 +16356,15 @@ export function App() {
 
   const regenerateLastRegion = () => {
     if (mutationBlocked()) return;
-    if (regions.length === 0 || history.length === 0) return;
+    const oldSnapshot = history[history.length - 1];
+    if (!oldSnapshot) return;
+    if (oldSnapshot.coastalTurn) {
+      regenerateCoastalTurn(oldSnapshot, oldSnapshot.coastalTurn);
+      return;
+    }
+    if (regions.length === 0) return;
     const lastRegion = regions[regions.length-1];
     const lastKingdom = kingdoms.find(k=>k.regionIds.includes(lastRegion.id));
-    const oldSnapshot = history[history.length - 1];
     const classicReroll = !lastKingdom && generationMode === 'classic';
     const current = classicReroll ? captureMap() : null;
     let snapshot = oldSnapshot;
@@ -16339,20 +16377,13 @@ export function App() {
       snapshot = currentClassicRerollCheckpoint(snapshot,current);
     }
     let currentNames = editorNamesRef.current;
-    let replacedNames = 0;
     if (classicReroll) {
-      const kept = Object.entries(currentNames).filter(([key]) => !key.startsWith(`poi:${lastRegion.id}:`));
-      replacedNames = Object.keys(currentNames).length - kept.length;
-      if (replacedNames) currentNames = Object.fromEntries(kept);
+      currentNames = Object.fromEntries(Object.entries(currentNames).filter(([key]) => !key.startsWith(`poi:${lastRegion.id}:`)));
     }
-    const warnings=checkpointWarnings(snapshot,currentNames);
-    if(!warnings)return;
-    if (replacedNames) warnings.push(language==='ru'
-      ? `Будут заменены авторские названия точек в последнем регионе (${replacedNames}).`
-      : `Authored point names in the last region will be replaced (${replacedNames}).`);
+    if(checkpointWarnings(snapshot,currentNames) === null)return;
     documentRevision.current++;
     const backup = captureGenerationBackup();
-    backup.checkpointWarnings=warnings;
+    backup.skipRegenerationConfirmation=true;
     const lastAnchor = lastKingdom?.anchor ?? regions[regions.length - 1].anchorHex;
     generationLog.begin();
     generationProgress.action = 'regenerate';

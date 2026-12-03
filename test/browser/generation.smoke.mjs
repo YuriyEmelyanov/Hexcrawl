@@ -49,8 +49,10 @@ try {
   page.on('console', msg => { if (msg.type() === 'log') verboseLogs.push(msg.text()); });
   page.on('console', msg => { if (msg.type() === 'error') diagnostic.push(msg.text()); });
   page.on('pageerror', error => errors.push(error.message));
+  const dialogMessages = [];
   let acceptCheckpointLoss=true,riverCheckpointPrompt='';
   page.on('dialog',async d=>{
+    dialogMessages.push(d.message());
     const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore/;
     if(!riverWarning.test(d.message())&&isSmallLakeLossConfirmation(d)){await d.accept();return;}
     assert.match(d.message(),riverWarning);
@@ -155,8 +157,10 @@ try {
   await page.getByRole('button', { name: 'Переключить на русский' }).click();
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.ru)));
   const count = current.map.regions.length;
+  const previousDialogs = dialogMessages.length;
   await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   assert.equal((await snapshot()).map.regions.length, count);
+  assert.equal(dialogMessages.length, previousDialogs, 'land reroll never asks for confirmation');
   assert.equal((await snapshot()).map.toponyms.names['region:1'].en, regionName.en);
   const beforeCheckpointDelete=await snapshot();riverCheckpointPrompt='';acceptCheckpointLoss=false;
   await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
@@ -262,6 +266,12 @@ try {
   await page.locator('.gen-params select').nth(0).selectOption('auto');
   const compactBefore = await snapshot();
   assert.equal(await onCoast('2,3').getAttribute('data-growth-kind'), 'marine');
+  const candidateColors = locator => locator.evaluate(node => {
+    const { fill, stroke } = getComputedStyle(node);
+    return [fill, stroke];
+  });
+  assert.deepEqual(await candidateColors(onCoast('2,3')),
+    await candidateColors(page.locator('polygon.hex.candidate[data-growth-kind="land"]').first()));
   assert.equal(await onCoast('3,3').getAttribute('data-sea-depth'), 'deep');
   await onCoast('2,3').click();
   const compactAfter = await snapshot();
@@ -283,6 +293,25 @@ try {
   assert.equal(compactAfter.map.waterPoiByHexKey['4,1'], 'underwater_cave');
   assert.equal(await onCoast('4,1').getAttribute('data-sea-depth'), 'coastal');
   assert.deepEqual(compactAfter.map.rivers, compactBefore.map.rivers);
+
+  // A water-only turn has a generation checkpoint even though there is no new land region.
+  const beforeMarineRerollDialogs = dialogMessages.length;
+  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  const rerolledCoast = await snapshot();
+  assert.equal(dialogMessages.length, beforeMarineRerollDialogs, 'coastal reroll never asks for confirmation');
+  assert.notDeepEqual(rerolledCoast.map.terrainByHexKey, compactAfter.map.terrainByHexKey);
+  assert.equal(rerolledCoast.map.terrainByHexKey['2,3'].terrainOverride, 'sea');
+  assert.deepEqual(rerolledCoast.map.regions.slice(0, compactBefore.map.regions.length), compactBefore.map.regions);
+  assert.deepEqual(rerolledCoast.map.rivers.slice(0, compactBefore.map.rivers.length), compactBefore.map.rivers);
+  assertRiverTermini(rerolledCoast);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  const undoneReroll = await snapshot();
+  assert.deepEqual(undoneReroll.map, compactAfter.map);
+  assert.deepEqual(undoneReroll.generation, compactAfter.generation);
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+  const redoneReroll = await snapshot();
+  assert.deepEqual(redoneReroll.map, rerolledCoast.map);
+  assert.deepEqual(redoneReroll.generation, rerolledCoast.generation);
 
   // An alternative continuation of the same save produces an island.
   coastalFixture.generation.streams.geography = 1816551016;
