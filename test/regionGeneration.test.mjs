@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validateRiverNetwork } from '../src/riverModel/core.ts';
 import { createGenerationHarness } from './helpers/generation-harness.mjs';
 
 test('fallback commits a tract with the clicked anchor and no independent river', () => {
@@ -177,4 +178,39 @@ test('failed regeneration restores replaced region, selection and full undo hist
   assert.equal(h.render().regions.length, 1);
   h.render().deleteLastRegion();
   assert.equal(h.render().regions.length, 0);
+});
+
+test('Classic Great Lake owns six water cells at the starting hex and preserves one enclosed island on redo', () => {
+  const h = createGenerationHarness(7);
+  h.render().setSeedInput('7');
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenCoastal('great_lake');
+  const snapshot = () => {
+    const { savedAt, ...document } = h.render().createSaveData();
+    return JSON.parse(JSON.stringify(document));
+  };
+
+  const before = snapshot();
+  h.render().generateAt({ q: 0, r: 0 });
+  const accepted = snapshot();
+  const { map } = accepted;
+  const lake = map.terrainByHexKey['0,0'];
+  assert.equal(lake.terrainOverride, 'lake');
+  assert.equal(Object.values(map.terrainByHexKey).filter(cell => cell.lakeId === lake.lakeId).length, 6);
+  assert.deepEqual(map.regions.map(region => region.hexes.length), [18, 1]);
+  const [land] = map.regions[1].hexes;
+  assert.ok(!map.terrainByHexKey[h.geometry.hexKey(land)]);
+  for (const neighbor of h.geometry.getHexNeighbors(land)) {
+    assert.equal(map.terrainByHexKey[h.geometry.hexKey(neighbor)].lakeId, lake.lakeId);
+  }
+  h.geometry.assertHexcrawlSaveData(accepted);
+  const model = h.geometry.buildRegionRiverNetwork(
+    map.rivers, [], map.regions, map.candidateHexes, new Map(Object.entries(map.terrainByHexKey)), true
+  );
+  assert.deepEqual(Array.from(model.issues), []);
+  assert.equal(validateRiverNetwork(model.network).valid, true);
+  h.render().undoMap();
+  assert.deepEqual(snapshot(), before);
+  h.render().redoMap();
+  assert.deepEqual(snapshot(), accepted);
 });
