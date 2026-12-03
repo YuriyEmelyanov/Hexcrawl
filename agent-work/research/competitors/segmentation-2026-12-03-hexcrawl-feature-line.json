@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-competitor-owner-product-benchmark-072653",
+  "status": "completed_owner_product_capability_line",
+  "as_of": "2026-12-03T08:02:33Z",
+  "product_version": {
+    "published_product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "release_at": "2026-12-03T05:34:46.434815+00:00",
+    "published_url": "https://app.hexcrawl.ru/",
+    "publication_ref": "agent-work/evidence/HX-BL-069/review/3a76110/production.json",
+    "published_client_replication": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+  },
+  "product": {
+    "tool_id": "hexcrawl-ru",
+    "display_name": "HexCrawl.ru",
+    "registry_owner_product_id": "hexcrawl-ru",
+    "counted_as_competitor": false,
+    "generation": {
+      "status": "confirmed",
+      "scope": "regional_hex_map",
+      "operation": "На выбранном доступном гексе построить связный регион, подобрать рельеф и сохранить геометрию, связанные объекты и seed. Для Classic доступна повторная генерация участка с сохранением внешних объектов в проверенном сценарии.",
+      "sources": [
+        "docs/region-generation.md",
+        "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+      ],
+      "code_blob": "2bdc735a7a2228bd9f57dc1390807a2225f20dfc"
+    },
+    "editing": {
+      "status": "confirmed",
+      "scope": "regional_hex_map",
+      "operation": "Менять биом отдельного сухопутного гекса и редактировать POI, реки и дороги на сохранённом документе. Импорт восстанавливает эти слои отдельно.",
+      "sources": [
+        "src/App.tsx#L16179",
+        "src/App.tsx#L16654",
+        "src/App.tsx#L17666",
+        "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+      ],
+      "code_blob": "794764817a8c1fee3b62467c7c29761204d97235"
+    },
+    "own_vtt": {
+      "status": "confirmed",
+      "scope": "regional_hexcrawl",
+      "deployment": "first_party_browser_service_Worker_and_D1",
+      "operation": "Мастер открывает комнату, выдаёт гостевую ссылку. Игрок предлагает ход, мастер подтверждает, игроки получают актуальную позицию и разрешённое представление карты.",
+      "sources": [
+        "scripts/vtt-sites/README.md",
+        "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/verification.json",
+        "agent-work/evidence/HX-BL-069/review/3a76110/production.json"
+      ],
+      "code_blob": "be60a75d21c87f921a5a376b07abcff789d12769",
+      "verification_boundary": "Функциональная приёмка на принятом PR527 и подтверждение боевого HTTPS-пакета PR528. Свежий сквозной тест боевой комнаты в этом запуске не выполнялся."
+    }
+  },
+  "reddit_observation": {
+    "documented_independent_annual_pairs": 1,
+    "documented_activity": "trial",
+    "owner_rank_in_strict_reading": [
+      28,
+      61
+    ],
+    "november_confirmed_pairs": 0,
+    "active_owner_cases_not_in_independent_count": true,
+    "source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/activity-stage-evidence-2026-12-03-072653.json",
+    "network_session_in_reddit": "not_confirmed"
+  },
+  "reference_products": [
+    {
+      "tool_id": "hexroll",
+      "three_axes": "documented",
+      "network_host": "own_browser_service",
+      "annual_pairs": 9
+    },
+    {
+      "tool_id": "hexer",
+      "three_axes": "documented",
+      "network_host": "own_browser_service",
+      "annual_pairs": 4
+    },
+    {
+      "tool_id": "cartovox",
+      "three_axes": "documented_with_simulation_and_LAN",
+      "network_host": "LAN_own_host",
+      "annual_pairs": 0
+    }
+  ],
+  "comparison_limit": "Признаки функционального пересечения не означают одинаковые правила, размеры карты, объём подготовки или мотивацию пользователя. Годовые пары относятся к наблюдениям Reddit и сохраняются в отдельном исследовательском срезе."
+}
