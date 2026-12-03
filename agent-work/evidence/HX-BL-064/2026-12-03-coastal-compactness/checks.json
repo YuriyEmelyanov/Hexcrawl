@@ -1,0 +1,63 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "previous_head_sha": "173f5854b0044c5951eb561e39e4546c89091922",
+  "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "source": "agent-work/evidence/HX-BL-064/2026-12-03-island-content-060210/island-source.json",
+  "click": "2,3",
+  "master_seed": 42,
+  "geography_stream": 1429274099,
+  "metrics": {
+    "before": {
+      "new_hexes": 53,
+      "new_footprint_perimeter_edges": 134,
+      "max_distance": 12,
+      "enclosed_hexes": [
+        "0,5",
+        "5,4"
+      ],
+      "island_hexes": 9
+    },
+    "after": {
+      "new_hexes": 53,
+      "new_footprint_perimeter_edges": 74,
+      "max_distance": 8,
+      "enclosed_hexes": [],
+      "island_hexes": 0
+    }
+  },
+  "pockets": {
+    "5,4": "Заполнен морем.",
+    "0,5": "Остался незастроенным с выходом наружу: затопление затронуло бы существующую реку."
+  },
+  "rivers": {
+    "existing_paths_identical": true,
+    "sea_sources": 0,
+    "sea_mouth_hex": "-1,2",
+    "sea_mouth_river_id": 1
+  },
+  "land_continuation_diagnosis": {
+    "previous_save": true,
+    "click": "7,1",
+    "coastal_attempts": 30,
+    "rejection": "coastal_river_endpoints_incompatible",
+    "region_name": "Хедлунд",
+    "category": "tract",
+    "height": 2,
+    "biome": "deciduous_forested_hills",
+    "reasons": [
+      "outgoing river 3: new height >= 1",
+      "only outgoing rivers: prefer height 2"
+    ]
+  },
+  "island_regression": {
+    "geography_stream": 1816551016,
+    "new_hexes": 59,
+    "island_hexes": 9,
+    "land_continuation": "7,1",
+    "marine_continuation": "8,3",
+    "undo_redo_and_json": "passed"
+  },
+  "browser_generation": "passed",
+  "comparison_image": "before-after.webp"
+}
