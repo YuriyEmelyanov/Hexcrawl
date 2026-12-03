@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить RV10 у Эйкбю, сохранив внешнюю тропу и её порт при смене внутренней дороги; повторить F1-AC9 и RV07–RV09.",
+  "next_step": "После обязательного CI на 3a76110 передать на независимую повторную приёмку RV10 на карте Эйкбю плюс регрессии RV01–RV09.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T02:05:08.354Z",
+      "checked_at": "2026-12-03T02:37:08.218Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T02:36:00.461Z",
+      "checked_at": "2026-12-03T02:41:26.355Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T02:36:03.677Z",
+  "updated_at": "2026-12-03T02:41:53.135Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-f5d4041.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX069-RV10-city-023655.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-f5d4041-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-RV10-city-023655-ci.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23554,244 +23554,36 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T02:04:52Z",
+    "started_at": "2026-12-03T02:36:55Z",
     "stages": [
       {
         "task_id": "HX-BL-069",
         "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4.json",
-        "result_sha": "74404d17348dde78e64ede2324c07ed70ab7f85b"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX070-region-trials-outside-editor.json",
-        "result_sha": "43947560d4533e0ab333e167552cd03c2537cd1a"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX071-river-model-adapter.json",
-        "result_sha": "f4894006feeea3443687af34bef33358bcf50a65"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-f5d4041.json",
-        "result_sha": "69f9334c41e401621f9c907757a870b7c339fce2"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-f5d4041.json",
-        "result_sha": "42f5c143f688bcc59eadedc1b096e70658615b1e"
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-RV10-city-023655.json",
+        "result_sha": "b22831beacbd310090953cad691461bd52f3c89b"
       }
     ],
     "next": {
       "task_id": "HX-BL-069",
       "role": "programmer",
-      "step": "Исправить RV10 у Эйкбю, сохранив внешнюю тропу и её порт при смене внутренней дороги; повторить F1-AC9 и RV07–RV09.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-f5d4041-programmer.json"
+      "step": "После обязательного CI на 3a76110 передать на независимую повторную приёмку RV10 на карте Эйкбю плюс регрессии RV01–RV09.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-RV10-city-023655-ci.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T02:05:08.354Z",
+        "checked_at": "2026-12-03T02:37:08.218Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T02:36:00.461Z",
+        "checked_at": "2026-12-03T02:41:26.355Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    },
-    "stop": {
-      "reason": "insufficient_remaining_time_for_programmer",
-      "next": {
-        "task_id": "HX-BL-069",
-        "role": "programmer",
-        "step": "Исправить RV10 у Эйкбю, сохранив внешнюю тропу и её порт при смене внутренней дороги; повторить F1-AC9 и RV07–RV09.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-f5d4041-programmer.json"
-      },
-      "selected_at": "2026-12-03T02:36:01.347Z",
-      "remaining_seconds": 1730,
-      "threshold_minutes": 30,
-      "reason_priority": "Приёмка RV10 — подтверждённое замечание программы с равным приоритетом, порядок бэклога перед HX-BL-070 и HX-BL-071.",
-      "queue_candidates": [
-        {
-          "task_id": "HX-BL-069",
-          "stage": "RV10_repair",
-          "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-f5d4041-programmer.json"
-        },
-        {
-          "task_id": "HX-BL-070",
-          "stage": "continue_core_after_green_CI",
-          "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-trials-outside-editor-continue.json"
-        },
-        {
-          "task_id": "HX-BL-071",
-          "stage": "await_current_CI",
-          "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-river-model-adapter-continue.json"
-        }
-      ],
-      "ci": [
-        {
-          "pr": 528,
-          "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
-          "run_id": 47017332751,
-          "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47017332751",
-          "status": "completed",
-          "conclusion": "success",
-          "jobs": [
-            {
-              "name": "browser",
-              "status": "completed",
-              "conclusion": "success"
-            },
-            {
-              "name": "check",
-              "status": "completed",
-              "conclusion": "success"
-            },
-            {
-              "name": "world-random",
-              "status": "completed",
-              "conclusion": "success"
-            }
-          ]
-        },
-        {
-          "pr": 529,
-          "head_sha": "ab812230972472e5aee74f83e09469a96c7df93e",
-          "run_id": 47018212613,
-          "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47018212613",
-          "status": "completed",
-          "conclusion": "success",
-          "jobs": [
-            {
-              "name": "browser",
-              "status": "completed",
-              "conclusion": "success"
-            },
-            {
-              "name": "check",
-              "status": "completed",
-              "conclusion": "success"
-            },
-            {
-              "name": "world-random",
-              "status": "completed",
-              "conclusion": "success"
-            }
-          ]
-        },
-        {
-          "pr": 530,
-          "head_sha": "11dc58bce4eaefffb101874d425712d2a1dd65e9",
-          "run_id": 47019299397,
-          "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47019299397",
-          "status": "in_progress",
-          "conclusion": null,
-          "jobs": [
-            {
-              "name": "check",
-              "status": "in_progress",
-              "conclusion": null
-            },
-            {
-              "name": "browser",
-              "status": "completed",
-              "conclusion": "success"
-            },
-            {
-              "name": "world-random",
-              "status": "completed",
-              "conclusion": "success"
-            }
-          ]
-        }
-      ]
-    },
-    "latest_ci_observations": [
-      {
-        "pr": 528,
-        "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
-        "run_id": 47017332751,
-        "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47017332751",
-        "status": "completed",
-        "conclusion": "success",
-        "jobs": [
-          {
-            "name": "browser",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "check",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "world-random",
-            "status": "completed",
-            "conclusion": "success"
-          }
-        ]
-      },
-      {
-        "pr": 529,
-        "head_sha": "ab812230972472e5aee74f83e09469a96c7df93e",
-        "run_id": 47018212613,
-        "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47018212613",
-        "status": "completed",
-        "conclusion": "success",
-        "jobs": [
-          {
-            "name": "browser",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "check",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "world-random",
-            "status": "completed",
-            "conclusion": "success"
-          }
-        ]
-      },
-      {
-        "pr": 530,
-        "head_sha": "11dc58bce4eaefffb101874d425712d2a1dd65e9",
-        "run_id": 47019299397,
-        "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47019299397",
-        "status": "in_progress",
-        "conclusion": null,
-        "jobs": [
-          {
-            "name": "check",
-            "status": "in_progress",
-            "conclusion": null
-          },
-          {
-            "name": "browser",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "world-random",
-            "status": "completed",
-            "conclusion": "success"
-          }
-        ]
-      }
-    ]
+    }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
@@ -24044,12 +23836,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX069-RV10-city-023655",
-    "generation": 1730,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX069-RV10-city-023655.json"
   }
 }
