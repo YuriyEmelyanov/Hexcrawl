@@ -1183,9 +1183,9 @@
           },
           {
             "id": "PF1-UC-008-L1-AC05",
-            "given": "mountain; difficult; мастер выбрал «трудное лазание».",
-            "when": "Добавить элемент и открыть запись гекса.",
-            "expected": "Тип mountain сохранён; показано «трудное лазание»; численные эффекты не применены."
+            "given": "Mountain; Difficult; в источнике только сложность лазания и темп. Мастер не выбрал стационарного объекта.",
+            "when": "Подготовить карту и открыть её снова.",
+            "expected": "Гекс остаётся горным. Ни POI, ни препятствие не добавляются. Игровые проверки и темп отнесены к L2."
           },
           {
             "id": "PF1-UC-008-L1-AC06",
@@ -1226,7 +1226,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "score13-surface.mjs; agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-008-L1",
           "sha": null,
@@ -1235,10 +1235,15 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": null
         },
-        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile"
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-map-elements-062538.json",
+        "evidence_scope": "Exact main static component audit. No live save–reopen acceptance executed.",
+        "finding": "Редактор ставит препятствие на существующем сухопутном ребре; оно сохраняется с ID и именем. Речной порог хранится с riverId и edgeKey, принимается на подходящем ребре. Отдельной модели PF1 Difficult с привязкой к исходному типу и набором стационарных вариантов в сохранении нет. Ребро и POI поддерживают отдельные случаи. Зыбучий грунт как типизированная стационарная опасность в проверенном пути не представлен."
       },
       "open_checks": [
-        "Выполнить указанные сценарии на точном опубликованном SHA. Историческая проверка считается только отдельным наблюдением."
+        "Отдельной модели PF1 Difficult с привязкой к исходному типу и набором стационарных вариантов в сохранении нет. Ребро и POI поддерживают отдельные случаи. Зыбучий грунт как типизированная стационарная опасность в проверенном пути не представлен.",
+        "Повторить проверку на версии с соответствующим профилем. Приёмку в интерфейсе и в JSON не считать выполненной."
       ],
       "disposition_reason": "Овраги/пороги/уступы — конкретная география/места карты. Чистое лазание и события отдельно по ячейкам/L2/L3.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -1967,7 +1972,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "score13-surface.mjs; agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-011-L1",
           "sha": null,
@@ -1976,10 +1981,15 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": null
         },
-        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile"
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-map-elements-062538.json",
+        "evidence_scope": "Exact main static component audit. No live save–reopen acceptance executed.",
+        "finding": "В редакторе есть именуемые типы mine, stone_quarry, sawmill, farm. POI привязан к гексу и сохраняется вместе с биомом, поэтому шахту и каменоломню можно обозначить. Тип и имя POI не кодируют материал руды, вид растений, наличие питьевой воды или отличие пресной воды от солёной и заражённой в ключе гекса. Указание текстом не даёт типизированного ресурса."
       },
       "open_checks": [
-        "Выполнить указанные сценарии на точном опубликованном SHA. Историческая проверка считается только отдельным наблюдением."
+        "Тип и имя POI не кодируют материал руды, вид растений, наличие питьевой воды или отличие пресной воды от солёной и заражённой в ключе гекса. Указание текстом не даёт типизированного ресурса.",
+        "Повторить проверку на версии с соответствующим профилем. Приёмку в интерфейсе и в JSON не считать выполненной."
       ],
       "disposition_reason": "Источник воды/руда/торговый пост — простое содержимое конкретного места, разрешённое владельцем; экономика добычи не следует.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
@@ -2285,9 +2295,9 @@
           },
           {
             "id": "PF1-UC-012-L1-AC02",
-            "given": "forest; secret; мастер выбрал «густой туман».",
-            "when": "Добавить элемент и открыть запись гекса.",
-            "expected": "Тип forest сохранён; показано «густой туман»; численные эффекты не применены."
+            "given": "Forest; Secret; выбран густой туман, постоянного места нет.",
+            "when": "Подготовить и сохранить региональную карту.",
+            "expected": "Тип forest сохранён. Скрытая POI не создаётся. Применение +50% времени разведки относится к L2."
           },
           {
             "id": "PF1-UC-012-L1-AC03",
@@ -2346,7 +2356,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "score13-surface.mjs; agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-012-L1",
           "sha": null,
@@ -2355,10 +2365,15 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": null
         },
-        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile"
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-map-elements-062538.json",
+        "evidence_scope": "Exact main static component audit. No live save–reopen acceptance executed.",
+        "finding": "У существующего POI сохраняется ключ и выбранный режим обнаружения. Есть примитивы пещеры, руин и именованной тропы. Режимы обнаружения адресованы POI, модель дороги хранит сегменты road/trail без этого поля. Постоянная скрытая пещера частично представима. Скрытость всей тропы и конкретного входа как отдельного адресуемого элемента не подтверждена. Режим обнаружения не подменяет полную механику PF1 и живое раскрытие VTT."
       },
       "open_checks": [
-        "Выполнить указанные сценарии на точном опубликованном SHA. Историческая проверка считается только отдельным наблюдением."
+        "Постоянная скрытая пещера частично представима. Скрытость всей тропы и конкретного входа как отдельного адресуемого элемента не подтверждена. Режим обнаружения не подменяет полную механику PF1 и живое раскрытие VTT.",
+        "Повторить проверку на версии с соответствующим профилем. Приёмку в интерфейсе и в JSON не считать выполненной."
       ],
       "disposition_reason": "Скрытая пещера/тропа/поселение — выбранное место/проход. Лесной туман — время исследования, не скрытыйPOI; бюджет добычи исключён.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
