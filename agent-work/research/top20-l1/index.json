@@ -207,7 +207,9 @@
       "runtime_checked_operations": 3,
       "latest_sea_route_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
       "known_sea_route_status": "not_implemented",
-      "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
+      "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
+      "known_river_status": "partial_typed_navigability_not_implemented"
     },
     {
       "game_id": "AWN",
@@ -408,7 +410,7 @@
     "new_source_verified_drafts_this_run": 0,
     "source_reviewed_excluded_from_L1": 6
   },
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-sea-route-033209",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-river-nav-033607",
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "latest_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
   "formalization_status": "second_pass_in_progress",
@@ -457,20 +459,22 @@
   "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
   "latest_continuation_reconciliation_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
   "next_pending_l1_verification": {
-    "operation_id": "SI-CYC-KNOWN-RIVER-L1",
+    "operation_id": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
     "disposition": "keep_L1",
     "criterion_ids": [
-      "S01-C02",
+      "S06-C01",
+      "S05-C01",
       "S04-C04"
     ],
-    "action": "Нанести известную реку R1→R2→устье M и типизированно отметить R2–M судоходным, сохранив открытый вопрос выше по течению без новой точки.",
-    "inputs": "Связная речная линия до берега; выбранный судоходный участок R2–M; отсутствие координат для места выше по течению.",
-    "expected_output": "После сохранения/открытия геометрия до M и судоходность R2–M сохранены; новая точка у R1 не создана.",
+    "action": "Назначить контролирующую фракцию F3 только приморскому поселению A, сохранив B→F2 и адреса обоих портов.",
+    "inputs": "Два адресуемых поселения A/B; фракции F1/F2/F3.",
+    "expected_output": "После save/reopen A→F3, B→F2; география и адреса неизменны.",
     "current_status": "partial",
-    "observed": "Геометрия и устье сохраняются; заметка к гексу сохраняется.",
-    "gap": "Судоходность подтверждена только свободным текстом, не свойством участка.",
-    "completion_condition": "На точном опубликованном SHA установить наличие или отсутствие типизированного свойства судоходности и зафиксировать ожидаемый JSON/UI-выход; свободный текст не считать реализацией."
+    "observed": "Текст F1→F3 у A сохранялся, B и адреса не менялись.",
+    "gap": "Типизированная ссылка settlementId→factionId не подтверждена; заметка не засчитывается.",
+    "completion_condition": "На точном SHA установить наличие или отсутствие структурной ссылки и проверить независимость двух портов."
   },
-  "updated_at": "2026-12-03T03:34:26.142Z",
-  "latest_si_sea_route_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json"
+  "updated_at": "2026-12-03T03:37:18.678Z",
+  "latest_si_sea_route_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
+  "latest_si_river_navigability_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json"
 }
