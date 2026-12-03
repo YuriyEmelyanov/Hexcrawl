@@ -1,0 +1,179 @@
+{
+  "run_id": "2026-12-03-143117-dmacademy-narrow-recovery",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DMAcademy — точечное продолжение декабря–января",
+  "base_sha": "0f863a092daf5ed3fd4416a44b962fd472b1fb8c",
+  "completed_at": "2026-12-03T15:06:26Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "DMAcademy",
+        "kind": "posts",
+        "from_epoch": 1765091925,
+        "to_epoch_exclusive": 1765093950,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": [
+          "1pgcilu"
+        ]
+      },
+      {
+        "community": "DMAcademy",
+        "kind": "posts",
+        "from_epoch": 1765095975,
+        "to_epoch_exclusive": 1765098000,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DMAcademy",
+        "kind": "posts",
+        "from_epoch": 1767355200,
+        "to_epoch_exclusive": 1767371400,
+        "asc": 7,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DMAcademy",
+        "kind": "posts",
+        "from_epoch": 1767598200,
+        "to_epoch_exclusive": 1767614400,
+        "asc": 8,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DMAcademy",
+        "kind": "posts",
+        "from_epoch": 1767792600,
+        "to_epoch_exclusive": 1767808800,
+        "asc": 8,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DMAcademy",
+        "kind": "posts",
+        "from_epoch": 1768780800,
+        "to_epoch_exclusive": 1768797000,
+        "asc": 12,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DMAcademy",
+        "kind": "posts",
+        "from_epoch": 1768797000,
+        "to_epoch_exclusive": 1768813200,
+        "asc": null,
+        "desc": 6,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "curl: (28) Connection timed out after 10003 milliseconds",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "curl: (28) Connection timed out after 10002 milliseconds",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-dmacademy-narrow-recovery-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-dmacademy-narrow-recovery.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-dmacademy-narrow-recovery-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-dmacademy-narrow-recovery.json",
+  "cell_changes": [
+    {
+      "community": "DMAcademy",
+      "month_utc": "2025-12",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1327,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1765091925,
+          "to_epoch_exclusive": 1765093950
+        },
+        {
+          "from_epoch": 1765095975,
+          "to_epoch_exclusive": 1765098000
+        }
+      ]
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1533,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1767355200,
+          "to_epoch_exclusive": 1767371400
+        },
+        {
+          "from_epoch": 1767598200,
+          "to_epoch_exclusive": 1767614400
+        },
+        {
+          "from_epoch": 1767792600,
+          "to_epoch_exclusive": 1767808800
+        },
+        {
+          "from_epoch": 1768780800,
+          "to_epoch_exclusive": 1768797000
+        },
+        {
+          "from_epoch": 1768797000,
+          "to_epoch_exclusive": 1768813200
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 306,
+    "rows_added": 0,
+    "tool_changes": [],
+    "annual_delta": 0
+  },
+  "next": "В декабрьских постах r/DMAcademy осталось два узких окна, в январьских пять. Точные диапазоны и потерянный при повторе ID сохранены в exact_open. Взять готовые весенне-летние посты r/DungeonMasters.",
+  "needs_owner_action": false
+}
