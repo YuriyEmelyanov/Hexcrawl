@@ -71,9 +71,10 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   const module = { exports: {} };
   const diagnostics = { exports: {} };
   let regionDocument;
+  let regionFootprint;
   const context = vm.createContext({ module, exports: module.exports, Math: seededMath, Map, Set, JSON, crypto: {getRandomValues(a){ a[0]=seed >>> 0; return a; }},
     console: Object.fromEntries(['log', 'warn', 'error'].map(level => [level, (...args) => logs.push({ level, args })])),
-    require: name => name === './regionDocument' ? regionDocument : name==='./rendering/LakeWater'?{LakeWater:()=>null}:name==='./RefinedGeographyArtwork'?{RefinedGeographyArtwork:()=>null,RefinedLakeWater:()=>null}:name==='./OneMileArtwork'?{OneMileArtwork:()=>null}:name==='./OneMilePanel'?{OneMilePanel:()=>null}:name==='./MapWorldInfo'?{MapWorldInfo:()=>null}:name==='./CrowsVillageInfo'?{CrowsVillageInfo:()=>null}:name==='./tags/TagRow'?{TagRow:()=>null}:name==='./tags/KnaveContentRow'?{KnaveContentRow:()=>null}: (name.startsWith('./modes/') || name.startsWith('./rendering/') || name.startsWith('./tags/') || name === './worldRandom' || name === './saveValidation' || name === './manualWater' || name === './knaveClassic' || name === './seaIdentity' || name === './manualRivers' || name === './manualRiverGeometry' || name === './manualRiverDependencies') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name === './generationDiagnostics' ? diagnostics.exports : name === 'react' ? hooks : localRequire(name.startsWith('./') ? `${name}.ts` : name),
+    require: name => name === './regionDocument' ? regionDocument : name === './regionFootprint' ? regionFootprint : name==='./rendering/LakeWater'?{LakeWater:()=>null}:name==='./RefinedGeographyArtwork'?{RefinedGeographyArtwork:()=>null,RefinedLakeWater:()=>null}:name==='./OneMileArtwork'?{OneMileArtwork:()=>null}:name==='./OneMilePanel'?{OneMilePanel:()=>null}:name==='./MapWorldInfo'?{MapWorldInfo:()=>null}:name==='./CrowsVillageInfo'?{CrowsVillageInfo:()=>null}:name==='./tags/TagRow'?{TagRow:()=>null}:name==='./tags/KnaveContentRow'?{KnaveContentRow:()=>null}: (name.startsWith('./modes/') || name.startsWith('./rendering/') || name.startsWith('./tags/') || name === './worldRandom' || name === './saveValidation' || name === './manualWater' || name === './knaveClassic' || name === './seaIdentity' || name === './manualRivers' || name === './manualRiverGeometry' || name === './manualRiverDependencies') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name === './generationDiagnostics' ? diagnostics.exports : name === 'react' ? hooks : localRequire(name.startsWith('./') ? `${name}.ts` : name),
     performance, TextEncoder, TextDecoder, URLSearchParams, structuredClone, setTimeout, clearTimeout, window: { location: { search } }
   });
   const modeCache = new Map();
@@ -87,6 +88,15 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
     let code = compiledModes.get(url.href);
     if (code === undefined) {
       code = ts.transpileModule(fs.readFileSync(url, 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+      if (url.pathname.endsWith('/regionFootprint.ts')) {
+        code += `
+          exports.replaceCenterSearch = replacement => {
+            const original = chooseRegionCenter;
+            chooseRegionCenter = replacement;
+            return () => { chooseRegionCenter = original; };
+          };
+        `;
+      }
       if (url.pathname.endsWith('/regionDocument.ts')) {
         // The target functions now live inside the module. Keep the existing
         // late-failure tests at those two production boundaries.
@@ -112,6 +122,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
     return loaded.exports;
   }
   regionDocument = {...loadMode(new URL('../../src/regionDocument.ts', import.meta.url))};
+  regionFootprint = loadMode(new URL('../../src/regionFootprint.ts', import.meta.url));
   if (onPrepareRegionDocument) {
     const prepare = regionDocument.prepareGeneratedRegionDocument;
     regionDocument.prepareGeneratedRegionDocument = (...args) => {
@@ -144,6 +155,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
     guardRandom() { seededMath.random = () => { throw Error("Unexpected Math.random in world operation"); }; },
     setWindow(value) { context.window={...windowDefaults,...value}; },
     injectFunction(name, replacement) {
+      if (name === 'chooseRegionCenter') return regionFootprint.replaceCenterSearch(replacement);
       const restoreStep = regionDocument.replaceDocumentStep(name,replacement);
       if (Object.hasOwn(regionDocument,name)) {
         const original = regionDocument[name];

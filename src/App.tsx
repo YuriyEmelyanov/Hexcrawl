@@ -1,3 +1,5 @@
+import { beginRegularRegionGrowth, getRegionSizeCategory, getSeaHexKeysWithout, prepareRegularRegionGeometry, regionCenterCandidates } from './regionFootprint';
+export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress, runRegionTrials, type RegionProposal } from './regionTrials';
 import {
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
@@ -674,15 +676,6 @@ function isLakeHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>):
 function isSeaHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
   return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'sea';
 }
-function getSeaHexKeysWithout(
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  landHexes: AxialHex[] = []
-): Set<string> {
-  const seaKeys = getSeaHexKeys(hexTerrainByKey);
-  for (const hex of landHexes) seaKeys.delete(hexKey(hex));
-  return seaKeys;
-}
-
 function removeSeaOverridesForCandidateHexes(
   hexTerrainByKey: Map<string, HexTerrainData>,
   candidateHexes: AxialHex[]
@@ -713,14 +706,6 @@ function getNonSolitarySeaHexKeys(hexTerrainByKey: Map<string, HexTerrainData>):
   if (solitary.size === 0) return seaKeys;
   const result = new Set<string>();
   for (const key of seaKeys) if (!solitary.has(key)) result.add(key);
-  return result;
-}
-
-function getSeaAdjacentHexKeys(seaKeys: Set<string>): Set<string> {
-  const result = new Set<string>();
-  for (const seaKey of seaKeys) {
-    for (const neighbor of getHexNeighbors(parseHexKey(seaKey))) result.add(hexKey(neighbor));
-  }
   return result;
 }
 
@@ -5536,16 +5521,6 @@ export function rollRegionTargetSize(rng: RandomStreams = fallbackRandomStreams)
   return randomInt(51, 60, rng);
 }
 
-export function getRegionSizeCategory(size: number): Pick<Region, 'sizeCategory' | 'sizeLabel'> {
-  if (size >= 1 && size <= 5) return { sizeCategory: 'tract', sizeLabel: 'Урочище' };
-  if (size >= 6 && size <= 10) return { sizeCategory: 'locality', sizeLabel: 'Местность' };
-  if (size >= 11 && size <= 20) return { sizeCategory: 'small_region', sizeLabel: 'Малый регион' };
-  if (size >= 21 && size <= 30) return { sizeCategory: 'region', sizeLabel: 'Регион' };
-  if (size >= 31 && size <= 40) return { sizeCategory: 'large_region', sizeLabel: 'Большой регион' };
-  if (size >= 41 && size <= 50) return { sizeCategory: 'land', sizeLabel: 'Край' };
-  return { sizeCategory: 'vast_land', sizeLabel: 'Обширный край' };
-}
-
 export function getRegionSizeDisplay(region: Partial<Region> & { hexes?: AxialHex[] }, language: Language = 'ru'): string {
   const size = region.finalSize ?? region.hexes?.length ?? region.targetSize ?? 0;
   const { sizeCategory, sizeLabel } = getRegionSizeCategory(size);
@@ -5981,27 +5956,6 @@ function getSeaKeysToFillForTractSeaTouch(
   const connectedToTouchedSea = getConnectedSeaComponent(touchedSeaKeys, seaAndEligibleKeys);
 
   return Array.from(eligibleKeys).filter((key) => connectedToTouchedSea.has(key));
-}
-
-function regionCenterCandidates(regionHexes: AxialHex[]): AxialHex[] {
-
-  const regionKeys = new Set(regionHexes.map(hexKey));
-  const byNeighborCount = regionHexes.map((hex) => ({
-    hex,
-    sameRegionNeighborCount: getHexNeighbors(hex).filter((neighbor) => regionKeys.has(hexKey(neighbor))).length
-  }));
-
-  const maxNeighborCount = Math.max(...byNeighborCount.map(({ sameRegionNeighborCount }) => sameRegionNeighborCount));
-  const bestCenterCandidates = byNeighborCount
-    .filter(({ sameRegionNeighborCount }) => sameRegionNeighborCount === maxNeighborCount)
-    .map(({ hex }) => hex);
-
-  return bestCenterCandidates;
-}
-
-export function chooseRegionCenter(regionHexes: AxialHex[], rng: RandomStreams = fallbackRandomStreams): AxialHex {
-  if (regionHexes.length === 1) return regionHexes[0];
-  return randomFrom(regionCenterCandidates(regionHexes), rng);
 }
 
 function getBiomeColor(biomeId: BiomeId | undefined): string {
@@ -12490,18 +12444,8 @@ export function App() {
       return prepareFallbackTract(workGeneration, anchorHex, false, options, 'mythic_d12_tract', 1, hexTerrainByKey, candidateHexes);
     }
     const maxRegionAttempts = MAX_REGION_ATTEMPTS;
-    const autoCoastRoll = rng.geography();
-    const anchorKey = hexKey(anchorHex);
-    const existingSeaKeysForGrowth = getSeaHexKeys(hexTerrainByKey);
-    // Кликнутый кандидат может визуально быть сушей/серым гексом, но оставаться
-    // морем в hexTerrainByKey. Для роста региона якорь всегда считаем сушей.
-    existingSeaKeysForGrowth.delete(anchorKey);
-    const mainlandZeroWeightHexes = options.coastalPreference === 'mainland'
-      ? getSeaAdjacentHexKeys(existingSeaKeysForGrowth)
-      : new Set<string>();
-    const coastalNeutralNeighborWeightHexes = options.coastalPreference === 'coast'
-      ? existingSeaKeysForGrowth
-      : new Set<string>();
+    const growth = beginRegularRegionGrowth(anchorHex, allRegionHexes, hexTerrainByKey, options, rng);
+    const regionByHexKey = new Map(regions.flatMap(region => region.hexes.map(hex => [hexKey(hex), region] as const)));
     for (let attempt = 0; attempt < maxRegionAttempts; attempt += 1) {
       generationProgress.attempt = attempt + 1;
       generationProgress.stage = 'region';
@@ -12509,21 +12453,10 @@ export function App() {
       const isLastRegionAttempt = attempt === maxRegionAttempts - 1;
       let targetSize = options.targetSize ?? rollRegionTargetSize(rng);
       generationProgress.targetSize = targetSize;
-      const occupiedHexes = new Set(allRegionHexes.map(hexKey));
-      // Море — не суша: рост региона не должен захватывать гексы моря.
-      for (const seaKey of existingSeaKeysForGrowth) occupiedHexes.add(seaKey);
       const regionId = nextRegionId(regions);
-      for (const blocked of options.forbiddenHexes ?? []) occupiedHexes.add(blocked);
-      occupiedHexes.delete(anchorKey);
-      const regionHexes = generateConnectedRegionFromAnchor(
-        anchorHex,
-        targetSize,
-        occupiedHexes,
-        mainlandZeroWeightHexes,
-        coastalNeutralNeighborWeightHexes, rng
-      );
-      const finalSize = regionHexes.length;
-      if (finalSize < 6) {
+      const geometry = prepareRegularRegionGeometry(growth, targetSize, rng, generateConnectedRegionFromAnchor);
+      const { regionHexes, finalSize } = geometry;
+      if (geometry.kind === 'too_small') {
         rejectAttempt('region_too_small');
         generationLog.warning('Candidate region is smaller than locality; retrying regular generation before fallback tract', {
           attempt,
@@ -12537,20 +12470,8 @@ export function App() {
         }
         continue;
       }
-      const { sizeCategory, sizeLabel } = getRegionSizeCategory(finalSize);
-      const centerCandidates = options.kingdomArea ? regionHexes.filter(h => options.kingdomArea!.has(hexKey(h))) : regionHexes;
-      const centerHex = options.fixedCenter ?? chooseRegionCenter(centerCandidates.length ? centerCandidates : regionHexes, rng);
-      const regionByHexKey = new Map<string, Region>();
-      for (const region of regions) {
-        for (const hex of region.hexes) regionByHexKey.set(hexKey(hex), region);
-      }
+      const { centerHex, sizeCategory, sizeLabel, regionKeySet, existingSeaForRivers, nextCandidateHexesPreview } = geometry;
       const adjacentBiomeIds = getAdjacentRegionBiomes(regionHexes, regionByHexKey);
-      const nextAllHexesPreview = [...allRegionHexes, ...regionHexes];
-      const regionKeySet = new Set(regionHexes.map(hexKey));
-      const existingSeaForRivers = getSeaHexKeysWithout(hexTerrainByKey, regionHexes);
-      // На время топологических/речных проверок строящийся регион вычищается
-      // из моря, а candidate-фронт строится без существующего моря.
-      const nextCandidateHexesPreview = getCandidateHexes(nextAllHexesPreview, existingSeaForRivers);
       const candidateRegionForTopologyCheck: Region = {
         id: regionId,
         hexes: regionHexes,
@@ -12579,15 +12500,15 @@ export function App() {
         rivers,
         candidateRiverGraph
       );
-      const existingSeaKeys = getSeaHexKeysWithout(hexTerrainByKey, regionHexes);
+      const existingSeaKeys = existingSeaForRivers;
       const forcedCoastContinuation = regionForcesCoastContinuation(regionHexes, existingSeaKeys);
       const hasOutgoingRiverToExistingRegion = regionHasOutgoingRiverToExistingRegion(touchingEndpoints);
       const isCoastalRegion = options.coastalPreference === 'coast' ? true
         : options.coastalPreference === 'mainland' ? false
         : forcedCoastContinuation ? true
         : hasOutgoingRiverToExistingRegion ? false
-        : regions.length === 0 ? autoCoastRoll < START_REGION_AUTO_COAST_PROBABILITY
-        : autoCoastRoll < coastProbabilityFromSpan(computeMapMaxSpanTiles(allRegionHexes));
+        : regions.length === 0 ? growth.autoCoastRoll < START_REGION_AUTO_COAST_PROBABILITY
+        : growth.autoCoastRoll < coastProbabilityFromSpan(computeMapMaxSpanTiles(allRegionHexes));
       const incomingRiverEndpointCount = touchingEndpoints.filter((endpoint) => endpoint.endpointType === 'end').length;
       const outgoingRiverEndpointCount = touchingEndpoints.filter((endpoint) => endpoint.endpointType === 'start').length;
       const isFirstRegion = regions.length === 0;
