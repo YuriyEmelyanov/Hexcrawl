@@ -175,7 +175,8 @@
       "campaigns": [],
       "result_refs": [
         "agent-work/research/crowdfunding/crowdrepublic-2026-2026-12-03.json",
-        "agent-work/research/runs/2026-12-03-crowdfunding-crowdrepublic-2026-093232.json"
+        "agent-work/research/runs/2026-12-03-crowdfunding-crowdrepublic-2026-093232.json",
+        "agent-work/research/crowdfunding/crowdrepublic-2025-2026-12-03.json"
       ],
       "coverage": {
         "catalog": "https://crowdrepublic.ru/projects/RPG",
@@ -185,9 +186,12 @@
         "result": "Рубрика НРИ доступна интерактивно; карточки видны без входа, годы старта и статусы требуют отдельных карточек. Первые видимые названия тематически просмотрены. Число ссылок в DOM смены маршрута не используется в измерении годового покрытия."
       },
       "pending": [
-        "Kingmaker/RU прямой URL и даты",
         "Колыбель интриг полный исходник карты или правил"
-      ]
+      ],
+      "followup_resolved": {
+        "Kingmaker": "2024, 347 участников, см. карточку 2025 для локатора",
+        "Colybel": "2026-04-04, 338 участников; карта и операция с гексом требуют источника"
+      }
     },
     {
       "platform": "Kickstarter",
@@ -370,12 +374,32 @@
         "Parias — основной сбор 2023 или 2024, нет точной даты",
         "Vengeance Sucrée — только при необходимости установить точное время конца поздних взносов"
       ]
+    },
+    {
+      "platform": "CrowdRepublic",
+      "year": 2025,
+      "status": "bounded_public_rpg_pass_annual_unenumerated",
+      "campaigns": [
+        "https://crowdrepublic.ru/projects/1020544"
+      ],
+      "result_refs": [
+        "agent-work/research/crowdfunding/crowdrepublic-2025-2026-12-03.json",
+        "agent-work/research/runs/2026-12-03-102932-crowdrepublic-2025.json"
+      ],
+      "coverage": {
+        "catalog_url": "https://crowdrepublic.ru/projects/RPG",
+        "first_loaded_desktop_cards_screened": 24,
+        "targeted_project_pages": 6,
+        "annual_denominator": null,
+        "known_limits": "Начальная выдача не охватывает всех кампаний 2025. Дубликаты зеркальных мобильных карточек не считались. Продажи и финансы не переносятся из других площадок.",
+        "confirmed_regional_hex_starts": 1
+      }
     }
   ],
   "next": {
-    "platform": "CrowdRepublic",
-    "year": 2025,
-    "step": "Сверить нативные карточки и архив издателя для русскоязычных кампаний, начиная с Kingmaker и Колыбель интриг; не переносить дату русской доставки в год старта."
+    "platform": "Kickstarter",
+    "year": 2024,
+    "step": "Начать с англоязычной Sweet Revenge, самостоятельных и профильных кампаний по региональным гексам, затем проверить найденные даты 2024 и сравнимые пакеты Shadowdark/OSE/D&D."
   },
   "followups": [
     {
