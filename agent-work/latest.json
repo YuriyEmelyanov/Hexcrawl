@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить HX064-REV-ROAD-ORDER в №531. Определить конец по геометрии сегментов, сохранить старые рёбра, повторить перестановку и одиночный разворот и передать новый SHA.",
+  "next_step": "Синхронизировать ветку №532 с новой головой ветки №531 и восстановить запуск Check на совместимом пакете.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 2.074074074074074,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-064",
+  "next_task_id": "HX-BL-068",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T10:17:01.886Z",
+      "checked_at": "2026-12-03T10:22:58.409Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T10:22:18.002Z",
+      "checked_at": "2026-12-03T10:27:52.337Z",
       "is_enabled": true,
       "error": null
     },
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-road-F1-100154.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX064-road-geometry-order-100154.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-road-F1-100154-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-freshwater-growth-100154-continue.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23445,23 +23445,29 @@
         "role": "reviewer",
         "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-road-F1-100154.json",
         "result_sha": "0013d8c77d39ece87261356cb5c75d2c04418ee8"
+      },
+      {
+        "task_id": "HX-BL-064",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX064-road-geometry-order-100154.json",
+        "result_sha": "e237be3e114895c4deecd7b96f6319b4f8d5a992"
       }
     ],
     "next": {
-      "task_id": "HX-BL-064",
+      "task_id": "HX-BL-068",
       "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-road-F1-100154-programmer.json",
-      "step": "Исправить HX064-REV-ROAD-ORDER в №531. Определить конец по геометрии сегментов, сохранить старые рёбра, повторить перестановку и одиночный разворот и передать новый SHA."
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-freshwater-growth-100154-continue.json",
+      "step": "Синхронизировать ветку №532 с новой головой ветки №531 и восстановить запуск Check на совместимом пакете."
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T10:17:01.886Z",
+        "checked_at": "2026-12-03T10:22:58.409Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T10:22:18.002Z",
+        "checked_at": "2026-12-03T10:27:52.337Z",
         "is_enabled": true,
         "error": null
       },
@@ -23877,25 +23883,5 @@
     "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923",
     "next_role": "reviewer",
     "release_authorized": false
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-064",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX064-road-geometry-order-100154",
-    "stage_id": "MARINE-F1-road-geometry-order",
-    "branch": "agent/hx064-coastal-growth-f1",
-    "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
-    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-    "pr": 531,
-    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-road-F1-100154-programmer.json",
-    "scope": "Исправить дефект HX064-REV-ROAD-ORDER в пределах согласованного COAST-R02a, детектируя конец по геометрии и сохраняя прежние сегменты.",
-    "generation": 1974,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX064-road-geometry-order-100154.json",
-    "started_at": "2026-12-03T10:23:03.161Z",
-    "acquired_at": "2026-12-03T10:23:03.161Z",
-    "heartbeat_at": "2026-12-03T10:23:03.161Z",
-    "dispatch_started_at": "2026-12-03T10:01:54Z",
-    "status": "active",
-    "execution_running": true
   }
 }
