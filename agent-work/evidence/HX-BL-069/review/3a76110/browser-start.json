@@ -1,0 +1,281 @@
+{
+  "schema": "hexcrawl-map",
+  "generation": {
+    "generatorVersion": "regions-2026-10-24-rng.1",
+    "rngVersion": "mulberry32-v1",
+    "masterSeed": 6,
+    "streams": {
+      "geography": 6,
+      "poi": 6
+    }
+  },
+  "version": 15,
+  "savedAt": "2026-12-03T02:32:14.375Z",
+  "map": {
+    "physicalGrid": {
+      "fineCellEdits": {},
+      "poiIdentities": {
+        "version": 1,
+        "nextId": 4,
+        "byLegacyRef": {
+          "poi:1:2,0": "detail-poi:1"
+        }
+      },
+      "schema": "hexcrawl.detail1",
+      "version": 3,
+      "active": true,
+      "grid": {
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "orientation": "pointy",
+        "convention": "across_flats"
+      },
+      "source": {
+        "stepMiles": 6,
+        "physicalConvention": "unknown",
+        "displayAssumption": "project_across_flats_6mi"
+      },
+      "viewStep": 6,
+      "poiFootprints": [
+        {
+          "worldAnchor": {
+            "x": 13.1,
+            "y": 0
+          },
+          "poiId": "detail-poi:1",
+          "legacyRef": "poi:1:2,0",
+          "cells": [
+            {
+              "q": 11,
+              "r": 0
+            },
+            {
+              "q": 12,
+              "r": 0
+            },
+            {
+              "q": 13,
+              "r": 0
+            },
+            {
+              "q": 14,
+              "r": 0
+            },
+            {
+              "q": 15,
+              "r": 0
+            }
+          ],
+          "extent": {
+            "kind": "measured_polygon",
+            "sourceId": "independent-boundary-control",
+            "unit": "mile",
+            "method": "positive_area_intersection",
+            "sourcePolygon": [
+              {
+                "x": 10.8,
+                "y": -0.2
+              },
+              {
+                "x": 15.15,
+                "y": -0.2
+              },
+              {
+                "x": 15.15,
+                "y": 0.2
+              },
+              {
+                "x": 10.8,
+                "y": 0.2
+              }
+            ]
+          },
+          "attachments": [
+            {
+              "kind": "route",
+              "routeKind": "trail",
+              "routeId": "road:1",
+              "accessNodeId": "port:1,0|2,0:11,0",
+              "entry": {
+                "x": 10.9,
+                "y": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "seas": [],
+    "nextSeaId": 1,
+    "editorNames": {
+      "road:1": {
+        "ru": "Западная тропа",
+        "en": "West trail"
+      }
+    },
+    "riverFeatures": {
+      "rapids": [],
+      "waterfalls": []
+    },
+    "tags": {
+      "schemaVersion": 1,
+      "instances": [],
+      "rollCounters": {}
+    },
+    "gmNotesByHexKey": {
+      "2,0": "Заметка мастера 🧭\nExact note"
+    },
+    "kingdoms": [],
+    "obstacles": [],
+    "regions": [
+      {
+        "id": 1,
+        "hexes": [
+          {
+            "q": 0,
+            "r": 0
+          },
+          {
+            "q": 1,
+            "r": 0
+          },
+          {
+            "q": 2,
+            "r": 0
+          }
+        ],
+        "centerHex": {
+          "q": 2,
+          "r": 0
+        },
+        "anchorHex": {
+          "q": 1,
+          "r": 0
+        },
+        "targetSize": 18,
+        "finalSize": 3,
+        "sizeCategory": "tract",
+        "sizeLabel": "Урочище",
+        "biomeLandType": "wild",
+        "heightLevel": 1,
+        "biomeId": "open_plains",
+        "biomeLabel": "Открытые равнины",
+        "biomePrimaryEmoji": "🌱",
+        "biomeSecondaryEmojis": [],
+        "biomeEmojiLabel": "🌱",
+        "pointsOfInterest": [],
+        "isCoastal": false,
+        "isTract": false,
+        "pointOfInterestKinds": {},
+        "generationMode": "classic",
+        "suppressCentralPoi": false,
+        "centralPoiKind": "city"
+      }
+    ],
+    "candidateHexes": [
+      {
+        "q": 1,
+        "r": -1
+      },
+      {
+        "q": 0,
+        "r": -1
+      },
+      {
+        "q": -1,
+        "r": 0
+      },
+      {
+        "q": -1,
+        "r": 1
+      },
+      {
+        "q": 0,
+        "r": 1
+      },
+      {
+        "q": 2,
+        "r": -1
+      },
+      {
+        "q": 1,
+        "r": 1
+      },
+      {
+        "q": 3,
+        "r": 0
+      },
+      {
+        "q": 3,
+        "r": -1
+      },
+      {
+        "q": 2,
+        "r": 1
+      }
+    ],
+    "rivers": [],
+    "roads": [
+      {
+        "id": 1,
+        "regionId": 1,
+        "segments": [
+          {
+            "from": {
+              "q": 1,
+              "r": 0
+            },
+            "to": {
+              "q": 2,
+              "r": 0
+            },
+            "kind": "trail"
+          }
+        ]
+      }
+    ],
+    "crossings": [],
+    "terrainByHexKey": {},
+    "waterPoiByHexKey": {},
+    "biomeOverrideByHexKey": {
+      "2,0": "mountains"
+    },
+    "toponyms": {
+      "seed": 42,
+      "model": "germanic",
+      "names": {
+        "region:1": {
+          "en": "Ulvdal",
+          "ru": "Ульвдаль",
+          "kind": "region",
+          "model": "germanic",
+          "revision": 0
+        },
+        "settlement:1:2,0": {
+          "en": "Eikby",
+          "ru": "Эйкбю",
+          "kind": "settlement",
+          "model": "germanic",
+          "revision": 0
+        }
+      }
+    }
+  },
+  "counters": {
+    "nextLakeId": 20,
+    "nextRoadId": 3,
+    "nextObstacleId": 1,
+    "nextRiverId": 3
+  },
+  "ui": {
+    "generationMode": "classic",
+    "selectedHex": {
+      "q": 3,
+      "r": 0
+    },
+    "isMapRotated": false,
+    "mapScale": 1.1
+  }
+}
