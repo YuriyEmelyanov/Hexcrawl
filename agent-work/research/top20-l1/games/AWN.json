@@ -437,25 +437,23 @@
       },
       "implementation": {
         "current_status": "partial",
-        "historical_evidence": {
-          "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-001-L1-v2-draft",
-          "sha": null,
-          "model_reported_status": "full",
-          "finding": "Общий сценарий подготовки и расширения без изменения прежнего региона проверен на 20 seed, включая повторный импорт обеих карт.",
-          "scope": "unresolved_or_analogy",
-          "matching_prior_operation": "DND5-2014-001-L1-v2-draft"
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-extend-035540.json",
+        "evidence_scope": "Exact current-main static contract plus prior supporting runtime on old SHA.",
+        "components": {
+          "manual_selected_stocking_inside_existing_footprint": "implemented",
+          "candidate_adjacent_region_extension": "implemented",
+          "append_preserves_existing_regions": "implemented",
+          "save_reopen_regions_pois_rivers_roads_names_notes": "implemented",
+          "automatic_start_radius_3_4_profile": "not_implemented",
+          "automatic_6x6_exploration_profile": "not_implemented",
+          "automatic_three_hex_corridor_profile": "not_implemented",
+          "limit_major_ruins_1_2": "not_implemented"
         },
-        "adjacent_evidence": [
-          {
-            "sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
-            "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-001-L1-v2-draft",
-            "scope": "verified_generic_extension_subcase_other_profile",
-            "finding": "На старом SHA соседняя область, 12 поименованных мест и прежняя геометрия сохранились в JSON. Направленное наполнение существующих гексов AWN и полный сценарий на текущей версии неизвестны."
-          }
-        ],
-        "evidence_scope": "Ограниченные проверки штатными действиями браузера или отрицательная проверка JSON на опубликованном SHA. Точные пробелы перечислены по ID.",
-        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
-        "runtime_evidence": {
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial",
+        "finding": "Manual workflow supported on current SHA; AWN-specific preparation profiles absent.",
+        "supporting_prior_runtime": {
           "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
           "check_ids": [
             "AWN-obs-04-inside",
@@ -466,7 +464,7 @@
         }
       },
       "open_checks": [
-        "Нет отдельного игрового binding на исходном SHA. Проверка нового сценария на действующей версии открыта."
+        "Повторить runtime только после изменения extension/serialization либо появления AWN preparation profile; не выводить профиль из общего генератора."
       ],
       "disposition_reason": "Контроль адресной правки и целостности документа после сохранения. Правило не определяет автоматический поиск маршрута."
     },
