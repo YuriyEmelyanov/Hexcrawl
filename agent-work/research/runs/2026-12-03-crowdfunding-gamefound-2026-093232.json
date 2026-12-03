@@ -1,0 +1,32 @@
+{
+  "status": "completed_bounded_public_pass",
+  "run_id": "2026-12-03-crowdfunding-gamefound-2026-093232",
+  "stage": "Gamefound × 2026 — проверка платформы",
+  "base_sha": "0c390bc292f2a2332a8690522bc409a89940763f",
+  "launch_started_at": "2026-12-03T09:32:32Z",
+  "started_at": "2026-12-03T09:51:46Z",
+  "completed_at": "2026-12-03T09:59:19Z",
+  "progress_ref": "agent-work/research/crowdfunding/progress.json",
+  "data_ref": "agent-work/research/crowdfunding/gamefound-2026-2026-12-03.json",
+  "diagnostic": {
+    "status": "checkpoint_public_catalog_partial",
+    "last_successful_step": "В RPG Party прочитаны все 19 видимых карточек, общий каталог показал 48 карточек из 325 результатов разных периодов.",
+    "failed_operation": {
+      "tool": "Cloud browser",
+      "action": "продолжить подгрузку общего каталога TTRPG",
+      "locator": "https://gamefound.com/zh/projects/search?projectCatalogCategories=TTRPG"
+    },
+    "observed_error": "Playwright selector deadline exceeded",
+    "cause_status": "unknown",
+    "stop_reason": "Кнопка 加载更多 осталась отключённой; явного отказа сайта, HTTP-кода или требования авторизации нет.",
+    "needs_owner_action": false,
+    "resume": "Использовать отдельно публичные подборки и первичные карточки по году, пока общий каталог не показывает следующий блок."
+  },
+  "impact": "Два новых кандидата. Myco//Drift позволяет проверить размещение цели в 4–9 гексах и переход с находками в общих механизмах. Twisted Lands подтверждает региональную карту для точек и встреч, но конкретные правила остаются открыты.",
+  "next": {
+    "platform": "Crowdfundr",
+    "year": 2026,
+    "step": "Проверка активного каталога/тематической выдачи и опубликованных карточек 2026, затем Game On Tabletop и CrowdRepublic."
+  },
+  "needs_owner_action": false
+}
