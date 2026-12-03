@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-sites-035833",
+  "status": "research_complete_no_development_started",
+  "game_id": "AWN",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "corpus_status": "keep_L1_complete_on_exact_sha",
+  "counts": {
+    "keep_L1_operations": 7,
+    "partial": 7,
+    "implemented": 0,
+    "not_implemented": 0,
+    "unknown": 0,
+    "out_of_scope_operations": 1
+  },
+  "matrix_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-sites-035833.json",
+  "operation_results": [
+    {
+      "operation_id": "AWN-REGION-L1-001",
+      "status": "partial",
+      "components": {
+        "addressed_named_pois": "implemented",
+        "multiple_distinct_hexes": "implemented",
+        "skip_unselected_suburb": "implemented_manual_behavior",
+        "adding_poi_does_not_create_enclave": "implemented",
+        "generic_major_complex_type": "partial_product_vocabulary",
+        "future_ruin_status_on_current_city": "not_implemented"
+      },
+      "reason": "Address/name/type are supported, but current-city→future-ruin is not structured."
+    },
+    {
+      "operation_id": "AWN-REGION-L1-002",
+      "status": "partial",
+      "components": {
+        "manual_addressed_site_placement": "implemented",
+        "manual_leave_unselected_empty": "implemented",
+        "automatic_d6_1_2_resolution": "not_implemented",
+        "structured_roll_provenance": "not_implemented",
+        "one_third_density_profile": "not_implemented",
+        "six_by_six_preparation_profile": "not_implemented",
+        "negative_roll_preserves_existing_poi": "not_implemented_as_rule_engine"
+      },
+      "reason": "Manual outcome is possible; AWN resolution/density profile is absent."
+    },
+    {
+      "operation_id": "AWN-REGION-L1-003",
+      "status": "partial",
+      "components": {
+        "addressed_authored_name": "implemented",
+        "product_vocab_feature_type": "implemented",
+        "manual_leave_neighbor_empty": "implemented",
+        "awn_d100_table_resolution": "not_implemented",
+        "structured_d100_roll_provenance": "not_implemented",
+        "arbitrary_awn_feature_type": "not_implemented"
+      },
+      "reason": "Product POI can approximate Mine/Farm via its vocabulary, but exact AWN table resolution/provenance is absent; a note is not structural evidence."
+    }
+  ],
+  "owner_decision_needed": false,
+  "owner_impact": "AWN L1 больше не содержит unknown implementation rows. Generic POI is not counted as AWN roll/status engine. No score/ranking/backlog changes.",
+  "next_research_operation": {
+    "priority": "Reddit r/DnD gap19 when source recovers",
+    "independent_fallback": "VAARN exact-current-SHA frontier after fresh gate/claim",
+    "completion_condition": "Do not reopen AWN without published matching evidence or scope decision."
+  }
+}
