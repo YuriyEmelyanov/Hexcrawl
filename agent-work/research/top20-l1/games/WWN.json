@@ -132,7 +132,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "not_implemented",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-001-L1",
           "sha": null,
@@ -150,13 +150,24 @@
             "open": "Exact 3–6 logical plan records and validation of supplied die cannot be accepted by counting current segments.",
             "probes": []
           }
-        ]
+        ],
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-001-L1",
+          "method": "Runtime core, App lifecycle and static check on published tree",
+          "finding": "Общий редактор хранит `rivers` и ID. Действия для регионального черновика WWN с входом d4 и принятием 3–6 запланированных рек в штатных профилях нет.",
+          "remaining": "Черновой план с устойчивыми ID. Установить связь крупной запланированной реки с её руслом и сегментами после возможного слияния."
+        }
       },
       "open_checks": [
-        "Confirm historical evidence at a source-specific product SHA.",
-        "Полный сценарий выбранной операции на опубликованном интерфейсе остаётся unknown."
+        "Черновой план с устойчивыми ID. Установить связь крупной запланированной реки с её руслом и сегментами после возможного слияния."
       ],
-      "disposition_reason": "Генерация/наполнение региональной карты реками — существующий класс функций; число относится к объектам рек, не сегментам."
+      "disposition_reason": "Генерация/наполнение региональной карты реками — существующий класс функций; число относится к объектам рек, не сегментам.",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "WWN-RU-REG-002-L1",
@@ -285,7 +296,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-002-L1",
           "sha": null,
@@ -306,13 +317,24 @@
               "WWN-P09"
             ]
           }
-        ]
+        ],
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-002-L1",
+          "method": "Runtime core, App lifecycle and static check on published tree",
+          "finding": "RIV принимает source→sea в контрольном примере и блокирует выход из моря. У WWN нет отдельной диагностики семантических классов и колдовского основания.",
+          "remaining": "Раздельные классы истока и стока с явным решением мастера. Значение other sink согласовать, численный порог высоты источник не задаёт."
+        }
       },
       "open_checks": [
-        "Confirm historical evidence at a source-specific product SHA.",
-        "Полный сценарий выбранной операции на опубликованном интерфейсе остаётся unknown."
+        "Раздельные классы истока и стока с явным решением мастера. Значение other sink согласовать, численный порог высоты источник не задаёт."
       ],
-      "disposition_reason": "Исток/устье — геометрия и семантика реки; объяснение необычного истока не требует движка магии."
+      "disposition_reason": "Исток/устье — геометрия и семантика реки; объяснение необычного истока не требует движка магии.",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "WWN-RU-REG-003-L1",
@@ -441,7 +463,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-003-L1",
           "sha": null,
@@ -487,13 +509,24 @@
               }
             }
           }
-        ]
+        ],
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-003-L1",
+          "method": "Runtime core, App lifecycle and static check on published tree",
+          "finding": "Ядро принимает слияние независимых истоков. Оба ациклических примера с ветвлением дают RIV-006 DEGREE у F. Контроль циклов и береговой валидатор дельт относятся к другим условиям.",
+          "remaining": "Раздельная проверка общего нисходящего руслового узла и независимого слияния. Общий водоём и численную трактовку низкой трассы оставить на нормализацию."
+        }
       },
       "open_checks": [
-        "Confirm historical evidence at a source-specific product SHA.",
-        "Обычный узел с одним входом и двумя выходами отклонён с RIV-006. Узел слияния независимых истоков принят численным ядром."
+        "Раздельная проверка общего нисходящего руслового узла и независимого слияния. Общий водоём и численную трактовку низкой трассы оставить на нормализацию."
       ],
-      "disposition_reason": "Разветвление/слияние — свойства сети на карте. Совместимость конкретного профиля с RIV остаётся неподтверждённой, не повод менять ядро."
+      "disposition_reason": "Разветвление/слияние — свойства сети на карте. Совместимость конкретного профиля с RIV остаётся неподтверждённой, не повод менять ядро.",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "WWN-RU-REG-004-L1",
@@ -599,7 +632,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-004-L1; src/App.tsx; score13-surface.mjs",
           "sha": null,
@@ -626,13 +659,24 @@
             "observation": "При детализации зигзагообразной карты сохранены все 53 исходных сегмента. Проверка не задаёт форму нового русла по рельефу.",
             "measured": {}
           }
-        ]
+        ],
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-004-L1",
+          "method": "Runtime core, App lifecycle and static check on published tree",
+          "finding": "Штатные ручная правка, схема геометрии и JSON сохраняют направленные пути, изгибы и выбранные внешние участки. Слияние пережило повторное открытие на существующем прогоне.",
+          "remaining": "Точная приёмка двух участков A–B и B–C одновременно. Численный способ рассчитывать извилистость правилами не задан."
+        }
       },
       "open_checks": [
-        "Confirm historical evidence at a source-specific product SHA.",
-        "При детализации зигзагообразной карты сохранены все 53 исходных сегмента. Проверка не задаёт форму нового русла по рельефу."
+        "Точная приёмка двух участков A–B и B–C одновременно. Численный способ рассчитывать извилистость правилами не задан."
       ],
-      "disposition_reason": "Форма русла — непосредственный объект карты. Самостоятельная система подсказок не обязательна."
+      "disposition_reason": "Форма русла — непосредственный объект карты. Самостоятельная система подсказок не обязательна.",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "WWN-RU-REG-006-L1",
@@ -1625,5 +1669,6 @@
     "scope_audit_ref": "agent-work/research/requirements/WWN-scope-audit.json",
     "collation_ref": "agent-work/research/collations/WWN-regional-hydrology-EN-RU-v1.json",
     "source_coverage_limit": "Geography regional and kingdom prep on printed 120–122, English Free; supplemented by previously extracted passages of supplied Deluxe RU. Complete worldbuilding chapter and later tables remain outside this bounded corpus."
-  }
+  },
+  "latest_regional_river_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json"
 }

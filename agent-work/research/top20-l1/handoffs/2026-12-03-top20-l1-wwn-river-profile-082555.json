@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-wwn-river-profile-082555",
+  "status": "research_handoff_ready_for_model_review",
+  "layer": "L1",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json",
+  "requirements_matrix_ref": "agent-work/research/top20-l1/games/WWN.json",
+  "summary": {
+    "operations": 4,
+    "acceptance_cases": 15,
+    "not_implemented": 1,
+    "partial": 3,
+    "regression_tests": 50,
+    "topology_graphs": 5
+  },
+  "operations": [
+    {
+      "id": "WWN-RU-REG-001-L1",
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-001-L1",
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "implementation_status": "not_implemented",
+      "acceptance": [
+        {
+          "id": "WWN-RU-REG-001-L1-AC01",
+          "given": "Пустой regional plan; fixed d4=1.",
+          "when": "Наметить крупные реки.",
+          "expected": "Ровно3 planned large-river records; карта ещё не изменена."
+        },
+        {
+          "id": "WWN-RU-REG-001-L1-AC02",
+          "given": "Пустой regional plan; fixed d4=4.",
+          "when": "Наметить крупные реки.",
+          "expected": "Ровно6 planned records; дополнительные delta arms не увеличивают source count."
+        },
+        {
+          "id": "WWN-RU-REG-001-L1-AC03",
+          "given": "Передан d4=0,5или1.5.",
+          "when": "Проверить вход.",
+          "expected": "Вход отклонён; план и карта неизменны."
+        },
+        {
+          "id": "WWN-RU-REG-001-L1-AC04",
+          "given": "Сохранён принятый план из4рек; после открытия существует10route segments.",
+          "when": "Восстановить план.",
+          "expected": "Остаётся4river identities;10segments не превращаются в10source rivers; RNG не вызывается заново."
+        }
+      ],
+      "gap": "Черновой план с устойчивыми ID. Установить связь крупной запланированной реки с её руслом и сегментами после возможного слияния."
+    },
+    {
+      "id": "WWN-RU-REG-002-L1",
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-002-L1",
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "implementation_status": "partial",
+      "acceptance": [
+        {
+          "id": "WWN-RU-REG-002-L1-AC01",
+          "given": "origin=mountain; sink=sea; magic_override=false; mapping задано.",
+          "when": "Проверить endpoints.",
+          "expected": "Диагностикаpass для этой source clause; это не полная приёмка геометрии."
+        },
+        {
+          "id": "WWN-RU-REG-002-L1-AC02",
+          "given": "origin=plain; sink=dry_land; magic_override=false.",
+          "when": "Проверить endpoints.",
+          "expected": "needs_GM_decision; маршрут не переписан автоматически."
+        },
+        {
+          "id": "WWN-RU-REG-002-L1-AC03",
+          "given": "origin=plain; sink=sea; magic_override=true; explanation=\"колдовской источник\".",
+          "when": "Подтвердить исключение.",
+          "expected": "accepted_exception; объяснение хранится и восстанавливается; обычное правило не объявлено выполненным."
+        },
+        {
+          "id": "WWN-RU-REG-002-L1-AC04",
+          "given": "Неизвестен source-terrain mapping.",
+          "when": "Проверить endpoints.",
+          "expected": "unknown_mapping; нельзя вывестиpass только из current biome name."
+        },
+        {
+          "id": "WWN-COLL-02-AC01",
+          "given": "origin=mountain, terminal=other_sink, GM explanation=karst loss; no product mapping exists",
+          "when": "Evaluate candidate endpoint semantics",
+          "expected": "needs_semantic_mapping, explanation retained; neither reject solely as non-waterbody nor claim runtime support"
+        }
+      ],
+      "gap": "Раздельные классы истока и стока с явным решением мастера. Значение other sink согласовать, численный порог высоты источник не задаёт."
+    },
+    {
+      "id": "WWN-RU-REG-003-L1",
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-003-L1",
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "implementation_status": "partial",
+      "acceptance": [
+        {
+          "id": "WWN-RU-REG-003-L1-AC01",
+          "given": "A→F,F→B,F→C; B→Sea1,C→Sea2; иных связей нет.",
+          "when": "Проверить направленный граф по WWN.",
+          "expected": "Повторного слияния ветвей нет. Граф соответствует этому пункту книги."
+        },
+        {
+          "id": "WWN-RU-REG-003-L1-AC02",
+          "given": "A→F,F→B,F→C,B→J,C→J,J→Sea.",
+          "when": "Проверить graph.",
+          "expected": "sibling_rejoin_at_J;diagnostic с ID F/J; граф не исправлен молча."
+        },
+        {
+          "id": "WWN-RU-REG-003-L1-AC03",
+          "given": "Независимые mountain origins H1→J,H2→J,J→Sea; upstream fork отсутствует.",
+          "when": "Проверить graph.",
+          "expected": "independent_confluence_allowed; источник не трактуется как общий запрет2→1."
+        },
+        {
+          "id": "WWN-COLL-03-AC01",
+          "given": "Independent mountain origins H1,H2 join J; lowest-route status unknown",
+          "when": "Evaluate EN-aware candidate confluence guidance",
+          "expected": "topology=independent_confluence_allowed; terrain_guidance=unknown; no invented global minimum-path algorithm and no full-profile pass"
+        },
+        {
+          "id": "WWN-RU-REG-003-L1-AC05",
+          "given": "Две ветви одного истока входят в один водоём через разные порты. Общего русла после развилки нет.",
+          "when": "Проверить связи выбранных русел.",
+          "expected": "Два порта и отсутствие общего руслового узла остаются видны. Толкование общего терминального водоёма остаётся у мастера."
+        }
+      ],
+      "gap": "Раздельная проверка общего нисходящего руслового узла и независимого слияния. Общий водоём и численную трактовку низкой трассы оставить на нормализацию."
+    },
+    {
+      "id": "WWN-RU-REG-004-L1",
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-004-L1",
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "implementation_status": "partial",
+      "acceptance": [
+        {
+          "id": "WWN-RU-REG-004-L1-AC01",
+          "given": "A–B на равнине, B–C на спуске. Мастер указал две промежуточные вершины для A–B.",
+          "when": "Сохранить и снова открыть карту.",
+          "expected": "A–B проходит через обе указанные вершины. B–C остаётся прямым. Узел B и направление потока сохранены."
+        }
+      ],
+      "gap": "Точная приёмка двух участков A–B и B–C одновременно. Численный способ рассчитывать извилистость правилами не задан."
+    }
+  ],
+  "decision": "Проверка смысловых условий WWN отдельна от общих RIV. Пакет передан на рассмотрение владельцу."
+}
