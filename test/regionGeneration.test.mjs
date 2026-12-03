@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { validateRiverNetwork } from '../src/riverModel/core.ts';
 import { createGenerationHarness } from './helpers/generation-harness.mjs';
 
@@ -197,8 +198,10 @@ test('Classic Great Lake owns six water cells at the starting hex and preserves 
   const lake = map.terrainByHexKey['0,0'];
   assert.equal(lake.terrainOverride, 'lake');
   assert.equal(Object.values(map.terrainByHexKey).filter(cell => cell.lakeId === lake.lakeId).length, 6);
-  assert.deepEqual(map.regions.map(region => region.hexes.length), [18, 1]);
-  const [land] = map.regions[1].hexes;
+  const landHexes = map.regions.flatMap(region => region.hexes).filter(hex => !map.terrainByHexKey[h.geometry.hexKey(hex)]);
+  assert.equal(map.regions.flatMap(region => region.hexes).length, 7);
+  assert.equal(landHexes.length, 1);
+  const [land] = landHexes;
   assert.ok(!map.terrainByHexKey[h.geometry.hexKey(land)]);
   for (const neighbor of h.geometry.getHexNeighbors(land)) {
     assert.equal(map.terrainByHexKey[h.geometry.hexKey(neighbor)].lakeId, lake.lakeId);
@@ -213,4 +216,63 @@ test('Classic Great Lake owns six water cells at the starting hex and preserves 
   assert.deepEqual(snapshot(), before);
   h.render().redoMap();
   assert.deepEqual(snapshot(), accepted);
+});
+
+
+test('Classic Great Lake can start with six water hexes and no land', () => {
+  const h = createGenerationHarness(8);
+  h.render().setSeedInput('8');
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenCoastal('great_lake');
+  h.render().generateAt({ q: 0, r: 0 });
+  const save = h.render().createSaveData();
+  assert.equal(save.map.terrainByHexKey['0,0'].terrainOverride, 'lake');
+  const footprint = save.map.regions.flatMap(region => region.hexes.map(h.geometry.hexKey));
+  assert.equal(footprint.length, 6);
+  for (const key of footprint) assert.equal(save.map.terrainByHexKey[key].lakeId, 1);
+  h.geometry.assertHexcrawlSaveData(JSON.parse(JSON.stringify(save)));
+});
+
+test('Classic Great Lake expands one existing lake and refuses a coastal join atomically', async () => {
+  const h = createGenerationHarness(42);
+  h.render();
+  h.setWindow({ alert: message => { throw Error(message); }, matchMedia: () => ({ matches: false }) });
+  h.injectFunction('readTextFile', async file => file.text);
+  const open = async fixture => {
+    const data = JSON.parse(await readFile(new URL(`fixtures/${fixture}`, import.meta.url), 'utf8'));
+    await h.render().handleImportJson({ target: { files: [{ text: JSON.stringify(data) }], value: 'fixture' } });
+  };
+  const read = () => {
+    const { savedAt, ...save } = h.render().createSaveData();
+    return JSON.parse(JSON.stringify(save));
+  };
+  await open('classic-six-regions-seed42.json');
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenCoastal('great_lake');
+  const before = read();
+  h.render().generateAt({ q: 3, r: -6 });
+  const next = read();
+  assert.equal(next.map.terrainByHexKey['3,-6'].lakeId, 2);
+  assert.equal(next.map.terrainByHexKey['3,-7'].lakeId, 2);
+  assert.equal(Object.values(next.map.terrainByHexKey).filter(t => t.lakeId === 2).length -
+    Object.values(before.map.terrainByHexKey).filter(t => t.lakeId === 2).length, 7);
+  assert.deepEqual(next.map.toponyms.names['lake:2'], before.map.toponyms.names['lake:2']);
+  assert.deepEqual(next.map.regions.slice(0, before.map.regions.length), before.map.regions);
+  assert.deepEqual(next.map.rivers, before.map.rivers);
+  assert.equal(next.counters.nextLakeId, before.counters.nextLakeId);
+  h.render().undoMap();
+  assert.deepEqual(read(), before);
+  h.render().redoMap();
+  assert.deepEqual(read(), next);
+  await h.render().handleImportJson({ target: { files: [{ text: JSON.stringify(next) }], value: 'export' } });
+  assert.deepEqual(read(), next);
+
+  await open('classic-coastal-seed42.json');
+  h.render().setGenCoastal('great_lake');
+  const coast = read();
+  const history = [h.render().undoHistory.length, h.render().redoHistory.length];
+  h.render().generateAt({ q: 2, r: 3 });
+  assert.match(h.render().editError, /не может соединяться с морем/);
+  assert.deepEqual(read(), coast);
+  assert.deepEqual([h.render().undoHistory.length, h.render().redoHistory.length], history);
 });
