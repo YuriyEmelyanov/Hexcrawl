@@ -114,6 +114,14 @@
           "matching_prior_operation": null
         },
         "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-01",
+          "method": "App callback replay and static source where indicated",
+          "finding": "Штатная одномильная сетка и явное имя центральной ячейки пережили импорт. В контрольной заготовке, полученной из стандартного тракта, 271 адрес, центральное место введено вручную. Отдельная стартовая операция 5×5 по Mausritter не подтверждена.",
+          "remaining": "Действие мастера создаёт ровно 25 адресов с дружественным поселением на центральном C3. Источник не определяет ось единицы."
+        },
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "prior_product_evidence": {
           "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
           "method": "Реальные обработчики App через test/helpers/generation-harness.mjs. Фикстура test/fixtures/road-entry-zigzags.json, выбор масштаба, экспорт, новый экземпляр и повторный выбор.",
           "path": "src/App.tsx",
@@ -130,14 +138,13 @@
             "regionPoiCount": 17
           },
           "limitation": "Подтверждён пересчёт 1 мили при повторном выборе. Обычный переключатель отображения не записал физическую сетку или состояние выбранного одномильного вида в экспорт этой карты. Шаблон 25 ячеек с центром остаётся открытым."
-        },
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20"
+        }
       },
       "open_checks": [
-        "Шаблон 25 ячеек и поселение в центре. Проверить возобновляемость именно авторской одномильной карты и точность поддержки исходного масштаба."
+        "Действие мастера создаёт ровно 25 адресов с дружественным поселением на центральном C3. Источник не определяет ось единицы."
       ],
       "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
+        "status": "ready_for_review",
         "separate_from_implementation": true
       },
       "scope_basis": "Создать стартовую область Mausritter"
@@ -225,7 +232,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-013-L1-v2",
           "sha": null,
@@ -234,15 +241,20 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": "PF2-RM-013-L1-v2"
         },
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-02",
+          "method": "App callback replay and static source where indicated",
+          "finding": "На одномильную карту можно записать имя ориентира, тип обнаружения и краткую заметку. Точные параметры таблиц Mausritter не принимаются.",
+          "remaining": "Три связанных результата. Различить тип Human town и мышиное поселение; ветка d6=1 не запрашивает d8."
+        }
       },
       "open_checks": [
-        "Confirm applicable binding and canonical mapping before adoption.",
-        "Confirm historical evidence at a source-specific product SHA."
+        "Три связанных результата. Различить тип Human town и мышиное поселение; ветка d6=1 не запрашивает d8."
       ],
       "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
+        "status": "ready_for_review",
         "separate_from_implementation": true
       },
       "scope_basis": "Заполнить выбранный гекс типом, ориентиром и деталью"
@@ -327,7 +339,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-017-L1-v2-draft",
           "sha": null,
@@ -336,15 +348,20 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": "DND5-2014-017-L1-v2-draft"
         },
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-03",
+          "method": "App callback replay and static source where indicated",
+          "finding": "У трёх мест на разных адресах можно записать раздельный авторский ключ. Полный текст с контрольной строкой присутствовал только у выбранной ячейки после нового импорта.",
+          "remaining": "Явный статус места приключения и структурный ключ, принадлежащий месту. Источник не задаёт минимальное расстояние и не требует переносить локальные комнаты на региональную карту."
+        }
       },
       "open_checks": [
-        "Confirm applicable binding and canonical mapping before adoption.",
-        "Confirm historical evidence at a source-specific product SHA."
+        "Явный статус места приключения и структурный ключ, принадлежащий месту. Источник не задаёт минимальное расстояние и не требует переносить локальные комнаты на региональную карту."
       ],
       "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
+        "status": "ready_for_review",
         "separate_from_implementation": true
       },
       "scope_basis": "Назначить ориентиры местами приключений и подготовить ключ одного места"
@@ -421,7 +438,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "not_implemented",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/DND5-2014-L1-working-matrix-2026-11-20.json#DND5-2014-013-L1-v2-draft",
           "sha": null,
@@ -430,15 +447,20 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": "DND5-2014-013-L1-v2-draft"
         },
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-obs-04",
+          "method": "App callback replay and static source where indicated",
+          "finding": "Штатное хранилище содержит текстовые заметки по гексам. Операция не принимает авторскую строку таблицы с ссылкой на отдельный ID цели.",
+          "remaining": "Сохранить шесть исходов, связать строку 3 с ID выбранного места и сохранить её адресность при переименовании. Фактическая выдача слуха в игре остаётся L2."
+        }
       },
       "open_checks": [
-        "Confirm applicable binding and canonical mapping before adoption.",
-        "Confirm historical evidence at a source-specific product SHA."
+        "Сохранить шесть исходов, связать строку 3 с ID выбранного места и сохранить её адресность при переименовании. Фактическая выдача слуха в игре остаётся L2."
       ],
       "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
+        "status": "ready_for_review",
         "separate_from_implementation": true
       },
       "scope_basis": "Записать в таблицу слух о выбранном месте"
@@ -560,10 +582,12 @@
         }
       },
       "open_checks": [
-        "Confirm applicable binding and canonical mapping before adoption.",
-        "Confirm historical evidence at a source-specific product SHA."
+        "Два независимых d6, нижний результат, все шесть категорий вместе с разными единицами и структура поселения на одномильной карте."
       ],
-      "requirement_readiness": "ready_for_review",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
       "scope_basis": "Определить и сохранить размер мышиного поселения"
     },
     {
@@ -643,16 +667,22 @@
         "unresolved_parameters": []
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "verified_sha": null,
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-SRD-L1-001",
+          "method": "App callback replay and static source where indicated",
+          "finding": "Мастерский JSON хранит все пять отмеченных мест, включая скрытое в эталоне. Штатный PNG берёт текущий мастерский SVG, а переносимый архив игрока экспортирует уже отфильтрованную комнату. Шесть существующих тестов VTT прошли на свежем SHA.",
+          "remaining": "Предыгровой выбор известного набора на мастерской карте и отдельный материал без пятой точки. Правило не задаёт достаточно данных для решения, скрывать ли весь рельеф."
+        }
       },
       "open_checks": [
-        "Сверить способ выполнения и сохранение результата на конкретном опубликованном SHA."
+        "Предыгровой выбор известного набора на мастерской карте и отдельный материал без пятой точки. Правило не задаёт достаточно данных для решения, скрывать ли весь рельеф."
       ],
       "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
+        "status": "ready_for_review",
         "separate_from_implementation": true
       },
       "scope_basis": "Подготовить карту для игроков, выбрав известные им точки на карте мастера."
@@ -739,7 +769,7 @@
         "unresolved_parameters": []
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "verified_sha": null,
         "adjacent_evidence": [
           {
@@ -748,14 +778,20 @@
             "limitation": "Рост обычного шестимильного региона проверен. Достройка одной выбранной одномильной ячейки в карте Mausritter по этому прогону неизвестна."
           }
         ],
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json#MAUS-SRD-L1-002",
+          "method": "App callback replay and static source where indicated",
+          "finding": "Нажатие граничного кандидата сохранило пять исходных записей. После сохранения и импорта новое место осталось по адресу −11,−4. Одно нажатие добавило 852 отображаемых одномильных клетки через новый регион.",
+          "remaining": "Режим подтверждения именно выбранных адресов. Эталон 25→26 должен сохранить все предыдущие адреса и добавить только F3."
+        }
       },
       "open_checks": [
-        "Сверить способ выполнения и сохранение результата на конкретном опубликованном SHA."
+        "Режим подтверждения именно выбранных адресов. Эталон 25→26 должен сохранить все предыдущие адреса и добавить только F3."
       ],
       "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
+        "status": "ready_for_review",
         "separate_from_implementation": true
       },
       "scope_basis": "Добавить гексы в край существующей карты и нанести новое место, связанное с новой зацепкой."
@@ -860,9 +896,12 @@
         }
       },
       "open_checks": [
-        "Проверить полный сценарий на опубликованной версии приложения."
+        "Два отдельных адресованных списка, привязанных к поселению. Для City две особенности и два занятия, для Town одна и два, для остальных один и один."
       ],
-      "requirement_readiness": "ready_for_review"
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "MAUS-SRD-L1-004",
@@ -952,9 +991,12 @@
         }
       },
       "open_checks": [
-        "Проверить полный сценарий на опубликованной версии приложения."
+        "Адресованное поле услуги поселения и порог Hamlet+. Авторское исключение требуется отразить как предлагаемую возможность редактора."
       ],
-      "requirement_readiness": "ready_for_review"
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "MAUS-SRD-L1-005",
@@ -1051,9 +1093,12 @@
         ]
       },
       "open_checks": [
-        "Проверить полный сценарий на опубликованной версии приложения."
+        "Разрешение пары d12 с двумя вариантами начала и конца. Запрет одинаковых имён — отдельное расхождение Classic с отсутствием требования об уникальности в источнике."
       ],
-      "requirement_readiness": "ready_for_review"
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     }
   ],
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/coverage/2026-11-25-second-pass.json",
@@ -1126,5 +1171,7 @@
     "research_candidates": 5,
     "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-maus-corpus-0730.json"
   },
-  "latest_settlement_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json"
+  "latest_settlement_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json",
+  "latest_regional_workflow_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json",
+  "latest_consolidated_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-regional-workflow-082555.json"
 }
