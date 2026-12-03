@@ -907,3 +907,6 @@ Classic, размер Locality: 20 карт созданы, расширены �
 
 <!-- 2026-12-03-reddit-dnd-gap16-retry-014545 -->
 - 2026-12-03T01:55:37.967Z — r/DnD exact gap 16 (2026-11-17T17:12:50Z–2026-11-17T17:30:00Z) closed with 26 identical bidirectional IDs; 0 candidates/accepted; annual 204, November 19, registry 298; 36 exact windows remain; next 2026-11-18T17:00:32Z–2026-11-18T17:10:55Z.
+
+<!-- 2026-12-03-reddit-dnd-gap17-015625 -->
+- 2026-12-03T01:59:48.714Z — r/DnD exact gap 17 closed with 66 identical bidirectional IDs; Roll20 spell-card bookkeeping excluded; 0 accepted; annual 204, November 19, registry 298; 35 exact windows remain; next 2026-11-18T23:09:28Z–2026-11-19T00:00:00Z.
