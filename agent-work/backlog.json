@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T02:57:38.224Z",
+  "updated_at": "2026-12-03T03:04:22.742Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3300,7 +3300,7 @@
     {
       "task_id": "HX-BL-069",
       "title": "Сохранить ручные правки в других регионах при перебросе последнего региона",
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C01.md"
@@ -3376,9 +3376,9 @@
           "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b887422b6b05663124f0ce431953f863350e4a86/test/worldContinuation.test.mjs"
         ]
       },
-      "next_step": "Независимо проверить PR №528 на 3a76110, включая RV10 у Эйкбю, регрессии RV01–RV09 и F1-AC1–AC9.",
-      "next_role": "reviewer",
-      "execution_state": "review_ready",
+      "next_step": "Владелец решает, выпускать ли на app.hexcrawl.ru принятый PR №528 3a76110. После отдельного разрешения программист проверит базу и точный пакет, выпустит через main и подтвердит сборку.",
+      "next_role": "owner",
+      "execution_state": "awaiting_release_approval",
       "approval_ref": "agent-work/approvals.json#2026-11-22-owner-HX-BL-069-start",
       "approved_at": "2026-11-22T16:31:50.752Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-D1.md",
@@ -3414,64 +3414,81 @@
       "owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-ci-3a76110-023655-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-3a76110-023655-owner-release.json",
       "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
       "spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
       "interview_completed": true,
       "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-      "result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-3a76110-023655.json",
+      "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-3a76110-023655.json",
       "branch": "agent/hx069-classic-reroll-f1",
       "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
       "pr_number": 528,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
-      "review_ready": true,
+      "review_ready": false,
       "implementation_completed": false,
       "publication_authorized": false,
       "evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/verification.json",
       "visible_evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/README.md",
-      "review_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-8037dbf.json",
-      "review_evidence_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
-      "latest_result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-3a76110-023655.json",
-      "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/3a76110/required-ci.json",
+      "review_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-3a76110-023655.json",
+      "review_evidence_ref": "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+      "latest_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-3a76110-023655.json",
+      "verification_ref": "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
       "score_assessment": {
         "version": "1.3-rc8",
-        "assessed_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
-        "status": "insufficient_evidence",
+        "status": "preliminary_accepted",
+        "assessed_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+        "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "level": "L1",
         "criteria": [
           {
             "criterion_id": "S02-C01",
             "row_id": "SEED-07",
             "level": "L1",
             "grade_before": "unsupported",
-            "grade_after": "unsupported",
+            "grade_after": "complete",
             "points_before": 0,
-            "points_after": 0,
+            "points_after": 10,
             "max_points": 10,
-            "delta": 0
+            "delta": 10,
+            "l1_delta": 1.4814814814814814,
+            "source_ref": "agent-work/score/rules/S02-C01.md",
+            "evidence": [
+              "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+              "agent-work/evidence/HX-BL-069/review/3a76110/verification.json"
+            ]
           },
           {
             "criterion_id": "S03-C02",
             "row_id": "RER-16",
             "level": "L1",
             "grade_before": "partial",
-            "grade_after": "partial",
+            "grade_after": "complete",
             "points_before": 1.2,
-            "points_after": 1.2,
+            "points_after": 2.4,
             "max_points": 2.4,
-            "delta": 0
+            "delta": 1.2,
+            "l1_delta": 0.5925925925925926,
+            "source_ref": "agent-work/score/rules/S03-C02.md",
+            "evidence": [
+              "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+              "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
+              "agent-work/evidence/HX-BL-069/review/3a76110/verification.json"
+            ]
           }
         ],
-        "method": "Chromium и Node. F1-AC1, AC6 подтверждены; RV10 блокирует F1-AC9.",
-        "evidence": [
-          "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
-          "agent-work/evidence/HX-BL-069/review/f5d4041/rv10-eikby-browser-input.json",
-          "agent-work/evidence/HX-BL-069/review/f5d4041/README.md"
-        ],
-        "limitations": "Оценка опубликованной версии не менялась."
+        "l1_before": 212.79061577987846,
+        "l1_delta": 2.074074074074074,
+        "l1_projected": 214.86468985395254,
+        "method": "Проверка Classic F1 по контрольным картам и новому варианту. Раздельный остаток каждого правила с весом L1. RER-16 учитывается один раз в текущем срезе, уже зачтённый результат нового варианта не начисляется повторно.",
+        "limitations": "Предварительная оценка только точного кандидатного SHA. Реестр оценки и история приложения обновляются после подтверждённой публикации. L2/L3 не оценивались. Расширенный переброс HX-BL-075 не входит."
       },
       "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/3a76110/README.md",
       "review_ready_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
-      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224"
+      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+      "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+      "review_verdict": "accepted",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
+      "release_ready_for_owner_decision": true
     },
     {
       "task_id": "HX-BL-070",
