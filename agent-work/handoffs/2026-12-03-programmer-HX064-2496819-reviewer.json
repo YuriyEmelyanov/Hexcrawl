@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "stage_id": "CLASSIC-COASTAL-SEA-F2",
+  "pr": 531,
+  "branch": "agent/hx064-coastal-growth-f1",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.md",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-delete-checkpoint-prompt.json",
+  "head_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "previous_head_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+  "tree_sha": "edc2d07c02550c11b42e6339916b5ed6fe797a0c",
+  "verification_ref": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2496819/verification.json",
+  "independent_observations_ref": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2496819/independent-observations.json",
+  "source_marker": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json",
+  "publication_authorized": false,
+  "created_at": "2026-12-03T14:27:29.879Z",
+  "status": "ready",
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "result_ref": "agent-work/results/2026-12-03T135727Z-programmer-HX064-delete.json",
+  "next_step": "Завершить независимую техническую приёмку точного 249681962: сопоставить доказательства, финальный результат CI и приватную сборку v7; сохранить предварительную оценку.",
+  "checks": {
+    "typecheck": "passed",
+    "node": "passed in GitHub",
+    "browser": "npm run test:browser passed in GitHub and focused runs passed locally",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47124452681",
+    "ci_full_status_at_handoff": "VTT room-recovery job finishing"
+  },
+  "test_change_summary": {
+    "base_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+    "head_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Browser generation smoke",
+    "scenario": "Clean delete has no dialog; exact Undo; authored sea-name and edited prior note after reroll require confirmation and cancel retains exact map",
+    "reuse_or_new_reason": "Extended deterministic two-island coverage rather than duplicate fixture setup.",
+    "count_source": "Logical browser scenario in test/browser/generation.smoke.mjs"
+  },
+  "user_walkthrough": {
+    "package_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+    "images": {
+      "commit": "7bb1438cd26f93d07484f1dd2743c1021ff0d497",
+      "mobile_delete": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2496819/coast-mobile-deleted.jpg",
+      "mobile_undo": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2496819/coast-mobile-restored.jpg",
+      "desktop_delete": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2496819/coast-desktop-deleted.jpg",
+      "desktop_undo": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2496819/coast-desktop-restored.jpg"
+    },
+    "mobile": "390 × 844",
+    "desktop": "1440 × 900",
+    "scenarios": [
+      "Удалить морской ход одним кликом",
+      "Undo возвращает акваторию и оба острова",
+      "При ручных изменениях подтверждение сохраняется"
+    ],
+    "private_acceptance_site": {
+      "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+      "source_head_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+      "version_number": 7,
+      "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_fc6a1507d8dc8191b74726d5547bac0d",
+      "deployment_id": "appgdep_6b1179a97ea4819190a3939b77a32e5d",
+      "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
+      "verified_status": "succeeded",
+      "access": "owner-only",
+      "site_source_commit": "723db19ecc78979bc63560800690fdb471e4806d",
+      "archive_hash": "sha256:eb83e55ee1ae1c90d3aa07017b2c299c41a051cd3c774d965a37bd11e66af771",
+      "fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-island-demo.json",
+      "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json"
+    }
+  }
+}
