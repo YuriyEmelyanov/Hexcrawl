@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-competitor-segmentation-coverage-062538",
+  "checked_at": "2026-12-03T06:31:05Z",
+  "status": "full_id_join_and_sampled_primary_evidence",
+  "inputs": {
+    "registry": {
+      "path": "agent-work/research/competitors/registry.json",
+      "blob_sha": "b91c704658185aab97a97f4106d24e4a36745e52"
+    },
+    "segmentation": {
+      "path": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+      "blob_sha": "21a10bef2f9d5765a74bc91c7b2c316fc83a1d83"
+    }
+  },
+  "audit": {
+    "registry_rows": 298,
+    "registry_ids": 298,
+    "segmentation_rows": 298,
+    "segmentation_ids": 298,
+    "registry_only": [],
+    "segmentation_only": [],
+    "duplicate_registry": [],
+    "duplicate_segmentation": [],
+    "bad_width": 0,
+    "owner_product_separate": true,
+    "generation_labels": {
+      "Отрисовка или преобразование данных": 3,
+      "Не подтверждена": 154,
+      "Да, региональная гекс-карта": 100,
+      "Только содержимое или отдельные гексы": 18,
+      "Регион или мир с наложенной гекс-сеткой": 2,
+      "Мир и регион на основе симуляции": 1,
+      "Генерация слоя рельефа": 1,
+      "Растровое изображение карты": 1,
+      "Регион на основе данных рельефа": 2,
+      "Указана в реестре, масштаб генерации требует проверки": 8,
+      "Да, достраивает карту по гексам": 7,
+      "Да, отдельный режим генерации рельефа": 1
+    },
+    "edit_labels": {
+      "Не подтверждено": 94,
+      "Да, объекты или содержимое на существующей карте": 17,
+      "Да, ручная графическая сборка": 25,
+      "Да, региональная карта": 151,
+      "Да, средствами модуля VTT": 4,
+      "Да, средствами сцены или карты платформы": 6,
+      "Да, редактирование сгенерированной карты": 1
+    },
+    "vtt_labels": {
+      "Самостоятельная сессия не подтверждена": 251,
+      "Подтверждён только показ": 15,
+      "Закрытая альфа": 1,
+      "Через Foundry VTT": 16,
+      "Да, собственная совместная сессия": 13,
+      "Подтверждён только экспорт": 2
+    },
+    "segments": {
+      "Технические инструменты": 13,
+      "Решение для НРИ или сеттинга": 52,
+      "Генератор региональной карты": 45,
+      "Универсальные редакторы": 25,
+      "Гекс-редактор региона": 95,
+      "ИИ общего назначения": 2,
+      "VTT и менеджеры кампаний": 24,
+      "Модули карт в других программах": 18,
+      "Общая картография": 11,
+      "Генератор наполнения гексов": 13
+    },
+    "cross": {
+      "100": 55,
+      "101": 1,
+      "110": 49,
+      "111": 2,
+      "000": 38,
+      "010": 143,
+      "011": 10
+    },
+    "strict_triple": [
+      [
+        "hexer",
+        "Hexer"
+      ],
+      [
+        "hexroll",
+        "HEXROLL"
+      ]
+    ],
+    "all_vtt": [
+      [
+        "cartovox",
+        "CartoVox",
+        "Мир и регион на основе симуляции",
+        "Да, региональная карта",
+        "Игроки присоединяются со своих устройств. Есть сцены, туман, жетоны и броски.",
+        "https://cartovox.org/guide/play/"
+      ],
+      [
+        "fantasy-grounds",
+        "Fantasy Grounds",
+        "Не подтверждена",
+        "Да, средствами сцены или карты платформы",
+        "После разведки отмечать цветом разведанные и заявленные гексы королевства на карте игроков.",
+        "https://fantasygroundsunity.atlassian.net/wiki/spaces/FGCP/pages/996640166/"
+      ],
+      [
+        "foundry-vtt",
+        "Foundry Virtual Tabletop",
+        "Не подтверждена",
+        "Да, средствами сцены или карты платформы",
+        "Открывать карту по маршруту партии в Ravenlands.",
+        "https://foundryvtt.com/"
+      ],
+      [
+        "hexer",
+        "Hexer",
+        "Да, региональная гекс-карта",
+        "Да, региональная карта",
+        "Режим Play, карта и маркер отряда обновляются по ссылке в реальном времени. Есть чат, пинги, рисунки и экспорт в Universal VTT.",
+        "https://hexermap.com/help/running-a-session-in-play-mode"
+      ],
+      [
+        "hexroll",
+        "HEXROLL",
+        "Да, региональная гекс-карта",
+        "Да, редактирование сгенерированной карты",
+        "Игроки подключаются по ссылке. Мастер раскрывает гексы и области, игроки управляют своими жетонами.",
+        "https://docs.hexroll.app/playing-with-hexroll/vtt-projection/"
+      ],
+      [
+        "hextml",
+        "Hextml",
+        "Не подтверждена",
+        "Да, региональная карта",
+        "Совместная онлайн-карта, режим игры и туман войны.",
+        "https://hextml.playest.net/tutorial.html"
+      ],
+      [
+        "inkdrifter",
+        "Inkdrifter",
+        "Да, региональная гекс-карта",
+        "Не подтверждено",
+        "Игроки подключаются по коду, предлагают ход. Мастер перемещает маркер группы и управляет туманом.",
+        "https://github.com/ProgrammingAce/inkdrifter"
+      ],
+      [
+        "jayrfink-wayworlds-vtt",
+        "Wayworlds VTT — Regional Atlas",
+        "Не подтверждена",
+        "Да, объекты или содержимое на существующей карте",
+        "Совместная онлайн-сессия, региональная гекс-карта и тактические сцены для Wayworlds.",
+        "https://github.com/jayrfink/wayworlds-vtt"
+      ],
+      [
+        "roll20-vtt",
+        "Roll20",
+        "Не подтверждена",
+        "Да, средствами сцены или карты платформы",
+        "Открыть сведения о найденном ориентире или логове конкретным игрокам через права его жетона.",
+        "https://blog.roll20.net/posts/tutorial-hex-maps-and-hidden-information-on-roll20/"
+      ],
+      [
+        "rp-tools-maptool",
+        "MapTool (RPTools)",
+        "Не подтверждена",
+        "Да, средствами сцены или карты платформы",
+        "Сетевая платформа с жетонами и туманом войны.",
+        "https://www.rptools.net/toolbox/maptool/"
+      ],
+      [
+        "rstevenson1237-osr-vtt",
+        "OSR VTT (rstevenson1237)",
+        "Не подтверждена",
+        "Да, региональная карта",
+        "Браузерный виртуальный стол для OSR на Firebase. Публичный запуск не проверен.",
+        "https://github.com/rstevenson1237/osr-vtt"
+      ],
+      [
+        "tabletop-simulator",
+        "Tabletop Simulator",
+        "Не подтверждена",
+        "Да, средствами сцены или карты платформы",
+        "Совместный виртуальный стол.",
+        "https://www.tabletopsimulator.com/"
+      ],
+      [
+        "wvaske-hexcrawl-vtt",
+        "HexCrawl VTT (wvaske)",
+        "Не подтверждена",
+        "Да, региональная карта",
+        "Самостоятельно размещаемый сервер, игроки подключаются по ссылке, каждый выбирает персонажа.",
+        "https://github.com/wvaske/hex-crawl-app"
+      ]
+    ],
+    "missing_gen_or_editor_source": [],
+    "missing_vtt_source": [],
+    "missing_vtt_action": [],
+    "missing_l1_action": [],
+    "closed_alpha": [
+      [
+        "argo-games-vtt",
+        "Argo",
+        "Онлайн-стол с картами, туманом, бросками, голосом и видео. Веб-менеджер кампании доступен отдельно.",
+        "https://argo.games/"
+      ]
+    ]
+  },
+  "definitions": {
+    "cross": "Three bits: explicitly labelled regional hex-map generation or hex-by-hex growth; any explicit editing type; own joint session. 0 means the row has no label matching the test, not confirmed absence.",
+    "strict_triple": "Cross test further requiring regional-map editing or editing the generated map. Simulation-derived hex workflow is captured separately.",
+    "sessions": "Counts reflect existing labels for documented own network sessions, including self-hosted or local-network deployments. They do not imply a hosted public server.",
+    "method": "Parse quoted CSV, check widths, exact two-way registry ID join, then aggregate labels and spot-check primary documentation. Product segmentation is distinct from author–tool counts."
+  },
+  "primary_checks": [
+    {
+      "id": "hexroll",
+      "generation": "Generate a realm from terrain and size settings",
+      "editing": "Edit terrain and map objects in the generated sandbox",
+      "session": "Share session link, reveal hexes and let players control PC tokens",
+      "sources": [
+        "https://docs.hexroll.app/building-a-sandbox/generating-a-realm/",
+        "https://docs.hexroll.app/building-a-sandbox/editing-the-map/",
+        "https://docs.hexroll.app/playing-with-hexroll/vtt-projection/"
+      ]
+    },
+    {
+      "id": "hexer",
+      "generation": "Generate terrain at map scale; scale levels can inherit and refine parent terrain",
+      "editing": "Paint terrain and place POIs",
+      "session": "Share the saved map with live chat, drawing and cursors",
+      "sources": [
+        "https://hexermap.com/help",
+        "https://hexermap.com/help/scale-levels",
+        "https://hexermap.com/help/running-a-session-in-play-mode"
+      ]
+    },
+    {
+      "id": "cartovox",
+      "generation": "Simulate world/region; derive a hexcrawl sheet, keeping this generator class separate from native hex-first generation",
+      "editing": "Stamp POI and terrain on hexcrawl map; keep overrides when rebuilt",
+      "session": "Own tabletop sends invitation to devices on the local network; Internet play requires remote networking according to documentation",
+      "sources": [
+        "https://cartovox.org/",
+        "https://cartovox.org/releases/v1.1/",
+        "https://cartovox.org/guide/play/"
+      ]
+    },
+    {
+      "id": "hex-kit",
+      "generation": "Generate random map with reusable generator",
+      "editing": "Paint/rotate tiles and store per-hex description",
+      "session": "Locally displayed second window and PNG export; own network session unconfirmed by publisher listing",
+      "sources": [
+        "https://cone.itch.io/hex-kit"
+      ]
+    },
+    {
+      "id": "photoshop",
+      "generation": "Regional map generation not evidenced in inspected first-person post",
+      "editing": "OSE referee painted geography and border layers and overlaid a hex grid in Photoshop",
+      "session": "No evidence in the inspected source",
+      "sources": [
+        "https://www.reddit.com/r/osr/comments/1pntlkh/"
+      ],
+      "limits": "The author does not attribute the choice to habit or lack of specialist alternative."
+    }
+  ],
+  "limits": [
+    "The complete 298-row join and distributions validate the existing labels. The primary-source check is a five-product spot check, not a fresh re-verification of 298 products.",
+    "13 labelled sessions include different deployment types. Review network type as part of any comparison requiring internet-hosted sessions.",
+    "Rows with unconfirmed features are not evidence of absence.",
+    "HexCrawl.ru remains outside the external-competitor denominator."
+  ],
+  "next": "After any registry update, compare both sets of IDs, add rows for new tools, and verify the three axes independently."
+}
