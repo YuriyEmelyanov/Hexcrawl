@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-research-032623-summary",
+  "status": "completed_with_reddit_source_blocker",
+  "started_at": "2026-12-03T03:26:23.049Z",
+  "completed_at": "2026-12-03T04:09:42.021Z",
+  "branch": "agent-operations",
+  "published_product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "result_condition": "Persist every completed/checkpointed stage, release own claims, apply >20 minute gate after every release, and leave exact continuation.",
+  "reddit": {
+    "status": "source_blocked",
+    "community": "r/DnD",
+    "window_utc": [
+      "2026-11-19T10:37:12Z",
+      "2026-11-19T12:00:00Z"
+    ],
+    "attempts": 17,
+    "attempt_granularity": "fixed five-minute slices",
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "new_rows": 0,
+    "resume_after_epoch": 1795084631,
+    "overlap_id": "19sv8jf3snznk",
+    "saved_fragment": {
+      "start_inclusive_epoch": 1795088232,
+      "end_exclusive_epoch": 1795088832,
+      "rows": 14,
+      "reverse_confirmed": false
+    },
+    "safe_advance": false,
+    "counts": {
+      "annual_strict_pairs": 204,
+      "november_pairs": 19,
+      "registry": 298,
+      "open_exact_windows": 34
+    },
+    "needs_owner_action": false,
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  },
+  "top20_l1": {
+    "games_completed_on_exact_sha": {
+      "SI": {
+        "keep_L1": 7,
+        "partial": 6,
+        "not_implemented": 1,
+        "unknown": 0,
+        "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-reconcile-035338.json"
+      },
+      "AWN": {
+        "keep_L1": 7,
+        "partial": 7,
+        "not_implemented": 0,
+        "unknown": 0,
+        "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-sites-035833.json"
+      },
+      "VAARN": {
+        "keep_L1": 6,
+        "partial": 4,
+        "not_implemented": 2,
+        "unknown": 0,
+        "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-vaarn-040109.json"
+      },
+      "BSH": {
+        "keep_L1": 5,
+        "partial": 3,
+        "not_implemented": 2,
+        "unknown": 0,
+        "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json"
+      }
+    },
+    "pf1": {
+      "operation_id": "PF1-UC-002-L1",
+      "status": "partial",
+      "unknown_closed": 1,
+      "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-pf1-nexthex-040559.json",
+      "next_operation_id": "PF1-UC-003-L1"
+    },
+    "total_keep_L1_operations_reconciled_in_complete_game_corpora": 25,
+    "total_partial_in_complete_game_corpora": 20,
+    "total_not_implemented_in_complete_game_corpora": 5,
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "product_changed": false
+  },
+  "stages": [
+    {
+      "run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
+      "status": "checkpoint_source_blocked",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-sea-route-033209",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-sea-route-033209.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-river-nav-033607",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-river-nav-033607.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-controller-033859",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-controller-033859.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-port-034204",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-port-034204.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-islands-034456",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-islands-034456.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-island-props-034731",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-island-props-034731.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-locations-035104",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-locations-035104.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-si-reconcile-035338",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-reconcile-035338.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-awn-extend-035540",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-extend-035540.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-awn-sites-035833",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-sites-035833.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-vaarn-040109",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-vaarn-040109.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-bsh-040349",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-bsh-040349.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-pf1-nexthex-040559",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-pf1-nexthex-040559.json"
+    }
+  ],
+  "gate": {
+    "deadline_utc": "2026-12-03T04:26:23.049Z",
+    "final_checked_at": "2026-12-03T04:08:33.934Z",
+    "remaining_minutes": 17.818583333333333,
+    "start_next": false,
+    "rule": "Start next only when remaining >20 minutes."
+  },
+  "automation_end_check": {
+    "checked_at": "2026-12-03T04:09:42.021Z",
+    "research_agent": {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "recorded_status": "in_progress",
+      "recorded_run_id": "c5005345-1510-8325-ad7d-69e1c36c2266",
+      "next_run_time": "2026-12-03T06:30:00+03:00",
+      "note": "Recorded in_progress is not proof of worker liveness; repository artifacts and released claims are completion evidence."
+    },
+    "main_team": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "recorded_status": "in_progress",
+      "recorded_run_id": "3c43c277-0c58-8325-9eca-8f1aafd218a5",
+      "next_run_time": "2026-12-03T07:00:00+03:00",
+      "requires_user_action": false,
+      "note": "Latest result belongs to older run; no conclusion about current in-progress run."
+    },
+    "restoration_performed": false
+  },
+  "diagnostic": {
+    "pf1_claim_create": {
+      "observed_error": "GitHub API error 409: branch head moved during create",
+      "cause_status": "confirmed_cas_conflict",
+      "recovery": "one fresh-head retry succeeded",
+      "result_loss": false
+    }
+  },
+  "stop_reason": "time_gate_reached_after_released_pf1_stage",
+  "next": "Retry r/DnD exact gap19 only when source recovers; otherwise PF1-UC-003-L1 first d20 terrain category.",
+  "needs_owner_action": false
+}
