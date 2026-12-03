@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-072",
+  "result": "reserve_draft_saved",
+  "source_shas": {
+    "HX070": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+    "HX071": "194ad70af3b8a0536059849007b2ae5302713e60"
+  },
+  "source_refs": {
+    "footprint": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/67376806087f9d42ec3aa4937c2fce2a8276b427/src/regionFootprint.ts",
+    "document": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/67376806087f9d42ec3aa4937c2fce2a8276b427/src/regionDocument.ts",
+    "geometry": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/67376806087f9d42ec3aa4937c2fce2a8276b427/src/rendering/baseHexArtwork.ts",
+    "biomeData": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/67376806087f9d42ec3aa4937c2fce2a8276b427/src/rendering/manualBiomes.ts",
+    "component": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/67376806087f9d42ec3aa4937c2fce2a8276b427/src/rendering/ColorHexGrid.tsx",
+    "river": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/194ad70af3b8a0536059849007b2ae5302713e60/src/riverModel/regionCompletion.ts",
+    "riverGeneration": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/194ad70af3b8a0536059849007b2ae5302713e60/src/riverModel/generation.ts"
+  },
+  "acceptance_id": "CORE04-RSV-AC05",
+  "rules": [
+    "CORE04-AC01",
+    "CORE04-AC02",
+    "CORE04-AC03"
+  ],
+  "observed": [
+    [
+      "regionFootprint.ts",
+      "regionDocument.ts",
+      "rendering/baseHexArtwork.ts"
+    ],
+    [
+      "regionFootprint.ts",
+      "regionDocument.ts",
+      "rendering/manualBiomes.ts"
+    ],
+    [
+      "regionCompletion.ts",
+      "generation.ts",
+      "rendering/baseHexArtwork.ts"
+    ],
+    [
+      "rendering/ColorHexGrid.tsx",
+      "react"
+    ]
+  ],
+  "method": "Source imports on exact PR heads. No workflow or product changes.",
+  "limits": "Candidate. Final roots depend on CORE-02/03; no confirmed score or development approval.",
+  "run_id": "2026-12-03-analyst-reserve-HX072-neutral-map-geometry-035723",
+  "role": "business_analyst",
+  "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
+  "verification_ref": "agent-work/evidence/HX-BL-072/2026-12-03-neutral-map-geometry.json",
+  "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX072-neutral-map-geometry-035723.json",
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "programmer",
+    "step": "После CI на 6737680 перенести целую попытку подготовки региона, включая биом, реки, дороги и итоговый документ, за границу App. Затем подтвердить прямой запуск полной команды по CORE02-AC01–AC05.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-land-attempt-035723-continue.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T04:17:22.232Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T04:18:04.688Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-03T04:18:09.985Z"
+}
