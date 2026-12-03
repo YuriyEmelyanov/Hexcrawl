@@ -346,6 +346,14 @@ try {
   const coastRedone = await snapshot();
   assert.deepEqual(coastRedone.map, coastAfter.map);
   assert.deepEqual(coastRedone.generation, coastAfter.generation);
+  const beforeMarineDeleteDialogs = dialogMessages.length;
+  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  assert.equal(dialogMessages.length, beforeMarineDeleteDialogs, 'deleting an unedited coastal turn needs no confirmation');
+  assert.deepEqual((await snapshot()).map, coastBefore.map);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  const coastRestoredAfterDelete = await snapshot();
+  assert.deepEqual(coastRestoredAfterDelete.map, coastAfter.map);
+  assert.deepEqual(coastRestoredAfterDelete.generation, coastAfter.generation);
   await importCoast(coastAfter);
   assert.deepEqual((await snapshot()).map, coastAfter.map);
   assert.equal(await onCoast('-1,8').getAttribute('data-growth-kind'), 'land');

@@ -16294,7 +16294,7 @@ export function App() {
       ||JSON.stringify(seaNames(editorNamesRef.current))!==JSON.stringify(seaNames(checkpoint.editorNames??{}))
       ||[...keys].some(key=>JSON.stringify(hexTerrainByKey.get(key))!==JSON.stringify(checkpoint.hexTerrainByKey.get(key)));
   };
-  const riverCheckpointWarning=(checkpoint:MapSnapshot)=>{
+  const riverCheckpointWarning=(checkpoint:MapSnapshot,reportWaterChange:boolean)=>{
     const retained=new Set(checkpoint.regions.map(r=>r.id));
     const currentById=new Map(rivers.map(r=>[r.id,r]));
     const checkpointById=new Map(checkpoint.rivers.map(r=>[r.id,r]));
@@ -16312,12 +16312,12 @@ export function App() {
       return affectsRetained&&JSON.stringify(current)!==JSON.stringify(previous);
     });
     const featuresChanged=JSON.stringify(riverFeatureOverrides)!==JSON.stringify(checkpoint.riverFeatures??emptyRiverFeatures());
-    const waterChanged=checkpointWaterChanged(checkpoint);
+    const waterChanged=reportWaterChange&&checkpointWaterChanged(checkpoint);
     if(!changed.length&&!featuresChanged&&!waterChanged)return null;
     if(waterChanged)return language==='ru'?`Будет восстановлена вода и берег из контрольной точки. Также будут восстановлены её POI, названия, теги, заметки и счётчики. Изменённые реки: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Undo вернёт текущую карту точно.`:`The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Undo restores this current map exactly.`;
     return language==='ru'?`Будет восстановлено исходное состояние рек. Изменённые русла: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Ручные отметки: ${featuresChanged?'будут заменены':'сохранятся'}. Отмена вернёт карту точно.`:`Original river state will be restored. Changed routes: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Manual markers: ${featuresChanged?'will be replaced':'retained'}. Undo restores this map exactly.`;
   };
-  const checkpointWarnings=(checkpoint:MapSnapshot,currentNames=editorNamesRef.current):string[]|null=>{
+  const checkpointWarnings=(checkpoint:MapSnapshot,currentNames=editorNamesRef.current,reportWaterChange=true):string[]|null=>{
     try{
       retainPoiNames(checkpoint,currentNames);
     }catch(error){
@@ -16329,13 +16329,14 @@ export function App() {
     if(losses.length)warnings.push(language==='ru'
       ?`Контрольная точка удалит содержимое точек и данные проходимости/обнаружения Knave (${losses.length}).`
       :`The checkpoint removes Knave point content and terrain/discovery data (${losses.length}).`);
-    const riverWarning=riverCheckpointWarning(checkpoint);
+    const riverWarning=riverCheckpointWarning(checkpoint,reportWaterChange);
     if(riverWarning)warnings.push(riverWarning);
     return warnings;
   };
   const deleteLastRegion = () => {
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
+    const reportWaterChange = !checkpoint.coastalTurn;
     const warnings:string[]=[];
     let exactLakeRollback=false;
     try{
@@ -16355,7 +16356,7 @@ export function App() {
       }
       checkpoint=retainFineCheckpoint(checkpoint,losses.length>0,smallLakes?{layer:exactLakeRollback?priorLayer:smallLakes.layer}:undefined);
     }catch(error){setEditError(error instanceof Error?error.message:'Local edits cannot be retained');return;}
-    const restoredLayers=checkpointWarnings(checkpoint);
+    const restoredLayers=checkpointWarnings(checkpoint,editorNamesRef.current,reportWaterChange);
     if(!restoredLayers)return;
     warnings.push(...restoredLayers);
     const entities = getToponymEntities(checkpoint.regions, checkpoint.rivers, checkpoint.hexTerrainByKey);
