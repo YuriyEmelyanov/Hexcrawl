@@ -1,0 +1,151 @@
+{
+  "head_sha": "16fb6ed5a03ab2af1e252a9de67924d7b1859c66",
+  "spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verdict": "changes_requested",
+  "issues": [
+    {
+      "id": "RV01",
+      "severity": "high",
+      "title": "Неполное ручное удаление наружной тропы откатывается",
+      "reproduction": "В сохранении partial-trail-input добавить второй регион в -2,-3. В первом удалить участок 0,-1|1,-1 дороги №1 «Развилка». Перебросить второй.",
+      "expected": "У дороги остаётся только 1,-1|1,0.",
+      "actual": "Удалённый участок появляется снова. Удаление и переброс выполнены обычными кнопками в Chromium."
+    },
+    {
+      "id": "RV02",
+      "severity": "high",
+      "title": "Правка наружного русла и снятие моста откатываются",
+      "reproduction": "Classic, seed 42. После добавления соседнего региона заменить внешний отрезок 24.249,-14 → 24.249,14 на 24.249,14 → 0,28. Старый мост 0,0|1,0 снимается. Перебросить соседний регион.",
+      "expected": "Новое русло остаётся, старое ребро и старый мост отсутствуют.",
+      "actual": "Старое русло и мост возвращаются. Новое русло теряется. Воспроизведено через обработчики редактора."
+    },
+    {
+      "id": "RV03",
+      "severity": "high",
+      "title": "Смена биома внешнего региона теряется",
+      "reproduction": "Classic, seed 1. Два региона по 8 гексов, старты 0,0 и 1,-1. У первого через редактор выбрать на той же высоте open_plains вместо coniferous_woodland. Перебросить второй.",
+      "expected": "В первом сохраняются новый биом и его отображение.",
+      "actual": "Смена первого региона откатывается без предупреждения. Независимое воспроизведение."
+    },
+    {
+      "id": "RV04",
+      "severity": "high",
+      "title": "Удалённое авторское имя внешней дороги возвращается",
+      "reproduction": "Назвать road:2 на двух языках, добавить второй регион, удалить оба имени целиком внешней дороги, перебросить второй.",
+      "expected": "Удалённая запись editorNames отсутствует.",
+      "actual": "Старое двуязычное имя возвращается. Независимое воспроизведение."
+    },
+    {
+      "id": "RV05",
+      "severity": "high",
+      "title": "Ручной перенос гекса через границу откатывается",
+      "reproduction": "Classic seed 1, два региона по 8. Перенести гекс 2,1 из второго в первый и назначить ему snow_plains. Отдельно проверить перенос 1,0 из первого во второй.",
+      "expected": "В первом остаются текущее владение и правка. Гекс, переданный второму, не возвращается первому по старому снимку.",
+      "actual": "Первая правка теряется. В обратном направлении возвращается старое владение. Независимое воспроизведение."
+    },
+    {
+      "id": "RV06",
+      "severity": "high",
+      "title": "Отредактированная береговая клетка возвращается к морю",
+      "reproduction": "На seaFixture с авторским sea:7 достроить регион из 1 гекса в -2,3. В старом регионе изменить -1,2 на сушу. Перебросить новый и подтвердить предупреждение.",
+      "expected": "Суша в старом регионе сохраняется при перебросе.",
+      "actual": "Возвращается море. Независимое воспроизведение."
+    }
+  ],
+  "independence": {
+    "reviewer": "fresh context /root/review528",
+    "parent_replayed": [
+      "RV01",
+      "RV02"
+    ],
+    "independent_replayed": [
+      "RV03",
+      "RV04",
+      "RV05",
+      "RV06"
+    ]
+  },
+  "positives": [
+    "Внешний перенос POI, сохранение JSON и Undo/Redo из браузера.",
+    "Независимые AC1–AC3, AC5 с тремя legacy v2 и AC6 с двумя перебросами третьего региона.",
+    "Именованное деление отдельной морской области в браузере.",
+    "10 из 10 повторных проверок по воде, границе и переправам."
+  ],
+  "ci": {
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46996363021",
+    "head_sha": "16fb6ed5a03ab2af1e252a9de67924d7b1859c66",
+    "completed_at": "2026-12-02T23:51:04Z",
+    "jobs": [
+      {
+        "id": 143876956564,
+        "name": "check",
+        "conclusion": "success",
+        "completed_at": "2026-12-02T23:51:03Z"
+      },
+      {
+        "id": 143876956938,
+        "name": "world-random",
+        "conclusion": "success",
+        "completed_at": "2026-12-02T23:47:08Z"
+      },
+      {
+        "id": 143876957026,
+        "name": "browser",
+        "conclusion": "success",
+        "completed_at": "2026-12-02T23:50:10Z"
+      },
+      {
+        "id": 143876958672,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped",
+        "completed_at": "2026-12-02T23:38:17Z"
+      }
+    ]
+  },
+  "score_assessment": {
+    "version": "1.3-rc8",
+    "status": "insufficient_evidence",
+    "assessed_sha": "16fb6ed5a03ab2af1e252a9de67924d7b1859c66",
+    "release_sha": null,
+    "criteria": [
+      {
+        "criterion_id": "S02-C01",
+        "row_id": "SEED-07",
+        "level": "L1",
+        "grade_before": "unsupported",
+        "grade_after": "unsupported",
+        "points_before": 0,
+        "points_after": 0,
+        "max_points": 10,
+        "delta": 0
+      },
+      {
+        "criterion_id": "S03-C02",
+        "row_id": "RER-16",
+        "level": "L1",
+        "grade_before": "partial",
+        "grade_after": "partial",
+        "points_before": 1.2,
+        "points_after": 1.2,
+        "max_points": 2.4,
+        "delta": 0
+      }
+    ],
+    "method": "Сопоставление F1 с авторскими изменениями и текущим принятым срезом. Воспроизведения на точном SHA запрещают подтвердить переход по строкам.",
+    "evidence": [
+      "agent-work/evidence/HX-BL-069/review/16fb6ed/verification.json",
+      "agent-work/evidence/HX-BL-069/reroll-F1/16fb6ed/verification.json"
+    ],
+    "limitations": "Отклонённый и не опубликованный пакет. Изменения в текущую оценку и историю выпуска не вносились."
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "16fb6ed5a03ab2af1e252a9de67924d7b1859c66",
+    "reviewer_permanent_tests": {
+      "added": 0,
+      "removed": 0,
+      "modified": 0
+    },
+    "note": "Самостоятельные сценарии приёмки не добавлены в исходный пакет."
+  }
+}
