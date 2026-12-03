@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "observations": {
+    "owner": {
+      "date": "2026-12-03",
+      "screenshot_local_time": "22:32",
+      "attachment": "1000019692.jpg",
+      "host": "hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+      "button": "Удалить последний регион",
+      "dialog": "Будет восстановлена вода и берег из контрольной точки. … Удалить регион? Отмена действия восстановит карту.",
+      "preceding_click_sequence": "not shown"
+    },
+    "hosted": {
+      "version": 8,
+      "verified_live_requests": [
+        "/",
+        "/?build=55eb3fa"
+      ],
+      "source_marker": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+      "entry_bundle": "/assets/index-_wkyIwR3.js",
+      "bundle_sha256": "1893bfc0e829a235728cbafdd72c8e65008b85d98cdfab0e6dcaa7af2c4f7cd9",
+      "cache_control": "public, max-age=0, must-revalidate",
+      "matches_independent_review_bundle": true
+    },
+    "source": {
+      "path": "src/App.tsx",
+      "lines": [
+        16317,
+        16340,
+        16364,
+        16391,
+        16393
+      ],
+      "explanation": "The wet-state checkpoint warning and delete confirmation remain reachable for a checkpoint lacking coastalTurn; the special true path bypasses both. Exact sequence that created the owner's last checkpoint is not shown. Current hosted JavaScript includes the existing prompt."
+    }
+  },
+  "verification_limits": [
+    "Prior clean/edited marine tests exercise checkpoints marked coastalTurn and do not cover the alternate coastal rollback route.",
+    "The owner screenshot does not establish which asset the preexisting mobile tab was executing. Fresh HTTPS confirms the active v8 asset and exact source analysis confirms the branch still exists."
+  ],
+  "links": {
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657/src/App.tsx#L16336-L16397",
+    "prior_handoff": "agent-work/handoffs/2026-12-03-reviewer-HX064-F21-55eb3fa-owner.json",
+    "spec": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md",
+    "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957"
+  }
+}
