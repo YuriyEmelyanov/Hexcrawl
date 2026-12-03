@@ -1,0 +1,181 @@
+{
+  "task_id": "HX-BL-070",
+  "base_sha": "bd9378f7afee48aa45859d60a21cfc7b8dc29648",
+  "head_sha": "7fbc27cef5cd48f97f890be80d3705a2da4904b5",
+  "prior_ci": {
+    "run_id": 47001372279,
+    "status": "completed",
+    "conclusion": "failure",
+    "failed_job_id": 143894636727,
+    "failed_step": "Verify VTT production build over HTTPS",
+    "error": "Timeout ожидания Player link, openRoom после замены POI в том же слоте, строки 173 и 1531",
+    "jobs": [
+      [
+        "browser",
+        "completed",
+        "failure"
+      ],
+      [
+        "check",
+        "completed",
+        "success"
+      ],
+      [
+        "world-random",
+        "completed",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "completed",
+        "skipped"
+      ]
+    ]
+  },
+  "confirmed_failure_mode": "При раздельных запросах мастеру ещё доступна устаревшая ревизия. На той же сборке контролируемая задержка ответа мастера дала запрос editRevision 0 при ревизии комнаты 2 и ответ 409 room-changed. После получения ревизии 2 повтор дал успешную ревизию 3.",
+  "correction": "Существующая HTTPS-проверка ждёт получение мастером общей ревизии, проверяет точный editRevision исходящего запроса и сохраняет проверки UUID, приватных полей и ссылки.",
+  "local_browser": {
+    "base_local": {
+      "mode": "production-https",
+      "editorOrigin": true,
+      "separateMasterAndPlayerOrigins": true,
+      "productionEntry": true,
+      "confirmedMove": true,
+      "roomRestart": true,
+      "samePlayerLink": true,
+      "authorisedProjectionAfterRestart": true,
+      "publicBundleSecretFree": true,
+      "isolatedRooms": true,
+      "sameMapEditorRecovery": true,
+      "linkedEditorTabsIsolated": true,
+      "privateMasterFileReopened": true,
+      "guestCameraOnWideAndNarrowScreens": true,
+      "legacyPrivateImportUpgradesObjectSelection": true,
+      "failedNewGameKeepsExistingRoom": true,
+      "delayedNewGameKeepsImportedEditorIndependent": true,
+      "delayedNewGameReservationReleased": true,
+      "copiedTabPreservesPendingPrivateImport": true,
+      "freshEditorFollowsExplicitImport": true,
+      "explicitGameOutranksEarlierFailedRecovery": true,
+      "firstExpiredReservationKeepsMapAcrossTabs": true,
+      "lostEditReplyRestoresCommittedMap": true,
+      "lostEditRequestKeepsConfirmedMap": true,
+      "competingProposalSurvivesRejectedEdit": true,
+      "secondEditorWaitsForActiveEdit": true,
+      "staleEditorCannotOverwriteMap": true,
+      "rejectedEditKeepsRoomAccessible": true,
+      "lostRejectionUsesCompactRecovery": true,
+      "pendingEditOfflineReadOnly": true,
+      "olderSavePreservesLatestTurn": true,
+      "restoreBothMasterPolicies": true,
+      "restoreCancellationAndRevisionConflict": true,
+      "sameSlotReplacementHasNewIdentity": true,
+      "originalInvitationForTwoPlayers": true,
+      "invalidSaveKeepsMap": true,
+      "from": "0,1",
+      "to": "0,0"
+    },
+    "fixed_local": {
+      "mode": "production-https",
+      "editorOrigin": true,
+      "separateMasterAndPlayerOrigins": true,
+      "productionEntry": true,
+      "confirmedMove": true,
+      "roomRestart": true,
+      "samePlayerLink": true,
+      "authorisedProjectionAfterRestart": true,
+      "publicBundleSecretFree": true,
+      "isolatedRooms": true,
+      "sameMapEditorRecovery": true,
+      "linkedEditorTabsIsolated": true,
+      "privateMasterFileReopened": true,
+      "guestCameraOnWideAndNarrowScreens": true,
+      "legacyPrivateImportUpgradesObjectSelection": true,
+      "failedNewGameKeepsExistingRoom": true,
+      "delayedNewGameKeepsImportedEditorIndependent": true,
+      "delayedNewGameReservationReleased": true,
+      "copiedTabPreservesPendingPrivateImport": true,
+      "freshEditorFollowsExplicitImport": true,
+      "explicitGameOutranksEarlierFailedRecovery": true,
+      "firstExpiredReservationKeepsMapAcrossTabs": true,
+      "lostEditReplyRestoresCommittedMap": true,
+      "lostEditRequestKeepsConfirmedMap": true,
+      "competingProposalSurvivesRejectedEdit": true,
+      "secondEditorWaitsForActiveEdit": true,
+      "staleEditorCannotOverwriteMap": true,
+      "rejectedEditKeepsRoomAccessible": true,
+      "lostRejectionUsesCompactRecovery": true,
+      "pendingEditOfflineReadOnly": true,
+      "olderSavePreservesLatestTurn": true,
+      "restoreBothMasterPolicies": true,
+      "restoreCancellationAndRevisionConflict": true,
+      "sameSlotReplacementHasNewIdentity": true,
+      "originalInvitationForTwoPlayers": true,
+      "invalidSaveKeepsMap": true,
+      "from": "0,1",
+      "to": "0,0"
+    },
+    "stale_diagnostic": [
+      {
+        "forceStale": true,
+        "initial": 0,
+        "latest": 2,
+        "sent": 0,
+        "status": 409,
+        "code": "room-changed",
+        "traces": [
+          {
+            "method": "GET",
+            "path": "/state",
+            "status": 200,
+            "revision": 0
+          },
+          {
+            "method": "POST",
+            "path": "/open",
+            "status": 409,
+            "editRevision": 0,
+            "code": "room-changed"
+          }
+        ]
+      },
+      {
+        "forceStale": true,
+        "retriedAfterPoll": true,
+        "revision": 3
+      }
+    ]
+  },
+  "new_ci": {
+    "run_id": 47004000229,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47004000229",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
+  "test_change_summary": {
+    "base_sha": "bd9378f7afee48aa45859d60a21cfc7b8dc29648",
+    "head_sha": "7fbc27cef5cd48f97f890be80d3705a2da4904b5",
+    "suite": "Playwright production HTTPS",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "scenario_risk": "Замена POI в той же клетке после действий через API комнаты. Исключить ложный конфликт ожиданием актуальной ревизии мастера, проверять сохранение нового UUID и старой ссылки.",
+    "reuse_or_new_reason": "Изменён действующий сценарий, отдельный постоянный тест не добавлялся.",
+    "source": "Diff test/browser/vtt-production-preview.mjs",
+    "runs": {
+      "standalone_https_suite": {
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "temporary_diagnostic": {
+        "executed": 1,
+        "expected_rejection": 1,
+        "recovered": 1
+      }
+    }
+  },
+  "limitations": "CI для нового head на момент передачи выполнялся. Отдельный искусственно задержанный poll демонстрирует воспроизводимый механизм, лог Actions не содержал статус запроса. Полный документ CORE-02 ещё в работе."
+}
