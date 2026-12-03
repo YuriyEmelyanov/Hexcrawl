@@ -1377,7 +1377,7 @@ function exteriorRoadAdditions(checkpoint: MapSnapshot, current: MapSnapshot, ex
   }
   return {roads,crossings};
 }
-function withoutDeletedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
+function withoutDeletedExteriorRivers(checkpoint: GenerationCheckpoint, current: MapSnapshot): GenerationCheckpoint {
   const live = new Set(current.rivers.map(river => river.id));
   const exterior = new Set(current.regions.slice(0,-1).map(region => region.id));
   const referencedParents = new Set(checkpoint.rivers.map(river => river.deltaParentRiverId));
@@ -1393,10 +1393,11 @@ function withoutDeletedExteriorRivers(checkpoint: MapSnapshot, current: MapSnaps
     owners.add(river.id);
     checkpointOwners.set(vertex.key,owners);
   }
-  // An absent id can also result from a merge or continuation. Keep any
-  // historical reach whose vertices are still used by another river.
+  // A previously confirmed deletion still applies when a later generated
+  // reach uses the old vertices. Otherwise, an absent ID can indicate a merge.
+  const confirmedDeleted = new Set(checkpoint.deletedExteriorRiverIds);
   const removed = deleted.filter(river => river.vertexPath.every(vertex =>
-    !liveVertices.has(vertex.key) && checkpointOwners.get(vertex.key)?.size === 1));
+    (confirmedDeleted.has(river.id) || !liveVertices.has(vertex.key)) && checkpointOwners.get(vertex.key)?.size === 1));
   if (!removed.length) return checkpoint;
 
   const ids = new Set(removed.map(river => river.id));
@@ -1409,6 +1410,7 @@ function withoutDeletedExteriorRivers(checkpoint: MapSnapshot, current: MapSnaps
     !(key.startsWith('rapid:') && ids.has(Number(key.split(':')[1]))) &&
     !(key.startsWith('waterfall:') && vertices.has(key.slice('waterfall:'.length)))));
   return {...checkpoint,rivers,
+    deletedExteriorRiverIds: [...new Set([...confirmedDeleted, ...ids])],
     crossings:checkpoint.crossings.filter(crossing => !ids.has(crossing.riverId)),
     riverFeatures:{rapids:rapids.filter(mark => !ids.has(mark.riverId)),waterfalls:waterfalls.filter(mark => !vertices.has(mark.vertexKey))},
     nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId),editorNames};
@@ -3385,7 +3387,11 @@ type MapSnapshot = {
 // Kept only for the lifetime of a generation checkpoint, independently of the
 // bounded Undo stack. Manual actions may add history without changing lakes.
 type CoastalTurn = { anchor: AxialHex; result: MapSnapshot };
-type GenerationCheckpoint = MapSnapshot & { generatedLakeLayer?: SmallLakeLayer; coastalTurn?: CoastalTurn };
+type GenerationCheckpoint = MapSnapshot & {
+  generatedLakeLayer?: SmallLakeLayer;
+  coastalTurn?: CoastalTurn;
+  deletedExteriorRiverIds?: number[];
+};
 
 type OneMileView = Pick<Detail1State, 'selectedCell' | 'selectedWorldPoint'>;
 // Exact rollback state: unlike user undo, error recovery never recalculates names or roads.
@@ -3399,6 +3405,7 @@ type DocumentSnapshot = {
 type MapTransaction = { before: DocumentSnapshot; after: DocumentSnapshot };
 type GenerationBackup = {
   skipRegenerationConfirmation?: boolean;
+  deletedExteriorRiverIds?: number[];
   fineRegeneration?:Detail1State;
   fineRetainedPoiOwners?:string[];
   map: MapSnapshot; history: GenerationCheckpoint[]; selectedHex: AxialHex | null;
@@ -15684,6 +15691,7 @@ export function App() {
         savedCheckpoint.riverFeatures = structuredClone(replaced.riverFeatures);
         savedCheckpoint.rivers = structuredClone(replaced.rivers);
         savedCheckpoint.nextRiverId = replaced.nextRiverId;
+        savedCheckpoint.deletedExteriorRiverIds = backup?.deletedExteriorRiverIds;
         savedCheckpoint.editorNames = structuredClone(replaced.editorNames);
         savedCheckpoint.poiDiscovery = structuredClone(replaced.poiDiscovery);
         savedCheckpoint.vttPoiSourceIds = structuredClone(replaced.vttPoiSourceIds);
@@ -16367,9 +16375,12 @@ export function App() {
     const lastKingdom = kingdoms.find(k=>k.regionIds.includes(lastRegion.id));
     const classicReroll = !lastKingdom && generationMode === 'classic';
     const current = classicReroll ? captureMap() : null;
-    let snapshot = oldSnapshot;
+    let snapshot: MapSnapshot = oldSnapshot;
+    let deletedExteriorRiverIds: number[] | undefined;
     if (current) {
-      snapshot = withoutDeletedExteriorRivers(snapshot,current);
+      const retained = withoutDeletedExteriorRivers(oldSnapshot,current);
+      deletedExteriorRiverIds = retained.deletedExteriorRiverIds;
+      snapshot = retained;
       snapshot = withEditedExteriorRivers(snapshot,current);
       snapshot = withExteriorSectorsOfMixedRivers(snapshot,current);
       snapshot = withExteriorLakes(snapshot,current);
@@ -16384,6 +16395,7 @@ export function App() {
     documentRevision.current++;
     const backup = captureGenerationBackup();
     backup.skipRegenerationConfirmation=true;
+    backup.deletedExteriorRiverIds = deletedExteriorRiverIds;
     const lastAnchor = lastKingdom?.anchor ?? regions[regions.length - 1].anchorHex;
     generationLog.begin();
     generationProgress.action = 'regenerate';

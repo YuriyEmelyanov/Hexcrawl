@@ -114,7 +114,7 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
   h.render().regenerateLastRegion();h.render().finishPendingRegeneration();restore();
   assert.deepEqual(stable(h.render()),before);assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),stacks);
   h.render().regenerateLastRegion();h.render().finishPendingRegeneration();const after=stable(h.render());assertUndoRedo(h,before,after);
-  // HX023-E5-R1 / E5-06: warn before restoring a manually changed river.
+  // HX023-E5-R1 / E5-06: only Delete warns before restoring a manually changed river.
   // HX-BL-069 F1 preserves a deletion of an independent exterior river
   // during Classic reroll, while Delete Last Region keeps checkpoint behavior.
   for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const language of ['ru','en'])for(const kind of ['deleted','moved','unchanged','new-last-region']) {
@@ -171,16 +171,18 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
     const dialogs=[];h.setWindow({alert(){},confirm:m=>{dialogs.push(m);return false;},matchMedia:()=>({matches:false})});
     h.render()[command]();
     if(command==='regenerateLastRegion')h.render().finishPendingRegeneration();
-    if (command === 'regenerateLastRegion' && kind === 'deleted') {
-      assert.equal(dialogs.length,0,'an exterior deletion is preserved without restoring a checkpoint river');
+    if (command === 'regenerateLastRegion') {
+      assert.deepEqual(dialogs,[],'reroll commits without a confirmation');
       assert.equal(h.render().generationError,null);
       const rerolled=stable(h.render());
       assert.notDeepEqual(rerolled.map.regions[1],beforeSave.map.regions[1]);
-      assert.ok(!rerolled.map.rivers.some(river => river.id === id));
+      assert.equal(rerolled.map.rivers.some(river => river.id === id),kind !== 'deleted');
       assertUndoRedo(h,beforeSave,rerolled);
-      h.render().regenerateLastRegion();
-      h.render().finishPendingRegeneration();
-      assert.ok(!stable(h.render()).map.rivers.some(river => river.id === id));
+      if(kind === 'deleted'){
+        h.render().regenerateLastRegion();
+        h.render().finishPendingRegeneration();
+        assert.ok(!stable(h.render()).map.rivers.some(river => river.id === id));
+      }
       continue;
     }
     assert.equal(dialogs.length,1,command+' warns before restoring '+kind);
@@ -191,7 +193,6 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
     assert.equal(h.render().pendingRegen,null);
     h.setWindow({alert(){},confirm:()=>true,matchMedia:()=>({matches:false})});
     h.render()[command]();
-    if(command==='regenerateLastRegion'){assert.ok(h.render().pendingRegen,'accept permits regeneration');h.render().finishPendingRegeneration();assert.equal(h.render().pendingRegen,null);}
     const restored=stable(h.render());assert.ok(restored.map.rivers.some(r=>r.id===id));assertUndoRedo(h,beforeSave,restored);
   }
   // HX023-E5-R3: new cross-region river, no checkpoint identity.
@@ -232,15 +233,20 @@ for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const langu
  const before=structuredClone(h.render().captureDocument()),stacks=structuredClone([h.render().undoHistory,h.render().redoHistory]),dialogs=[];
  assert.ok(stacks[0].length&&stacks[1].length);
  h.setWindow({alert(){},confirm:m=>{dialogs.push(m);return false;}});h.render()[command]();
- if(command==='regenerateLastRegion')h.render().finishPendingRegeneration();
- assert.equal(dialogs.length,1,'R3 warns before losing retained sector');
- const label=h.render().toponyms[`river:${river.id}`]?.[language]??`${language==='ru'?'Река':'River'} ${river.id}`;
- assert.ok(dialogs[0].includes(label),'warning identifies affected river');
- assert.deepEqual(structuredClone(h.render().captureDocument()),before,'reject keeps full document');
- assert.deepEqual(structuredClone([h.render().undoHistory,h.render().redoHistory]),stacks,'reject keeps full nonempty stacks');
+ if(command==='regenerateLastRegion'){
+  assert.ok(h.render().pendingRegen);
+  h.render().finishPendingRegeneration();
+  assert.equal(h.render().generationError,null);
+  assert.deepEqual(dialogs,[]);
+ }else{
+  assert.equal(dialogs.length,1,'R3 deletion warns before losing retained sector');
+  const label=h.render().toponyms[`river:${river.id}`]?.[language]??`${language==='ru'?'Река':'River'} ${river.id}`;
+  assert.ok(dialogs[0].includes(label),'warning identifies affected river');
+  assert.deepEqual(structuredClone(h.render().captureDocument()),before,'reject keeps full document');
+  assert.deepEqual(structuredClone([h.render().undoHistory,h.render().redoHistory]),stacks,'reject keeps full nonempty stacks');
+  h.setWindow({alert(){},confirm:()=>true});h.render()[command]();
+ }
  assert.equal(h.render().pendingRegen,null);
- h.setWindow({alert(){},confirm:()=>true});h.render()[command]();
- if(command==='regenerateLastRegion'){assert.ok(h.render().pendingRegen);h.render().finishPendingRegeneration();assert.equal(h.render().pendingRegen,null);assert.equal(h.render().generationError,null);}
  const after=structuredClone(h.render().captureDocument());assert.notDeepEqual(after,before);
  h.geometry.assertHexcrawlSaveData(h.render().createSaveData());
  h.render().undoMap();assert.deepEqual(structuredClone(h.render().captureDocument()),before);
@@ -451,7 +457,7 @@ test('a new trail crossing a retained small lake is rejected before save and his
   h.render().undoMap();assert.deepEqual(stable(h.render()),before);
   h.render().redoMap();assert.deepEqual(stable(h.render()),before);
 });
-test('regeneration confirms checkpoint and replacement losses together',async()=>{
+test('regeneration is immediate and checkpoint replacement losses can be undone together',async()=>{
   const {h}=setup(42), app=()=>h.render();
   await load(h,JSON.parse(fs.readFileSync(new URL('./fixtures/e6-water-editor.json',import.meta.url))));
   assert.ok(app().chooseKnaveProfile(true));
@@ -481,36 +487,25 @@ test('regeneration confirms checkpoint and replacement losses together',async()=
     .filter(hasFullOneMileSupport).map(row=>key(row.cell)));
   app().setGenSizeCategory('tract');
   const before=stable(app()), stacks=structuredClone([app().undoHistory,app().redoHistory]);
-  for(const accept of [false,true]){
-    const prompts=[];
-    h.setWindow({confirm:message=>{prompts.push(message);return accept;}});
-    app().regenerateLastRegion();
-    app().finishPendingRegeneration();
-    assert.equal(prompts.length,1);
-    assert.match(prompts[0],/Knave/);
-    assert.match(prompts[0],/авторские названия точек в последнем регионе/);
-    assert.doesNotMatch(prompts[0],/Река 1/);
-    assert.doesNotMatch(prompts[0],/малые озёра/);
-    if(!accept){
-      assert.deepEqual(stable(app()),before);
-      assert.deepEqual(structuredClone([app().undoHistory,app().redoHistory]),stacks);
-    }else{
-      const after=stable(app());
-      assert.ok(!after.map.rivers.some(river => river.id === 1),'reroll does not restore the deleted exterior river');
-      const remaining=new Set(after.map.physicalGrid.smallLakes.lakes.map(lake=>lake.id));
-      const lost=before.map.physicalGrid.smallLakes.lakes.filter(lake=>!remaining.has(lake.id));
-      assert.ok(lost.length>0);
-      const previous=before.map.physicalGrid.smallLakes;
-      assert.ok(previous.lakes.every(lake=>lake.id!==17&&lake.id!==19),'fixture lakes were deleted before regeneration');
-      const created=after.map.physicalGrid.smallLakes.lakes.filter(lake=>lake.id>=previous.nextId);
-      assert.ok(created.length>0,'newly covered area still receives lakes');
-      for(const lake of created)for(const cell of lake.cells){
-        assert.ok(!oldCoverage.has(key(cell)),'regeneration rolled an already covered cell '+key(cell));
-      }
-      assert.equal(app().undoHistory.length,stacks[0].length+1);
-      assertUndoRedo(h,before,after);
-    }
+  const prompts=[];
+  h.setWindow({confirm:message=>{prompts.push(message);return false;}});
+  app().regenerateLastRegion();
+  app().finishPendingRegeneration();
+  assert.deepEqual(prompts,[]);
+  const after=stable(app());
+  assert.ok(!after.map.rivers.some(river => river.id === 1),'reroll does not restore the deleted exterior river');
+  const remaining=new Set(after.map.physicalGrid.smallLakes.lakes.map(lake=>lake.id));
+  const lost=before.map.physicalGrid.smallLakes.lakes.filter(lake=>!remaining.has(lake.id));
+  assert.ok(lost.length>0);
+  const previous=before.map.physicalGrid.smallLakes;
+  assert.ok(previous.lakes.every(lake=>lake.id!==17&&lake.id!==19),'fixture lakes were deleted before regeneration');
+  const created=after.map.physicalGrid.smallLakes.lakes.filter(lake=>lake.id>=previous.nextId);
+  assert.ok(created.length>0,'newly covered area still receives lakes');
+  for(const lake of created)for(const cell of lake.cells){
+    assert.ok(!oldCoverage.has(key(cell)),'regeneration rolled an already covered cell '+key(cell));
   }
+  assert.equal(app().undoHistory.length,stacks[0].length+1);
+  assertUndoRedo(h,before,after);
 });
 test('restoring a region checkpoint automatically removes lakes conflicting with the restored paths',async()=>{
   const {h,alerts}=setup();
@@ -1485,20 +1480,11 @@ test('Classic reroll protects a moved named point by its current region', async 
     assert.equal(app().finishPoiDraft(), true);
     const before = stable(app());
 
-    if (!outward) {
-      const history = serial([app().undoHistory,app().redoHistory]);
-      const prompts = [];
-      h.setWindow({confirm: message => { prompts.push(message); return false; }});
-      app().regenerateLastRegion();
-      app().finishPendingRegeneration();
-      assert.equal(prompts.length, 1);
-      assert.match(prompts[0], /авторские названия точек в последнем регионе \(1\)/);
-      assert.deepEqual(stable(app()), before);
-      assert.deepEqual(serial([app().undoHistory,app().redoHistory]), history);
-    }
-    h.setWindow({confirm: () => true});
+    const prompts = [];
+    h.setWindow({confirm: message => { prompts.push(message); return false; }});
     app().regenerateLastRegion();
     app().finishPendingRegeneration();
+    assert.deepEqual(prompts, []);
     const after = stable(app());
     assert.equal(app().generationError, null);
     assert.notDeepEqual(after.map.regions.at(-1), before.map.regions.at(-1));
