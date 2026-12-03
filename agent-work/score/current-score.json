@@ -4,8 +4,8 @@
   "levels": {
     "L1": {
       "acceptance_ref": "agent-work/research/acceptance/L1-PR509/ledger.json",
-      "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-      "points": 214.86468985395254,
+      "release_sha": "33200307dc420073663916f02db59dd684916fb8",
+      "points": 216.26976073898933,
       "maximum": 1000,
       "criterion_release_overrides": {
         "S01-C04": "94f24f6d337a0816aeb4a1ed8a9f1c7ed06d4390",
@@ -18,11 +18,11 @@
         "S02-C04": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
         "S02-C05": "b1b8c1b38f6e7616a68120cd6923af73da13a8a9",
         "S01-C02": "94f24f6d337a0816aeb4a1ed8a9f1c7ed06d4390",
-        "S01-C03": "b887422b6b05663124f0ce431953f863350e4a86",
+        "S01-C03": "33200307dc420073663916f02db59dd684916fb8",
         "S03-C01": "3858b059ec940cc77c63b99c29ca17825268ab38",
         "S03-C02": "91a2457dc9d774c983f520dad241848fd8693268",
         "S05-C03": "a4184a601fd045f326d0dc81164d8dc0322f2456",
-        "S01-C01": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
+        "S01-C01": "33200307dc420073663916f02db59dd684916fb8",
         "S03-C04": "3858b059ec940cc77c63b99c29ca17825268ab38"
       },
       "game_block_ref": "agent-work/research/acceptance/L1-PR509/ledger.json#game_block",
@@ -227,6 +227,156 @@
               "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
             }
           ]
+        },
+        {
+          "task_id": "HX-BL-064",
+          "stage_id": "CLASSIC-COASTAL-SEA-F2.1",
+          "pr": 531,
+          "model_version": "1.3-rc8",
+          "level": "L1",
+          "status": "completed",
+          "score_update_status": "completed",
+          "verified_by": "reviewer",
+          "verified_at": "2026-12-03T21:32:52Z",
+          "accepted_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+          "release_sha": "33200307dc420073663916f02db59dd684916fb8",
+          "release_tree_sha": "779a78ed2521394019eb53bb34051dc77b8256d0",
+          "site_source_sha": "fc66fe4281a89c7d083a75e2559571a92e0d7d66",
+          "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ec7e6c071a888191b64384c1a859d91a",
+          "site_version_number": 8,
+          "site_deployment_id": "appgdep_6b11df053a4c819198c320f4bce718f9",
+          "published_at": "2026-12-03T21:28:50.493599+00:00",
+          "publication_ref": "https://app.hexcrawl.ru/",
+          "provider_archive_hash": "sha256:5be7dabd22c85935b1426f14fa0db74440d19b7958d0d56f49df835bf2ad6f90",
+          "provider_archive_file_count": 209,
+          "prior_acceptance_ref": "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/score-assessment.json",
+          "publication_evidence_ref": "agent-work/evidence/HX-BL-064/release-PR531/production.json",
+          "verification_ref": "agent-work/evidence/HX-BL-064/release-PR531/verification.json",
+          "assessment_ref": "agent-work/evidence/HX-BL-064/release-PR531/score-assessment.json",
+          "result_ref": "agent-work/results/20261203T212452Z-reviewer-HX064-PR531-score.json",
+          "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+          "level_totals": {
+            "L1": {
+              "before": 214.86468985395254,
+              "after": 216.26976073898933,
+              "delta": 1.4050708850367843
+            },
+            "L2": {
+              "before": null,
+              "after": null,
+              "delta": null
+            },
+            "L3": {
+              "before": null,
+              "after": null,
+              "delta": null
+            }
+          },
+          "l1_before": 214.86468985395254,
+          "l1_after": 216.26976073898933,
+          "delta": 1.4050708850367843,
+          "confirmed_increment": 1.4050708850367843,
+          "criterion_ids": [
+            "S01-C01",
+            "S01-C03"
+          ],
+          "criteria": [
+            {
+              "criterion_id": "S01-C01",
+              "row_id": "REG-06",
+              "grade_before": "unsupported",
+              "grade_after": "complete",
+              "points_before": 0,
+              "points_after": 0.7514761137949543,
+              "delta": 0.7514761137949543,
+              "rule_ref": "agent-work/score/rules/S01-C01.md",
+              "method": "Прибрежный ход строит отделённый проливом остров и сохраняет прежнюю карту. Обе ветви от островной кромки действуют.",
+              "evidence": [
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+                "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+                "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
+              ],
+              "level": "L1",
+              "l1_delta": 0.7514761137949543,
+              "source_ref": "agent-work/score/rules/S01-C01.md"
+            },
+            {
+              "criterion_id": "S01-C03",
+              "row_id": "WAT-02",
+              "grade_before": "partial (25%)",
+              "grade_after": "partial (50%)",
+              "points_before": 0.6535947712418301,
+              "points_after": 1.3071895424836601,
+              "delta": 0.6535947712418301,
+              "rule_ref": "agent-work/score/rules/S01-C03.md",
+              "method": "К уже принятому ручному сценарию добавляется одна автоматическая четверть.",
+              "evidence": [
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+                "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+                "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
+              ],
+              "scenario": "Прибрежные острова",
+              "scenario_points_before": 0,
+              "scenario_points_after": 0.6535947712418301,
+              "level": "L1",
+              "l1_delta": 0.6535947712418301,
+              "source_ref": "agent-work/score/rules/S01-C03.md"
+            },
+            {
+              "criterion_id": "S01-C01",
+              "row_id": "REG-07",
+              "grade_before": "complete",
+              "grade_after": "complete",
+              "points_before": 0.4294149221685453,
+              "points_after": 0.4294149221685453,
+              "delta": 0,
+              "rule_ref": "agent-work/score/rules/S01-C01.md",
+              "method": "Импорт сохраняет границу и штатное чтение озера.",
+              "evidence": [
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+                "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+                "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
+              ],
+              "level": "L1",
+              "l1_delta": 0,
+              "source_ref": "agent-work/score/rules/S01-C01.md"
+            },
+            {
+              "criterion_id": "S01-C03",
+              "row_id": "WAT-06",
+              "grade_before": "complete",
+              "grade_after": "complete",
+              "points_before": 1.7429193899782136,
+              "points_after": 1.7429193899782136,
+              "delta": 0,
+              "rule_ref": "agent-work/score/rules/S01-C03.md",
+              "method": "Экспорт, загрузка и история сохраняют принятую воду и остров.",
+              "evidence": [
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+                "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+                "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+                "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+                "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
+              ],
+              "level": "L1",
+              "l1_delta": 0,
+              "source_ref": "agent-work/score/rules/S01-C03.md"
+            }
+          ],
+          "limitations": [
+            "Only the accepted coastal-island scenario was added to WAT-02. Open-ocean archipelago and Great Lake remain outside PR 531.",
+            "Coastal deletion and Undo/Redo are score-neutral."
+          ]
         }
       ]
     },
@@ -382,37 +532,37 @@
   },
   "historical_snapshot": "agent-work/score/archive/current-score-1.2-PR511.json",
   "last_release_review": {
-    "task_id": "HX-BL-069",
-    "stage_id": "CLASSIC-REROLL-F1",
-    "pr": 528,
+    "task_id": "HX-BL-064",
+    "stage_id": "CLASSIC-COASTAL-SEA-F2.1",
+    "pr": 531,
     "model_version": "1.3-rc8",
     "level": "L1",
     "status": "completed",
     "score_update_status": "completed",
     "verified_by": "reviewer",
-    "verified_at": "2026-12-03T05:45:38.864Z",
-    "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
-    "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-    "release_tree_sha": "a3e6aebd343e1988244963ad4dce33137bcebd24",
-    "site_source_sha": "7dabacfce609feb96aedfd53f3c35921786c34da",
-    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ba018b5d4f508191bb3deee88858509c",
-    "site_version_number": 7,
-    "site_deployment_id": "appgdep_6b10ff6a36588191aba0d9ff40808078",
-    "published_at": "2026-12-03T05:34:46.434815+00:00",
+    "verified_at": "2026-12-03T21:32:52Z",
+    "accepted_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+    "release_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "release_tree_sha": "779a78ed2521394019eb53bb34051dc77b8256d0",
+    "site_source_sha": "fc66fe4281a89c7d083a75e2559571a92e0d7d66",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ec7e6c071a888191b64384c1a859d91a",
+    "site_version_number": 8,
+    "site_deployment_id": "appgdep_6b11df053a4c819198c320f4bce718f9",
+    "published_at": "2026-12-03T21:28:50.493599+00:00",
     "publication_ref": "https://app.hexcrawl.ru/",
-    "provider_archive_hash": "sha256:2b6a8ecdc3b22633ccdbd8169c6302076b52407717909c939574eff18f0d34ea",
+    "provider_archive_hash": "sha256:5be7dabd22c85935b1426f14fa0db74440d19b7958d0d56f49df835bf2ad6f90",
     "provider_archive_file_count": 209,
-    "prior_acceptance_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
-    "publication_evidence_ref": "agent-work/evidence/HX-BL-069/review/3a76110/production.json",
-    "verification_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json",
-    "assessment_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-assessment.json",
-    "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
-    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+    "prior_acceptance_ref": "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/score-assessment.json",
+    "publication_evidence_ref": "agent-work/evidence/HX-BL-064/release-PR531/production.json",
+    "verification_ref": "agent-work/evidence/HX-BL-064/release-PR531/verification.json",
+    "assessment_ref": "agent-work/evidence/HX-BL-064/release-PR531/score-assessment.json",
+    "result_ref": "agent-work/results/20261203T212452Z-reviewer-HX064-PR531-score.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
     "level_totals": {
       "L1": {
-        "before": 212.79061577987846,
-        "after": 214.86468985395254,
-        "delta": 2.074074074074074
+        "before": 214.86468985395254,
+        "after": 216.26976073898933,
+        "delta": 1.4050708850367843
       },
       "L2": {
         "before": null,
@@ -425,78 +575,110 @@
         "delta": null
       }
     },
-    "l1_before": 212.79061577987846,
-    "l1_after": 214.86468985395254,
-    "delta": 2.074074074074074,
-    "confirmed_increment": 2.074074074074074,
+    "l1_before": 214.86468985395254,
+    "l1_after": 216.26976073898933,
+    "delta": 1.4050708850367843,
+    "confirmed_increment": 1.4050708850367843,
     "criterion_ids": [
-      "S02-C01",
-      "S03-C02"
+      "S01-C01",
+      "S01-C03"
     ],
     "criteria": [
       {
-        "criterion_id": "S02-C01",
-        "row_id": "SEED-07",
-        "level": "L1",
+        "criterion_id": "S01-C01",
+        "row_id": "REG-06",
         "grade_before": "unsupported",
         "grade_after": "complete",
         "points_before": 0,
-        "points_after": 10,
-        "max_points": 10,
-        "delta": 1.4814814814814814,
-        "l1_delta": 1.4814814814814814,
-        "source_ref": "agent-work/score/rules/S02-C01.md",
+        "points_after": 0.7514761137949543,
+        "delta": 0.7514761137949543,
+        "rule_ref": "agent-work/score/rules/S01-C01.md",
+        "method": "Прибрежный ход строит отделённый проливом остров и сохраняет прежнюю карту. Обе ветви от островной кромки действуют.",
         "evidence": [
-          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
-          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
-          "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+          "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+          "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
         ],
-        "before": {
-          "grade": "unsupported",
-          "points": 13.333333333333332,
-          "accepted_weight": 27
-        },
-        "after": {
-          "grade": "complete",
-          "points": 14.814814814814813,
-          "accepted_weight": 30
-        },
-        "row_delta": 10,
-        "maximum_weight": 30,
-        "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+        "level": "L1",
+        "l1_delta": 0.7514761137949543,
+        "source_ref": "agent-work/score/rules/S01-C01.md"
       },
       {
-        "criterion_id": "S03-C02",
-        "row_id": "RER-16",
-        "level": "L1",
-        "grade_before": "partial",
-        "grade_after": "complete",
-        "points_before": 1.2,
-        "points_after": 2.4,
-        "max_points": 2.4,
-        "delta": 0.5925925925925926,
-        "l1_delta": 0.5925925925925926,
-        "source_ref": "agent-work/score/rules/S03-C02.md",
+        "criterion_id": "S01-C03",
+        "row_id": "WAT-02",
+        "grade_before": "partial (25%)",
+        "grade_after": "partial (50%)",
+        "points_before": 0.6535947712418301,
+        "points_after": 1.3071895424836601,
+        "delta": 0.6535947712418301,
+        "rule_ref": "agent-work/score/rules/S01-C03.md",
+        "method": "К уже принятому ручному сценарию добавляется одна автоматическая четверть.",
         "evidence": [
-          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
-          "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
-          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
-          "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+          "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+          "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
         ],
-        "before": {
-          "grade": "partial",
-          "points": 0.5925925925925926,
-          "accepted_weight": 1.2
-        },
-        "after": {
-          "grade": "complete",
-          "points": 1.1851851851851851,
-          "accepted_weight": 2.4
-        },
-        "row_delta": 1.2,
-        "maximum_weight": 45,
-        "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+        "scenario": "Прибрежные острова",
+        "scenario_points_before": 0,
+        "scenario_points_after": 0.6535947712418301,
+        "level": "L1",
+        "l1_delta": 0.6535947712418301,
+        "source_ref": "agent-work/score/rules/S01-C03.md"
+      },
+      {
+        "criterion_id": "S01-C01",
+        "row_id": "REG-07",
+        "grade_before": "complete",
+        "grade_after": "complete",
+        "points_before": 0.4294149221685453,
+        "points_after": 0.4294149221685453,
+        "delta": 0,
+        "rule_ref": "agent-work/score/rules/S01-C01.md",
+        "method": "Импорт сохраняет границу и штатное чтение озера.",
+        "evidence": [
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+          "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+          "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
+        ],
+        "level": "L1",
+        "l1_delta": 0,
+        "source_ref": "agent-work/score/rules/S01-C01.md"
+      },
+      {
+        "criterion_id": "S01-C03",
+        "row_id": "WAT-06",
+        "grade_before": "complete",
+        "grade_after": "complete",
+        "points_before": 1.7429193899782136,
+        "points_after": 1.7429193899782136,
+        "delta": 0,
+        "rule_ref": "agent-work/score/rules/S01-C03.md",
+        "method": "Экспорт, загрузка и история сохраняют принятую воду и остров.",
+        "evidence": [
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+          "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+          "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+          "agent-work/evidence/HX-BL-064/release-PR531/verification.json"
+        ],
+        "level": "L1",
+        "l1_delta": 0,
+        "source_ref": "agent-work/score/rules/S01-C03.md"
       }
+    ],
+    "limitations": [
+      "Only the accepted coastal-island scenario was added to WAT-02. Open-ocean archipelago and Great Lake remain outside PR 531.",
+      "Coastal deletion and Undo/Redo are score-neutral."
     ]
   }
 }
