@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "В PR №531 на 3da68b2 добавить необязательную островную сушу и обычные Classic POI на новых прибрежных гексах. Проверить остров на краю, обычный сухопутный рост и целостность сохранений.",
+  "next_step": "После CI PR №530 на b24300d обработать его результат. При успехе вынести присоединение прежних русел и проверить прямой вызов и интеграцию с PR №529.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 2.074074074074074,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-064",
+  "next_task_id": "HX-BL-071",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T06:02:27.818Z",
+      "checked_at": "2026-12-03T06:17:31.145Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T06:16:53.052Z",
+      "checked_at": "2026-12-03T06:21:21.790Z",
       "is_enabled": true,
       "error": null
     },
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-programmer-HX064-coast-first-060210.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX071-cycle-fix-060210.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coast-first-060210-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-cycle-fix-060210-continue.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23430,23 +23430,29 @@
         "role": "programmer",
         "result_ref": "agent-work/results/2026-12-03-programmer-HX064-coast-first-060210.json",
         "result_sha": "29a48834502cbfc0adf0a6a9c493e7eba70217ec"
+      },
+      {
+        "task_id": "HX-BL-071",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX071-cycle-fix-060210.json",
+        "result_sha": "6006cbc45741abff32e180fd6e05600fd6e27ed2"
       }
     ],
     "next": {
-      "task_id": "HX-BL-064",
+      "task_id": "HX-BL-071",
       "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coast-first-060210-continue.json",
-      "step": "В PR №531 на 3da68b2 добавить необязательную островную сушу и обычные Classic POI на новых прибрежных гексах. Проверить остров на краю, обычный сухопутный рост и целостность сохранений."
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-cycle-fix-060210-continue.json",
+      "step": "После CI PR №530 на b24300d обработать его результат. При успехе вынести присоединение прежних русел и проверить прямой вызов и интеграцию с PR №529."
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T06:02:27.818Z",
+        "checked_at": "2026-12-03T06:17:31.145Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T06:16:53.052Z",
+        "checked_at": "2026-12-03T06:21:21.790Z",
         "is_enabled": true,
         "error": null
       },
@@ -23851,26 +23857,5 @@
     "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX068-great-lake-F1-programmer.json",
     "completed_at": "2026-12-03T05:52:39.903Z"
   },
-  "latest_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-071",
-    "role": "programmer",
-    "stage_id": "CORE03-browser-cycle-fix",
-    "stage": "Исправить отказ RIV-016 в браузерном прогоне PR №530",
-    "run_id": "2026-12-03-programmer-HX071-cycle-fix-060210",
-    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "head_sha": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
-    "branch": "agent/hx071-classic-biome-river-f1",
-    "pr": 530,
-    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-new-channel-050133-continue.json",
-    "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
-    "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
-    "generation": 1830,
-    "acquired_at": "2026-12-03T06:17:35.296Z",
-    "heartbeat_at": "2026-12-03T06:17:35.296Z",
-    "dispatch_started_at": "2026-12-03T06:02:10Z",
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX071-cycle-fix-060210.json",
-    "status": "active",
-    "execution_running": true
-  }
+  "latest_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json"
 }
