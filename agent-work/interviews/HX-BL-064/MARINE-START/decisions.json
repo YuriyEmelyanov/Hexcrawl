@@ -3,12 +3,13 @@
   "stage_id": "MARINE-START",
   "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D3.md",
   "draft_spec_version": "D3",
-  "interview_status": "awaiting_owner_answers",
-  "interview_completed": false,
+  "interview_status": "interview_completed",
+  "interview_completed": true,
   "round_refs": [
     "agent-work/interviews/HX-BL-064/MARINE-START/round-001.json",
     "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
-    "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json"
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-004.json"
   ],
   "confirmed_decisions": [
     {
@@ -65,12 +66,7 @@
     "На JSON-повторе и Undo/Redo совпадают карта и координаты точек роста. PNG отображает акваторию. Сухопутный старт и выбор озера сохраняются.",
     "Остров за проливом и архипелаг — следующие самостоятельные этапы родительской задачи."
   ],
-  "open_question_ids": [
-    "MARINE-Q10",
-    "MARINE-Q01",
-    "MARINE-Q05",
-    "MARINE-Q06"
-  ],
+  "open_question_ids": [],
   "owner_answers": [
     {
       "question_id": "MARINE-Q03",
@@ -170,6 +166,34 @@
         "D3-AC04"
       ],
       "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q01",
+      "owner_quote": "Море Q01. Клик на морском гексе запускает морской рост. Там вариантов нет.\nКлик по гексу кандидату не касающемуся берега запускает морской ромт",
+      "interpretation": "На карте с берегом клик по свободному прибрежному морскому кандидату без общей стороны с существующей сушей запускает морской рост. Клик по кандидату с общей стороной с берегом по штатным правилам запускает сухопутный рост. У одного гекса-кандидата одно действие.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q05",
+      "owner_quote": "Море Q05. См ответ выше. С моря мы пока не начинаем.",
+      "interpretation": "При открытии карты действия кандидатов вновь определяет её география. Морское продолжение доступно из готовой карты с берегом.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q06",
+      "owner_quote": "Море Q06. Точки интереса только в прибрежной воде. Как обычно. В глубоком море нет точек интереса.",
+      "interpretation": "Использовать обычные правила генерации водных точек Classic на прибрежных морских гексах. Глубокие морские гексы пусты в новом результате генерации. Для островной суши действуют отдельные обычные правила Classic.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q10",
+      "owner_quote": "Море Q10 может.",
+      "interpretation": "Новый остров может образоваться на внешней кромке созданной карты. На построенных гексах он отделён от другой суши морем. От края острова доступно обычное сухопутное продолжение.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
     }
   ],
   "decisions": [
@@ -258,12 +282,12 @@
     }
   ],
   "ui_preview_pending": true,
-  "ui_preview_owner": "business_analyst",
-  "ready_for_development": false,
-  "next_role": "business_analyst",
+  "ui_preview_owner": "programmer",
+  "ready_for_development": true,
+  "next_role": "programmer",
   "next_role_after_answers": "business_analyst",
-  "next_step": "После VTT сверить оставшиеся развилки Q10/Q01/Q05/Q06, затем включить принятые решения Q07/Q08/Q11 в чистовую спецификацию.",
-  "updated_at": "2026-12-02T21:07:44.390Z",
+  "next_step": "Реализовать прибрежный рост Classic по F1. Первый проход на береговой карте seed 42 — морской клик (2,3) и сухопутный клик (4,1), затем острова, водные POI и сохранение.",
+  "updated_at": "2026-12-03T05:36:32.494Z",
   "ui_preview_status": "presented_proposal",
   "ui_preview": {
     "version": "D1.1-ui",
@@ -293,5 +317,7 @@
   ],
   "draft_spec_blob_sha": "9ef9f7e44d1db03ae6ee6a4df4c33d80519e6036",
   "current_draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
-  "latest_owner_decision_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+  "latest_owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+  "final_spec_version": "F1"
 }
