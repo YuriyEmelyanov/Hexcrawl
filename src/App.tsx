@@ -3027,6 +3027,135 @@ function classifySeaFrontier(
   return { deep, marine, land };
 }
 
+function chooseCoastalIsland(
+  water: ReadonlySet<string>,
+  marineAnchor: AxialHex,
+  oldLand: ReadonlySet<string>,
+  rng: RandomStreams
+): AxialHex[] {
+  const anchorKey = hexKey(marineAnchor);
+  const minSize = REGION_SIZE_CATEGORY_RANGES.locality[0];
+  const eligible = [...water].filter(key => key !== anchorKey && !hasDrySideNeighbor(parseHexKey(key), oldLand));
+  if (water.size < 2 * minSize || eligible.length < minSize || rng.geography() >= 1 / 3) return [];
+  const target = Math.min(rollRegionSizeInCategory('locality', rng), eligible.length);
+  const eligibleKeys = new Set(eligible);
+
+  for (const start of shuffleArray(eligible, rng)) {
+    const sea = new Set(water);
+    const island = new Set<string>();
+    const frontier = new Set([start]);
+    while (frontier.size && island.size < target) {
+      const key = randomFrom([...frontier], rng);
+      frontier.delete(key);
+      sea.delete(key);
+      if (getConnectedSeaComponent([anchorKey], sea).size !== sea.size) {
+        sea.add(key);
+        continue;
+      }
+      island.add(key);
+      for (const neighbor of getHexNeighbors(parseHexKey(key))) {
+        const neighborKey = hexKey(neighbor);
+        if (sea.has(neighborKey) && eligibleKeys.has(neighborKey)) frontier.add(neighborKey);
+      }
+    }
+    if (island.size >= minSize) return [...island].map(parseHexKey);
+  }
+  return [];
+}
+
+function prepareClassicIsland(
+  before: MapSnapshot,
+  ocean: Map<string, HexTerrainData>,
+  hexes: AxialHex[],
+  generation: GenerationState
+) {
+  if (!hexes.length) return null;
+  const rng = streamsFor(generation);
+  const id = nextRegionId(before.regions);
+  const biomeLandType = chooseCoastalAwareLandType(true, rng);
+  const biomeId = chooseBiomeId(biomeLandType, [], id, undefined, rng).biomeId;
+  if (!biomeId) return null;
+  const biome = BIOMES[biomeId];
+  const centerHex = chooseRegionCenter(hexes, rng);
+  const size = getRegionSizeCategory(hexes.length);
+  const islandKeys = new Set(hexes.map(hexKey));
+  const oceanAroundIsland = new Map<string, HexTerrainData>();
+  for (const hex of hexes) {
+    for (const neighbor of getHexNeighbors(hex)) {
+      const key = hexKey(neighbor), terrain = ocean.get(key);
+      if (!islandKeys.has(key) && terrain?.terrainOverride === 'sea') oceanAroundIsland.set(key, terrain);
+    }
+  }
+  const lakePlan = assignLakesForRegion(hexes, centerHex, before.nextLakeId, biomeId, rng);
+  const touchesExistingWater = (key: string) => getHexNeighbors(parseHexKey(key)).some(neighbor => {
+    const neighborKey = hexKey(neighbor);
+    return oceanAroundIsland.has(neighborKey) || before.hexTerrainByKey.get(neighborKey)?.terrainOverride === 'lake';
+  });
+  const lakeIdsAtShore = new Set([...lakePlan.lakesByHex]
+    .filter(([key]) => touchesExistingWater(key)).map(([, terrain]) => terrain.lakeId));
+  const localTerrain = new Map([...oceanAroundIsland, ...[...lakePlan.lakesByHex].filter(([, terrain]) => !lakeIdsAtShore.has(terrain.lakeId))]);
+  const region: Region = {
+    id, hexes, centerHex, anchorHex: hexes[0], targetSize: hexes.length, finalSize: hexes.length,
+    ...size, generationMode: 'classic', isCoastal: true, biomeLandType, biomeId,
+    heightLevel: biome.heightLevel, biomeLabel: biome.label, biomePrimaryEmoji: biome.primaryEmoji,
+    biomeSecondaryEmojis: [...biome.secondaryEmojis], biomeEmojiLabel: biome.primaryEmoji + biome.secondaryEmojis.join(''),
+    centralPoiKind: assignCentralPoiKindForRegion(biomeLandType, size.sizeCategory, rng),
+    pointsOfInterest: []
+  };
+
+  // Isolate the ordinary river and road generators from the accepted map.
+  // An island has no inherited junctions, inland roads or pending river ends.
+  const occupied = new Set([...actualHexKeys(before), ...ocean.keys()]);
+  const candidates = getCandidateHexes(hexes, occupied);
+  const generated = generateRiverForRegion(region, [region], [], candidates, localTerrain, rng);
+  if (!generated.success) return null;
+  const seaKeys = getSeaHexKeys(localTerrain);
+  const trimmed = trimRiverSourcesOffExistingSea(generated.rivers, [], getSeaVertexKeysFromSeaKeys(seaKeys));
+  const completed = completeRegionRiverEnds(trimmed, [], region, [region], candidates, localTerrain);
+  if (!completed.success || getRiverSeaHeightViolation(completed.rivers, seaKeys) || !validateRiverCycleSafety(completed.rivers).valid) return null;
+  if (completed.rivers.length < getMinimumMountainRiverCountForRegion(region)) return null;
+  // A lake can reach unexplored land, but must stay on the island and
+  // separate from the existing water. Isolated solver IDs are local.
+  const lakeIds = new Map<number, number>();
+  let nextLakeId = before.nextLakeId;
+  for (const [key, terrain] of completed.terrain) {
+    if (terrain.terrainOverride === 'sea' && !oceanAroundIsland.has(key)) return null;
+    if (terrain.terrainOverride !== 'lake') continue;
+    if (!islandKeys.has(key) || touchesExistingWater(key) || terrain.lakeId === undefined) return null;
+    if (!lakeIds.has(terrain.lakeId)) lakeIds.set(terrain.lakeId, nextLakeId++);
+  }
+  const dry = dryRegionHexKeys(hexes, completed.terrain);
+  if (getConnectedSeaComponent([hexKey(centerHex)], dry).size !== dry.size) return null;
+
+  const withPoi = { ...region, pointsOfInterest: assignPointsOfInterestForRegion(hexes, centerHex, completed.terrain, rng) };
+  const islandRivers = reserveGeneratedRiverIds([], completed.rivers, before.nextRiverId);
+  const roadPlan = generateRoadsForRegion({
+    region: withPoi, regions: [], roads: [], rivers: islandRivers.rivers,
+    hexTerrainByKey: completed.terrain, nextRoadId: before.nextRoadId, candidateHexes: candidates
+  }, rng);
+  // The region may touch future land candidates at the map edge. Keep only
+  // roads supported by this island's accepted dry terrain.
+  const roads = roadPlan.roads.filter(road => road.segments.every(segment => dry.has(hexKey(segment.from)) && dry.has(hexKey(segment.to))));
+  const island = assignWoodlandStyle({
+    ...withPoi,
+    pointOfInterestKinds: assignPoiKindsForRegion({ region: withPoi, roads, rivers: islandRivers.rivers, hexTerrainByKey: completed.terrain }, rng)
+  }, before.regions, before.biomeOverrideByHexKey);
+  const hexTerrainByKey = new Map(ocean);
+  for (const key of islandKeys) {
+    const terrain = completed.terrain.get(key);
+    if (terrain?.terrainOverride === 'lake') hexTerrainByKey.set(key, { ...terrain, lakeId: lakeIds.get(terrain.lakeId!) });
+    else hexTerrainByKey.delete(key);
+  }
+  const regions = [...before.regions, island];
+  const rivers = [...before.rivers, ...islandRivers.rivers];
+  return {
+    regions, rivers, roads: [...before.roads, ...roads], hexTerrainByKey,
+    crossings: [...before.crossings, ...reconcileRiverCrossings(roads, islandRivers.rivers, [island], [], rng)],
+    nextRiverId: islandRivers.nextRiverId, nextLakeId, nextRoadId: roadPlan.nextRoadId,
+    toponyms: synchronizeToponyms(before.toponyms, getToponymEntities(regions, rivers, hexTerrainByKey), before.toponymSeed)
+  };
+}
+
 function prepareCoastalGrowth(
   before: MapSnapshot,
   anchor: AxialHex,
@@ -3068,18 +3197,36 @@ function prepareCoastalGrowth(
   }
   if (additions.size < min) return null;
 
-  const hexTerrainByKey = new Map(before.hexTerrainByKey);
-  for (const key of additions) hexTerrainByKey.set(key, { terrainOverride: 'sea' });
+  const ocean = new Map(before.hexTerrainByKey);
+  for (const key of additions) ocean.set(key, { terrainOverride: 'sea' });
+  const oldLand = before.regions.flatMap(region => region.hexes);
+  const islandShape = chooseCoastalIsland(additions, anchor, dryRegionHexKeys(oldLand, before.hexTerrainByKey), rng);
+  const islandGeneration = cloneGenerationState(generation);
+  let island: ReturnType<typeof prepareClassicIsland> = null;
+  // Try ordinary island contents with a small, fixed retry budget. Failed
+  // trials affect neither existing features nor the all-water result.
+  for (let attempt = 0; attempt < 3 && islandShape.length && !island; attempt++) {
+    island = prepareClassicIsland(before, ocean, islandShape, islandGeneration);
+  }
+  const hexTerrainByKey = island?.hexTerrainByKey ?? ocean;
+  const regions = island?.regions ?? before.regions;
   const sea = prepareSeaIdentity(before, hexTerrainByKey);
   if (sea.choices.length || sea.removedSeaIds.length) return null;
-  const dry = dryRegionHexKeys(before.regions.flatMap(region => region.hexes), hexTerrainByKey);
-  const newCoastalSea = [...additions].filter(key => hasDrySideNeighbor(parseHexKey(key), dry));
+  const dry = dryRegionHexKeys(regions.flatMap(region => region.hexes), hexTerrainByKey);
+  const newWater = [...additions].filter(key => {
+    const surface = hexTerrainByKey.get(key)?.terrainOverride;
+    return surface === 'lake' || surface === 'sea' && hasDrySideNeighbor(parseHexKey(key), dry);
+  });
+  const finalGeneration = island ? islandGeneration : generation;
   const waterPoiByKey = assignWaterPoiLayer(
-    before.waterPoiByKey, before.regions, hexTerrainByKey, newCoastalSea, 'classic', rng
+    before.waterPoiByKey, regions, hexTerrainByKey, newWater, 'classic', streamsFor(finalGeneration)
   );
+  const candidateHexes = island
+    ? getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()))
+    : before.candidateHexes.filter(hex => !additions.has(hexKey(hex)));
   const map = {
-    ...before, generation, hexTerrainByKey, waterPoiByKey, seas: sea.seas, nextSeaId: sea.nextSeaId,
-    candidateHexes: before.candidateHexes.filter(hex => !additions.has(hexKey(hex)))
+    ...before, ...island, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
+    seas: sea.seas, nextSeaId: sea.nextSeaId, candidateHexes
   };
   return checkedRiverMap(prepareSourceTransition(before, map));
 }
@@ -15840,9 +15987,13 @@ export function App() {
     try {
       const map = prepareCoastalGrowth(before.map, anchor, genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory);
       if (map) {
-        const after = { ...before, map, selectedHex: anchor };
+        const generationHistory = map.regions.length > before.map.regions.length
+          ? [...before.generationHistory, before.map]
+          : before.generationHistory;
+        const after = { ...before, map, generationHistory, selectedHex: anchor };
         recordTransaction(before, after);
         applyExactMap(map);
+        setHistory(generationHistory);
         setSelectedHex(anchor);
         setEditError(null);
         return;

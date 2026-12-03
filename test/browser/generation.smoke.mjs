@@ -247,6 +247,57 @@ try {
   await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
   assert.deepEqual((await snapshot()).map, pocketBefore.map);
   assert.equal(errors.length, 0, errors.join('\n'));
+  // A marine click can add an island without editing the accepted mainland.
+  const coastalFixture = JSON.parse(await fs.readFile(new URL('../fixtures/classic-coastal-seed42.json', import.meta.url), 'utf8'));
+  coastalFixture.generation.streams.geography = 1429274099;
+  const importCoast = async data => {
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'island.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))
+    });
+    await page.waitForFunction(() => document.querySelector('input[type=file]').value === ''
+      && !document.querySelector('.controls--transfer > button').disabled);
+  };
+  const onCoast = key => page.locator(`polygon.hex[data-hex-key="${key}"]`);
+  await importCoast(coastalFixture);
+  await page.locator('.gen-params select').nth(0).selectOption('auto');
+  const coastBefore = await snapshot();
+  assert.equal(await onCoast('2,3').getAttribute('data-growth-kind'), 'marine');
+  assert.equal(await onCoast('3,3').getAttribute('data-sea-depth'), 'deep');
+  await onCoast('2,3').click();
+  const coastAfter = await snapshot();
+  assert.deepEqual(coastAfter.map.regions.slice(0, -1), coastBefore.map.regions);
+  assert.equal(coastAfter.map.regions.length, coastBefore.map.regions.length + 1);
+  const island = coastAfter.map.regions.at(-1);
+  const originalSea = coastAfter.map.seas.find(sea => sea.id === 12);
+  assert.ok(originalSea.hexKeys.includes('2,3'));
+  assert.deepEqual(coastAfter.map.terrainByHexKey['-3,2'], coastBefore.map.terrainByHexKey['-3,2']);
+  assert.equal(coastAfter.map.waterPoiByHexKey['6,1'], 'lair');
+  assert.equal(await onCoast('6,1').getAttribute('data-sea-depth'), 'coastal');
+  const islandKeys = new Set(island.hexes.map(hex => `${hex.q},${hex.r}`));
+  for (const road of coastAfter.map.roads.slice(coastBefore.map.roads.length)) {
+    for (const {from, to} of road.segments) {
+      assert.ok(islandKeys.has(`${from.q},${from.r}`) && islandKeys.has(`${to.q},${to.r}`));
+    }
+  }
+  assertRiverTermini(coastAfter);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  const coastUndone = await snapshot();
+  assert.deepEqual(coastUndone.map, coastBefore.map);
+  assert.deepEqual(coastUndone.generation, coastBefore.generation);
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+  const coastRedone = await snapshot();
+  assert.deepEqual(coastRedone.map, coastAfter.map);
+  assert.deepEqual(coastRedone.generation, coastAfter.generation);
+  await importCoast(coastAfter);
+  assert.deepEqual((await snapshot()).map, coastAfter.map);
+  assert.equal(await onCoast('7,1').getAttribute('data-growth-kind'), 'land');
+  assert.equal(await onCoast('6,5').getAttribute('data-growth-kind'), 'marine');
+  await onCoast('6,5').click();
+  assert.equal((await snapshot()).map.terrainByHexKey['6,5'].terrainOverride, 'sea');
+  await importCoast(coastAfter);
+  await selectCoast('auto');
+  await onCoast('7,1').click();
+  assert.ok((await snapshot()).map.regions.at(-1).hexes.some(hex => hex.q === 7 && hex.r === 1));
   // Detailed logs and the existing profiler can be enabled independently.
   for (const query of ['?generationDebug=1', '?profile=1']) {
     const probe = await browser.newPage();
