@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T06:03:06.962Z",
+  "updated_at": "2026-12-03T06:16:57.538Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2811,11 +2811,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Реализовать прибрежный рост Classic по F1. Первый проход на береговой карте seed 42 — морской клик (2,3) и сухопутный клик (4,1), затем острова, водные POI и сохранение.",
+      "next_step": "В PR №531 на 3da68b2 добавить необязательную островную сушу и обычные Classic POI на новых прибрежных гексах. Проверить остров на краю, обычный сухопутный рост и целостность сохранений.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-03T05:38:19.764Z",
+      "updated_at": "2026-12-03T06:16:57.538Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2939,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-coastal-growth-F1-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coast-first-060210-continue.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2959,7 +2959,11 @@
       "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
       "final_spec_version": "F1",
       "publication_authorized": false,
-      "ui_preview_responsible": "programmer"
+      "ui_preview_responsible": "programmer",
+      "branch": "agent/hx064-coastal-growth-f1",
+      "pr": 531,
+      "head_sha": "3da68b205c8d95a7342af9457cc884d5ed791bea",
+      "last_result_ref": "agent-work/results/2026-12-03-programmer-HX064-coast-first-060210.json"
     },
     {
       "task_id": "HX-BL-065",
