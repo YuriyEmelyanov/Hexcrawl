@@ -209,7 +209,9 @@
       "known_sea_route_status": "not_implemented",
       "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
       "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
-      "known_river_status": "partial_typed_navigability_not_implemented"
+      "known_river_status": "partial_typed_navigability_not_implemented",
+      "latest_settlement_controller_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
+      "settlement_controller_status": "partial_typed_relation_not_implemented"
     },
     {
       "game_id": "AWN",
@@ -410,7 +412,7 @@
     "new_source_verified_drafts_this_run": 0,
     "source_reviewed_excluded_from_L1": 6
   },
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-river-nav-033607",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-controller-033859",
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "latest_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
   "formalization_status": "second_pass_in_progress",
@@ -459,22 +461,22 @@
   "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
   "latest_continuation_reconciliation_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
   "next_pending_l1_verification": {
-    "operation_id": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
+    "operation_id": "SI-obs-03",
     "disposition": "keep_L1",
     "criterion_ids": [
-      "S06-C01",
-      "S05-C01",
-      "S04-C04"
+      "S01-C03",
+      "S05-C01"
     ],
-    "action": "Назначить контролирующую фракцию F3 только приморскому поселению A, сохранив B→F2 и адреса обоих портов.",
-    "inputs": "Два адресуемых поселения A/B; фракции F1/F2/F3.",
-    "expected_output": "После save/reopen A→F3, B→F2; география и адреса неизменны.",
-    "current_status": "partial",
-    "observed": "Текст F1→F3 у A сохранялся, B и адреса не менялись.",
-    "gap": "Типизированная ссылка settlementId→factionId не подтверждена; заметка не засчитывается.",
-    "completion_condition": "На точном SHA установить наличие или отсутствие структурной ссылки и проверить независимость двух портов."
+    "action": "Поставить порт «Сигнал» на выбранном берегу и сохранить его size/focus/name именно у этого POI.",
+    "inputs": "Берег A–B; settlement size; shore focus; name.",
+    "expected_output": "После save/reopen порт остаётся на A–B, хранит size/focus/name; внутренний C не получает объект.",
+    "current_status": "unknown",
+    "observed": "Имя и положение поселения имеют смежное evidence; size/focus именно у порта не проверены.",
+    "gap": "Не установлено, есть ли структурные свойства settlement size/focus вне заметки/Crows-специфического слоя.",
+    "completion_condition": "На точном SHA проверить адресуемые поля size/focus/name и отказ внутренней позиции; свободный текст не считать полным покрытием."
   },
-  "updated_at": "2026-12-03T03:37:18.678Z",
+  "updated_at": "2026-12-03T03:40:25.428Z",
   "latest_si_sea_route_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
-  "latest_si_river_navigability_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json"
+  "latest_si_river_navigability_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
+  "latest_si_settlement_controller_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json"
 }
