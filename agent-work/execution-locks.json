@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1968,
+  "revision": 1969,
   "state": "active",
   "owners": [
     {
@@ -22,6 +22,26 @@
       "dispatch_started_at": "2026-12-03T10:01:54Z",
       "status": "active",
       "execution_running": true
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-03-research-093232-summary",
+      "branch": "agent-operations",
+      "base_sha": "474e994f42ce8f56b8f95ddaab0f624349d0b0fb",
+      "launch_started_at": "2026-12-03T09:32:32Z",
+      "started_at": "2026-12-03T10:13:46Z",
+      "acquired_at": "2026-12-03T10:13:46Z",
+      "heartbeat_at": "2026-12-03T10:13:46Z",
+      "first_stage": "Фиксация результатов запуска",
+      "stage": "Фиксация результатов запуска",
+      "scope": "Сводка этапов запуска, короткий раздел README, scoped состояние и только research_agent указатель latest.json.",
+      "result_condition": "Подтвердить immutable результаты и состояние, затем обновить только research_agent в latest.json и освободить claim.",
+      "claim_ref": "agent-work/claims/2026-12-03-research-093232-summary.json",
+      "status": "active",
+      "execution_running": true,
+      "generation": 1969
     }
   ],
   "history": [
@@ -19892,7 +19912,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T10:13:03Z",
+  "updated_at": "2026-12-03T10:13:46Z",
   "programmer_slot": {
     "task_id": "HX-BL-071",
     "role": "programmer",
@@ -19915,7 +19935,8 @@
   },
   "active_owners": [
     "2026-12-03-reddit-dnd-gap19-retry-041553",
-    "2026-12-03-programmer-HX071-routing-rollback-ci-100154"
+    "2026-12-03-programmer-HX071-routing-rollback-ci-100154",
+    "2026-12-03-research-093232-summary"
   ],
   "generation": 1791,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json"
