@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-192527-dma-remaining-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DMAcademy — закрытие пяти окон постов",
+  "base_sha": "38e0c5c57b53e3ae591fd48cc0958e245d483439",
+  "launch_started_at": "2026-12-03T19:25:27Z",
+  "recorded_at": "2026-12-03T19:27:31Z",
+  "last_successful_step": "Scoped UTC archive reconciliation and screening",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile both search orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "stop_reason": "Unmatched or unavailable archive ranges remain for exact continuation",
+  "cause_status": "unknown",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-192527-dma-remaining-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-192527-dma-remaining-posts.json",
+  "changes": [
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1173,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1786793400,
+          "to_epoch_exclusive": 1786794300
+        },
+        {
+          "from_epoch": 1786794300,
+          "to_epoch_exclusive": 1786795200
+        }
+      ]
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1104,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1790298900,
+          "to_epoch_exclusive": 1790299800
+        }
+      ]
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 1039,
+      "new_ids": 0,
+      "open_epochs": []
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 223,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "selection": "Close reachable March, April and May post intervals saved in the matrix."
+  },
+  "needs_owner_action": false
+}
