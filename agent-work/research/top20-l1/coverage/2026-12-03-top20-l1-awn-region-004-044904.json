@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-region-004-044904",
+  "status": "completed_static_component_audit",
+  "checked_at": "2026-12-03T04:51:10.243Z",
+  "game_id": "AWN",
+  "operation_id": "AWN-REGION-L1-004",
+  "disposition": "keep_L1",
+  "source": {
+    "url": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025",
+    "edition": "Ashes Without Number, Kevin Crawford, Sine Nomine Publishing, Free Edition, файл 071025, EN",
+    "locator": "с. 143, Exploration Campaigns, шаг 4; с. 144, Creating the Base Map; с. 145, Placing Major Ruins, абзац о знании персонажей",
+    "recorded_fact": "К началу исследования мастер готовит отдельную карту игроков с основными известными поселениями и несколькими ориентирами/руинами; состав известного выбирается по кампании."
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 (с. 143, Exploration Campaigns, шаг 4; с. 144, Creating the Base Map; с. 145, Placing Major Ruins, абзац о знании персонажей)",
+    "normative_kind": "campaign_preparation_guideline",
+    "applicability": "Мастер готовит региональную гекс-карту кампании Ashes Without Number.",
+    "layer": "L1",
+    "trigger_or_user_action": "До игры выбрать из полной карты ведущего известные игрокам места E и R и экспортировать отдельный переносимый вид.",
+    "inputs_and_units": {
+      "master_map": "полный региональный ключ",
+      "known_places": [
+        "E",
+        "R"
+      ],
+      "excluded_places": [
+        "B"
+      ],
+      "audience": "игроки"
+    },
+    "product_operation": "Создать переносимый player artifact из allowlist выбранных мест без утраты полного ключа ведущего.",
+    "expected_output": "В player artifact присутствуют E и R, B отсутствует; повторно открытая master map по-прежнему содержит E, R и B.",
+    "constraints_and_exceptions": [
+      "Динамическое раскрытие в живой комнате относится к L2 и не заменяет предыгровое мастерское действие.",
+      "Полный master JSON и полный PNG не считаются выборочным player artifact."
+    ],
+    "acceptance_cases": [
+      {
+        "given": "Master map содержит город E, известную руину R и неизвестную базу B.",
+        "when": "Мастер до игры выбирает E и R и экспортирует player artifact; затем повторно открывает master map.",
+        "expected": "Player artifact содержит E и R без B; master map содержит E, R и B."
+      }
+    ],
+    "canonical_rule_refs": [
+      "agent-work/rules/common-rules.json#map.audience_views"
+    ],
+    "criterion_ids": [
+      "S04-C03",
+      "S04-C04"
+    ]
+  },
+  "reuse_refs": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+    "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json"
+  ],
+  "implementation_evidence": {
+    "sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "files": [
+      {
+        "path": "src/App.tsx",
+        "blob": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+        "locators": [
+          "handleExportVttGame, lines 16689–16710",
+          "handleExportPng and handleExportJson, lines 16933–16964",
+          "VTT visibility controls, lines 19088–19116"
+        ],
+        "observed": [
+          "VTT master export serializes the full private save and confirmed room snapshot.",
+          "Standard PNG exports the current complete SVG; standard JSON exports createSaveData without known-place allowlist.",
+          "Show/Hide/Auto selection acts in a live VTT room, not a pre-session L1 export."
+        ]
+      },
+      {
+        "path": "src/vttPlayerArchive.ts",
+        "blob": "f427ea46899d8cd6bafd106ac68e81ee574a5bc8",
+        "locators": [
+          "PlayerArchive and mapView, lines 1–109",
+          "makePlayerArchive, lines 110–116"
+        ],
+        "observed": [
+          "Portable player archive is built from an already projected RoomArtwork and the player's own notes.",
+          "The serializer does not accept a full master map plus a master-selected known_places allowlist."
+        ]
+      }
+    ]
+  },
+  "component_status": [
+    {
+      "component": "full_master_json_backup",
+      "status": "implemented",
+      "layer": "supporting"
+    },
+    {
+      "component": "full_current_png_export",
+      "status": "implemented",
+      "layer": "supporting"
+    },
+    {
+      "component": "live_room_visibility_selection",
+      "status": "partial_for_requirement",
+      "layer": "L2"
+    },
+    {
+      "component": "portable_guest_projection_archive",
+      "status": "implemented",
+      "layer": "L2-derived artifact"
+    },
+    {
+      "component": "master_pre_session_allowlist_E_R_from_E_R_B",
+      "status": "not_implemented",
+      "layer": "L1"
+    }
+  ],
+  "overall_implementation_status": "partial",
+  "finding": "AWN-REGION-L1-004 remains partial. The current product can preserve the full master map and export a portable player view after live-room projection, but at exact main SHA it has no master-side pre-session action that takes full E/R/B plus allowlist E/R and emits an artifact without B.",
+  "acceptance_result": {
+    "scenario": "E/R/B master map → select E,R → player artifact; reopen master",
+    "result": "not_implemented",
+    "expected": "E,R only in player artifact; E,R,B in master",
+    "observed": "No master-side allowlist export path exists. Available master exports are full; selective controls are live-room L2."
+  },
+  "quality_checks": [
+    {
+      "criterion_id": "RA-Q01",
+      "result": "pass",
+      "note": "Primary rule locator and edition retained."
+    },
+    {
+      "criterion_id": "RA-Q02",
+      "result": "pass",
+      "note": "Bounded to the complete declared player-map operation, not a wider rules scan."
+    },
+    {
+      "criterion_id": "RA-Q03",
+      "result": "pass",
+      "note": "Master action, objects and expected outputs are explicit."
+    },
+    {
+      "criterion_id": "RA-Q04",
+      "result": "pass",
+      "note": "Inputs have identity and audience units."
+    },
+    {
+      "criterion_id": "RA-Q05",
+      "result": "pass",
+      "note": "Unknown B is explicitly excluded from player output."
+    },
+    {
+      "criterion_id": "RA-Q06",
+      "result": "pass",
+      "note": "Operation is direct regional-map preparation, not a generic note."
+    },
+    {
+      "criterion_id": "RA-Q07",
+      "result": "pass",
+      "note": "keep_L1 disposition tied to map.audience_views."
+    },
+    {
+      "criterion_id": "RA-Q08",
+      "result": "pass",
+      "note": "Common rule and model criteria recorded."
+    },
+    {
+      "criterion_id": "RA-Q09",
+      "result": "pass",
+      "note": "Exact product SHA and blobs recorded."
+    },
+    {
+      "criterion_id": "RA-Q10",
+      "result": "pass",
+      "note": "Static observations are separated from prior runtime evidence."
+    },
+    {
+      "criterion_id": "RA-Q11",
+      "result": "pass",
+      "note": "Partial row and not-implemented component are distinguished."
+    },
+    {
+      "criterion_id": "RA-Q12",
+      "result": "pass",
+      "note": "Known expected output for E/R/B scenario."
+    },
+    {
+      "criterion_id": "RA-Q13",
+      "result": "pass",
+      "note": "L1 workflow is separated from L2 live visibility."
+    },
+    {
+      "criterion_id": "RA-Q14",
+      "result": "pass",
+      "note": "No product or backlog mutation inferred."
+    },
+    {
+      "criterion_id": "RA-Q15",
+      "result": "pass",
+      "note": "Exact remaining gap stated for owner/development handoff."
+    }
+  ],
+  "remaining_work": [
+    "Product decision/development, if desired: add a master-side pre-session allowlist export. Research does not create the backlog item."
+  ]
+}
