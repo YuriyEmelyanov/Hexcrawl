@@ -789,7 +789,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "not_implemented",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-006-L1",
           "sha": null,
@@ -819,13 +819,24 @@
             "observation": "Тесты расширения и сокращения озера подтверждают сохранение его ID. План из 0 или 1–3 крупных водоёмов не проверялся.",
             "measured": {}
           }
-        ]
+        ],
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json#WWN-RU-REG-006-L1",
+          "method": "Topology fixtures, shipped water identity tests and the published source contract",
+          "finding": "Базовый редактор умеет вручную создавать, расширять, разделять, объединять и восстанавливать водоёмы с устойчивыми ID. Отдельная заготовка WWN с выбором 0/1–3 на уровне карты региона отсутствует.",
+          "remaining": "Адресованный план необязательного шага и проверка 1–3 при включении. Заданные число и форма водных гексов из источника не следуют."
+        }
       },
       "open_checks": [
-        "Confirm historical evidence at a source-specific product SHA.",
-        "Тесты расширения и сокращения озера подтверждают сохранение его ID. План из 0 или 1–3 крупных водоёмов не проверялся."
+        "Адресованный план необязательного шага и проверка 1–3 при включении. Заданные число и форма водных гексов из источника не следуют."
       ],
-      "disposition_reason": "Крупные озёра — наполнение карты водой; не все локальные озёрные гексы."
+      "disposition_reason": "Крупные озёра — наполнение карты водой; не все локальные озёрные гексы.",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "WWN-RU-REG-007-L1",
@@ -954,7 +965,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/WWN-scope-audit.json#WWN-RU-REG-007-L1",
           "sha": null,
@@ -1019,13 +1030,24 @@
               }
             ]
           }
-        ]
+        ],
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json#WWN-RU-REG-007-L1",
+          "method": "Topology fixtures, shipped water identity tests and the published source contract",
+          "finding": "Направленные внешние порты и баланс полноводности реализованы для ядра. Озеро без притока с одним стоком и озеро с двумя стоками проходят общую проверку при достаточной площади. Целевая диагностика WWN не показана ни в UI, ни в схеме.",
+          "remaining": "Проверка для явно выбранного крупного водоёма WWN. Указать защёлку области действия, перечислить внешние ID и сохранить карту при диагностике. Другие озёра используют общую гидрологию."
+        }
       },
       "open_checks": [
-        "Confirm historical evidence at a source-specific product SHA.",
-        "Все четыре графа прошли RIV. Схемы 0→1 и 2→2 расходятся с WWN для выбранного крупного водоёма."
+        "Проверка для явно выбранного крупного водоёма WWN. Указать защёлку области действия, перечислить внешние ID и сохранить карту при диагностике. Другие озёра используют общую гидрологию."
       ],
-      "disposition_reason": "Связи река–озеро — прямые свойства карты. Это не глобальный запрет для всех озёр приложения."
+      "disposition_reason": "Связи река–озеро — прямые свойства карты. Это не глобальный запрет для всех озёр приложения.",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     },
     {
       "id": "WWN-RU-REG-008-L1",
@@ -1670,5 +1692,6 @@
     "collation_ref": "agent-work/research/collations/WWN-regional-hydrology-EN-RU-v1.json",
     "source_coverage_limit": "Geography regional and kingdom prep on printed 120–122, English Free; supplemented by previously extracted passages of supplied Deluxe RU. Complete worldbuilding chapter and later tables remain outside this bounded corpus."
   },
-  "latest_regional_river_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json"
+  "latest_regional_river_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json",
+  "latest_large_water_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json"
 }
