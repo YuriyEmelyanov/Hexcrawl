@@ -15249,6 +15249,8 @@ export function App() {
                   ? (language === 'ru'
                     ? `Генерация не применена: исчезли бы гексы с заметками (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Сначала перенесите или очистите заметки. Прежняя карта сохранена.`
                     : `Generation was not applied: hexes with notes would disappear (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Move or clear the notes first. Your previous map is intact.`)
+                  : generationError.reason.startsWith('invalid_generated_ids:')
+                  ? (language === 'ru' ? 'Не удалось присвоить идентификаторы новым объектам. Прежняя карта сохранена.' : 'Could not assign IDs to the new objects. Your previous map is intact.')
                   : generationError.kind === 'constraint-rejection'
                   ? (language === 'ru' ? 'Не удалось разместить корректные истоки и устья рек. Прежняя карта сохранена. Попробуйте другой размер или соседний гекс.' : 'Could not place valid river sources and mouths. Your previous map is intact. Try another size or neighboring hex.')
                   : language === 'ru'
