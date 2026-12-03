@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "target": 200,
-  "confirmed": 298,
+  "confirmed": 299,
   "remaining": 0,
   "direct": 185,
-  "partial": 113,
+  "partial": 114,
   "also_L2": 107,
   "with_popularity_observation": 197,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
@@ -11638,6 +11638,42 @@
       },
       "author_project_dedup_key": "github:mntronslien/infinite-atlas | atlas.direwolf.uk",
       "access_level": "public"
+    },
+    {
+      "id": "worldbinder-atlas",
+      "name": "Worldbinder",
+      "aliases": [],
+      "project_dedup_key": "domain:worldbinderatlas.com",
+      "url": "https://worldbinderatlas.com/",
+      "sources": [
+        "https://www.reddit.com/r/osr/comments/1ybj209/worldbinder_turns_azgaar_worlds_into_an_editable/",
+        "https://www.reddit.com/r/mapmaking/comments/1ybj4mb/worldbinder_turns_azgaar_worlds_into_an_editable/",
+        "https://www.reddit.com/r/FantasyMapGenerator/comments/1ybiwrh/worldbinder_turns_azgaar_worlds_into_an_editable/"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "Импортировать полный JSON из Azgaar, получить карту региона с адресуемыми гексами по 6 миль (или настроенными километрами), добавить свои места и изменить дорогу. Передача гекса другому государству меняет границу.",
+      "l2_action": null,
+      "l2_status": "unconfirmed",
+      "checked_on": "2026-12-03",
+      "popularity": null,
+      "product_types": [
+        "editor"
+      ],
+      "hex_scope": "confirmed_from_documented_workflow",
+      "access_level": "public_primary_description",
+      "availability": "creator_testing_not_for_sale",
+      "digital_review": {
+        "date": "2026-12-03",
+        "source": "https://www.reddit.com/r/osr/comments/1ybj209/worldbinder_turns_azgaar_worlds_into_an_editable/",
+        "locator": "Авторское описание импорта, региональных листов, дорог, мест и смены границ. Публикация от 3 декабря 2026.",
+        "decision": "keep_L1",
+        "basis": "Рабочая область с редактируемыми гексами и дорогами на основе импортированного мира. Подтверждение по сообщению создателя о прототипе и демонстрации на своей кампании. Самостоятельная генерация географии и публичный доступ к приложению не подтверждены.",
+        "evidence_ref": "agent-work/research/competitors/worldbinder-evidence-2026-12-03.json"
+      }
     }
   ],
   "pending_verification": [],
