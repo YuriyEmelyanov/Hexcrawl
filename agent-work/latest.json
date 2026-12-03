@@ -22783,40 +22783,62 @@
   "research_agent": {
     "task_id": "HX-RSR-001",
     "role": "research_agent",
-    "status": "completed_three_stages_claims_released",
-    "run_started_at": "2026-12-02T22:28:14.301517Z",
-    "first_utc_measurement": "2026-12-02T22:29:34.142Z",
-    "updated_at": "2026-12-02T23:10:57.199Z",
+    "status": "completed_five_results_one_checkpoint_claims_released",
+    "run_started_at": "2026-12-02T23:27:14.009527Z",
+    "first_utc_measurement": "2026-12-02T23:27:42.603Z",
+    "updated_at": "2026-12-03T00:08:45.318Z",
     "stages": [
       {
-        "run_id": "2026-12-02-reddit-worldbuilding-resume-223148",
-        "status": "checkpoint_saved_claim_released",
-        "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-223148.json",
-        "result_commit_sha": "5554fe93591a425a4c10743d6823af259e19bfb1",
-        "release_commit_sha": "c9504af57b8381684395a61b202eaf930a6359ee",
-        "outcome": "Closed available r/worldbuilding November bulk for days 1–18 UTC: 26,408 unique comments and 175 candidates; no new strict L1 author-tool pairs. Four isolated short comment windows remain source-timeout blocked."
-      },
-      {
-        "run_id": "2026-12-02-reddit-dnd-final-230210",
-        "status": "checkpoint_saved_claim_released",
-        "result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-final-230210.json",
-        "result_commit_sha": "3ff4c1c8665cea37e1a9038ed3943b2c2fc1fad0",
-        "release_commit_sha": "27dc2e9dc142671b613ca9eee8b995ae81d28220",
-        "outcome": "Retried the first remaining r/DnD November comment window at limits 100 and 30; both returned the exact source response 'Timeout. Maybe slow down a bit'. Cursor and overlap IDs preserved."
-      },
-      {
-        "run_id": "2026-12-02-top20-l1-lair-audit-230455",
+        "run_id": "2026-12-02-reddit-worldbuilding-gaps-232742",
         "status": "completed_claim_released",
-        "result_ref": "agent-work/research/runs/2026-12-02-top20-l1-lair-audit-230455.json",
-        "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
-        "result_commit_sha": "8bc56c24f905c3fb9f973a91d4df4be750dc08ac",
-        "release_commit_sha": "e3c1aaca6ce09c9eab9f160473f1beff64aa136d",
-        "outcome": "Fresh index proved the addressed-lair audit was already closed. Duplicate work avoided; exact reserve continuation selected as AWN-REGION-L1-004 selective player export on a fresh published SHA."
+        "result_ref": "agent-work/research/runs/2026-12-02-reddit-worldbuilding-gaps-232742.json",
+        "result_commit_sha": "a2d694db588cb134af9942d7758ffba0a733ecf6",
+        "release_commit_sha": "8f6c045d834ff48d68555a998e53d83c6efb3de5",
+        "outcome": "Recovered all four isolated r/worldbuilding November gaps: 78 comments, two candidates excluded, no strict L1 pairs; community November coverage complete."
+      },
+      {
+        "run_id": "2026-12-02-reddit-dnd-gapfix-233848",
+        "status": "completed_claim_released",
+        "result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-gapfix-233848.json",
+        "result_commit_sha": "bebeba91616362b899e32298dbfbeffb440c207c",
+        "release_commit_sha": "f317c85ca71841711aae66de48fc1423765c099c",
+        "outcome": "Closed 2026-11-03T22:49:22Z–22:54:22Z: 11 comments, no candidates."
+      },
+      {
+        "run_id": "2026-12-02-reddit-dnd-gap2-234842",
+        "status": "completed_claim_released",
+        "result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-gap2-234842.json",
+        "result_commit_sha": "91ef56ccd592b2c492b0a127ac5396519a8409ac",
+        "release_commit_sha": "98a3cbd30b4a4b953e03c3a73a14ddb76ce9133c",
+        "outcome": "Closed 2026-11-06T17:42:31Z–18:00:00Z: 278 comments; Phroller and Roll20 mentions excluded for lack of a regional hex-map creation scenario."
+      },
+      {
+        "run_id": "2026-12-02-reddit-dnd-gap3-235532",
+        "status": "completed_claim_released",
+        "result_ref": "agent-work/research/runs/2026-12-02-reddit-dnd-gap3-235532.json",
+        "result_commit_sha": "7946e08bdb77495758a4bf9d251bd26f16c1a548",
+        "release_commit_sha": "8f0934332358f517473b780f13efbd2a108e790e",
+        "outcome": "Closed 2026-11-07T17:49:11Z–18:00:00Z: 48 comments; five general-map author-tool pairs excluded after parent-context review."
+      },
+      {
+        "run_id": "2026-12-03-reddit-dnd-gap4-000000",
+        "status": "completed_claim_released",
+        "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap4-000000.json",
+        "result_commit_sha": "6ec7f4037f7a45d99c401287ac631cf608a809af",
+        "release_commit_sha": "bb3654b073b77317baa7bf58321654a68ef542df",
+        "outcome": "Closed the saved remainder 2026-11-08T05:18:32Z–05:30:00Z: 26 new comments plus three reused rows; two play/tactical map mentions excluded."
+      },
+      {
+        "run_id": "2026-12-03-reddit-dnd-gap5-000332",
+        "status": "checkpoint_saved_claim_released",
+        "checkpoint_ref": "agent-work/research/checkpoints/2026-12-03-reddit-dnd-gap5-000332-result-write-blocked.json",
+        "checkpoint_commit_sha": "7a288e2ba99b06eb932c229ca549d69ad6ec3184",
+        "outcome": "Source-complete 2026-11-08T21:42:35Z–22:01:51Z: 51 comments, zero candidates. Detailed result CAS failed twice with GithubGraphQLAPIError UNKNOWN while branch moved; compact checksum checkpoint saved."
       }
     ],
     "aggregate": {
-      "new_unique_comments": 26408,
-      "candidates_reviewed": 175,
+      "new_unique_comments_retrieved": 492,
+      "candidate_comments_reviewed": 9,
       "new_strict_pairs": 0,
       "registry_delta": 0,
       "registry_total_external_tools": 298,
@@ -22829,77 +22851,28 @@
     },
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
     "continuation": {
-      "primary": "Retry the four isolated r/worldbuilding short comment windows, then r/DnD remains last.",
-      "worldbuilding_open_ranges": [
-        [
-          1794268800,
-          1794269649
-        ],
-        [
-          1794787200,
-          1794787991
-        ],
-        [
-          1795392000,
-          1795394068
-        ],
-        [
-          1795478400,
-          1795480375
-        ]
-      ],
-      "dnd_resume_after": "2026-11-03T22:49:21Z",
+      "primary": "Materialize or replay the compact r/DnD window checkpoint for 2026-11-08T21:42:35Z–22:01:51Z, then advance to 2026-11-09T16:49:52Z–17:00:00Z.",
+      "compact_checkpoint_ref": "agent-work/research/checkpoints/2026-12-03-reddit-dnd-gap5-000332-result-write-blocked.json",
+      "main_checkpoint_open_windows": 48,
+      "effective_open_windows_after_compact_replay": 47,
+      "next_after_compact": {
+        "start_inclusive": "2026-11-09T16:49:52Z",
+        "end_exclusive": "2026-11-09T17:00:00Z",
+        "resume_after_epoch": 1794242991
+      },
       "reserve_top20_operation": "AWN-REGION-L1-004"
     },
     "continuation_gate": {
-      "checked_at": "2026-12-02T23:10:09.035Z",
-      "head_sha": "e3c1aaca6ce09c9eab9f160473f1beff64aa136d",
-      "remaining_ms": 1085266,
+      "checked_at": "2026-12-03T00:07:59.507Z",
+      "head_sha": "580e8c0342c503a866bda6b0fead5f3074a24abe",
+      "remaining_ms": 1154502,
       "strictly_more_than_20m": false,
-      "research_claim_active": false,
-      "next_cursor": {
-        "subreddit": "worldbuilding",
-        "action": "retry_isolated_short_comment_windows",
-        "posts_complete": true,
-        "comments_before_epoch": 1795480375,
-        "open_comment_ranges": [
-          {
-            "from_inclusive_epoch": 1794268800,
-            "to_exclusive_epoch": 1794269649
-          },
-          {
-            "from_inclusive_epoch": 1794787200,
-            "to_exclusive_epoch": 1794787991
-          },
-          {
-            "from_inclusive_epoch": 1795392000,
-            "to_exclusive_epoch": 1795394068
-          },
-          {
-            "from_inclusive_epoch": 1795478400,
-            "to_exclusive_epoch": 1795480375
-          }
-        ],
-        "preferred_bulk_before_epoch": null,
-        "reason": "Bulk 1–18 ноября закрыт; повторить четыре коротких окна отдельно. После r/worldbuilding перейти к r/DnD последним."
-      }
+      "research_claim_active": false
     },
     "claims_released": true,
     "needs_owner_action": false,
-    "cause_status": "unknown_for_source_timeouts",
-    "observed_error": "Timeout. Maybe slow down a bit",
-    "automation_end_check": {
-      "research": {
-        "is_enabled": true,
-        "schedule_status": "active",
-        "recorded_status": "in_progress"
-      },
-      "team": {
-        "is_enabled": true,
-        "schedule_status": "active",
-        "recorded_status": "in_progress"
-      }
-    }
+    "cause_status": "unknown_for_two_result_CAS_errors; source results confirmed",
+    "observed_error": "GithubGraphQLAPIError: UNKNOWN during detailed stage-6 result ref updates; compact checkpoint saved and claim released."
   },
   "latest_HX_BL_078_inline_minimum_review": {
     "task_id": "HX-BL-078",
