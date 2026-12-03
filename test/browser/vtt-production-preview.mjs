@@ -1509,6 +1509,11 @@ try {
     const note = roomGuest.locator('#personal-note');
     await note.fill('Запись о прежнем монастыре');
     const oldRevision = (await state()).revision;
+    // The setup calls the room API directly. Wait for the master's own poll so
+    // the replacement tests point identity, without racing the room revision.
+    await roomEditor.waitForResponse(async response =>
+      response.url() === roomOrigin + '/state' && response.request().method() === 'GET' &&
+      response.ok() && (await response.json()).revision === oldRevision);
 
     await roomEditor.bringToFront();
     await tools(roomEditor).click();
@@ -1529,7 +1534,9 @@ try {
     const synced = roomEditor.waitForRequest(r => new URL(r.url()).pathname === '/open' && r.method() === 'POST' &&
       Number.isSafeInteger(r.postDataJSON()?.editRevision));
     await openRoom(roomEditor);
-    assert.match((await synced).postDataJSON().save.map.vttPoiSourceIds[owner], /^[0-9a-f-]{36}$/);
+    const edit = (await synced).postDataJSON();
+    assert.equal(edit.editRevision, oldRevision);
+    assert.match(edit.save.map.vttPoiSourceIds[owner], /^[0-9a-f-]{36}$/);
     const updated = await state();
     const newPoint = point(updated);
     assert.equal(updated.revision, oldRevision + 1);
