@@ -1,0 +1,333 @@
+{
+  "task_id": "HX-BL-075",
+  "run_id": "20261203T175533Z-analyst-reserve-HX075-river-reach",
+  "status": "reserve_requirements",
+  "criterion": "S03-C02/RER-10",
+  "fixture_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/91a2457dc9d774c983f520dad241848fd8693268/test/fixtures/classic-six-regions-seed42.json",
+  "fixture_sha256": "7697d53fa3cb2ec2cea888a71239101f7011646f43935090ae40911a870cbd62",
+  "actual_baseline": {
+    "fixtureSHA256": "7697d53fa3cb2ec2cea888a71239101f7011646f43935090ae40911a870cbd62",
+    "river1": {
+      "first": "-169.741,-154",
+      "last": "48.497,140",
+      "verts": [
+        "-169.741,-154",
+        "-169.741,-182",
+        "-145.492,-196",
+        "-121.244,-182",
+        "-96.995,-196",
+        "-72.746,-182",
+        "-48.497,-196",
+        "-24.249,-182",
+        "0,-196",
+        "24.249,-182",
+        "24.249,-154",
+        "48.497,-140",
+        "48.497,-112",
+        "72.746,-98",
+        "72.746,-70",
+        "48.497,-56",
+        "48.497,-28",
+        "24.249,-14",
+        "24.249,14",
+        "0,28",
+        "0,56",
+        "-24.249,70",
+        "-24.249,98",
+        "0,112",
+        "24.249,98",
+        "48.497,112",
+        "48.497,140"
+      ],
+      "sections": [
+        [
+          "1:sector:1",
+          "-169.741,-154",
+          "-72.746,-182",
+          2,
+          "river_start",
+          "region_boundary"
+        ],
+        [
+          "1:sector:2",
+          "-72.746,-182",
+          "24.249,-154",
+          2,
+          "region_boundary",
+          "region_boundary"
+        ],
+        [
+          "1:sector:3",
+          "24.249,-154",
+          "48.497,-140",
+          2,
+          "region_boundary",
+          "region_boundary"
+        ],
+        [
+          "1:sector:4",
+          "48.497,-140",
+          "72.746,-98",
+          3,
+          "region_boundary",
+          "region_boundary"
+        ],
+        [
+          "1:sector:5",
+          "72.746,-98",
+          "72.746,-70",
+          3,
+          "region_boundary",
+          "lake"
+        ],
+        [
+          "1:sector:6",
+          "72.746,-70",
+          "48.497,-56",
+          3,
+          "lake",
+          "lake"
+        ],
+        [
+          "1:sector:7",
+          "48.497,-56",
+          "48.497,-28",
+          3,
+          "lake",
+          "lake"
+        ],
+        [
+          "1:sector:8",
+          "48.497,-28",
+          "24.249,-14",
+          3,
+          "lake",
+          "lake"
+        ],
+        [
+          "1:sector:9",
+          "24.249,-14",
+          "-24.249,98",
+          3,
+          "lake",
+          "region_boundary"
+        ],
+        [
+          "1:sector:10",
+          "-24.249,98",
+          "48.497,140",
+          3,
+          "region_boundary",
+          "river_end"
+        ]
+      ]
+    },
+    "touches": [
+      {
+        "id": 2,
+        "first": "72.746,70",
+        "last": "48.497,112",
+        "shared": [
+          "48.497,112"
+        ],
+        "directionLink": "incoming"
+      },
+      {
+        "id": 3,
+        "first": "72.746,-182",
+        "last": "48.497,-140",
+        "shared": [
+          "48.497,-140"
+        ],
+        "directionLink": "incoming"
+      },
+      {
+        "id": 4,
+        "first": "-48.497,-280",
+        "last": "-48.497,-196",
+        "shared": [
+          "-48.497,-196"
+        ],
+        "directionLink": "incoming"
+      }
+    ],
+    "crossings": [
+      {
+        "key": "1:0,0|0,1:1",
+        "roadId": 1,
+        "roadSegmentKey": "0,0|0,1",
+        "riverId": 1,
+        "riverEdgeKey": "0,28|24.249,14",
+        "kind": "bridge"
+      },
+      {
+        "key": "4:-1,-4|-1,-5:1",
+        "roadId": 4,
+        "roadSegmentKey": "-1,-4|-1,-5",
+        "riverId": 1,
+        "riverEdgeKey": "-145.492,-196|-169.741,-182",
+        "kind": "bridge"
+      }
+    ],
+    "lakeOne": [
+      [
+        "2,-1",
+        {
+          "terrainOverride": "lake",
+          "lakeId": 1
+        }
+      ],
+      [
+        "1,-1",
+        {
+          "terrainOverride": "lake",
+          "lakeId": 1
+        }
+      ]
+    ]
+  },
+  "control_cases": {
+    "bypassed_tributary": {
+      "sector": {
+        "sector": "1:sector:2",
+        "from": "-72.746,-182",
+        "to": "24.249,-154",
+        "previous": [
+          "-72.746,-182",
+          "-48.497,-196",
+          "-24.249,-182",
+          "0,-196",
+          "24.249,-182",
+          "24.249,-154"
+        ],
+        "alternative": [
+          "-72.746,-182",
+          "-72.746,-154",
+          "-48.497,-140",
+          "-24.249,-154",
+          "0,-140",
+          "24.249,-154"
+        ],
+        "region": 5,
+        "fullness": 2
+      },
+      "protected_contact": {
+        "id": 4,
+        "first": "-48.497,-280",
+        "last": "-48.497,-196",
+        "shared": [
+          "-48.497,-196"
+        ],
+        "directionLink": "incoming"
+      },
+      "reason": "alternative keeps both selected ends but bypasses fixed confluence"
+    },
+    "early_lake_contact": {
+      "sector": {
+        "sector": "1:sector:5",
+        "from": "72.746,-98",
+        "to": "72.746,-70",
+        "previous": [
+          "72.746,-98",
+          "72.746,-70"
+        ],
+        "alternative": [
+          "72.746,-98",
+          "96.995,-112",
+          "121.244,-98",
+          "121.244,-70",
+          "96.995,-56",
+          "72.746,-70"
+        ],
+        "region": 3,
+        "fullness": 3
+      },
+      "lake_contact_keys": [
+        "96.995,-56",
+        "72.746,-70"
+      ],
+      "reason": "alternative reaches lake at an earlier distinct vertex"
+    },
+    "pinned_with_bounded_search": [
+      {
+        "regionId": 5,
+        "from": "-72.746,-182",
+        "to": "-48.497,-196",
+        "old": [
+          "-72.746,-182",
+          "-48.497,-196"
+        ],
+        "alternativeAvoidingWaterAndFixedRiver": null
+      },
+      {
+        "regionId": 5,
+        "from": "-48.497,-196",
+        "to": "24.249,-154",
+        "old": [
+          "-48.497,-196",
+          "-24.249,-182",
+          "0,-196",
+          "24.249,-182",
+          "24.249,-154"
+        ],
+        "alternativeAvoidingWaterAndFixedRiver": null
+      },
+      {
+        "regionId": 2,
+        "from": "-24.249,98",
+        "to": "48.497,112",
+        "old": [
+          "-24.249,98",
+          "0,112",
+          "24.249,98",
+          "48.497,112"
+        ],
+        "alternativeAvoidingWaterAndFixedRiver": null
+      },
+      {
+        "regionId": 2,
+        "from": "48.497,112",
+        "to": "48.497,140",
+        "old": [
+          "48.497,112",
+          "48.497,140"
+        ],
+        "alternativeAvoidingWaterAndFixedRiver": null
+      },
+      {
+        "regionId": 3,
+        "from": "72.746,-98",
+        "to": "72.746,-70",
+        "old": [
+          "72.746,-98",
+          "72.746,-70"
+        ],
+        "alternativeAvoidingWaterAndFixedRiver": null
+      }
+    ],
+    "dry_candidate": {
+      "region": 6,
+      "sector": "1:sector:1",
+      "from": "-169.741,-154",
+      "to": "-169.741,-182",
+      "route": [
+        "-169.741,-154",
+        "-193.99,-140",
+        "-218.238,-154",
+        "-218.238,-182",
+        "-193.99,-196",
+        "-169.741,-182"
+      ],
+      "fullness": 2,
+      "sourceLocation": "dry existing region"
+    }
+  },
+  "scope": "Static topology from the existing fixture and exact hex corner math. Searches use dry hex edges in the existing assigned region, preserving fixed vertices; no river solver, generation, or product acceptance was run. The dry detour is a candidate for later validation.",
+  "baseline_score": {
+    "version": "1.3-rc8",
+    "raw_weight": 2,
+    "accepted_raw_weight": 0,
+    "potential_l1_ceiling": 0.99,
+    "award_applied": false
+  }
+}
