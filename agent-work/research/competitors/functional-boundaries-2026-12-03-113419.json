@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-113419-competitor-near-triples",
+  "checked_at": "2026-12-03T12:03:07Z",
+  "access_level": "public",
+  "assessments": [
+    {
+      "id": "adunis-advanced-hex-map-editor",
+      "generation": {
+        "value": "not_confirmed",
+        "operation": "Создаётся исходная сетка с параметрами масштаба и ячейками одинаковой исходной местности; автоматическая география региона не доказана.",
+        "source": "https://github.com/adunis/advanced-hex-map-editor/blob/688057dd76a3106360130f877e52b5280e503e22/app/map-logic.js"
+      },
+      "editing": {
+        "value": "yes_external_module",
+        "operation": "Мастер задаёт длину гекса и время перехода, кистью меняет рельеф, высоты и ориентиры, сохраняет карту и открывает её снова.",
+        "source": "https://github.com/adunis/advanced-hex-map-editor/blob/688057dd76a3106360130f877e52b5280e503e22/README.md#L15-L61"
+      },
+      "vtt": {
+        "value": "external_foundry",
+        "operation": "Мастер передвигает маркер, открывает гексы, учитывает расстояние и время игрового дня. Синхронизация через game.socket Foundry.",
+        "source": "https://github.com/adunis/advanced-hex-map-editor/blob/688057dd76a3106360130f877e52b5280e503e22/foundry-bridge.js#L279-L343"
+      },
+      "data_limit": "Исходники 688057dd описывают manifest 1.1.1 с минимумом Foundry 11, verified 12. Тег latest имеет 1.1.0 от 12.06.2025. Работа в браузере и на современных версиях Foundry отдельно не проверена."
+    },
+    {
+      "id": "inkdrifter",
+      "generation": {
+        "value": "yes",
+        "operation": "Сгенерировать регион по размеру сетки и seed, сопоставить высоту/влажность биомам, добавить реки и поселения.",
+        "source": "https://github.com/ProgrammingAce/inkdrifter/blob/9e97babe0c0036d70dc6406f6a463594e355ada2/README.md"
+      },
+      "editing": {
+        "value": "yes_poi_only",
+        "operation": "В выбранном гексе добавить, переименовать, переписать или удалить POI. Идентификатор POI используется для правки. Выбор видимости отделён от данных самой карты.",
+        "source": "https://github.com/ProgrammingAce/inkdrifter/blob/9e97babe0c0036d70dc6406f6a463594e355ada2/web/js/poiModal.js#L239-L274"
+      },
+      "vtt": {
+        "value": "yes",
+        "operation": "Игроки присоединяются по коду, предлагают ход; ведущий перемещает общий маркер и управляет обзором.",
+        "source": "https://github.com/ProgrammingAce/inkdrifter/blob/9e97babe0c0036d70dc6406f6a463594e355ada2/README.md"
+      },
+      "data_limit": "Проверен исходный код. Отдельная кисть рельефа или редактирование геометрии региона не подтверждены. Регенерация через настройки и POI — разные операции."
+    },
+    {
+      "id": "cartovox",
+      "generation": {
+        "value": "simulated_world_then_region_and_hex_sheet",
+        "operation": "Симулировать регион из описания, импорта или рисунка, затем получить гекс-лист. Нативный генератор географии по игровым гексам отдельно не подтверждён.",
+        "source": "https://cartovox.org/guide/create/"
+      },
+      "editing": {
+        "value": "yes_full",
+        "operation": "На гекс-листе добавить ориентир и изменить рельеф выбранных гексов, сохранить их при пересборке и отменить правку.",
+        "source": "https://cartovox.org/releases/v1.1/"
+      },
+      "vtt": {
+        "value": "yes",
+        "operation": "Пригласить игроков в совместную сессию по локальной сети и использовать сцену, туман и жетоны.",
+        "source": "https://cartovox.org/guide/play/"
+      },
+      "data_limit": "Прямое подтверждение издателя, отдельный прогон 1.1.1 не выполнялся."
+    },
+    {
+      "id": "jayrfink-wayworlds-vtt",
+      "generation": {
+        "value": "not_confirmed",
+        "operation": "Использовать атлас готовой географии. Самостоятельная генерация региона не подтверждена.",
+        "source": "https://github.com/jayrfink/wayworlds-vtt/tree/da9576385734d3df26eefcacf04312aa9a4a66d6"
+      },
+      "editing": {
+        "value": "yes_poi_only",
+        "operation": "Размещать метки фракций, угроз и объектов по q/r на атласе; связать маркер с локальной сценой.",
+        "source": "https://github.com/jayrfink/wayworlds-vtt/tree/da9576385734d3df26eefcacf04312aa9a4a66d6"
+      },
+      "vtt": {
+        "value": "yes",
+        "operation": "Сетевой стол с отдельной региональной и тактической сценами.",
+        "source": "https://github.com/jayrfink/wayworlds-vtt/tree/da9576385734d3df26eefcacf04312aa9a4a66d6"
+      }
+    }
+  ],
+  "screened_out": [
+    {
+      "url": "https://github.com/alexandrearcandvsd/Battlegrid",
+      "reason": "Игровое поле BattleTech, около 30 м на гекс, боевой масштаб."
+    },
+    {
+      "url": "https://github.com/loyalj/hex-world",
+      "reason": "SDK для разработки; исходник показывает типовые 3D-клетки и такие же инструменты редактора, подтверждённый пользовательский сценарий региональной карты НРИ не найден."
+    }
+  ],
+  "interpretation": "Одновременные положительные признаки генерации, редактирования наполнения и собственной сессии у Inkdrifter не расширяют множество полноценных редакторов географии. Не выводить привычки пользователей, отсутствие альтернативы либо новые Reddit-пары."
+}
