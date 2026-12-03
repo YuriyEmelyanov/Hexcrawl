@@ -1,0 +1,53 @@
+{
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "linked_pr": 530,
+  "head_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
+  "branch": "agent/hx070-classic-region-core-f1",
+  "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "linked_spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "previous_review_ref": "agent-work/results/20261203T200414Z-reviewer-HX070-7a1ccde.json",
+  "blocking_finding": {
+    "id": "HX070-F1-R5-NOTES-SEA-RECOVERY",
+    "severity": "blocking",
+    "fixture": "test/fixtures/sea-pocket-map.json",
+    "seed": 1,
+    "coastalPreference": "mainland",
+    "candidate": {
+      "q": 3,
+      "r": -3
+    },
+    "note": {
+      "hex": "3,-5",
+      "text": "A GM note on a sea hex"
+    },
+    "before": "Imported fixture is valid; note is attached to existing sea. Same accepted input sent to both entries.",
+    "direct": {
+      "success": true,
+      "reclaimed": [
+        "3,-4",
+        "3,-5",
+        "4,-4"
+      ],
+      "orphan_note": "3,-5",
+      "reimport_error": "map.gmNotesByHexKey[\"3,-5\"]: note requires an existing hex"
+    },
+    "app": {
+      "success": false,
+      "reason": "notes_loss_conflict",
+      "map_and_history_exact": true
+    },
+    "expected": "Reject before returning a successful snapshot when reclamation would remove a note coordinate; keep accepted input and RNG unchanged. Allow the same valid continuation when no disappearing note exists.",
+    "source": {
+      "app": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/7a1ccde074728a4a88b817ffae6bc31e277c3c0f/src/App.tsx#L10477-L10480",
+      "command": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/7a1ccde074728a4a88b817ffae6bc31e277c3c0f/src/classicRegionCommand.ts#L23-L38",
+      "validator": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/7a1ccde074728a4a88b817ffae6bc31e277c3c0f/src/saveValidation.ts#L149-L155"
+    }
+  },
+  "next_role": "programmer",
+  "next_step": "На PR529 применить ту же проверку существования гекса для заметки в прямой команде Classic. Повторить sea-pocket с заметкой и без неё, запустить Check, затем повторно проверить оба пакета.",
+  "publication_authorized": false,
+  "status": "ready_for_programmer_fix",
+  "review_result_ref": "agent-work/results/20261203T200414Z-reviewer-HX070-noted-sea-loss.json"
+}
