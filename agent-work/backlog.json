@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T07:42:19.302Z",
+  "updated_at": "2026-12-03T07:45:23.973Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -6869,12 +6869,12 @@
     {
       "task_id": "HX-BL-080",
       "title": "VTT · Игровые механики Crows (Cornath)",
-      "status": "Согласована",
+      "status": "Кандидат",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-crows-vtt-after-chat-dice.json"
       },
-      "approval_ref": "agent-work/decisions/owner-2026-12-03-HX080-crows-vtt-after-chat-dice.json",
+      "approval_ref": null,
       "related_tasks": [
         "HX-BL-077",
         "HX-BL-078",
@@ -6885,23 +6885,24 @@
         "Определить первый сквозной игровой сценарий по правилам Crows. Переиспользовать опубликованные движение, видимость и механику комнаты, а также чат и броски из HX-BL-079.",
         "Действия и правила Crows применять в режиме Crows. Объём первого выпуска описать в отдельной спецификации."
       ],
-      "approved_at": "2026-12-03T07:42:19.302Z",
-      "updated_at": "2026-12-03T07:42:19.302Z",
-      "start_authorized": true,
+      "approved_at": null,
+      "updated_at": "2026-12-03T07:45:23.973Z",
+      "start_authorized": false,
       "implementation_authorized": false,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": false,
       "next_role": null,
-      "next_role_after_gate": "business_analyst",
-      "execution_state": "deferred_behind_vtt_chat_dice",
+      "next_role_after_gate": null,
+      "execution_state": "draft_pending_stage_breakdown",
       "execution_gate": {
         "task_id": "HX-BL-079",
         "condition": "completed",
-        "decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-crows-vtt-after-chat-dice.json"
+        "decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-draft-stage-breakdown.json"
       },
       "execution_deferred": true,
-      "next_step": "После публикации и проверки HX-BL-079 аналитик сверяет правила Crows с существующим режимом и готовит первый сквозной сценарий с критериями приёмки."
+      "next_step": "Разбить механику Crows на игровые этапы и согласовать объём первого. Этапы VTT Crows планируются после выпуска чата и кубов HX-BL-079.",
+      "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-draft-stage-breakdown.json"
     }
   ],
   "retired_pr_packages": {
