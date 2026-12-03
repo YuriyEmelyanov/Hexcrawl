@@ -65,20 +65,27 @@
     "record_alternatives": true
   },
   "next_candidate": {
-    "id": "independent_stage_then_dnd_gap19_retry",
-    "description": "Take an independent permitted research slice now; retry r/DnD gap19 only after source recovery, preserving after=1795084631."
+    "priority": "reddit_when_source_recovers",
+    "reddit_resume": "r/DnD after=1795084631",
+    "independent_stage": "SI-CYC-KNOWN-RIVER-L1 typed navigability",
+    "gate": "After release, start only if start+60min-current >20min."
   },
   "active_task": {
     "task_id": "HX-RSR-001",
     "role": "research_agent",
     "run_id": "2026-12-03-top20-l1-si-sea-route-033209",
     "stage": "SI known sea route L1 exact-SHA static verification",
-    "status": "in_progress",
+    "status": "result_saved",
     "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-sea-route-033209.json",
     "started_at": "2026-12-03T03:32:09.945Z",
     "base_sha": "5c434d55ebd0ded78f6d5745c4f43513842a310a",
     "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "result_condition": "Complete bounded operation verdict for SI-CYC-KNOWN-SEA-ROUTE-L1 and reconcile stale pending pointer."
+    "result_condition": "Complete bounded operation verdict for SI-CYC-KNOWN-SEA-ROUTE-L1 and reconcile stale pending pointer.",
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-sea-route-033209.json",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-sea-route-033209.json",
+    "completed_at": "2026-12-03T03:34:26.142Z",
+    "claim_status": "active_pending_release"
   },
   "claim": {
     "claim_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
@@ -5883,7 +5890,11 @@
     "november_confirmed_minimum": 19,
     "registry_total": 298,
     "closed_exact_windows": 0,
-    "remaining_exact_windows": 34
+    "remaining_exact_windows": 34,
+    "top20_operations_closed_this_run": 1,
+    "top20_status_changes": {
+      "unknown_to_not_implemented": 1
+    }
   },
   "needs_owner_action": false,
   "observed_error": "Timeout. Maybe slow down a bit",
@@ -5934,5 +5945,14 @@
     "operation_id": "AWN-obs-02",
     "checked_at": "2026-12-03T03:12:32.759Z",
     "remaining_open_check": "typed enclave→specific water/resource relation"
+  },
+  "latest_si_l1_sea_route": {
+    "run_id": "2026-12-03-top20-l1-si-sea-route-033209",
+    "status": "not_implemented",
+    "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-sea-route-033209.json",
+    "operation_id": "SI-CYC-KNOWN-SEA-ROUTE-L1",
+    "updated_at": "2026-12-03T03:34:26.142Z"
   }
 }
