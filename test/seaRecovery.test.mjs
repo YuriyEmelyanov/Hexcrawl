@@ -93,9 +93,12 @@ test('the editor and the standalone trial runner build the same coastal retry se
         assert.ok(trialFrontier.every(hex=>trialTerrain.get(hexKey(hex))?.terrainOverride!=='sea'));
       }
       progress.constraintFailure=progress.seaRecoveryAttempt<retries.length?'controlled refusal':null;
+      if (!progress.constraintFailure) return {terrain:trialTerrain,frontier:trialFrontier};
     }
   },progress);
   assert.deepEqual(seen,retries);
   assert.equal(outcome.success,true);
+  assert.notEqual(outcome.proposal.terrain,terrain);
+  assert.ok(outcome.proposal.frontier.length>0);
   assert.equal(JSON.stringify([...terrain]),snapshot);
 });

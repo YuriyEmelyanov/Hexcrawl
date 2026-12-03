@@ -1,5 +1,5 @@
 import { getCandidateHexes, getHexNeighbors, getSeaHexKeys, hexKey, parseHexKey, type AxialHex } from './regionGrowth.ts';
-import { getHexCornerPoints, type HexTerrainData, type River } from './regionDocument.ts';
+import { getHexCornerPoints, type HexTerrainData, type River, type MapSnapshot, type Region } from './regionDocument.ts';
 
 export function createRegionTrialProgress(action: 'add' | 'regenerate' = 'add') {
   return {
@@ -47,7 +47,13 @@ function* seaRecoveryPlans(
   }
 }
 
-type RegionTrialInput = {
+export type RegionProposal = {
+  checkpoint: MapSnapshot;
+  map: MapSnapshot;
+  selection: AxialHex;
+} & ({ kind: 'region'; builtRegion: Region } | { kind: 'tract'; reason: string });
+
+type RegionTrialInput<T> = {
   anchor: AxialHex;
   terrain: Map<string, HexTerrainData>;
   candidates: AxialHex[];
@@ -55,17 +61,17 @@ type RegionTrialInput = {
   rivers: readonly River[];
   recoverSea: boolean;
   action: RegionTrialProgress['action'];
-  attempt: (terrain: Map<string, HexTerrainData>, candidates: AxialHex[]) => void;
+  attempt: (terrain: Map<string, HexTerrainData>, candidates: AxialHex[]) => T | undefined;
   onRecovery: (keys: string[], reason: string) => void;
 };
 
-type RegionTrialOutcome =
-  | { success: true; fallbackReason: string | null }
+type RegionTrialOutcome<T> =
+  | { success: true; proposal: T; fallbackReason: string | null }
   | { success: false; reason: string };
 
-export function runRegionTrials(input: RegionTrialInput, progress: RegionTrialProgress): RegionTrialOutcome {
+export function runRegionTrials<T>(input: RegionTrialInput<T>, progress: RegionTrialProgress): RegionTrialOutcome<T> {
   Object.assign(progress, createRegionTrialProgress(input.action));
-  input.attempt(input.terrain, input.candidates);
+  let proposal = input.attempt(input.terrain, input.candidates);
   if (progress.constraintFailure && input.recoverSea) {
     for (const keys of seaRecoveryPlans(input.anchor, input.landHexes, input.rivers, input.terrain)) {
       input.onRecovery(keys, progress.constraintFailure);
@@ -77,11 +83,11 @@ export function runRegionTrials(input: RegionTrialInput, progress: RegionTrialPr
       const trialTerrain = new Map(input.terrain);
       for (const key of keys) trialTerrain.delete(key);
       const trialCandidates = getCandidateHexes(input.landHexes, getSeaHexKeys(trialTerrain));
-      input.attempt(trialTerrain, trialCandidates);
+      proposal = input.attempt(trialTerrain, trialCandidates);
       if (!progress.constraintFailure) break;
     }
   }
-  return progress.constraintFailure
-    ? { success: false, reason: progress.constraintFailure }
-    : { success: true, fallbackReason: progress.fallbackReason };
+  if (progress.constraintFailure) return { success: false, reason: progress.constraintFailure };
+  if (proposal === undefined) throw new Error('Generation finished without preparing a region');
+  return { success: true, proposal, fallbackReason: progress.fallbackReason };
 }
