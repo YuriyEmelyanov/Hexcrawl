@@ -1,0 +1,43 @@
+(node:18) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ AC05 classic/programming rollback with redo and next clean control (1672.105124ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4248.568009
+
+✖ failing tests:
+
+test at test/worldAcceptance.test.mjs:90:1
+✖ AC05 classic/programming rollback with redo and next clean control (1672.105124ms)
+  AssertionError [ERR_ASSERTION]: Classic size and map trials must not advance accepted RNG before commit
+  + actual - expected
+  
+    {
+      generatorVersion: 'regions-2026-10-24-rng.1',
+      masterSeed: 0,
+      rngVersion: 'mulberry32-v1',
+      streams: {
+  +     geography: 2704013671,
+  -     geography: 872447858,
+        poi: 2590494572
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///tmp/hx529-attempt-red-035723.yuMFwg/test/worldAcceptance.test.mjs:107:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { generatorVersion: 'regions-2026-10-24-rng.1', rngVersion: 'mulberry32-v1', masterSeed: 0, streams: { geography: 2704013671, poi: 2590494572 } },
+    expected: { generatorVersion: 'regions-2026-10-24-rng.1', rngVersion: 'mulberry32-v1', masterSeed: 0, streams: { geography: 872447858, poi: 2590494572 } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
