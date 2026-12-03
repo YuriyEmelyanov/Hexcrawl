@@ -117,7 +117,13 @@ test(`AC05 ${mode}/${kind} rollback with redo and next clean control`,()=>{
 test('AC05 prepare-regenerate error and successful tract fallback preserve exact stream semantics',()=>{
  const h=setup();add(h);h.render().setSelectedHex(h.render().regions[0].centerHex);h.render().setSelectedHexBiomeOverride('open_hills');h.render().undoMap();
  const before=save(h),stacks=histories(h);
- const restore=h.injectFunction('rollRegionSizeInCategory',()=>{throw Error('prepare regenerate');});regenerate(h);restore();
+ let sizeRolls = 0;
+ const restore=h.injectFunction('rollRegionSizeInCategory',()=>{
+  sizeRolls++;
+  throw Error('prepare regenerate');
+ });
+ try { regenerate(h); } finally { restore(); }
+ assert.equal(sizeRolls,1,'regeneration reached the injected size roll');
  assert.deepEqual(save(h),before);assert.deepEqual(histories(h),stacks);
  const t=setup();const initial=save(t);t.injectFunction('exports.generateConnectedRegionFromAnchor',anchor=>[anchor]);
  t.render().generateAt({q:0,r:0});const event=events(t).at(-1);assert.equal(event.kind,'attempts-exhausted');assert.equal(event.result,'tract');

@@ -173,6 +173,12 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
     setWindow(value) { context.window={...windowDefaults,...value}; },
     injectFunction(name, replacement) {
       if (name === 'chooseRegionCenter') return regionFootprint.replaceCenterSearch(replacement);
+      if (name === 'rollRegionSizeInCategory') {
+        const regionSize = loadMode(new URL('../../src/modes/regionSize.ts', import.meta.url));
+        const original = regionSize.rollRegionSizeInCategory;
+        regionSize.rollRegionSizeInCategory = replacement;
+        return () => { regionSize.rollRegionSizeInCategory = original; };
+      }
       if (name === 'convertLandlockedSeaComponentsToLakes') return regionWater.replaceLandlockedSeaConversion(replacement);
       const restoreStep = regionDocument.replaceDocumentStep(name,replacement);
       if (Object.hasOwn(regionDocument,name)) {
