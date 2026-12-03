@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T22:03:34Z",
+      "checked_at": "2026-12-03T22:08:15Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T22:07:49Z",
+      "checked_at": "2026-12-03T22:10:20Z",
       "is_enabled": true,
       "error": null
     },
@@ -23380,7 +23380,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-03T22:03:21Z",
-    "completed_at": "2026-12-03T22:07:49Z",
+    "completed_at": "2026-12-03T22:10:20Z",
     "stages": [
       {
         "task_id": "HX-BL-065",
@@ -23405,13 +23405,21 @@
         "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX079-tab-retention.json",
         "result_sha": "7dc592e7b6313c5c90aed83f1f83a79aadc83ac4",
         "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-070",
+        "role": "reviewer",
+        "status": "post_release_merge_conflicts_confirmed",
+        "result_ref": "agent-work/results/20261203T220321Z-reviewer-HX070-main-compatibility.json",
+        "result_sha": "86a9dbc0bdb303b5a14b8b724a81752aeec8c308",
+        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
       }
     ],
     "next": {
-      "task_id": "HX-BL-079",
+      "task_id": "HX-BL-070",
       "role": "owner",
-      "step": "Решения владельца по CHAT-Q01–Q04, затем чистовая спецификация и проверка возможности эфемерной доставки в действующем окружении.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX079-chat-dice-070330-owner.json"
+      "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+      "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -24242,5 +24250,11 @@
       "Only the accepted coastal-island scenario was added to WAT-02. Open-ocean archipelago and Great Lake remain outside PR 531.",
       "Coastal deletion and Undo/Redo are score-neutral."
     ]
+  },
+  "latest_PR529_main_compatibility": {
+    "result_ref": "agent-work/results/20261203T220321Z-reviewer-HX070-main-compatibility.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-03-PR529-main-33200307-conflicts.json",
+    "main_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493"
   }
 }
