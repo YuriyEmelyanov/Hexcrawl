@@ -67,7 +67,7 @@
   "next_candidate": {
     "priority": "reddit_when_source_recovers",
     "reddit_resume": "r/DnD after=1795084631",
-    "independent_stage": "SI-obs-01 island identity/quota",
+    "independent_stage": "SI-obs-02 island properties",
     "gate": "After release, start only if start+60min-current >20min."
   },
   "active_task": {
@@ -75,12 +75,17 @@
     "role": "research_agent",
     "run_id": "2026-12-03-top20-l1-si-islands-034456",
     "stage": "SI island identity and 4/3/2 quota exact-SHA verification",
-    "status": "in_progress",
+    "status": "result_saved",
     "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-islands-034456.json",
     "started_at": "2026-12-03T03:44:56.247Z",
     "base_sha": "9201292e4a897942089a90502b9a9accd61ed18c",
     "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "result_condition": "Determine island identity/quota support without region-count substitution."
+    "result_condition": "Determine island identity/quota support without region-count substitution.",
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-islands-034456.json",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-islands-034456.json",
+    "completed_at": "2026-12-03T03:46:03.336Z",
+    "claim_status": "active_pending_release"
   },
   "claim": {
     "claim_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
@@ -5886,11 +5891,11 @@
     "registry_total": 298,
     "closed_exact_windows": 0,
     "remaining_exact_windows": 34,
-    "top20_operations_closed_this_run": 4,
+    "top20_operations_closed_this_run": 5,
     "top20_status_changes": {
       "unknown_to_not_implemented": 1,
       "typed_gap_unknown_to_not_implemented": 2,
-      "operation_unknown_to_partial": 1
+      "operation_unknown_to_partial": 2
     }
   },
   "needs_owner_action": false,
@@ -5986,5 +5991,20 @@
       "shore_focus": "not_implemented"
     },
     "updated_at": "2026-12-03T03:43:11.750Z"
+  },
+  "latest_si_l1_island_identity": {
+    "run_id": "2026-12-03-top20-l1-si-islands-034456",
+    "status": "partial",
+    "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-islands-034456.json",
+    "operation_id": "SI-obs-01",
+    "components": {
+      "geometry": "implemented",
+      "island_id": "not_implemented",
+      "main_islet": "not_implemented",
+      "quota": "not_implemented"
+    },
+    "updated_at": "2026-12-03T03:46:03.336Z"
   }
 }
