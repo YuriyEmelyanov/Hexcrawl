@@ -1,0 +1,33 @@
+{
+  "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
+  "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "tree_sha": "f42c3f88bfe49524d694bd299d1c4a5bd9b91e16",
+  "source_blobs_rehashed": {
+    "matched": 440,
+    "expected": 440,
+    "missing": [],
+    "changed": []
+  },
+  "node_output": [
+    "{\"scenario\":\"all 244 weighted Auto outcomes; both ends of each manual range\",\"cases\":500}",
+    "{\"scenario\":\"zero seeds at exact 2% boundary\",\"groups\":[],\"draws\":5}",
+    "{\"scenario\":\"separated seeds and no extension at exact 10% boundary\",\"groups\":[[\"0,0\"],[\"2,0\"]],\"draws\":7}",
+    "{\"scenario\":\"two seeds joined by exactly one shared-neighbor roll, second-pass group does not cascade\",\"groups\":[[\"0,0\",\"1,0\",\"2,0\",\"3,0\"]],\"draws\":7}",
+    "{\"scenario\":\"real Auto mode independent deterministic replay\",\"seed\":0,\"target\":6,\"footprint\":6,\"worldRng\":{\"geography\":4103143705,\"poi\":758928759}}",
+    "{\"scenario\":\"real Auto mode independent deterministic replay\",\"seed\":104,\"target\":60,\"footprint\":62,\"worldRng\":{\"geography\":3144025854,\"poi\":2838683084}}",
+    "{\"scenario\":\"three-cell enclosed footprint refuses manual 6–10 range, preserves document and seeded RNG/counters, keeps exact prior Redo\",\"anchor\":\"0,0\",\"ordinary\":{\"q\":0,\"r\":-3},\"historyLengths\":[1,1]}"
+  ],
+  "browser_output": [
+    "{\"scenario\":\"first and independent seed replay\",\"seed\":281,\"size\":\"locality\",\"width\":390,\"footprint\":{\"id\":1,\"water\":[\"0,0\",\"1,-1\",\"0,1\",\"2,-1\",\"1,1\",\"2,0\"],\"islands\":[[\"1,0\"]]},\"png\":{\"bytes\":48793,\"width\":485,\"height\":448},\"undoRedo\":true,\"freshJsonImport\":true}",
+    "{\"scenario\":\"first and independent seed replay\",\"seed\":8,\"size\":\"locality\",\"width\":1440,\"footprint\":{\"id\":1,\"water\":[\"0,0\",\"-1,0\",\"0,-1\",\"-1,1\",\"0,1\",\"1,0\"],\"islands\":[]},\"png\":{\"bytes\":29224,\"width\":485,\"height\":448},\"undoRedo\":true,\"freshJsonImport\":true}",
+    "{\"scenario\":\"first and independent seed replay\",\"seed\":7,\"size\":\"vast_land\",\"width\":1440,\"footprint\":{\"id\":1,\"water\":[\"0,0\",\"1,0\",\"0,1\",\"-1,1\",\"-1,0\",\"1,-1\",\"1,1\",\"0,2\",\"-1,2\",\"2,-1\",\"2,0\",\"2,-2\",\"1,-2\",\"-2,1\",\"-2,2\",\"-1,-1\",\"-2,0\",\"-2,-1\",\"-1,-2\",\"0,-3\",\"1,-3\",\"2,-3\",\"1,2\",\"2,1\",\"3,0\",\"3,-1\",\"3,-2\",\"3,-3\",\"-3,1\",\"-3,0\",\"-3,3\",\"-2,3\",\"-1,3\",\"0,3\",\"-2,-2\",\"-3,-1\",\"-1,-3\",\"4,-1\",\"4,-2\",\"4,-3\",\"-4,3\",\"-4,2\",\"-4,1\",\"-4,0\",\"-1,4\",\"-2,4\",\"-3,4\",\"-4,4\",\"3,-4\",\"2,-4\",\"1,-4\"],\"islands\":[[\"0,-2\",\"0,-1\"],[\"-3,2\"]]},\"png\":{\"bytes\":290055,\"width\":1019,\"height\":952},\"undoRedo\":true,\"freshJsonImport\":true}",
+    "{\"scenario\":\"one-ID expansion and incompatible river retry\",\"footprint\":{\"id\":2,\"water\":[\"3,-6\",\"4,-7\",\"4,-6\",\"5,-7\",\"5,-6\",\"5,-8\",\"4,-8\"],\"islands\":[]},\"oldWater\":[\"3,-7\"],\"rivers\":[1,2,3,4],\"mergedPng\":{\"bytes\":427234,\"width\":1067,\"height\":1204},\"historyRetained\":true,\"poiAndNoteRetained\":true}",
+    "{\"scenario\":\"sea refusal and same next ordinary Mainland move as untouched control\",\"width\":1440,\"history\":[false,true],\"byteEquivalentNormalizedState\":true}",
+    "{\"scenario\":\"sea refusal and same next ordinary Mainland move as untouched control\",\"width\":390,\"history\":[false,true],\"byteEquivalentNormalizedState\":true}"
+  ],
+  "combined_stock_smoke": [
+    "{\"clicks\":18,\"completed\":[{\"mode\":\"coast\",\"regions\":5},{\"mode\":\"auto\",\"regions\":6},{\"mode\":\"mainland\",\"regions\":6}],\"regeneration\":true,\"undo\":true,\"jsonReload\":true,\"errorRecovery\":true,\"pageErrors\":[]}"
+  ],
+  "method": "Separate reviewer, fresh build of the verified Git tree, exact PR dependencies, Chromium and native/VM probes.",
+  "scope_note": "Fresh independent maps have different opaque VTT POI UUIDs from the existing common linkage layer. The recorded comparison covers generation state, geography, identifiers belonging to the generated world, names, roads, water objects and POIs. Undo/Redo and JSON import preserve existing VTT UUIDs on each map."
+}
