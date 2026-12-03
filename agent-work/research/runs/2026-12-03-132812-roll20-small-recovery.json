@@ -1,0 +1,51 @@
+{
+  "run_id": "2026-12-03-132812-roll20-small-recovery",
+  "status": "partial_archive_score_replayed",
+  "stage": "r/Roll20, узкая сверка январских ID",
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-132812-january-supplement.json",
+  "base_sha": "1acf32ddd7fa5834e62ca5a8640416c315e125a7",
+  "completed_at": "2026-12-03T14:08:37Z",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-132812-roll20-small-recovery.json",
+  "last_successful_step": "Тематическая, реестровая и контекстная проверка полученных архивных строк",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "operation": "Двунаправленное перечисление ID отдельных UTC-окон",
+    "locators": [
+      {
+        "subreddit": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1768694400,
+        "to_epoch_exclusive": 1769904000,
+        "asc": null,
+        "desc": null,
+        "asc_only": 0,
+        "desc_only": 100
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "curl: (22) The requested URL returned error: 422"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Часть листьев временно не отвечает или не совпадает",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-132812-january-supplement.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-132812-roll20-small-recovery.json"
+  ],
+  "cells": [
+    {
+      "subreddit": "Roll20",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "from": "partially_enumerated",
+      "to": "partially_enumerated",
+      "records": 795
+    }
+  ],
+  "rank_stats": null,
+  "registry_delta": {},
+  "next": "Продолжить восемь сообществ вне r/DnD. r/Roll20 — январские комментарии с epoch 1768694400 и февральские окна; r/worldbuilding — январские посты после 1768175338 (1qaf4mg); r/imaginarymaps — декабрьские комментарии после 1765151969 (nsunl93). Затем доступные окна остальных сообществ по матрице. Курсор r/DnD сохранён.",
+  "needs_owner_action": false
+}
