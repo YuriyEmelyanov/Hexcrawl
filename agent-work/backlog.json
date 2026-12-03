@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T20:11:21Z",
+  "updated_at": "2026-12-03T20:27:22Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3603,7 +3603,7 @@
     {
       "task_id": "HX-BL-070",
       "title": "Построение целого региона Classic без запуска интерфейса",
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -3630,7 +3630,7 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "awaiting_check",
+      "execution_state": "awaiting_linked_acceptance",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
@@ -3639,7 +3639,7 @@
       "execution_deferred": false,
       "next_role": "reviewer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После зелёного Check на 7a1ccde независимо проверить договорённости Classic, оба сценария отката и совместный пакет HX-BL-071. При сбое вернуть точный результат проверяющему.",
+      "next_step": "Передать принятый CORE-02 на совмещённую проверку CORE-03 (HX-BL-071) на том же SHA. Затем подготовить приватную приёмку единого пакета.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
@@ -3649,7 +3649,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-programmer-HX070-test-hooks-review.json",
+      "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX070-7a1ccde-combined.json",
       "publication_authorized": false,
       "spec_version": "F1",
       "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
@@ -3676,7 +3676,11 @@
       "checkpoint_branch": "agent/hx070-native-classic-integration-c775-7689",
       "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/b6edcd1/native-integration.json",
       "review_status": "awaiting_check",
-      "review_result_ref": "agent-work/results/20261203T190148Z-reviewer-HX070-7afc86e.json"
+      "review_result_ref": "agent-work/results/20261203T190148Z-reviewer-HX070-7afc86e.json",
+      "technical_acceptance_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
+      "review_verdict": "accepted_technical",
+      "latest_review_result_ref": "agent-work/results/20261203T200414Z-reviewer-HX070-7a1ccde.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-070/core02-F1/7a1ccde/score-assessment.json"
     },
     {
       "task_id": "HX-BL-071",
