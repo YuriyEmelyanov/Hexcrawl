@@ -4,7 +4,7 @@
   "stage_id": "GREAT-LAKE",
   "round_id": "GL-R01",
   "created_at": "2026-12-02T21:12:02.914Z",
-  "status": "awaiting_owner_answers",
+  "status": "closed_owner_answers_recorded",
   "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
   "questions": [
     {
@@ -28,11 +28,14 @@
         "basis": "Сохраняет знакомый географический якорь."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": "Великое озеро Q01. Гекс кандидат превразается в гекс озера.",
       "dependent_requirements": [
         "GL-R01",
         "GL-AC02"
-      ]
+      ],
+      "interpretation": "Выбранный гекс-кандидат становится пресной водой создаваемой чаши.",
+      "status": "resolved",
+      "answer_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
     },
     {
       "question_id": "GL-Q02",
@@ -55,11 +58,14 @@
         "basis": "Сохраняет явное решение мастера о размере."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": "Великое озеро Q02. Нужно сделать анализ озёр от нескольких гексов (минимум местности) в реальном мире. И подобрать генерацию  размера под реальность.",
       "dependent_requirements": [
         "GL-R05",
         "GL-AC04"
-      ]
+      ],
+      "interpretation": "Подобрать распределение размера по наблюдаемой площади естественных озёр. Отдельно измерять водную площадь и площадь всей новой области, включая берег и острова.",
+      "status": "resolved",
+      "answer_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
     },
     {
       "question_id": "GL-Q03",
@@ -82,11 +88,14 @@
         "basis": "Достаточно для первого целого сценария."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": "Великое озеро Q03. Как у моря. Один алгоритм.",
       "dependent_requirements": [
         "GL-R02",
         "GL-AC01"
-      ]
+      ],
+      "interpretation": "Использовать один алгоритм размещения и роста островной суши с прибрежным морем. Отличия допустимого контура передаются как ограничения среды.",
+      "status": "resolved",
+      "answer_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
     },
     {
       "question_id": "GL-Q04",
@@ -109,17 +118,48 @@
         "basis": "Сохраняет именование, привязки и существующую чашу."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": "Великое озеро Q04. Объединять.",
       "dependent_requirements": [
         "GL-R02",
         "GL-AC02"
-      ]
+      ],
+      "interpretation": "Соединяющиеся общей стороной пресные компоненты объединяются в озеро. Касание вершиной оставляет их отдельными. Общая сторона с морем исключает успешный результат.",
+      "status": "resolved",
+      "answer_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
     }
   ],
-  "open_question_ids": [
-    "GL-Q01",
-    "GL-Q02",
-    "GL-Q03",
-    "GL-Q04"
-  ]
+  "open_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "GL-Q01",
+      "owner_quote": "Великое озеро Q01. Гекс кандидат превразается в гекс озера.",
+      "interpretation": "Выбранный гекс-кандидат становится пресной водой создаваемой чаши.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
+    },
+    {
+      "question_id": "GL-Q02",
+      "owner_quote": "Великое озеро Q02. Нужно сделать анализ озёр от нескольких гексов (минимум местности) в реальном мире. И подобрать генерацию  размера под реальность.",
+      "interpretation": "Подобрать распределение размера по наблюдаемой площади естественных озёр. Отдельно измерять водную площадь и площадь всей новой области, включая берег и острова.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
+    },
+    {
+      "question_id": "GL-Q03",
+      "owner_quote": "Великое озеро Q03. Как у моря. Один алгоритм.",
+      "interpretation": "Использовать один алгоритм размещения и роста островной суши с прибрежным морем. Отличия допустимого контура передаются как ограничения среды.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
+    },
+    {
+      "question_id": "GL-Q04",
+      "owner_quote": "Великое озеро Q04. Объединять.",
+      "interpretation": "Соединяющиеся общей стороной пресные компоненты объединяются в озеро. Касание вершиной оставляет их отдельными. Общая сторона с морем исключает успешный результат.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json"
+    }
+  ],
+  "final_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F1.md",
+  "size_evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-hydrolakes-size-calibration.md",
+  "updated_at": "2026-12-03T05:52:38.159Z"
 }
