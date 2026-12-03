@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "head_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+  "tree_sha": "edc2d07c02550c11b42e6339916b5ed6fe797a0c",
+  "checked_via": "Fresh read-only reviewer, desktop and touch-emulated Chromium against the production static build",
+  "recorded_at": "2026-12-03T14:23:12.914Z",
+  "technical_findings": [
+    {
+      "id": "COAST-DEL-F01",
+      "introduced_in": "2658ba7e1ae3f61c52a40ce5a3965d4255eedfe0",
+      "observed": "Deleting a marine turn after editing sea:12 suppressed the only confirmation and reverted the name.",
+      "status": "fixed_on_current_head",
+      "recheck": "Confirmation appears; dismissal preserves exact document; accept restores checkpoint; Undo restores name and both islands."
+    },
+    {
+      "id": "COAST-DEL-F02",
+      "introduced_in": "2658ba7e1ae3f61c52a40ce5a3965d4255eedfe0",
+      "observed": "A previously existing note edited before a coastal reroll can be restored to an older value when deleting the rerolled turn.",
+      "status": "fixed_on_current_head",
+      "recheck": "Warning compares actual retained notes; dismissal preserves exact rerolled export."
+    }
+  ],
+  "observations": [
+    "Normal deletion has no dialog. Undo and Redo exactly restore before/after JSON including map, RNG and counters.",
+    "A new note on a disappearing hex still triggers specific loss confirmation.",
+    "Mobile 390×844, actual tap: Auto states 4 and 52 yielded respectively 60 hexes/two islands and 53 hexes/no islands. Manual Locality state 52 yielded 7 hexes/no islands. No horizontal overflow.",
+    "Reload preserved regular and marine candidate coordinates/types and water shades. Both edge continuation actions work: land (-1,8), sea (-1,9). Existing objects remain.",
+    "PNG 1552×1204; interior pixels at coast and depth matched RGB 66,110,133 and 41,72,91. SHA-256 ded7d54742b8bd26093da6b41434c38f95417ff34c6e22a8bbcee156d16c5b67.",
+    "All nine PR file blobs matched the exact tree; all 331 production build inputs separately matched GitHub. Browser served index-uwsy7uB3.js. No page errors."
+  ],
+  "test_necessity": "Reused the deterministic two-island case. The new assertions independently catch the extra dialog, silent sea name rollback, and overwritten note after reroll.",
+  "limitations": [
+    "Chromium, mobile viewport emulation. Owner-private stand publication verified through Sites metadata and matching artifact source; interactive checks reproduced locally from the same build.",
+    "Pre-acceptance evidence; formal gate waits for Check on the exact head."
+  ]
+}
