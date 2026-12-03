@@ -2,11 +2,11 @@
   "schema_version": 1,
   "as_of": "2026-12-03",
   "target": 200,
-  "confirmed": 299,
+  "confirmed": 300,
   "remaining": 0,
   "direct": 185,
-  "partial": 114,
-  "also_L2": 107,
+  "partial": 115,
+  "also_L2": 108,
   "with_popularity_observation": 197,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -11674,6 +11674,45 @@
         "basis": "Рабочая область с редактируемыми гексами и дорогами на основе импортированного мира. Подтверждение по сообщению создателя о прототипе и демонстрации на своей кампании. Самостоятельная генерация географии и публичный доступ к приложению не подтверждены.",
         "evidence_ref": "agent-work/research/competitors/worldbinder-evidence-2026-12-03.json"
       }
+    },
+    {
+      "id": "madhatta-shadowdark-solo-dashboard",
+      "name": "Shadowdark Solo Dashboard",
+      "aliases": [
+        "Solo Crawler's Table",
+        "MadHatta Shadowdark Dashboard"
+      ],
+      "url": "https://madhatta.nekoweb.org/dashboards/shadowdark/",
+      "sources": [
+        "https://madhatta.nekoweb.org/dashboards/shadowdark/",
+        "https://madhatta.nekoweb.org/fanlistings/shadowdark/index.html"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Построить карту региона Shadowdark по 6-мильным гексам в ходе переходов: за один переход выбрать рельеф или сгенерировать его по региону; вручную назвать гекс, заменить биом, поставить POI и добавить описание. В интерфейсе есть перенос карты через JSON и PNG.",
+      "l2_action": "На локальной гекс-карте сдвинуть отряд в соседний гекс за игровое время и посмотреть журнал путешествия и состояние разведки.",
+      "l2_status": "browser_verified",
+      "checked_on": "2026-12-03",
+      "hex_scope": "browser_verified_6_mile_regional_hex_creation_and_editing",
+      "product_types": [
+        "editor",
+        "generator",
+        "campaign_manager"
+      ],
+      "popularity": null,
+      "access_level": "public",
+      "author_project_dedup_key": "madhatta.nekoweb.org/dashboards/shadowdark",
+      "digital_review": {
+        "date": "2026-12-03",
+        "source": "https://madhatta.nekoweb.org/dashboards/shadowdark/",
+        "decision": "keep_L1",
+        "basis": "Специализированный редактор и генератор состояния региональных гексов, реально достроен и отредактирован гекс в Travel. Полный генератор и совместная сессия не подтверждены.",
+        "evidence_ref": "agent-work/research/competitors/shadowdark-solo-dashboard-evidence-2026-12-03.json"
+      }
     }
   ],
   "pending_verification": [],
@@ -11870,6 +11909,16 @@
         "open_case_source": "https://gitflic.ru/project/slava-1a/geksagonal",
         "open_reason": "Первоисточник описывает генерацию и редактирование мира. Конкретный региональный гекс-проект для НРИ остаётся неподтверждённым."
       }
+    },
+    "latest_direct_research_discovery": {
+      "run_id": "2026-12-03-102932-competitor-segmentation",
+      "result_ref": "agent-work/research/runs/2026-12-03-102932-competitor-segmentation.json",
+      "evidence_ref": "agent-work/research/competitors/shadowdark-solo-dashboard-evidence-2026-12-03.json",
+      "inserted_ids": [
+        "madhatta-shadowdark-solo-dashboard"
+      ],
+      "source_type": "public_application_runtime",
+      "reddit_pair_delta": 0
     }
   },
   "owner_product": {

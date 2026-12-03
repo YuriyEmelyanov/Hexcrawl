@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "run_id": "2026-12-03-competitor-segmentation-audit-093232",
-  "checked_at": "2026-12-03T10:00:43Z",
-  "status": "full_id_join_and_artifact_evidence_replay",
+  "run_id": "2026-12-03-102932-competitor-segmentation",
+  "checked_at": "2026-12-03T10:55:51Z",
+  "status": "full_id_join_with_runtime_verified_delta",
   "inputs": {
     "registry": {
       "path": "agent-work/research/competitors/registry.json",
-      "blob_sha": "ac8fe8196fecc8075409a164ce002035b9f08aea"
+      "blob_sha": "eaafd6062d23da9048fe04d77290f253e5c211f2"
     },
     "segmentation": {
       "path": "agent-work/research/competitors/segmentation-2026-12-03.csv",
-      "blob_sha": "b526ce64d2d0fac8247020d19da9f88170145043"
+      "blob_sha": "63fb4ece7d2b487343f488ee3d94d01c1ddbd284"
     }
   },
   "audit": {
-    "registry_rows": 299,
-    "registry_ids": 299,
-    "segmentation_rows": 299,
-    "segmentation_ids": 299,
+    "registry_rows": 300,
+    "registry_ids": 300,
+    "segmentation_rows": 300,
+    "segmentation_ids": 300,
     "registry_only": [],
     "segmentation_only": [],
     "duplicate_registry": [],
@@ -27,7 +27,7 @@
     "generation_labels": {
       "Генерация подложки суши": 1,
       "Генерация слоя рельефа": 1,
-      "Да, достраивает карту по гексам": 7,
+      "Да, достраивает карту по гексам": 8,
       "Да, отдельный режим генерации рельефа": 1,
       "Да, региональная гекс-карта": 106,
       "Мир и регион на основе симуляции": 1,
@@ -42,7 +42,7 @@
     },
     "edit_labels": {
       "Да, объекты или содержимое на существующей карте": 19,
-      "Да, региональная карта": 152,
+      "Да, региональная карта": 153,
       "Да, редактирование сгенерированной карты": 1,
       "Да, ручная графическая сборка": 25,
       "Да, средствами модуля VTT": 4,
@@ -54,7 +54,7 @@
       "Закрытая альфа": 1,
       "Подтверждён только показ": 17,
       "Подтверждён только экспорт": 3,
-      "Самостоятельная сессия не подтверждена": 249,
+      "Самостоятельная сессия не подтверждена": 250,
       "Через Foundry VTT": 16
     },
     "segments": {
@@ -65,14 +65,14 @@
       "ИИ общего назначения": 2,
       "Модули карт в других программах": 18,
       "Общая картография": 11,
-      "Решение для НРИ или сеттинга": 52,
+      "Решение для НРИ или сеттинга": 53,
       "Технические инструменты": 13,
       "Универсальные редакторы": 25
     },
     "cross": {
       "100": 55,
       "101": 1,
-      "110": 55,
+      "110": 56,
       "111": 2,
       "000": 36,
       "010": 140,
@@ -279,18 +279,32 @@
         "https://worldbinderatlas.com/sample"
       ],
       "limits": "Публичное авторское описание рабочего прототипа, операции и факт демонстрации на своей кампании. Страницы сайта и PDF не прочитаны, сам редактор не запущен."
+    },
+    {
+      "id": "madhatta-shadowdark-solo-dashboard",
+      "generation": "Да, достраивает карту по гексам",
+      "editing": "Да, региональная карта",
+      "session": "Самостоятельная сессия не подтверждена",
+      "sources": [
+        "https://madhatta.nekoweb.org/dashboards/shadowdark/",
+        "https://madhatta.nekoweb.org/fanlistings/shadowdark/index.html"
+      ],
+      "limits": [
+        "Полная генерация региона одним запуском, отдельная от путешествия, по этим действиям не подтверждена. Случайный Forest — наблюдение, не ожидаемый детерминированный исход.",
+        "Собственная совместная сессия, ссылка игроку, подключение клиента и внешняя интеграция не подтверждены. Проект сам назван неофициальным личным инструментом."
+      ]
     }
   ],
   "limits": [
-    "Сверены идентификаторы и обязательные поля 299 строк. Предыдущие первичные проверки переиспользованы. WorldBinder проверен по сохранённому сообщению автора.",
+    "Сверена связь 1:1 для 300 строк и запущен новый профиль Shadowdark. Более ранние первичные проверки для других продуктов переиспользованы.",
     "13 labelled sessions include different deployment types. Review network type as part of any comparison requiring internet-hosted sessions.",
     "Rows with unconfirmed features are not evidence of absence.",
     "HexCrawl.ru remains outside the external-competitor denominator."
   ],
   "next": "After any registry update, compare both sets of IDs, add rows for new tools, and verify the three axes independently.",
   "previous_validation": {
-    "run_id": "2026-12-03-competitor-segmentation-coverage-062538",
-    "blob_sha": "e690202ec89797fb877180257a537985c40d4e55",
-    "result_ref": "agent-work/research/runs/2026-12-03-competitor-segmentation-coverage-062538.json"
+    "run_id": "2026-12-03-competitor-segmentation-audit-093232",
+    "blob_sha": "a7ff796a8d53f8bbb1c64c4e1dd658cf43d520c8",
+    "result_ref": "agent-work/research/runs/2026-12-03-competitor-segmentation-audit-093232.json"
   }
 }
