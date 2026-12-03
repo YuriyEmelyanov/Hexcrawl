@@ -53,7 +53,7 @@ try {
   let acceptCheckpointLoss=true,riverCheckpointPrompt='';
   page.on('dialog',async d=>{
     dialogMessages.push(d.message());
-    const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore|Будут восстановлены прежние заметки мастера|Earlier GM notes will be restored/;
+    const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore/;
     if(!riverWarning.test(d.message())&&isSmallLakeLossConfirmation(d)){await d.accept();return;}
     assert.match(d.message(),riverWarning);
     riverCheckpointPrompt=d.message();if(acceptCheckpointLoss)await d.accept();else await d.dismiss();
@@ -361,14 +361,27 @@ try {
   const seaEnglishName = page.getByRole('textbox', { name: 'Название (English)', exact: true });
   await seaEnglishName.fill('North Sea');
   await seaEnglishName.press('Enter');
-  const namedCoast = await snapshot();
-  assert.equal(namedCoast.map.editorNames['sea:12'].en, 'North Sea');
-  const beforeNamedDeleteDialogs = dialogMessages.length;
-  acceptCheckpointLoss = false;
-  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
-  acceptCheckpointLoss = true;
-  assert.equal(dialogMessages.length, beforeNamedDeleteDialogs + 1, 'falling back to the checkpoint warns about a later sea name');
-  assert.deepEqual((await snapshot()).map, namedCoast.map, 'cancel preserves the coast and the new sea name');
+  await page.locator('.gm-notes .direct-value').click();
+  await page.locator('#gm-notes-text').fill('Заметка на новом морском гексе');
+  await page.locator('#gm-notes-text').press('Escape');
+  const editedCoast = await snapshot();
+  assert.equal(editedCoast.map.editorNames['sea:12'].en, 'North Sea');
+  assert.equal(editedCoast.map.gmNotesByHexKey['2,3'], 'Заметка на новом морском гексе');
+  const coastalDocument = ({ map, counters, generation }) => ({ map, counters, generation });
+  const expectDirectCoastalRollback = async (edited, label) => {
+    const dialogs = dialogMessages.length;
+    await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+    assert.equal(dialogMessages.length, dialogs, label);
+    const deleted = coastalDocument(await snapshot());
+    assert.deepEqual(deleted, coastalDocument(coastBefore));
+    await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+    assert.deepEqual(coastalDocument(await snapshot()), coastalDocument(edited));
+    await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+    assert.deepEqual(coastalDocument(await snapshot()), deleted);
+    await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  };
+  await expectDirectCoastalRollback(editedCoast, 'sea name and a note on disappearing water need no confirmation');
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
   await page.getByRole('button', { name: 'Отменить', exact: true }).click();
   await onCoast('0,0').dispatchEvent('click');
   await page.locator('.gm-notes .direct-value').click();
@@ -378,12 +391,7 @@ try {
   const notedCoast = await snapshot();
   assert.notDeepEqual(notedCoast.generation, coastAfter.generation, 'coastal reroll still works after a note edit');
   assert.equal(notedCoast.map.gmNotesByHexKey['0,0'], 'Новая заметка на старом берегу');
-  riverCheckpointPrompt = '';
-  acceptCheckpointLoss = false;
-  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
-  acceptCheckpointLoss = true;
-  assert.match(riverCheckpointPrompt, /Будут восстановлены прежние заметки мастера/);
-  assert.deepEqual((await snapshot()).map, notedCoast.map, 'cancel preserves an edited note even after a coastal reroll');
+  await expectDirectCoastalRollback(notedCoast, 'replacing a previous note after reroll needs no confirmation');
   await importCoast(coastAfter);
   assert.deepEqual((await snapshot()).map, coastAfter.map);
   assert.equal(await onCoast('-1,8').getAttribute('data-growth-kind'), 'land');
