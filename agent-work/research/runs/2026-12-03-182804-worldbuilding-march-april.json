@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-182804-worldbuilding-march-april",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — мартовские и апрельские посты",
+  "base_sha": "e3c69c3dc3041da04c5aef124221bf40f9537c50",
+  "launch_started_at": "2026-12-03T18:28:04Z",
+  "recorded_at": "2026-12-03T18:51:27Z",
+  "last_successful_step": "Scoped UTC archive reconciliation and screening",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile both search orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "stop_reason": "Unmatched or unavailable archive ranges remain for exact continuation",
+  "cause_status": "unknown",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-worldbuilding-march-april-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-worldbuilding-march-april.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-03",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3764,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1774725300,
+          "to_epoch_exclusive": 1774726200
+        },
+        {
+          "from_epoch": 1774741500,
+          "to_epoch_exclusive": 1774742400
+        }
+      ]
+    },
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-04",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3642,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1775242800,
+          "to_epoch_exclusive": 1775244600
+        },
+        {
+          "from_epoch": 1775442600,
+          "to_epoch_exclusive": 1775444400
+        },
+        {
+          "from_epoch": 1775476800,
+          "to_epoch_exclusive": 1775478600
+        },
+        {
+          "from_epoch": 1775484000,
+          "to_epoch_exclusive": 1775485800
+        },
+        {
+          "from_epoch": 1776400200,
+          "to_epoch_exclusive": 1776402000
+        },
+        {
+          "from_epoch": 1776403800,
+          "to_epoch_exclusive": 1776405600
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 222,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "next": {
+    "subreddit": "FoundryVTT",
+    "selection": "Apply UTC archive reconciliation to October posts; attempt small remaining intervals."
+  },
+  "needs_owner_action": false
+}
