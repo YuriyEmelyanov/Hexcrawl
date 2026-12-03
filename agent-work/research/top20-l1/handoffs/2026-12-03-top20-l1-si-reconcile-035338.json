@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-reconcile-035338",
+  "status": "research_complete_no_development_started",
+  "game_id": "SI",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "corpus_status": "keep_L1_complete_on_exact_sha",
+  "counts": {
+    "keep_L1_operations": 7,
+    "partial": 6,
+    "not_implemented": 1,
+    "implemented": 0,
+    "unknown": 0,
+    "defer_L2_operations": 1
+  },
+  "matrix_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-reconcile-035338.json",
+  "owner_decision_needed": false,
+  "owner_impact": "SI L1 больше не содержит unknown implementation rows. Это исследовательское закрытие корпуса, не предложение менять score, рейтинг или очередь.",
+  "development_summary": {
+    "fully_implemented_operations": 0,
+    "partial_operations": 6,
+    "not_implemented_operations": 1,
+    "common_gap_clusters": [
+      "stable island entity and ownership",
+      "shore-edge port semantics",
+      "settlement-controller relation",
+      "named water route",
+      "typed river navigability"
+    ],
+    "development_started": false
+  },
+  "next_research_operation": {
+    "priority": "Reddit r/DnD gap19 when source recovers",
+    "independent_fallback": "continue next top20-l1 game from research/state.json after fresh claim/CAS",
+    "completion_condition": "Respect Reddit priority and current checkpoint; do not reopen SI without published evidence matching a recheck trigger."
+  }
+}
