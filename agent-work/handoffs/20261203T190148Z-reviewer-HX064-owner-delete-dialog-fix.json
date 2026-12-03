@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "role": "programmer",
+  "status": "ready_for_programmer_fix",
+  "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "tree_sha": "10a5ccb3ffd5174c313af45eb0dc07b0bd13ad1b",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "branch": "agent/hx064-coastal-growth-f1",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md",
+  "review_result_ref": "agent-work/results/20261203T190148Z-reviewer-HX064-owner-delete-dialog.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/owner-delete-dialog.json",
+  "supersedes_private_acceptance_handoff": "agent-work/handoffs/2026-12-03-reviewer-HX064-F21-55eb3fa-owner.json",
+  "publication_authorized": false,
+  "finding": {
+    "id": "HX064-F21-R4-DELETE-CONFIRM",
+    "severity": "blocking",
+    "observed": "Нативный диалог «Будет восстановлена вода и берег из контрольной точки… Удалить регион?» после «Удалить последний регион» на прибрежной карте в приватном стенде.",
+    "expected": "Щелчок выполняет допустимый прибрежный откат сразу. Ошибка проверки оставляет документ и историю прежними. Undo/Redo точно восстанавливают соответствующие состояния.",
+    "source_link": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657/src/App.tsx#L16336-L16397",
+    "prior_coverage_gap": "Focused cases used checkpoints with coastalTurn; a wet rollback without that marker still triggers window.confirm.",
+    "steps": [
+      "Use exact v8 or check out the pinned head. Start on a Classic coast with water. Reach a wet rollback where the top checkpoint has no coastalTurn. Check the reported Russian prompt and record steps with exact fixture.",
+      "Cover the standard marked marine checkpoint and the reported alternate coastal rollback, including water/shore state, POI, names and notes. Test no dialogs on one mobile touch click and confirm exact Undo/Redo using full document export (excluding only time metadata).",
+      "Keep transactional validation and other untouched scopes, including unrelated destructive actions. Republish only privately from the corrected exact head, verify hosted HTML and its actual application asset, rerun the scenario against the deployed version, then hand off independently."
+    ]
+  },
+  "next_step": "Исправить подтверждение «Удалить последний регион» в Classic на прибрежной карте по замечанию владельца. Проверить запасной путь отката воды и берега без coastalTurn, точные Undo/Redo и приватный стенд на новом SHA."
+}
