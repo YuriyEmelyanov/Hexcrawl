@@ -765,19 +765,27 @@
         ]
       },
       "implementation": {
-        "current_status": "unknown",
-        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
-        "evidence": [],
-        "finding": "Опубликованный SHA для конкретного сценария не проверялся; общая поддержка географии/мест не доказывает этот профиль.",
-        "evidence_scope": "Три узких сценария, включая отрицательную проверку наземного пути. См. предметные ограничения по операции.",
-        "runtime_evidence": {
-          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
-          "observation": "Начало наземного пути на море недоступно. Попытка продлить наземный черновик от берега к 0/1 отклонена. Прежние дороги сохранены, линия по морю не создана.",
-          "unverified": "Отдельный авторский инструмент морского пути с именем и последовательностью W1→W2→W3 не подтверждён. Негативный результат ограничен наземным редактором. Сценарий сохранения слуха отдельно не проверялся."
-        }
+        "current_status": "not_implemented",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence": [
+          {
+            "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json#evidence[0]",
+            "kind": "exact_code_contract",
+            "finding": "Путь хранит только сухопутные road|trail-сегменты без имени; водный гекс отклоняется."
+          },
+          {
+            "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json#operations[1]",
+            "kind": "prior_runtime",
+            "finding": "Черновик наземного пути не начинается на море и не продолжается с берега на воду; линия не создана."
+          }
+        ],
+        "finding": "Положительный сценарий именованного W1→W2→W3 невозможен на точном SHA: редактор отвергает воду, схема пути не имеет имени. Отрицательный случай слуха без линии не закрывает положительный.",
+        "evidence_scope": "Статический контракт exact SHA плюс ранее сохранённый runtime-негативный тест.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "not_implemented"
       },
       "open_checks": [
-        "Выполнить сценарии на опубликованном SHA и сопоставить выход с точным ожидаемым."
+        "Повторить оба приёмочных случая только после опубликованного SHA с отдельной моделью/редактором именованного водного маршрута."
       ]
     },
     {
@@ -868,8 +876,9 @@
       ]
     }
   ],
-  "latest_formalization_base_sha": "3a0c1561c16c0ad06a6a452e4999f527a1343978",
-  "latest_formalization_run_id": "2026-11-25-top20-l1-si-atlas-1630",
+  "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-sea-route-033209",
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-si-atlas-1630.json",
-  "latest_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json"
+  "latest_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
+  "latest_sea_route_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json"
 }
