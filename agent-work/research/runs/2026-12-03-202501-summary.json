@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-202501-summary",
+  "task_id": "HX-RSR-001",
+  "status": "completed_available_reddit_stages_annual_work_open",
+  "stage": "Final result and projection verification",
+  "write_recovery": {
+    "failed_operation": {
+      "tool": "GitHub connector",
+      "action": "update agent-operations ref with CAS",
+      "locator": "YuriyEmelyanov/Hexcrawl:agent-operations"
+    },
+    "observed_error": "Something went wrong while executing your query on 2026-12-03T21:06:21Z.",
+    "request_id": "B8D4:A316F:1169249:36B9E38:6B11D9CD",
+    "cause_status": "unknown",
+    "recovery": "Read branch and claim again; retry the same summary under current CAS and confirm readback."
+  },
+  "base_sha": "4dd10e2aae4ef1f8f182c430f7b91327bb88b0c7",
+  "started_at": "2026-12-03T20:25:01.968401Z",
+  "completed_at": "2026-12-03T21:06:50Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-03-202501-worldbuilding-april-posts-started.json",
+  "last_successful_step": "Immutable stage, monthly and annual ranking, archived cursor, and exact registry/segmentation readback.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm uncapped matched traversals",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10039 milliseconds with 0 bytes received"
+  ],
+  "runtime_recovery": [
+    {
+      "stage": "Roll20 December, March and August 2026 comment gaps",
+      "failed_operation": {
+        "tool": "functions.wait",
+        "action": "wait for eight archive batches",
+        "locator": "r/Roll20 UTC comment gaps"
+      },
+      "observed_error": "aborted by user",
+      "last_successful_step": "Screened and saved six batch files after the runtime reinitialized.",
+      "cause_status": "unknown",
+      "stop_reason": "Wait state and two unfinished batch outputs were unavailable after reinitialization.",
+      "saved_result_ref": "agent-work/research/runs/2026-12-03-202501-roll20-short-comment-remnants.json",
+      "needs_owner_action": false
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Следующий этап не начат после проверки оставшегося времени по разделу «Запуск и сохранение». Архивные ошибки и точные окна сохранены, годовой охват остаётся неполным.",
+  "coverage": {
+    "start_utc": "2026-12-03T20:25:01.968401Z",
+    "finish_utc": "2026-12-03T21:06:50Z",
+    "checked_before": 780,
+    "checked_after": 785,
+    "total": 888,
+    "open": 103,
+    "annual_communities": 28,
+    "annual_open_communities": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "Roll20",
+      "DnD"
+    ],
+    "november_communities": 36,
+    "archive_new_ids": 3338,
+    "closed_cells": [
+      [
+        "worldbuilding",
+        "2026-04",
+        "posts",
+        3642
+      ],
+      [
+        "FoundryVTT",
+        "2026-06",
+        "posts",
+        444
+      ],
+      [
+        "Roll20",
+        "2026-10",
+        "comments",
+        705
+      ],
+      [
+        "worldbuilding",
+        "2026-05",
+        "posts",
+        4006
+      ],
+      [
+        "Roll20",
+        "2025-12",
+        "comments",
+        1266
+      ]
+    ],
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-202501-imaginarymaps-december-comment-remnants.json"
+  },
+  "pilot_audit": {
+    "exact_canonical_rows": [
+      {
+        "source_id": "1pd7biv",
+        "tool_id": "perilous-shores",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      },
+      {
+        "source_id": "1pd7biv",
+        "tool_id": "owlbear-rodeo",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      },
+      {
+        "source_id": "ns4k6n2",
+        "tool_id": "owlbear-rodeo",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      }
+    ],
+    "annual_small_communities": [
+      {
+        "subreddit": "OwlbearRodeo",
+        "complete": true
+      },
+      {
+        "subreddit": "FantasyGrounds",
+        "complete": true
+      }
+    ]
+  },
+  "rank": {
+    "annual_pairs": 226,
+    "annual_before": 223,
+    "annual_delta": 3,
+    "annual_tools": 67,
+    "november_pairs": 19,
+    "monthly_rows": 171,
+    "search_values_preserved": [
+      "search_year_volume_or_index",
+      "search_rank",
+      "search_source",
+      "search_status",
+      "search_period_start",
+      "search_period_end",
+      "search_geo",
+      "search_channel",
+      "search_query_applied",
+      "search_batch",
+      "search_batch_interest",
+      "search_scale_factor"
+    ],
+    "comparable_rows": 38,
+    "annual_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-202501-foundry-january-tail-annual.csv",
+    "monthly_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-202501-foundry-january-tail-monthly.csv",
+    "owner_product": {
+      "tool_id": "hexcrawl-ru",
+      "tool": "HexCrawl.ru",
+      "unique_author_tool_pairs": "1",
+      "rank_min": "31",
+      "rank_max": "67",
+      "coverage_status": "confirmed_minimum",
+      "brand_search_queries": "hexcrawl.ru | app.hexcrawl.ru | HexCrawl ru",
+      "search_year_volume_or_index": "",
+      "search_rank": "",
+      "reddit_rank_comparable": "",
+      "mean_reddit_search_rank": "",
+      "search_source": "Google Trends via Supermetrics",
+      "search_status": "insufficient_trends_data",
+      "search_period_start": "2025-12-01",
+      "search_period_end": "2026-11-30",
+      "search_geo": "worldwide",
+      "search_channel": "google_web",
+      "search_query_applied": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+      "search_batch": "",
+      "search_batch_interest": "",
+      "search_scale_factor": ""
+    },
+    "changes": [
+      {
+        "tool_id": "worldographer",
+        "before": [
+          32,
+          1,
+          1
+        ],
+        "after": [
+          34,
+          1,
+          1
+        ]
+      },
+      {
+        "tool_id": "foundry-vtt",
+        "before": [
+          3,
+          16,
+          20
+        ],
+        "after": [
+          4,
+          13,
+          16
+        ]
+      }
+    ]
+  },
+  "competitors": {
+    "registry": 308,
+    "segmented": 308,
+    "delta": 0
+  },
+  "observed_first_clock_at_utc": "2026-12-03 20:25:28 UTC",
+  "automation_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "e6b76ee0-8e08-8331-81cb-ec816cf99050",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T20:30:00Z",
+        "started_at": "2026-12-03T20:25:01.968401Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "be02ef8f-6be0-8325-aeb8-c919f63a7074",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T20:00:00Z",
+        "started_at": "2026-12-03T20:03:56.841709Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  ],
+  "automations_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "e6b76ee0-8e08-8331-81cb-ec816cf99050",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T20:30:00Z",
+        "started_at": "2026-12-03T20:57:26.091303Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "be02ef8f-6be0-8325-aeb8-c919f63a7074",
+        "recorded_status": "failed",
+        "scheduled_for": "2026-12-03T20:00:00Z",
+        "started_at": "2026-12-03T20:36:31.511810Z",
+        "completed_at": "2026-12-03T21:06:36.161026Z",
+        "chat_ref": null
+      }
+    }
+  ],
+  "stage_refs": [
+    "agent-work/research/runs/2026-12-03-202501-worldbuilding-april-posts.json",
+    "agent-work/research/runs/2026-12-03-202501-foundry-june-posts.json",
+    "agent-work/research/runs/2026-12-03-202501-roll20-open-comments.json",
+    "agent-work/research/runs/2026-12-03-202501-foundry-january-comments.json",
+    "agent-work/research/runs/2026-12-03-202501-dungeonmasters-winter-comments.json",
+    "agent-work/research/runs/2026-12-03-202501-foundry-january-tail.json",
+    "agent-work/research/runs/2026-12-03-202501-worldbuilding-may-aug-sep-posts.json",
+    "agent-work/research/runs/2026-12-03-202501-roll20-short-comment-remnants.json",
+    "agent-work/research/runs/2026-12-03-202501-imaginarymaps-december-comment-remnants.json"
+  ],
+  "stages": [
+    {
+      "run_id": "2026-12-03-202501-worldbuilding-april-posts",
+      "status": "completed_scoped_archive_pass",
+      "coverage": 781,
+      "changes": [
+        {
+          "community": "worldbuilding",
+          "month_utc": "2026-04",
+          "kind": "posts",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "new_ids": 0,
+          "open_intervals": 0
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-foundry-june-posts",
+      "status": "completed_scoped_archive_pass",
+      "coverage": 782,
+      "changes": [
+        {
+          "community": "FoundryVTT",
+          "month_utc": "2026-06",
+          "kind": "posts",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "new_ids": 0,
+          "open_intervals": 0
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-roll20-open-comments",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 783,
+      "changes": [
+        {
+          "community": "Roll20",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 2
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-03",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 5
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-08",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 3
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-10",
+          "kind": "comments",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "new_ids": 0,
+          "open_intervals": 0
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-foundry-january-comments",
+      "status": "completed_scoped_archive_pass",
+      "coverage": 783,
+      "changes": [
+        {
+          "community": "FoundryVTT",
+          "month_utc": "2026-01",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 0
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-dungeonmasters-winter-comments",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 783,
+      "changes": [
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-01",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 10
+        },
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-02",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 2
+        },
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-03",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 3,
+          "untraversed_utc_tail": {
+            "from_epoch": 1773273600,
+            "to_epoch_exclusive": 1775001600
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-foundry-january-tail",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 783,
+      "changes": [
+        {
+          "community": "FoundryVTT",
+          "month_utc": "2026-01",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 3338,
+          "open_intervals": 32
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-worldbuilding-may-aug-sep-posts",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 784,
+      "changes": [
+        {
+          "community": "worldbuilding",
+          "month_utc": "2026-05",
+          "kind": "posts",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "new_ids": 0,
+          "open_intervals": 0
+        },
+        {
+          "community": "worldbuilding",
+          "month_utc": "2026-08",
+          "kind": "posts",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 1
+        },
+        {
+          "community": "worldbuilding",
+          "month_utc": "2026-09",
+          "kind": "posts",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 5
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-roll20-short-comment-remnants",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 785,
+      "changes": [
+        {
+          "community": "Roll20",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "new_ids": 0,
+          "open_intervals": 0
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-03",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 3
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-08",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 3
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-202501-imaginarymaps-december-comment-remnants",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 785,
+      "changes": [
+        {
+          "community": "imaginarymaps",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 7
+        }
+      ]
+    }
+  ],
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-202501-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-202501-imaginarymaps-december-comment-remnants.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-202501-foundry-january-tail-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-202501-foundry-january-tail-monthly.csv"
+  ],
+  "r_dnd_cursor_preserved": true,
+  "next": "Следующий проход — посты r/worldbuilding. В августе остался интервал 25.08.2026 [06:00,09:00) UTC. В сентябре остались 17.09 [00:00,03:00), 22.09 [06:00,09:00), 24.09 [03:00,06:00) и [09:00,12:00), 25.09 [03:00,06:00) UTC. Далее шесть окон комментариев r/Roll20 и семь декабрьских окон r/imaginarymaps. Рабочий курсор r/DnD сохранён.",
+  "needs_owner_action": false
+}
