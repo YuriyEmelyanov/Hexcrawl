@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1822,
+  "revision": 1823,
   "state": "idle",
   "owners": [
     {
@@ -22,21 +22,6 @@
       "claim_ref": "agent-work/claims/2026-12-03-reviewer-HX069-PR528-score-050133.json",
       "status": "active",
       "execution_running": true
-    },
-    {
-      "task_id": "HX-RSR-001-competitor-segmentation",
-      "role": "research_agent",
-      "stage": "Classify independent map creation and VTT capabilities",
-      "run_id": "2026-12-03-competitor-capabilities",
-      "claim_ref": "agent-work/claims/2026-12-03-competitor-capabilities.json",
-      "branch": "agent-operations",
-      "base_sha": "d65e397b11e9c30835df19e59707ea0e6e6dc62b",
-      "acquired_at": "2026-12-03T05:41:05.864Z",
-      "heartbeat_at": "2026-12-03T05:41:05.864Z",
-      "generation": 1822,
-      "status": "active",
-      "execution_running": true,
-      "scope": "Revise competitor segmentation CSV with independent capability columns."
     }
   ],
   "history": [
@@ -18149,6 +18134,26 @@
       "released_at": "2026-12-03T05:38:46.081Z",
       "result_ref": "agent-work/results/2026-12-03-analyst-HX064-coastal-growth-F1.json",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-RSR-001-competitor-segmentation",
+      "role": "research_agent",
+      "stage": "Classify independent map creation and VTT capabilities",
+      "run_id": "2026-12-03-competitor-capabilities",
+      "claim_ref": "agent-work/claims/2026-12-03-competitor-capabilities.json",
+      "branch": "agent-operations",
+      "base_sha": "d65e397b11e9c30835df19e59707ea0e6e6dc62b",
+      "acquired_at": "2026-12-03T05:41:05.864Z",
+      "heartbeat_at": "2026-12-03T05:41:05.864Z",
+      "generation": 1822,
+      "status": "completed_released",
+      "execution_running": false,
+      "scope": "Revise competitor segmentation CSV with independent capability columns.",
+      "completed_at": "2026-12-03T05:43:15.746Z",
+      "result_ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+      "result_sha": "20133171c168f43a542f66f10a88fe217c8c5c10",
+      "released_at": "2026-12-03T05:43:29.080Z",
+      "no_writing_processes_running": true
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -18170,7 +18175,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T05:41:18.449Z",
+  "updated_at": "2026-12-03T05:43:29.080Z",
   "programmer_slot": {
     "task_id": "HX-BL-071",
     "role": "programmer",
