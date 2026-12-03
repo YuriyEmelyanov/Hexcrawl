@@ -211,7 +211,9 @@
       "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
       "known_river_status": "partial_typed_navigability_not_implemented",
       "latest_settlement_controller_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
-      "settlement_controller_status": "partial_typed_relation_not_implemented"
+      "settlement_controller_status": "partial_typed_relation_not_implemented",
+      "latest_port_fields_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json",
+      "coastal_port_status": "partial_name_kind_only"
     },
     {
       "game_id": "AWN",
@@ -412,7 +414,7 @@
     "new_source_verified_drafts_this_run": 0,
     "source_reviewed_excluded_from_L1": 6
   },
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-controller-033859",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-port-034204",
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
   "latest_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-pf1-corpus-1330.json",
   "formalization_status": "second_pass_in_progress",
@@ -461,22 +463,22 @@
   "latest_cairn_path_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-cairn-paths-115306.json",
   "latest_continuation_reconciliation_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-lair-audit-230455.json",
   "next_pending_l1_verification": {
-    "operation_id": "SI-obs-03",
+    "operation_id": "SI-obs-01",
     "disposition": "keep_L1",
     "criterion_ids": [
-      "S01-C03",
-      "S05-C01"
+      "S01-C03"
     ],
-    "action": "Поставить порт «Сигнал» на выбранном берегу и сохранить его size/focus/name именно у этого POI.",
-    "inputs": "Берег A–B; settlement size; shore focus; name.",
-    "expected_output": "После save/reopen порт остаётся на A–B, хранит size/focus/name; внутренний C не получает объект.",
+    "action": "Создать выбранную стартовую акваторию с квотой 4/3/2 главных островов и отдельными малыми островками.",
+    "inputs": "ветка Myriads/Margins/Reaches; контуры главных и дополнительных островов.",
+    "expected_output": "В сохранённом наборе ровно 4/3/2 главных острова для ветки; дополнительные островки адресуемы и не уменьшают квоту.",
     "current_status": "unknown",
-    "observed": "Имя и положение поселения имеют смежное evidence; size/focus именно у порта не проверены.",
-    "gap": "Не установлено, есть ли структурные свойства settlement size/focus вне заметки/Crows-специфического слоя.",
-    "completion_condition": "На точном SHA проверить адресуемые поля size/focus/name и отказ внутренней позиции; свободный текст не считать полным покрытием."
+    "observed": "Продукт поддерживает сушу/море и несколько регионов, но точный островной объект/квота не проверены.",
+    "gap": "Не установлено, различает ли модель главный остров и дополнительный островок и контролирует ли квоту.",
+    "completion_condition": "На точном SHA установить island identity/quota semantics и save/reopen; простое число регионов не считать числом островов."
   },
-  "updated_at": "2026-12-03T03:40:25.428Z",
+  "updated_at": "2026-12-03T03:43:11.750Z",
   "latest_si_sea_route_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
   "latest_si_river_navigability_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
-  "latest_si_settlement_controller_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json"
+  "latest_si_settlement_controller_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
+  "latest_si_port_fields_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json"
 }
