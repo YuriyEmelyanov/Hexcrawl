@@ -144,7 +144,7 @@ for (const targetSize of [1, 8]) {
     h.render().safelyAddRegionToMap({ q: 0, r: 0 }, { targetSize: 8 });
     const before = savedState(h.render());
     const anchor = h.render().candidateHexes[0];
-    const restore = h.injectFunction('assignWaterPoiLayer', () => { throw new Error('injected late failure'); });
+    const restore = h.injectFunction('prepareGeneratedRegionDocument', () => { throw new Error('injected late failure'); });
     const outcome = h.render().safelyAddRegionToMap(anchor, { targetSize });
     restore();
     assert.equal(outcome.success, false);
@@ -162,7 +162,7 @@ test('failed regeneration restores replaced region, selection and full undo hist
   const before = savedState(h.render());
   h.render().regenerateLastRegion();
   assert.ok(h.render().pendingRegen);
-  const restore = h.injectFunction('assignWaterPoiLayer', () => { throw new Error('injected regeneration failure'); });
+  const restore = h.injectFunction('prepareGeneratedRegionDocument', () => { throw new Error('injected regeneration failure'); });
   h.render().finishPendingRegeneration();
   restore();
   assert.equal(savedState(h.render()), before);

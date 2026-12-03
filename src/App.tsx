@@ -1,4 +1,16 @@
 import {
+  type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
+  type SettlementPoiKind, type SecondaryPoiKind, type PoiKind, type WaterPoiKind,
+  type RegionHeightLevel, type AutomaticBiomeId, type BiomeId, type Region,
+  type RiverStartMode, type RiverSector, type River, type RoadKind,
+  type RoadSegment, type Road, type RiverCrossing, type RiverVertex,
+  type HexTerrainData, normalizeRoadSegmentKey, randomInt, randomFrom,
+  type MapSnapshot, getToponymEntities, getHexCornerPoints, getRiverEdgeKey,
+  getRiverSectorFullnessByEdge, getRiverFallbackFullness, getNextLakeIdFromTerrain, edgeKey,
+  getWaterPoiKindPool, biomeHasForest, getSharedHexEdgeVertexKeys,
+  getRiverCrossingFullnessByEdge, getRiverCrossingKey, reconcileRiverCrossings, prepareGeneratedRegionDocument
+} from './regionDocument';
+import {
   classicRegionAnchorRejection, findFillableEnclosedEmptyAreas as scanRegionEnclosures,
   getFrontierCandidateHexes as regionGrowthFrontier, getHexNeighbors, growConnectedRegion,
   growFallbackTract, hexKey, NEIGHBOR_DIRECTIONS, parseHexKey, START_HEX, type AxialHex
@@ -155,117 +167,7 @@ function trackGoal(goal: string): void {
   }
 }
 
-type RiverSlopeDirection = 'E' | 'NE' | 'NW' | 'W' | 'SW' | 'SE';
-
-type RiverSlopeInfo = {
-  radius: number;
-  edgeCount: number;
-  totalContribution: number;
-  vector: { x: number; y: number };
-  strength: number;
-  confidence: number;
-  direction: RiverSlopeDirection | 'none';
-  directionScores: Record<RiverSlopeDirection, number>;
-};
-
 type HexType = 'region' | 'candidate' | 'center';
-
-type BiomeLandType = 'settled' | 'wild';
-type CentralPoiKind = 'natural_place'|'structure'|'dungeon'|MythicPoi | 'capital' | 'city' | 'town' | 'village' | 'lair' | 'ruins' | 'cursed_place' | 'holy_place';
-type SettlementPoiKind = Extract<CentralPoiKind, 'capital' | 'city' | 'town' | 'village'>;
-type SecondaryPoiKind =
-  | 'natural_place'
-  | 'structure'
-  | 'dungeon'
-  | 'camp'
-  | 'castle'
-  | 'pasture'
-  | 'cave'
-  | 'graveyard'
-  | 'fort'
-  | 'hut'
-  | 'mine'
-  | 'obelisk'
-  | 'ruins'
-  | 'holy_place'
-  | 'cursed_place'
-  | 'lair'
-  | 'tavern'
-  | 'tower'
-  | 'portal'
-  | 'mill'
-  | 'monastery'
-  | 'farm'
-  | 'statue'
-  | 'stronghold'
-  | 'brewery'
-  | 'distillery'
-  | 'sawmill'
-  | 'stone_quarry'
-  | 'apiary'
-  | 'quarry';
-type PoiKind = MythicPoi | SettlementPoiKind | SecondaryPoiKind;
-type WaterPoiKind = 'whirlpool' | 'underwater_ruins' | 'lair' | 'rocks' | 'underwater_cave' | 'shipwreck';
-type RegionHeightLevel = 1 | 2 | 3;
-
-type AutomaticBiomeId =
-  | 'plain_deciduous_forest'
-  | 'plain_mixed_forest'
-  | 'plain_coniferous_forest'
-  | 'deciduous_forested_hills'
-  | 'mixed_forested_hills'
-  | 'coniferous_forested_hills'
-  | 'open_hills'
-  | 'coniferous_mountain_forest'
-  | 'mixed_mountain_forest'
-  | 'deciduous_mountain_forest'
-  | 'mountains'
-  | 'open_plains'
-  | 'swamp_forest'
-  | 'swamp'
-  | 'hilly_woodland'
-  | 'mountain_woodland'
-  | 'deciduous_woodland'
-  | 'mixed_woodland'
-  | 'coniferous_woodland'
-  | 'semi_desert'
-  | 'dead_forest'
-  | 'dead_woodland'
-  | 'dead_forested_hills'
-  | 'dead_mountain_forest';
-
-type BiomeId = AutomaticBiomeId | ManualBiomeId;
-
-type Region = {
-  generationMode?: GenerationMode;
-  kingdomId?: number;
-  woodlandStyle?: WoodlandStyle;
-  suppressCentralPoi?: boolean;
-  id: number;
-  splitNumber?: SplitRegionNumber;
-  hexes: AxialHex[];
-  centerHex: AxialHex;
-  anchorHex: AxialHex;
-  targetSize: number;
-  finalSize: number;
-  sizeCategory: 'tract' | 'locality' | 'small_region' | 'region' | 'large_region' | 'land' | 'vast_land';
-  sizeLabel: 'Урочище' | 'Местность' | 'Малый регион' | 'Регион' | 'Большой регион' | 'Край' | 'Обширный край';
-  biomeLandType: BiomeLandType;
-  heightLevel: RegionHeightLevel;
-  biomeId: BiomeId;
-  biomeLabel: string;
-  biomePrimaryEmoji: string;
-  biomeSecondaryEmojis: string[];
-  biomeEmojiLabel: string;
-  pointsOfInterest: AxialHex[];
-  pointOfInterestKinds?: Record<string, PoiKind>;
-  centralPoiKind?: CentralPoiKind;
-  riverSlope?: RiverSlopeInfo;
-  // Прибрежный ли регион. Необязательное поле — старые сохранения без него
-  // корректно читаются как "не прибрежный".
-  isCoastal?: boolean;
-  isTract?: boolean;
-};
 
 type HexMeta = {
   regionId: number;
@@ -280,37 +182,6 @@ type HexEdge = {
   edgeKey: string;
 };
 
-type RiverSectorReason = 'river_start' | 'river_confluence' | 'lake' | 'region_boundary' | 'split' | 'unknown';
-type RiverStartMode = 'existing river endpoint' | 'red vertex' | 'mountain source';
-
-type RiverSector = {
-  id: string;
-  riverId: number | string;
-  sectorIndex: number;
-  vertexPath: RiverVertex[];
-  edgeKeys: string[];
-  startVertexKey: string;
-  endVertexKey: string;
-  startReason: RiverSectorReason;
-  endReason: Exclude<RiverSectorReason, 'river_start'> | 'river_end';
-  fullness: RiverFullness;
-  assignedRegionId?: number;
-};
-
-type River = {
-  deltaParentRiverId?: number;
-  id: number;
-  regionId: number;
-  vertexPath: RiverVertex[];
-  sectors: RiverSector[];
-  controlPoints?: {
-    startVertex: RiverVertex;
-    middlePurpleVertex?: RiverVertex;
-    endVertex: RiverVertex;
-    startMode: RiverStartMode;
-  };
-};
-
 type RiverConfluence = {
   id: string;
   tributaryRiverId: number;
@@ -322,18 +193,6 @@ type RiverConnectorSplit = {
   vertex: RiverVertex;
   upstreamFullness: RiverFullness;
   downstreamFullness: RiverFullness;
-};
-
-type RoadKind = 'road' | 'trail';
-type RoadSegment = { from: AxialHex; to: AxialHex; kind: RoadKind };
-type Road = { id: number; regionId: number; segments: RoadSegment[] };
-type RiverCrossing = {
-  key: string;
-  roadId: number;
-  roadSegmentKey: string;
-  riverId: number;
-  riverEdgeKey: string;
-  kind: RiverCrossingKind;
 };
 type RoadCandidatePath = {
   basePath: AxialHex[];
@@ -366,12 +225,6 @@ type WildIncomingRoadPairCandidate = {
 type WildCandidateRoadCandidate = {
   path: AxialHex[];
   crossedRiverCount: number;
-};
-
-type RiverVertex = {
-  x: number;
-  y: number;
-  key: string;
 };
 
 type LakeVertex = RiverVertex;
@@ -468,9 +321,6 @@ const WATER_POI_DETAILS: Record<WaterPoiKind, { emoji: string; label: Record<Lan
   underwater_cave: { emoji: '🕳️', label: { ru: 'Подводная пещера', en: 'Underwater cave' } },
   shipwreck: { emoji: '⛵', label: { ru: 'Кораблекрушение', en: 'Shipwreck' } }
 };
-const WATER_POI_KIND_ORDER: WaterPoiKind[] = ['whirlpool', 'underwater_ruins', 'lair', 'rocks', 'underwater_cave', 'shipwreck'];
-const WILD_LAKE_WATER_POI_KIND_ORDER: WaterPoiKind[] = ['whirlpool', 'underwater_ruins', 'lair', 'rocks', 'underwater_cave'];
-const SETTLED_WATER_POI_KIND_ORDER: WaterPoiKind[] = ['underwater_ruins', 'rocks', 'underwater_cave'];
 const POI_EMOJI = '◆';
 const WATER_COLOR = 'var(--water-color)';
 // Море (прибрежные воды) — заметно темнее озёр и рек (BR-006).
@@ -483,14 +333,6 @@ const MAX_MAP_SCALE = 6;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const TELEGRAM_URL = 'https://t.me/+npFQfQkVklo5Njky';
 const YOUTUBE_URL = 'https://www.youtube.com/@Hex_Crawl';
-
-
-type HexTerrainOverride = 'lake' | 'sea';
-
-type HexTerrainData = {
-  terrainOverride?: HexTerrainOverride;
-  lakeId?: number;
-};
 
 // Разреженный слой ручных переопределений: отсутствие записи означает,
 // что гекс отображает биом своего региона.
@@ -776,11 +618,6 @@ function normalizeEdgeKey(hexA: AxialHex, hexB: AxialHex): string {
 }
 function areHexesAdjacent(a: AxialHex, b: AxialHex): boolean {
   return getHexNeighbors(a).some((n) => n.q === b.q && n.r === b.r);
-}
-function normalizeRoadSegmentKey(a: AxialHex, b: AxialHex): string {
-  const keyA = hexKey(a);
-  const keyB = hexKey(b);
-  return keyA < keyB ? `${keyA}|${keyB}` : `${keyB}|${keyA}`;
 }
 function getRoadSegmentKeys(roads: Road[]): Set<string> {
   const keys = new Set<string>();
@@ -2225,12 +2062,6 @@ function readTextFile(file: File): Promise<string> {
   });
 }
 
-function randomInt(min: number, max: number, rng: RandomStreams = fallbackRandomStreams): number {
-  const lower = Math.ceil(min);
-  const upper = Math.floor(max);
-  return Math.floor(rng.geography() * (upper - lower + 1)) + lower;
-}
-
 function shuffleArray<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T[] {
   const result = [...values];
   for (let i = result.length - 1; i > 0; i -= 1) {
@@ -2331,18 +2162,6 @@ function rotateMapPoint(x: number, y: number, sourceHeight: number): { x: number
   return { x: sourceHeight - y, y: x };
 }
 
-function round3(value: number): number {
-  return Number(value.toFixed(3));
-}
-
-function vertexKey(x: number, y: number): string {
-  return `${round3(x)},${round3(y)}`;
-}
-
-function randomFrom<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T {
-  return values[Math.floor(rng.geography() * values.length)];
-}
-
 
 function assignCentralPoiKindForRegion(biomeLandType: BiomeLandType, sizeCategory: Region['sizeCategory'], rng: RandomStreams = fallbackRandomStreams): CentralPoiKind {
   if (biomeLandType === 'wild') return randomFrom(WILD_CENTRAL_POI_KINDS, poiRandomStreams(rng));
@@ -2396,43 +2215,6 @@ function rollTractTargetSize(rng: RandomStreams = fallbackRandomStreams): number
   return rollRegionSizeInCategory('tract', rng);
 }
 
-// Полный снимок состояния карты до добавления очередного региона.
-// Используется для удаления/перегенерации последнего региона: вместо того
-// чтобы пытаться "откатить" все побочные эффекты генерации рек и дорог
-// (которые могут менять соседние регионы), мы просто восстанавливаем снимок.
-type MapSnapshot = {
-  poiDiscovery?: DiscoveryMap;
-  physicalGrid?:Detail1State;
-  world?: MapWorld;
-  crowsSettlements?: CrowsSettlements;
-  crowsEnvironmentByHex?: CrowsEnvironmentByHex;
-  knave?: KnaveLayer;
-  seas:SeaRecord[];
-  nextSeaId:number;
-  riverFeatures:RiverFeatures;
-  nextRiverId:number;
-  tags?: TagState;
-  editorNames: EditorNames;
-  gmNotesByHexKey: Record<string, string>;
-  vttPoiSourceIds?: Record<string, string>;
-  generation: GenerationState;
-  kingdoms?: Kingdom[];
-  obstacles?: EditableObstacle[];
-  regions: Region[];
-  candidateHexes: AxialHex[];
-  rivers: River[];
-  roads: Road[];
-  crossings: RiverCrossing[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  nextLakeId: number;
-  nextRoadId: number;
-  nextObstacleId: number;
-  waterPoiByKey: Map<string, WaterPoiKind>;
-  biomeOverrideByHexKey: Map<string, BiomeId>;
-  toponyms: ToponymRegistry;
-  toponymSeed: number;
-};
-
 // Kept only for the lifetime of a generation checkpoint, independently of the
 // bounded Undo stack. Manual actions may add history without changing lakes.
 type GenerationCheckpoint = MapSnapshot & { generatedLakeLayer?: SmallLakeLayer };
@@ -2464,32 +2246,6 @@ class NotesLossConflict extends Error {
     super(`Generation removes hexes with notes (${hexKeys.length}): ${hexKeys.join('; ')}. Move or clear the notes first.`);
     this.name = 'NotesLossConflict';
   }
-}
-
-
-function getToponymEntities(regions: Region[], rivers: River[], terrain: Map<string, HexTerrainData>): ToponymEntity[] {
-  const entities: ToponymEntity[] = [];
-  for (const region of regions) {
-    const kind: ToponymKind = region.biomeId === 'swamp' || region.biomeId === 'swamp_forest'
-      ? 'swamp'
-      : region.biomeId === 'mountains' || region.biomeId.includes('mountain') ? 'mountain'
-        : biomeHasForest(region.biomeId) ? 'forest' : 'region';
-    entities.push({ key: `region:${region.id}`, kind });
-    if (region.centralPoiKind && ['capital', 'city', 'town', 'village', 'throne', 'holding_city', 'holding_castle', 'holding_tower', 'holding_stronghold', 'dwelling'].includes(region.centralPoiKind)) {
-      entities.push({ key: `settlement:${region.id}:${hexKey(region.centerHex)}`, kind: 'settlement' });
-    }
-    for (const hex of region.pointsOfInterest) {
-      const key = hexKey(hex);
-      if (['capital', 'city', 'town', 'village'].includes(region.pointOfInterestKinds?.[key] ?? '')) {
-        entities.push({ key: `settlement:${region.id}:${key}`, kind: 'settlement' });
-      }
-    }
-  }
-  for (const river of rivers) entities.push({ key: `river:${river.id}`, kind: 'river' });
-  for (const lakeId of new Set(Array.from(terrain.values())
-    .filter((item) => item.terrainOverride === 'lake' && item.lakeId !== undefined)
-    .map((item) => item.lakeId!))) entities.push({ key: `lake:${lakeId}`, kind: 'lake' });
-  return entities;
 }
 
 function createToponymSeed(): number {
@@ -2735,31 +2491,6 @@ function getAdjacentRegionBiomesImpl(regionHexes: AxialHex[], regionByHexKey: Ma
   return Array.from(biomeIds);
 }
 
-// Кэш углов гекса: getHexCornerPoints — чистая функция от (q,r), но раньше
-// пересчитывалась тысячи раз для одних и тех же гексов (6× тригонометрии +
-// 12× round3/toFixed + строковые ключи), в т.ч. в сканерах vertexTouchesAnyHex /
-// getRegionHexesTouchingVertex на каждую проверку вершины. Кэшируем результат по
-// ключу гекса и возвращаем СВЕЖУЮ копию — семантика идентична исходной (каждый
-// вызов даёт новые объекты с уникальной идентичностью, мутации остаются
-// локальными), меняется только то, что углы/ключи считаются один раз на гекс.
-// Проверено на 200k случайных гексов: массивы (x,y,key) побайтно идентичны.
-const hexCornerPointsCache = new Map<string, RiverVertex[]>();
-function getHexCornerPoints(hex: AxialHex): RiverVertex[] {
-  const cacheKey = hexKey(hex);
-  let cached = hexCornerPointsCache.get(cacheKey);
-  if (cached === undefined) {
-    const { x, y } = toPixel(hex.q, hex.r);
-    cached = Array.from({ length: 6 }, (_, i) => {
-      const angle = (Math.PI / 180) * (60 * i - 30);
-      const vx = x + HEX_SIZE * Math.cos(angle);
-      const vy = y + HEX_SIZE * Math.sin(angle);
-      return { x: vx, y: vy, key: vertexKey(vx, vy) };
-    });
-    hexCornerPointsCache.set(cacheKey, cached);
-  }
-  return cached.map((v) => ({ x: v.x, y: v.y, key: v.key }));
-}
-
 function getHexEdgesAsVertexPairs(hex: AxialHex): HexEdge[] {
   const corners = getHexCornerPoints(hex);
   return HEX_EDGE_DIRECTIONS.map((direction, i) => ({
@@ -2980,10 +2711,6 @@ function getLakesForRegions(regions: Region[], hexTerrainByKey: Map<string, HexT
   return regions.flatMap((region) => getLakesForRegion(region, hexTerrainByKey));
 }
 
-function getRiverEdgeKey(a: RiverVertex, b: RiverVertex): string {
-  return edgeKey(a, b);
-}
-
 function getRiverEndpointReason(
   index: number,
   lastIndex: number,
@@ -3033,18 +2760,6 @@ function createInitialRiverSectors(
   }];
 }
 
-
-
-function getRiverSectorFullnessByEdge(river: River): Map<string, RiverFullness> {
-  const fullnessByEdge = new Map<string, RiverFullness>();
-  for (const sector of river.sectors ?? []) {
-    for (const edgeKey of sector.edgeKeys ?? []) {
-      fullnessByEdge.set(edgeKey, sector.fullness ?? 1);
-    }
-  }
-  return fullnessByEdge;
-}
-
 function getRiverSectorAssignedRegionByEdge(river: River): Map<string, number> {
   const assignedRegionByEdge = new Map<string, number>();
   for (const sector of river.sectors ?? []) {
@@ -3068,10 +2783,6 @@ function getRiverSectorAssignedRegion(
     if (assignedRegionId !== undefined) return assignedRegionId;
   }
   return fallbackRegionId;
-}
-
-function getRiverFallbackFullness(river: River): RiverFullness {
-  return river.sectors?.[0]?.fullness ?? 1;
 }
 
 function getRiverSectorFullness(edgeKeys: string[], fullnessByEdge: Map<string, RiverFullness>, fallback: RiverFullness): RiverFullness {
@@ -5182,11 +4893,6 @@ function mergeRiversWithConnectorImpl(
 const mergeRiversWithConnector = __profiled('  ↳ mergeRiversWithConnector', mergeRiversWithConnectorImpl);
 
 
-function getNextLakeIdFromTerrain(terrainMap: Map<string, HexTerrainData>): number {
-  return Math.max(0, ...Array.from(terrainMap.values()).map((terrain) => terrain.lakeId ?? 0)) + 1;
-}
-
-
 function mergeAdjacentLakeIds(terrainMap: Map<string, HexTerrainData>): void {
   const lakeKeys = Array.from(terrainMap.entries())
     .filter(([, terrain]) => terrain.terrainOverride === 'lake' && terrain.lakeId !== undefined)
@@ -6035,10 +5741,6 @@ type RiverEndpointIssue =
   | 'last_edge_not_candidate_boundary_when_candidates_exist'
   | 'path_too_short'
   | 'segment_not_in_graph';
-
-function edgeKey(a: RiverVertex, b: RiverVertex): string {
-  return [a.key, b.key].sort().join('|');
-}
 
 function buildRiverGraphForRegionImpl(regionHexes: AxialHex[], allHexes: AxialHex[], candidateHexes: AxialHex[] = []): RiverGraph {
   const regionKeys = new Set(regionHexes.map(hexKey));
@@ -8908,76 +8610,11 @@ function assignPointsOfInterestForTract(regionHexes: AxialHex[], rng: RandomStre
   return shuffledEligibleHexes.slice(0, Math.min(poiCount, shuffledEligibleHexes.length));
 }
 
-function getWaterPoiKindPool(context: 'sea' | BiomeLandType): WaterPoiKind[] {
-  if (context === 'settled') return SETTLED_WATER_POI_KIND_ORDER;
-  if (context === 'wild') return WILD_LAKE_WATER_POI_KIND_ORDER;
-  return WATER_POI_KIND_ORDER;
-}
-
-function getRegionByHexKey(regions: Region[]): Map<string, Region> {
-  const result = new Map<string, Region>();
-  for (const region of regions) {
-    for (const hex of region.hexes) result.set(hexKey(hex), region);
-  }
-  return result;
-}
-
 function excludeWaterFromGeneratedLandPoi(region: Region, terrain: Map<string, HexTerrainData>): Region {
   return {
     ...region,
     pointsOfInterest: region.pointsOfInterest.filter(hex => !terrain.get(hexKey(hex))?.terrainOverride)
   };
-}
-
-function assignWaterPoiLayer(
-  existingWaterPoiByKey: Map<string, WaterPoiKind>,
-  regions: Region[],
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  newlyCheckedWaterHexKeys: Iterable<string>,
-  mode: GenerationMode | undefined,
-  rng: RandomStreams
-): Map<string, WaterPoiKind> {
-  const regionByHexKey = getRegionByHexKey(regions);
-  const waterHexKeySet = new Set(
-    Array.from(hexTerrainByKey.entries())
-      .filter(([, terrain]) => terrain.terrainOverride === 'lake' || terrain.terrainOverride === 'sea')
-      .map(([key]) => key)
-  );
-  const next = new Map<string, WaterPoiKind>();
-  const blockedKeys = new Set<string>();
-
-  const existingWaterPoiKeys = Array.from(existingWaterPoiByKey.keys()).sort();
-  for (const key of existingWaterPoiKeys) {
-    const wet = waterHexKeySet.has(key);
-    if (!wet && !regionByHexKey.has(key)) continue;
-    // Saved points are data, including authored exceptions to type or spacing.
-    next.set(key, existingWaterPoiByKey.get(key)!);
-    if (!wet) continue;
-    blockedKeys.add(key);
-    for (const neighbor of getHexNeighbors(parseHexKey(key))) blockedKeys.add(hexKey(neighbor));
-  }
-
-  const keysToCheckForNewPoi = Array.from(new Set(newlyCheckedWaterHexKeys)).filter(key => waterHexKeySet.has(key)).sort();
-
-  const landPoiKeys = new Set(regions.flatMap(region => (
-    hasCentralPoi(region) ? [region.centerHex, ...region.pointsOfInterest] : region.pointsOfInterest
-  ).map(hexKey)));
-  for (const key of keysToCheckForNewPoi) {
-    if (next.has(key) || blockedKeys.has(key)) continue;
-    const terrain = hexTerrainByKey.get(key);
-    if (!terrain || !waterHexKeySet.has(key)) continue;
-    const region = terrain.terrainOverride === 'lake' ? regionByHexKey.get(key) : undefined;
-    const context: 'sea' | BiomeLandType = terrain.terrainOverride === 'sea' ? 'sea' : region?.biomeLandType ?? 'wild';
-    const chance = context === 'wild' ? 4 : 6;
-    if (randomInt(1, chance, poiRandomStreams(rng)) !== 1) continue;
-    const kind = randomFrom(getWaterPoiKindPool(context), poiRandomStreams(rng));
-    // Keep the draw order for Mythic and for hexes with an authored land POI.
-    if (mode !== 'mythic' && !landPoiKeys.has(key)) next.set(key, kind);
-    blockedKeys.add(key);
-    for (const neighbor of getHexNeighbors(parseHexKey(key))) blockedKeys.add(hexKey(neighbor));
-  }
-
-  return next;
 }
 
 function hexTouchesLake(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
@@ -9025,11 +8662,6 @@ const SECONDARY_POI_KIND_ORDER: SecondaryPoiKind[] = [
   'quarry'
 ];
 const EDITABLE_POI_KIND_ORDER: PoiKind[] = ['capital', 'city', 'town', 'village', ...SECONDARY_POI_KIND_ORDER];
-
-function biomeHasForest(biomeId: BiomeId): boolean {
-  const manual = manualBiome(biomeId);
-  return manual ? manual.terrain === 'forest' : biomeId.includes('forest') || biomeId.includes('woodland');
-}
 
 function secondaryPoiKindCanAppearInRegion(
   kind: SecondaryPoiKind,
@@ -9268,29 +8900,6 @@ function markPoiOnPathAsUsed(
   }
 }
 
-function getSharedHexEdgeVertexKeys(a: AxialHex, b: AxialHex): [string, string] | null {
-  const aPoints = getHexCornerPoints(a);
-  const bPointKeys = new Set(getHexCornerPoints(b).map((point) => point.key));
-  const shared = aPoints.filter((point) => bPointKeys.has(point.key)).map((point) => point.key);
-  if (shared.length !== 2) return null;
-  return [shared[0], shared[1]];
-}
-
-function getRiverCrossingFullnessByEdge(rivers: River[]): Map<string, RiverFullness> {
-  const fullnessByEdge = new Map<string, RiverFullness>();
-  for (const river of rivers) {
-    const sectorFullnessByEdge = getRiverSectorFullnessByEdge(river);
-    const fallbackFullness = getRiverFallbackFullness(river);
-    for (let i = 1; i < river.vertexPath.length; i += 1) {
-      const riverEdgeKey = edgeKey(river.vertexPath[i - 1], river.vertexPath[i]);
-      const fullness = sectorFullnessByEdge.get(riverEdgeKey) ?? fallbackFullness;
-      const existingFullness = fullnessByEdge.get(riverEdgeKey);
-      if (!existingFullness || fullness > existingFullness) fullnessByEdge.set(riverEdgeKey, fullness);
-    }
-  }
-  return fullnessByEdge;
-}
-
 function countRoadPathRiverCrossings(path: AxialHex[], rivers: River[], minFullness: RiverFullness = 1): number {
   if (path.length < 2) return 0;
   const riverFullnessByEdge = getRiverCrossingFullnessByEdge(rivers);
@@ -9308,63 +8917,6 @@ function countRoadPathRiverCrossings(path: AxialHex[], rivers: River[], minFulln
 
 function roadPathCrossesRiver(path: AxialHex[], rivers: River[], minFullness: RiverFullness = 1): boolean {
   return countRoadPathRiverCrossings(path, rivers, minFullness) > 0;
-}
-
-function getRiverCrossingKey(roadId: number, roadSegmentKey: string, riverId: number): string {
-  return `${roadId}:${roadSegmentKey}:${riverId}`;
-}
-
-// Пересечения создаются после построения геометрии рек и дорог. Уже существующий
-// тип сохраняется, поэтому добавление следующего региона не меняет старые мосты.
-function reconcileRiverCrossings(roads: Road[], rivers: River[], regions: Region[], existing: RiverCrossing[], rng: RandomStreams = fallbackRandomStreams, options: {uniqueKeys?: boolean} = {}): RiverCrossing[] {
-  const existingByKey = new Map(existing.map((crossing) => [crossing.key, crossing]));
-  const regionById = new Map(regions.map((region) => [region.id, region]));
-  const riverFullnessByEdge = getRiverCrossingFullnessByEdge(rivers);
-  const riverByEdge = new Map<string, River[]>();
-  for (const river of rivers) {
-    for (let index = 1; index < river.vertexPath.length; index += 1) {
-      const riverEdgeKey = getRiverEdgeKey(river.vertexPath[index - 1], river.vertexPath[index]);
-      const edgeRivers = riverByEdge.get(riverEdgeKey) ?? [];
-      edgeRivers.push(river);
-      riverByEdge.set(riverEdgeKey, edgeRivers);
-    }
-  }
-
-  const crossings: RiverCrossing[] = [];
-  // Accepted saves can repeat a road segment. For manual delta edits, roll
-  // only once per new crossing, before any random draws for that key.
-  const seen = options.uniqueKeys ? new Set<string>() : undefined;
-  for (const road of roads) {
-    const region = regionById.get(road.regionId);
-    for (const segment of road.segments) {
-      const sharedEdge = getSharedHexEdgeVertexKeys(segment.from, segment.to);
-      if (!sharedEdge) continue;
-      const riverEdgeKey = sharedEdge[0] < sharedEdge[1]
-        ? `${sharedEdge[0]}|${sharedEdge[1]}`
-        : `${sharedEdge[1]}|${sharedEdge[0]}`;
-      const crossedRivers = riverByEdge.get(riverEdgeKey) ?? [];
-      const roadSegmentKey = normalizeRoadSegmentKey(segment.from, segment.to);
-      for (const river of crossedRivers) {
-        const key = getRiverCrossingKey(road.id, roadSegmentKey, river.id);
-        if (seen?.has(key)) continue;
-        seen?.add(key);
-        crossings.push(existingByKey.get(key) ?? {
-          key,
-          roadId: road.id,
-          roadSegmentKey,
-          riverId: river.id,
-          riverEdgeKey,
-          kind: chooseRiverCrossingKind({
-            fullness: riverFullnessByEdge.get(riverEdgeKey) ?? getRiverFallbackFullness(river),
-            heightLevel: region?.heightLevel ?? 1,
-            biomeLandType: region?.biomeLandType ?? 'settled',
-            roadKind: segment.kind
-          }, rng.geography)
-        });
-      }
-    }
-  }
-  return crossings;
 }
 
 
@@ -12990,26 +12542,26 @@ export function App() {
     finalRegions[finalRegions.length - 1] = assignWoodlandStyle(finalRegions[finalRegions.length - 1], regions, biomeOverrideByHexKey);
     const newlyCheckedWaterHexKeys = new Set([...regionKeySet, ...finalSeaKeysToWrite]);
     generationProgress.stage = 'prepare_commit';
-    const finalToponyms = synchronizeToponyms({ ...toponyms, ...options.previousToponyms }, getToponymEntities(finalRegions, riversAfterTractGeneration, finalHexTerrainByKey), toponymSeed);
-    const finalWaterPoi = assignWaterPoiLayer(waterPoiByKey, finalRegions, finalHexTerrainByKey, newlyCheckedWaterHexKeys, options.mode, rng);
-    const finalCrossings = reconcileRiverCrossings(tractRoadResult.roads, riversAfterTractGeneration, finalRegions, crossings, rng);
-    const finalNextLakeId = Math.max(nextLakeIdAfterLandlockedSea, getNextLakeIdFromTerrain(finalHexTerrainByKey));
+    const preparedMap = prepareGeneratedRegionDocument({
+      ...captureMap(),
+      regions: finalRegions, candidateHexes: finalCandidateHexes,
+      rivers: riversAfterTractGeneration, roads: tractRoadResult.roads, hexTerrainByKey: finalHexTerrainByKey,
+      nextRoadId: tractRoadResult.nextRoadId, nextRiverId: allocatedTractRivers.nextRiverId
+    }, newlyCheckedWaterHexKeys, options.mode, nextLakeIdAfterLandlockedSea, options.previousToponyms);
     const finalRoadPairs = new Set(tractRoadResult.roads.flatMap(r=>r.segments.map(s=>pairKey(s.from,s.to))));
     if (obstacles.some(o => finalRoadPairs.has(pairKey(o.hex,o.neighborHex)))) throw new Error('Дорога пересекает препятствие.');
-    const committedMap=recordGenerated(snapshot, { ...captureMap(), regions: finalRegions, candidateHexes: finalCandidateHexes,
-      rivers: riversAfterTractGeneration, roads: tractRoadResult.roads, crossings: finalCrossings,
-      hexTerrainByKey: finalHexTerrainByKey, waterPoiByKey: finalWaterPoi, toponyms: finalToponyms,
-      nextLakeId: finalNextLakeId, nextRoadId: tractRoadResult.nextRoadId, nextRiverId:allocatedTractRivers.nextRiverId }, anchorHex, pendingRegen?.backup);
+    generationRef.current = preparedMap.generation;
+    const committedMap = recordGenerated(snapshot, preparedMap, anchorHex, pendingRegen?.backup);
     setRegions(committedMap.regions);
     setCandidateHexes(finalCandidateHexes);
     setNextRiverId(allocatedTractRivers.nextRiverId);
     setRivers(riversAfterTractGeneration);
     setToponyms(committedMap.toponyms);
     setHexTerrainByKey(finalHexTerrainByKey);
-    setWaterPoiByKey(finalWaterPoi);
-    setNextLakeId(finalNextLakeId);
+    setWaterPoiByKey(committedMap.waterPoiByKey);
+    setNextLakeId(committedMap.nextLakeId);
     setRoads(tractRoadResult.roads);
-    setCrossings(finalCrossings);
+    setCrossings(committedMap.crossings);
     setNextRoadId(tractRoadResult.nextRoadId);
     setSelectedHex(anchorHex);
     generationLog.finish(generationEvent(anchorHex, options,
@@ -13819,25 +13371,25 @@ export function App() {
       const finalRegionKeySet = new Set(finalRegionWithPoiKinds.hexes.map(hexKey));
       const newlyCheckedWaterHexKeys = new Set([...finalRegionKeySet, ...finalSeaKeysToWrite]);
       generationProgress.stage = 'prepare_commit';
-      const finalToponyms = synchronizeToponyms({ ...toponyms, ...options.previousToponyms }, getToponymEntities(finalRegions, riversWithDeltas, finalHexTerrainByKey), toponymSeed);
-      const finalWaterPoi = assignWaterPoiLayer(waterPoiByKey, finalRegions, finalHexTerrainByKey, newlyCheckedWaterHexKeys, options.mode, rng);
-      const finalCrossings = reconcileRiverCrossings(roadResult.roads, riversWithDeltas, finalRegions, crossings, rng);
-      const finalNextLakeId = Math.max(nextLakeIdAfterLandlockedSea, getNextLakeIdFromTerrain(finalHexTerrainByKey));
-      const committedMap=recordGenerated(snapshot, { ...captureMap(), regions: finalRegions, candidateHexes: finalCandidateHexes,
-        rivers: riversWithDeltas, roads: roadResult.roads, crossings: finalCrossings,
-        hexTerrainByKey: finalHexTerrainByKey, waterPoiByKey: finalWaterPoi, toponyms: finalToponyms,
-        nextLakeId: finalNextLakeId, nextRoadId: roadResult.nextRoadId, nextRiverId:allocatedRegionRivers.nextRiverId }, finalCenterHex, pendingRegen?.backup,history,[finalRegionWithPoiKinds]);
+      const preparedMap = prepareGeneratedRegionDocument({
+        ...captureMap(),
+        regions: finalRegions, candidateHexes: finalCandidateHexes,
+        rivers: riversWithDeltas, roads: roadResult.roads, hexTerrainByKey: finalHexTerrainByKey,
+        nextRoadId: roadResult.nextRoadId, nextRiverId: allocatedRegionRivers.nextRiverId
+      }, newlyCheckedWaterHexKeys, options.mode, nextLakeIdAfterLandlockedSea, options.previousToponyms);
+      generationRef.current = preparedMap.generation;
+      const committedMap = recordGenerated(snapshot, preparedMap, finalCenterHex, pendingRegen?.backup,history,[finalRegionWithPoiKinds]);
       setRegions(committedMap.regions);
       setCandidateHexes(finalCandidateHexes);
       setHexTerrainByKey(finalHexTerrainByKey);
-      setWaterPoiByKey(finalWaterPoi);
-      setNextLakeId(finalNextLakeId);
+      setWaterPoiByKey(committedMap.waterPoiByKey);
+      setNextLakeId(committedMap.nextLakeId);
 
       setNextRiverId(allocatedRegionRivers.nextRiverId);
       setRivers(riversWithDeltas);
       setToponyms(committedMap.toponyms);
       setRoads(roadResult.roads);
-      setCrossings(finalCrossings);
+      setCrossings(committedMap.crossings);
       setNextRoadId(roadResult.nextRoadId);
       setSelectedHex(finalCenterHex);
       generationLog.finish(generationEvent(anchorHex, options, 'generated', 'region_created', 'region'));

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {prepareGeneratedRegionDocument} from '../src/regionDocument.ts';
 import { readFileSync } from 'node:fs';
 import { classicRegionAnchorRejection, growConnectedRegion } from '../src/regionGrowth.ts';
 import { createGenerationState, streamsFor } from '../src/worldRandom.ts';
@@ -70,7 +71,7 @@ test('late tract failure only reports programming error; diagnostic survives lat
   const h = createGenerationHarness(91);
   const before = save(h);
   h.injectFunction('exports.generateConnectedRegionFromAnchor', anchor => [anchor]);
-  const restore = h.injectFunction('assignWaterPoiLayer', () => { throw new Error('diagnostic injection'); });
+  const restore = h.injectFunction('prepareGeneratedRegionDocument', () => { throw new Error('diagnostic injection'); });
   h.render().safelyAddRegionToMap({ q: 0, r: 0 }, { targetSize: 8 });
   assert.equal(save(h), before);
   assert.equal(h.render().history.length, 0);
@@ -146,4 +147,45 @@ test('a stale occupied Classic candidate preserves the map, RNG and both history
   assert.equal(h.render().redoHistory,stacks[1]);
   h.render().redoMap();
   assert.equal(save(h),afterTwo);
+});
+
+test('Classic document preparation matches direct Node on two accepted continuations', async () => {
+  const prepared = [];
+  const h = createGenerationHarness(42, '', 'ru', {
+    onPrepareRegionDocument(args, result) {
+      prepared.push({args:structuredClone(args), result:structuredClone(result)});
+    }
+  });
+  h.injectFunction('readTextFile',async file => file.text);
+  h.setWindow({alert:message => assert.fail(message)});
+  const fixture = readFileSync(new URL('./fixtures/classic-six-regions-seed42.json',import.meta.url),'utf8');
+  await h.render().handleImportJson({target:{files:[{text:fixture}],value:'file'}});
+  h.render().setGenCoastal('mainland');
+  const initial = save(h);
+  const controls = [
+    [{q:-1,r:0},7,46],
+    [{q:1,r:3},8,58]
+  ];
+  const snapshots = [initial];
+  for (const [anchor, regionCount, candidateCount] of controls) {
+    h.render().generateAt(anchor);
+    const {args,result} = prepared.shift();
+    const input = structuredClone(args);
+    const fromNode = prepareGeneratedRegionDocument(...args);
+    assert.deepEqual(args,input,'direct preparation preserves all candidate inputs and both streams');
+    assert.deepEqual(fromNode,result);
+    const accepted = h.render().captureDocument().map;
+    for (const field of ['regions','candidateHexes','roads','rivers','crossings','hexTerrainByKey','waterPoiByKey',
+      'generation','toponyms','nextRiverId','nextLakeId','nextRoadId']) {
+      assert.deepEqual(structuredClone(accepted[field]),fromNode[field],field);
+    }
+    assert.equal(accepted.regions.length,regionCount);
+    assert.equal(accepted.candidateHexes.length,candidateCount);
+    snapshots.push(save(h));
+  }
+  assert.equal(prepared.length,0);
+  h.render().undoMap();
+  assert.equal(save(h),snapshots[1]);
+  h.render().redoMap();
+  assert.equal(save(h),snapshots[2]);
 });

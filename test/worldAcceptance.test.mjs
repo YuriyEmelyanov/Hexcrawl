@@ -91,7 +91,7 @@ test(`AC05 ${mode}/${kind} rollback with redo and next clean control`,()=>{
  const h=setup(mode);add(h);h.render().setSelectedHex(h.render().regions[0].centerHex);h.render().setSelectedHexBiomeOverride('open_hills');h.render().undoMap();
  const before=save(h),stacks=histories(h);let attempted;
  const restore=kind==='programming'
-  ?h.injectFunction('assignWaterPoiLayer',()=>{
+  ?h.injectFunction('prepareGeneratedRegionDocument',()=>{
    attempted=copy(h.render().generationRef.current);
    throw Error('after both streams advanced');
   })
