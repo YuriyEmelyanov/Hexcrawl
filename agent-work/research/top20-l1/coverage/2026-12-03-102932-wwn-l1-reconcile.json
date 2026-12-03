@@ -1,0 +1,568 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-102932-wwn-l1-reconcile",
+  "game_id": "WWN",
+  "title": "Сверка региональных операций WWN на опубликованной версии",
+  "status": "completed_scope_evidence_reconciliation",
+  "research_base_sha": "97d396c002f0ea08cf63355e0d8a438b7278bd96",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "checked_at": "2026-12-03T10:59:01Z",
+  "source_basis": "Переиспользованы сохранённые выдержки EN Free 2021 и локаторы русской Deluxe, относящиеся к перечисленным строкам. Издательская эквивалентность полных файлов не устанавливалась.",
+  "rows": [
+    {
+      "id": "WWN-RU-REG-001-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          120
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, шаг 3, число рек",
+          "pdf_page": [
+            123
+          ],
+          "mirror_line_locator": [
+            3918,
+            3918
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-001-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-REG-001-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 4
+      },
+      "implementation_status": "not_implemented",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-001-L1",
+        "method": "Runtime core, App lifecycle and static check on published tree",
+        "finding": "Общий редактор хранит `rivers` и ID. Действия для регионального черновика WWN с входом d4 и принятием 3–6 запланированных рек в штатных профилях нет.",
+        "remaining": "Черновой план с устойчивыми ID. Установить связь крупной запланированной реки с её руслом и сегментами после возможного слияния."
+      },
+      "new_acceptance_observations": null
+    },
+    {
+      "id": "WWN-RU-REG-002-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          120
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, шаг 3, истоки и стоки",
+          "pdf_page": [
+            123
+          ],
+          "mirror_line_locator": [
+            3918,
+            3918
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-002-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-REG-002-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 5
+      },
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-002-L1",
+        "method": "Runtime core, App lifecycle and static check on published tree",
+        "finding": "RIV принимает source→sea в контрольном примере и блокирует выход из моря. У WWN нет отдельной диагностики семантических классов и колдовского основания.",
+        "remaining": "Раздельные классы истока и стока с явным решением мастера. Значение other sink согласовать, численный порог высоты источник не задаёт."
+      },
+      "new_acceptance_observations": null
+    },
+    {
+      "id": "WWN-RU-REG-003-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          120
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, шаг 3, ветвление",
+          "pdf_page": [
+            123
+          ],
+          "mirror_line_locator": [
+            3918,
+            3918
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-003-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-REG-003-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 5
+      },
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-003-L1",
+        "method": "Runtime core, App lifecycle and static check on published tree",
+        "finding": "Ядро принимает слияние независимых истоков. Оба ациклических примера с ветвлением дают RIV-006 DEGREE у F. Контроль циклов и береговой валидатор дельт относятся к другим условиям.",
+        "remaining": "Раздельная проверка общего нисходящего руслового узла и независимого слияния. Общий водоём и численную трактовку низкой трассы оставить на нормализацию."
+      },
+      "new_acceptance_observations": null
+    },
+    {
+      "id": "WWN-RU-REG-004-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          120
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, шаг 3, форма",
+          "pdf_page": [
+            123
+          ],
+          "mirror_line_locator": [
+            3919,
+            3919
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-004-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-REG-004-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 1
+      },
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json#WWN-RU-REG-004-L1",
+        "method": "Runtime core, App lifecycle and static check on published tree",
+        "finding": "Штатные ручная правка, схема геометрии и JSON сохраняют направленные пути, изгибы и выбранные внешние участки. Слияние пережило повторное открытие на существующем прогоне.",
+        "remaining": "Точная приёмка двух участков A–B и B–C одновременно. Численный способ рассчитывать извилистость правилами не задан."
+      },
+      "new_acceptance_observations": null
+    },
+    {
+      "id": "WWN-RU-REG-006-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          121
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, крупные водоёмы",
+          "pdf_page": [
+            124
+          ],
+          "mirror_line_locator": [
+            3922,
+            3922
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C03"
+      ],
+      "common_rule_ids": [
+        "map.land_water_shapes"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-006-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-REG-006-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 3
+      },
+      "implementation_status": "not_implemented",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json#WWN-RU-REG-006-L1",
+        "method": "Topology fixtures, shipped water identity tests and the published source contract",
+        "finding": "Базовый редактор умеет вручную создавать, расширять, разделять, объединять и восстанавливать водоёмы с устойчивыми ID. Отдельная заготовка WWN с выбором 0/1–3 на уровне карты региона отсутствует.",
+        "remaining": "Адресованный план необязательного шага и проверка 1–3 при включении. Заданные число и форма водных гексов из источника не следуют."
+      },
+      "new_acceptance_observations": null
+    },
+    {
+      "id": "WWN-RU-REG-007-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          121
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, связи крупного водоёма",
+          "pdf_page": [
+            124
+          ],
+          "mirror_line_locator": [
+            3922,
+            3922
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-007-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-REG-007-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 5
+      },
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json#WWN-RU-REG-007-L1",
+        "method": "Topology fixtures, shipped water identity tests and the published source contract",
+        "finding": "Направленные внешние порты и баланс полноводности реализованы для ядра. Озеро без притока с одним стоком и озеро с двумя стоками проходят общую проверку при достаточной площади. Целевая диагностика WWN не показана ни в UI, ни в схеме.",
+        "remaining": "Проверка для явно выбранного крупного водоёма WWN. Указать защёлку области действия, перечислить внешние ID и сохранить карту при диагностике. Другие озёра используют общую гидрологию."
+      },
+      "new_acceptance_observations": null
+    },
+    {
+      "id": "WWN-RU-REG-008-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          120,
+          121
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, шаг 2; Significant Terrain Features",
+          "pdf_page": [
+            123,
+            124
+          ],
+          "mirror_line_locator": [
+            [
+              3914,
+              3917
+            ],
+            [
+              3933,
+              3953
+            ]
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C05",
+        "S05-C01"
+      ],
+      "common_rule_ids": [
+        "content.place_description",
+        "content.roll_table_resolution",
+        "map.terrain_compatibility",
+        "map.terrain_zones"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-008-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-REG-008-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 3
+      },
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json#WWN-RU-REG-008-L1",
+        "method": "Targeted runtime for generic land edit and source inventory on published tree",
+        "finding": "Ручная смена биома отдельного сухого гекса и JSON roundtrip прошли в пробе. В поставленных Classic/Mythic и расширениях Knave/Crows специализированная таблица WWN значимых форм рельефа, климатическая замена с сохранением d20 и независимый объект формы не найдены.",
+        "remaining": "Проверить пункт одновременного сохранения области, устойчивого ID формы и кода исхода. Шесть объектов остаются ориентиром, а не фиксированной квотой."
+      },
+      "new_acceptance_observations": {
+        "AC01": "Точный набор шести исходов не получен. Общая правка местности подтверждена.",
+        "AC02": "Переименование двух независимых хребтов на выбранных областях не исполнено.",
+        "AC03": "В пробе заменён рельеф одной клетке; исход d20 и климатическая замена с сохранением происхождения не подтверждены."
+      }
+    },
+    {
+      "id": "WWN-RU-KNG-001-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          121,
+          122
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Kingdom Map",
+          "pdf_page": [
+            124,
+            125
+          ],
+          "mirror_line_locator": [
+            [
+              3927,
+              3931
+            ],
+            [
+              3960,
+              3961
+            ]
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S02-C02",
+        "S04-C04"
+      ],
+      "common_rule_ids": [
+        "map.nested_scales"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-KNG-001-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-KNG-001-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 1
+      },
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json#WWN-RU-KNG-001-L1",
+        "method": "Relevant verified GEO2 component and actual map-transaction tests on published tree",
+        "finding": "GEO2 сохраняет соответствие 53 исходных русловых сегментов и направленный общий порт, а обычная правка рек переживает повторный импорт. Проверки локального расширения озера и сохранения уточнённой области прошли отдельно. Единый приемочный прогон с границей K, наследуемой рекой, хребтом и отдельным озером не выполнялся.",
+        "remaining": "Повторить единый сценарий из готовой фикстуры с отсечением по K, границей крупной реки, участком хребта и добавлением L; проверить устойчивые ID в обоих представлениях."
+      },
+      "new_acceptance_observations": {
+        "AC01": "Подтверждены независимые части. В отдельном именованном районе K одновременный перенос хребта и реки и удержание локального L ещё открыты."
+      }
+    },
+    {
+      "id": "WWN-RU-KNG-002-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          122
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Refining the Maps",
+          "pdf_page": [
+            125
+          ],
+          "mirror_line_locator": [
+            3964,
+            3968
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": null
+      },
+      "criterion_ids": [
+        "S01-C05",
+        "S05-C01",
+        "S04-C04"
+      ],
+      "common_rule_ids": [
+        "content.place_description",
+        "map.physical_hex_scale",
+        "map.terrain_zones"
+      ],
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-KNG-002-L1",
+      "binding_status": "exact_registered_binding",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-RU-KNG-002-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 2
+      },
+      "implementation_status": "partial",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json#WWN-RU-KNG-002-L1",
+        "method": "Actual App handlers, JSON reopen and source boundary on published tree",
+        "finding": "В гексе 0,1 региона 1 в штатном Classic после двух назначений POI сохранилась ровно одна запись: lair заменила ruins. Смена биома на open_hills сохранила текущий POI и биом после повторного импорта. Кнопка масштаба в проверенном режиме выбирает 1/6 миль. Вклад одного гекса и трёх независимых POI натуральным действием не подтверждается, а сценарий 12 миль отдельно не запускался.",
+        "remaining": "Проверить несколько отдельных адресуемых мест внутри одного базового гекса, возможную детализацию как частичный сценарий и поддерживаемый исходник карты на 12 миль для AC02."
+      },
+      "new_acceptance_observations": {
+        "AC01": "Штатный обработчик меняет тип одной позиции. Подтверждён один POI с новым биомом после повторного открытия, требование о трёх независимых местах не выполнено.",
+        "AC02": "Сохранение старого 12-мильного профиля не проверялось; не помечать дефектом без валидной фикстуры и входного профиля."
+      }
+    },
+    {
+      "id": "WWN-EN-REG-COAST-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+        "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+        "printed_pages": [
+          120
+        ],
+        "primary_anchor": {
+          "source_id": "WWN-EN-FREE-040221",
+          "section": "Making the Regional Map, шаг 1",
+          "pdf_page": [
+            123
+          ],
+          "mirror_line_locator": [
+            3910,
+            3914
+          ]
+        },
+        "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+        "interpretation_limit": "unknown_for_this_paragraph"
+      },
+      "criterion_ids": [
+        "S01-C03",
+        "S04-C04"
+      ],
+      "common_rule_ids": [
+        "map.land_water_shapes"
+      ],
+      "binding_ref": null,
+      "binding_status": "no_exact_game_binding_at_baseline",
+      "operation_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-EN-REG-COAST-L1",
+      "requirements": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true,
+        "acceptance_case_count": 3
+      },
+      "implementation_status": "implemented",
+      "evidence": {
+        "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-coast-sides-082555.json",
+        "method": "Actual Classic water edit handlers on published tree, three exact JSON close/reopen replays.",
+        "finding": "Три из трёх исходов подтверждены в ручном редактировании. При море на севере, востоке и западе суша выходит на юг, внутреннее озеро отдельно. При море со всех сторон суша не касается границы. Внутренняя карта сохраняется без моря.",
+        "limitation": "Границы 9×9 заданы в испытательной фикстуре. Стороны без крайних углов и число ячеек — условия примера. Автоматический режим выбора сторон и произвольное определение границы не входят в подтверждение."
+      },
+      "new_acceptance_observations": null
+    }
+  ],
+  "tests": {
+    "components": {
+      "ran": 14,
+      "passed": 14,
+      "paths": [
+        "test/geometryRefinementRivers.test.mjs",
+        "test/geometryRefinementPois.test.mjs",
+        "test/geometryRefinementGrid.test.mjs",
+        "test/geometryRefinementWater.test.mjs"
+      ]
+    },
+    "application_lifecycle": {
+      "ran": 3,
+      "passed": 3,
+      "path": "test/mapTransactions.test.mjs",
+      "selected": [
+        "G208-AUTO actual ordinary river edit",
+        "GEO2 actual connected land-only generation",
+        "GEO2 scoped lake growth"
+      ]
+    },
+    "new_targeted_probe": {
+      "ref": "agent-work/research/top20-l1/coverage/2026-12-03-wwn-hex-occupancy-102932.probe.mjs",
+      "observed": {
+        "region_id": 1,
+        "hex": "0,1",
+        "first_kind": "ruins",
+        "second_kind": "lair",
+        "reopened_poi_records": 1,
+        "reopened_biome": "open_hills"
+      }
+    },
+    "tracked_checkout_changes": 0
+  },
+  "summary": {
+    "operations": 10,
+    "new_exact_sha_reviews": 3,
+    "acceptance_cases_defined": 32,
+    "implementation": {
+      "implemented": 1,
+      "not_implemented": 2,
+      "partial": 7
+    },
+    "explicit_bounds": "`implemented` для берега относится к ручной проверенной операции; статусы не являются score."
+  },
+  "next": {
+    "game_id": "WWN",
+    "operation_id": "WWN-RU-KNG-001-L1",
+    "completion": "Одна штатная фикстура проходит регион → выбранная детализация K → локальное озеро L → JSON → повторное открытие. Внутренние фрагменты R и B сохраняют связь, L остаётся только в детализации."
+  }
+}
