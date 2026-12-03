@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-212900-worldbuilding-six-post-gaps",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding August and September 2026 post gaps",
+  "base_sha": "befc490134941962599d0b732fe9e3a49658f5d9",
+  "launch_started_at": "2026-12-03T21:29:00.209598Z",
+  "recorded_at": "2026-12-03T21:31:00Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-212900-worldbuilding-six-post-gaps-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-212900-worldbuilding-six-post-gaps.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 4019,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1787643000,
+          "to_epoch_exclusive": 1787648400
+        }
+      ]
+    },
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3146,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1790305200,
+          "to_epoch_exclusive": 1790310600
+        },
+        {
+          "from_epoch": 1790310600,
+          "to_epoch_exclusive": 1790316000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 226,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 785,
+  "total": 888,
+  "next": {
+    "subreddit": "Roll20",
+    "selection": "March and August comments, six recorded windows. Continue r/imaginarymaps December after a bounded retry."
+  },
+  "needs_owner_action": false
+}
