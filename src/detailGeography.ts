@@ -11,6 +11,9 @@ import type {KnaveLayer} from './knaveClassic.ts';
 import policy from './tags/knavePolicy.json' with {type:'json'};
 
 type Segment=Readonly<{from:WorldPoint;to:WorldPoint}>;
+export type DetailRouteReplacement=Readonly<{
+ previousRoads:DetailGeographyMap['roads']; replacedHexKeys:ReadonlySet<string>;
+}>;
 export type DetailLiveRiver=Readonly<{id:number;edges:readonly Readonly<{id:string;segment:Segment;rapid:boolean;crossings:readonly Readonly<{id:string;kind:string;point:WorldPoint}>[]}>[];starts:readonly WorldPoint[];waterfalls:readonly Readonly<{id:string;point:WorldPoint}>[]}>;
 export type DetailGeographyMap=Readonly<{
  regions:readonly PoiRegion[];hexTerrainByKey:ReadonlyMap<string,WaterTerrain>;waterPoiByKey:ReadonlyMap<string,string>;
@@ -23,7 +26,18 @@ export type DetailGeographyPreview=Readonly<{
  poiIdentities:DetailPoiIdentities;poiFootprints:readonly DetailPoiFootprint[];waterRequirementsByPoi:Readonly<Record<string,DetailWaterProvenance>>;
 }>;
 const fail=(code:string):never=>{throw Error(`DETAIL1 ${code}`);};
+export class DetailRouteOutsideFootprint extends Error {
+  readonly owner: string;
+
+  constructor(owner: string) {
+    super('DETAIL1 new_route_outside_accepted_footprint');
+    this.owner = owner;
+  }
+}
+
 const key=waterHexKey;
+const routeEdge=(segment:DetailGeographyMap['roads'][number]['segments'][number])=>[key(segment.from),key(segment.to)].sort().join('|');
+const routePort=(edge:string)=>`port:${edge}:`;
 const middle=(s:Segment):WorldPoint=>({x:(s.from.x+s.to.x)/2,y:(s.from.y+s.to.y)/2});
 // App uses HEX_SIZE=28 and the same pointy orientation. Convert unshifted
 // model coordinates, never renderer offsets, zoom, rotation or fitted bounds.
@@ -75,12 +89,12 @@ function assignedRoutes(map:DetailGeographyMap,source:DetailCell,origin:WorldPoi
  for(const road of [...map.roads].sort((a,b)=>a.id-b.id))for(const segment of road.segments){
   if(key(segment.from)!==key(source)&&key(segment.to)!==key(source))continue;
   const path={from:detailCellCenter(coarse,segment.from),to:detailCellCenter(coarse,segment.to)};
-  const edge=[key(segment.from),key(segment.to)].sort().join('|');
+  const edge=routeEdge(segment);
   for(const {cell}of candidates){
    const span=detailSegmentSpan(fine,cell,path);if(!span)continue;
    // The saved entry is an actual subdivision node on this existing segment.
    // It adds no connector and does not move any source road endpoint.
-   result.push({routeId:`road:${road.id}`,accessNodeId:`port:${edge}:${key(cell)}`,kind:segment.kind,segment:span});
+   result.push({routeId:`road:${road.id}`,accessNodeId:routePort(edge)+key(cell),kind:segment.kind,segment:span});
   }
  }
  return result;
@@ -176,15 +190,29 @@ function buildLiveFootprint(map:DetailGeographyMap,rivers:readonly DetailLiveRiv
   const footprint=buildDetailPoiFootprint(fine,{poiId,legacyRef:alias,...livePoiType(map,alias),role:kind==='capital'?'capital':kind==='throne'?'mythic_seat':'site',anchor:detailCellCenter(coarse,source),sourcePolygon:detailCellPolygon(coarse,source),waterRequirement:need.requirement,waterAccesses:waterAccesses(map,rivers,source,origin,water,need),routeRequirement:routes.length?'assigned':'none',routeAccesses:routes});
   return {footprint,need};
  }
+function replacedRoutePorts(roads:DetailGeographyMap['roads'],replacement:DetailRouteReplacement):Map<string,Set<string>> {
+ const currentEdges=new Set(roads.flatMap(road=>road.segments.map(routeEdge)));
+ const removed=new Map<string,Set<string>>();
+ for(const road of replacement.previousRoads){
+  const ports=new Set<string>();
+  for(const segment of road.segments){
+   const edge=routeEdge(segment);
+   if((replacement.replacedHexKeys.has(key(segment.from))||replacement.replacedHexKeys.has(key(segment.to)))&&!currentEdges.has(edge))ports.add(routePort(edge));
+  }
+  if(ports.size)removed.set(`road:${road.id}`,ports);
+ }
+ return removed;
+}
 /** Reconcile the accepted layer against a candidate map before a document write.
  * Existing extents/ports remain literal. Explicit deletion is the only way to
  * drop an owner; a new owner gets one deterministic default, without rerolls. */
-export function reconcileDetailGeography(map:DetailGeographyMap,rivers:readonly DetailLiveRiver[],moves:ReadonlyMap<string,string|null>=new Map()):Detail1State|undefined {
+export function reconcileDetailGeography(map:DetailGeographyMap,rivers:readonly DetailLiveRiver[],moves:ReadonlyMap<string,string|null>=new Map(),replacement?:DetailRouteReplacement):Detail1State|undefined {
  const state=map.physicalGrid;if(!state?.poiIdentities)return state;
  const live=poiNameLocators({regions:[...map.regions],waterPoiByKey:new Map(map.waterPoiByKey)},true);
  const identities=reconcileDetailPoiIdentities(live,state.poiIdentities,moves);
  // Retain compatibility with the earlier identity-only, unadapted checkpoint.
  if(!state.poiFootprints.length&&Object.keys(state.poiIdentities.byLegacyRef).length)return identities===state.poiIdentities?state:parseDetail1StateV11({...state,poiIdentities:identities});
+ const removedRoutePorts=replacement&&replacedRoutePorts(map.roads,replacement);
  const byId=new Map(state.poiFootprints.map(p=>[p.poiId,p]));
  const footprints:DetailPoiFootprint[]=[];
  for(const [alias,id]of Object.entries(identities.byLegacyRef)){
@@ -211,21 +239,24 @@ export function reconcileDetailGeography(map:DetailGeographyMap,rivers:readonly 
    }
   }
   // Expansion may assign an additional real path to an accepted site. Add
-  // only that new access inside the existing shape; retain every old port.
+  // only that new access inside the existing shape. Retain live ports and
+  // allow reroll to detach only ports on segments replaced with the region.
   const source=parseWaterHex(alias.slice(alias.lastIndexOf(':')+1)),routes=assignedRoutes(map,source,state.grid.origin);
   // Generation can merge road records while retaining their physical segments.
   // Rebind only an identical live subdivision port, never mere proximity.
   // A road/trail kind edit updates that port's kind, preserving its position.
-  const attachments=prior.attachments.map(ref=>{
-   if(ref.kind!=='route')return ref;
+  const attachments=prior.attachments.flatMap<DetailPoiFootprint['attachments'][number]>(ref=>{
+   if(ref.kind!=='route')return [ref];
    const samePort=(r:DetailRouteAccess)=>r.accessNodeId===ref.accessNodeId&&prior.cells.some(cell=>{
     const span=detailSegmentSpan(createDetailGrid(1,state.grid.origin),cell,r.segment);
     return span&&(state.version===1?Math.hypot(span.from.x-ref.entry.x,span.from.y-ref.entry.y)<=1e-9:pointOnSegment(ref.entry,span));
    });
    const same=routes.find(r=>r.routeId===ref.routeId&&samePort(r));
-   if(same)return same.kind===ref.routeKind?ref:{...ref,routeKind:same.kind};
+   if(same)return [same.kind===ref.routeKind?ref:{...ref,routeKind:same.kind}];
    const exact=routes.find(samePort);
-   return exact?{...ref,routeId:exact.routeId,routeKind:exact.kind}:ref;
+   if(exact)return [{...ref,routeId:exact.routeId,routeKind:exact.kind}];
+   const port=ref.accessNodeId.slice(0,ref.accessNodeId.lastIndexOf(':')+1);
+   return removedRoutePorts?.get(ref.routeId)?.has(port)?[]:[ref];
   }).filter((ref,index,all)=>ref.kind!=='route'||all.findIndex(a=>a.kind==='route'&&a.routeId===ref.routeId)===index);
   const attached=new Set(attachments.filter(a=>a.kind==='route').map(a=>a.routeId));
   for(const routeId of [...new Set(routes.map(r=>r.routeId))].sort())if(!attached.has(routeId)){
@@ -236,7 +267,8 @@ export function reconcileDetailGeography(map:DetailGeographyMap,rivers:readonly 
     const candidates=prior.cells.flatMap(cell=>{const span=detailSegmentSpan(fine,cell,route.segment);if(!span)return [];const at=physical.length?physical.map(p=>detailSegmentPolygonEntry(span,p)).find(Boolean):span.from;return at?[at]:[];});
     if(candidates.length){entry={kind:'route',routeId,routeKind:route.kind,accessNodeId:route.accessNodeId,entry:candidates[0]};break;}
    }
-   if(!entry)fail('new_route_outside_accepted_footprint');attachments.push(entry!);
+   if (!entry) throw new DetailRouteOutsideFootprint(alias);
+   attachments.push(entry);
   }
   footprints.push(prior.legacyRef===alias&&attachments.length===prior.attachments.length&&attachments.every((a,i)=>a===prior.attachments[i])?prior:{...prior,legacyRef:alias,attachments});
  }
