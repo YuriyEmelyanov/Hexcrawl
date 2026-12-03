@@ -60,12 +60,12 @@
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
   "next_role": "reviewer",
-  "current_task_id": "HX-BL-070",
+  "current_task_id": "HX-BL-071",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-accepted.json",
+  "result_path": "agent-work/results/20261203T203704Z-reviewer-HX071-ce87d85-combined.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Сверить гидрологию CORE-03 на ce87d85 с исходным PR530. После совмещённой технической приёмки подготовить личную проверку пакета на приватном стенде.",
+  "next_step": "Записать единый подтверждённый переход CORE-02 и CORE-03 к приватной приёмке.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,11 +172,11 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T21:02:31Z",
+      "checked_at": "2026-12-03T21:03:31Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-03T21:03:02Z",
+      "checked_at": "2026-12-03T21:06:07Z",
       "is_enabled": true
     },
     "restoration_performed": false,
@@ -611,7 +611,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 525,
-  "last_material_result_path": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-accepted.json",
+  "last_material_result_path": "agent-work/results/20261203T203704Z-reviewer-HX071-ce87d85-combined.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -777,7 +777,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T21:03:02Z",
+  "updated_at": "2026-12-03T21:06:07Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2069,7 +2069,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-070",
+  "last_completed_stage_task_id": "HX-BL-071",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -7804,7 +7804,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX071-combined-7a1ccde-blocked.json",
+  "next_handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23412,7 +23412,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-03T20:37:04Z",
-    "completed_at": "2026-12-03T21:03:02Z",
+    "completed_at": "2026-12-03T21:06:07Z",
     "stages": [
       {
         "task_id": "HX-BL-065",
@@ -23447,13 +23447,22 @@
         "result_ref": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-accepted.json",
         "result_sha": "83f1dd0fd8f6acb89662b3709abf1cfe45a2e15a",
         "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX070-ce87d85-accepted-combined.json"
+      },
+      {
+        "task_id": "HX-BL-071",
+        "role": "reviewer",
+        "status": "accepted_technical",
+        "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+        "result_ref": "agent-work/results/20261203T203704Z-reviewer-HX071-ce87d85-combined.json",
+        "result_sha": "1e1a3401a9842d882088bec5cf2babf18fb380cb",
+        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
       }
     ],
     "next": {
-      "task_id": "HX-BL-071",
+      "task_id": "HX-BL-070",
       "role": "reviewer",
-      "step": "Сверить гидрологию CORE-03 на ce87d85 с исходным PR530. После совмещённой технической приёмки подготовить личную проверку пакета на приватном стенде.",
-      "handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX071-combined-7a1ccde-blocked.json",
+      "step": "Записать единый подтверждённый переход CORE-02 и CORE-03 к приватной приёмке.",
+      "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
       "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493"
     }
   },
