@@ -1,0 +1,47 @@
+{
+  "task_id": "HX-BL-068",
+  "role": "programmer",
+  "head_sha": "11eb8afc216919287b5655d2c8dab55882a61b6c",
+  "base_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+  "pr": 532,
+  "status": "awaiting_check",
+  "result": [
+    "Многогексовый остров на большой чаше создаётся общим механизмом роста.",
+    "Seed 7 на верхнем размере дал 51 гекс воды и 9 гексов острова.",
+    "Морская база PR №531 включена настоящим merge commit.",
+    "Поправки гидрологии сохранили успешный допустимый ход и атомарный отказ при цикле."
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-programmer-HX068-island-size-115642/verification.json",
+  "result_artifacts": [
+    "agent-work/evidence/HX-BL-068/2026-12-03-programmer-HX068-island-size-115642/before.jpg",
+    "agent-work/evidence/HX-BL-068/2026-12-03-programmer-HX068-island-size-115642/after.jpg"
+  ],
+  "next_role": "reviewer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-island-size-115642-reviewer.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T12:22:36.866Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T12:29:26.578Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "test_change_summary": {
+    "base_sha": "0e19f89ae3cda563f81cc3001b02b5d523c30e5f",
+    "head_sha": "11eb8afc216919287b5655d2c8dab55882a61b6c",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node",
+    "scenario": "Верхний диапазон 51–60, многогексовый остров, берег и валидность гидрологии",
+    "reuse_or_new_reason": "Контрольный верхний размер впервые проверяет сохранение водного бюджета независимо от площади острова. Унаследованные тесты PR №531 учтены в его own handoff.",
+    "source": "test/regionGeneration.test.mjs"
+  }
+}
