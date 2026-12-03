@@ -1,0 +1,1172 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-pf1-map-elements-062538",
+  "status": "completed_bounded_static_audit",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "checked_at": "2026-12-03T06:37:21Z",
+  "source": {
+    "url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+    "edition": "Pathfinder 1e Ultimate Campaign, Paizo 2013, Legacy PRD EN",
+    "scope": "Hex Terrain Types, pp. HTML lines 257–344; all 24 previously chosen examples in Difficult/Resource/Secret groups; optional examples, not weights."
+  },
+  "evidence": {
+    "file_blob_shas": {
+      "src/App.tsx": "794764817a8c1fee3b62467c7c29761204d97235",
+      "src/manualPois.ts": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "src/manualRoads.ts": "f9e405a66ecef935c74075d41d34e26d9c96c320",
+      "src/manualRivers.ts": "79c1aafa5722c7c5982abbc1e4f74448a552f38c",
+      "src/manualObstacles.ts": "3669ec7829ebc6fdf99d321d483ed9b853c41227",
+      "src/poiDiscovery.ts": "071a33c496a0064f2c587a8557e27b91ec32343e",
+      "src/saveValidation.ts": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530"
+    },
+    "locators": {
+      "src/App.tsx": [
+        "180–207 POI types",
+        "16191 setSelectedPoiKind",
+        "16654–16671 map and metadata export",
+        "18140–18156 per-POI discovery control",
+        "18534–18554 obstacle transaction"
+      ],
+      "src/manualObstacles.ts": [
+        "4–7 obstacle identity",
+        "43–63 edge and constraints"
+      ],
+      "src/manualRivers.ts": [
+        "6–9 river feature type",
+        "42–58 validation",
+        "68–89 edit"
+      ],
+      "src/manualRoads.ts": [
+        "4 road/trail type"
+      ],
+      "src/poiDiscovery.ts": [
+        "3 map key to discovery state"
+      ]
+    },
+    "runtime_run": false
+  },
+  "operations": [
+    {
+      "id": "PF1-UC-008-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Hex Terrain Types — Difficult (Desert…Water), PRD строки 257–344",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "У восьми типов указаны примеры трудной местности. Подготовка карты сохраняет стационарный результат, если выбран физический объект: овраг, уступ, воронка или порог. Урон и скорость вынесены отдельно.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-008-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось.",
+        "terrain_cell_locators": [
+          {
+            "terrain": "desert",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > desert > difficult; HTML 261",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "forest",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > forest > difficult; HTML 272",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "hill",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > hill > difficult; HTML 282",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "marsh",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > marsh > difficult; HTML 293",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "mountain",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > mountain > difficult; HTML 304",
+            "disposition": "defer_L2"
+          },
+          {
+            "terrain": "plain",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > plain > difficult; HTML 316",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "settlement",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > settlement > difficult; HTML 326",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "water",
+            "category": "difficult",
+            "locator": "Hex Terrain Types > water > difficult; HTML 338",
+            "disposition": "keep_L1"
+          }
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Hex Terrain Types — Difficult (Desert…Water), PRD строки 257–344)",
+        "normative_kind": "optional_subsystem_examples_and_guidance",
+        "applicability": "Pathfinder 1e Ultimate Campaign Exploration only; selected terrain/element context",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер уточняет difficult-элемент выбранного гекса.",
+        "inputs_and_units": {
+          "category": "difficult",
+          "terrain_variants": [
+            {
+              "id": "PF1-TE-desert-difficult",
+              "terrain": "desert",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > desert > difficult; HTML 261",
+              "example": "овраги",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-forest-difficult",
+              "terrain": "forest",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > forest > difficult; HTML 272",
+              "example": "гнилые деревья",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-hill-difficult",
+              "terrain": "hill",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > hill > difficult; HTML 282",
+              "example": "скальные уступы",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-marsh-difficult",
+              "terrain": "marsh",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > marsh > difficult; HTML 293",
+              "example": "зыбучий грунт",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-mountain-difficult",
+              "terrain": "mountain",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > mountain > difficult; HTML 304",
+              "example": "трудное лазание",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-plain-difficult",
+              "terrain": "plain",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > plain > difficult; HTML 316",
+              "example": "провалы",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-settlement-difficult",
+              "terrain": "settlement",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > settlement > difficult; HTML 326",
+              "example": "аварийные здания",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-water-difficult",
+              "terrain": "water",
+              "category": "difficult",
+              "locator": "Hex Terrain Types > water > difficult; HTML 338",
+              "example": "пороги",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            }
+          ],
+          "selection": "GM choice; source provides examples, no probability among examples",
+          "source_parameters": {
+            "category": "difficult",
+            "terrain_variants": [
+              {
+                "id": "PF1-TE-desert-difficult",
+                "terrain": "desert",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > desert > difficult; HTML 261",
+                "example": "овраги",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-forest-difficult",
+                "terrain": "forest",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > forest > difficult; HTML 272",
+                "example": "гнилые деревья",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-hill-difficult",
+                "terrain": "hill",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > hill > difficult; HTML 282",
+                "example": "скальные уступы",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-marsh-difficult",
+                "terrain": "marsh",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > marsh > difficult; HTML 293",
+                "example": "зыбучий грунт",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-mountain-difficult",
+                "terrain": "mountain",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > mountain > difficult; HTML 304",
+                "example": "трудное лазание",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-plain-difficult",
+                "terrain": "plain",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > plain > difficult; HTML 316",
+                "example": "провалы",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-settlement-difficult",
+                "terrain": "settlement",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > settlement > difficult; HTML 326",
+                "example": "аварийные здания",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-water-difficult",
+                "terrain": "water",
+                "category": "difficult",
+                "locator": "Hex Terrain Types > water > difficult; HTML 338",
+                "example": "пороги",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              }
+            ],
+            "selection": "GM choice; source provides examples, no probability among examples"
+          }
+        },
+        "product_operation": "Разместить выбранные овраг/уступ/пороги или другую конкретную географическую деталь в выбранном гексе, сохранив основной рельеф; детали только про лазание/движение не становятся новыми статичными POI.",
+        "expected_output": "На карте остаётся исходная местность, рядом доступно выбранное препятствие; численные эффекты вынесены отдельно.",
+        "constraints_and_exceptions": [
+          "Difficult в PF1 не равен универсальному штрафу скорости: пустыня, лес, вода, поселение имеют разные эффекты.",
+          "Примеры событий вроде песчаной бури не делают постоянную неподвижную опасность обязательной в каждом гексе."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-008-L1-AC01",
+            "given": "desert; difficult; мастер выбрал «овраги».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип desert сохранён; показано «овраги»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC02",
+            "given": "forest; difficult; мастер выбрал «гнилые деревья».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип forest сохранён; показано «гнилые деревья»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC03",
+            "given": "hill; difficult; мастер выбрал «скальные уступы».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип hill сохранён; показано «скальные уступы»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC04",
+            "given": "marsh; difficult; мастер выбрал «зыбучий грунт».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип marsh сохранён; показано «зыбучий грунт»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC05",
+            "given": "Mountain; Difficult; в источнике только сложность лазания и темп. Мастер не выбрал стационарного объекта.",
+            "when": "Подготовить карту и открыть её снова.",
+            "expected": "Гекс остаётся горным. Ни POI, ни препятствие не добавляются. Игровые проверки и темп отнесены к L2."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC06",
+            "given": "plain; difficult; мастер выбрал «провалы».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип plain сохранён; показано «провалы»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC07",
+            "given": "settlement; difficult; мастер выбрал «аварийные здания».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип settlement сохранён; показано «аварийные здания»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC08",
+            "given": "water; difficult; мастер выбрал «пороги».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип water сохранён; показано «пороги»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-008-L1-AC09",
+            "given": "Исходное описание мастера уже изменено.",
+            "when": "Сохранить/повторно открыть выбранное описание.",
+            "expected": "Отредактированный текст и исходный тип сохранены; новый случайный пример их не заменил."
+          }
+        ],
+        "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
+        "canonical_rule_refs": [
+          "map.terrain_zones",
+          "content.static_hazard",
+          "content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-008-L1",
+        "common_rule_ids": [
+          "content.place_description",
+          "content.static_hazard",
+          "map.terrain_zones"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "content.place_description",
+            "criterion_ids": [
+              "S05-C01"
+            ]
+          },
+          {
+            "rule_id": "content.static_hazard",
+            "criterion_ids": [
+              "S07-C01"
+            ]
+          },
+          {
+            "rule_id": "map.terrain_zones",
+            "criterion_ids": [
+              "S01-C05",
+              "S01-C04",
+              "S01-C02"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "criterion_ids": [
+        "S01-C02",
+        "S01-C04",
+        "S01-C05",
+        "S05-C01",
+        "S07-C01"
+      ],
+      "examples": {
+        "desert": "keep_L1",
+        "forest": "keep_L1_if_fixed_place_or_area",
+        "hill": "keep_L1",
+        "marsh": "keep_L1",
+        "mountain": "defer_L2",
+        "plain": "keep_L1",
+        "settlement": "keep_L1_if_fixed_ruin",
+        "water": "keep_L1_if_fixed_river_feature"
+      },
+      "implementation": {
+        "current_status": "partial",
+        "historical_evidence": {
+          "ref": "score13-surface.mjs; agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-008-L1",
+          "sha": null,
+          "model_reported_status": "partial",
+          "finding": "Введены соответствующие биом и конкретная характеристика гекса через редактор. После импорта оба значения сохранены. native PF1 category и остальные разновидности отдельно не подтверждены.",
+          "scope": "unresolved_or_analogy",
+          "matching_prior_operation": null
+        },
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-map-elements-062538.json",
+        "evidence_scope": "Exact main static component audit. No live save–reopen acceptance executed.",
+        "finding": "Редактор ставит препятствие на существующем сухопутном ребре; оно сохраняется с ID и именем. Речной порог хранится с riverId и edgeKey, принимается на подходящем ребре. Отдельной модели PF1 Difficult с привязкой к исходному типу и набором стационарных вариантов в сохранении нет. Ребро и POI поддерживают отдельные случаи. Зыбучий грунт как типизированная стационарная опасность в проверенном пути не представлен."
+      },
+      "material_scenarios": [
+        "Овраг/уступ на ребре — частичный географический аналог.",
+        "Порог на существующем допустимом ребре реки — прямой статический примитив.",
+        "Гора, где источник задаёт лишь проверки лазания и замедление, не создаёт нового объекта."
+      ]
+    },
+    {
+      "id": "PF1-UC-011-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Hex Terrain Types — Resource (Desert…Water), PRD строки 257–344",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "Мастер может привязать к месту конкретный местный ресурс: руду, древесину, растения, рыбу, пресную воду или торговый пункт. Сам пример ресурса не задаёт объём или выпуск продукции.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-011-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось.",
+        "terrain_cell_locators": [
+          {
+            "terrain": "desert",
+            "category": "resource",
+            "locator": "Hex Terrain Types > desert > resource; HTML 265",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "forest",
+            "category": "resource",
+            "locator": "Hex Terrain Types > forest > resource; HTML 276",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "hill",
+            "category": "resource",
+            "locator": "Hex Terrain Types > hill > resource; HTML 286",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "marsh",
+            "category": "resource",
+            "locator": "Hex Terrain Types > marsh > resource; HTML 298",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "mountain",
+            "category": "resource",
+            "locator": "Hex Terrain Types > mountain > resource; HTML 309",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "plain",
+            "category": "resource",
+            "locator": "Hex Terrain Types > plain > resource; HTML 321",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "settlement",
+            "category": "resource",
+            "locator": "Hex Terrain Types > settlement > resource; HTML 331",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "water",
+            "category": "resource",
+            "locator": "Hex Terrain Types > water > resource; HTML 342",
+            "disposition": "keep_L1"
+          }
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Hex Terrain Types — Resource (Desert…Water), PRD строки 257–344)",
+        "normative_kind": "optional_subsystem_examples_and_guidance",
+        "applicability": "Pathfinder 1e Ultimate Campaign Exploration only; selected terrain/element context",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер уточняет resource-элемент.",
+        "inputs_and_units": {
+          "category": "resource",
+          "terrain_variants": [
+            {
+              "id": "PF1-TE-desert-resource",
+              "terrain": "desert",
+              "category": "resource",
+              "locator": "Hex Terrain Types > desert > resource; HTML 265",
+              "example": "питьевая вода",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-forest-resource",
+              "terrain": "forest",
+              "category": "resource",
+              "locator": "Hex Terrain Types > forest > resource; HTML 276",
+              "example": "лекарственные травы",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-hill-resource",
+              "terrain": "hill",
+              "category": "resource",
+              "locator": "Hex Terrain Types > hill > resource; HTML 286",
+              "example": "каменоломня",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-marsh-resource",
+              "terrain": "marsh",
+              "category": "resource",
+              "locator": "Hex Terrain Types > marsh > resource; HTML 298",
+              "example": "лекарственные растения",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-mountain-resource",
+              "terrain": "mountain",
+              "category": "resource",
+              "locator": "Hex Terrain Types > mountain > resource; HTML 309",
+              "example": "руда",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-plain-resource",
+              "terrain": "plain",
+              "category": "resource",
+              "locator": "Hex Terrain Types > plain > resource; HTML 321",
+              "example": "лён",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-settlement-resource",
+              "terrain": "settlement",
+              "category": "resource",
+              "locator": "Hex Terrain Types > settlement > resource; HTML 331",
+              "example": "торговый пост",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-water-resource",
+              "terrain": "water",
+              "category": "resource",
+              "locator": "Hex Terrain Types > water > resource; HTML 342",
+              "example": "пресная вода",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            }
+          ],
+          "selection": "GM choice; source provides examples, no probability among examples",
+          "source_parameters": {
+            "category": "resource",
+            "terrain_variants": [
+              {
+                "id": "PF1-TE-desert-resource",
+                "terrain": "desert",
+                "category": "resource",
+                "locator": "Hex Terrain Types > desert > resource; HTML 265",
+                "example": "питьевая вода",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-forest-resource",
+                "terrain": "forest",
+                "category": "resource",
+                "locator": "Hex Terrain Types > forest > resource; HTML 276",
+                "example": "лекарственные травы",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-hill-resource",
+                "terrain": "hill",
+                "category": "resource",
+                "locator": "Hex Terrain Types > hill > resource; HTML 286",
+                "example": "каменоломня",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-marsh-resource",
+                "terrain": "marsh",
+                "category": "resource",
+                "locator": "Hex Terrain Types > marsh > resource; HTML 298",
+                "example": "лекарственные растения",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-mountain-resource",
+                "terrain": "mountain",
+                "category": "resource",
+                "locator": "Hex Terrain Types > mountain > resource; HTML 309",
+                "example": "руда",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-plain-resource",
+                "terrain": "plain",
+                "category": "resource",
+                "locator": "Hex Terrain Types > plain > resource; HTML 321",
+                "example": "лён",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-settlement-resource",
+                "terrain": "settlement",
+                "category": "resource",
+                "locator": "Hex Terrain Types > settlement > resource; HTML 331",
+                "example": "торговый пост",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-water-resource",
+                "terrain": "water",
+                "category": "resource",
+                "locator": "Hex Terrain Types > water > resource; HTML 342",
+                "example": "пресная вода",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              }
+            ],
+            "selection": "GM choice; source provides examples, no probability among examples"
+          }
+        },
+        "product_operation": "Разместить выбранный источник воды/ресурса/торговый пост как содержимое конкретного места с известным видом снабжения; не рассчитывать доход/добычу/запасы/крафт.",
+        "expected_output": "В гексе понятен выбранный ресурс; единицы добычи и гарантированная прибыль не придуманы.",
+        "constraints_and_exceptions": [
+          "Водный гекс не обязательно пресный: источник разрешает отметить пресную воду именно как ресурс.",
+          "Руда/камень не означают доступность еды; map.resource_availability применим только к пище/воде.",
+          "Торговый пост не обязан иметь все товары и цены; источник не задаёт ассортимент."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-011-L1-AC01",
+            "given": "desert; resource; мастер выбрал «питьевая вода».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип desert сохранён; показано «питьевая вода»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC02",
+            "given": "forest; resource; мастер выбрал «лекарственные травы».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип forest сохранён; показано «лекарственные травы»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC03",
+            "given": "hill; resource; мастер выбрал «каменоломня».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип hill сохранён; показано «каменоломня»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC04",
+            "given": "marsh; resource; мастер выбрал «лекарственные растения».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип marsh сохранён; показано «лекарственные растения»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC05",
+            "given": "mountain; resource; мастер выбрал «руда».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип mountain сохранён; показано «руда»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC06",
+            "given": "plain; resource; мастер выбрал «лён».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип plain сохранён; показано «лён»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC07",
+            "given": "settlement; resource; мастер выбрал «торговый пост».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип settlement сохранён; показано «торговый пост»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC08",
+            "given": "water; resource; мастер выбрал «пресная вода».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип water сохранён; показано «пресная вода»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-011-L1-AC09",
+            "given": "Исходное описание мастера уже изменено.",
+            "when": "Сохранить/повторно открыть выбранное описание.",
+            "expected": "Отредактированный текст и исходный тип сохранены; новый случайный пример их не заменил."
+          }
+        ],
+        "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
+        "canonical_rule_refs": [
+          "content.place_description",
+          "map.resource_availability",
+          "map.settlement_resources"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-011-L1",
+        "common_rule_ids": [
+          "content.place_description",
+          "map.resource_availability",
+          "map.settlement_resources"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "content.place_description",
+            "criterion_ids": [
+              "S05-C01"
+            ]
+          },
+          {
+            "rule_id": "map.resource_availability",
+            "criterion_ids": [
+              "S07-C01",
+              "S05-C01"
+            ]
+          },
+          {
+            "rule_id": "map.settlement_resources",
+            "criterion_ids": [
+              "S01-C05"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "criterion_ids": [
+        "S01-C05",
+        "S05-C01",
+        "S07-C01"
+      ],
+      "examples": {
+        "desert": "keep_L1",
+        "forest": "keep_L1",
+        "hill": "keep_L1",
+        "marsh": "keep_L1",
+        "mountain": "keep_L1",
+        "plain": "keep_L1",
+        "settlement": "keep_L1",
+        "water": "keep_L1"
+      },
+      "implementation": {
+        "current_status": "partial",
+        "historical_evidence": {
+          "ref": "score13-surface.mjs; agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-011-L1",
+          "sha": null,
+          "model_reported_status": "partial",
+          "finding": "Введены соответствующие биом и конкретная характеристика гекса через редактор. После импорта оба значения сохранены. native PF1 category и остальные разновидности отдельно не подтверждены.",
+          "scope": "unresolved_or_analogy",
+          "matching_prior_operation": null
+        },
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-map-elements-062538.json",
+        "evidence_scope": "Exact main static component audit. No live save–reopen acceptance executed.",
+        "finding": "В редакторе есть именуемые типы mine, stone_quarry, sawmill, farm. POI привязан к гексу и сохраняется вместе с биомом, поэтому шахту и каменоломню можно обозначить. Тип и имя POI не кодируют материал руды, вид растений, наличие питьевой воды или отличие пресной воды от солёной и заражённой в ключе гекса. Указание текстом не даёт типизированного ресурса."
+      },
+      "material_scenarios": [
+        "Горный гекс с рудой — маркер Mine подтверждён статически, вид ресурса неизвестен продукту.",
+        "Водный гекс — автоматическая доступность питьевой воды из биома не засчитывается.",
+        "Торговый пост обозначается как место. Цены, объёмы и ассортимент вне операции."
+      ]
+    },
+    {
+      "id": "PF1-UC-012-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Hex Terrain Types — Secret (Desert…Water); Planned Encounters, PRD строки 257–344",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "В одной категории Secret перечислены скрытые пещеры, тропы, тайники, поселения и природные эффекты. Стационарные места могут быть скрыты. Лесной туман изменяет время исследования и не производит скрытого объекта.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-012-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось.",
+        "terrain_cell_locators": [
+          {
+            "terrain": "desert",
+            "category": "secret",
+            "locator": "Hex Terrain Types > desert > secret; HTML 267",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "forest",
+            "category": "secret",
+            "locator": "Hex Terrain Types > forest > secret; HTML 277",
+            "disposition": "defer_L2"
+          },
+          {
+            "terrain": "hill",
+            "category": "secret",
+            "locator": "Hex Terrain Types > hill > secret; HTML 288",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "marsh",
+            "category": "secret",
+            "locator": "Hex Terrain Types > marsh > secret; HTML 299",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "mountain",
+            "category": "secret",
+            "locator": "Hex Terrain Types > mountain > secret; HTML 311",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "plain",
+            "category": "secret",
+            "locator": "Hex Terrain Types > plain > secret; HTML 322",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "settlement",
+            "category": "secret",
+            "locator": "Hex Terrain Types > settlement > secret; HTML 333",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "water",
+            "category": "secret",
+            "locator": "Hex Terrain Types > water > secret; HTML 344",
+            "disposition": "keep_L1"
+          }
+        ],
+        "supporting_locators": [
+          "Planned Encounters, PRD строки 248–250 (видимый ориентир, исследуемый участок, скрытый участок)"
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Hex Terrain Types — Secret (Desert…Water); Planned Encounters, PRD строки 257–344)",
+        "normative_kind": "optional_subsystem_examples_and_guidance",
+        "applicability": "Pathfinder 1e Ultimate Campaign Exploration only; selected terrain/element context",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер конкретизирует secret-элемент.",
+        "inputs_and_units": {
+          "category": "secret",
+          "terrain_variants": [
+            {
+              "id": "PF1-TE-desert-secret",
+              "terrain": "desert",
+              "category": "secret",
+              "locator": "Hex Terrain Types > desert > secret; HTML 267",
+              "additional_locator": "HTML268",
+              "example": "укрытие в руинах",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-forest-secret",
+              "terrain": "forest",
+              "category": "secret",
+              "locator": "Hex Terrain Types > forest > secret; HTML 277",
+              "example": "густой туман",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Time-consuming exploration; not proof of a hidden POI"
+            },
+            {
+              "id": "PF1-TE-hill-secret",
+              "terrain": "hill",
+              "category": "secret",
+              "locator": "Hex Terrain Types > hill > secret; HTML 288",
+              "example": "скрытая пещера",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-marsh-secret",
+              "terrain": "marsh",
+              "category": "secret",
+              "locator": "Hex Terrain Types > marsh > secret; HTML 299",
+              "example": "брошенное снаряжение",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-mountain-secret",
+              "terrain": "mountain",
+              "category": "secret",
+              "locator": "Hex Terrain Types > mountain > secret; HTML 311",
+              "example": "скрытая тропа",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-plain-secret",
+              "terrain": "plain",
+              "category": "secret",
+              "locator": "Hex Terrain Types > plain > secret; HTML 322",
+              "example": "тайник с меткой",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-settlement-secret",
+              "terrain": "settlement",
+              "category": "secret",
+              "locator": "Hex Terrain Types > settlement > secret; HTML 333",
+              "example": "скрытое поселение",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            },
+            {
+              "id": "PF1-TE-water-secret",
+              "terrain": "water",
+              "category": "secret",
+              "locator": "Hex Terrain Types > water > secret; HTML 344",
+              "example": "волшебный источник",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "GM may choose this example or another fitting detail"
+            }
+          ],
+          "selection": "GM choice; source provides examples, no probability among examples",
+          "source_parameters": {
+            "category": "secret",
+            "terrain_variants": [
+              {
+                "id": "PF1-TE-desert-secret",
+                "terrain": "desert",
+                "category": "secret",
+                "locator": "Hex Terrain Types > desert > secret; HTML 267",
+                "additional_locator": "HTML268",
+                "example": "укрытие в руинах",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-forest-secret",
+                "terrain": "forest",
+                "category": "secret",
+                "locator": "Hex Terrain Types > forest > secret; HTML 277",
+                "example": "густой туман",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Time-consuming exploration; not proof of a hidden POI"
+              },
+              {
+                "id": "PF1-TE-hill-secret",
+                "terrain": "hill",
+                "category": "secret",
+                "locator": "Hex Terrain Types > hill > secret; HTML 288",
+                "example": "скрытая пещера",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-marsh-secret",
+                "terrain": "marsh",
+                "category": "secret",
+                "locator": "Hex Terrain Types > marsh > secret; HTML 299",
+                "example": "брошенное снаряжение",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-mountain-secret",
+                "terrain": "mountain",
+                "category": "secret",
+                "locator": "Hex Terrain Types > mountain > secret; HTML 311",
+                "example": "скрытая тропа",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-plain-secret",
+                "terrain": "plain",
+                "category": "secret",
+                "locator": "Hex Terrain Types > plain > secret; HTML 322",
+                "example": "тайник с меткой",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-settlement-secret",
+                "terrain": "settlement",
+                "category": "secret",
+                "locator": "Hex Terrain Types > settlement > secret; HTML 333",
+                "example": "скрытое поселение",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              },
+              {
+                "id": "PF1-TE-water-secret",
+                "terrain": "water",
+                "category": "secret",
+                "locator": "Hex Terrain Types > water > secret; HTML 344",
+                "example": "волшебный источник",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "GM may choose this example or another fitting detail"
+              }
+            ],
+            "selection": "GM choice; source provides examples, no probability among examples"
+          }
+        },
+        "product_operation": "Записать выбранное содержание; скрытый вход/маркер/путь отметить только когда это свойство подтверждено конкретным вариантом.",
+        "expected_output": "У каждого варианта сохранён свой смысл: туман/пещера/проход/тайник/источник/поселение.",
+        "constraints_and_exceptions": [
+          "Лесной secret задаёт время исследования, а не обязательную скрытую POI.",
+          "Горная secret-тропа и скрытый вход поселения имеют отдельную обнаруживаемость.",
+          "Руины могут быть уже разграблены: treasure не гарантирован; магический источник не задаёт эффект заклинания.",
+          "forest/secret туман не добавляет скрытое место; это отдельныйL2множитель времени. Marsh/plainsecret: место находки допустимо, расчёт бюджета по уровню исключён.",
+          "Категория Secret не автоматически означает один способ обнаружения. Неподвижное место можно обозначить как скрытое; проверку навыка и раскрытие выполнять отдельно при ведении."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-012-L1-AC01",
+            "given": "desert; secret; мастер выбрал «укрытие в руинах».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип desert сохранён; показано «укрытие в руинах»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC02",
+            "given": "Forest; Secret; выбран густой туман, постоянного места нет.",
+            "when": "Подготовить и сохранить региональную карту.",
+            "expected": "Тип forest сохранён. Скрытая POI не создаётся. Применение +50% времени разведки относится к L2."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC03",
+            "given": "hill; secret; мастер выбрал «скрытая пещера».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип hill сохранён; показано «скрытая пещера»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC04",
+            "given": "marsh; secret; мастер выбрал «брошенное снаряжение».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип marsh сохранён; показано «брошенное снаряжение»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC05",
+            "given": "mountain; secret; мастер выбрал «скрытая тропа».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип mountain сохранён; показано «скрытая тропа»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC06",
+            "given": "plain; secret; мастер выбрал «тайник с меткой».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип plain сохранён; показано «тайник с меткой»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC07",
+            "given": "settlement; secret; мастер выбрал «скрытое поселение».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип settlement сохранён; показано «скрытое поселение»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC08",
+            "given": "water; secret; мастер выбрал «волшебный источник».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип water сохранён; показано «волшебный источник»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-012-L1-AC09",
+            "given": "Исходное описание мастера уже изменено.",
+            "when": "Сохранить/повторно открыть выбранное описание.",
+            "expected": "Отредактированный текст и исходный тип сохранены; новый случайный пример их не заменил."
+          }
+        ],
+        "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
+        "canonical_rule_refs": [
+          "content.place_description",
+          "content.discovery_levels",
+          "map.routes_and_barriers"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-012-L1",
+        "common_rule_ids": [
+          "content.discovery_levels",
+          "content.place_description",
+          "map.routes_and_barriers"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "content.discovery_levels",
+            "criterion_ids": [
+              "S05-C03",
+              "S04-C03"
+            ]
+          },
+          {
+            "rule_id": "content.place_description",
+            "criterion_ids": [
+              "S05-C01"
+            ]
+          },
+          {
+            "rule_id": "map.routes_and_barriers",
+            "criterion_ids": [
+              "S01-C04",
+              "S01-C05",
+              "S01-C02"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "criterion_ids": [
+        "S01-C02",
+        "S01-C04",
+        "S01-C05",
+        "S04-C03",
+        "S05-C01",
+        "S05-C03"
+      ],
+      "examples": {
+        "desert": "keep_L1_if_fixed_place",
+        "forest": "defer_L2",
+        "hill": "keep_L1",
+        "marsh": "keep_L1_if_fixed_site",
+        "mountain": "keep_L1",
+        "plain": "keep_L1",
+        "settlement": "keep_L1",
+        "water": "keep_L1"
+      },
+      "implementation": {
+        "current_status": "partial",
+        "historical_evidence": {
+          "ref": "score13-surface.mjs; agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-012-L1",
+          "sha": null,
+          "model_reported_status": "partial",
+          "finding": "Введены соответствующие биом и конкретная характеристика гекса через редактор. После импорта оба значения сохранены. native PF1 category и остальные разновидности отдельно не подтверждены.",
+          "scope": "unresolved_or_analogy",
+          "matching_prior_operation": null
+        },
+        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile",
+        "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-map-elements-062538.json",
+        "evidence_scope": "Exact main static component audit. No live save–reopen acceptance executed.",
+        "finding": "У существующего POI сохраняется ключ и выбранный режим обнаружения. Есть примитивы пещеры, руин и именованной тропы. Режимы обнаружения адресованы POI, модель дороги хранит сегменты road/trail без этого поля. Постоянная скрытая пещера частично представима. Скрытость всей тропы и конкретного входа как отдельного адресуемого элемента не подтверждена. Режим обнаружения не подменяет полную механику PF1 и живое раскрытие VTT."
+      },
+      "material_scenarios": [
+        "Пещера с назначенной категорией обнаружения — существующий общий компонент на POI.",
+        "Горная скрытая тропа — геометрия сохраняется, сопоставимого сохранённого свойства обнаружения на сегменте не найдено.",
+        "Лесной туман меняет длительность разведки на +50%; статическая проверка должна отвергать появление скрытой POI из одного этого примера."
+      ]
+    }
+  ],
+  "remaining": "Три строки получили partial по компонентам. Более ранние строки на других SHA сохраняют своё обоснование. Точный PF1 профиль и полные прогоны приёмки остаются открыты."
+}
