@@ -21,10 +21,24 @@
     "source_link": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657/src/App.tsx#L16336-L16397",
     "prior_coverage_gap": "Focused cases used checkpoints with coastalTurn; a wet rollback without that marker still triggers window.confirm.",
     "steps": [
-      "Use exact v8 or check out the pinned head. Start on a Classic coast with water. Reach a wet rollback where the top checkpoint has no coastalTurn. Check the reported Russian prompt and record steps with exact fixture.",
+      "Replay the exact reported browser reproduction above. It is a Classic land turn on the shore after generating a marine turn. The matching warning is from the wet-state rollback of an ordinary checkpoint.",
       "Cover the standard marked marine checkpoint and the reported alternate coastal rollback, including water/shore state, POI, names and notes. Test no dialogs on one mobile touch click and confirm exact Undo/Redo using full document export (excluding only time metadata).",
       "Keep transactional validation and other untouched scopes, including unrelated destructive actions. Republish only privately from the corrected exact head, verify hosted HTML and its actual application asset, rerun the scenario against the deployed version, then hand off independently."
-    ]
+    ],
+    "reproduction": {
+      "kind": "fresh independent browser reviewer",
+      "environment": "Chromium mobile emulation 390×844; actual entry asset 1893bfc0e829a235728cbafdd72c8e65008b85d98cdfab0e6dcaa7af2c4f7cd9, identical to authenticated live v8 entry asset",
+      "fixture": "classic-coastal-seed42.json; generation.streams.geography=4",
+      "steps": [
+        "Select Russian.",
+        "Generate via the marine candidate (2,3).",
+        "Set «Берег» to «Побережье».",
+        "Create ordinary Classic coastal land at adjacent candidate (-1,8).",
+        "Tap «Удалить последний регион»."
+      ],
+      "observed": "Exactly one native confirmation with the same full Russian text as the owner screenshot, including «Изменённые реки: нет.»",
+      "repeat": "Repeat with candidate (4,-1) gives the same text. Control with automatic coast at (-1,8) produces a river-rollback warning instead."
+    }
   },
   "next_step": "Исправить подтверждение «Удалить последний регион» в Classic на прибрежной карте по замечанию владельца. Проверить запасной путь отката воды и берега без coastalTurn, точные Undo/Redo и приватный стенд на новом SHA."
 }
