@@ -29,5 +29,44 @@
     "{\"clicks\":18,\"completed\":[{\"mode\":\"coast\",\"regions\":5},{\"mode\":\"auto\",\"regions\":6},{\"mode\":\"mainland\",\"regions\":6}],\"regeneration\":true,\"undo\":true,\"jsonReload\":true,\"errorRecovery\":true,\"pageErrors\":[]}"
   ],
   "method": "Separate reviewer, fresh build of the verified Git tree, exact PR dependencies, Chromium and native/VM probes.",
-  "scope_note": "Fresh independent maps have different opaque VTT POI UUIDs from the existing common linkage layer. The recorded comparison covers generation state, geography, identifiers belonging to the generated world, names, roads, water objects and POIs. Undo/Redo and JSON import preserve existing VTT UUIDs on each map."
+  "scope_note": "Fresh independent maps have different opaque VTT POI UUIDs from the existing common linkage layer. The recorded comparison covers generation state, geography, identifiers belonging to the generated world, names, roads, water objects and POIs. Undo/Redo and JSON import preserve existing VTT UUIDs on each map.",
+  "actual_mouse_and_touch_refusal": [
+    {
+      "run": "sea",
+      "width": 1440,
+      "coordinate": "2,3",
+      "text": "Пресное озеро не может соединяться с морем.",
+      "visibleImmediately": false
+    },
+    {
+      "run": "tight",
+      "width": 1440,
+      "coordinate": "0,0",
+      "text": "Не удалось построить озеро выбранного размера. Карта сохранена.",
+      "visibleImmediately": false
+    },
+    {
+      "run": "sea",
+      "width": 390,
+      "coordinate": "2,3",
+      "text": "Пресное озеро не может соединяться с морем.",
+      "visibleImmediately": false
+    },
+    {
+      "run": "tight",
+      "width": 390,
+      "coordinate": "0,0",
+      "text": "Не удалось построить озеро выбранного размера. Карта сохранена.",
+      "visibleImmediately": false
+    }
+  ],
+  "refusal_visibility": "Both messages render in the opened side panel and are shown after ordinary scroll. They start below the viewport at both widths.",
+  "visual_png": {
+    "reviewed": true,
+    "proof": [
+      "25f8873aa9af395bfab776536e2e99973e4a2cd55daa8739461179f295f5c36b  lake-first-281.png",
+      "81be372026da423b2ee94c29f95bccf61821cf3e9d6995aca14051e318350c37  lake-first-7.png"
+    ],
+    "observations": "Islands visible in exported PNG. Six-water-cell exports show inherited Click Me! onboarding text."
+  }
 }
