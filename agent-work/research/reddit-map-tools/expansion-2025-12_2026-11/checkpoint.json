@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_source_blocked",
-  "as_of": "2026-12-03T02:01:50.117Z",
+  "as_of": "2026-12-03T02:45:47.179Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -1229,14 +1229,18 @@
   ],
   "next": {
     "subreddit": "DnD",
-    "action": "recover_exact_comment_window_with_bidirectional_query_shape",
+    "action": "complete_reverse_reconciliation_after_source_cooldown",
     "posts_complete": true,
     "resume_after_epoch": 1795043367,
     "window": {
       "from_inclusive_epoch": 1795043368,
       "to_exclusive_epoch": 1795046400
     },
-    "reason": "The 18 November 17:00 window is complete; advance to the next exact gap."
+    "reverse_remaining": {
+      "before_exclusive_epoch": 1795043980,
+      "forward_only_ids": 36
+    },
+    "reason": "Forward archive and screening are complete for 141 comments; reverse proof matched 105 and source timed out on the lower 36."
   },
   "initial_snapshot_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/snapshot.json",
   "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
@@ -1438,7 +1442,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 23,
-    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-020035.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-retry-023504.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1534,9 +1538,9 @@
   "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-015625-comparison.json",
   "current_pathfinder2e_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-coverage.json",
   "current_pathfinder2e_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-112750-evidence.json",
-  "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-015625-coverage.json",
-  "current_dnd_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-015625-evidence.json",
-  "current_dnd_comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-015625-gap-manifest.json",
+  "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-coverage.json",
+  "current_dnd_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-evidence.json",
+  "current_dnd_comment_manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-gap18-checkpoint-manifest.json",
   "current_dnd_conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-012717-comparison.json",
   "current_dnd_topic_trees_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-203005-topic-trees.json",
   "current_dnd_targeted_context_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-232929-targeted-context.json",
@@ -1796,14 +1800,18 @@
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
     "subreddit": "DnD",
-    "action": "recover_exact_comment_window_with_bidirectional_query_shape",
+    "action": "complete_reverse_reconciliation_after_source_cooldown",
     "posts_complete": true,
     "resume_after_epoch": 1795043367,
     "window": {
       "from_inclusive_epoch": 1795043368,
       "to_exclusive_epoch": 1795046400
     },
-    "reason": "The 18 November 17:00 window is complete; advance to the next exact gap."
+    "reverse_remaining": {
+      "before_exclusive_epoch": 1795043980,
+      "forward_only_ids": 36
+    },
+    "reason": "Forward archive and screening are complete for 141 comments; reverse proof matched 105 and source timed out on the lower 36."
   },
   "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dungeonmasters_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",
@@ -1832,17 +1840,35 @@
     "open_windows_after": 35
   },
   "latest_exact_gap_blocker": {
-    "run_id": "2026-12-03-reddit-dnd-gap18-020035",
-    "status": "blocked_before_forward_first_page",
+    "run_id": "2026-12-03-reddit-dnd-gap18-retry-023504",
+    "status": "blocked_during_reverse_reconciliation",
     "window": {
       "start_inclusive": "2026-11-18T23:09:28Z",
       "end_exclusive": "2026-11-19T00:00:00Z",
       "resume_after_epoch": 1795043367
     },
-    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-020035-source-check.json",
+    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-gap18-checkpoint-manifest.json",
     "observed_error": "Timeout. Maybe slow down a bit",
     "cause_status": "unknown",
-    "reverse_boundary_rows_saved": 5,
+    "forward_rows_saved": 141,
+    "reverse_rows_saved": 105,
+    "reverse_rows_remaining": 36,
+    "open_windows_unchanged": 35
+  },
+  "latest_exact_gap_checkpoint": {
+    "run_id": "2026-12-03-reddit-dnd-gap18-retry-023504",
+    "status": "forward_complete_reverse_partial",
+    "window": {
+      "start_inclusive": "2026-11-18T23:09:28Z",
+      "end_exclusive": "2026-11-19T00:00:00Z"
+    },
+    "forward_rows": 141,
+    "reverse_rows": 105,
+    "remaining_reverse_rows": 36,
+    "accepted_pairs": 0,
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-retry-023504.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-coverage.json",
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-023504-gap18-checkpoint-manifest.json",
     "open_windows_unchanged": 35
   }
 }
