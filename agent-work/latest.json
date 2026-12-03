@@ -29,7 +29,7 @@
   "run_id": "2026-12-03T130142Z-programmer-HX064-F2",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "review_ready",
+  "status": "in_progress",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Принять точный 55eb3fa F2.1 после сверки полного Check, независимых результатов и приватной сборки v8. Сохранить предварительную оценку.",
+  "next_step": "Завершить сверку независимой проверки PR №531 F2.1, полного CI и версии v8.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -776,7 +776,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T14:49:50.976Z",
+  "updated_at": "2026-12-03T14:51:02.523Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -6773,7 +6773,7 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
-  "role": "programmer",
+  "role": "reviewer",
   "latest_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
   "checks": {
     "exact_ci": {
@@ -19424,7 +19424,21 @@
       "errors": []
     }
   },
-  "active_claim": null,
+  "active_claim": {
+    "task_id": "HX-BL-064",
+    "role": "reviewer",
+    "run_id": "2026-12-03T145040Z-reviewer-HX064-F21",
+    "claim_ref": "agent-work/claims/2026-12-03T145040Z-reviewer-HX064-F21.json",
+    "branch": "agent-operations",
+    "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+    "launch_started_at": "2026-12-03T14:33:15Z",
+    "acquired_at": "2026-12-03T14:50:40.450Z",
+    "heartbeat_at": "2026-12-03T14:50:40.450Z",
+    "generation": 2169,
+    "status": "active",
+    "execution_running": true,
+    "scope": "Exact F2.1 independent technical acceptance, full CI, owner-only Site v8, prospective score."
+  },
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
