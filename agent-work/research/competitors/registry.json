@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-03T13:39:27Z",
+  "as_of": "2026-12-03T13:47:54Z",
   "target": 200,
-  "confirmed": 302,
+  "confirmed": 304,
   "remaining": 0,
   "direct": 185,
-  "partial": 117,
-  "also_L2": 110,
+  "partial": 119,
+  "also_L2": 111,
   "with_popularity_observation": 198,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -11812,6 +11812,83 @@
         "decision": "keep_L1"
       },
       "evidence_limits": "Первая публикация показывает сборку из внешних тайлов на общей сцене. Собственная генерация региональной гекс-карты и перенос во внешнюю VTT не подтверждены. Уменьшение расхода места и отказ от показа экрана относятся к одному автору."
+    },
+    {
+      "id": "solo-adventurers-toolbox-fantasy-grounds",
+      "name": "The Solo Adventurer’s Toolbox (Fantasy Grounds)",
+      "aliases": [
+        "The Adventurer's Toolbox FGU",
+        "The Solo Adventurer's Toolbox Fantasy Grounds",
+        "Solo Adventurer’s Toolbox FGU"
+      ],
+      "url": "https://www.dmsguild.com/product/263306/The-Solo-Adventurers-Toolbox-Fantasy-Grounds",
+      "sources": [
+        "https://www.dmsguild.com/product/263306/The-Solo-Adventurers-Toolbox-Fantasy-Grounds",
+        "https://www.fantasygrounds.com/forums/archive/index.php/t-48909.html",
+        "https://www.fantasygrounds.com/forums/archive/index.php/t-82149.html",
+        "https://www.fantasygrounds.com/forums/archive/index.php/t-81223.html"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Бросить цифровые Wilderness - Random Terrain и Active Area Discovery, получить тип местности и событие для выбранного гекса. Мастер вручную размещает соответствующий тайл.",
+      "l2_action": "Во время пробного перехода генерировать открытие на текущем участке по таблице Active Area Discovery в Fantasy Grounds.",
+      "l2_status": "documented_through_host_tables",
+      "checked_on": "2026-12-03",
+      "product_types": [
+        "generator",
+        "functional_module"
+      ],
+      "hex_scope": "confirmed_first_person_regional_hex_content_workflow",
+      "author_project_dedup_key": "solo-adventurers-toolbox-fantasy-grounds",
+      "access_level": "public_primary_description",
+      "digital_review": {
+        "date": "2026-12-03",
+        "source": "https://www.fantasygrounds.com/forums/archive/index.php/t-81223.html",
+        "decision": "keep_L1"
+      },
+      "evidence_limits": "Включена цифровая реализация FGU, отдельные печатные/PDF правила в историю. Документировано содержимое отдельных гексов, карта и сетевая комната принадлежат FGU."
+    },
+    {
+      "id": "jimsocks-content-generator",
+      "name": "Content Generator 2020 (JimSocks)",
+      "aliases": [
+        "JimSocks' Content Creator 2020",
+        "JimSocks' Content Generator 2020",
+        "Jimsock’s Content Gen 2020",
+        "Content Generator 2017 (JimSocks)"
+      ],
+      "url": "https://www.fantasygrounds.com/forums/archive/index.php/t-54306.html",
+      "sources": [
+        "https://www.fantasygrounds.com/forums/archive/index.php/t-54306.html",
+        "https://www.fantasygrounds.com/forums/archive/index.php/t-82149.html",
+        "https://www.fantasygrounds.com/forums/archive/index.php/t-81223.html"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "Запустить таблицу 04 - Village Generator, получить поселение для выбранного гекса и перенести его в ключ региональной карты.",
+      "l2_action": null,
+      "l2_status": "own_session_not_documented",
+      "checked_on": "2026-12-03",
+      "product_types": [
+        "generator",
+        "functional_module"
+      ],
+      "hex_scope": "confirmed_first_person_regional_hex_content_workflow",
+      "author_project_dedup_key": "jimsocks-content-generator",
+      "access_level": "public_primary_description",
+      "digital_review": {
+        "date": "2026-12-03",
+        "source": "https://www.fantasygrounds.com/forums/archive/index.php/t-81223.html",
+        "decision": "keep_L1"
+      },
+      "evidence_limits": "Модуль Fantasy Grounds, версии 2017/2020 и варианты 5e/Any Ruleset объединены. Сгенерированная локальная схема деревни не является региональной гекс-картой. Сетевую сессию ведёт внешняя платформа."
     }
   ],
   "pending_verification": [],
