@@ -3,7 +3,7 @@
   "task_id": "HX-BL-064",
   "stage_id": "MARINE-START",
   "round_id": "MARINE-R04",
-  "status": "awaiting_owner_answers",
+  "status": "closed_owner_answers_recorded",
   "created_at": "2026-12-02T21:07:44.390Z",
   "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
   "earlier_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
@@ -30,20 +30,17 @@
         "basis": "A даёт оба продолжения и позволяет проверять их сразу на сгенерированной карте."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": "Море Q10 может.",
       "dependent_requirements": [
         "D4-R02",
         "D4-R03",
         "D4-AC02",
         "D4-AC03"
-      ]
+      ],
+      "status": "resolved"
     }
   ],
-  "prior_still_open_question_ids": [
-    "MARINE-Q01",
-    "MARINE-Q05",
-    "MARINE-Q06"
-  ],
+  "prior_still_open_question_ids": [],
   "prior_recommendations": {
     "MARINE-Q01": "Переключать Суша / Море штатным управлением, чтобы один гекс на границе мог иметь два действия.",
     "MARINE-Q05": "После открытия сохранять штатный сухопутный режим; морской режим выбирает мастер. После выбора доступны те же морские кандидаты.",
@@ -52,13 +49,39 @@
   "deferred_question_ids": [
     "MARINE-Q02"
   ],
-  "open_question_ids": [
-    "MARINE-Q10",
-    "MARINE-Q01",
-    "MARINE-Q05",
-    "MARINE-Q06"
+  "open_question_ids": [],
+  "last_answer_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
+  "updated_at": "2026-12-03T05:36:32.494Z",
+  "previous_questions_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-001.json",
+  "owner_answers": [
+    {
+      "question_id": "MARINE-Q01",
+      "owner_quote": "Море Q01. Клик на морском гексе запускает морской рост. Там вариантов нет.\nКлик по гексу кандидату не касающемуся берега запускает морской ромт",
+      "interpretation": "На карте с берегом клик по свободному прибрежному морскому кандидату без общей стороны с существующей сушей запускает морской рост. Клик по кандидату с общей стороной с берегом по штатным правилам запускает сухопутный рост. У одного гекса-кандидата одно действие.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q05",
+      "owner_quote": "Море Q05. См ответ выше. С моря мы пока не начинаем.",
+      "interpretation": "При открытии карты действия кандидатов вновь определяет её география. Морское продолжение доступно из готовой карты с берегом.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q06",
+      "owner_quote": "Море Q06. Точки интереса только в прибрежной воде. Как обычно. В глубоком море нет точек интереса.",
+      "interpretation": "Использовать обычные правила генерации водных точек Classic на прибрежных морских гексах. Глубокие морские гексы пусты в новом результате генерации. Для островной суши действуют отдельные обычные правила Classic.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q10",
+      "owner_quote": "Море Q10 может.",
+      "interpretation": "Новый остров может образоваться на внешней кромке созданной карты. На построенных гексах он отделён от другой суши морем. От края острова доступно обычное сухопутное продолжение.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    }
   ],
-  "last_answer_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
-  "updated_at": "2026-12-02T09:31:47.759Z",
-  "previous_questions_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-001.json"
+  "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md"
 }
