@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-island-props-034731",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T03:47:31.854Z",
+  "completed_at": "2026-12-03T03:49:59.757Z",
+  "game_id": "SI",
+  "operation_id": "SI-obs-02",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "SI island-owned name/size/terrain/vitality",
+    "why": "Следующий за SI-obs-01 L1 frontier; проверяет свойства острова без ошибочного зачёта свойств региона.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Архивный источник остаётся заблокирован тем же Timeout; безопасный курсор сохранён."
+      },
+      {
+        "task": "SI starting locations",
+        "not_chosen": "Идёт следующим после закрытия островного профиля."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 102, шаг 3; с. 142, Island Landscape; с. 147, Island Name",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, PDF MUH051V200, июнь 2024, EN",
+    "locator": "с. 102, 142, 147",
+    "trigger_or_user_action": "Выбрать контур острова, задать имя и сохранить Size, Terrain и Vitality как свойства именно этого острова.",
+    "inputs_and_units": {
+      "island": "устойчивый объект с islandId и набором q/r гексов",
+      "name": "строка",
+      "size": "категория времени обхода: hours|days|weeks (без автоматического перевода в мили/гексы)",
+      "terrain": "доминирующая категория рельефа",
+      "vitality": "категория растительности/жизненности"
+    },
+    "constraints": [
+      "Один остров может включать несколько административных регионов; regionId не заменяет islandId.",
+      "Локальный иной биом не должен переписывать доминирующий Terrain острова.",
+      "Полный движок таблиц не требуется; выбранные значения должны сохраняться."
+    ],
+    "exact_output": "После save/reopen тот же islandId владеет прежним контуром, именем, size, terrain и vitality; локальный биом остаётся локальным.",
+    "acceptance": [
+      {
+        "given": "Остров I из трёх гексов с Name=Маячный, Size=Medium, Terrain=Elevated, Vitality=Lush; один гекс имеет иной локальный биом.",
+        "when": "Сохранить, закрыть и открыть карту.",
+        "expected": "Все четыре свойства принадлежат тому же острову I; контур и локальный биом не изменены."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/seaIdentity.ts",
+      "sha": "4e65f346cfcd741e2256c514296e9af2d749ef57",
+      "lines": "3–18, 22–40, 50–87",
+      "finding": "Устойчивая connected-component identity относится к морским компонентам, не к островам суши."
+    },
+    {
+      "ref": "src/manualRegions.ts",
+      "sha": "97c413e41eba79f2342b12d6e8d28e22741c7d45",
+      "lines": "7–16, 30–49, 74–110",
+      "finding": "Регион хранит имя/размерную категорию и географию, но административный regionId не задаёт единый остров."
+    },
+    {
+      "ref": "src/manualWater.ts",
+      "sha": "40ff56988bad6c7e9a5e94551e1d8ce197f699e0",
+      "lines": "3–12, 33–120",
+      "finding": "Редактор меняет land/lake/sea и region membership; отдельный island entity и island-owned профиль не создаются."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "region/terrain editing and serialization paths inspected",
+      "finding": "Имя региона, sizeCategory, biome/height имеют продуктовые аналоги; island-owned name/size/terrain/vitality не обнаружены."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "87–121, 145–165",
+      "finding": "Сохранение валидирует regions и water terrain; islandId и vitality-профиль отсутствуют."
+    }
+  ],
+  "verdict": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "components": {
+      "land_sea_geometry_and_coordinates": "implemented",
+      "region_name_analogy": "implemented_not_island_owned",
+      "region_size_category_analogy": "implemented_not_island_owned",
+      "region_biome_height_analogy": "implemented_not_island_owned",
+      "stable_island_identity": "not_implemented",
+      "island_owned_name": "not_implemented",
+      "island_owned_size": "not_implemented",
+      "island_owned_dominant_terrain": "not_implemented",
+      "island_owned_vitality": "not_implemented"
+    },
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "География и региональные аналоги сохраняются, но нет устойчивого островного объекта. Поэтому name/size/terrain не принадлежат одному острову, а vitality отсутствует как структурное поле.",
+    "recheck_trigger": "Опубликованный SHA со stable islandId, island-owned name/size/dominant terrain/vitality и сохранением связи с контуром."
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}
