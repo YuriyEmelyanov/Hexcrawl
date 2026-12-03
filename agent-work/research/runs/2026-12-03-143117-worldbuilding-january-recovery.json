@@ -1,0 +1,117 @@
+{
+  "run_id": "2026-12-03-143117-worldbuilding-january-recovery",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — закрытие точечных январских окон постов",
+  "base_sha": "28ff83c25738b128655b60ef721ab0870294f067",
+  "completed_at": "2026-12-03T14:50:24Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "worldbuilding",
+        "kind": "posts",
+        "from_epoch": 1768532400,
+        "to_epoch_exclusive": 1768533750,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "worldbuilding",
+        "kind": "posts",
+        "from_epoch": 1768535100,
+        "to_epoch_exclusive": 1768536450,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "worldbuilding",
+        "kind": "posts",
+        "from_epoch": 1768537800,
+        "to_epoch_exclusive": 1768539150,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "worldbuilding",
+        "kind": "posts",
+        "from_epoch": 1768539150,
+        "to_epoch_exclusive": 1768540500,
+        "asc": null,
+        "desc": 1,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+      "desc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-worldbuilding-january-recovery-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-worldbuilding-january-recovery.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-worldbuilding-january-recovery-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-worldbuilding-january-recovery.json",
+  "cell_changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3641,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1768532400,
+          "to_epoch_exclusive": 1768533750
+        },
+        {
+          "from_epoch": 1768535100,
+          "to_epoch_exclusive": 1768536450
+        },
+        {
+          "from_epoch": 1768537800,
+          "to_epoch_exclusive": 1768539150
+        },
+        {
+          "from_epoch": 1768539150,
+          "to_epoch_exclusive": 1768540500
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 305,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": "В январских постах r/worldbuilding вернуться только к точным остаткам из exact_open. После сохранения взять посты r/FoundryVTT и декабрьские комментарии r/imaginarymaps.",
+  "needs_owner_action": false
+}
