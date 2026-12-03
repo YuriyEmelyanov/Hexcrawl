@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-182804-worldbuilding-august-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — первая полная выгрузка августовских постов",
+  "base_sha": "8fc862f5ba04246a81de8cb687700aa901e4d760",
+  "launch_started_at": "2026-12-03T18:28:04Z",
+  "recorded_at": "2026-12-03T19:06:51Z",
+  "last_successful_step": "Scoped UTC archive reconciliation and screening",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile both search orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Connection timed out after 10003 milliseconds",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received"
+  ],
+  "stop_reason": "Unmatched or unavailable archive ranges remain for exact continuation",
+  "cause_status": "unknown",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-worldbuilding-august-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-worldbuilding-august-posts.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 3980,
+      "new_ids": 3980,
+      "open_epochs": [
+        {
+          "from_epoch": 1785844800,
+          "to_epoch_exclusive": 1785866400
+        },
+        {
+          "from_epoch": 1786276800,
+          "to_epoch_exclusive": 1786298400
+        },
+        {
+          "from_epoch": 1786298400,
+          "to_epoch_exclusive": 1786320000
+        },
+        {
+          "from_epoch": 1786752000,
+          "to_epoch_exclusive": 1786773600
+        },
+        {
+          "from_epoch": 1786838400,
+          "to_epoch_exclusive": 1786860000
+        },
+        {
+          "from_epoch": 1786903200,
+          "to_epoch_exclusive": 1786924800
+        },
+        {
+          "from_epoch": 1786946400,
+          "to_epoch_exclusive": 1786968000
+        },
+        {
+          "from_epoch": 1786989600,
+          "to_epoch_exclusive": 1787011200
+        },
+        {
+          "from_epoch": 1787140800,
+          "to_epoch_exclusive": 1787162400
+        },
+        {
+          "from_epoch": 1787227200,
+          "to_epoch_exclusive": 1787248800
+        },
+        {
+          "from_epoch": 1787378400,
+          "to_epoch_exclusive": 1787400000
+        },
+        {
+          "from_epoch": 1787421600,
+          "to_epoch_exclusive": 1787443200
+        },
+        {
+          "from_epoch": 1787443200,
+          "to_epoch_exclusive": 1787464800
+        },
+        {
+          "from_epoch": 1787486400,
+          "to_epoch_exclusive": 1787508000
+        },
+        {
+          "from_epoch": 1787594400,
+          "to_epoch_exclusive": 1787616000
+        },
+        {
+          "from_epoch": 1787637600,
+          "to_epoch_exclusive": 1787659200
+        },
+        {
+          "from_epoch": 1787659200,
+          "to_epoch_exclusive": 1787680800
+        },
+        {
+          "from_epoch": 1787680800,
+          "to_epoch_exclusive": 1787702400
+        },
+        {
+          "from_epoch": 1787745600,
+          "to_epoch_exclusive": 1787767200
+        },
+        {
+          "from_epoch": 1787810400,
+          "to_epoch_exclusive": 1787832000
+        },
+        {
+          "from_epoch": 1788091200,
+          "to_epoch_exclusive": 1788112800
+        },
+        {
+          "from_epoch": 1788112800,
+          "to_epoch_exclusive": 1788134400
+        },
+        {
+          "from_epoch": 1788177600,
+          "to_epoch_exclusive": 1788199200
+        },
+        {
+          "from_epoch": 1788199200,
+          "to_epoch_exclusive": 1788220800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 222,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "selection": "Start the September post traversal with the same archive allocation; August residuals have exact UTC windows."
+  },
+  "needs_owner_action": false
+}
