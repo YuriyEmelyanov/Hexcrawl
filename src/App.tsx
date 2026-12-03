@@ -25,7 +25,7 @@ import {prepareGeometryRefinementBoundary,geometryBoundaryHasValidClosure} from 
 import {composeScopedDetailState} from './geometryRefinementState';
 import {projectGeometryRefinementEdit,projectSplitGeometryRefinement,type GeometryScopeRemovalIntent} from './geometryRefinementScope';
 import {parseDetail1StateV11,validateDetail1Document,detailAuthoredState,type Detail1State} from './detailModel';
-import {buildDetailGeographyPreview,reconcileDetailGeography,validateDetailGeographyFootprints,detailSourcePixelToWorld,detailCrossingPoint,DetailRouteOutsideFootprint} from './detailGeography';
+import {buildDetailGeographyPreview,reconcileDetailGeography,validateDetailGeographyFootprints,detailSourcePixelToWorld,detailCrossingPoint,DetailRouteOutsideFootprint,type DetailRouteReplacement} from './detailGeography';
 import {projectOneMile,oneMileCandidates,oneMileSourceOverlaps,chooseOneMileAnchor,parseFineCellEdits,prepareFineCellEdit,prepareFineCellLoss,type OneMileSource} from './oneMile';
 import knaveCatalogData from './tags/knaveCatalogData';
 import {emptyKnaveContent,fillKnaveContent,rerollKnaveContent,validateKnaveCatalog,knaveResultText,type KnaveCatalog,type KnaveFacts} from './tags/knave';
@@ -2106,7 +2106,7 @@ function retainCrowsSettlements(map: MapSnapshot, moves: ReadonlyMap<string, str
   return {...map,crowsSettlements:rebindCrowsSettlements(map.crowsSettlements,crowsLandPoiKinds(map),moves)};
 }
 
-function prepareSourceTransition(before:MapSnapshot,candidate:MapSnapshot,moves:ReadonlyMap<string,string|null>=new Map(),permittedScopeRemovals:GeometryScopeRemovalIntent={},creationMode?:GenerationMode):MapSnapshot{
+function prepareSourceTransition(before:MapSnapshot,candidate:MapSnapshot,moves:ReadonlyMap<string,string|null>=new Map(),permittedScopeRemovals:GeometryScopeRemovalIntent={},creationMode?:GenerationMode,routeReplacement?:DetailRouteReplacement):MapSnapshot{
  candidate=retainCrowsSettlements(reconcilePoiMetadata(before,candidate,moves,creationMode),moves);
  if (candidate.crowsEnvironmentByHex) candidate={...candidate,crowsEnvironmentByHex:retainedCrowsEnvironment(candidate)};
  const layer=before.physicalGrid;
@@ -2119,7 +2119,7 @@ function prepareSourceTransition(before:MapSnapshot,candidate:MapSnapshot,moves:
  const live=poiNameLocators(sourceMap,true);
  const removals=new Map(moves);
  for(const alias of Object.keys(source.poiIdentities?.byLegacyRef??{}))if(!live.has(alias)&&!removals.has(alias))removals.set(alias,null);
- const authored=reconcileDetailGeography(sourceMap,detailMapRiverGeometry(sourceMap,source.grid.origin),removals)!;
+ const authored=reconcileDetailGeography(sourceMap,detailMapRiverGeometry(sourceMap,source.grid.origin),removals,routeReplacement)!;
  const priorRegions=new Set(before.regions.map(r=>r.id));
  if(accepted.globalAuthoredState||candidate.regions.some(r=>!priorRegions.has(r.id))){
   // Project changed authored input before composing: the old layer is stale
@@ -15261,14 +15261,21 @@ export function App() {
       const layer={...originalFine,fineCellEdits:edits,...(smallLakes?{smallLakes:smallLakes.layer}:{})};
       if(layer.selectedCell&&!accepted.some(row=>isSameHex(row.cell,layer.selectedCell!))){delete layer.selectedCell;delete layer.selectedWorldPoint;}
       const candidate={...map,physicalGrid:layer};
+      const previousRegions = backup?.map.regions;
+      const replacedRegion = pendingRegen?.options.mode==='classic' && previousRegions
+        ? previousRegions[previousRegions.length - 1]
+        : undefined;
+      const routeReplacement = replacedRegion && backup
+        ? {previousRoads:backup.map.roads,replacedHexKeys:new Set(replacedRegion.hexes.map(hexKey))}
+        : undefined;
       if(originalFine.geometryRefinement){
-        map=prepareSourceTransition(backup!.map,candidate);
+        map=prepareSourceTransition(backup!.map,candidate,undefined,undefined,undefined,routeReplacement);
       }else{
         const retainedOwners=new Set(backup?.fineRetainedPoiOwners??[]);
         if(originalFine.poiFootprints.some(fp=>fp.legacyRef&&!retainedOwners.has(fp.legacyRef)&&['manual_size','measured_polygon'].includes(fp.extent.kind)))throw Error('Regeneration would replace authored POI geometry; explicit adaptation required');
         const live=poiNameLocators(candidate,true);
         const removed=new Map<string,string|null>(Object.keys(layer.poiIdentities?.byLegacyRef??{}).filter(alias=>!retainedOwners.has(alias)||!live.has(alias)).map(alias=>[alias,null]));
-        map={...candidate,physicalGrid:reconcileDetailGeography(candidate,detailMapRiverGeometry(candidate,layer.grid.origin),removed)};
+        map={...candidate,physicalGrid:reconcileDetailGeography(candidate,detailMapRiverGeometry(candidate,layer.grid.origin),removed,routeReplacement)};
       }
     }else if(map.physicalGrid?.geometryRefinement){
       map=prepareSourceTransition(checkpoint.physicalGrid?.geometryRefinement?checkpoint:captureMap(),map);

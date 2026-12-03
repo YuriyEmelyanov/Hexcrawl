@@ -2146,3 +2146,37 @@ test('Classic reroll retains a cleared exterior waterfall name on a mixed river'
   await load(fresh,after);
   assert.deepEqual(stable(fresh.render()).map,after.map);
 });
+
+test('Classic reroll rebuilds a replaced city route while retaining its exterior trail port', async () => {
+  const {h} = setup(6);
+  const app = () => h.render();
+  const input = JSON.parse(fs.readFileSync(new URL('./fixtures/classic-reroll-city-road-port.json',import.meta.url)));
+  await load(h, input);
+  app().setGenSizeCategory('locality');
+  app().setGenCoastal('mainland');
+  app().generateAt({q:3,r:0});
+  const before = stable(app());
+  const footprint = map => map.physicalGrid.poiFootprints.find(p => p.poiId === 'detail-poi:1');
+  const road = (map, id) => map.roads.find(r => r.id === id);
+  const trailPort = map => footprint(map).attachments.find(a => a.kind === 'route' && a.routeId === 'road:1');
+  const previousPort = footprint(before.map).attachments.find(a => a.kind === 'route' && a.routeId === 'road:3');
+  assert.ok(previousPort, 'ordinary generation attaches a mixed road to the existing city');
+  assert.ok(trailPort(before.map));
+
+  app().regenerateLastRegion();
+  assert.ok(app().pendingRegen);
+  app().finishPendingRegeneration();
+  const after = stable(app());
+  assert.equal(app().generationError, null);
+  assert.notDeepEqual(after.map.regions[1], before.map.regions[1]);
+  assert.deepEqual(footprint(after.map).extent, footprint(before.map).extent);
+  assert.deepEqual(trailPort(after.map), trailPort(before.map));
+  assert.deepEqual(road(after.map, 1), road(before.map, 1));
+  assert.deepEqual(after.map.editorNames['road:1'], before.map.editorNames['road:1']);
+  assert.deepEqual(after.map.toponyms.names['settlement:1:2,0'], before.map.toponyms.names['settlement:1:2,0']);
+  assert.equal(after.map.gmNotesByHexKey['2,0'], before.map.gmNotesByHexKey['2,0']);
+  assertUndoRedo(h, before, after);
+  const reopened = setup(6).h;
+  await load(reopened, after);
+  assert.deepEqual(stable(reopened.render()).map, after.map);
+});
