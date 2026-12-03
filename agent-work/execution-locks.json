@@ -1,23 +1,8 @@
 {
   "schema_version": 1,
-  "revision": 1909,
+  "revision": 1910,
   "state": "active",
   "owners": [
-    {
-      "task_id": "HX-RSR-001-annual-search-ranking",
-      "role": "research_agent",
-      "stage": "Extend existing annual research ranking with brand search data",
-      "run_id": "2026-12-03-annual-search-ranking",
-      "claim_ref": "agent-work/claims/2026-12-03-annual-search-ranking.json",
-      "branch": "agent-operations",
-      "base_sha": "c29600af29076f421299db7c1f0e2f9d4a57ffff",
-      "acquired_at": "2026-12-03T08:38:28.092Z",
-      "heartbeat_at": "2026-12-03T08:38:28.092Z",
-      "generation": 1908,
-      "status": "active",
-      "execution_running": true,
-      "scope": "Existing annual research ranking CSV, preserve Reddit fields and L1 model."
-    },
     {
       "schema_version": 1,
       "task_id": "HX-RSR-001",
@@ -19184,6 +19169,27 @@
       "released_at": "2026-12-03T08:37:55Z",
       "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-primary-context-082555.json",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-RSR-001-annual-search-ranking",
+      "role": "research_agent",
+      "stage": "Extend existing annual research ranking with brand search data",
+      "run_id": "2026-12-03-annual-search-ranking",
+      "claim_ref": "agent-work/claims/2026-12-03-annual-search-ranking.json",
+      "branch": "agent-operations",
+      "base_sha": "c29600af29076f421299db7c1f0e2f9d4a57ffff",
+      "acquired_at": "2026-12-03T08:38:28.092Z",
+      "heartbeat_at": "2026-12-03T08:38:28.092Z",
+      "generation": 1908,
+      "status": "checkpoint_released",
+      "execution_running": false,
+      "scope": "Existing annual research ranking CSV, preserve Reddit fields and L1 model.",
+      "completed_at": "2026-12-03T08:39:29.621Z",
+      "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
+      "result_sha": "21d72e0873a4e78bfca2c71e3f12c628e58a18e2",
+      "result": "Prepared 61 brand query rows. Keyword Planner not connected, Google Trends HTTP 429 and browser unusual traffic check; zero comparable ranks.",
+      "released_at": "2026-12-03T08:39:31.711Z",
+      "no_writing_processes_running": true
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -19205,7 +19211,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T08:38:35Z",
+  "updated_at": "2026-12-03T08:39:31.711Z",
   "programmer_slot": null,
   "active_owners": [
     "2026-12-03-reddit-dnd-gap19-retry-041553",
