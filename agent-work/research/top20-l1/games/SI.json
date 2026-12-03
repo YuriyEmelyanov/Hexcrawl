@@ -286,8 +286,24 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
-        "historical_evidence": {
+        "current_status": "partial",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-island-props-034731.json",
+        "components": {
+          "land_sea_geometry_and_coordinates": "implemented",
+          "region_name_analogy": "implemented_not_island_owned",
+          "region_size_category_analogy": "implemented_not_island_owned",
+          "region_biome_height_analogy": "implemented_not_island_owned",
+          "stable_island_identity": "not_implemented",
+          "island_owned_name": "not_implemented",
+          "island_owned_size": "not_implemented",
+          "island_owned_dominant_terrain": "not_implemented",
+          "island_owned_vitality": "not_implemented"
+        },
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial",
+        "finding": "Региональные аналоги сохраняются, но без stable islandId свойства не принадлежат одному острову; vitality отсутствует как структурное поле.",
+        "previous_historical_evidence": {
           "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-003-L1-v2",
           "sha": null,
           "model_reported_status": "partial",
@@ -297,7 +313,7 @@
         }
       },
       "open_checks": [
-        "Прогнать приёмочные случаи на проверяемом опубликованном SHA. Точного игрового binding в реестре пока нет."
+        "Повторить только на опубликованном SHA с stable islandId и island-owned name/size/terrain/vitality."
       ],
       "disposition_reason": "Применимо условно, когда мастер сам выбирает гекс-карту акватории для отображения географии. Сохранение контура и основных характеристик. S01-C05 связан с местностью и не подтверждается хранением названия или значением Vitality."
     },
