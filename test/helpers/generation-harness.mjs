@@ -78,12 +78,33 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   });
   const modeCache = new Map();
   function loadMode(url) {
+    // Both the App and the detached document must use the same name module.
+    // App names and names returned after JSON save used this native module.
+    if (url.href === new URL('../../src/toponyms.ts', import.meta.url).href) return localRequire('./toponyms.ts');
     if(url.pathname.endsWith(".json"))return {default:JSON.parse(fs.readFileSync(url,"utf8"))};
     if (modeCache.has(url.href)) return modeCache.get(url.href).exports;
     const loaded = { exports: {} }; modeCache.set(url.href, loaded);
     let code = compiledModes.get(url.href);
     if (code === undefined) {
       code = ts.transpileModule(fs.readFileSync(url, 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+      if (url.pathname.endsWith('/regionDocument.ts')) {
+        // The target functions now live inside the module. Keep the existing
+        // late-failure tests at those two production boundaries.
+        code += `
+          exports.replaceDocumentStep = (name, replacement) => {
+            if (name === 'assignWaterPoiLayer') {
+              const original = assignWaterPoiLayer;
+              assignWaterPoiLayer = replacement;
+              return () => { assignWaterPoiLayer = original; };
+            }
+            if (name === 'reconcileRiverCrossings') {
+              const original = reconcileRiverCrossings;
+              reconcileRiverCrossings = replacement;
+              return () => { reconcileRiverCrossings = original; };
+            }
+          };
+        `;
+      }
       compiledModes.set(url.href, code);
     }
     const execute = vm.runInContext(`(function(exports,module,require){${code}\n})`,context);
@@ -123,11 +144,16 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
     guardRandom() { seededMath.random = () => { throw Error("Unexpected Math.random in world operation"); }; },
     setWindow(value) { context.window={...windowDefaults,...value}; },
     injectFunction(name, replacement) {
+      const restoreStep = regionDocument.replaceDocumentStep(name,replacement);
       if (Object.hasOwn(regionDocument,name)) {
         const original = regionDocument[name];
         regionDocument[name] = replacement;
-        return () => { regionDocument[name] = original; };
+        return () => {
+          regionDocument[name] = original;
+          restoreStep?.();
+        };
       }
+      if (restoreStep) return restoreStep;
       const original = vm.runInContext(name, context);
       context.__replacement = replacement;
       vm.runInContext(`${name} = __replacement`, context);
