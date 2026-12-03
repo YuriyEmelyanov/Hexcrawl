@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "stage_id": "CLASSIC-COASTAL-SEA-F2",
+  "role": "programmer",
+  "pr": 531,
+  "branch": "agent/hx064-coastal-growth-f1",
+  "base_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+  "pr_base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "head_sha": "2658ba7e1ae3f61c52a40ce5a3965d4255eedfe0",
+  "tree_sha": "1f9b1d533fed5b2682f053bc4ec3c4fdef4bc91a",
+  "recorded_at": "2026-12-03T14:08:58.920Z",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.md",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-delete-checkpoint-prompt.json",
+  "feedback_id": "HX-FB-028",
+  "result": "A normal coastal turn deletes immediately. Undo restores the sea and both islands, with their contents. Authored note loss still prompts and cancellation preserves the note and map.",
+  "runtime": [
+    {
+      "scenario": "Reproduction before fix",
+      "result": "failed as expected",
+      "source_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+      "detail": "The new assertion observed one extra confirmation in the old browser build at the coastal deletion."
+    },
+    {
+      "scenario": "generation.smoke.mjs",
+      "result": "passed",
+      "detail": "Mainland and coastal generation, reroll, import, sea-only motion, deterministic two-island case, direct deletion and exact map/generation Undo."
+    },
+    {
+      "scenario": "save-history.smoke.mjs",
+      "result": "passed",
+      "detail": "Classic/Mythic checkpoint and undo/redo, authored lookups and edits, JSON, RU/EN widths."
+    },
+    {
+      "scenario": "Actual UI 390x844 and 1440x900",
+      "result": "passed",
+      "detail": "No dialog for clean coastal deletion, two islands back after Undo, no page errors."
+    },
+    {
+      "scenario": "Authored note on newly generated water",
+      "result": "passed",
+      "detail": "Deletion prompted specifically for note loss. Dismissal retained the note and map."
+    },
+    {
+      "scenario": "TypeScript, build, coastalRetries Node",
+      "result": "passed",
+      "completed_node_cases": 2
+    }
+  ],
+  "github_actions_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47122010467",
+  "test_change_summary": {
+    "base_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+    "head_sha": "2658ba7e1ae3f61c52a40ce5a3965d4255eedfe0",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Browser generation smoke",
+    "scenario": "normal coastal deletion has no dialog and Undo restores all map data and RNG",
+    "reuse_or_new_reason": "Extended deterministic two-island coverage rather than duplicate fixture setup.",
+    "count_source": "Logical browser scenario in test/browser/generation.smoke.mjs"
+  },
+  "private_acceptance_site": {
+    "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+    "source_head_sha": "2658ba7e1ae3f61c52a40ce5a3965d4255eedfe0",
+    "version_number": 6,
+    "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_839da65fbf9881919768c941a902d18c",
+    "deployment_id": "appgdep_6b1176a9327c81919924007b113d8c29",
+    "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
+    "verified_status": "succeeded",
+    "access": "owner-only",
+    "site_source_commit": "5e5c72062fb11008c95db32aa6c4d9a353595062",
+    "archive_hash": "sha256:b13e606ab0e0dbaf9f3437fc4a44ca7b35c7dadcce0d7679fa6851d27c764adf",
+    "fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-island-demo.json",
+    "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json"
+  },
+  "images": {
+    "commit": "d804924c34db407194441c425085dcd12e1e37d3",
+    "mobile_delete": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2658ba7/coast-mobile-deleted.jpg",
+    "mobile_undo": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2658ba7/coast-mobile-restored.jpg",
+    "desktop_delete": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2658ba7/coast-desktop-deleted.jpg",
+    "desktop_undo": "agent-work/evidence/HX-BL-064/2026-12-03-delete-confirmation-2658ba7/coast-desktop-restored.jpg"
+  },
+  "release_authorized": false
+}
