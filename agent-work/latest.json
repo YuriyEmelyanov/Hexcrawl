@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T10:28:43.961Z",
+      "checked_at": "2026-12-03T10:04:40.053Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T10:34:08.008Z",
+      "checked_at": "2026-12-03T10:36:15.944Z",
       "is_enabled": true,
       "error": null
     },
@@ -23463,22 +23463,58 @@
       "task_id": "HX-BL-070",
       "role": "programmer",
       "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-features-080435-continue.json",
-      "step": "Устранить конфликт PR №529 с main и восстановить Check. Это нужно для общего автономного хода и интеграции речного ядра №530."
+      "step": "Устранить конфликт PR №529 с main и восстановить Check. Это нужно для общего автономного хода и интеграции речного ядра №530.",
+      "pr": 529,
+      "head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
+      "status": "queued_time_threshold"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T10:28:43.961Z",
+        "checked_at": "2026-12-03T10:04:40.053Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T10:34:08.008Z",
+        "checked_at": "2026-12-03T10:36:15.944Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
+    },
+    "completed_at": "2026-12-03T10:36:18.997Z",
+    "reason": "next_ready_stage_does_not_meet_role_time_threshold",
+    "remaining_ms_at_finish": 1535002,
+    "exact_check_status": {
+      "529": {
+        "head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
+        "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "mergeable": false,
+        "mergeable_state": "dirty",
+        "check": null
+      },
+      "530": {
+        "head_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+        "id": 47083836964,
+        "status": "completed",
+        "conclusion": "success",
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47083836964"
+      },
+      "531": {
+        "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+        "id": 47086086542,
+        "status": "in_progress",
+        "conclusion": null,
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47086086542"
+      },
+      "532": {
+        "head_sha": "d0c2eb99b079d2f9e8c211f5c8adbd755db27a20",
+        "id": 47086946852,
+        "status": "in_progress",
+        "conclusion": null,
+        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47086946852"
+      }
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
