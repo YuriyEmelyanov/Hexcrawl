@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "program_id": "HX-RSR-001",
-  "status": "idle",
+  "status": "active",
   "automation": {
     "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "title": "Исследователь HexCrawl",
@@ -70,13 +70,23 @@
     "independent_stage": "SI-obs-04 starting locations",
     "gate": "After release, start only if start+60min-current >20min."
   },
-  "active_task": null,
+  "active_task": {
+    "task_id": "HX-RSR-001",
+    "role": "research_agent",
+    "run_id": "2026-12-03-top20-l1-si-locations-035104",
+    "stage": "SI starting locations exact-SHA verification",
+    "status": "in_progress",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-locations-035104.json",
+    "started_at": "2026-12-03T03:51:59.053Z",
+    "base_sha": "44ba7487e9d598144ba8549278f8b433dd156dae",
+    "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "result_condition": "Complete component verdict for address/name/type, water and land POIs, quota, and no fabricated object for unknown location."
+  },
   "claim": {
-    "claim_id": "2026-12-03-top20-l1-si-island-props-034731",
-    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-island-props-034731.json",
-    "status": "released",
-    "acquired_at": "2026-12-03T03:47:31.854Z",
-    "released_at": "2026-12-03T03:49:59.757Z"
+    "claim_id": "2026-12-03-top20-l1-si-locations-035104",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-locations-035104.json",
+    "status": "active",
+    "acquired_at": "2026-12-03T03:51:59.053Z"
   },
   "last_completed_run": "2026-12-03-top20-l1-si-island-props-034731",
   "run_history_refs": [
