@@ -1412,11 +1412,16 @@ function withEditedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot)
   const old = new Map(checkpoint.rivers.map(river => [river.id,river]));
   const attached = new Set([...checkpoint.rivers,...current.rivers].flatMap(river =>
     river.deltaParentRiverId === undefined ? [] : [river.id,river.deltaParentRiverId]));
-  const crossed = new Set([...checkpoint.crossings,...current.crossings].map(crossing => crossing.riverId));
+  const crossed = new Set(current.crossings.map(crossing => crossing.riverId));
+  const exteriorHexes = new Set(current.regions.slice(0,-1).flatMap(region => region.hexes.map(hexKey)));
+  const exteriorCrossing = (crossing: RiverCrossing) =>
+    crossing.roadSegmentKey.split('|').every(key => exteriorHexes.has(key));
   const wanted = current.rivers.filter(river => {
     const previous = old.get(river.id);
     return whollyExterior(river) && (!previous || whollyExterior(previous)) && !attached.has(river.id) &&
-      !crossed.has(river.id) && JSON.stringify(previous) !== JSON.stringify(river);
+      !crossed.has(river.id) &&
+      checkpoint.crossings.every(crossing => crossing.riverId !== river.id || exteriorCrossing(crossing)) &&
+      JSON.stringify(previous) !== JSON.stringify(river);
   });
   if (!wanted.length) return checkpoint;
 
@@ -1487,15 +1492,22 @@ function withEditedExteriorRivers(checkpoint: MapSnapshot, current: MapSnapshot)
   const affectedVertices = new Set([...replacements.values()].flatMap(river =>
     [...river.vertexPath,...(old.get(river.id)?.vertexPath ?? [])].map(vertex => vertex.key)));
   const acceptedVertices = new Set([...replacements.values()].flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+  // A manually rerouted river may have moved away from an exterior bridge.
+  // Its new channel has no road contacts, so the detached map must lose the
+  // old crossing and any name owned by it along with the old channel.
+  const removedCrossings = new Set(checkpoint.crossings.filter(crossing => replacements.has(crossing.riverId))
+    .map(crossing => crossing.key));
   const names = (key: string, vertices: ReadonlySet<string>) =>
     key.startsWith('rapid:') && replacements.has(Number(key.split(':')[1])) ||
     key.startsWith('waterfall:') && vertices.has(key.slice('waterfall:'.length));
   const editorNames = Object.fromEntries([
-    ...Object.entries(checkpoint.editorNames).filter(([key]) => !names(key,affectedVertices)),
+    ...Object.entries(checkpoint.editorNames).filter(([key]) => !names(key,affectedVertices) &&
+      !(key.startsWith('crossing:') && removedCrossings.has(key.slice('crossing:'.length)))),
     ...Object.entries(current.editorNames).filter(([key]) => names(key,acceptedVertices))
   ]);
   const previous = checkpoint.riverFeatures ?? emptyRiverFeatures();
-  return {...checkpoint,rivers,editorNames,nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId),riverFeatures:{
+  return {...checkpoint,rivers,crossings:checkpoint.crossings.filter(crossing => !removedCrossings.has(crossing.key)),
+    editorNames,nextRiverId:Math.max(checkpoint.nextRiverId,current.nextRiverId),riverFeatures:{
     rapids:[...previous.rapids.filter(mark => !replacements.has(mark.riverId)),
       ...current.riverFeatures.rapids.filter(mark => replacements.has(mark.riverId))],
     waterfalls:[...previous.waterfalls.filter(mark => !affectedVertices.has(mark.vertexKey)),
@@ -1670,7 +1682,7 @@ function withExteriorSeas(checkpoint: MapSnapshot, current: MapSnapshot): MapSna
   const changed = [...cells].filter(key => before.has(key) !== after.has(key));
   if (changed.length) {
     const lastRegion = current.regions[current.regions.length - 1];
-    const replacementCoast = new Set(lastRegion.hexes.flatMap(hex => [hex,...getHexNeighbors(hex)].map(hexKey)));
+    const replaced = new Set(lastRegion.hexes.map(hexKey));
     const beforeOwners = getRegionByHexKey(checkpoint.regions);
     const afterOwners = getRegionByHexKey(current.regions);
     const riverVertices = new Set([...checkpoint.rivers,...current.rivers].flatMap(river => river.vertexPath.map(vertex => vertex.key)));
@@ -1680,7 +1692,7 @@ function withExteriorSeas(checkpoint: MapSnapshot, current: MapSnapshot): MapSna
       landObjects.add(hexKey(obstacle.hex));
       landObjects.add(hexKey(obstacle.neighborHex));
     }
-    if (changed.some(key => replacementCoast.has(key) || landObjects.has(key) ||
+    if (changed.some(key => replaced.has(key) || landObjects.has(key) ||
         beforeOwners.get(key)?.id !== afterOwners.get(key)?.id ||
         checkpoint.hexTerrainByKey.get(key)?.terrainOverride === 'lake' ||
         current.hexTerrainByKey.get(key)?.terrainOverride === 'lake' ||
@@ -1709,25 +1721,51 @@ function withExteriorSeas(checkpoint: MapSnapshot, current: MapSnapshot): MapSna
     vttPoiSourceIds:keep(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{},waterPoint),
     gmNotesByHexKey:keep(checkpoint.gmNotesByHexKey,current.gmNotesByHexKey,key => cells.has(key))};
 }
-// Reapply current exterior edits to the temporary Classic generation map
-// where the checkpoint still provides the same geometry.
+// The checkpoint supplies the generation baseline. The accepted map supplies
+// current ownership and author changes for the regions that will stay.
 function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSnapshot): MapSnapshot {
   const retained = new Map(current.regions.slice(0, -1).map(region => [region.id, region]));
+  const beforeOwners = getRegionByHexKey(checkpoint.regions);
+  const exteriorOwners = getRegionByHexKey([...retained.values()]);
+  const exterior = new Set(exteriorOwners.keys());
+  const changedCells = new Set([...beforeOwners.keys(),...exterior].filter(key =>
+    beforeOwners.get(key)?.id !== exteriorOwners.get(key)?.id));
   const retainedPoiKeys = new Set<string>();
   const replacedPoiKeys = new Set<string>();
   const regions = checkpoint.regions.map(region => {
     const live = retained.get(region.id);
-    if (!live || live.hexes.length !== region.hexes.length || !isSameHex(live.centerHex, region.centerHex)) return region;
-    const keys = new Set(live.hexes.map(hexKey));
-    if (region.hexes.some(cell => !keys.has(hexKey(cell)))) return region;
+    if (!live) return region;
     const poiCells = hasCentralPoi(live) ? [live.centerHex, ...live.pointsOfInterest] : live.pointsOfInterest;
-    if (poiCells.some(cell => waterKindAt(checkpoint.hexTerrainByKey, hexKey(cell)) !== 'land')) return region;
     const poiKeys = (value: Region) => poiNameLocators({regions:[value],waterPoiByKey:new Map()});
+    const base = {...region,hexes:live.hexes,finalSize:live.finalSize,sizeCategory:live.sizeCategory,sizeLabel:live.sizeLabel,
+      heightLevel:live.heightLevel,biomeId:live.biomeId,biomeLabel:live.biomeLabel,biomePrimaryEmoji:live.biomePrimaryEmoji,
+      biomeSecondaryEmojis:live.biomeSecondaryEmojis,biomeEmojiLabel:live.biomeEmojiLabel};
+    if (poiCells.some(cell => waterKindAt(checkpoint.hexTerrainByKey, hexKey(cell)) !== 'land')) {
+      const keepsPoint = (key: string) => exteriorOwners.get(key)?.id === region.id;
+      const result = {...base,pointsOfInterest:region.pointsOfInterest.filter(cell => keepsPoint(hexKey(cell))),
+        pointOfInterestKinds:region.pointOfInterestKinds &&
+          Object.fromEntries(Object.entries(region.pointOfInterestKinds).filter(([key]) => keepsPoint(key)))};
+      const supported = poiKeys(result);
+      for (const key of poiKeys(region)) if (!supported.has(key)) replacedPoiKeys.add(key);
+      return result;
+    }
     for (const key of poiKeys(region)) replacedPoiKeys.add(key);
     for (const key of poiKeys(live)) retainedPoiKeys.add(key);
-    return {...region,centralPoiKind:live.centralPoiKind,suppressCentralPoi:live.suppressCentralPoi,
+    return {...base,centralPoiKind:live.centralPoiKind,suppressCentralPoi:live.suppressCentralPoi,
       pointsOfInterest:live.pointsOfInterest,pointOfInterestKinds:live.pointOfInterestKinds};
   });
+  const sea = getSeaHexKeys(checkpoint.hexTerrainByKey);
+  const candidateHexes = changedCells.size ?
+    getCandidateHexes(regions.flatMap(region => region.hexes),sea) : checkpoint.candidateHexes;
+  let rivers = checkpoint.rivers;
+  if (changedCells.size && rivers.length) {
+    const affectedEdges = new Set([...changedCells].flatMap(key => [...getHexEdgeKeys(parseHexKey(key))]));
+    const lakes = getLakesForRegions(regions,checkpoint.hexTerrainByKey);
+    const assigned = assignRiverSectors(rivers,lakes,regions,candidateHexes,sea);
+    rivers = rivers.map((river,index) => river.sectors.some(sector => sector.edgeKeys.some(key => affectedEdges.has(key)))
+      ? assigned[index] : river);
+  }
+  checkpoint = {...checkpoint,regions,candidateHexes,rivers};
   const keepCurrent = <V,>(previous: Record<string,V>, live: Record<string,V>, settlement = false): Record<string,V> => {
     const poiKey = (key: string) => settlement ? key.replace(/^settlement:/, 'poi:') : key;
     return Object.fromEntries([
@@ -1735,42 +1773,52 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
       ...Object.entries(live).filter(([key]) => retainedPoiKeys.has(poiKey(key)))
     ]);
   };
-  const exterior = new Set([...retained.values()].flatMap(region => region.hexes.map(hexKey)));
   const exteriorRoadSegment = (key: string) => key.split('|').every(hex => exterior.has(hex));
-  const roadKinds = new Map(current.roads.map(road => [road.id,
-    new Map(road.segments.map(segment => [normalizeRoadSegmentKey(segment.from,segment.to), segment.kind]))]));
-  const liveRoadSegments = new Set([...roadKinds.values()].flatMap(kinds => [...kinds.keys()]));
-  // If a wholly exterior path and its geometry are both absent, the checkpoint
-  // must not restore it. A path carried under another id remains a live link.
-  const removedRoads = new Set(checkpoint.roads.filter(road => {
-    if (roadKinds.has(road.id) || !retained.has(road.regionId) || !road.segments.length) return false;
-    return road.segments.every(segment => {
+  const liveByRoad = new Map(current.roads.map(road => [road.id,
+    new Map(road.segments.map(segment => [normalizeRoadSegmentKey(segment.from,segment.to),segment]))]));
+  const liveRoadSegments = new Set([...liveByRoad.values()].flatMap(segments => [...segments.keys()]));
+  const roads = checkpoint.roads.flatMap(road => {
+    const segments = road.segments.flatMap(segment => {
       const key = normalizeRoadSegmentKey(segment.from,segment.to);
-      return exteriorRoadSegment(key) && !liveRoadSegments.has(key);
+      if (key.split('|').some(cell => changedCells.has(cell) && !exterior.has(cell))) return [];
+      if (!exteriorRoadSegment(key)) return [segment];
+      const live = liveByRoad.get(road.id)?.get(key);
+      if (live) return [live.kind === segment.kind ? segment : {...segment,kind:live.kind}];
+      // A link carried by another id is still live. Leave seam reconciliation
+      // to generation when the original road also has an inside segment.
+      return liveRoadSegments.has(key) ? [segment] : [];
     });
-  }).map(road => road.id));
-  const roads = checkpoint.roads.filter(road => !removedRoads.has(road.id)).map(road => ({...road,segments:road.segments.map(segment => {
-    const key = normalizeRoadSegmentKey(segment.from,segment.to);
-    const kind = roadKinds.get(road.id)?.get(key);
-    return kind && kind !== segment.kind && exteriorRoadSegment(key) ? {...segment,kind} : segment;
-  })}));
-  const liveCrossings = new Map(current.crossings.map(crossing => [crossing.key, crossing]));
-  const crossings = checkpoint.crossings.filter(crossing => !removedRoads.has(crossing.roadId)).map(crossing => {
+    return segments.length ? [{...road,segments}] : [];
+  });
+  const checkpointRoads = new Map(roads.map(road => [road.id,road]));
+  const liveCrossings = new Map(current.crossings.map(crossing => [crossing.key,crossing]));
+  const crossings = checkpoint.crossings.flatMap(crossing => {
+    const road = checkpointRoads.get(crossing.roadId);
+    if (!road?.segments.some(segment => normalizeRoadSegmentKey(segment.from,segment.to) === crossing.roadSegmentKey)) return [];
     const live = liveCrossings.get(crossing.key);
-    if (!live || live.kind === crossing.kind || live.riverEdgeKey !== crossing.riverEdgeKey ||
-        !exteriorRoadSegment(crossing.roadSegmentKey)) return crossing;
-    return {...crossing,kind:live.kind};
+    if (!live || live.riverEdgeKey !== crossing.riverEdgeKey || !exteriorRoadSegment(crossing.roadSegmentKey)) return [crossing];
+    return [live.kind === crossing.kind ? crossing : {...crossing,kind:live.kind}];
   });
   const added = exteriorRoadAdditions({...checkpoint,roads,crossings},current,exterior);
   const editorNames = keepCurrent(checkpoint.editorNames,current.editorNames);
-  for (const id of removedRoads) delete editorNames[`road:${id}`];
-  for (const crossing of checkpoint.crossings) {
-    if (removedRoads.has(crossing.roadId)) delete editorNames[`crossing:${crossing.key}`];
-  }
-  for (const road of added.roads) {
+  const syncName = (key: string) => {
+    const live = current.editorNames[key];
+    if (live) editorNames[key] = live;
+    else delete editorNames[key];
+  };
+  for (const road of checkpoint.roads) {
     const key = `road:${road.id}`;
-    if (current.editorNames[key]) editorNames[key] = current.editorNames[key];
+    if (!checkpointRoads.has(road.id)) delete editorNames[key];
+    else if (road.segments.every(segment => exteriorRoadSegment(normalizeRoadSegmentKey(segment.from,segment.to)))) syncName(key);
   }
+  const crossingKeys = new Set(crossings.map(crossing => crossing.key));
+  for (const crossing of checkpoint.crossings) {
+    const key = `crossing:${crossing.key}`;
+    if (!crossingKeys.has(crossing.key)) delete editorNames[key];
+    else if (exteriorRoadSegment(crossing.roadSegmentKey) && liveCrossings.has(crossing.key)) syncName(key);
+  }
+  for (const road of added.roads) syncName(`road:${road.id}`);
+  for (const crossing of added.crossings) syncName(`crossing:${crossing.key}`);
   const gmNotesByHexKey = Object.fromEntries([
     ...Object.entries(checkpoint.gmNotesByHexKey).filter(([key]) => !exterior.has(key)),
     ...Object.entries(current.gmNotesByHexKey).filter(([key]) => exterior.has(key))
@@ -1778,7 +1826,7 @@ function currentClassicRerollCheckpoint(checkpoint: MapSnapshot, current: MapSna
   const retainedCrossings = [...crossings,...added.crossings];
   const riverFeatures = currentClassicRerollRiverFeatures({...checkpoint,crossings:retainedCrossings},current);
   return {...checkpoint,regions,roads:[...roads,...added.roads],crossings:retainedCrossings,riverFeatures,
-    nextRoadId:added.roads.length || removedRoads.size ? Math.max(checkpoint.nextRoadId,current.nextRoadId) : checkpoint.nextRoadId,
+    nextRoadId:Math.max(checkpoint.nextRoadId,current.nextRoadId),
     editorNames,gmNotesByHexKey,
     poiDiscovery:keepCurrent(checkpoint.poiDiscovery??{},current.poiDiscovery??{}),
     vttPoiSourceIds:keepCurrent(checkpoint.vttPoiSourceIds??{},current.vttPoiSourceIds??{}),
