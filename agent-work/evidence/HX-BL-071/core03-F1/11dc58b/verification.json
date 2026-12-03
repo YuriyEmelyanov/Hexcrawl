@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-071",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX071-river-model-adapter",
+  "status": "implementation_checkpoint",
+  "result": "Построение сети гидрологических событий и согласование реки с озёрами перенесены в модуль, общий для Node.js и рабочего редактора. Поведение подтверждено на озёрном каскаде и двух продолжениях Classic. Совместимость с PR №529 проверена локально.",
+  "pr": 530,
+  "branch": "agent/hx071-classic-biome-river-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "previous_head_sha": "81d0ce434347627af2a991d7085c4d4c78426ce0",
+  "first_code_sha": "70af6f24f7848741027f9b9ace7582efa2a11d85",
+  "head_sha": "11dc58bce4eaefffb101874d425712d2a1dd65e9",
+  "checks": {
+    "prior_ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47012133525",
+    "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47019299397",
+    "ci_id": 47019299397
+  },
+  "final_spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "test_change_summary": {
+    "base_sha": "81d0ce434347627af2a991d7085c4d4c78426ce0",
+    "head_sha": "11dc58bce4eaefffb101874d425712d2a1dd65e9",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node riverIntegration/riverEndpoints/biomeHeight",
+    "scenario_risk": "На существующем озере №1 прямой вызов получает те же предрешённые маршруты и карты, что редактор, возвращает совпадающие пять секторов и не изменяет вход.",
+    "reuse_or_new_reason": "Прежний тест озера между регионами проверяет синтетический граф и расчёт площади; новый сравнивает прямой вызов с реальным ходом Classic и действительным озёрным каскадом.",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/11dc58bce4eaefffb101874d425712d2a1dd65e9"
+  },
+  "verification_ref": "agent-work/evidence/HX-BL-071/core03-F1/11dc58b/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-071/core03-F1/11dc58b/README.md",
+  "integration": {
+    "status": "local_compatibility_pass",
+    "pr529": "ab812230972472e5aee74f83e09469a96c7df93e",
+    "pr530": "11dc58bce4eaefffb101874d425712d2a1dd65e9",
+    "common_base": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "conflicts_checked": {
+      "App": 8,
+      "generationHarness": 3
+    },
+    "resolution": "В локальном объединении используются общие функции геометрии и счётчики из regionDocument/regionGrowth. Новые вызовы численной модели из PR №530 сохранены. Отдельные ветки на GitHub оставлены рабочими.",
+    "combined_file_hashes": {
+      "app": "20148079e226fa8070761e9aff103d6c8f4a183b",
+      "riverGeneration": "28d01282efdd4c2592b5d17a42082480082d787d",
+      "harness": "63d2ca3269cc26d6dbe27770021411ca956795fa"
+    },
+    "checks": {
+      "node": {
+        "passed": 4,
+        "autoLakeRecheckPassed": true
+      },
+      "typescript": "passed",
+      "vite": "passed",
+      "chromium": [
+        "lake Auto; same canonical JSON and history",
+        "coastal recovery 15 -> 16; same canonical JSON and history"
+      ],
+      "lakeSha256": "444912e210f40b5b367bf84dd2f9b2ea9bc7f48da4a3cf243abe43aafb91d457"
+    },
+    "publication_authorized": false
+  },
+  "next": {
+    "task_id": "HX-BL-071",
+    "role": "programmer",
+    "step": "После CI 11dc58b вынести поиск и продолжение геометрии русла, включая замыкание истока и устья, затем проверить общий кандидат с HX-BL-070 по CORE03-AC01–AC05.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-river-model-adapter-continue.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:16:36.155Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:24:10.855Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_authorized": false,
+  "limitations": [
+    "Физический поиск и изменение маршрута, закрытие истоков/устьев и окончательная интеграция в общую команду остаются в работе. Локальное объединение проверено, итогового интеграционного SHA нет.",
+    "34 целевых проверки прошли на идентичных исходниках. После последующей явной установки Auto в новом тесте он повторно прошёл на текущем SHA."
+  ],
+  "saved_at": "2026-12-03T02:24:13.018Z",
+  "observations": {
+    "primary": {
+      "regions": [
+        6,
+        7,
+        8
+      ],
+      "candidateHexes": [
+        42,
+        46,
+        58
+      ],
+      "sameCanonicalExports": true,
+      "undoRedoExact": true
+    },
+    "lake": {
+      "fixture": "test/fixtures/classic-six-regions-seed42.json",
+      "preferences": {
+        "size": "locality",
+        "coastalPreference": "auto"
+      },
+      "before": 6,
+      "after": 7,
+      "anchor": "4,-6",
+      "ports": [
+        "72.746,-70",
+        "24.249,-14"
+      ],
+      "sectors": [
+        "1:sector:5",
+        "1:sector:6",
+        "1:sector:7",
+        "1:sector:8",
+        "1:sector:9"
+      ],
+      "fullness": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "canonicalSha256": "444912e210f40b5b367bf84dd2f9b2ea9bc7f48da4a3cf243abe43aafb91d457",
+      "undoRedoExact": true
+    }
+  },
+  "node_direct": "Every reconciliation call replayed with independent Node import and untouched input. Actual lake chain was compared to solved intermediate output.",
+  "checks_local": {
+    "tsc": "passed",
+    "build": "passed",
+    "node_suite_earlier_sha": {
+      "passed": 34,
+      "total": 34
+    },
+    "node_auto_exact": {
+      "passed": 1,
+      "total": 1
+    },
+    "chromium": "classic lake Auto and two baseline continuations"
+  },
+  "blobs": {
+    "src/App.tsx": "27d89a7e13b9f7f96344345fa2b90d9734e552c5",
+    "src/riverModel/generation.ts": "a43560ed0deab012bc1801f2db6c3c6411d6def4",
+    "test/helpers/generation-harness.mjs": "b96a795567334c68b56f12d10449acd69bf254df",
+    "test/riverIntegration.test.mjs": "957369c7812cb82a7bcaaadca14404f418eb3716",
+    "docs/river-model-integration.md": "ced92a90bdb1fa41a1bb74057451fa56f1d1e458"
+  }
+}
