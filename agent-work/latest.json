@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Устранить конфликт PR №529 с main и восстановить Check. Это нужно для общего автономного хода и интеграции речного ядра №530.",
+  "next_step": "После Check на d0c2eb99 использовать штатный выбор сохраняемого озера и подтверждение потерь при слиянии нескольких ID. Затем проверить касание углом, тесный контур и верхний размер.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 2.074074074074074,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-070",
+  "next_task_id": "HX-BL-068",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T10:04:40.053Z",
+      "checked_at": "2026-12-03T11:07:53.900Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T10:36:15.944Z",
+      "checked_at": "2026-12-03T11:14:25.039Z",
       "is_enabled": true,
       "error": null
     },
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-programmer-HX068-coastal-base-sync-100154.json",
+  "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-F1-110503.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-features-080435-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-coastal-base-sync-100154-continue.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23426,95 +23426,36 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T10:01:54Z",
+    "started_at": "2026-12-03T11:05:03Z",
     "stages": [
-      {
-        "task_id": "HX-BL-068",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX068-freshwater-growth-100154.json",
-        "result_sha": "089c2654eeb1b7404b33d056fd7b34e9934ad586"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX071-routing-rollback-ci-100154.json",
-        "result_sha": "a66421b295742eb569d141e86b5f408f83151c69"
-      },
       {
         "task_id": "HX-BL-064",
         "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-road-F1-100154.json",
-        "result_sha": "0013d8c77d39ece87261356cb5c75d2c04418ee8"
-      },
-      {
-        "task_id": "HX-BL-064",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX064-road-geometry-order-100154.json",
-        "result_sha": "e237be3e114895c4deecd7b96f6319b4f8d5a992"
-      },
-      {
-        "task_id": "HX-BL-068",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX068-coastal-base-sync-100154.json",
-        "result_sha": "1a46e093883a183b619dd77d3c9e378548a52d5b"
+        "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-F1-110503.json",
+        "result_sha": "fa9ea3626595bb6607daf3038016ee02a568e472"
       }
     ],
     "next": {
-      "task_id": "HX-BL-070",
+      "task_id": "HX-BL-068",
       "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-features-080435-continue.json",
-      "step": "Устранить конфликт PR №529 с main и восстановить Check. Это нужно для общего автономного хода и интеграции речного ядра №530.",
-      "pr": 529,
-      "head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
-      "status": "queued_time_threshold"
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-coastal-base-sync-100154-continue.json",
+      "step": "После Check на d0c2eb99 использовать штатный выбор сохраняемого озера и подтверждение потерь при слиянии нескольких ID. Затем проверить касание углом, тесный контур и верхний размер.",
+      "pr": 532
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T10:04:40.053Z",
+        "checked_at": "2026-12-03T11:07:53.900Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T10:36:15.944Z",
+        "checked_at": "2026-12-03T11:14:25.039Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    },
-    "completed_at": "2026-12-03T10:36:18.997Z",
-    "reason": "next_ready_stage_does_not_meet_role_time_threshold",
-    "remaining_ms_at_finish": 1535002,
-    "exact_check_status": {
-      "529": {
-        "head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
-        "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-        "mergeable": false,
-        "mergeable_state": "dirty",
-        "check": null
-      },
-      "530": {
-        "head_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
-        "id": 47083836964,
-        "status": "completed",
-        "conclusion": "success",
-        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47083836964"
-      },
-      "531": {
-        "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
-        "id": 47086086542,
-        "status": "in_progress",
-        "conclusion": null,
-        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47086086542"
-      },
-      "532": {
-        "head_sha": "d0c2eb99b079d2f9e8c211f5c8adbd755db27a20",
-        "id": 47086946852,
-        "status": "in_progress",
-        "conclusion": null,
-        "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47086946852"
-      }
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -23925,25 +23866,5 @@
     "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923",
     "next_role": "reviewer",
     "release_authorized": false
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-064",
-    "role": "reviewer",
-    "stage_id": "COAST-F1-review-d5e2eb45",
-    "run_id": "2026-12-03-reviewer-HX064-coastal-F1-110503",
-    "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
-    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-    "branch": "agent/hx064-coastal-growth-f1",
-    "pr": 531,
-    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-road-geometry-order-100154-review.json",
-    "scope": "Независимая приёмка прибрежного роста F1 на зелёном точном SHA и проверка фикса геометрического конца дороги.",
-    "generation": 2003,
-    "claim_ref": "agent-work/claims/2026-12-03-reviewer-HX064-coastal-F1-110503.json",
-    "started_at": "2026-12-03T11:07:57.331Z",
-    "acquired_at": "2026-12-03T11:07:57.331Z",
-    "heartbeat_at": "2026-12-03T11:07:57.331Z",
-    "dispatch_started_at": "2026-12-03T11:05:03Z",
-    "status": "active",
-    "execution_running": true
   }
 }
