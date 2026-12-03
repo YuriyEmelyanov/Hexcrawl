@@ -99,83 +99,15 @@
       },
       "implementation": {
         "current_status": "partial",
-        "historical_evidence": {
-          "ref": "territory-probe.mjs",
-          "sha": null,
-          "model_reported_status": "partial",
-          "finding": "В новом тесте после открытия найдены обе области по своим именам. Видимость обеих надписей одновременно на самом изображении не установлена.",
-          "scope": "unresolved_or_analogy",
-          "matching_prior_operation": null
-        },
-        "adjacent_evidence": [
-          {
-            "sha": "d6daa2cdbc1c17b942d51fe050fac51752cf9fee",
-            "ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/territory-probe-result.json",
-            "scope": "historical_partial_same_subcase",
-            "finding": "Две области и поселение найдены по именам в исходных координатах после импорта. Проба не проверяла одновременную читаемость обеих надписей на карте."
-          }
-        ],
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": {
-          "source_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-          "method": "Реальные обработчики App в test/helpers/generation-harness.mjs. Classic, regionFixture('classic',{river:true}), ручное переименование и повторный импорт.",
-          "source_paths": [
-            "src/App.tsx",
-            "test/helpers/generation-harness.mjs",
-            "test/helpers/region-fixture.mjs"
-          ],
-          "observed": {
-            "renameRoundTrip": true,
-            "geometry": {
-              "owners": [
-                [
-                  1,
-                  [
-                    "0,0",
-                    "1,0",
-                    "2,0"
-                  ]
-                ],
-                [
-                  2,
-                  [
-                    "3,0",
-                    "3,1"
-                  ]
-                ]
-              ],
-              "riverEdges": [
-                "121.244,-14|121.244,14"
-              ],
-              "unchanged": true
-            }
-          },
-          "scope": "Ручное переименование одного региона и возврат двух имён, ID и координат через JSON.",
-          "browser": {
-            "catalog": [
-              1,
-              1
-            ],
-            "overviewLabels": [
-              0,
-              0
-            ],
-            "viewport": [
-              1500,
-              1000
-            ],
-            "svgText": [
-              "Click Me!"
-            ],
-            "errors": [],
-            "engine": "Chromium headless",
-            "scope": "Локальный интерфейс из точного checkout. Проверены одновременно видимые пять гексов, список «Найти объект» и текст в .map-stage на одном обзоре; варианты масштаба не покрыты."
-          }
-        }
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json#BSH-obs-01",
+        "evidence_scope": "Exact current-main region/POI/link schema audit.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial",
+        "finding": "Region names persist/search; simultaneous overview label layer absent."
       },
       "open_checks": [
-        "Нет отдельного игрового binding на исходном SHA. Проверка нового сценария на действующей версии открыта.",
-        "На проверенном обзоре имена найдены только в списке. Проверить состояние с явным слоем надписей, если такой слой появляется."
+        "Повторить только после published BSH-specific adapter/schema or matching exact feature evidence; generic note не засчитывать."
       ],
       "disposition_reason": "Проверяются устойчивые подписи регионов и возврат после сохранения. Ролевые слои и туман войны из правила не следуют.",
       "scope_basis": "Подписи мест региона из §8.2 и §11.3.3.",
@@ -276,52 +208,15 @@
       },
       "implementation": {
         "current_status": "partial",
-        "historical_evidence": {
-          "ref": "agent-work/research/requirements/MB-layer-baseline-2026-11-20.json#MB-REALM-003-L1",
-          "sha": null,
-          "model_reported_status": "partial",
-          "finding": "Топонимы и контроль регионов поддерживаются. Ручная привязка границы двух выбранных стран к рубежу не проверена.",
-          "scope": "unresolved_or_analogy",
-          "matching_prior_operation": "MB-REALM-003-L1"
-        },
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": {
-          "source_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-          "method": "Реальные обработчики App в test/helpers/generation-harness.mjs. Classic, regionFixture('classic',{river:true}), ручное переименование и повторный импорт.",
-          "source_paths": [
-            "src/App.tsx",
-            "test/helpers/generation-harness.mjs",
-            "test/helpers/region-fixture.mjs"
-          ],
-          "observed": {
-            "owners": [
-              [
-                1,
-                [
-                  "0,0",
-                  "1,0",
-                  "2,0"
-                ]
-              ],
-              [
-                2,
-                [
-                  "3,0",
-                  "3,1"
-                ]
-              ]
-            ],
-            "riverEdges": [
-              "121.244,-14|121.244,14"
-            ],
-            "unchanged": true
-          },
-          "scope": "Совпадение уже заданного межрегионального ребра и русла и сохранение владельцев пяти гексов. Свободное редактирование границы не проверено."
-        }
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json#BSH-obs-02",
+        "evidence_scope": "Exact current-main region/POI/link schema audit.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial",
+        "finding": "Region membership/transfer exists; political territory/boundary semantics and neutral land absent."
       },
       "open_checks": [
-        "Нет отдельного игрового binding на исходном SHA. Проверка нового сценария на действующей версии открыта.",
-        "Вручную задать рубеж политических территорий и проверить отдельно ничейный гекс."
+        "Повторить только после published BSH-specific adapter/schema or matching exact feature evidence; generic note не засчитывать."
       ],
       "disposition_reason": "S06-C01 относится к исходной задаче фракций, связь только с пространственным компонентом территории. S04-C04 даёт проверку хранения геометрии.",
       "scope_basis": "Ручная проекция естественного рубежа для смежных областей.",
@@ -422,12 +317,16 @@
         "expected_output": "Одна постоянная точка у выбранного гекса с различимым подземным типом. Караван без назначенной постоянной стоянки не создаёт POI."
       },
       "implementation": {
-        "current_status": "unknown",
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "current_status": "partial",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json#BSH-obs-03",
+        "evidence_scope": "Exact current-main region/POI/link schema audit.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial",
+        "finding": "Generic permanent POI possible; BSH d6 and underground property absent."
       },
       "open_checks": [
-        "Сквозная реализация этой операции на опубликованном SHA открыта."
+        "Повторить только после published BSH-specific adapter/schema or matching exact feature evidence; generic note не засчитывать."
       ],
       "requirement_readiness": {
         "status": "specified_for_bounded_acceptance",
@@ -522,12 +421,16 @@
         "expected_output": "Карточка A после открытия содержит три отдельные адресуемые связи. Существующая сеть дорог прежняя."
       },
       "implementation": {
-        "current_status": "unknown",
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "current_status": "not_implemented",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json#BSH-obs-04",
+        "evidence_scope": "Exact current-main region/POI/link schema audit.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "not_implemented",
+        "finding": "No typed city portal links or exact-three validation."
       },
       "open_checks": [
-        "Сквозная реализация этой операции на опубликованном SHA открыта."
+        "Повторить только после published BSH-specific adapter/schema or matching exact feature evidence; generic note не засчитывать."
       ],
       "requirement_readiness": {
         "status": "specified_for_bounded_acceptance",
@@ -630,12 +533,16 @@
         "expected_output": "При повторном открытии подтверждённое число дней, вид поселения и ссылка остаются у этой связи; непоставленная точка не появляется на сетке."
       },
       "implementation": {
-        "current_status": "unknown",
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "current_status": "not_implemented",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json#BSH-obs-05",
+        "evidence_scope": "Exact current-main region/POI/link schema audit.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "not_implemented",
+        "finding": "No relative unplaced settlement link, travel days or BSH d4 formula."
       },
       "open_checks": [
-        "Сквозная реализация этой операции на опубликованном SHA открыта."
+        "Повторить только после published BSH-specific adapter/schema or matching exact feature evidence; generic note не засчитывать."
       ],
       "requirement_readiness": {
         "status": "specified_for_bounded_acceptance",
@@ -722,5 +629,20 @@
     "binding_matches": 0,
     "research_candidates": 3,
     "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-bsh-corpus-0130.json"
+  },
+  "corpus_reconciliation": {
+    "status": "keep_L1_complete_on_exact_sha",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "keep_L1_operations": 5,
+    "implementation_counts": {
+      "partial": 3,
+      "not_implemented": 2,
+      "implemented": 0,
+      "unknown": 0
+    },
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-bsh-040349.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-bsh-040349.json",
+    "completed_at": "2026-12-03T04:05:05.467Z",
+    "reopen_rule": "Only published matching evidence or owner scope change."
   }
 }
