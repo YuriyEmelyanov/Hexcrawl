@@ -2,17 +2,18 @@ import type { RegionHeightLevel } from '../biomeHeight.ts';
 import type { Hex as AxialHex } from '../modes/kingdoms.ts';
 import type { EditableRiver as River, RiverVertexValue as RiverVertex } from '../manualRivers.ts';
 import { getOutgoingConnectorFullnessFromEndpoint, type RiverFullness } from '../riverFullness.ts';
+import { fallbackRandomStreams, type RandomStreams } from '../worldRandom.ts';
 import type { createGenerationLogger } from '../generationDiagnostics.ts';
-import { edgeKey, getHexCornerPoints, getLakesForRegion, type HexTerrainData, type Lake } from './generation.ts';
+import { createInitialRiverSectors, edgeKey, getHexCornerPoints, getLakesForRegion, type HexTerrainData, type Lake } from './generation.ts';
 import {
-  buildRiverPathViaControlPoints, findBestFreeRiverPathToAnyTarget, getRegionExteriorVertices,
+  buildRiverPathViaControlPoints, findBestConnectorPathBetweenRiverEndpoints, findBestFreeRiverPathToAnyTarget, getRegionExteriorVertices,
   getRiverPathEdgeKeys, getRiverSlopeProjection, getRiverSlopeVector, riverPathAvoidsOccupiedVertices, type RiverGraph
 } from './regionGeometry.ts';
 import {
-  getMountainInteriorSourceVertices, getRiverEndpointSectorFullness, getRiverFallbackFullness, riverPathTouchesCenterHexVertex
+  chooseRiverFullnessFromAdjacentSectors, getMountainInteriorSourceVertices, getRiverEndpointSectorFullness, getRiverFallbackFullness, riverPathTouchesCenterHexVertex
 } from './regionSource.ts';
 import {
-  appendRiverPathSector, buildRiverDownstreamAdjacency, buildUsedRiverEdges, getRiverConfluences, prependRiverPathSector
+  appendRiverPathSector, buildRiverDownstreamAdjacency, buildUsedRiverEdges, getMaxRiverSectorIndex, getRiverConfluences, prependRiverPathSector, withRiverSectorOrder
 } from './regionCompletion.ts';
 
 type RiverSlopeInfo = NonNullable<Parameters<typeof getRiverSlopeVector>[0]>;
@@ -623,4 +624,248 @@ export function connectRemainingOutgoingRiversForRegion(
   }
 
   return nextRivers;
+}
+
+export type RiverConnectorSplit = {
+  vertex: RiverVertex;
+  upstreamFullness: RiverFullness;
+  downstreamFullness: RiverFullness;
+};
+
+function findRegionTouchingVertexExcept(
+  vertex: RiverVertex,
+  regions: Region[],
+  excludedRegionId: number
+): Region | undefined {
+  return findRegionTouchingVertex(
+    vertex,
+    regions.filter((region) => region.id !== excludedRegionId)
+  );
+}
+
+export function canConnectIncomingToOutgoingByRegionHeight(
+  region: Region,
+  regions: Region[],
+  incomingEndpoint: RiverEndpointTouch,
+  outgoingEndpoint: RiverEndpointTouch
+): boolean {
+  const incomingRegion = findRegionTouchingVertexExcept(incomingEndpoint.vertex, regions, region.id);
+  const outgoingRegion = findRegionTouchingVertexExcept(outgoingEndpoint.vertex, regions, region.id);
+  const incomingRegionHeight = incomingRegion?.heightLevel;
+  const outgoingRegionHeight = outgoingRegion?.heightLevel;
+
+  if (outgoingRegionHeight !== undefined && outgoingRegionHeight > region.heightLevel) return false;
+  if (incomingRegionHeight !== undefined && region.heightLevel > incomingRegionHeight) return false;
+
+  return true;
+}
+
+export function mergeRiversWithConnector(
+  existingRivers: River[],
+  upstreamRiverId: number,
+  downstreamRiverId: number,
+  connectorPath: RiverVertex[],
+  connectorFullness?: RiverFullness,
+  assignedRegionId?: number,
+  connectorSplit?: RiverConnectorSplit,
+  diagnostics?: ConnectionDiagnostics
+): River[] | null {
+  const upstreamRiver = existingRivers.find((river) => river.id === upstreamRiverId);
+  const downstreamRiver = existingRivers.find((river) => river.id === downstreamRiverId);
+  if (!upstreamRiver || !downstreamRiver) {
+    diagnostics?.warning('Cannot merge rivers: missing river', { upstreamRiverId, downstreamRiverId });
+    return null;
+  }
+  if (wouldCreateRiverDrainageCycle(existingRivers, upstreamRiverId, downstreamRiverId)) {
+    diagnostics?.warning('Cannot merge rivers: connection would create a drainage cycle', { upstreamRiverId, downstreamRiverId });
+    return null;
+  }
+  if (!upstreamRiver.vertexPath?.length || !downstreamRiver.vertexPath?.length || connectorPath.length < 2) {
+    diagnostics?.warning('Cannot merge rivers: invalid path data', { upstreamRiverId, downstreamRiverId });
+    return null;
+  }
+  const connectorMiddle = connectorPath.slice(1, -1);
+  const mergedPath = [...upstreamRiver.vertexPath, ...connectorMiddle, ...downstreamRiver.vertexPath];
+  const effectiveConnectorFullness = connectorFullness ?? chooseRiverFullnessFromAdjacentSectors(
+    connectorPath,
+    existingRivers,
+    getRiverDownstreamFullness(upstreamRiver),
+    getRiverDownstreamFullness(upstreamRiver),
+    upstreamRiver.id
+  );
+  const splitIndex = connectorSplit
+    ? connectorPath.findIndex((vertex) => vertex.key === connectorSplit.vertex.key)
+    : -1;
+  const rawConnectorSectors = connectorSplit && splitIndex >= 0
+    ? [
+      ...(splitIndex > 0
+        ? createInitialRiverSectors(
+          upstreamRiver.id,
+          connectorPath.slice(0, splitIndex + 1),
+          connectorSplit.upstreamFullness,
+          { startReason: 'region_boundary', endReason: 'split' },
+          assignedRegionId
+        )
+        : []),
+      ...(splitIndex < connectorPath.length - 1
+        ? createInitialRiverSectors(
+          upstreamRiver.id,
+          connectorPath.slice(splitIndex),
+          connectorSplit.downstreamFullness,
+          { startReason: 'split', endReason: 'region_boundary' },
+          assignedRegionId
+        )
+        : [])
+    ]
+    : createInitialRiverSectors(
+      upstreamRiver.id,
+      connectorPath,
+      effectiveConnectorFullness,
+      { startReason: 'region_boundary', endReason: 'region_boundary' },
+      assignedRegionId
+    );
+  const connectorSectors = withRiverSectorOrder(
+    upstreamRiver.id,
+    rawConnectorSectors,
+    getMaxRiverSectorIndex(upstreamRiver) + 1
+  ).map((sector) => ({ ...sector, id: `${upstreamRiver.id}:connector:sector:${sector.sectorIndex}` }));
+  const mergedRiver: River = {
+    ...upstreamRiver,
+    vertexPath: mergedPath,
+    sectors: [
+      ...(upstreamRiver.sectors ?? []),
+      ...connectorSectors,
+      ...(downstreamRiver.sectors ?? [])
+    ]
+  };
+
+  return existingRivers
+    .filter((river) => river.id !== downstreamRiverId)
+    .map((river) => (river.id === upstreamRiverId ? mergedRiver : river));
+}
+
+function getRiverById(rivers: River[], riverId: number): River | undefined {
+  return rivers.find((river) => river.id === riverId);
+}
+
+function getEndpointFullnessForRiver(rivers: River[], riverId: number, vertexKey: string): RiverFullness | null {
+  const river = getRiverById(rivers, riverId);
+  return river ? getRiverEndpointSectorFullness(river, vertexKey) : null;
+}
+
+export function buildConnectorSplitForFullnessDrop(
+  existingRivers: River[],
+  upstreamRiverId: number,
+  upstreamVertex: RiverVertex,
+  downstreamRiverId: number,
+  downstreamVertex: RiverVertex,
+  connectorPath: RiverVertex[], rng: RandomStreams = fallbackRandomStreams
+): RiverConnectorSplit | null | undefined {
+  const upstreamFullness = getEndpointFullnessForRiver(existingRivers, upstreamRiverId, upstreamVertex.key);
+  const downstreamFullness = getEndpointFullnessForRiver(existingRivers, downstreamRiverId, downstreamVertex.key);
+  if (upstreamFullness === null || downstreamFullness === null) return undefined;
+  if (upstreamFullness <= downstreamFullness) return undefined;
+
+  if (connectorPath.length === 0) return null;
+
+  return {
+    vertex: connectorPath[Math.floor(rng.geography() * connectorPath.length)],
+    upstreamFullness,
+    downstreamFullness
+  };
+}
+
+export function connectIncomingTributariesToMainPath(
+  region: Region,
+  rivers: River[],
+  tributaryEndpoints: RiverEndpointTouch[],
+  mainPath: RiverVertex[],
+  riverGraph: RiverGraph,
+  initialBlockedEdgeKeys: Set<string>,
+  initialOccupiedVertexKeys: Set<string>,
+  riverSlope?: RiverSlopeInfo,
+  diagnostics?: ConnectionDiagnostics
+): River[] | null {
+  if (tributaryEndpoints.length === 0) return rivers;
+
+  const tributaryTargetVertices = mainPath.slice(1, -1);
+  if (tributaryTargetVertices.length === 0) return null;
+
+  let nextRivers = rivers;
+  const blockedEdgeKeys = new Set(initialBlockedEdgeKeys);
+  const occupiedVertexKeys = new Set(initialOccupiedVertexKeys);
+  const allowedTargetKeys = new Set(tributaryTargetVertices.map((vertex) => vertex.key));
+
+  for (const endpoint of tributaryEndpoints) {
+    const tributaryPath = findBestFreeRiverPathToAnyTarget(
+      endpoint.vertex,
+      tributaryTargetVertices,
+      riverGraph,
+      blockedEdgeKeys,
+      new Set([mainPath[0]?.key, mainPath[mainPath.length - 1]?.key].filter((key): key is string => Boolean(key))),
+      occupiedVertexKeys,
+      new Set([endpoint.vertex.key, ...allowedTargetKeys]),
+      riverSlope
+    );
+    if (!tributaryPath) {
+      diagnostics?.warning('Could not connect incoming tributary to through river', {
+        regionId: region.id,
+        tributaryRiverId: endpoint.riverId,
+      });
+      return null;
+    }
+
+    const tributaryPathEdgeKeys = getRiverPathEdgeKeys(tributaryPath, riverGraph);
+    if (!tributaryPathEdgeKeys) return null;
+    for (const edgeKey of tributaryPathEdgeKeys) blockedEdgeKeys.add(edgeKey);
+    for (const vertex of tributaryPath.slice(1, -1)) occupiedVertexKeys.add(vertex.key);
+
+    nextRivers = nextRivers.map((river) => river.id !== endpoint.riverId
+      ? river
+      : {
+        ...river,
+        vertexPath: [...river.vertexPath, ...tributaryPath.slice(1)],
+        sectors: appendRiverPathSector(river, tributaryPath, getRiverDownstreamFullness(river), region.id)
+      });
+  }
+
+  return nextRivers;
+}
+
+type ThroughRiverConnectorInput = {
+  region: Region;
+  regions: Region[];
+  rivers: River[];
+  touchingEndpoints: RiverEndpointTouch[];
+  middleVertices: RiverVertex[];
+  riverGraph: RiverGraph;
+  usedRiverEdges: Set<string>;
+  occupiedRiverVertices: Set<string>;
+};
+
+export function selectThroughRiverConnector(input: ThroughRiverConnectorInput, rng: RandomStreams) {
+  const { region, regions, rivers, touchingEndpoints, middleVertices, riverGraph, usedRiverEdges, occupiedRiverVertices } = input;
+  const outgoing = touchingEndpoints.filter(endpoint => endpoint.endpointType === 'start');
+  const candidatePairs = touchingEndpoints.filter(endpoint => endpoint.endpointType === 'end').flatMap(left =>
+    outgoing.filter(right => right.riverId !== left.riverId).map(right => ({ left, right }))
+  );
+  // Resolve the splits in the original pair order before ranking paths. Even
+  // an unselected valid connector can consume a geography draw.
+  const validConnectors = candidatePairs
+    .filter(({ left, right }) => !wouldCreateRiverDrainageCycle(rivers, left.riverId, right.riverId)
+      && canConnectIncomingToOutgoingByRegionHeight(region, regions, left, right))
+    .map(pair => {
+      const { left, right } = pair;
+      const connectorPath = findBestConnectorPathBetweenRiverEndpoints(
+        left.vertex, right.vertex, middleVertices, riverGraph, usedRiverEdges, occupiedRiverVertices
+      );
+      if (!connectorPath || !getRiverPathEdgeKeys(connectorPath, riverGraph)) return null;
+      const connectorSplit = buildConnectorSplitForFullnessDrop(
+        rivers, left.riverId, left.vertex, right.riverId, right.vertex, connectorPath, rng
+      );
+      return connectorSplit === null ? null : { pair, connectorPath, connectorSplit };
+    })
+    .filter(candidate => candidate !== null)
+    .sort((a, b) => a.connectorPath.length - b.connectorPath.length);
+  return { candidatePairs, bestConnector: validConnectors[0] };
 }
