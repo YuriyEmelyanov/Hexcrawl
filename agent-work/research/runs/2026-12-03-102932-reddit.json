@@ -1,0 +1,114 @@
+{
+  "status": "checkpoint_exact_interval_unavailable",
+  "run_id": "2026-12-03-102932-reddit",
+  "stage": "Reddit r/DnD и годовой архив",
+  "started_at": "2026-12-03T10:29:32.365752Z",
+  "base_sha": "ae9044b7258b87582c6d9771dc97703a5b13076b",
+  "completed_at": "2026-12-03T10:31:41Z",
+  "last_successful_step": "Сверены действующая контрольная точка, 37 сообществ и 888 ячеек матрицы. Документация Reddit Archive подтверждает, что фильтр даты действует только внутри уже загруженных результатов.",
+  "failed_operation": {
+    "tool": "Публичный веб-поиск и документация",
+    "action": "Найти исчерпываемую выгрузку комментариев двух точных UTC-окон",
+    "locator": "https://redditarchive.org/about"
+  },
+  "observed_error": "No technical error returned by the documentation page. Date and keyword filters on a user or subreddit list only check results you have already loaded.",
+  "observation_type": "documented_scope_limit",
+  "cause_status": "confirmed",
+  "previous_archive_rejection_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-072653.json",
+  "stop_reason": "Открытая поисковая выдача и фильтр поверх неполной страницы не дают проверяемого множества ID для сравнения разбиений. Историческая январская выгрузка доступна в каталоге как единый файл 42,03 GB, точечной выгрузки не найдено.",
+  "sources": [
+    {
+      "url": "https://redditarchive.org/about",
+      "scope": "Дата проверяется в ранее загруженных записях."
+    },
+    {
+      "url": "https://redditarchive.org/",
+      "scope": "До 25 результатов страницы, до 10 по ключевому слову; собственной исторической копии нет."
+    },
+    {
+      "url": "https://support.reddithelp.com/hc/en-us/articles/19695706914196-What-filters-and-sorts-are-available",
+      "scope": "Сортировки комментариев New/Top/Relevance, документированного полного интервала на уровне сообщества нет."
+    }
+  ],
+  "matrix": {
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-072653.json",
+    "communities": 37,
+    "cells": 888,
+    "november_enumerated": 36,
+    "annual_unclosed": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "DnDBehindTheScreen",
+      "dndnext",
+      "DungeonMasters",
+      "FantasyGrounds",
+      "FoundryVTT",
+      "onednd",
+      "OwlbearRodeo",
+      "Roll20",
+      "DnD"
+    ],
+    "cell_counts": {
+      "available_archive_enumerated": 608,
+      "available_archive_counter_or_text_residual": 5,
+      "no_monthly_archive_traversal_verified": 228,
+      "partially_enumerated": 4,
+      "archive_listing_empty": 24,
+      "archive_ids_enumerated_some_text_unavailable": 1,
+      "targeted_only_archive_not_verified": 18
+    }
+  },
+  "new_archive_rows": 0,
+  "new_pairs": 0,
+  "strict_annual": 204,
+  "conditional_annual": 212,
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-102932-reddit.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ]
+}
