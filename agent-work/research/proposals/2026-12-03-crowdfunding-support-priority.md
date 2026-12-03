@@ -51,3 +51,7 @@ Western Reaches (17 339) и Beyond the Woods (2 170) стартовали на �
 ## Дополнение v0.5 · сопоставимая кампания OSE
 
 Gods of the Forbidden North Trilogy для OSE Advanced Fantasy получила 1 671 спонсора на Kickstarter в 2025 году. Ведущий использует арктический регион, места и таблицы особенностей рельефа, игроки получают вариант карты без подписей. Это независимый издатель и другое событие, чем OSE Month. По той же единице на Kickstarter 2025 у Beyond the Woods для 5e было 2 170, у Western Reaches для Shadowdark — 17 339. Сопоставим готовый гекс-сценарий в крупных пакетах, доля взносов собственно за карту неизвестна. Приоритет проверки OSE остаётся готовый поход и наполнение карты. [Кампания](https://www.kickstarter.com/projects/pulphummock/gotfn-trilogy) · [Карта и ключ у издателя](https://pulphummock.com/products/gods-of-the-forbidden-north-volume-1)
+
+## Дополнение v0.6 · BackerKit 2025
+
+Beyond the Shadows подтверждает независимый кейс Shadowdark с готовой региональной картой и 60+ ключами, 71 спонсор. Сопоставимой кампании OSE из открытой выборки этой площадки и года не подтверждено. Hexploration Decks & Tiles — отдельный нейтральный сценарий подготовки и наполнения, 773 спонсора за пакет колод и тайлов. Эти числа не входят в сравнение систем Kickstarter. [BackerKit × 2025](../crowdfunding/backerkit-2025-2026-12-03.json).
