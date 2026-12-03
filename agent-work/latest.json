@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить замечания к морю; обновить точную сборку приватной приёмки.",
+  "next_step": "Исправить верхний размер острова и интегрировать обновлённую базу PR №531.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 2.074074074074074,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-064",
+  "next_task_id": "HX-BL-068",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T11:58:18.902Z",
+      "checked_at": "2026-12-03T12:08:24.827Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T12:07:28.572Z",
+      "checked_at": "2026-12-03T12:21:50.875Z",
       "is_enabled": true,
       "error": null
     },
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-programmer-HX068-hydrology-islands-115642.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX064-coastal-owner-feedback-115642.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/decisions/owner-2026-12-03-private-pr-acceptance-and-marine-followup.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-hydrology-islands-115642-continue.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23433,23 +23433,29 @@
         "role": "programmer",
         "result_ref": "agent-work/results/2026-12-03-programmer-HX068-hydrology-islands-115642.json",
         "result_sha": "2bbec1dae85cb3369796ad2471290a26f17b18e1"
+      },
+      {
+        "task_id": "HX-BL-064",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX064-coastal-owner-feedback-115642.json",
+        "result_sha": "dc287dd85dd74ae727e4f0a87b64392b35917e33"
       }
     ],
     "next": {
-      "task_id": "HX-BL-064",
+      "task_id": "HX-BL-068",
       "role": "programmer",
-      "step": "Исправить замечания к морю; обновить точную сборку приватной приёмки.",
-      "handoff_ref": "agent-work/decisions/owner-2026-12-03-private-pr-acceptance-and-marine-followup.json"
+      "step": "Исправить верхний размер острова и интегрировать обновлённую базу PR №531.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-hydrology-islands-115642-continue.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T11:58:18.902Z",
+        "checked_at": "2026-12-03T12:08:24.827Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T12:07:28.572Z",
+        "checked_at": "2026-12-03T12:21:50.875Z",
         "is_enabled": true,
         "error": null
       },
@@ -23865,26 +23871,5 @@
     "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923",
     "next_role": "reviewer",
     "release_authorized": false
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-064",
-    "role": "programmer",
-    "stage_id": "COASTAL-F1-owner-feedback",
-    "run_id": "2026-12-03-programmer-HX064-coastal-owner-feedback-115642",
-    "branch": "agent/hx064-coastal-growth-f1",
-    "pr": 531,
-    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-    "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
-    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-F1-110503-owner.json",
-    "owner_override": "agent-work/decisions/owner-2026-12-03-private-pr-acceptance-and-marine-followup.json",
-    "scope": "Цвет гексов-кандидатов, кнопка перегенерации без модальных подтверждений, выбор последнего морского хода, проверка островов на приватном стенде.",
-    "generation": 2053,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX064-coastal-owner-feedback-115642.json",
-    "started_at": "2026-12-03T12:08:32.316Z",
-    "acquired_at": "2026-12-03T12:08:32.316Z",
-    "heartbeat_at": "2026-12-03T12:08:32.316Z",
-    "dispatch_started_at": "2026-12-03T11:56:42Z",
-    "status": "active",
-    "execution_running": true
   }
 }
