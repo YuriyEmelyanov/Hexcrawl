@@ -29,7 +29,7 @@
   "run_id": "2026-12-03T130142Z-programmer-HX064-F2",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "review_ready",
+  "status": "in_progress",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
+  "next_role": "business-analyst",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Завершить независимую техническую приёмку точного 249681962: сопоставить доказательства, финальный результат CI и приватную сборку v7; сохранить предварительную оценку.",
+  "next_step": "Зафиксировать уточнение владельца: удалить подтверждение морского хода и после ручных правок, сохранив точный Undo/Redo.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -776,7 +776,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T14:27:29.879Z",
+  "updated_at": "2026-12-03T14:29:40.809Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -6773,7 +6773,7 @@
     "actual_UI_shown_in_chat": true
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
-  "role": "programmer",
+  "role": "business-analyst",
   "latest_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-32974e9.json",
   "checks": {
     "exact_ci": {
@@ -19424,7 +19424,22 @@
       "errors": []
     }
   },
-  "active_claim": null,
+  "active_claim": {
+    "task_id": "HX-BL-064",
+    "role": "business-analyst",
+    "run_id": "2026-12-03T142840Z-analyst-HX064-delete-no-confirmation",
+    "claim_ref": "agent-work/claims/2026-12-03T142840Z-analyst-HX064-delete-no-confirmation.json",
+    "branch": "agent-operations",
+    "base_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+    "started_at": "2026-12-03T14:29:00.118Z",
+    "launch_started_at": "2026-12-03T13:57:27Z",
+    "acquired_at": "2026-12-03T14:29:00.118Z",
+    "heartbeat_at": "2026-12-03T14:29:00.118Z",
+    "generation": 2153,
+    "status": "active",
+    "execution_running": true,
+    "scope": "Owner correction: no confirmation on last marine-turn deletion, including authored changes. Specify exact Undo/Redo and acceptance; route to programmer."
+  },
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
