@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "revision": 1809,
+  "revision": 1810,
   "state": "idle",
-  "owners": [],
+  "owners": [
+    {
+      "task_id": "HX-BL-075",
+      "role": "business_analyst",
+      "stage_id": "RER-NAME-RSV-AC06",
+      "stage": "Переброс видимого авторского имени поселения с существующей сгенерированной формой",
+      "run_id": "2026-12-03-analyst-reserve-HX075-name-precedence-050133",
+      "branch": "agent-operations",
+      "base_sha": "1b8973ee4fe78f0b06d19f88725290671ccff7cc",
+      "reserve": true,
+      "min": 20,
+      "spec_ref": "agent-work/specs/HX-BL-075-point-name-reroll-D1.md",
+      "prior_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json",
+      "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+      "why": "Очередь ждёт CI. Независимая проверка одной точки с двумя сохранёнными формами названия закрывает пробел между двумя разными целями RER-NAME-AC01/02.",
+      "generation": 1810,
+      "dispatch_started_at": "2026-12-03T05:01:33Z",
+      "acquired_at": "2026-12-03T05:23:12.013Z",
+      "heartbeat_at": "2026-12-03T05:23:12.013Z",
+      "claim_ref": "agent-work/claims/2026-12-03-analyst-reserve-HX075-name-precedence-050133.json",
+      "status": "active",
+      "execution_running": true
+    }
+  ],
   "history": [
     {
       "task_id": "HX-RSR-001",
@@ -17998,10 +18021,11 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T05:22:10.802Z",
+  "updated_at": "2026-12-03T05:23:12.013Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-03-reddit-dnd-gap19-retry-041553"
+    "2026-12-03-reddit-dnd-gap19-retry-041553",
+    "2026-12-03-analyst-reserve-HX075-name-precedence-050133"
   ],
   "generation": 1791
 }
