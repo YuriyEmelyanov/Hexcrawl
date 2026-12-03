@@ -35,6 +35,20 @@
         16393
       ],
       "explanation": "The wet-state checkpoint warning and delete confirmation remain reachable for a checkpoint lacking coastalTurn; the special true path bypasses both. Exact sequence that created the owner's last checkpoint is not shown. Current hosted JavaScript includes the existing prompt."
+    },
+    "independent_browser": {
+      "kind": "fresh independent browser reviewer",
+      "environment": "Chromium mobile emulation 390×844; actual entry asset 1893bfc0e829a235728cbafdd72c8e65008b85d98cdfab0e6dcaa7af2c4f7cd9, identical to authenticated live v8 entry asset",
+      "fixture": "classic-coastal-seed42.json; generation.streams.geography=4",
+      "steps": [
+        "Select Russian.",
+        "Generate via the marine candidate (2,3).",
+        "Set «Берег» to «Побережье».",
+        "Create ordinary Classic coastal land at adjacent candidate (-1,8).",
+        "Tap «Удалить последний регион»."
+      ],
+      "observed": "Exactly one native confirmation with the same full Russian text as the owner screenshot, including «Изменённые реки: нет.»",
+      "repeat": "Repeat with candidate (4,-1) gives the same text. Control with automatic coast at (-1,8) produces a river-rollback warning instead."
     }
   },
   "verification_limits": [
