@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "partial_window_rollover",
-  "as_of": "2026-12-03T01:33:39.910Z",
+  "status": "partial_source_blocked",
+  "as_of": "2026-12-03T01:36:28.460Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -1438,7 +1438,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 23,
-    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap15-012717.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap16-013433.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1583,21 +1583,28 @@
     }
   ],
   "last_dnd_archive_probe": {
-    "run_id": "2026-12-02-reddit-dnd-final-230210",
-    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-final-230210-source-check.json",
-    "at": "2026-12-02T23:03:35.891Z",
+    "run_id": "2026-12-03-reddit-dnd-gap16-013433",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013433-source-check.json",
+    "at": "2026-12-03T01:36:28.460Z",
     "subreddit": "DnD",
     "window": {
-      "start_inclusive": "2026-11-03T22:49:22Z",
-      "end_exclusive": "2026-11-03T22:54:22Z"
+      "start_inclusive": "2026-11-17T17:12:50Z",
+      "end_exclusive": "2026-11-17T17:30:00Z"
     },
     "attempts": [
       {
         "limit": 100,
+        "direction": "forward",
         "observed_error": "Timeout. Maybe slow down a bit"
       },
       {
-        "limit": 30,
+        "limit": 50,
+        "direction": "forward",
+        "observed_error": "Timeout. Maybe slow down a bit"
+      },
+      {
+        "limit": 50,
+        "direction": "reverse",
         "observed_error": "Timeout. Maybe slow down a bit"
       }
     ],
@@ -1823,5 +1830,18 @@
       "resume_after_epoch": 1794935569
     },
     "open_windows_after": 37
+  },
+  "latest_exact_gap_blocker": {
+    "run_id": "2026-12-03-reddit-dnd-gap16-013433",
+    "status": "blocked_before_first_page",
+    "window": {
+      "start_inclusive": "2026-11-17T17:12:50Z",
+      "end_exclusive": "2026-11-17T17:30:00Z",
+      "resume_after_epoch": 1794935569
+    },
+    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013433-source-check.json",
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "open_windows_unchanged": 37
   }
 }
