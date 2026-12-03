@@ -5686,13 +5686,13 @@
     "result_ref": "agent-work/research/runs/2026-12-02-top20-l1-cairn-paths-115306.json"
   },
   "current_checkpoint": {
-    "status": "reddit_source_inconsistent_checkpoint",
+    "status": "checkpoint_archive_access_blocked",
     "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json",
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-coverage.json",
     "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-gap20-segment1-partial-manifest.json",
     "resume": "r/DnD 2026-11-19T12:54:23Z–18:00:00Z; keep after=1795092862 and overlap 19svenolrspr5; retry with a source-stable partition scheme.",
-    "observed_error": "Archive returned non-identical record sets for asc/desc and aligned/offset partitions despite zero request failures.",
+    "observed_error": "HTTP 422: Timeout. Maybe slow down a bit. HTTP 403: error code: 1010",
     "cause_status": "unknown",
     "owner_action": false
   },
@@ -6090,5 +6090,10 @@
     "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-pf1-element-d20-045453.json",
     "acceptance_cases_checked": 6,
     "updated_at": "2026-12-03T04:56:03.844Z"
+  },
+  "latest_reddit_open_minutes_probe": {
+    "run_id": "2026-12-03-reddit-dnd-open-minutes-062538",
+    "ref": "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json",
+    "completed_at": "2026-12-03T06:28:44Z"
   }
 }
