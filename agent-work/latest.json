@@ -172,12 +172,14 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T21:30:52Z",
-      "is_enabled": true
+      "checked_at": "2026-12-03T22:03:34Z",
+      "is_enabled": true,
+      "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T21:32:52Z",
-      "is_enabled": true
+      "checked_at": "2026-12-03T22:05:59Z",
+      "is_enabled": true,
+      "error": null
     },
     "restoration_performed": false,
     "errors": []
@@ -23155,10 +23157,10 @@
   "production_cutover_status": "production_main_verified",
   "production_blocker": null,
   "latest_analyst_reserve": {
-    "task_id": "HX-BL-079",
-    "result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
-    "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
-    "saved_at": "2026-12-03T18:36:44Z"
+    "task_id": "HX-BL-065",
+    "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX065-final-water.json",
+    "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
+    "saved_at": "2026-12-03T22:05:59Z"
   },
   "site_public_ready": true,
   "latest_manual_product_result": {
@@ -23377,69 +23379,23 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T20:37:04Z",
-    "completed_at": "2026-12-03T21:07:15Z",
+    "started_at": "2026-12-03T22:03:21Z",
+    "completed_at": "2026-12-03T22:05:59Z",
     "stages": [
       {
         "task_id": "HX-BL-065",
         "role": "business_analyst",
         "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T203704Z-analyst-reserve-HX065-annotated-coast.json",
-        "result_sha": "1883d0d2e87d71762ff4655027f8e48e679568ee",
+        "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX065-final-water.json",
+        "result_sha": "c6e613f4ca5b827de972b023e6f453917aa16f6a",
         "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T203704Z-analyst-reserve-HX075-stale-name.json",
-        "result_sha": "96641bdffa7303a329f16e45e54a8683548a96d2",
-        "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "reviewer",
-        "status": "awaiting_check_retry",
-        "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
-        "result_ref": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-browser-timeout.json",
-        "result_sha": "36b57c03e380bb663642b47c8c2b198da8cabe29",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX070-ce87d85-browser-timeout-review.json"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "reviewer",
-        "status": "accepted_technical",
-        "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
-        "result_ref": "agent-work/results/20261203T203704Z-reviewer-HX070-ce87d85-accepted.json",
-        "result_sha": "83f1dd0fd8f6acb89662b3709abf1cfe45a2e15a",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX070-ce87d85-accepted-combined.json"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "reviewer",
-        "status": "accepted_technical",
-        "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
-        "result_ref": "agent-work/results/20261203T203704Z-reviewer-HX071-ce87d85-combined.json",
-        "result_sha": "1e1a3401a9842d882088bec5cf2babf18fb380cb",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "reviewer",
-        "status": "awaiting_private_stand_destination",
-        "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
-        "result_ref": "agent-work/results/20261203T203704Z-reviewer-HX070-combined-private-route.json",
-        "result_sha": "fe9e439c42a8ef6e3337e3deec0415081a2d6fb3",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
       }
     ],
     "next": {
-      "task_id": "HX-BL-070",
+      "task_id": "HX-BL-065",
       "role": "owner",
-      "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
-      "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
-      "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
-      "awaiting": "private_stand_destination"
+      "step": "Ожидается решение DELTA-AUTO-Q01 о границе работы, затем аналитик зафиксирует план подтверждения автоматической дельты.",
+      "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
