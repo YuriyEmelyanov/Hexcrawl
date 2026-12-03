@@ -1,0 +1,40 @@
+{
+  "task_id": "HX-BL-064",
+  "stage_id": "MARINE-F1-acceptance",
+  "role": "reviewer",
+  "status": "review_ready",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "branch": "agent/hx064-coastal-growth-f1",
+  "pr": 531,
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+  "approval_ref": "agent-work/decisions/owner-2026-12-03-HX064-closed-region-voids.json",
+  "criteria": [
+    "COAST-AC01",
+    "COAST-AC02",
+    "COAST-AC02a",
+    "COAST-AC03",
+    "COAST-AC04",
+    "COAST-AC05"
+  ],
+  "score_model": "1.3-rc8",
+  "score_targets": [
+    "S01-C01/REG-06",
+    "S01-C03/WAT-02"
+  ],
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX064-closed-region-voids.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-coastal-compactness/checks.json",
+  "evidence_sha": "ed91e3d4768cce3832473e2ab8dd5abcab59d429",
+  "previous_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-island-content-060210-review.json",
+  "checks": {
+    "local_build": "passed",
+    "existing_generation_smoke": "passed",
+    "desktop_and_narrow_exact_seed": "passed",
+    "ci": {
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923",
+      "id": 47055488923
+    }
+  },
+  "next_step": "Независимо проверить PR №531 на c179eed по COAST-AC01–05, включая COAST-AC02a, и подтвердить полный Check этого SHA. Повторить морской ход исходного seed 42 и отдельно проверить остров, его водное и сухопутное продолжение, Undo/Redo и импорт.",
+  "release_authorized": false
+}
