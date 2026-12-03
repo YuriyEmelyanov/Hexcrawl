@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T07:14:49.183Z",
+  "updated_at": "2026-12-03T07:14:57.176Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2811,11 +2811,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Независимо проверить PR №531 на 173f585 по COAST-AC01–05 и предварительно оценить критерии 1.3-rc8. Сверить сквозные сценарии и доказательства.",
+      "next_step": "Независимо проверить PR №531 на c179eed по COAST-AC01–05, включая COAST-AC02a, и подтвердить полный Check этого SHA. Повторить морской ход исходного seed 42 и отдельно проверить остров, его водное и сухопутное продолжение, Undo/Redo и импорт.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-03T06:53:52.336Z",
+      "updated_at": "2026-12-03T07:14:57.176Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2939,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-island-content-060210-review.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coastal-compactness-review.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2962,8 +2962,8 @@
       "ui_preview_responsible": "programmer",
       "branch": "agent/hx064-coastal-growth-f1",
       "pr": 531,
-      "head_sha": "173f5854b0044c5951eb561e39e4546c89091922",
-      "last_result_ref": "agent-work/results/2026-12-03-programmer-HX064-island-content-060210.json"
+      "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+      "last_result_ref": "agent-work/results/2026-12-03-programmer-HX064-closed-region-voids.json"
     },
     {
       "task_id": "HX-BL-065",
