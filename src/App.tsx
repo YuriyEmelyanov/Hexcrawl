@@ -1,4 +1,13 @@
 import {
+  getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl, assignPointsOfInterestForTract,
+  excludeWaterFromGeneratedLandPoi, hexHasRoadSegment, SECONDARY_POI_KIND_ORDER, assignPoiKindsForRegion
+} from './regionPoi';
+import {
+  areHexesAdjacent, getRoadSegmentKeys, getRoadHexKeys, isLakeHex, isSeaHex,
+  findRoadPathWithinRegion, getSettledMainRoadLimit, canAddRoadPath, getRoadBuildCountForSettledRegion,
+  getRoadEndpointHexKeysImpl, completeRegionRoadConnections
+} from './regionRoadConnections';
+import {
   getNonSolitarySeaHexKeys, mergeAdjacentLakeIds, prepareTractRegionWater,
   prepareRegularRegionWaterTerrain, prepareRegularRegionWater
 } from './regionWater';
@@ -12,14 +21,14 @@ export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress, prepareRegionProposal, runRegionTrials, type RegionAttemptContext, type RegionProposal } from './regionTrials';
 import {
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
-  type SettlementPoiKind, type SecondaryPoiKind, type PoiKind, type WaterPoiKind,
+  type PoiKind, type WaterPoiKind,
   type RegionHeightLevel, type AutomaticBiomeId, type BiomeId, type Region,
   type RiverStartMode, type RiverSector, type River, type RoadKind,
   type RoadSegment, type Road, type RiverCrossing, type RiverVertex,
   type HexTerrainData, normalizeRoadSegmentKey, randomInt, randomFrom,
   type MapSnapshot, getToponymEntities, getHexCornerPoints, getRiverEdgeKey,
   getRiverSectorFullnessByEdge, getRiverFallbackFullness, getNextLakeIdFromTerrain, edgeKey,
-  getWaterPoiKindPool, biomeHasForest, getSharedHexEdgeVertexKeys,
+  getWaterPoiKindPool, getSharedHexEdgeVertexKeys, shuffleArray,
   getRiverCrossingFullnessByEdge, getRiverCrossingKey, reconcileRiverCrossings, cloneRoads
 } from './regionDocument';
 import {
@@ -627,19 +636,6 @@ function normalizeEdgeKey(hexA: AxialHex, hexB: AxialHex): string {
   const b = hexKey(hexB);
   return a < b ? `${a}|${b}` : `${b}|${a}`;
 }
-function areHexesAdjacent(a: AxialHex, b: AxialHex): boolean {
-  return getHexNeighbors(a).some((n) => n.q === b.q && n.r === b.r);
-}
-function getRoadSegmentKeys(roads: Road[]): Set<string> {
-  const keys = new Set<string>();
-  for (const road of roads) for (const s of road.segments) keys.add(normalizeRoadSegmentKey(s.from, s.to));
-  return keys;
-}
-function getRoadHexKeys(roads: Road[]): Set<string> {
-  const keys = new Set<string>();
-  for (const road of roads) for (const s of road.segments) { keys.add(hexKey(s.from)); keys.add(hexKey(s.to)); }
-  return keys;
-}
 function pruneRoadsToRegionHexes(roads: Road[], regions: Region[]): Road[] {
   const regionHexKeys = new Set(regions.flatMap((region) => region.hexes.map(hexKey)));
   return roads
@@ -667,12 +663,6 @@ function countRoadSegmentsTouchingHex(hex: AxialHex, roads: Road[]): number {
   let count = 0;
   for (const road of roads) for (const s of road.segments) if (hexKey(s.from) === k || hexKey(s.to) === k) count += 1;
   return count;
-}
-function isLakeHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'lake';
-}
-function isSeaHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'sea';
 }
 function removeSeaOverridesForCandidateHexes(
   hexTerrainByKey: Map<string, HexTerrainData>,
@@ -1980,15 +1970,6 @@ function readTextFile(file: File): Promise<string> {
     reader.onerror = () => reject(reader.error ?? new Error('Не удалось прочитать файл.'));
     reader.readAsText(file);
   });
-}
-
-function shuffleArray<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T[] {
-  const result = [...values];
-  for (let i = result.length - 1; i > 0; i -= 1) {
-    const j = randomInt(0, i, rng);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
 }
 
 function getNewRiverFullnessForHeight(heightLevel: RegionHeightLevel): RiverFullness {
@@ -3620,18 +3601,6 @@ function getRiversForHex(hex: AxialHex, rivers: River[]): River[] {
     .sort((a, b) => a.id - b.id);
 }
 
-
-function getRiversOnHexEdges(hex: AxialHex, rivers: River[]): River[] {
-  const hexEdges = getHexEdgeKeys(hex);
-  return rivers
-    .filter((river) => {
-      for (let i = 1; i < river.vertexPath.length; i += 1) {
-        if (hexEdges.has(getRiverEdgeKey(river.vertexPath[i - 1], river.vertexPath[i]))) return true;
-      }
-      return false;
-    })
-    .sort((a, b) => a.id - b.id);
-}
 
 function vertexTouchesAnyHex(vertex: RiverVertex, hexes: AxialHex[]): boolean {
   return hexes.some((hex) => getHexCornerPoints(hex).some((corner) => corner.key === vertex.key));
@@ -8284,231 +8253,7 @@ function assignLakesForRegionImpl(
 }
 
 const assignPointsOfInterestForRegion = __profiled('assignPointsOfInterestForRegion', assignPointsOfInterestForRegionImpl);
-function assignPointsOfInterestForRegionImpl(
-  regionHexes: AxialHex[],
-  centerHex: AxialHex,
-  lakesByHex: Map<string, HexTerrainData>, rng: RandomStreams = fallbackRandomStreams
-): AxialHex[] {
-  const centerKey = hexKey(centerHex);
-  const eligibleHexes = regionHexes.filter((hex) => {
-    const key = hexKey(hex);
-    if (key === centerKey) return false;
-    return lakesByHex.get(key)?.terrainOverride !== 'lake';
-  });
-  const lakeHexCount = regionHexes.length - 1 - eligibleHexes.length;
-  const eligibleCount = regionHexes.length - 1 - lakeHexCount;
-  if (eligibleCount <= 0) return [];
-
-  const maxPoiCount = Math.floor(eligibleCount / 4);
-  const minPoiCount = Math.floor(eligibleCount / 6);
-  if (maxPoiCount < minPoiCount) return [];
-
-  const poiCount = randomInt(minPoiCount, maxPoiCount, poiRandomStreams(rng));
-  if (poiCount <= 0) return [];
-
-  const shuffledEligibleHexes = shuffleArray(eligibleHexes, poiRandomStreams(rng));
-  return shuffledEligibleHexes.slice(0, Math.min(poiCount, shuffledEligibleHexes.length));
-}
-
-function assignPointsOfInterestForTract(regionHexes: AxialHex[], rng: RandomStreams = fallbackRandomStreams): AxialHex[] {
-  const eligibleCount = regionHexes.length;
-  if (eligibleCount <= 0) return [];
-
-  const maxPoiCount = Math.floor(eligibleCount / 4);
-  const minPoiCount = Math.floor(eligibleCount / 6);
-  if (maxPoiCount < minPoiCount) return [];
-
-  const poiCount = randomInt(minPoiCount, maxPoiCount, poiRandomStreams(rng));
-  if (poiCount <= 0) return [];
-
-  const shuffledEligibleHexes = shuffleArray(regionHexes, poiRandomStreams(rng));
-  return shuffledEligibleHexes.slice(0, Math.min(poiCount, shuffledEligibleHexes.length));
-}
-
-function excludeWaterFromGeneratedLandPoi(region: Region, terrain: Map<string, HexTerrainData>): Region {
-  return {
-    ...region,
-    pointsOfInterest: region.pointsOfInterest.filter(hex => !terrain.get(hexKey(hex))?.terrainOverride)
-  };
-}
-
-function hexTouchesRiverOrLake(hex: AxialHex, rivers: River[], hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return getRiversOnHexEdges(hex, rivers).length > 0 || hexTouchesLake(hex, hexTerrainByKey);
-}
-
-function hexHasRoadSegment(hex: AxialHex, roads: Road[]): boolean {
-  const key = hexKey(hex);
-  return roads.some((road) => road.segments.some((segment) => segment.kind === 'road' && (hexKey(segment.from) === key || hexKey(segment.to) === key)));
-}
-
-const SECONDARY_POI_KIND_ORDER: SecondaryPoiKind[] = [
-  'dungeon',
-  'camp',
-  'castle',
-  'pasture',
-  'cave',
-  'graveyard',
-  'fort',
-  'hut',
-  'mine',
-  'obelisk',
-  'ruins',
-  'holy_place',
-  'cursed_place',
-  'lair',
-  'tavern',
-  'tower',
-  'portal',
-  'mill',
-  'monastery',
-  'farm',
-  'statue',
-  'stronghold',
-  'brewery',
-  'distillery',
-  'sawmill',
-  'stone_quarry',
-  'apiary',
-  'quarry'
-];
 const EDITABLE_POI_KIND_ORDER: PoiKind[] = ['capital', 'city', 'town', 'village', ...SECONDARY_POI_KIND_ORDER];
-
-function secondaryPoiKindCanAppearInRegion(
-  kind: SecondaryPoiKind,
-  region: Region,
-  poi: AxialHex,
-  roads: Road[]
-): boolean {
-  switch (kind) {
-    case 'natural_place':
-    case 'structure':
-      return true; // Knave markers never enter the ordinary random pool.
-    case 'dungeon':
-    case 'camp':
-    case 'ruins':
-    case 'cursed_place':
-    case 'lair':
-    case 'portal':
-      return region.biomeLandType === 'wild';
-    case 'castle':
-    case 'pasture':
-    case 'fort':
-    case 'mill':
-    case 'farm':
-    case 'stronghold':
-    case 'brewery':
-    case 'distillery':
-      return region.biomeLandType === 'settled';
-    case 'cave':
-    case 'mine':
-      return region.heightLevel === 2 || region.heightLevel === 3;
-    case 'graveyard':
-    case 'hut':
-    case 'obelisk':
-    case 'holy_place':
-    case 'tower':
-    case 'monastery':
-    case 'statue':
-      return true;
-    case 'tavern':
-      return hexHasRoadSegment(poi, roads);
-    case 'sawmill':
-      return region.biomeLandType === 'settled' && biomeHasForest(region.biomeId);
-    case 'stone_quarry':
-      return region.biomeLandType === 'settled' && (region.heightLevel === 2 || region.heightLevel === 3);
-    case 'apiary':
-      return region.biomeLandType === 'settled' && (region.heightLevel === 1 || region.heightLevel === 2);
-    case 'quarry':
-      // Карьер трактуем как открытый промышленный карьер: чаще всего он
-      // появляется в освоенных равнинных или холмистых регионах, где удобнее
-      // вести добычу открытым способом.
-      return region.biomeLandType === 'settled' && (region.heightLevel === 1 || region.heightLevel === 2);
-  }
-}
-
-function assignSecondaryPoiKindsForRegion(region: Region, roads: Road[], assigned: Record<string, PoiKind>, rng: RandomStreams = fallbackRandomStreams): void {
-  for (const poi of shuffleArray(region.pointsOfInterest, poiRandomStreams(rng))) {
-    const poiKey = hexKey(poi);
-    if (assigned[poiKey] !== undefined) continue;
-
-    const candidates = SECONDARY_POI_KIND_ORDER.filter((kind) =>
-      !Object.values(assigned).includes(kind)
-      && secondaryPoiKindCanAppearInRegion(kind, region, poi, roads)
-    );
-
-    if (candidates.length === 0) continue;
-
-    assigned[poiKey] = randomFrom(candidates, poiRandomStreams(rng));
-  }
-}
-
-function assignPoiKindsForRegion(options: {
-  region: Region;
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}, rng: RandomStreams = fallbackRandomStreams): Record<string, PoiKind> | undefined {
-  const { region, roads, rivers, hexTerrainByKey } = options;
-  const assigned: Record<string, PoiKind> = { ...(region.pointOfInterestKinds ?? {}) };
-
-  if (region.biomeLandType === 'wild') {
-    // Дикий регион: после определения центральной точки интереса ищем
-    // неопределённую точку интереса на дороге рядом с рекой или озером.
-    // Если такая точка есть, она становится деревней.
-    const wildVillagePoi = region.pointsOfInterest.find((poi) =>
-      assigned[hexKey(poi)] === undefined
-      && hexHasRoadSegment(poi, roads)
-      && hexTouchesRiverOrLake(poi, rivers, hexTerrainByKey)
-    );
-    if (wildVillagePoi) assigned[hexKey(wildVillagePoi)] = 'village';
-    assignSecondaryPoiKindsForRegion(region, roads, assigned, poiRandomStreams(rng));
-    return Object.keys(assigned).length > 0 ? assigned : undefined;
-  }
-
-  if (region.biomeLandType !== 'settled') return Object.keys(assigned).length > 0 ? assigned : undefined;
-
-  const unassignedPoi = () => region.pointsOfInterest.filter((poi) => assigned[hexKey(poi)] === undefined);
-  const assignFirstMatching = (kind: SettlementPoiKind, predicate: (poi: AxialHex) => boolean): boolean => {
-    const candidates = unassignedPoi().filter(predicate);
-    if (candidates.length === 0) return false;
-    assigned[hexKey(candidates[0])] = kind;
-    return true;
-  };
-  const hasRoadAndWater = (poi: AxialHex) => hexHasRoadSegment(poi, roads) && hexTouchesRiverOrLake(poi, rivers, hexTerrainByKey);
-  const hasWater = (poi: AxialHex) => hexTouchesRiverOrLake(poi, rivers, hexTerrainByKey);
-
-  if (region.sizeCategory === 'small_region') {
-    // Освоенный малый регион: деревня появляется в неопределённой точке интереса
-    // на дорожном гексе у воды; если такой нет — в любой неопределённой точке
-    // интереса рядом с рекой или озером.
-    if (!assignFirstMatching('village', hasRoadAndWater)) {
-      assignFirstMatching('village', hasWater);
-    }
-  } else if (region.sizeCategory === 'region') {
-    assignFirstMatching('village', hasRoadAndWater);
-    assignFirstMatching('village', hasWater);
-  } else if (region.sizeCategory === 'land' || region.sizeCategory === 'large_region') {
-    assignFirstMatching('town', hasRoadAndWater);
-    assignFirstMatching('village', hasRoadAndWater);
-    assignFirstMatching('village', hasWater);
-
-    if (region.sizeCategory === 'land') {
-      const villageCount = Object.values(assigned).filter((kind) => kind === 'village').length;
-      if (villageCount === 1) {
-        assignFirstMatching('village', hasWater);
-      }
-    }
-  } else if (region.sizeCategory === 'vast_land') {
-    assignFirstMatching('city', hasRoadAndWater);
-    assignFirstMatching('town', hasRoadAndWater);
-    assignFirstMatching('village', hasWater);
-    assignFirstMatching('village', hasWater);
-  }
-
-  assignSecondaryPoiKindsForRegion(region, roads, assigned, poiRandomStreams(rng));
-
-  return Object.keys(assigned).length > 0 ? assigned : undefined;
-}
 
 function getPoiKindForHex(region: Region | undefined, hex: AxialHex): PoiKind | undefined {
   return region?.pointOfInterestKinds?.[hexKey(hex)];
@@ -8525,56 +8270,6 @@ function getWaterPoiEmoji(kind: WaterPoiKind): string {
 
 function getWaterPoiLabel(kind: WaterPoiKind, language: Language): string {
   return WATER_POI_DETAILS[kind].label[language];
-}
-function findRoadPathWithinRegion(options: {
-  region: Region; from: AxialHex; targets: AxialHex[]; roads: Road[]; hexTerrainByKey: Map<string, HexTerrainData>;
-  allowRoadHexes?: AxialHex[];
-}): AxialHex[] | null {
-  const { region, from, targets, roads, hexTerrainByKey, allowRoadHexes = [] } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const targetKeys = new Set(targets.filter((t) => !isLakeHex(t, hexTerrainByKey) && !isSeaHex(t, hexTerrainByKey)).map(hexKey));
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const roadHexKeys = getRoadHexKeys(roads);
-  const startKey = hexKey(from);
-  if (isLakeHex(from, hexTerrainByKey) || isSeaHex(from, hexTerrainByKey) || targetKeys.size === 0) return null;
-  const allowedRoadHexKeys = new Set([startKey, ...allowRoadHexes.map(hexKey), ...Array.from(targetKeys)]);
-  // Parent-pointer BFS: очередь хранит только гексы, а не целые пути. Путь восстанавливается
-  // из cameFrom в конце. Порядок обхода и находимый путь идентичны прежней версии на целых
-  // путях (visited-once BFS даёт то же дерево), но per-run стоимость падает с O(V^2) до O(V).
-  const queue: AxialHex[] = [from];
-  const cameFrom = new Map<string, string>();
-  const hexByKey = new Map<string, AxialHex>([[startKey, from]]);
-  const visited = new Set<string>([startKey]);
-  for (let head = 0; head < queue.length; head += 1) {
-    const cur = queue[head]!;
-    const curKey = hexKey(cur);
-    if (curKey !== startKey && targetKeys.has(curKey)) {
-      const path: AxialHex[] = [];
-      let traceKey: string | undefined = curKey;
-      while (traceKey) {
-        const traceHex = hexByKey.get(traceKey);
-        if (!traceHex) break;
-        path.push(traceHex);
-        if (traceKey === startKey) break;
-        traceKey = cameFrom.get(traceKey);
-      }
-      return path.reverse();
-    }
-    for (const n of getHexNeighbors(cur)) {
-      const nk = hexKey(n);
-      if (visited.has(nk) || !regionKeys.has(nk)) continue;
-      if (isLakeHex(n, hexTerrainByKey) || isSeaHex(n, hexTerrainByKey)) continue;
-      if (roadSegKeys.has(normalizeRoadSegmentKey(cur, n))) continue;
-      const hasRoadHex = roadHexKeys.has(nk);
-      const allowedRoadHex = allowedRoadHexKeys.has(nk);
-      if (hasRoadHex && !allowedRoadHex) continue;
-      visited.add(nk);
-      cameFrom.set(nk, curKey);
-      hexByKey.set(nk, n);
-      queue.push(n);
-    }
-  }
-  return null;
 }
 function isSameHex(a: AxialHex, b: AxialHex): boolean {
   return a.q === b.q && a.r === b.r;
@@ -8805,11 +8500,6 @@ function getRoadHexesInRegion(region: Region, roads: Road[]): AxialHex[] {
 
 function getNonLakeRoadHexesInRegion(region: Region, roads: Road[], hexTerrainByKey: Map<string, HexTerrainData>): AxialHex[] {
   return getRoadHexesInRegion(region, roads).filter((hex) => !isLakeHex(hex, hexTerrainByKey));
-}
-
-function getSettledMainRoadLimit(region: Region): number {
-  const largeRegionLabels = new Set<Region['sizeLabel']>(['Большой регион', 'Край', 'Обширный край']);
-  return largeRegionLabels.has(region.sizeLabel) ? 3 : 2;
 }
 
 function getRoadHexKeySet(road: Road, segmentKind?: RoadKind): Set<string> {
@@ -9056,39 +8746,6 @@ function getAvailableRoadFallbackHexes(options: {
     .sort((a, b) => hexDistance(b, fromHex) - hexDistance(a, fromHex));
 }
 
-function canAddRoadPath(options: {
-  path: AxialHex[];
-  roads: Road[];
-  region: Region;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  allowedRoadHexes?: AxialHex[];
-  allowedDuplicateHexKeys?: Set<string>;
-  allowExistingRoadOverlap?: boolean;
-}): boolean {
-  const { path, roads, region, hexTerrainByKey, allowedRoadHexes = [], allowedDuplicateHexKeys = new Set<string>(), allowExistingRoadOverlap = false } = options;
-  if (path.length < 2) return false;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const roadHexKeys = getRoadHexKeys(roads);
-  const allowedRoadHexKeys = new Set(allowedRoadHexes.map(hexKey));
-  const seen = new Set<string>();
-  for (let i = 0; i < path.length; i += 1) {
-    const cur = path[i];
-    const ck = hexKey(cur);
-    if (isLakeHex(cur, hexTerrainByKey) || isSeaHex(cur, hexTerrainByKey)) return false;
-    if (i > 0 && i < path.length - 1 && !regionKeys.has(ck)) return false;
-    if (seen.has(ck) && !allowedDuplicateHexKeys.has(ck)) return false;
-    seen.add(ck);
-    if (!allowExistingRoadOverlap && roadHexKeys.has(ck) && !allowedRoadHexKeys.has(ck)) return false;
-    if (i === 0) continue;
-    const prev = path[i - 1];
-    const pk = hexKey(prev);
-    if (!areHexesAdjacent(prev, cur)) return false;
-    if (!allowExistingRoadOverlap && roadSegKeys.has(normalizeRoadSegmentKey(prev, cur))) return false;
-    if (i > 1 && !regionKeys.has(pk)) return false;
-  }
-  return true;
-}
 type IncomingRoadEndpoint = { roadId: number; endpointHex: AxialHex; touchKind: 'endpoint' | 'body' };
 type SettledIncomingRoadCandidate = RoadCandidatePath & { incoming: IncomingRoadEndpoint };
 
@@ -9194,11 +8851,6 @@ function collectSettledIncomingRoadPathsToTarget(options: {
 
   return candidates;
 }
-
-function getRoadBuildCountForSettledRegion(region: Region, roads: Road[]): number {
-  return roads.filter((road) => road.regionId === region.id && road.segments.some((segment) => segment.kind === 'road')).length;
-}
-
 
 function findWildIncomingRoadEndpointsForRegion(region: Region, roads: Road[]): IncomingRoadEndpoint[] {
   const regionKeys = new Set(region.hexes.map(hexKey));
@@ -10471,19 +10123,6 @@ function filterSeaCandidatesByRiverInteraction(
 // получает «красный крест»: морем стать не может. Поэтому фронт заполнения моря об такие
 // гексы упирается так же, как об реки, а отрезанные ими кандидаты остаются сушей
 // («красные минусы» — не могут быть смежными с морем, потому что кресты мешают).
-function getRoadEndpointHexKeysImpl(roads: Road[], centerHexKeys = new Set<string>()): Set<string> {
-  const neighbors = new Map<string, Set<string>>();
-  for (const road of roads) for (const segment of road.segments) {
-    if (segment.kind !== 'road') continue;
-    for (const [from, to] of [[segment.from, segment.to], [segment.to, segment.from]]) {
-      const key = hexKey(from);
-      if (!neighbors.has(key)) neighbors.set(key, new Set());
-      neighbors.get(key)!.add(hexKey(to));
-    }
-  }
-  // Only actual segments connect roads. Adjacent hexes do not close an exit.
-  return new Set(Array.from(neighbors).filter(([key, next]) => next.size === 1 && !centerHexKeys.has(key)).map(([key]) => key));
-}
 // Профилируется: вложенный roads.some() → ~O(дороги²·концы) (см. ?profile).
 const getRoadEndpointHexKeys = __profiled('getRoadEndpointHexKeys (концы дорог, O(дороги²))', getRoadEndpointHexKeysImpl);
 
@@ -11298,68 +10937,6 @@ function generateRoadsForRegionImpl(options: {
     if (!added) break;
   }
   return connectRemainingPoiWithTrails({ region, roads: built, rivers, hexTerrainByKey, nextRoadId });
-}
-// Complete physical connections after the existing route-selection procedure.
-// Every added segment has at least one end in the new region; old interiors stay fixed.
-function completeRegionRoadConnections(options: {
-  region: Region; regions: Region[]; roads: Road[]; hexTerrainByKey: Map<string, HexTerrainData>; nextRoadId: number;
-}): { roads: Road[]; nextRoadId: number } {
-  const { region, regions, hexTerrainByKey } = options;
-  const built = cloneRoads(options.roads);
-  let nextRoadId = options.nextRoadId;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const allRegions = [...regions.filter(r => r.id !== region.id), region];
-  const occupied = new Set(allRegions.flatMap(r => r.hexes.map(hexKey)));
-  const destinations = new Set(allRegions.flatMap(r => [...(r.isTract || r.suppressCentralPoi ? [] : [r.centerHex]), ...r.pointsOfInterest].map(hexKey)));
-  const isDry = (hex: AxialHex) => !isLakeHex(hex, hexTerrainByKey) && !isSeaHex(hex, hexTerrainByKey);
-  const hasExit = (hex: AxialHex) => getHexNeighbors(hex).some(n => !occupied.has(hexKey(n)) && isDry(n));
-  const degree = (key: string) => new Set(built.flatMap(r => r.segments.flatMap(s =>
-    hexKey(s.from) === key ? [hexKey(s.to)] : hexKey(s.to) === key ? [hexKey(s.from)] : []))).size;
-  const endpoints = [...getRoadEndpointHexKeysImpl(built)].map(parseHexKey);
-  for (const endpoint of endpoints) {
-    const endpointKey = hexKey(endpoint);
-    if (destinations.has(endpointKey) || degree(endpointKey) !== 1) continue;
-    const inside = regionKeys.has(endpointKey);
-    if (inside && hasExit(endpoint)) continue;
-    if (!inside && !getHexNeighbors(endpoint).some(n => regionKeys.has(hexKey(n)))) continue;
-    const roadKeys = getRoadHexKeys(built);
-    // Prefer connection to an existing route/destination; otherwise keep an exit
-    // on the current frontier. No future direction is stored.
-    const targetGroups = [
-      region.hexes.filter(h => roadKeys.has(hexKey(h)) || destinations.has(hexKey(h))),
-      region.hexes.filter(hasExit)
-    ];
-    for (const targets of targetGroups) {
-      const usableTargets = targets.filter(h => hexKey(h) !== endpointKey && isDry(h));
-      const path = findRoadPathWithinRegion({ region, from: endpoint, targets: usableTargets, roads: built, hexTerrainByKey });
-      if (!path || !canAddRoadPath({ path, roads: built, region, hexTerrainByKey, allowedRoadHexes: [endpoint, path[path.length - 1]] })) continue;
-      const segments = path.slice(1).map((to, i): RoadSegment => ({ from: path[i], to, kind: 'road' }));
-      built.push({ id: nextRoadId++, regionId: region.id, segments });
-      break;
-    }
-  }
-  // Fill a shortfall with real routes between meaningful endpoints. Do not
-  // create isolated interior starts or split IDs merely to satisfy the count.
-  if (!region.isTract && region.biomeLandType === 'settled') {
-    while (getRoadBuildCountForSettledRegion(region, built) < getSettledMainRoadLimit(region)) {
-      const roadKeys = getRoadHexKeys(built);
-      const targets = region.hexes.filter(h => isDry(h) &&
-        (destinations.has(hexKey(h)) || hasExit(h)) && !roadKeys.has(hexKey(h)));
-      const starts = region.hexes.filter(h => isDry(h) &&
-        (roadKeys.has(hexKey(h)) || destinations.has(hexKey(h))));
-      let added = false;
-      for (const start of starts) {
-        const path = findRoadPathWithinRegion({ region, from: start, targets, roads: built, hexTerrainByKey });
-        if (!path || !canAddRoadPath({ path, roads: built, region, hexTerrainByKey, allowedRoadHexes: [start, path[path.length - 1]] })) continue;
-        built.push({ id: nextRoadId++, regionId: region.id,
-          segments: path.slice(1).map((to, i): RoadSegment => ({ from: path[i], to, kind: 'road' })) });
-        added = true;
-        break;
-      }
-      if (!added) break;
-    }
-  }
-  return { roads: built, nextRoadId };
 }
 const generateRoadsForRegion = __profiled('generateRoadsForRegion', (options: Parameters<typeof generateRoadsForRegionImpl>[0], rng: RandomStreams = fallbackRandomStreams) =>
   completeRegionRoadConnections({ ...options, ...generateRoadsForRegionImpl(options, rng) }));

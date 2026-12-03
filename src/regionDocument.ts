@@ -529,3 +529,12 @@ export function prepareGeneratedRegionDocument(
     nextLakeId: Math.max(nextLakeId, getNextLakeIdFromTerrain(hexTerrainByKey))
   };
 }
+
+export function shuffleArray<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T[] {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = randomInt(0, i, rng);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
