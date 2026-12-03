@@ -1,0 +1,40 @@
+{
+  "task_id": "HX-BL-065",
+  "scope": "Specify how to distinguish final marine outlets from inland lake outlets in published Classic, without searching new seeds or changing source.",
+  "method": "Read-only replay of stored JSON coordinates against hex corner formula, no generator execution",
+  "revision": "33200307dc420073663916f02db59dd684916fb8",
+  "source_paths": [
+    "src/App.tsx:3735",
+    "src/App.tsx:4261",
+    "src/App.tsx:14927",
+    "src/App.tsx:14982",
+    "src/rendering/baseHexArtwork.ts:4"
+  ],
+  "observations": [
+    {
+      "fixture": "test/fixtures/classic-coastal-seed42.json",
+      "river_id": 1,
+      "terminal_vertex": "0,112",
+      "touching_water": [
+        {
+          "hex": "-1,2",
+          "type": "sea"
+        }
+      ]
+    },
+    {
+      "fixture": "test/fixtures/lake-reentry-map.json",
+      "river_id": 14,
+      "terminal_vertex": "315.233,770",
+      "touching_water": [
+        {
+          "hex": "-2,18",
+          "type": "lake",
+          "lake_id": 9
+        }
+      ]
+    }
+  ],
+  "score_delta": 0,
+  "open_question": "DELTA-AUTO-Q01"
+}
