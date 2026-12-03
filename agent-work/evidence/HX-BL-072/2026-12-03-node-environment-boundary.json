@@ -1,0 +1,35 @@
+{
+  "task_id": "HX-BL-072",
+  "checked_at": "2026-12-03T07:21:36.595Z",
+  "source_head": "5573e965c3f40207fece01a507ac0adfab3ffcf3",
+  "pr": 529,
+  "source_blobs": {
+    "src/regionTrials.ts": "cf27f2c0fd26bec98d5cb19657cc5f6c55ef5721",
+    "tsconfig.json": "42e052169000927c1f77716af0ad31c98111881c"
+  },
+  "environment": {
+    "node": "24.22.3",
+    "browser_emulation": false,
+    "compiler": "./node_modules/.bin/tsc --noEmit"
+  },
+  "command": "node --input-type=module -e \"const x = await import('./src/regionTrials.ts'); console.log(x.createRegionTrialProgress().stage)\"",
+  "control": {
+    "clean_compiler_exit": 0,
+    "clean_node_exit": 0,
+    "clean_output": "region",
+    "counterexample_changes": [
+      "Create src/browserEnvironmentProbe.ts exporting regionPreviewRoot() returning document.documentElement.tagName",
+      "Import regionPreviewRoot by relative path in regionTrials.ts and invoke it at module level"
+    ],
+    "counterexample_compiler_exit": 0,
+    "counterexample_node_exit": 1,
+    "counterexample_output": "ReferenceError: document is not defined",
+    "restored_node_exit": 0,
+    "restored_output": "region"
+  },
+  "limits": [
+    "Точная исходная привязка — промежуточная версия модуля, проверялся импорт с вызовом createRegionTrialProgress в Node без UI. Полный прямой запуск команды остаётся критерием следующей версии.",
+    "Контрпример изолирован, в продуктовой ветке отсутствует.",
+    "Синтетический пример устанавливает границу метода проверки, а не регрессию PR №529."
+  ]
+}
