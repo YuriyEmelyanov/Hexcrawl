@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1749,
+  "revision": 1750,
   "state": "active",
   "owners": [
     {
@@ -15,6 +15,24 @@
       "acquired_at": "2026-12-03T03:02:22.352Z",
       "heartbeat_at": "2026-12-03T03:02:22.352Z",
       "claim_ref": "agent-work/claims/2026-12-03-top20-l1-awn-no-enclave-030222.json",
+      "status": "active",
+      "execution_running": true
+    },
+    {
+      "task_id": "HX-BL-070",
+      "role": "programmer",
+      "stage": "PR529 rollback assertion on detached RNG",
+      "run_id": "2026-12-03-programmer-HX070-detached-rng-failure-023655",
+      "handoff": "agent-work/handoffs/2026-12-03-programmer-HX070-region-proposal-023655-continue.json",
+      "branch": "agent/hx070-classic-region-core-f1",
+      "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "head_sha": "8383d8e3e6008a22172928eb8637334d8e7142b4",
+      "min": 30,
+      "generation": 1750,
+      "acquired_at": "2026-12-03T03:05:04.643Z",
+      "heartbeat_at": "2026-12-03T03:05:04.643Z",
+      "dispatch_started_at": "2026-12-03T02:36:55Z",
+      "claim_ref": "agent-work/claims/2026-12-03-programmer-HX070-detached-rng-failure-023655.json",
       "status": "active",
       "execution_running": true
     }
@@ -17401,10 +17419,16 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T03:04:35.479Z",
-  "programmer_slot": null,
+  "updated_at": "2026-12-03T03:05:04.643Z",
+  "programmer_slot": {
+    "task_id": "HX-BL-070",
+    "run_id": "2026-12-03-programmer-HX070-detached-rng-failure-023655",
+    "generation": 1750,
+    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX070-detached-rng-failure-023655.json"
+  },
   "active_owners": [
-    "2026-12-03-top20-l1-awn-no-enclave-030222"
+    "2026-12-03-top20-l1-awn-no-enclave-030222",
+    "2026-12-03-programmer-HX070-detached-rng-failure-023655"
   ],
-  "generation": 1748
+  "generation": 1750
 }
