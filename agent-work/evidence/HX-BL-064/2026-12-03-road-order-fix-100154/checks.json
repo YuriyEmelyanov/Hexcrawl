@@ -1,0 +1,91 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "previous_head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+  "finding_id": "HX064-REV-ROAD-ORDER",
+  "previous_review_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-coastal-road-100154/checks.json",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "suites": [
+        "roadContinuation",
+        "regionGeneration",
+        "generationDiagnostics",
+        "saveSafety"
+      ],
+      "passed": 119
+    },
+    "browser": {
+      "clicks": 18,
+      "completed": [
+        {
+          "mode": "coast",
+          "regions": 5
+        },
+        {
+          "mode": "auto",
+          "regions": 6
+        },
+        {
+          "mode": "mainland",
+          "regions": 6
+        }
+      ],
+      "regeneration": true,
+      "undo": true,
+      "jsonReload": true,
+      "errorRecovery": true,
+      "pageErrors": []
+    },
+    "witnesses": [
+      {
+        "width": 1440,
+        "representation": "permuted",
+        "size": 57,
+        "edges": 76,
+        "holes": [],
+        "roadIdentity": 1,
+        "destination": "0,3",
+        "savedSeaId": 12,
+        "oldPoiNameAndNote": true,
+        "undoRedo": true,
+        "import": true,
+        "pngBytes": 674469
+      },
+      {
+        "width": 390,
+        "representation": "edge-reversed",
+        "size": 57,
+        "edges": 76,
+        "holes": [],
+        "roadIdentity": 1,
+        "destination": "0,3",
+        "savedSeaId": 12,
+        "oldPoiNameAndNote": true,
+        "undoRedo": true,
+        "import": true,
+        "pngBytes": 674395
+      }
+    ],
+    "ci": {
+      "id": 47086086542,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47086086542",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+    "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "generation.smoke",
+    "scenario": "Reordered stored edges and one reversed edge share the existing COAST-AC02b scenario.",
+    "reuse_or_new_reason": "Extend the existing hex and road continuity scenario with equivalent accepted save representations.",
+    "source": "Exact two-file diff."
+  }
+}

@@ -2811,11 +2811,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Исправить HX064-REV-ROAD-ORDER в №531. Определить конец по геометрии сегментов, сохранить старые рёбра, повторить перестановку и одиночный разворот и передать новый SHA.",
+      "next_step": "После зелёного Check на d5e2eb45 повторить независимую приёмку PR №531, подтвердить геометрический конец при перестановке и развороте сегмента и обновить score_assessment.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-03T10:22:23.156Z",
+      "updated_at": "2026-12-03T10:27:58.101Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2901,7 +2901,7 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
       "execution_state": "implementation_checkpoint",
@@ -2939,7 +2939,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-road-F1-100154-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-road-geometry-order-100154-review.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
