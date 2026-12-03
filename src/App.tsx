@@ -3176,24 +3176,46 @@ function prepareCoastalGrowth(
   const min = REGION_SIZE_CATEGORY_RANGES[category][0];
   const additions = new Set<string>();
   const frontier = new Map<string, AxialHex>();
-  const offer = (hex: AxialHex) => {
-    const key = hexKey(hex);
-    if (occupied.has(key) || additions.has(key) || frontier.has(key)) return;
-    if (getHexNeighbors(hex).some(neighbor => {
+  const skippedClosures = new Set<string>();
+  const canAddSea = (hex: AxialHex) => {
+    const touchesOtherSea = getHexNeighbors(hex).some(neighbor => {
       const id = seaAt.get(hexKey(neighbor));
       return id !== undefined && !sourceSeas.has(id);
-    })) return;
+    });
     // Extending the sea must leave existing river mouths and channels intact.
-    if (getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key))) return;
+    return !touchesOtherSea && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
+  };
+  const offer = (hex: AxialHex) => {
+    const key = hexKey(hex);
+    if (occupied.has(key) || additions.has(key) || frontier.has(key) || skippedClosures.has(key) || !canAddSea(hex)) return;
     frontier.set(key, hex);
   };
   offer(anchor);
   while (additions.size < target && frontier.size) {
-    const next = randomFrom([...frontier.values()], rng);
+    const next = additions.size === 0 ? anchor : weightedPickCandidate(
+      [...frontier.values()].flatMap(hex => {
+        const growth = getGrowthCandidate(hex, additions, additions);
+        return growth ? [{ ...growth, totalGrowthWeight: growth.currentRegionNeighborCount ** 3 / (1 + hexDistance(anchor, hex)) }] : [];
+      }), rng
+    )?.hex;
+    if (!next) break;
     const key = hexKey(next);
     frontier.delete(key);
     additions.add(key);
-    getHexNeighbors(next).forEach(offer);
+    const neighbors = getHexNeighbors(next);
+    const pockets = findFillableEnclosedEmptyAreas(additions, occupied, neighbors).flat();
+    // Keep an opening when filling a pocket would change an existing feature.
+    if (pockets.some(hex => !canAddSea(hex))) {
+      additions.delete(key);
+      skippedClosures.add(key);
+      continue;
+    }
+    for (const hex of pockets) {
+      const pocketKey = hexKey(hex);
+      additions.add(pocketKey);
+      frontier.delete(pocketKey);
+    }
+    neighbors.forEach(offer);
   }
   if (additions.size < min) return null;
 
