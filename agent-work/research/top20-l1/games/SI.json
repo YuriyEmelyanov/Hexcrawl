@@ -669,23 +669,29 @@
           "content.place_description"
         ],
         "unresolved_parameters": [
-          "Не установлено, есть ли способ хранить эту связь в текущем продукте."
+          "Идентификатор/реестр фракции и поведение при удалении фракции требуют продуктового решения; источник не требует территориального пересчёта."
         ]
       },
       "implementation": {
         "current_status": "partial",
-        "verified_sha": "fd1f90173679a018833c9618a471d9d66241790c",
-        "evidence": [],
-        "finding": "Опубликованный SHA для конкретного сценария не проверялся; общая поддержка географии/мест не доказывает этот профиль.",
-        "evidence_scope": "Три узких сценария, включая отрицательную проверку наземного пути. См. предметные ограничения по операции.",
-        "runtime_evidence": {
-          "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
-          "observation": "При смене текста F1→F3 по адресу A сохранились оба порта и F2 в адресе B. Геометрия и адреса после JSON прежние.",
-          "unverified": "Имя и заметка адресованы месту на карте. Устойчивая структурная ссылка на запись фракции и сценарий смены контролёра через отдельный типизированный элемент остаются unknown."
-        }
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "components": {
+          "independent_addressed_notes": "implemented",
+          "territorial_kingdom_relation": "implemented_but_not_equivalent",
+          "typed_settlement_controller": "not_implemented"
+        },
+        "evidence": [
+          {
+            "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json#evidence",
+            "kind": "exact_code_contract_and_prior_runtime"
+          }
+        ],
+        "finding": "Текст контролёра можно хранить независимо у порта, но structural settlementId→factionId отсутствует; region.kingdomId относится к территории и не удовлетворяет A-only update.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial"
       },
       "open_checks": [
-        "Выполнить сценарии на опубликованном SHA и сопоставить выход с точным ожидаемым."
+        "Повторить A→F3/B→F2 после опубликованного SHA со структурным controllerFactionId; заметку не засчитывать."
       ]
     },
     {
@@ -883,9 +889,10 @@
     }
   ],
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-river-nav-033607",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-controller-033859",
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-si-atlas-1630.json",
   "latest_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
   "latest_sea_route_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
-  "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json"
+  "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
+  "latest_settlement_controller_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json"
 }
