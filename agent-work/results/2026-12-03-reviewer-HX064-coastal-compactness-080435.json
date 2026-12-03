@@ -1,0 +1,57 @@
+{
+  "task_id": "HX-BL-064",
+  "role": "reviewer",
+  "run_id": "2026-12-03-reviewer-HX064-coastal-compactness-080435",
+  "stage_id": "MARINE-F1-acceptance",
+  "branch": "agent/hx064-coastal-growth-f1",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "pr": 531,
+  "scope": "Независимая приёмка зелёного PR 531 на точном SHA по COAST-AC01–05.",
+  "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coastal-compactness-review.json",
+  "generation": 1902,
+  "claim_ref": "agent-work/claims/2026-12-03-reviewer-HX064-coastal-compactness-080435.json",
+  "started_at": "2026-12-03T08:30:39.656Z",
+  "acquired_at": "2026-12-03T08:30:39.656Z",
+  "heartbeat_at": "2026-12-03T08:30:39.656Z",
+  "dispatch_started_at": "2026-12-03T08:04:35Z",
+  "status": "review_changes_requested",
+  "execution_running": false,
+  "completed_at": "2026-12-03T08:35:45.369Z",
+  "review_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-c179eed-080435/review.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-064/2026-12-03-review-c179eed-080435/score-assessment.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T08:30:32.225Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T08:35:43.123Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "test_change_summary": {
+    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Browser, generation.smoke",
+    "scenario": "1. Компактный контур на исходной карте без пустот, старые реки и водная точка. 2. Остров, сухопутное и морское продолжение, Undo/Redo и JSON.",
+    "reuse_or_new_reason": "Два отдельных воспроизводимых сценария расширяют существующий браузерный набор; ни один не проверяет предел ID или исчезновение последнего выхода дороги. Проверка карманов дополнена независимым обходом свободных клеток вне карты.",
+    "count_source": "Логические случаи с разными состояниями geography в diff PR 531 по точному head."
+  },
+  "selection_reason": "Утверждённая передача на независимую приёмку, точный Check зелёный. Другие реализации ожидали проверок.",
+  "result": "На показанной карте 53 клетки, контур 74 ребра и отсутствие пустот. Два отдельно воспроизведённых дефекта приводят к потере последнего выхода дороги и невозможности открыть выгруженный JSON.",
+  "next": {
+    "task_id": "HX-BL-064",
+    "role": "programmer",
+    "step": "Исправить HX064-REV-ROAD-EXIT и HX064-REV-COUNTER-LIMIT в PR №531. Сохранить сухой выход старой дороги и валидные счётчики до транзакции. Повторить оба воспроизведения и положительный компактный/островной контроль на новом SHA, затем передать на повторную независимую приёмку.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-compactness-080435-fix.json"
+  }
+}
