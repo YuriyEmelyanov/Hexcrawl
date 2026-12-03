@@ -1,0 +1,50 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+  "base_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "first_ci_attempt": {
+    "run_id": 47066798481,
+    "job_id": 144115770810,
+    "checkout_sha": "f4a8f22c7cb5367ebf6ce2c56643b810f85d035e",
+    "checkout_tree": "bb2dda0c0a7cce432ce948613fd0d677f8a241c5",
+    "location": "test/browser/one-mile.smoke.mjs:302:90",
+    "observed": "0,0",
+    "expected": "1,0",
+    "node_and_rng": "passed"
+  },
+  "same_browser_runner_blob": "057f84bd97537aa635fceb5cabf0c43601607ca7",
+  "head_difference": "First Great Lake implementation in App.tsx and dedicated Node coverage; existing one-mile browser test unchanged.",
+  "targeted_replay": {
+    "fixture": "Existing road-entry-zigzags via the exact one-mile fixture preparation",
+    "action": "Open and cancel cell editor, focus 1,0, press Space, assert immediate and settled DOM selection",
+    "widths_px": [
+      390,
+      320
+    ],
+    "repeats_per_width": 12,
+    "base": {
+      "confirmed": 24
+    },
+    "head": {
+      "confirmed": 24
+    },
+    "limitation": "Local built snapshots, standalone reproduction with separate ports; exact compared source blobs. Does not repeat the entire CI suite or prove its intermittent cause."
+  },
+  "rerun": {
+    "run_id": 47066798481,
+    "attempt": 2,
+    "status": "in_progress",
+    "scope": "failed jobs only",
+    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47066798481"
+  },
+  "test_change_summary": {
+    "base_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+    "head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Playwright",
+    "source": "no product commit; temporary diagnostic only"
+  }
+}
