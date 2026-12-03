@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-192527-foundry-post-gaps",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — точные посты июня, августа и октября",
+  "base_sha": "1c653ba6f4980ec190e7a2c3dc12507afb298118",
+  "launch_started_at": "2026-12-03T19:25:27Z",
+  "recorded_at": "2026-12-03T19:40:42Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 10001 milliseconds",
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-192527-foundry-post-gaps-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-192527-foundry-post-gaps.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-06",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 444,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1782086400,
+          "to_epoch_exclusive": 1782087300
+        },
+        {
+          "from_epoch": 1782106200,
+          "to_epoch_exclusive": 1782107100
+        },
+        {
+          "from_epoch": 1782117000,
+          "to_epoch_exclusive": 1782118800
+        },
+        {
+          "from_epoch": 1782120600,
+          "to_epoch_exclusive": 1782121500
+        },
+        {
+          "from_epoch": 1782131400,
+          "to_epoch_exclusive": 1782134100
+        },
+        {
+          "from_epoch": 1782134100,
+          "to_epoch_exclusive": 1782136800
+        },
+        {
+          "from_epoch": 1782136800,
+          "to_epoch_exclusive": 1782139500
+        },
+        {
+          "from_epoch": 1782139500,
+          "to_epoch_exclusive": 1782142200
+        },
+        {
+          "from_epoch": 1782142200,
+          "to_epoch_exclusive": 1782144900
+        },
+        {
+          "from_epoch": 1782166500,
+          "to_epoch_exclusive": 1782169200
+        }
+      ]
+    },
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 435,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1787410800,
+          "to_epoch_exclusive": 1787413500
+        },
+        {
+          "from_epoch": 1787413500,
+          "to_epoch_exclusive": 1787415300
+        }
+      ]
+    },
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 310,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1792826100,
+          "to_epoch_exclusive": 1792828800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 223,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 772,
+  "total": 888,
+  "next": {
+    "subreddit": "worldbuilding",
+    "selection": "First complete bounded October post traversal; previously there was no verified monthly pass."
+  },
+  "needs_owner_action": false
+}
