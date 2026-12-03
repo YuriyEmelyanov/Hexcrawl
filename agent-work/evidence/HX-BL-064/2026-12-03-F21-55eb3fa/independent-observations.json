@@ -1,0 +1,25 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "tree_sha": "10a5ccb3ffd5174c313af45eb0dc07b0bd13ad1b",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md",
+  "reviewer_kind": "fresh-context read-only reviewer",
+  "verdict": "focused_checks_passed",
+  "runtime": "Node v24.22.3, Chromium 158.0.8127.0, 1440x900 click and 390x844 touch emulation",
+  "bundle_sha256": "1893bfc0e829a235728cbafdd72c8e65008b85d98cdfab0e6dcaa7af2c4f7cd9",
+  "control": "V7 repeats confirmations for edited marine shapes. Land note confirmation works on both versions.",
+  "scenarios": [
+    "Three marine cases each had zero dialogs: untouched islands, authored sea name #12 and an island note at 0,7, and an edit to the existing note at 0,0 followed by coastal reroll.",
+    "Undo and Redo reproduced full exports except savedAt, including UI selection and RNG.",
+    "Land growth at 4,1 and a note at 6,0 retained confirmation in both widths; dismiss preserved export, accept deleted and Undo/Redo exact.",
+    "F2 supplemental: geography 4 produced 60 new cells, disconnected islands 4,3/4,4 and 0,7/1,6; deterministic repeat and JSON roundtrip, 29 candidates and 62 sea depths; island and sea continue after import.",
+    "Geography 52 yielded 53 water-only cells and coastal POI 4,0, retaining prior rivers/regions. Zero page errors."
+  ],
+  "test_necessity": "Reused existing browser case. V7 independently failed the new no-dialog requirement. Exact before/after export catches loss of names, notes, or RNG even when dialog count is correct.",
+  "limitations": [
+    "Local browser verification of byte-matched build. The private site deployment itself was verified through Sites version metadata and manifest.",
+    "Mobile was emulated Chromium. No public release or score application."
+  ],
+  "observed_at": "2026-12-03T14:45:38.432Z"
+}
