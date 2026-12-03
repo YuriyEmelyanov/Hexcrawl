@@ -17,6 +17,7 @@ import { getRegionSizeCategory, regionCenterCandidates } from './regionFootprint
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress } from './regionTrials';
 import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionConstructionProposal } from './regionConstruction';
+import { createClassicRegionRules } from './classicRegionRules';
 import { getRegionByHexKey,
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
   type PoiKind, type WaterPoiKind,
@@ -9852,7 +9853,9 @@ export function App() {
     return map;
   }, [regions, candidateHexes]);
 
-  const createEditorRegionCommand = () => createRegionCommand(regionAttemptRules(), generationProgress, generationLog,
+  const createEditorRegionCommand = (classicClick = false) => createRegionCommand(
+    classicClick ? createClassicRegionRules(generationLog, __profiled, __profileHit) : regionAttemptRules(),
+    generationProgress, generationLog,
     (proposal, region) => {
       const reroll = pendingRegen?.options.mode === 'classic' ? pendingRegen.backup : undefined;
       if (!reroll?.fineRetainedPoiOwners?.length) return undefined;
@@ -10663,7 +10666,9 @@ export function App() {
       __profileBeginClick();
       const accepted = captureMap();
       if (options.mode !== 'mythic' || (options.targetSize ?? 12) > 5) setCoastNotice(null);
-      const outcome = createEditorRegionCommand().buildRegion({
+      // The ordinary Classic click and the Node entry use the same rule set.
+      // Rerolls and intermediate Mythic actions retain their existing rules.
+      const outcome = createEditorRegionCommand(clickGeneration !== undefined).buildRegion({
         accepted, checkpointGeneration: backup.map.generation, startingGeneration: clickGeneration,
         anchorHex, options, recoverSea: !kingdomJob, action: pendingRegen ? 'regenerate' : 'add',
         requireClassicCandidate: clickGeneration !== undefined

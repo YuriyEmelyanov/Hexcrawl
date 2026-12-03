@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createGenerationLogger} from '../src/generationDiagnostics.ts';
 import {emptyRiverFeatures} from '../src/manualRivers.ts';
-import {createClassicRegionCommand} from '../src/regionConstruction.ts';
+import {createClassicRegionCommand} from '../src/classicRegionCommand.ts';
 import {createRegionTrialProgress} from '../src/regionTrials.ts';
 import {createGenerationState, toponymSeedFor} from '../src/worldRandom.ts';
 import {createGenerationHarness} from './helpers/generation-harness.mjs';
@@ -45,29 +45,77 @@ test('standalone Classic command builds the first region and rejects an occupied
   assert.deepEqual(occupied, after);
 });
 
-test('standalone Classic continuation agrees with the editor on a map with existing rivers and authored notes', async () => {
+test('Classic click and direct command preserve a manually named point through two turns and reload', async () => {
   const editor = createGenerationHarness(42);
   const text = readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8');
   editor.injectFunction('readTextFile', async file => file.text);
   editor.setWindow({alert: message => assert.fail(message)});
   await editor.render().handleImportJson({target: {files: [{text}], value: 'fixture'}});
   editor.render().setGenCoastal('mainland');
-  const noteHex = editor.render().regions[0].hexes.at(-1);
-  editor.render().setSelectedHex(noteHex);
-  editor.render().changeNotesText(editor.geometry.hexKey(noteHex), 'Keep this note');
+
+  const original = editor.render().captureDocument().map;
+  const region = original.regions[0];
+  const hexKey = editor.geometry.hexKey;
+  const used = new Set([region.centerHex, ...region.pointsOfInterest].map(hexKey));
+  const site = region.hexes.find(hex => !used.has(hexKey(hex)) && !original.hexTerrainByKey.has(hexKey(hex)));
+  assert.ok(site, 'fixture has an unused dry hex');
+  const siteKey = hexKey(site);
+  const owner = `poi:${region.id}:${siteKey}`;
+  const name = {ru: 'Каменный дозор', en: 'Stone Watch'};
+  editor.render().setSelectedHex(site);
+  editor.render().setEditMode(true);
+  editor.render().setSelectedPoiKind('ruins');
+  editor.render().showNameTarget(owner);
+  editor.render().changeNameDraft(name.ru, editor.render().nameDraft);
+  editor.render().changeOtherNameDraft(name.en, editor.render().nameDraft);
+  assert.equal(editor.render().saveNameDraft(), true);
+  editor.render().changeNotesText(siteKey, 'Keep this note');
   editor.render().finishNotesGroup();
 
+  const states = [];
+  let direct = editor.render().captureDocument().map;
   for (const next of [{q: -1, r: 0}, {q: 1, r: 3}]) {
     const accepted = editor.render().captureDocument().map;
-    const before = comparableMap(accepted);
+    assert.deepEqual(comparableMap(direct), comparableMap(accepted));
+    const before = structuredClone(direct);
     const command = createClassicRegionCommand(createRegionTrialProgress(), log);
-    const result = command.buildRegion({accepted, anchorHex: next, options});
+    const result = command.buildRegion({accepted: direct, anchorHex: next, options});
     assert.equal(result.success, true);
-    assert.deepEqual(comparableMap(accepted), before);
-    assert.deepEqual(result.proposal.map.physicalGrid, accepted.physicalGrid);
+    assert.deepEqual(structuredClone(direct), before);
+    assert.deepEqual(result.proposal.map.physicalGrid, direct.physicalGrid);
+    direct = result.proposal.map;
+
     editor.render().generateAt(next);
-    assert.deepEqual(comparableMap(result.proposal.map), comparableMap(editor.render().captureDocument().map));
+    const after = editor.render().captureDocument().map;
+    assert.deepEqual(comparableMap(direct), comparableMap(after));
+    assert.deepEqual(structuredClone(after.editorNames[owner]), name);
+    assert.equal(after.regions.find(area => area.id === region.id).pointOfInterestKinds[siteKey], 'ruins');
+    assert.equal(after.gmNotesByHexKey[siteKey], 'Keep this note');
+    states.push(structuredClone(after));
   }
+
+  editor.render().undoMap();
+  assert.deepEqual(structuredClone(editor.render().captureDocument().map), states[0]);
+  const history = structuredClone([editor.render().undoHistory, editor.render().redoHistory]);
+  assert.equal(editor.render().generateAt({q: -1, r: 0}).reason, 'occupied_anchor');
+  assert.deepEqual(structuredClone(editor.render().captureDocument().map), states[0]);
+  assert.deepEqual(structuredClone([editor.render().undoHistory, editor.render().redoHistory]), history);
+  editor.render().redoMap();
+  assert.deepEqual(structuredClone(editor.render().captureDocument().map), states[1]);
+
+  const reloaded = createGenerationHarness(42);
+  reloaded.injectFunction('readTextFile', async file => file.text);
+  reloaded.setWindow({alert: message => assert.fail(message)});
+  await reloaded.render().handleImportJson({
+    target: {files: [{text: JSON.stringify(editor.render().createSaveData())}], value: 'export'}
+  });
+  reloaded.render().setGenCoastal('mainland');
+  assert.deepEqual(comparableMap(reloaded.render().captureDocument().map), comparableMap(states[1]));
+  const next = states[1].candidateHexes[0];
+  editor.render().generateAt(next);
+  reloaded.render().generateAt(next);
+  assert.equal(editor.render().regions.length, states[1].regions.length + 1);
+  assert.deepEqual(comparableMap(reloaded.render().captureDocument().map), comparableMap(editor.render().captureDocument().map));
 });
 
 test('Classic coast construction includes the same sea registry and counters as the editor', () => {
