@@ -1,0 +1,39 @@
+{
+  "task_id": "HX-BL-075",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "fixture_blob_sha": "6b1aed51aedbe33a56771fb86f92b51424d6fb17",
+  "acceptance": "RER-NAME-RSV-AC06",
+  "target": {
+    "region_id": 1,
+    "hex": {
+      "q": 0,
+      "r": 0
+    },
+    "registry_key": "settlement:1:0,0",
+    "editor_locator": "poi:1:0,0",
+    "base_name": {
+      "en": "Dirksburg",
+      "ru": "Дирксбург",
+      "kind": "settlement",
+      "model": "germanic",
+      "revision": 0
+    },
+    "synthetic_authored_overlay": {
+      "ru": "Старый причал",
+      "en": "Old Quay"
+    }
+  },
+  "source_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/src/App.tsx",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/test/manualRegions.test.mjs"
+  ],
+  "method": "Inspect exact export and established name resolution. Overlay is a suggested controlled input. Future reroll was not exercised.",
+  "owner_questions": [
+    "RER-NAME-Q01",
+    "RER-NAME-Q02",
+    "RER-NAME-Q03",
+    "RER-NAME-Q04"
+  ],
+  "score_delta": 0
+}
