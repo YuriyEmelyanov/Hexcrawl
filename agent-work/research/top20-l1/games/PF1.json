@@ -245,19 +245,26 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
-        "historical_evidence": {
-          "ref": "agent-work/research/audits/PF1-L1-2026-11-14.json#PF1-UC-002-L1",
-          "sha": null,
-          "model_reported_status": "partial",
-          "finding": "Ручной выбор/расширение — общая возможность; генерируются регионы с собственным размером, не подтверждена процедура одного следующего PF1-гекса.",
-          "scope": "unresolved_or_analogy",
-          "matching_prior_operation": null
+        "current_status": "partial",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-pf1-nexthex-040559.json",
+        "evidence_scope": "Exact current-main static contract.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial",
+        "components": {
+          "selected_start_anchor": "implemented",
+          "manual_initial_biome_after_creation": "implemented_non_atomic",
+          "selected_adjacent_candidate_anchor": "implemented",
+          "preserve_existing_snapshot_during_extension": "implemented",
+          "save_reopen_without_reroll": "implemented",
+          "atomic_start_hex_with_chosen_type": "not_implemented",
+          "exact_single_next_hex_generation": "not_implemented",
+          "pf1_direction_to_one_hex_profile": "not_implemented"
         },
-        "scope_of_status": "Exact published L1 operation; component evidence does not imply full PF1 profile"
+        "finding": "Product expands a multi-hex region/tract, not exactly one PF1 next hex; chosen start type is non-atomic."
       },
       "open_checks": [
-        "Выполнить указанные сценарии на точном опубликованном SHA. Историческая проверка считается только отдельным наблюдением."
+        "Повторить только при published one-hex preparation profile/import; next PF1 frontier is PF1-UC-003-L1."
       ],
       "disposition_reason": "Выбор стартового/следующего гекса и сохранность созданного — непосредственное создание карты; движение партии сюда не включено.",
       "requirement_readiness": "source_verified_operation_ready_for_model_review"
