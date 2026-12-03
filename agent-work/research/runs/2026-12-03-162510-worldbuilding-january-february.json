@@ -1,0 +1,101 @@
+{
+  "run_id": "2026-12-03-162510-worldbuilding-january-february",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — остаток января и посты февраля",
+  "base_sha": "cb34dfa1fef002edd0f46ae8ac4eb0cfb653f1c9",
+  "completed_at": "2026-12-03T16:49:36Z",
+  "last_successful_step": "Checked date bounds, archive ID sets, thematic and registry matches and context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm remaining UTC intervals bidirectionally",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "worldbuilding",
+        "month_utc": "2026-02",
+        "kind": "posts",
+        "from_epoch": 1771659000,
+        "to_epoch_exclusive": 1771661700,
+        "asc": 1,
+        "desc": null,
+        "errors": {
+          "desc": "curl: (28) Operation timed out after 10003 milliseconds with 0 bytes received"
+        },
+        "prior_archive_ids_not_reproduced": []
+      },
+      {
+        "community": "worldbuilding",
+        "month_utc": "2026-02",
+        "kind": "posts",
+        "from_epoch": 1771718400,
+        "to_epoch_exclusive": 1771721100,
+        "asc": null,
+        "desc": 6,
+        "errors": {
+          "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 10003 milliseconds with 0 bytes received",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Exact archive remainder remains open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-worldbuilding-january-february-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-worldbuilding-january-february.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-worldbuilding-january-february-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-worldbuilding-january-february.json",
+  "cell_changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 3641,
+      "new_ids": 0,
+      "open_epochs": []
+    },
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-02",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 3398,
+      "new_ids": 3398,
+      "open_epochs": [
+        {
+          "from_epoch": 1771659000,
+          "to_epoch_exclusive": 1771661700
+        },
+        {
+          "from_epoch": 1771718400,
+          "to_epoch_exclusive": 1771721100
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 221,
+    "annual_confirmed": 221,
+    "annual_conditional": 229,
+    "annual_delta": 0,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 67,
+    "registry_plus_owner_rows": 308,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": {
+    "subreddit": "Roll20",
+    "selection": "UTC June–July comments plus exact post windows."
+  },
+  "needs_owner_action": false
+}
