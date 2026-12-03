@@ -58,14 +58,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
-  "next_role": "programmer",
+  "current_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261203T200414Z-reviewer-HX070-noted-sea-loss.json",
+  "result_path": "agent-work/results/20261203T200414Z-programmer-HX070-noted-sea-loss.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "На PR529 применить ту же проверку существования гекса для заметки в прямой команде Classic. Повторить sea-pocket с заметкой и без неё, запустить Check, затем повторно проверить оба пакета.",
+  "next_step": "После зелёного Check на ce87d85 независимо повторить морской гекс с заметкой и без неё. При успехе перепроверить HX-BL-071 на этом же совмещённом SHA.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -166,17 +166,17 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "changes_requested",
+  "last_completed_stage": "awaiting_check",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T20:30:17Z",
+      "checked_at": "2026-12-03T20:31:05Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-03T20:30:42Z",
+      "checked_at": "2026-12-03T20:34:15Z",
       "is_enabled": true
     },
     "restoration_performed": false,
@@ -611,7 +611,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 525,
-  "last_material_result_path": "agent-work/results/20261203T200414Z-reviewer-HX070-noted-sea-loss.json",
+  "last_material_result_path": "agent-work/results/20261203T200414Z-programmer-HX070-noted-sea-loss.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -777,7 +777,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T20:30:42Z",
+  "updated_at": "2026-12-03T20:34:15Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -7804,7 +7804,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX070-noted-sea-loss-fix.json",
+  "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-programmer-HX070-noted-sea-loss-review.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23412,7 +23412,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-03T20:04:14Z",
-    "updated_at": "2026-12-03T20:30:42Z",
+    "updated_at": "2026-12-03T20:34:15Z",
     "stages": [
       {
         "task_id": "HX-BL-070",
@@ -23472,14 +23472,24 @@
         "result_ref": "agent-work/results/20261203T200414Z-reviewer-HX070-noted-sea-loss.json",
         "result_sha": "e9c449a41d56d58b73ba6eedaff97b2b78acb836",
         "handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX070-noted-sea-loss-fix.json"
+      },
+      {
+        "task_id": "HX-BL-070",
+        "role": "programmer",
+        "status": "awaiting_check",
+        "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+        "result_ref": "agent-work/results/20261203T200414Z-programmer-HX070-noted-sea-loss.json",
+        "result_sha": "c9f70d161093f11265a3d1e5af08eb3d1fb7d776",
+        "handoff_ref": "agent-work/handoffs/20261203T200414Z-programmer-HX070-noted-sea-loss-review.json"
       }
     ],
     "next": {
       "task_id": "HX-BL-070",
-      "role": "programmer",
-      "step": "На PR529 применить ту же проверку существования гекса для заметки в прямой команде Classic. Повторить sea-pocket с заметкой и без неё, запустить Check, затем повторно проверить оба пакета.",
-      "handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX070-noted-sea-loss-fix.json",
-      "head_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f"
+      "role": "reviewer",
+      "step": "После зелёного Check на ce87d85 независимо повторить морской гекс с заметкой и без неё. При успехе перепроверить HX-BL-071 на этом же совмещённом SHA.",
+      "handoff_ref": "agent-work/handoffs/20261203T200414Z-programmer-HX070-noted-sea-loss-review.json",
+      "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+      "awaiting": "exact_check"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
