@@ -358,7 +358,7 @@ export function getWaterPoiKindPool(context: 'sea' | BiomeLandType): WaterPoiKin
   return WATER_POI_KIND_ORDER;
 }
 
-function getRegionByHexKey(regions: Region[]): Map<string, Region> {
+export function getRegionByHexKey(regions: Region[]): Map<string, Region> {
   const result = new Map<string, Region>();
   for (const region of regions) {
     for (const hex of region.hexes) result.set(hexKey(hex), region);
