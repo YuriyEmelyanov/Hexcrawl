@@ -22782,146 +22782,57 @@
   },
   "research_agent": {
     "program_id": "HX-RSR-001",
+    "run_started_at": "2026-12-03T02:35:04.315Z",
+    "run_ended_at": "2026-12-03T03:18:22.999Z",
     "status": "completed_with_source_checkpoint",
-    "run_started_at_utc": "2026-12-03T01:25:53.162Z",
-    "completed_at_utc": "2026-12-03T02:09:38.353Z",
-    "branch": "agent-operations",
-    "stages": [
+    "completed_stages": [
       {
-        "stage": "reddit_r_dnd_gap15",
-        "status": "completed",
-        "records_screened": 19,
-        "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap15-012717.json",
-        "result_commit": "64669e4f",
-        "release_commit": "734b122c"
+        "run_id": "2026-12-03-reddit-dnd-gap18-reverse-024849",
+        "outcome": "r/DnD gap18 fully closed: 141/141 bidirectional overlap, 0 qualifying pairs; same-second pagination trap documented.",
+        "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-reverse-024849.json"
       },
       {
-        "stage": "reddit_r_dnd_gap16_initial",
-        "status": "checkpoint_source_timeout",
-        "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap16-013433.json",
-        "result_commit": "7171e6c",
-        "release_commit": "4b59b334"
-      },
-      {
-        "stage": "top20_awn_player_export",
-        "status": "completed_partial",
-        "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-export-013721.json",
-        "result_commit": "c0917c5",
-        "release_commit": "54c2a16"
-      },
-      {
-        "stage": "top20_awn_metric_grid",
-        "status": "completed_partial",
-        "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-metric-014217.json",
-        "result_commit": "38e1c343",
-        "release_commit": "a309c863"
-      },
-      {
-        "stage": "reddit_r_dnd_gap16_retry",
-        "status": "completed",
-        "records_screened": 26,
-        "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap16-013433.json",
-        "result_commit": "d36a571bc6f38d168cc7f11f766aa48bfac03fa8",
-        "release_commit": "68cc75cd2122660127d09b3ca4042f8b42f2d595"
-      },
-      {
-        "stage": "reddit_r_dnd_gap17",
-        "status": "completed",
-        "records_screened": 66,
-        "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap17-015625.json",
-        "result_commit": "70ac09e4d083373156745b4c49908984c9b9c7a9",
-        "release_commit": "f838d8558507fa7ae0efcb062d1062ad91ce70ff"
-      },
-      {
-        "stage": "reddit_r_dnd_gap18",
-        "status": "checkpoint_source_timeout",
-        "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-020035.json",
-        "result_commit": "712c175820b4e3ca37823327399081a14a92b378",
-        "release_commit": "be248b51f2e6911e432d26ba1774e131ce7251f4"
-      },
-      {
-        "stage": "top20_awn_structural_links",
-        "status": "completed_static_boundary_partial",
-        "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-structural-links-020231.json",
-        "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-structural-links-020231.json",
-        "result_commit": "147b30128b24379c689e7157e542d84589d4ea85",
-        "release_commit": "03e8632fd8797f3d4f0f6dabad6b92143134dd58"
+        "run_id": "2026-12-03-top20-l1-awn-no-enclave-030222",
+        "outcome": "AWN-obs-02 no-enclave JSON save/reopen passed: 0 settlements, ruins at 3,-2 and 7,-2, lake at 3,0.",
+        "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-no-enclave-030222.json"
       }
     ],
-    "outcome": {
-      "reddit": {
-        "closed_exact_windows": 3,
-        "unique_records_screened": 111,
-        "open_exact_windows_before": 38,
-        "open_exact_windows_after": 35,
-        "accepted_pair_delta": 0,
-        "annual_confirmed_pairs": 204,
-        "november_confirmed_pairs": 19,
-        "registry_entries": 298
-      },
-      "top20_l1": {
-        "AWN_export": "Guest live-view known-only JSON is verified; direct master-side pre-session allowlist export remains unverified; partial.",
-        "AWN_metric": "Native controls expose 1 mile and 5–6 miles, not independent 23×28/20×30 at 5 km; partial.",
-        "AWN_structural_links": "Native document schema has POI identity and hex notes but no typed enclave→water/resource relation; same-name W1/W2 cannot be structurally disambiguated. No-enclave case is schema-supported but runtime-unverified; partial."
-      }
-    },
     "checkpoint": {
-      "status": "partial_source_blocked",
-      "exact_window": "r/DnD 2026-11-18T23:09:28Z–2026-11-19T00:00:00Z",
-      "observed_error": "Timeout. Maybe slow down a bit",
-      "cause_status": "unknown",
-      "saved_reverse_ids": [
-        "19sug48bmnsn5",
-        "19sug47xfzjya",
-        "19sug32hv464i",
-        "19sug2jra1mpx",
-        "19sug13thap4x"
-      ],
-      "resume": "Retry forward limit=5 from after=1795043367 after archive cooldown, then reconcile the saved reverse boundary."
+      "run_id": "2026-12-03-reddit-dnd-gap19-retry-031312",
+      "outcome": "Saved and screened 14 forward rows in one 10-minute fragment; eight slices and reverse confirmation timed out; cursor and totals unchanged.",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-031312.json",
+      "source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json"
     },
-    "gate": {
-      "deadline_utc": "2026-12-03T02:25:53.162Z",
-      "checked_after_release_utc": "2026-12-03T02:08:22.346Z",
-      "remaining_minutes_approx": 17.5,
-      "minimum_for_next_stage_minutes": 20,
-      "next_stage_started": false
+    "totals": {
+      "strict_annual_author_tool_pairs": 204,
+      "november_author_tool_pairs": 19,
+      "verified_registry_total": 298,
+      "open_exact_dnd_windows": 34
     },
-    "automation_health": {
-      "research": {
-        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
-        "enabled": true,
-        "schedule_status": "active",
-        "next_run_time": "2026-12-03T04:30:00+03:00",
-        "recorded_run_status": "in_progress",
-        "note": "Schedule state is not proof of research completion."
-      },
-      "team": {
-        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-        "enabled": true,
-        "schedule_status": "active",
-        "next_run_time": "2026-12-03T05:00:00+03:00",
-        "recorded_run_status": "in_progress",
-        "note": "Schedule state is not proof of team-stage completion."
-      }
-    },
-    "foreign_claim_observed": {
-      "task_id": "HX-BL-069",
-      "role": "programmer",
-      "run_id": "2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4",
-      "stage": "PR528 VTT HTTPS synchronization repair",
-      "preserved": true
-    },
-    "execution": {
-      "research_claim_released": true,
-      "research_execution_idle": true,
-      "no_research_writing_processes": true
-    },
-    "rating_changed": false,
-    "score_changed": false,
-    "backlog_changed": false,
-    "main_changed": false,
+    "rating_or_score_changed": false,
+    "product_queue_changed": false,
+    "claims_released": true,
+    "state_ref": "agent-work/research/state.json",
+    "next_step": "Retry the saved failed r/DnD gap19 10-minute slices and reverse-confirm the 1795088232–1795088832 fragment; keep resume_after_epoch=1795084631 until same-second-safe closure.",
     "needs_owner_action": false,
-    "next": "Retry the exact r/DnD gap18 forward page after cooldown; retain AWN no-enclave runtime round-trip as the reserve Top20 L1 stage."
+    "automation_health": {
+      "checked_at": "2026-12-03T03:18:02.600Z",
+      "research_agent": {
+        "is_enabled": true,
+        "schedule_status": "active",
+        "recorded_status": "in_progress"
+      },
+      "main_team": {
+        "is_enabled": true,
+        "schedule_status": "active",
+        "last_recorded_status": "failed",
+        "observed_error": "There was a problem with your scheduled task.",
+        "cause_status": "unknown",
+        "requires_user_action": false
+      },
+      "note": "Automation state is recorded separately from research completion evidence."
+    },
+    "latest_written_last": true
   },
   "latest_HX_BL_078_inline_minimum_review": {
     "task_id": "HX-BL-078",
