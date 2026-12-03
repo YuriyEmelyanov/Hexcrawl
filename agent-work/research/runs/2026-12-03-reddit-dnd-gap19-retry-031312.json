@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap19-retry-031312",
+  "status": "checkpoint_source_blocked",
+  "stage": "r/DnD gap19 exact archive recovery retry",
+  "started_at": "2026-12-03T03:13:29.378Z",
+  "completed_at": "2026-12-03T03:16:43.579Z",
+  "branch": "agent-operations",
+  "last_successful_step": "Saved and screened 14 unique forward rows in 1795088232–1795088832; all are non-qualifying.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments API via browser",
+    "action": "bounded forward slices and reverse confirmation",
+    "safe_locator": "r/DnD comments 1795084632≤created_utc<1795089600"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": null,
+  "request_id": null,
+  "trace_id": null,
+  "cause_status": "unknown",
+  "stop_reason": "Repeated source timeout across eight of nine bounded slices and reverse confirmation; no unsafe cursor advance.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json",
+    "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-031312.json"
+  ],
+  "result": {
+    "fully_closed": false,
+    "saved_rows": 14,
+    "accepted_pairs": 0,
+    "totals_changed": false,
+    "cursor_advanced": false,
+    "source_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-031312-gap19-partial.json"
+  },
+  "exact_continuation": {
+    "resume_after_epoch": 1795084631,
+    "overlap_id": "19sv8jf3snznk",
+    "retry_failed_slices": [
+      {
+        "start_inclusive": 1795084632,
+        "end_exclusive": 1795085232,
+        "status": "timeout",
+        "row_count": 0
+      },
+      {
+        "start_inclusive": 1795085232,
+        "end_exclusive": 1795085832,
+        "status": "timeout",
+        "row_count": 0
+      },
+      {
+        "start_inclusive": 1795085832,
+        "end_exclusive": 1795086432,
+        "status": "timeout",
+        "row_count": 0
+      },
+      {
+        "start_inclusive": 1795086432,
+        "end_exclusive": 1795087032,
+        "status": "timeout",
+        "row_count": 0
+      },
+      {
+        "start_inclusive": 1795087032,
+        "end_exclusive": 1795087632,
+        "status": "timeout",
+        "row_count": 0
+      },
+      {
+        "start_inclusive": 1795087632,
+        "end_exclusive": 1795088232,
+        "status": "timeout",
+        "row_count": 0
+      },
+      {
+        "start_inclusive": 1795088832,
+        "end_exclusive": 1795089432,
+        "status": "timeout",
+        "row_count": 0
+      },
+      {
+        "start_inclusive": 1795089432,
+        "end_exclusive": 1795089600,
+        "status": "timeout",
+        "row_count": 0
+      }
+    ],
+    "reverse_confirm_saved_fragment": {
+      "after": 1795088231,
+      "before": 1795088832,
+      "required_ids": [
+        "19svb9p7bkugz",
+        "19svbeq3v3vb4",
+        "19svbf6le8aqp",
+        "19svbg9cxquzp",
+        "19svbgbgyo4ps",
+        "19svbgloe7wjn",
+        "19svbhcgosack",
+        "19svbhjtli1z9",
+        "19svbhn918d37",
+        "19svbi5d2qao5",
+        "19svbjlbagr0h",
+        "19svblqoc8vi9",
+        "19svbmltuo7vk",
+        "19svbnd7kuhb8"
+      ]
+    },
+    "same_second_rule": "Do not advance by timestamp from a partial page; recover all siblings sharing each boundary second."
+  },
+  "needs_owner_action": false
+}
