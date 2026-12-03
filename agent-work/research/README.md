@@ -904,3 +904,6 @@ Classic, размер Locality: 20 карт созданы, расширены �
 - Added 78 comments, screened all against 298 registry entries and thematic terms; two candidates were excluded: one hand-drawn non-hex atlas, one note-management workflow.
 - Pair delta 0; strict annual minimum remains 204 and November remains 19; registry remains 298.
 - r/worldbuilding is complete for November. Next: r/DnD exact window 2026-11-03T22:49:22Z..22:54:22Z with the successful query shape.
+
+<!-- 2026-12-03-reddit-dnd-gap16-retry-014545 -->
+- 2026-12-03T01:55:37.967Z — r/DnD exact gap 16 (2026-11-17T17:12:50Z–2026-11-17T17:30:00Z) closed with 26 identical bidirectional IDs; 0 candidates/accepted; annual 204, November 19, registry 298; 36 exact windows remain; next 2026-11-18T17:00:32Z–2026-11-18T17:10:55Z.
