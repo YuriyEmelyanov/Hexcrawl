@@ -543,10 +543,13 @@
     "action": "Назвать остров и сохранить его size/terrain/vitality на том же устойчивом islandId.",
     "inputs": "Контур острова; name; size; terrain; vitality.",
     "expected_output": "После save/reopen тот же контур имеет те же свойства у одного islandId.",
-    "current_status": "unknown",
-    "observed": "Region/sea names and terrain exist, but island identity is absent.",
+    "current_status": "partial",
+    "observed": "Геометрия сохраняется; имя и атрибуты не сохраняются как отдельный остров с islandId. Проверено на опубликованной версии.",
     "gap": "No object to own island-level name/size/terrain/vitality; region properties may not equal island properties.",
-    "completion_condition": "Verify exact island-level entity and structured fields; do not substitute region name/biome without one-island invariant."
+    "completion_condition": "Verify exact island-level entity and structured fields; do not substitute region name/biome without one-island invariant.",
+    "evidence_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-123441-si-l1-evidence.json",
+    "recheck_trigger": "Опубликованная поддержка устойчивого islandId и его собственных полей."
   },
   "updated_at": "2026-12-03T10:59:01Z",
   "latest_si_sea_route_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
@@ -559,5 +562,6 @@
   "latest_wwn_river_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json",
   "latest_wwn_large_water_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json",
   "latest_wwn_coast_sides_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-coast-sides-082555.json",
-  "latest_wwn_consolidated_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json"
+  "latest_wwn_consolidated_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json",
+  "latest_si_island_props_current_sha_ref": "agent-work/research/top20-l1/coverage/2026-12-03-123441-si-l1-evidence.json"
 }

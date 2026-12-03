@@ -287,8 +287,8 @@
       },
       "implementation": {
         "current_status": "partial",
-        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-island-props-034731.json",
+        "verified_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-123441-si-l1-evidence.json",
         "components": {
           "land_sea_geometry_and_coordinates": "implemented",
           "region_name_analogy": "implemented_not_island_owned",
@@ -302,7 +302,7 @@
         },
         "requirement_readiness": "ready",
         "implementation_readiness": "partial",
-        "finding": "Региональные аналоги сохраняются, но без stable islandId свойства не принадлежат одному острову; vitality отсутствует как структурное поле.",
+        "finding": "Подтверждено на опубликованной версии через штатные обработчики. Произвольный объект острова не переживает экспорт, имя island:* отклоняется. Имя существующего моря и геометрия сохраняются.",
         "previous_historical_evidence": {
           "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-003-L1-v2",
           "sha": null,
@@ -310,6 +310,10 @@
           "finding": "Имена регионов и основной биом сохраняются. Профиль острова с vitality и размером по оракулам не доказан.",
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": "PF2-RM-003-L1-v2"
+        },
+        "previous_runtime_pin": {
+          "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+          "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-island-props-034731.json"
         }
       },
       "open_checks": [
@@ -948,5 +952,6 @@
     "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-si-reconcile-035338.json",
     "completed_at": "2026-12-03T03:54:49.331Z",
     "reopen_rule": "Only published matching evidence or owner scope change."
-  }
+  },
+  "latest_island_props_current_sha_ref": "agent-work/research/top20-l1/coverage/2026-12-03-123441-si-l1-evidence.json"
 }
