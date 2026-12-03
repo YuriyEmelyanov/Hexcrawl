@@ -5691,7 +5691,7 @@
     "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-coverage.json",
     "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-gap20-segment1-partial-manifest.json",
-    "resume": "r/DnD 2026-11-19T12:54:23Z–18:00:00Z; keep after=1795092862 and overlap 19svenolrspr5; 85 IDs observed in first 30 minutes but completeness not proved.",
+    "resume": "r/DnD 2026-11-19T12:54:23Z–18:00:00Z; keep after=1795092862 and overlap 19svenolrspr5; retry with a source-stable partition scheme.",
     "observed_error": "Archive returned non-identical record sets for asc/desc and aligned/offset partitions despite zero request failures.",
     "cause_status": "unknown",
     "owner_action": false
@@ -5887,44 +5887,50 @@
     "owner_action": false
   },
   "run_summary": {
-    "status": "completed_with_reddit_source_blocker",
-    "overall_result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
-    "stages_saved": 14,
+    "status": "completed_with_reddit_source_inconsistency",
+    "overall_result_ref": "agent-work/research/runs/2026-12-03-research-041553-summary.json",
+    "stages_saved": 5,
     "reddit": {
-      "exact_slices_attempted": 17,
-      "successful_slices": 0,
-      "new_rows": 0,
-      "annual_strict_pairs": 204,
-      "november_pairs": 19,
-      "registry_total": 298,
-      "open_exact_windows": 34,
-      "safe_cursor_advance": false
+      "strict_annual_author_tool_pairs": 204,
+      "november_author_tool_pairs": 19,
+      "verified_registry_total": 298,
+      "open_exact_windows": 33,
+      "new_accepted_pairs": 0,
+      "next": {
+        "subreddit": "DnD",
+        "start_inclusive": "2026-11-19T12:54:23Z",
+        "end_exclusive": "2026-11-19T18:00:00Z",
+        "resume_after_epoch": 1795092862,
+        "overlap_ids": [
+          "19svenolrspr5"
+        ]
+      }
     },
     "top20_l1": {
-      "complete_game_corpora": [
-        "SI",
-        "AWN",
-        "VAARN",
-        "BSH"
+      "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "operations_closed": [
+        "AWN-REGION-L1-004",
+        "PF1-UC-003-L1",
+        "PF1-UC-004-L1"
       ],
-      "keep_L1_operations": 25,
-      "partial": 20,
-      "not_implemented": 5,
-      "unknown": 0,
-      "pf1_operation": "PF1-UC-002-L1",
-      "pf1_status": "partial",
-      "next_pf1_operation": "PF1-UC-003-L1"
+      "not_implemented_components": [
+        "AWN master pre-session known-place allowlist export",
+        "PF1 first terrain d20 profile",
+        "PF1 independent second element d20 profile"
+      ]
+    },
+    "final_gate": {
+      "checked_at": "2026-12-03T04:57:25.477Z",
+      "deadline_at": "2026-12-03T05:15:53.285Z",
+      "remaining_minutes": 18.463466666666665,
+      "start_next": false,
+      "rule": "strictly more than 20 minutes required"
     },
     "rating_changed": false,
     "method_changed": false,
     "score_changed": false,
     "backlog_changed": false,
-    "product_changed": false,
-    "final_gate": {
-      "checked_at": "2026-12-03T04:08:33.934Z",
-      "remaining_minutes": 17.818583333333333,
-      "start_next": false
-    }
+    "product_changed": false
   },
   "needs_owner_action": false,
   "observed_error": "Timeout. Maybe slow down a bit",
@@ -5957,7 +5963,7 @@
     "status": "idle",
     "execution_running": false,
     "no_writing_processes_running": true,
-    "updated_at": "2026-12-03T04:56:03.844Z",
+    "updated_at": "2026-12-03T04:57:25.477Z",
     "own_claims_released": true
   },
   "latest_top20_l1_awn_structural_link_audit": {
@@ -6036,12 +6042,12 @@
     "updated_at": "2026-12-03T03:46:03.336Z"
   },
   "overall_run_summary": {
-    "run_id": "2026-12-03-research-032623-summary",
-    "status": "completed_with_reddit_source_blocker",
-    "result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
-    "started_at": "2026-12-03T03:26:23.049Z",
-    "completed_at": "2026-12-03T04:09:42.021Z",
-    "stop_reason": "time_gate_reached_after_released_pf1_stage"
+    "run_id": "2026-12-03-research-041553-summary",
+    "status": "completed_with_reddit_source_inconsistency",
+    "result_ref": "agent-work/research/runs/2026-12-03-research-041553-summary.json",
+    "started_at": "2026-12-03T04:15:53.285Z",
+    "completed_at": "2026-12-03T04:57:25.477Z",
+    "stop_reason": "time_gate_reached_after_fifth_released_stage"
   },
   "latest_reddit_exact_gap": {
     "run_id": "2026-12-03-reddit-dnd-gap19-retry-041553",
