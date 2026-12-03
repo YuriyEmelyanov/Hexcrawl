@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "head_sha": "bd9378f7afee48aa45859d60a21cfc7b8dc29648",
+  "tree_sha": "77777d37325f84cd863806b5b031fea99cabb950",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "files": [
+    {
+      "path": "src/App.tsx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "bdfb40df16316c572339687a9bfe08217d7e74ba"
+    },
+    {
+      "path": "src/regionGrowth.ts",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "f2769be3a3bb54439df7640027558655ac8837e9"
+    },
+    {
+      "path": "docs/region-generation.md",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "0282aafebd8de02d61ae3ea64491e4d70768aea4"
+    },
+    {
+      "path": "test/generationDiagnostics.test.mjs",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "3cd1ba2585de11a43667caa5a284afd68ec19c89"
+    },
+    {
+      "path": "test/helpers/generation-harness.mjs",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "723d740331c613367e511df6346b9000a92115a6"
+    }
+  ],
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "passed": 30,
+      "failed": 0,
+      "log": "✔ diagnostics default off; detailed logging does not change generation or randomness (1967.455874ms)\n✔ exhausted attempts produce one contextual summary and no debug stream (22.183752ms)\n✔ incompatible coastal endpoints exhaust retries before creating a tract (68.178202ms)\n✔ late tract failure only reports programming error; diagnostic survives later actions (26.499917ms)\n✔ last rejection records lake reentry rather than a stale earlier river failure (184.291426ms)\n✔ the first Classic click uses the same seeded region outline as a direct Node call (607.846352ms)\n✔ a stale occupied Classic candidate preserves the map, RNG and both history branches (5672.748288ms)\n✔ kingdom quotas, d12 sizes, save, classic extension and atomic undo (17836.673936ms)\n✔ classic to mythic, second kingdom and regeneration preserve earlier regions (32892.894934ms)\n✔ late exception rolls back entire kingdom (119.024722ms)\n✔ nearest free rectangle and disjoint territory (1.264349ms)\n✔ first settled region starts at the rectangle center, including its throne (3808.452076ms)\n✔ Mythic growth fills an enclosed pocket even when the target is already reached (13.607555ms)\n✔ real Mythic handler absorbs a pocket beyond the roll and undo restores it (642.07172ms)\n✔ unchanged old source is checked when new land closes its frontier (919.257339ms)\n✔ unchanged old mouth is checked when new land closes its frontier (76.604666ms)\n✔ RIV-017 closed mouth prefers reachable unexplored land to a new lake (32.409987ms)\n✔ RIV-017 real Mythic tract retains an open upper river instead of inventing an inland source (80.27963ms)\n✔ closed source F=1 has a valid real terminus and keeps old flow (33.306273ms)\n✔ closed source F=3 has a valid real terminus and keeps old flow (38.396277ms)\n✔ closed source F=5 has a valid real terminus and keeps old flow (34.175866ms)\n✔ closed mouth F=1 has a valid real terminus and keeps old flow (33.956816ms)\n✔ closed mouth F=3 has a valid real terminus and keeps old flow (35.33087ms)\n✔ closed mouth F=5 has a valid real terminus and keeps old flow (70.00935ms)\n✔ closed mouth is extended to reachable sea, without changing old edges (30.914808ms)\n✔ real tract handler closes a mouth; save/undo/recovery retain old map and history (49.549901ms)\n✔ insufficient source lake area is an atomic expected rejection, never a broken success (98.490066ms)\n✔ incoming river can finish in another river without changing either old channel (37.056642ms)\n✔ RIV-015/017 real Mythic tract joins compatible incoming and outgoing rivers before making a lake (47.452958ms)\n✔ closing several mouths handles every river, not just the lowest ID (39.462572ms)\nℹ tests 30\nℹ suites 0\nℹ pass 30\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58720.767938"
+    },
+    "browser": {
+      "ordinary": {
+        "clicks": 19,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 6
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      },
+      "first_outline": {
+        "browser": true,
+        "worker": "same module directly invoked in Node",
+        "seed": 42,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "targetSize": 9,
+        "outline": [
+          {
+            "q": 0,
+            "r": 0
+          },
+          {
+            "q": 0,
+            "r": 1
+          },
+          {
+            "q": -1,
+            "r": 1
+          },
+          {
+            "q": 1,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": 2
+          },
+          {
+            "q": 0,
+            "r": -1
+          },
+          {
+            "q": 2,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": -1
+          },
+          {
+            "q": -2,
+            "r": 2
+          }
+        ],
+        "actual": [
+          {
+            "q": 0,
+            "r": 0
+          },
+          {
+            "q": 0,
+            "r": 1
+          },
+          {
+            "q": -1,
+            "r": 1
+          },
+          {
+            "q": 1,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": 2
+          },
+          {
+            "q": 0,
+            "r": -1
+          },
+          {
+            "q": 2,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": -1
+          },
+          {
+            "q": -2,
+            "r": 2
+          }
+        ],
+        "undoRedo": true
+      }
+    },
+    "github": [
+      {
+        "id": 47001372279,
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47001372279"
+      },
+      {
+        "id": 47001372280,
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47001372280"
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "bd9378f7afee48aa45859d60a21cfc7b8dc29648",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "generationDiagnostics",
+    "scenario": "Сравнение реального первого контура и чистого Node, повторный устаревший запрос и сохранность карты/RNG/Undo/Redo.",
+    "reuse_or_new_reason": "Прежний набор проверял диагностику; два сценария расширяют этот набор контрактами CORE02 без создания новой инфраструктуры."
+  },
+  "stale_request": {
+    "base": {
+      "before": {
+        "count": 7,
+        "rng": {
+          "geography": 1786108055,
+          "poi": 3910530771
+        },
+        "mapHash": "34f6b4c713b88df89b6cb1e3923183e74e893c9255597dea0ee1da3c95247bbe",
+        "undo": 2,
+        "redo": 1
+      },
+      "after": {
+        "count": 8,
+        "rng": {
+          "geography": 883354997,
+          "poi": 119516751
+        },
+        "mapHash": "67730416d3407415b1e0960f5c6cbf529b3c658ab9103f24b8c97a55cfe87d80",
+        "undo": 3,
+        "redo": 0
+      },
+      "result": null,
+      "afterRedo": {
+        "count": 8,
+        "rng": {
+          "geography": 883354997,
+          "poi": 119516751
+        },
+        "mapHash": "67730416d3407415b1e0960f5c6cbf529b3c658ab9103f24b8c97a55cfe87d80",
+        "undo": 3,
+        "redo": 0
+      }
+    },
+    "checkpoint": {
+      "before": {
+        "count": 7,
+        "rng": {
+          "geography": 1786108055,
+          "poi": 3910530771
+        },
+        "mapHash": "34f6b4c713b88df89b6cb1e3923183e74e893c9255597dea0ee1da3c95247bbe",
+        "undo": 2,
+        "redo": 1
+      },
+      "after": {
+        "count": 7,
+        "rng": {
+          "geography": 1786108055,
+          "poi": 3910530771
+        },
+        "mapHash": "34f6b4c713b88df89b6cb1e3923183e74e893c9255597dea0ee1da3c95247bbe",
+        "undo": 2,
+        "redo": 1
+      },
+      "result": {
+        "success": false,
+        "reason": "occupied_anchor"
+      },
+      "afterRedo": {
+        "count": 8,
+        "rng": {
+          "geography": 2098237740,
+          "poi": 119516751
+        },
+        "mapHash": "e57eccf952541289df4e1816050100736975686c8ccb1ded2ed201d15365bf92",
+        "undo": 3,
+        "redo": 0
+      }
+    }
+  },
+  "criteria": {
+    "CORE02-AC01": "Контур совпал; полный документ ещё не возвращается прямым вызовом.",
+    "CORE02-AC03": "Занятая клетка отклоняется, сохранены оба потока и Undo/Redo. Полный отказ географической команды остаётся на окончательную приёмку."
+  }
+}

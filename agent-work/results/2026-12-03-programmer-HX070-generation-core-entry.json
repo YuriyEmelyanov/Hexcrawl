@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "stage": "CORE-02 deterministic generation request and geometry",
+  "run_id": "2026-12-03-programmer-HX070-generation-core-entry",
+  "min": 30,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "handoff": "agent-work/handoffs/2026-12-02-analyst-HX070-classic-region-F1-programmer.json",
+  "generation": 1663,
+  "acquired_at": "2026-12-03T00:07:50.337Z",
+  "heartbeat_at": "2026-12-03T00:07:50.337Z",
+  "dispatch_started_at": "2026-12-03T00:04:18Z",
+  "claim_ref": "agent-work/claims/2026-12-03-programmer-HX070-generation-core-entry.json",
+  "status": "completed",
+  "execution_running": false,
+  "stage_status": "implementation_checkpoint",
+  "head_sha": "bd9378f7afee48aa45859d60a21cfc7b8dc29648",
+  "pr": 529,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
+  "outcome": "Контур первого региона из 9 гексов совпал между реальным браузером и Node.js 24. Запрос к уже занятому гексу отклоняется до изменения карты, RNG и истории, Redo восстанавливает ожидаемый восьмой регион. Выделены обычный рост и рост урочища. Полный принятый документ ещё готовится в App.",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "passed": 30,
+      "failed": 0,
+      "log": "✔ diagnostics default off; detailed logging does not change generation or randomness (1967.455874ms)\n✔ exhausted attempts produce one contextual summary and no debug stream (22.183752ms)\n✔ incompatible coastal endpoints exhaust retries before creating a tract (68.178202ms)\n✔ late tract failure only reports programming error; diagnostic survives later actions (26.499917ms)\n✔ last rejection records lake reentry rather than a stale earlier river failure (184.291426ms)\n✔ the first Classic click uses the same seeded region outline as a direct Node call (607.846352ms)\n✔ a stale occupied Classic candidate preserves the map, RNG and both history branches (5672.748288ms)\n✔ kingdom quotas, d12 sizes, save, classic extension and atomic undo (17836.673936ms)\n✔ classic to mythic, second kingdom and regeneration preserve earlier regions (32892.894934ms)\n✔ late exception rolls back entire kingdom (119.024722ms)\n✔ nearest free rectangle and disjoint territory (1.264349ms)\n✔ first settled region starts at the rectangle center, including its throne (3808.452076ms)\n✔ Mythic growth fills an enclosed pocket even when the target is already reached (13.607555ms)\n✔ real Mythic handler absorbs a pocket beyond the roll and undo restores it (642.07172ms)\n✔ unchanged old source is checked when new land closes its frontier (919.257339ms)\n✔ unchanged old mouth is checked when new land closes its frontier (76.604666ms)\n✔ RIV-017 closed mouth prefers reachable unexplored land to a new lake (32.409987ms)\n✔ RIV-017 real Mythic tract retains an open upper river instead of inventing an inland source (80.27963ms)\n✔ closed source F=1 has a valid real terminus and keeps old flow (33.306273ms)\n✔ closed source F=3 has a valid real terminus and keeps old flow (38.396277ms)\n✔ closed source F=5 has a valid real terminus and keeps old flow (34.175866ms)\n✔ closed mouth F=1 has a valid real terminus and keeps old flow (33.956816ms)\n✔ closed mouth F=3 has a valid real terminus and keeps old flow (35.33087ms)\n✔ closed mouth F=5 has a valid real terminus and keeps old flow (70.00935ms)\n✔ closed mouth is extended to reachable sea, without changing old edges (30.914808ms)\n✔ real tract handler closes a mouth; save/undo/recovery retain old map and history (49.549901ms)\n✔ insufficient source lake area is an atomic expected rejection, never a broken success (98.490066ms)\n✔ incoming river can finish in another river without changing either old channel (37.056642ms)\n✔ RIV-015/017 real Mythic tract joins compatible incoming and outgoing rivers before making a lake (47.452958ms)\n✔ closing several mouths handles every river, not just the lowest ID (39.462572ms)\nℹ tests 30\nℹ suites 0\nℹ pass 30\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58720.767938"
+    },
+    "browser": {
+      "ordinary": {
+        "clicks": 19,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 6
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      },
+      "first_outline": {
+        "browser": true,
+        "worker": "same module directly invoked in Node",
+        "seed": 42,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "targetSize": 9,
+        "outline": [
+          {
+            "q": 0,
+            "r": 0
+          },
+          {
+            "q": 0,
+            "r": 1
+          },
+          {
+            "q": -1,
+            "r": 1
+          },
+          {
+            "q": 1,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": 2
+          },
+          {
+            "q": 0,
+            "r": -1
+          },
+          {
+            "q": 2,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": -1
+          },
+          {
+            "q": -2,
+            "r": 2
+          }
+        ],
+        "actual": [
+          {
+            "q": 0,
+            "r": 0
+          },
+          {
+            "q": 0,
+            "r": 1
+          },
+          {
+            "q": -1,
+            "r": 1
+          },
+          {
+            "q": 1,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": 2
+          },
+          {
+            "q": 0,
+            "r": -1
+          },
+          {
+            "q": 2,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": -1
+          },
+          {
+            "q": -2,
+            "r": 2
+          }
+        ],
+        "undoRedo": true
+      }
+    },
+    "github": [
+      {
+        "id": 47001372279,
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47001372279"
+      },
+      {
+        "id": 47001372280,
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47001372280"
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "bd9378f7afee48aa45859d60a21cfc7b8dc29648",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "generationDiagnostics",
+    "scenario": "Сравнение реального первого контура и чистого Node, повторный устаревший запрос и сохранность карты/RNG/Undo/Redo.",
+    "reuse_or_new_reason": "Прежний набор проверял диагностику; два сценария расширяют этот набор контрактами CORE02 без создания новой инфраструктуры."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/bd9378f/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-070/core02-F1/bd9378f/README.md",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T00:07:47.988Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T00:13:51.609Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "programmer",
+    "step": "После обязательных проверок черновика PR №529 на SHA bd9378f7afee48aa45859d60a21cfc7b8dc29648 отделить подготовку полного принятого документа региона для общего вызова редактора и Node.js. В первом сквозном ходе сравнить биомы, названия, воду, дороги, переправы, кандидаты, счётчики и RNG по CORE02-AC01.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-generation-core-entry-complete-command.json"
+  }
+}
