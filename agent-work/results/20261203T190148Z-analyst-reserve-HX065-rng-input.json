@@ -1,0 +1,39 @@
+{
+  "task_id": "HX-BL-065",
+  "role": "business_analyst",
+  "run_id": "20261203T190148Z-analyst-reserve-HX065-rng-input",
+  "claim_ref": "agent-work/claims/20261203T190148Z-analyst-reserve-HX065-rng-input.json",
+  "completed_at": "2026-12-03T19:19:56Z",
+  "status": "reserve_draft_updated",
+  "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX065-rng-input.json",
+  "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
+  "draft_blob_sha": "591860e3618c093fc670cb9951c967a70d906e13",
+  "draft_git_commit": "a0f755227ed818c4725e6badc96919593110ff9e",
+  "reserve_revision": "R6",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T19:19:01Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T19:19:56Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "role_selection_reason": "Exact combined Check pending and other ready work absent. HX-BL-065 already authorized with an independent evidence preparation section.",
+  "added": "Формат контрольного хода с точным SHA, исходными RNG, значением меню, целевым и фактическим размером, контрольными JSON и сравнением устьев. Исторический targetSize 9 и штатная категория разведены по воспроизводимости.",
+  "sources": [
+    "agent-work/results/20261203T190148Z-programmer-HX070-contract-fixes.json",
+    "agent-work/results/20261203T190148Z-reviewer-HX070-7afc86e.json",
+    "agent-work/evidence/HX-BL-065/2026-12-02-seed44-ui-inputs.json"
+  ],
+  "owner_question_unchanged": "DELTA-AUTO-Q01",
+  "tests_or_measurements_run": 0,
+  "no_writing_processes_running": true,
+  "next_step": "Закрепить R6 в штатной проверке после DELTA-AUTO-Q01; прежний маршрут ожидания решения сохранён."
+}
