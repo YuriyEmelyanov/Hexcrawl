@@ -1,0 +1,64 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "model_version": "1.3-rc8",
+  "level": "L1",
+  "status": "preliminary_assessment",
+  "reviewed_sha": "52346462e21decc798f937b9b6efa231371c6782",
+  "dependency_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "published_baseline_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "release_sha": null,
+  "criterion_id": "S01-C03",
+  "score_rule": "agent-work/score/rules/S01-C03.md",
+  "criterion": {
+    "grade_before": "partial",
+    "grade_after": "partial",
+    "accepted_weight_before": 73.75,
+    "accepted_weight_after": 77.5,
+    "maximum_weight": 85,
+    "points_before": 12.854030501089325,
+    "points_after": 13.507625272331156,
+    "delta": 0.6535947712418301
+  },
+  "rows": [
+    {
+      "criterion_id": "S01-C03",
+      "row_id": "WAT-02",
+      "scenario": "Великое озеро с островами",
+      "grade_before": "unsupported",
+      "grade_after": "complete",
+      "row_share_before": 0,
+      "row_share_after": 0.25,
+      "points_before": 0,
+      "points_after": 0.6535947712418301,
+      "delta": 0.6535947712418301
+    },
+    {
+      "criterion_id": "S01-C03",
+      "row_id": "WAT-06",
+      "grade_before": "complete",
+      "grade_after": "complete",
+      "points_before": 1.7429193899782136,
+      "points_after": 1.7429193899782136,
+      "delta": 0
+    }
+  ],
+  "level_points": {
+    "before": 214.86468985395254,
+    "conditional_after": 215.51828462519438,
+    "delta": 0.6535947712418301,
+    "current": 214.86468985395254
+  },
+  "method": "30 × 1000 ÷ 2025 × 15 ÷ 85 × 0.25. The scenario has a separate quarter of WAT-02. Current L1 already contains the manual-island quarter. PR 531 sea scenarios are outside this assessment.",
+  "evidence": [
+    "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/independent-runtime.json",
+    "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/lake-identity.json",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47133769445"
+  ],
+  "limitations": [
+    "Full product points are applied by reviewer after exact verified publication. Current package depends on exact PR531 base.",
+    "Separate private owner acceptance and explicit release authorization are pending.",
+    "Opaque new VTT source UUIDs are separate across fresh independent maps; existing IDs and document roundtrips are exact."
+  ],
+  "score_update_status": "pending_publication"
+}
