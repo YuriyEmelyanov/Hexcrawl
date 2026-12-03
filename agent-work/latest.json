@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После Check на d0c2eb99 использовать штатный выбор сохраняемого озера и подтверждение потерь при слиянии нескольких ID. Затем проверить касание углом, тесный контур и верхний размер.",
+  "next_step": "Устранить подтверждённый конфликт PR №529 с main и восстановить GitHub Check. Затем закончить автономный ход Classic.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 2.074074074074074,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-068",
+  "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T11:07:53.900Z",
+      "checked_at": "2026-12-03T11:15:11.507Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T11:14:25.039Z",
+      "checked_at": "2026-12-03T11:25:56.505Z",
       "is_enabled": true,
       "error": null
     },
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-F1-110503.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX068-lake-merge-110503.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-coastal-base-sync-100154-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-features-080435-continue.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23433,24 +23433,31 @@
         "role": "reviewer",
         "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-F1-110503.json",
         "result_sha": "fa9ea3626595bb6607daf3038016ee02a568e472"
+      },
+      {
+        "task_id": "HX-BL-068",
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX068-lake-merge-110503.json",
+        "result_sha": "5fe0f6e07397edc2004422c7f2d51bff5939d1e6"
       }
     ],
     "next": {
-      "task_id": "HX-BL-068",
+      "task_id": "HX-BL-070",
       "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-coastal-base-sync-100154-continue.json",
-      "step": "После Check на d0c2eb99 использовать штатный выбор сохраняемого озера и подтверждение потерь при слиянии нескольких ID. Затем проверить касание углом, тесный контур и верхний размер.",
-      "pr": 532
+      "pr": 529,
+      "head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-features-080435-continue.json",
+      "step": "Устранить подтверждённый конфликт PR №529 с main и восстановить GitHub Check. Затем закончить автономный ход Classic."
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T11:07:53.900Z",
+        "checked_at": "2026-12-03T11:15:11.507Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T11:14:25.039Z",
+        "checked_at": "2026-12-03T11:25:56.505Z",
         "is_enabled": true,
         "error": null
       },
@@ -23866,25 +23873,5 @@
     "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923",
     "next_role": "reviewer",
     "release_authorized": false
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-068",
-    "role": "programmer",
-    "stage_id": "GREAT-LAKE-F1-lake-identity",
-    "run_id": "2026-12-03-programmer-HX068-lake-merge-110503",
-    "branch": "agent/hx068-great-lake-f1",
-    "base_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
-    "head_sha": "d0c2eb99b079d2f9e8c211f5c8adbd755db27a20",
-    "pr": 532,
-    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX068-coastal-base-sync-100154-continue.json",
-    "scope": "Объединение нескольких существующих озёр с выбором сохраняемого ID и подтверждением потерь в штатном редакторе, без изменений карты до подтверждения.",
-    "generation": 2010,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX068-lake-merge-110503.json",
-    "started_at": "2026-12-03T11:15:16.564Z",
-    "acquired_at": "2026-12-03T11:15:16.564Z",
-    "heartbeat_at": "2026-12-03T11:15:16.564Z",
-    "dispatch_started_at": "2026-12-03T11:05:03Z",
-    "status": "active",
-    "execution_running": true
   }
 }
