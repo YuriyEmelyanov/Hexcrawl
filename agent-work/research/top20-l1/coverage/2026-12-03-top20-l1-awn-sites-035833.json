@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-sites-035833",
+  "status": "completed_whole_corpus_reconciliation",
+  "started_at": "2026-12-03T03:59:07.494Z",
+  "completed_at": "2026-12-03T04:00:09.780Z",
+  "game_id": "AWN",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "scope": {
+    "included": "AWN-REGION-L1-001/002/003 exact-current static checks plus reconciliation of all seven keep_L1 rows.",
+    "excluded": "AWN-obs-03 retained as out_of_scope; no source rescan and no L2 inference."
+  },
+  "selection": {
+    "chosen": "AWN site preparation corpus and full keep_L1 reconciliation",
+    "why": "Three remaining rows had only old-SHA runtime; their shared POI schema can be checked together, then the whole game can be closed without micro-fragments.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Same archive Timeout; safe cursor unchanged."
+      },
+      {
+        "task": "Start VAARN",
+        "not_chosen": "AWN create-rank 13 is immediately above VAARN and can be closed completely now."
+      }
+    ]
+  },
+  "operational_requirements": [
+    {
+      "operation_id": "AWN-REGION-L1-001",
+      "source_locator": "с. 145, Placing Major Ruins",
+      "action": "Отметить центры крупных поселений/комплекс, необязательный пригород не наносить; действующий город может быть будущей руиной.",
+      "inputs": {
+        "hexes": "q/r",
+        "name": "string",
+        "place_kind": "product vocabulary",
+        "future_ruin_status": "current_city|ruin_candidate"
+      },
+      "exact_output": "Selected centers/complex keep address/name/type; skipped suburb stays empty; city status is distinct from creating an enclave.",
+      "acceptance": "A/B ruins and D complex persist; C empty; future-ruin E remains current city without new enclave.",
+      "verdict": {
+        "status": "partial",
+        "components": {
+          "addressed_named_pois": "implemented",
+          "multiple_distinct_hexes": "implemented",
+          "skip_unselected_suburb": "implemented_manual_behavior",
+          "adding_poi_does_not_create_enclave": "implemented",
+          "generic_major_complex_type": "partial_product_vocabulary",
+          "future_ruin_status_on_current_city": "not_implemented"
+        },
+        "reason": "Address/name/type are supported, but current-city→future-ruin is not structured."
+      }
+    },
+    {
+      "operation_id": "AWN-REGION-L1-002",
+      "source_locator": "с. 152 и 249, Stocking a Hex Map With Sites",
+      "action": "Для выбранных гексов применить d6 либо вручную выбрать около трети адресов.",
+      "inputs": {
+        "roll": "d6 1–6 per selected hex",
+        "hit": "1–2",
+        "miss": "3–6",
+        "manual_density": "about one third",
+        "example": "12 of 36"
+      },
+      "exact_output": "Only hit/selected addresses gain sites; miss/unselected remain empty; existing POI persist.",
+      "acceptance": "Rolls 1,2,3,6 on A–D create only A/B; manual 12/36 creates exactly selected 12.",
+      "verdict": {
+        "status": "partial",
+        "components": {
+          "manual_addressed_site_placement": "implemented",
+          "manual_leave_unselected_empty": "implemented",
+          "automatic_d6_1_2_resolution": "not_implemented",
+          "structured_roll_provenance": "not_implemented",
+          "one_third_density_profile": "not_implemented",
+          "six_by_six_preparation_profile": "not_implemented",
+          "negative_roll_preserves_existing_poi": "not_implemented_as_rule_engine"
+        },
+        "reason": "Manual outcome is possible; AWN resolution/density profile is absent."
+      }
+    },
+    {
+      "operation_id": "AWN-REGION-L1-003",
+      "source_locator": "с. 153 и 172, Encounter Site Features d100",
+      "action": "Задать адрес и имя; выбрать feature вручную либо разрешить d100.",
+      "inputs": {
+        "hex": "q/r",
+        "name": "string",
+        "roll": "d100 1–100",
+        "feature": "Encounter Site Features result"
+      },
+      "exact_output": "Address/name/exact feature and provenance persist; empty neighbor stays empty.",
+      "acceptance": "d100=57 at 4/-2 restores Mine and roll provenance; manual Farm at 5/-2 persists; neighbor remains empty.",
+      "verdict": {
+        "status": "partial",
+        "components": {
+          "addressed_authored_name": "implemented",
+          "product_vocab_feature_type": "implemented",
+          "manual_leave_neighbor_empty": "implemented",
+          "awn_d100_table_resolution": "not_implemented",
+          "structured_d100_roll_provenance": "not_implemented",
+          "arbitrary_awn_feature_type": "not_implemented"
+        },
+        "reason": "Product POI can approximate Mine/Farm via its vocabulary, but exact AWN table resolution/provenance is absent; a note is not structural evidence."
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "src/manualPois.ts",
+      "sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "lines": "7–10, 18–20, 39–71, 80–149",
+      "finding": "POI имеют q/r locator, product type и authored name; точечные операции не создают анклав или соседние POI."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "170–207, 420–467",
+      "finding": "Typed land/water POI vocabulary exists; exact AWN ruin-state and Encounter Site Features d100 schema absent."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "107–121, 149–163, 218–219",
+      "finding": "POI addresses/types/names round-trip are validated; AWN d6 density/d100 result/provenance fields are absent."
+    },
+    {
+      "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+      "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "finding": "Old-SHA runtime confirmed manual addressed placement; supporting only, not current-SHA evidence."
+    }
+  ],
+  "counts": {
+    "keep_L1_operations": 7,
+    "partial": 7,
+    "implemented": 0,
+    "not_implemented": 0,
+    "unknown": 0,
+    "out_of_scope_operations": 1
+  },
+  "matrix": [
+    {
+      "operation_id": "AWN-obs-01",
+      "status": "partial",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json",
+      "key_gap": "5 km/hex convention and independent rows/columns profile."
+    },
+    {
+      "operation_id": "AWN-obs-02",
+      "status": "partial",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-structural-links-020231.json",
+      "key_gap": "typed enclave→specific water/resource relation."
+    },
+    {
+      "operation_id": "AWN-obs-04",
+      "status": "partial",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-extend-035540.json",
+      "key_gap": "AWN 3–4, 6×6, width-3 and 1–2 ruin preparation profiles."
+    },
+    {
+      "operation_id": "AWN-REGION-L1-001",
+      "status": "partial",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-sites-035833.json#AWN-REGION-L1-001",
+      "key_gap": "Address/name/type are supported, but current-city→future-ruin is not structured."
+    },
+    {
+      "operation_id": "AWN-REGION-L1-002",
+      "status": "partial",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-sites-035833.json#AWN-REGION-L1-002",
+      "key_gap": "Manual outcome is possible; AWN resolution/density profile is absent."
+    },
+    {
+      "operation_id": "AWN-REGION-L1-003",
+      "status": "partial",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-sites-035833.json#AWN-REGION-L1-003",
+      "key_gap": "Product POI can approximate Mine/Farm via its vocabulary, but exact AWN table resolution/provenance is absent; a note is not structural evidence."
+    },
+    {
+      "operation_id": "AWN-REGION-L1-004",
+      "status": "partial",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json",
+      "key_gap": "master-side pre-session allowlist export; guest VTT export is not full L1."
+    }
+  ],
+  "conclusions": [
+    "All seven AWN keep_L1 rows now have an exact-current-SHA verdict.",
+    "Manual generic POI workflows cover chosen addresses, but AWN-specific roll/density/status schemas are absent.",
+    "AWN-obs-03 remains out_of_scope and is not counted as an L1 unknown."
+  ],
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}
