@@ -2991,6 +2991,14 @@ function rollTractTargetSize(rng: RandomStreams = fallbackRandomStreams): number
   return rollRegionSizeInCategory('tract', rng);
 }
 
+function dryRegionHexKeys(footprint: readonly AxialHex[], terrain: Map<string, HexTerrainData>) {
+  return new Set(footprint.map(hexKey).filter(key => waterKindAt(terrain, key) === 'land'));
+}
+
+function hasDrySideNeighbor(hex: AxialHex, dry: ReadonlySet<string>) {
+  return getHexNeighbors(hex).some(neighbor => dry.has(hexKey(neighbor)));
+}
+
 function classifySeaFrontier(
   landFootprint: readonly AxialHex[],
   terrain: Map<string, HexTerrainData>,
@@ -3001,9 +3009,9 @@ function classifySeaFrontier(
   const marine = new Map<string, AxialHex>();
   if (!sea.size) return { deep, marine, land: candidates };
 
-  const dry = new Set(landFootprint.map(hexKey).filter(key => waterKindAt(terrain, key) === 'land'));
+  const dry = dryRegionHexKeys(landFootprint, terrain);
   const occupied = new Set([...landFootprint.map(hexKey), ...terrain.keys()]);
-  const touchesDry = (hex: AxialHex) => getHexNeighbors(hex).some(neighbor => dry.has(hexKey(neighbor)));
+  const touchesDry = (hex: AxialHex) => hasDrySideNeighbor(hex, dry);
   for (const key of sea) {
     const hex = parseHexKey(key);
     if (!touchesDry(hex)) {
@@ -3064,11 +3072,16 @@ function prepareCoastalGrowth(
   for (const key of additions) hexTerrainByKey.set(key, { terrainOverride: 'sea' });
   const sea = prepareSeaIdentity(before, hexTerrainByKey);
   if (sea.choices.length || sea.removedSeaIds.length) return null;
+  const dry = dryRegionHexKeys(before.regions.flatMap(region => region.hexes), hexTerrainByKey);
+  const newCoastalSea = [...additions].filter(key => hasDrySideNeighbor(parseHexKey(key), dry));
+  const waterPoiByKey = assignWaterPoiLayer(
+    before.waterPoiByKey, before.regions, hexTerrainByKey, newCoastalSea, 'classic', rng
+  );
   const map = {
-    ...before, generation, hexTerrainByKey, seas: sea.seas, nextSeaId: sea.nextSeaId,
+    ...before, generation, hexTerrainByKey, waterPoiByKey, seas: sea.seas, nextSeaId: sea.nextSeaId,
     candidateHexes: before.candidateHexes.filter(hex => !additions.has(hexKey(hex)))
   };
-  return checkedRiverMap(before.physicalGrid?.geometryRefinement ? prepareSourceTransition(before, map) : map);
+  return checkedRiverMap(prepareSourceTransition(before, map));
 }
 
 const TRACT_GROWTH_WEIGHT_EXPONENT = 1.5;
