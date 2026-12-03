@@ -9,10 +9,42 @@
   "min": 20,
   "acquired_at": "2026-12-03T00:03:44.928Z",
   "heartbeat_at": "2026-12-03T00:03:44.928Z",
-  "status": "active",
-  "execution_running": true,
+  "status": "checkpoint_released_result_write_failed",
+  "execution_running": false,
   "scope": "Recover and screen r/DnD comments 2026-11-08T21:42:35Z–22:01:51Z; scoped research files only.",
   "result_condition": "Boundary proof or exact checkpoint, screening, saved state, released claim.",
   "generation": 1659,
-  "claim_ref": "agent-work/claims/2026-12-03-reddit-dnd-gap5-000332.json"
+  "claim_ref": "agent-work/claims/2026-12-03-reddit-dnd-gap5-000332.json",
+  "released_at": "2026-12-03T00:07:25.089Z",
+  "result_ref": "agent-work/research/checkpoints/2026-12-03-reddit-dnd-gap5-000332-result-write-blocked.json",
+  "diagnostic": {
+    "status": "checkpoint_released",
+    "run_id": "2026-12-03-reddit-dnd-gap5-000332",
+    "stage": "r/DnD fifth exact November comment gap recovery",
+    "last_successful_step": "Forward and reverse source pages independently covered 51 unique comments; registry and thematic passes returned zero candidates.",
+    "failed_operation": {
+      "tool": "GitHub connector",
+      "action": "CAS result commit to agent-operations",
+      "safe_locator": "agent-work/research Reddit artifacts and state/checkpoint"
+    },
+    "observed_error": "GithubGraphQLAPIError: UNKNOWN",
+    "error_refs": [
+      "9106:26789B:1FBA7E:31834C:6B10B27D",
+      "9236:2E2D99:2069AF:325925:6B10B293"
+    ],
+    "stop_reason": "Result commit could not be advanced after one fresh-SHA retry while the branch was moving.",
+    "cause_status": "unknown",
+    "saved_results": [
+      "agent-work/research/checkpoints/2026-12-03-reddit-dnd-gap5-000332-result-write-blocked.json"
+    ],
+    "unsaved_detailed_artifacts": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-000332-gap-manifest.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-000332-coverage.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-000332-evidence.json",
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-000332-comparison.json",
+      "agent-work/research/runs/2026-12-03-reddit-dnd-gap5-000332.json"
+    ],
+    "exact_continuation": "Re-query or reuse checksum for r/DnD 2026-11-08T21:42:35Z–22:01:51Z; expected 51 unique rows, SHA-256 b738b149acd186658d7b9839d1e8ab99b9e3095a5aa25eff8b99dea1dcb92f5b; zero registry/thematic candidates. Then advance to 2026-11-09T16:49:52Z–17:00:00Z.",
+    "needs_owner_action": false
+  }
 }
