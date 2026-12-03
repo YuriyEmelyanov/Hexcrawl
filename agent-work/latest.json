@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T22:03:34Z",
+      "checked_at": "2026-12-03T23:04:59Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T22:11:42Z",
+      "checked_at": "2026-12-03T23:06:42Z",
       "is_enabled": true,
       "error": null
     },
@@ -23157,10 +23157,10 @@
   "production_cutover_status": "production_main_verified",
   "production_blocker": null,
   "latest_analyst_reserve": {
-    "task_id": "HX-BL-080",
-    "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX080-day-recovery.json",
-    "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
-    "saved_at": "2026-12-03T22:11:17Z"
+    "task_id": "HX-BL-066",
+    "result_ref": "agent-work/results/20261203T230444Z-analyst-reserve-HX066-selected-river.json",
+    "draft_ref": "agent-work/specs/HX-BL-066-reserve-draft.md",
+    "saved_at": "2026-12-03T23:06:42Z"
   },
   "site_public_ready": true,
   "latest_manual_product_result": {
@@ -23379,95 +23379,24 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T22:03:21Z",
-    "completed_at": "2026-12-03T22:11:42Z",
+    "started_at": "2026-12-03T23:04:44Z",
+    "completed_at": "2026-12-03T23:06:42Z",
     "stages": [
       {
-        "task_id": "HX-BL-065",
+        "task_id": "HX-BL-066",
         "role": "business_analyst",
         "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX065-final-water.json",
-        "result_sha": "c6e613f4ca5b827de972b023e6f453917aa16f6a",
-        "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX075-bilingual-persistence.json",
-        "result_sha": "95db910ce61e5e87b7ef254afda9cd7e6b5ee8e2",
-        "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-079",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX079-tab-retention.json",
-        "result_sha": "7dc592e7b6313c5c90aed83f1f83a79aadc83ac4",
-        "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "reviewer",
-        "status": "post_release_merge_conflicts_confirmed",
-        "result_ref": "agent-work/results/20261203T220321Z-reviewer-HX070-main-compatibility.json",
-        "result_sha": "86a9dbc0bdb303b5a14b8b724a81752aeec8c308",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
-      },
-      {
-        "task_id": "HX-BL-080",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261203T220321Z-analyst-reserve-HX080-day-recovery.json",
-        "result_sha": "a697287daa08eee415934a469f11868385dbf196",
-        "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md"
+        "result_ref": "agent-work/results/20261203T230444Z-analyst-reserve-HX066-selected-river.json",
+        "result_sha": "b5dba08697574bebfb3c8039ff5f4281540a6a23",
+        "draft_ref": "agent-work/specs/HX-BL-066-reserve-draft.md"
       }
     ],
     "next": {
-      "task_id": "HX-BL-070",
-      "role": "owner",
-      "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
-      "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
-      "production_integration_finding_ref": "agent-work/evidence/HX-BL-070/2026-12-03-PR529-main-33200307-conflicts.json"
-    },
-    "pending_owner_routes": [
-      {
-        "task_id": "HX-BL-065",
-        "role": "owner",
-        "step": "Ожидается решение DELTA-AUTO-Q01 о границе работы, затем аналитик зафиксирует план подтверждения автоматической дельты.",
-        "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json"
-      },
-      {
-        "task_id": "HX-BL-068",
-        "role": "owner",
-        "step": "Лично проверить PR №532 на приватном стенде. Для публичного выпуска точного совместимого пакета с PR №531 потребуется отдельное разрешение.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX068-private-stand-owner.json"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "owner",
-        "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "owner",
-        "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "owner",
-        "step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json"
-      },
-      {
-        "task_id": "HX-BL-079",
-        "role": "owner",
-        "step": "Решения владельца по CHAT-Q01–Q04, затем чистовая спецификация и проверка возможности эфемерной доставки в действующем окружении.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX079-chat-dice-070330-owner.json"
-      }
-    ]
+      "task_id": "HX-BL-066",
+      "role": null,
+      "step": null,
+      "handoff_ref": null
+    }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
