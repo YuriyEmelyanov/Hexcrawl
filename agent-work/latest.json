@@ -29,7 +29,7 @@
   "run_id": "2026-12-03T130142Z-programmer-HX064-F2",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "review_ready",
+  "status": "in_progress",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо проверить PR 531 на точном SHA 3d3006ea939961cb1da61ba483801fcfd9d1603c по F2 и приватному стенду; записать заключение и предварительный score_assessment. Этап оставлен следующему запуску: на 13:46:58Z от старта оставалось 14:44, что не превышает порог проверяющего 20 минут.",
+  "next_step": "Убрать штатное подтверждение удаления последнего морского хода по замечанию владельца, проверить Undo и обновить приватную сборку PR 531.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -778,7 +778,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T13:46:58Z",
+  "updated_at": "2026-12-03T13:58:48.766Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -19426,7 +19426,20 @@
       "errors": []
     }
   },
-  "active_claim": null,
+  "active_claim": {
+    "task_id": "HX-BL-064",
+    "role": "programmer",
+    "run_id": "2026-12-03T135727Z-programmer-HX064-delete",
+    "claim_ref": "agent-work/claims/2026-12-03T135727Z-programmer-HX064-delete.json",
+    "branch": "agent/hx064-coastal-growth-f1",
+    "base_sha": "3d3006ea939961cb1da61ba483801fcfd9d1603c",
+    "acquired_at": "2026-12-03T13:58:48.766Z",
+    "heartbeat_at": "2026-12-03T13:58:48.766Z",
+    "generation": 2135,
+    "status": "active",
+    "execution_running": true,
+    "scope": "Owner-requested removal of routine coastal delete checkpoint prompt; preserve edit-loss guards and Undo; update same private stand."
+  },
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -23893,7 +23906,7 @@
       "pr": 532
     }
   },
-  "run_started_at": "2026-12-03T13:01:42Z",
+  "run_started_at": "2026-12-03T13:57:27Z",
   "reason": "Owner-corrected island growth F2 was the highest-priority approved programmer stage and the programmer slot was available.",
   "latest_HX064_coastal_growth_F2": {
     "task_id": "HX-BL-064",
