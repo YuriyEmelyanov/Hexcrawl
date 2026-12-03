@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "program_id": "HX-RSR-001",
-  "status": "idle",
+  "status": "active",
   "automation": {
     "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "title": "Исследователь HexCrawl",
@@ -70,13 +70,23 @@
     "independent_stage": "VAARN exact-current-SHA frontier",
     "gate": "After release, start only if start+60min-current >20min."
   },
-  "active_task": null,
+  "active_task": {
+    "task_id": "HX-RSR-001",
+    "role": "research_agent",
+    "run_id": "2026-12-03-top20-l1-vaarn-040109",
+    "stage": "VAARN Hexfill2024 keep_L1 exact-SHA reconciliation",
+    "status": "in_progress",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-vaarn-040109.json",
+    "started_at": "2026-12-03T04:01:56.990Z",
+    "base_sha": "6f550c25033386f387f2d691dca7c519b591e2b1",
+    "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "result_condition": "Whole-corpus matrix with each operation concrete components and zero unknown keep_L1."
+  },
   "claim": {
-    "claim_id": "2026-12-03-top20-l1-awn-sites-035833",
-    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-awn-sites-035833.json",
-    "status": "released",
-    "acquired_at": "2026-12-03T03:59:07.494Z",
-    "released_at": "2026-12-03T04:00:09.780Z"
+    "claim_id": "2026-12-03-top20-l1-vaarn-040109",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-vaarn-040109.json",
+    "status": "active",
+    "acquired_at": "2026-12-03T04:01:56.990Z"
   },
   "last_completed_run": "2026-12-03-top20-l1-awn-sites-035833",
   "run_history_refs": [
