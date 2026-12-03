@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 2559,
+  "revision": 2560,
   "state": "active",
   "owners": [
     {
@@ -18,23 +18,6 @@
       "acquired_at": "2026-12-03T23:02:44Z",
       "heartbeat_at": "2026-12-03T23:02:44Z",
       "generation": 2556,
-      "status": "active",
-      "execution_running": true
-    },
-    {
-      "task_id": "HX-BL-072",
-      "role": "business_analyst",
-      "run_id": "20261203T230444Z-analyst-reserve-HX072-production-rules-entry",
-      "claim_ref": "agent-work/claims/20261203T230444Z-analyst-reserve-HX072-production-rules-entry.json",
-      "branch": "agent-operations",
-      "base_sha": "c4b815bbcec02548a7dc7aa5b267ab7188227439",
-      "stage": "analyst_reserve",
-      "scope": "Identify two production entry points required for CI boundary verification and distinguish the existing App harness from native Node execution.",
-      "launch_started_at": "2026-12-03T23:04:44Z",
-      "acquired_at": "2026-12-03T23:07:15Z",
-      "heartbeat_at": "2026-12-03T23:07:15Z",
-      "generation": 2559,
-      "programmer_slot": false,
       "status": "active",
       "execution_running": true
     }
@@ -26638,6 +26621,43 @@
         "restoration_performed": false,
         "errors": []
       }
+    },
+    {
+      "task_id": "HX-BL-072",
+      "role": "business_analyst",
+      "run_id": "20261203T230444Z-analyst-reserve-HX072-production-rules-entry",
+      "claim_ref": "agent-work/claims/20261203T230444Z-analyst-reserve-HX072-production-rules-entry.json",
+      "branch": "agent-operations",
+      "base_sha": "c4b815bbcec02548a7dc7aa5b267ab7188227439",
+      "stage": "analyst_reserve",
+      "scope": "Identify two production entry points required for CI boundary verification and distinguish the existing App harness from native Node execution.",
+      "launch_started_at": "2026-12-03T23:04:44Z",
+      "acquired_at": "2026-12-03T23:07:15Z",
+      "heartbeat_at": "2026-12-03T23:07:15Z",
+      "generation": 2559,
+      "programmer_slot": false,
+      "status": "completed_released",
+      "execution_running": false,
+      "no_writing_processes_running": true,
+      "result_ref": "agent-work/results/20261203T230444Z-analyst-reserve-HX072-production-rules-entry.json",
+      "result_commit": "fef222d9a340e07a8836079d0d79ee8631cf647e",
+      "completed_at": "2026-12-03T23:07:21Z",
+      "released_at": "2026-12-03T23:07:21Z",
+      "automation_health": {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "start": {
+          "checked_at": "2026-12-03T23:04:59Z",
+          "is_enabled": true,
+          "error": null
+        },
+        "end": {
+          "checked_at": "2026-12-03T23:07:21Z",
+          "is_enabled": true,
+          "error": null
+        },
+        "restoration_performed": false,
+        "errors": []
+      }
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -26659,47 +26679,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T23:07:15Z",
+  "updated_at": "2026-12-03T23:07:21Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-03-222556-foundry-january-february-half-hour",
-    {
-      "task_id": "HX-BL-072",
-      "role": "business_analyst",
-      "run_id": "20261203T230444Z-analyst-reserve-HX072-production-rules-entry",
-      "claim_ref": "agent-work/claims/20261203T230444Z-analyst-reserve-HX072-production-rules-entry.json",
-      "branch": "agent-operations",
-      "base_sha": "c4b815bbcec02548a7dc7aa5b267ab7188227439",
-      "stage": "analyst_reserve",
-      "scope": "Identify two production entry points required for CI boundary verification and distinguish the existing App harness from native Node execution.",
-      "launch_started_at": "2026-12-03T23:04:44Z",
-      "acquired_at": "2026-12-03T23:07:15Z",
-      "heartbeat_at": "2026-12-03T23:07:15Z",
-      "generation": 2559,
-      "programmer_slot": false,
-      "status": "active",
-      "execution_running": true
-    }
+    "2026-12-03-222556-foundry-january-february-half-hour"
   ],
   "generation": 2559,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
-  "claims": [
-    {
-      "task_id": "HX-BL-072",
-      "role": "business_analyst",
-      "run_id": "20261203T230444Z-analyst-reserve-HX072-production-rules-entry",
-      "claim_ref": "agent-work/claims/20261203T230444Z-analyst-reserve-HX072-production-rules-entry.json",
-      "branch": "agent-operations",
-      "base_sha": "c4b815bbcec02548a7dc7aa5b267ab7188227439",
-      "stage": "analyst_reserve",
-      "scope": "Identify two production entry points required for CI boundary verification and distinguish the existing App harness from native Node execution.",
-      "launch_started_at": "2026-12-03T23:04:44Z",
-      "acquired_at": "2026-12-03T23:07:15Z",
-      "heartbeat_at": "2026-12-03T23:07:15Z",
-      "generation": 2559,
-      "programmer_slot": false,
-      "status": "active",
-      "execution_running": true
-    }
-  ]
+  "claims": []
 }
