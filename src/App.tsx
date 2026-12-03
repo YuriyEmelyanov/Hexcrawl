@@ -16285,12 +16285,15 @@ export function App() {
     setNextRoadId(snapshot.nextRoadId); setNextObstacleId(snapshot.nextObstacleId ?? 1);
   };
 
+  const checkpointSeaLayoutChanged = (checkpoint: MapSnapshot) => {
+    const previous = withLegacySeas(checkpoint);
+    return JSON.stringify(seaIdentityRef.current) !== JSON.stringify({seas:previous.seas,nextSeaId:previous.nextSeaId});
+  };
   const checkpointWaterChanged=(checkpoint:MapSnapshot)=>{
     const retainedIds=new Set(checkpoint.regions.map(r=>r.id));
     const keys=new Set([...checkpoint.regions.flatMap(r=>r.hexes.map(hexKey)),...checkpoint.hexTerrainByKey.keys(),...regions.filter(r=>retainedIds.has(r.id)).flatMap(r=>r.hexes.map(hexKey))]);
-    const previous=withLegacySeas(checkpoint),current=seaIdentityRef.current;
     const seaNames=(names:EditorNames)=>Object.fromEntries(Object.entries(names).filter(([key])=>key.startsWith('sea:')));
-    return JSON.stringify(current)!==JSON.stringify({seas:previous.seas,nextSeaId:previous.nextSeaId})
+    return checkpointSeaLayoutChanged(checkpoint)
       ||JSON.stringify(seaNames(editorNamesRef.current))!==JSON.stringify(seaNames(checkpoint.editorNames??{}))
       ||[...keys].some(key=>JSON.stringify(hexTerrainByKey.get(key))!==JSON.stringify(checkpoint.hexTerrainByKey.get(key)));
   };
@@ -16337,7 +16340,9 @@ export function App() {
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
     const before = captureDocument();
-    const isCoastalTurn = !!checkpoint.coastalTurn;
+    // An ordinary Classic land turn can also reshape the coast.
+    const restoresCoast = !!checkpoint.coastalTurn
+      || (generationMode === 'classic' && checkpointSeaLayoutChanged(checkpoint));
     const warnings:string[]=[];
     let exactLakeRollback=false;
     try{
@@ -16345,7 +16350,7 @@ export function App() {
       const accepted=state?projectOneMile(oneMileSources(checkpoint),state.grid.origin):[];
       const support=new Set(accepted.map(row=>hexKey(row.cell)));
       const losses=Object.keys(state?.fineCellEdits??{}).filter(key=>!support.has(key));
-      if(!isCoastalTurn&&losses.length)warnings.push(language==='ru'
+      if(!restoresCoast&&losses.length)warnings.push(language==='ru'
         ?`Будут удалены локальные правки одномильных гексов (${losses.length}): ${losses.join('; ')}.`
         :`Local one-mile edits will be removed (${losses.length}): ${losses.join('; ')}.`);
       const smallLakes=state?.smallLakes?prepareSmallLakeSupport(state.smallLakes,accepted):undefined;
@@ -16358,10 +16363,10 @@ export function App() {
       checkpoint=retainFineCheckpoint(checkpoint,losses.length>0,smallLakes?{layer:exactLakeRollback?priorLayer:smallLakes.layer}:undefined);
     }catch(error){setEditError(error instanceof Error?error.message:'Local edits cannot be retained');return;}
     try{
-      // A marine turn restores its own checkpoint. Undo retains all later edits.
-      const exactWater = isCoastalTurn || checkpointWaterChanged(checkpoint);
+      // A coastal rollback restores the checkpoint. Undo retains all later edits.
+      const exactWater = restoresCoast || checkpointWaterChanged(checkpoint);
       const retainedNotes = exactWater ? checkpoint.gmNotesByHexKey : notesForSurvivingHexes(checkpoint);
-      if (!isCoastalTurn) {
+      if (!restoresCoast) {
         const restoredLayers = checkpointWarnings(checkpoint);
         if (!restoredLayers) return;
         warnings.push(...restoredLayers);
@@ -16388,7 +16393,7 @@ export function App() {
       map.crowsEnvironmentByHex=retainedCrowsEnvironment(map,crowsEnvironmentRef.current??{});
       // Check the roads and sites restored by the checkpoint as well as dry support.
       const prepared=map.physicalGrid?.smallLakes?.lakes.length?prepareGeneratedSmallLakes(exactLakeRollback?map:before.map,map,[]):null;
-      if(!isCoastalTurn&&warnings.length){
+      if(!restoresCoast&&warnings.length){
         warnings.push(language==='ru'?'Удалить регион? Отмена действия восстановит карту.':'Delete the region? Undo restores the map.');
         if(!window.confirm(warnings.join('\n\n')))return;
       }

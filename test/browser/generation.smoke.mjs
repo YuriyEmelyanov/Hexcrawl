@@ -392,6 +392,26 @@ try {
   assert.notDeepEqual(notedCoast.generation, coastAfter.generation, 'coastal reroll still works after a note edit');
   assert.equal(notedCoast.map.gmNotesByHexKey['0,0'], 'Новая заметка на старом берегу');
   await expectDirectCoastalRollback(notedCoast, 'replacing a previous note after reroll needs no confirmation');
+
+  // A subsequent land turn can reshape the coast without a marine checkpoint marker.
+  await importCoast(coastalFixture);
+  await onCoast('2,3').click();
+  const beforeCoastalLand = await snapshot();
+  await selectCoast('coast');
+  await onCoast('-1,8').click();
+  const afterCoastalLand = await snapshot();
+  assert.equal(afterCoastalLand.map.regions.length, beforeCoastalLand.map.regions.length + 1);
+  assert.notDeepEqual(afterCoastalLand.map.seas, beforeCoastalLand.map.seas);
+  const beforeCoastalLandDeleteDialogs = dialogMessages.length;
+  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  assert.equal(dialogMessages.length, beforeCoastalLandDeleteDialogs, 'deleting coastal land needs no confirmation');
+  const deletedCoastalLand = await snapshot();
+  assert.deepEqual(coastalDocument(deletedCoastalLand), coastalDocument(beforeCoastalLand));
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()), stable(afterCoastalLand));
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()), stable(deletedCoastalLand));
+
   await importCoast(coastAfter);
   assert.deepEqual((await snapshot()).map, coastAfter.map);
   assert.equal(await onCoast('-1,8').getAttribute('data-growth-kind'), 'land');
