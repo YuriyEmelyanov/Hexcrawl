@@ -182,8 +182,8 @@ test('failed regeneration restores replaced region, selection and full undo hist
 });
 
 test('Classic Great Lake owns six water cells at the starting hex and preserves one enclosed island on redo', () => {
-  const h = createGenerationHarness(7);
-  h.render().setSeedInput('7');
+  const h = createGenerationHarness(281);
+  h.render().setSeedInput('281');
   h.render().setGenSizeCategory('locality');
   h.render().setGenCoastal('great_lake');
   const snapshot = () => {
@@ -233,7 +233,7 @@ test('Classic Great Lake can start with six water hexes and no land', () => {
   h.geometry.assertHexcrawlSaveData(JSON.parse(JSON.stringify(save)));
 });
 
-test('Classic Great Lake can generate a multi-hex island within an upper-size water budget', () => {
+test('Classic Great Lake can generate two separate islands within an upper-size water budget', () => {
   const h = createGenerationHarness(7);
   h.render().setSeedInput('7');
   h.render().setGenSizeCategory('vast_land');
@@ -244,10 +244,14 @@ test('Classic Great Lake can generate a multi-hex island within an upper-size wa
   const lake = map.terrainByHexKey['0,0'];
   assert.equal(lake?.terrainOverride, 'lake');
   const water = Object.values(map.terrainByHexKey).filter(cell => cell.lakeId === lake.lakeId);
-  assert.ok(water.length >= 51 && water.length <= 60);
+  assert.equal(water.length, 51);
+  const islands = map.regions.filter(region => region.hexes.some(hex => !map.terrainByHexKey[h.geometry.hexKey(hex)]));
+  assert.deepEqual(islands.map(region => region.hexes.length), [2, 1]);
+  const firstIsland = new Set(islands[0].hexes.map(h.geometry.hexKey));
+  assert.ok(islands[1].hexes.every(hex => h.geometry.getHexNeighbors(hex).every(neighbor => !firstIsland.has(h.geometry.hexKey(neighbor)))));
   const land = new Set(map.regions.flatMap(region => region.hexes).map(h.geometry.hexKey)
     .filter(key => !map.terrainByHexKey[key]));
-  assert.ok(land.size > 1, 'a large lake can hold more than a one-hex island');
+  assert.equal(land.size, 3);
   for (const key of land) {
     const [q, r] = key.split(',').map(Number);
     for (const neighbor of h.geometry.getHexNeighbors({ q, r })) {

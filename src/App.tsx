@@ -3036,62 +3036,65 @@ function classifySeaFrontier(
   return { deep, marine, land };
 }
 
-function chooseWaterIsland(
+const CLASSIC_WATER_SEED_CHANCE = 0.02;
+const LAKE_EXPANSION_CHANCE = 0.10;
+
+function rollIslandGroups(eligible: readonly string[], rng: RandomStreams): string[][] {
+  const firstPass = new Set<string>();
+  for (const key of eligible) {
+    if (rng.geography() < CLASSIC_WATER_SEED_CHANCE) firstPass.add(key);
+  }
+
+  // Match the ordinary Classic lake algorithm: only the first-pass cells
+  // cause expansion rolls, and a shared neighbour is rolled exactly once.
+  const selected = new Set(firstPass);
+  for (const key of eligible) {
+    if (selected.has(key)) continue;
+    const touchesFirstPass = getHexNeighbors(parseHexKey(key)).some(neighbor => firstPass.has(hexKey(neighbor)));
+    if (touchesFirstPass && rng.geography() < LAKE_EXPANSION_CHANCE) selected.add(key);
+  }
+
+  const groups: string[][] = [];
+  const visited = new Set<string>();
+  for (const start of selected) {
+    if (visited.has(start)) continue;
+    const group = [start];
+    visited.add(start);
+    for (let index = 0; index < group.length; index++) {
+      for (const neighbor of getHexNeighbors(parseHexKey(group[index]!))) {
+        const key = hexKey(neighbor);
+        if (!selected.has(key) || visited.has(key)) continue;
+        visited.add(key);
+        group.push(key);
+      }
+    }
+    groups.push(group);
+  }
+
+  return groups;
+}
+
+function rollCoastalIslandShapes(
   water: ReadonlySet<string>,
   marineAnchor: AxialHex,
   oldLand: ReadonlySet<string>,
-  rng: RandomStreams,
-  enclosedWaterBudget?: number
-): AxialHex[] {
+  rng: RandomStreams
+): AxialHex[][] {
   const anchorKey = hexKey(marineAnchor);
-  const enclosed = enclosedWaterBudget !== undefined;
-  const minSize = enclosed ? 1 : REGION_SIZE_CATEGORY_RANGES.locality[0];
-  const capacity = enclosed ? water.size - enclosedWaterBudget : water.size;
-  const eligible = [...water].filter(key => {
-    if (key === anchorKey) return false;
-    const hex = parseHexKey(key);
-    return enclosed
-      ? getHexNeighbors(hex).every(neighbor => water.has(hexKey(neighbor)))
-      : !hasDrySideNeighbor(hex, oldLand);
-  });
-  if (eligible.length < minSize || capacity < minSize) return [];
-  if (!enclosed && (water.size < 2 * minSize || rng.geography() >= 1 / 3)) return [];
-  const target = Math.min(rollRegionSizeInCategory('locality', rng), eligible.length, capacity);
-  const eligibleKeys = new Set(eligible);
-  let best: string[] = [];
-
-  for (const start of shuffleArray(eligible, rng)) {
-    const sea = new Set(water);
-    const island = new Set<string>();
-    const frontier = new Set([start]);
-    while (frontier.size && island.size < target) {
-      const key = randomFrom([...frontier], rng);
-      frontier.delete(key);
-      if (enclosed) {
-        const requiredWater = new Set([anchorKey]);
-        for (const dryKey of [...island, key]) {
-          for (const neighbor of getHexNeighbors(parseHexKey(dryKey))) {
-            const neighborKey = hexKey(neighbor);
-            if (neighborKey !== key && !island.has(neighborKey)) requiredWater.add(neighborKey);
-          }
-        }
-        if (requiredWater.size > enclosedWaterBudget) continue;
-      }
-      sea.delete(key);
-      if (getConnectedSeaComponent([anchorKey], sea).size !== sea.size) {
-        sea.add(key);
-        continue;
-      }
-      island.add(key);
-      for (const neighbor of getHexNeighbors(parseHexKey(key))) {
-        const neighborKey = hexKey(neighbor);
-        if (sea.has(neighborKey) && eligibleKeys.has(neighborKey)) frontier.add(neighborKey);
-      }
-    }
-    if (island.size === target || !enclosed && island.size >= minSize) return [...island].map(parseHexKey);
-    if (island.size > best.length) best = [...island];
+  const eligible = [...water].filter(key => key !== anchorKey && !hasDrySideNeighbor(parseHexKey(key), oldLand));
+  // An island is optional, but the sea created by this turn is not. Keep the
+  // anchor water and reject only a rolled group whose conversion would split
+  // the accepted water. Earlier accepted groups remain part of this check.
+  const sea = new Set(water);
+  const accepted: AxialHex[][] = [];
+  for (const group of rollIslandGroups(eligible, rng)) {
+    const nextSea = new Set(sea);
+    group.forEach(key => nextSea.delete(key));
+    if (!nextSea.has(anchorKey) || getConnectedSeaComponent([anchorKey], nextSea).size !== nextSea.size) continue;
+    group.forEach(key => sea.delete(key));
+    accepted.push(group.map(parseHexKey));
   }
-  return enclosed ? best.map(parseHexKey) : [];
+  return accepted;
 }
 
 function fitLakeWaterBudget(
@@ -3100,8 +3103,9 @@ function fitLakeWaterBudget(
 ): string[] | null {
   const dry = new Set(island.map(hexKey));
   const water = new Set([...basin].filter(key => !dry.has(key)));
-  if (water.size < target) return null;
+  if (water.size < target || getConnectedSeaComponent([anchorKey], water).size !== water.size) return null;
   const shore = new Set(island.flatMap(hex => getHexNeighbors(hex).map(hexKey)).filter(key => !dry.has(key)));
+  if ([...shore].some(key => !water.has(key))) return null;
   const candidates = [...water].reverse();
   while (water.size > target) {
     let removed = false;
@@ -3286,21 +3290,17 @@ function prepareGreatLakeAttempt(
     ? cloneGenerationState(before.generation) : createGenerationState(seed);
   const rng = streamsFor(generation);
   const target = rollGreatLakeWaterSize(category, rng);
-  const makeIsland = rng.geography() < 1 / 3;
-  const islandCenters = makeIsland ? getHexNeighbors(anchor).filter(hex =>
-    canBuild(hex) && getHexNeighbors(hex).every(canBuild)
-  ) : [];
-  const center = islandCenters.length ? randomFrom(islandCenters, rng) : undefined;
-  const first = center ? [anchor, center, ...getHexNeighbors(center)] : [anchor];
-  const basin = new Map(first.map(hex => [hexKey(hex), hex]));
-  const reserve = makeIsland ? REGION_SIZE_CATEGORY_RANGES.locality[1] : 0;
+  const basin = new Map([[anchorKey, anchor]]);
+  // Extra footprint leaves room for dry islands while the water itself
+  // still consumes exactly the selected number of new hexes.
+  const reserve = REGION_SIZE_CATEGORY_RANGES.locality[1];
   while (basin.size < target + reserve) {
     const frontier = getCandidateHexes([...basin.values()], occupied).filter(canBuild);
     if (!frontier.length) break;
     const ranked = frontier.map(hex => ({
       hex,
       sides: getHexNeighbors(hex).filter(neighbor => basin.has(hexKey(neighbor))).length,
-      distance: hexDistance(hex, center ?? anchor)
+      distance: hexDistance(hex, anchor)
     }));
     const sides = Math.max(...ranked.map(entry => entry.sides));
     const distance = Math.min(...ranked.filter(entry => entry.sides === sides).map(entry => entry.distance));
@@ -3308,18 +3308,16 @@ function prepareGreatLakeAttempt(
     basin.set(hexKey(next), next);
   }
 
-  let islandShape = makeIsland ? chooseWaterIsland(new Set(basin.keys()), anchor, new Set(), rng, target) : [];
-  let waterKeys = islandShape.length ? fitLakeWaterBudget(basin.keys(), islandShape, anchorKey, target) : null;
-  if (!waterKeys && center) {
-    const ring = [...new Set(first.map(hexKey))];
-    if (ring.length > target) {
-      islandShape = chooseWaterIsland(new Set(ring), anchor, new Set(), rng, target);
-      if (islandShape.length) waterKeys = fitLakeWaterBudget(ring, islandShape, anchorKey, target);
-    }
-  }
-  if (!waterKeys) {
-    islandShape = [];
-    waterKeys = fitLakeWaterBudget(basin.keys(), [], anchorKey, target);
+  const eligible = [...basin.keys()].filter(key => key !== anchorKey &&
+    getHexNeighbors(parseHexKey(key)).every(hex => basin.has(hexKey(hex))));
+  const islandShapes: AxialHex[][] = [];
+  let waterKeys = fitLakeWaterBudget(basin.keys(), [], anchorKey, target);
+  for (const group of rollIslandGroups(eligible, rng)) {
+    const shape = group.map(parseHexKey);
+    const fitted = fitLakeWaterBudget(basin.keys(), [...islandShapes.flat(), ...shape], anchorKey, target);
+    if (!fitted) continue;
+    islandShapes.push(shape);
+    waterKeys = fitted;
   }
   if (!waterKeys) return null;
   const touchedLakeIds = new Set<number>();
@@ -3353,23 +3351,31 @@ function prepareGreatLakeAttempt(
   for (const key of waterKeys) water.set(key, { terrainOverride: 'lake', lakeId });
   const base = { ...before, nextLakeId: existingLakeId === undefined ? lakeId + 1 : before.nextLakeId,
     toponymSeed: occupied.size ? before.toponymSeed : toponymSeedFor(seed) };
-  let island: ReturnType<typeof prepareClassicIsland> = null;
-  const islandGeneration = cloneGenerationState(generation);
-  for (let attempt = 0; attempt < 3 && islandShape.length && !island; attempt++) {
-    island = prepareClassicIsland(base, water, islandShape, islandGeneration, 'lake');
-  }
-  if (islandShape.length && !island) {
-    // Leave an all-water basin of the same size and keep its contact with
-    // the already identified lakes if the island contents cannot be placed.
-    const fallback = fitLakeWaterBudget([...waterKeys, ...islandShape.map(hexKey)], [], anchorKey, target,
+  let islandMap = base;
+  let hexTerrainByKey = water;
+  let finalGeneration = generation;
+  const retainedShapes = new Set(islandShapes);
+  for (const shape of islandShapes) {
+    const islandGeneration = cloneGenerationState(finalGeneration);
+    let island: ReturnType<typeof prepareClassicIsland> = null;
+    for (let attempt = 0; attempt < 3 && !island; attempt++) {
+      island = prepareClassicIsland(islandMap, hexTerrainByKey, shape, islandGeneration, 'lake');
+    }
+    if (island) {
+      finalGeneration = islandGeneration;
+      hexTerrainByKey = island.hexTerrainByKey;
+      islandMap = { ...islandMap, ...island };
+      continue;
+    }
+    retainedShapes.delete(shape);
+    const fallback = fitLakeWaterBudget([...waterKeys, ...shape.map(hexKey)], [...retainedShapes].flat(), anchorKey, target,
       key => getHexNeighbors(parseHexKey(key)).some(hex => touchedLakeIds.has(before.hexTerrainByKey.get(hexKey(hex))?.lakeId ?? -1)));
     if (!fallback) return null;
-    for (const key of waterKeys) water.delete(key);
+    for (const key of waterKeys) hexTerrainByKey.delete(key);
     waterKeys = fallback;
-    for (const key of waterKeys) water.set(key, {terrainOverride:'lake',lakeId});
+    for (const key of waterKeys) hexTerrainByKey.set(key, {terrainOverride:'lake',lakeId});
   }
 
-  const hexTerrainByKey = island?.hexTerrainByKey ?? water;
   const waterHexes = waterKeys.map(parseHexKey);
   const size = getRegionSizeCategory(target);
   // Water retains an ordinary region owner for export and continued growth.
@@ -3377,18 +3383,17 @@ function prepareGreatLakeAttempt(
   const biomeId = 'plain_mixed_forest';
   const biome = BIOMES[biomeId];
   const waterRegion: Region = {
-    id: nextRegionId(island?.regions ?? base.regions), hexes: waterHexes, centerHex: anchor, anchorHex: anchor,
+    id: nextRegionId(islandMap.regions), hexes: waterHexes, centerHex: anchor, anchorHex: anchor,
     targetSize: target, finalSize: target, ...size, generationMode: 'classic', suppressCentralPoi: true,
     biomeId, heightLevel: biome.heightLevel, biomeLandType: 'wild', biomeLabel: biome.label,
     biomePrimaryEmoji: biome.primaryEmoji, biomeSecondaryEmojis: [...biome.secondaryEmojis],
     biomeEmojiLabel: biome.primaryEmoji + biome.secondaryEmojis.join(''), pointsOfInterest: []
   };
-  const regions = [...(island?.regions ?? before.regions), waterRegion];
-  const rivers = island?.rivers ?? before.rivers;
+  const regions = [...islandMap.regions, waterRegion];
+  const rivers = islandMap.rivers;
   const candidateHexes = getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()));
-  const finalGeneration = island ? islandGeneration : generation;
   const identity = merge && prepareWaterIdentityLosses(before, removedLakeIds);
-  let map:MapSnapshot = { ...base, ...island, regions, rivers, hexTerrainByKey, candidateHexes, generation: finalGeneration,
+  let map:MapSnapshot = { ...islandMap, regions, rivers, hexTerrainByKey, candidateHexes, generation: finalGeneration,
     ...(identity ? {tags:identity.tags} : {}),
     waterPoiByKey: assignWaterPoiLayer(before.waterPoiByKey, regions, hexTerrainByKey, waterKeys, 'classic', streamsFor(finalGeneration)),
     toponyms: synchronizeToponyms(identity ? identity.retainedNames : before.toponyms, getToponymEntities(regions, rivers, hexTerrainByKey), base.toponymSeed) };
@@ -3588,16 +3593,27 @@ function prepareCoastalGrowth(
   const roadPlan = destinations.size ? buildCoastalRoadDestinations(before.regions, before.roads, destinations) : null;
   const coast = roadPlan ? { ...before, ...roadPlan } : before;
   const coastalLand = coast.regions.flatMap(region => region.hexes);
-  const islandShape = chooseWaterIsland(water, anchor, dryRegionHexKeys(coastalLand, before.hexTerrainByKey), rng);
-  const islandGeneration = cloneGenerationState(generation);
-  let island: ReturnType<typeof prepareClassicIsland> = null;
-  // Try ordinary island contents with a small, fixed retry budget. Failed
-  // trials affect neither existing features nor the all-water result.
-  for (let attempt = 0; attempt < 3 && islandShape.length && !island; attempt++) {
-    island = prepareClassicIsland(coast, ocean, islandShape, islandGeneration);
+  const islandShapes = rollCoastalIslandShapes(water, anchor, dryRegionHexKeys(coastalLand, before.hexTerrainByKey), rng);
+  let islandMap = coast;
+  let hexTerrainByKey = ocean;
+  let finalGeneration = generation;
+  let hasIsland = false;
+  // Each side-connected group is an independent Classic island. Its ordinary
+  // content uses its own dry area and the IDs left by earlier accepted islands.
+  // Failed content trials discard only that optional island and their RNG use.
+  for (const shape of islandShapes) {
+    const islandGeneration = cloneGenerationState(finalGeneration);
+    let island: ReturnType<typeof prepareClassicIsland> = null;
+    for (let attempt = 0; attempt < 3 && !island; attempt++) {
+      island = prepareClassicIsland(islandMap, hexTerrainByKey, shape, islandGeneration);
+    }
+    if (!island) continue;
+    hasIsland = true;
+    finalGeneration = islandGeneration;
+    hexTerrainByKey = island.hexTerrainByKey;
+    islandMap = { ...islandMap, ...island, generation: finalGeneration };
   }
-  const hexTerrainByKey = island?.hexTerrainByKey ?? ocean;
-  const regions = island?.regions ?? coast.regions;
+  const regions = islandMap.regions;
   const sea = prepareSeaIdentity(before, hexTerrainByKey);
   if (sea.choices.length || sea.removedSeaIds.length) return null;
   const dry = dryRegionHexKeys(regions.flatMap(region => region.hexes), hexTerrainByKey);
@@ -3605,15 +3621,14 @@ function prepareCoastalGrowth(
     const surface = hexTerrainByKey.get(key)?.terrainOverride;
     return surface === 'lake' || surface === 'sea' && hasDrySideNeighbor(parseHexKey(key), dry);
   });
-  const finalGeneration = island ? islandGeneration : generation;
   const waterPoiByKey = assignWaterPoiLayer(
     before.waterPoiByKey, regions, hexTerrainByKey, newWater, 'classic', streamsFor(finalGeneration)
   );
-  const candidateHexes = island || roadPlan
+  const candidateHexes = hasIsland || roadPlan
     ? getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()))
     : before.candidateHexes.filter(hex => !additions.has(hexKey(hex)));
   const map = {
-    ...coast, ...island, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
+    ...islandMap, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
     seas: sea.seas, nextSeaId: sea.nextSeaId, candidateHexes
   };
   return checkedRiverMap(prepareSourceTransition(before, map));
@@ -10290,8 +10305,6 @@ function getLakeChanceForBiome(biomeId: BiomeId): number {
   if (biomeId === 'swamp' || biomeId === 'swamp_forest') return 0.04;
   return 0.02;
 }
-const LAKE_EXPANSION_CHANCE = 0.10;
-
 const assignLakesForRegion = __profiled('assignLakesForRegion', assignLakesForRegionImpl);
 function assignLakesForRegionImpl(
   regionHexes: AxialHex[],
@@ -16653,6 +16666,8 @@ export function App() {
   const deleteLastRegion = () => {
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
+    const before = captureDocument();
+    const isCoastalTurn = !!checkpoint.coastalTurn;
     const warnings:string[]=[];
     let exactLakeRollback=false;
     try{
@@ -16660,7 +16675,7 @@ export function App() {
       const accepted=state?projectOneMile(oneMileSources(checkpoint),state.grid.origin):[];
       const support=new Set(accepted.map(row=>hexKey(row.cell)));
       const losses=Object.keys(state?.fineCellEdits??{}).filter(key=>!support.has(key));
-      if(losses.length)warnings.push(language==='ru'
+      if(!isCoastalTurn&&losses.length)warnings.push(language==='ru'
         ?`Будут удалены локальные правки одномильных гексов (${losses.length}): ${losses.join('; ')}.`
         :`Local one-mile edits will be removed (${losses.length}): ${losses.join('; ')}.`);
       const smallLakes=state?.smallLakes?prepareSmallLakeSupport(state.smallLakes,accepted):undefined;
@@ -16672,31 +16687,38 @@ export function App() {
       }
       checkpoint=retainFineCheckpoint(checkpoint,losses.length>0,smallLakes?{layer:exactLakeRollback?priorLayer:smallLakes.layer}:undefined);
     }catch(error){setEditError(error instanceof Error?error.message:'Local edits cannot be retained');return;}
-    const restoredLayers=checkpointWarnings(checkpoint);
-    if(!restoredLayers)return;
-    warnings.push(...restoredLayers);
-    const entities = getToponymEntities(checkpoint.regions, checkpoint.rivers, checkpoint.hexTerrainByKey);
-    const retainedNames: ToponymRegistry = { ...(checkpoint.toponyms ?? {}) };
-    for (const {key} of entities) if(toponyms[key]) retainedNames[key]=toponyms[key];
-    const exactWater=checkpointWaterChanged(checkpoint);
-    const retainedNotes = exactWater?checkpoint.gmNotesByHexKey:notesForSurvivingHexes(checkpoint);
-    const removedNotes=removedNoteKeys(retainedNotes);
-    if(removedNotes.length)warnings.push(language==='ru'
-      ?`Будут удалены заметки мастера (${removedNotes.length}) в гексах ${removedNotes.join('; ')}.`
-      :`GM notes will be removed (${removedNotes.length}) at ${removedNotes.join('; ')}.`);
-    const map = exactWater?structuredClone(checkedRiverMap(checkpoint)):{ ...checkpoint,editorNames:retainPoiNames(checkpoint,editorNamesRef.current), tags:reconcileTags(tagsRef.current,checkpoint,captureMap(),generationRef.current.masterSeed,false), gmNotesByHexKey: retainedNotes, toponymSeed: checkpoint.toponymSeed ?? toponymSeed,
-      toponyms: synchronizeToponyms(retainedNames,entities,checkpoint.toponymSeed ?? toponymSeed),
-      roads: pruneRoadsToRegionHexes(cloneRoads(checkpoint.roads),checkpoint.regions) };
-    const before = captureDocument();
-    map.poiDiscovery=retainedDiscoveryCheckpoint(map);
-    map.knave=retainedKnaveCheckpoint(map);
-    map.world=before.map.world;
-    map.crowsSettlements=retainedCrowsCheckpoint(map);
-    map.crowsEnvironmentByHex=retainedCrowsEnvironment(map,crowsEnvironmentRef.current??{});
     try{
+      // A marine turn restores its own checkpoint. Undo retains all later edits.
+      const exactWater = isCoastalTurn || checkpointWaterChanged(checkpoint);
+      const retainedNotes = exactWater ? checkpoint.gmNotesByHexKey : notesForSurvivingHexes(checkpoint);
+      if (!isCoastalTurn) {
+        const restoredLayers = checkpointWarnings(checkpoint);
+        if (!restoredLayers) return;
+        warnings.push(...restoredLayers);
+        const removedNotes = removedNoteKeys(retainedNotes);
+        if (removedNotes.length) warnings.push(language === 'ru'
+          ? `Будут удалены заметки мастера (${removedNotes.length}) в гексах ${removedNotes.join('; ')}.`
+          : `GM notes will be removed (${removedNotes.length}) at ${removedNotes.join('; ')}.`);
+      }
+      let map: MapSnapshot;
+      if (exactWater) {
+        map = structuredClone(checkedRiverMap(checkpoint));
+      } else {
+        const entities = getToponymEntities(checkpoint.regions, checkpoint.rivers, checkpoint.hexTerrainByKey);
+        const retainedNames: ToponymRegistry = { ...(checkpoint.toponyms ?? {}) };
+        for (const {key} of entities) if (toponyms[key]) retainedNames[key] = toponyms[key];
+        map = { ...checkpoint,editorNames:retainPoiNames(checkpoint,editorNamesRef.current), tags:reconcileTags(tagsRef.current,checkpoint,before.map,generationRef.current.masterSeed,false), gmNotesByHexKey:retainedNotes, toponymSeed:checkpoint.toponymSeed ?? toponymSeed,
+          toponyms:synchronizeToponyms(retainedNames,entities,checkpoint.toponymSeed ?? toponymSeed),
+          roads:pruneRoadsToRegionHexes(cloneRoads(checkpoint.roads),checkpoint.regions) };
+      }
+      map.poiDiscovery=retainedDiscoveryCheckpoint(map);
+      map.knave=retainedKnaveCheckpoint(map);
+      map.world=before.map.world;
+      map.crowsSettlements=retainedCrowsCheckpoint(map);
+      map.crowsEnvironmentByHex=retainedCrowsEnvironment(map,crowsEnvironmentRef.current??{});
       // Check the roads and sites restored by the checkpoint as well as dry support.
       const prepared=map.physicalGrid?.smallLakes?.lakes.length?prepareGeneratedSmallLakes(exactLakeRollback?map:before.map,map,[]):null;
-      if(warnings.length){
+      if(!isCoastalTurn&&warnings.length){
         warnings.push(language==='ru'?'Удалить регион? Отмена действия восстановит карту.':'Delete the region? Undo restores the map.');
         if(!window.confirm(warnings.join('\n\n')))return;
       }

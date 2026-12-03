@@ -253,7 +253,7 @@ try {
   assert.equal(errors.length, 0, errors.join('\n'));
   // The reported marine turn must grow compactly without enclosing empty cells.
   const coastalFixture = JSON.parse(await fs.readFile(new URL('../fixtures/classic-coastal-seed42.json', import.meta.url), 'utf8'));
-  coastalFixture.generation.streams.geography = 1429274099;
+  coastalFixture.generation.streams.geography = 52;
   const importCoast = async data => {
     await page.locator('input[type="file"]').setInputFiles({
       name: 'island.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))
@@ -290,8 +290,8 @@ try {
   assert.equal(newKeys.size, 53);
   assert.deepEqual(compactAfter.map.regions, compactBefore.map.regions);
   assert.ok(perimeter <= 80, `Marine turn perimeter is ${perimeter} edges`);
-  assert.equal(compactAfter.map.waterPoiByHexKey['4,1'], 'underwater_cave');
-  assert.equal(await onCoast('4,1').getAttribute('data-sea-depth'), 'coastal');
+  assert.equal(compactAfter.map.waterPoiByHexKey['4,0'], 'underwater_cave');
+  assert.equal(await onCoast('4,0').getAttribute('data-sea-depth'), 'coastal');
   assert.deepEqual(compactAfter.map.rivers, compactBefore.map.rivers);
 
   // A water-only turn has a generation checkpoint even though there is no new land region.
@@ -313,24 +313,29 @@ try {
   assert.deepEqual(redoneReroll.map, rerolledCoast.map);
   assert.deepEqual(redoneReroll.generation, rerolledCoast.generation);
 
-  // An alternative continuation of the same save produces an island.
-  coastalFixture.generation.streams.geography = 1816551016;
+  // The two-pass per-hex rolls can produce two independently populated islands.
+  coastalFixture.generation.streams.geography = 4;
   await importCoast(coastalFixture);
   const coastBefore = await snapshot();
   await onCoast('2,3').click();
   const coastAfter = await snapshot();
   assert.deepEqual(coastAfter.map.rivers.slice(0, coastBefore.map.rivers.length), coastBefore.map.rivers);
-  assert.deepEqual(coastAfter.map.regions.slice(0, -1), coastBefore.map.regions);
-  assert.equal(coastAfter.map.regions.length, coastBefore.map.regions.length + 1);
-  const island = coastAfter.map.regions.at(-1);
+  assert.deepEqual(coastAfter.map.regions.slice(0, coastBefore.map.regions.length), coastBefore.map.regions);
+  assert.equal(coastAfter.map.regions.length, coastBefore.map.regions.length + 2);
+  const islands = coastAfter.map.regions.slice(coastBefore.map.regions.length);
+  assert.deepEqual(islands.map(island => island.hexes.length), [2, 2]);
+  assert.deepEqual(islands.map(island => island.centralPoiKind), ['village', 'cursed_place']);
   const originalSea = coastAfter.map.seas.find(sea => sea.id === 12);
   assert.ok(originalSea.hexKeys.includes('2,3'));
   assert.deepEqual(coastAfter.map.terrainByHexKey['-3,2'], coastBefore.map.terrainByHexKey['-3,2']);
-  const islandKeys = new Set(island.hexes.map(hex => `${hex.q},${hex.r}`));
+  const islandKeysByRegion = new Map(islands.map(island => [island.id, new Set(island.hexes.map(hex => `${hex.q},${hex.r}`))]));
   for (const road of coastAfter.map.roads.slice(coastBefore.map.roads.length)) {
-    for (const {from, to} of road.segments) {
-      assert.ok(islandKeys.has(`${from.q},${from.r}`) && islandKeys.has(`${to.q},${to.r}`));
-    }
+    const islandKeys = islandKeysByRegion.get(road.regionId);
+    assert.ok(islandKeys, `road ${road.id} belongs to one generated island`);
+    for (const {from, to} of road.segments) assert.ok(
+      islandKeys.has(`${from.q},${from.r}`) && islandKeys.has(`${to.q},${to.r}`),
+      `road ${road.id} stays on its own island`
+    );
   }
   assertRiverTermini(coastAfter);
   await page.getByRole('button', { name: 'Отменить', exact: true }).click();
@@ -341,16 +346,62 @@ try {
   const coastRedone = await snapshot();
   assert.deepEqual(coastRedone.map, coastAfter.map);
   assert.deepEqual(coastRedone.generation, coastAfter.generation);
+  const beforeMarineDeleteDialogs = dialogMessages.length;
+  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  assert.equal(dialogMessages.length, beforeMarineDeleteDialogs, 'deleting an unedited coastal turn needs no confirmation');
+  assert.deepEqual((await snapshot()).map, coastBefore.map);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  const coastRestoredAfterDelete = await snapshot();
+  assert.deepEqual(coastRestoredAfterDelete.map, coastAfter.map);
+  assert.deepEqual(coastRestoredAfterDelete.generation, coastAfter.generation);
+  await onCoast('2,3').dispatchEvent('click');
+  if (await edit.count()) await edit.click();
+  await page.locator('[data-name-key="sea:12"]').click();
+  await page.getByRole('textbox', { name: 'Название', exact: true }).fill('Северное море');
+  const seaEnglishName = page.getByRole('textbox', { name: 'Название (English)', exact: true });
+  await seaEnglishName.fill('North Sea');
+  await seaEnglishName.press('Enter');
+  await page.locator('.gm-notes .direct-value').click();
+  await page.locator('#gm-notes-text').fill('Заметка на новом морском гексе');
+  await page.locator('#gm-notes-text').press('Escape');
+  const editedCoast = await snapshot();
+  assert.equal(editedCoast.map.editorNames['sea:12'].en, 'North Sea');
+  assert.equal(editedCoast.map.gmNotesByHexKey['2,3'], 'Заметка на новом морском гексе');
+  const coastalDocument = ({ map, counters, generation }) => ({ map, counters, generation });
+  const expectDirectCoastalRollback = async (edited, label) => {
+    const dialogs = dialogMessages.length;
+    await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+    assert.equal(dialogMessages.length, dialogs, label);
+    const deleted = coastalDocument(await snapshot());
+    assert.deepEqual(deleted, coastalDocument(coastBefore));
+    await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+    assert.deepEqual(coastalDocument(await snapshot()), coastalDocument(edited));
+    await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+    assert.deepEqual(coastalDocument(await snapshot()), deleted);
+    await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  };
+  await expectDirectCoastalRollback(editedCoast, 'sea name and a note on disappearing water need no confirmation');
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  await onCoast('0,0').dispatchEvent('click');
+  await page.locator('.gm-notes .direct-value').click();
+  await page.locator('#gm-notes-text').fill('Новая заметка на старом берегу');
+  await page.locator('#gm-notes-text').press('Escape');
+  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  const notedCoast = await snapshot();
+  assert.notDeepEqual(notedCoast.generation, coastAfter.generation, 'coastal reroll still works after a note edit');
+  assert.equal(notedCoast.map.gmNotesByHexKey['0,0'], 'Новая заметка на старом берегу');
+  await expectDirectCoastalRollback(notedCoast, 'replacing a previous note after reroll needs no confirmation');
   await importCoast(coastAfter);
   assert.deepEqual((await snapshot()).map, coastAfter.map);
-  assert.equal(await onCoast('7,1').getAttribute('data-growth-kind'), 'land');
-  assert.equal(await onCoast('8,3').getAttribute('data-growth-kind'), 'marine');
-  await onCoast('8,3').click();
-  assert.equal((await snapshot()).map.terrainByHexKey['8,3'].terrainOverride, 'sea');
+  assert.equal(await onCoast('-1,8').getAttribute('data-growth-kind'), 'land');
+  assert.equal(await onCoast('-1,9').getAttribute('data-growth-kind'), 'marine');
+  await onCoast('-1,9').click();
+  assert.equal((await snapshot()).map.terrainByHexKey['-1,9'].terrainOverride, 'sea');
   await importCoast(coastAfter);
   await selectCoast('auto');
-  await onCoast('7,1').click();
-  assert.ok((await snapshot()).map.regions.at(-1).hexes.some(hex => hex.q === 7 && hex.r === 1));
+  await onCoast('-1,8').click();
+  assert.ok((await snapshot()).map.regions.at(-1).hexes.some(hex => hex.q === -1 && hex.r === 8));
   // This road ends at -1,3 and has just one free continuation.
   const roadExitFixture = structuredClone(coastalFixture);
   roadExitFixture.generation.streams.geography = 1;
