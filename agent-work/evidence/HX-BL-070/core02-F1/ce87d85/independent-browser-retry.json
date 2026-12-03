@@ -1,0 +1,71 @@
+{
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "tree_sha": "a77066d7409e5b3af4e5c4a933675d72fc42b3a1",
+  "materialization": {
+    "source_and_test_blobs_matching": 248,
+    "mismatches": [],
+    "node": "24.22.3"
+  },
+  "workflow": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47197136981",
+    "attempt1": {
+      "node": {
+        "executed": 514,
+        "passed": 514,
+        "failed": 0
+      },
+      "world_random": "passed",
+      "browser": {
+        "conclusion": "cancelled",
+        "job_id": 144578266873,
+        "timeout_minutes": 15,
+        "finished_generation_smoke": true,
+        "https_and_room_steps": "not reached"
+      }
+    },
+    "attempt2": {
+      "browser_job_id": 144589037210,
+      "status": "in_progress",
+      "rerun_exact_commit": true
+    }
+  },
+  "independent": {
+    "targeted_node": {
+      "executed": 1,
+      "passed": 1
+    },
+    "fresh_reviewer": {
+      "disappearing_note": "3,-5 rejects in both paths; same input, RNG and history",
+      "retained_note": "-13,0 retains note, passes validator and same map",
+      "mixed": "both notes preserved atomically on rejection"
+    },
+    "chromium": {
+      "browser": "158.0.8127.0",
+      "noteCoordinate": "3,-5",
+      "candidate": "3,-3",
+      "annotated": "blocked and exact export preserved",
+      "unannotated": "one region added and Undo exact",
+      "pageErrors": []
+    },
+    "vtt_production_https": {
+      "command": "npm run test:browser:vtt-production",
+      "exit_code": 0,
+      "confirmed_move_and_restart": true,
+      "same_player_link": true
+    },
+    "vtt_rooms": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "exit_code": 0,
+      "profiles": [
+        "Classic",
+        "Knave 2e",
+        "Crows",
+        "Mythic Bastionland"
+      ],
+      "generated_editor_restore": true
+    }
+  },
+  "limitation": "Locally passing the omitted browser steps supplies independent evidence while required hosted browser attempt2 runs. No technical acceptance until terminal exact Check."
+}
