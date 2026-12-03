@@ -1,0 +1,151 @@
+{
+  "task_id": "HX-BL-071",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX071-river-connections-080435",
+  "stage_id": "CORE03-connection",
+  "branch": "agent/hx071-classic-biome-river-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "78e9856307725c1ac2dac96d06b8d9e46a0a621c",
+  "pr": 530,
+  "scope": "Вынести подключение старых русел к новому региону в ядро с сохранением выбора и полноводности.",
+  "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-cycle-fix-060210-continue.json",
+  "generation": 1896,
+  "claim_ref": "agent-work/claims/2026-12-03-programmer-HX071-river-connections-080435.json",
+  "started_at": "2026-12-03T08:14:26.557Z",
+  "acquired_at": "2026-12-03T08:14:26.557Z",
+  "heartbeat_at": "2026-12-03T08:14:26.557Z",
+  "dispatch_started_at": "2026-12-03T08:04:35Z",
+  "status": "implementation_checkpoint",
+  "execution_running": false,
+  "previous_sha": "b24300df69d52d21069ac4f0658bf8ed258adf96",
+  "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX071-river-connections-080435.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-071/2026-12-03-existing-river-connections-080435.json",
+  "checks": {
+    "node_version": "24.22.3",
+    "tsc": "passed",
+    "vite_build": "passed",
+    "node": {
+      "suites": [
+        "riverEndpoints",
+        "riverIntegration",
+        "generationDiagnostics",
+        "lakeReentry",
+        "worldRandom"
+      ],
+      "executed": 41,
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native": {
+      "direct_extensions": {
+        "incoming": {
+          "oldHex": "2,0",
+          "from": "96.995,28",
+          "to": "72.746,14",
+          "previousVertices": 2,
+          "nextVertices": 3,
+          "retainedFullness": 3
+        },
+        "outgoing": {
+          "oldHex": "2,0",
+          "from": "72.746,14",
+          "to": "96.995,28",
+          "previousVertices": 2,
+          "nextVertices": 5,
+          "retainedFullness": 3
+        }
+      },
+      "captured_from_normal_editor": {
+        "incoming": 3,
+        "outgoing": 3,
+        "extensions": 0,
+        "comparison": "Результаты и аргументы одинаковы. В этих вызовах ранняя обработка уже исчерпала продолжения; изменения проверены отдельными геометрическими случаями."
+      }
+    },
+    "browser": {
+      "fixture": "test/fixtures/classic-six-regions-seed42.json",
+      "candidate_clicks": [
+        "-1,0",
+        "1,3"
+      ],
+      "regions": [
+        6,
+        7,
+        8
+      ],
+      "candidates": [
+        42,
+        46,
+        58
+      ],
+      "standalone_compare": "Full saved document excluding savedAt, including RNG and river sectors, equal before and after",
+      "dry_run_integration": "Synthetic local combination of both exact changes with previously checked shared adaptations. TypeScript, Vite, and equal export and Undo/Redo on the same map.",
+      "sha256": [
+        "a2a01fe945ac47f3c8abbedf98a2daed844150f8c86b45b3dc6c7f7c9d6de5b1",
+        "96b557cf25cec8dbb8c0aa9e44a3308d7472d12bb9c431e46c82833e8cd0ad4a",
+        "baffaacfdacf3addce1adfd23fd02f5b87afd8c5a409e9a1efe013a1d73c4a30"
+      ],
+      "lake": {
+        "click": "4,-6",
+        "setting": "locality/auto",
+        "ports": [
+          "72.746,-70",
+          "24.249,-14"
+        ],
+        "sectors": [
+          "1:sector:5",
+          "1:sector:6",
+          "1:sector:7",
+          "1:sector:8",
+          "1:sector:9"
+        ],
+        "fullness": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "undo_redo": true
+      }
+    },
+    "ci": {
+      "head_sha": "78e9856307725c1ac2dac96d06b8d9e46a0a621c",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47065613984"
+    }
+  },
+  "next_step": "Подтвердить Check на 78e9856, затем вынести ранний выбор соединений и собрать полный автономный ход Classic с PR №529. Сверить CORE03-AC01–AC05.",
+  "release_authorized": false,
+  "previous_head": "b24300df69d52d21069ac4f0658bf8ed258adf96",
+  "completed_at": "2026-12-03T08:20:54.458Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T08:14:21.182Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T08:20:54.459Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "selection_reason": "Следующая незавершённая реализация, Check предыдущего SHA прошёл. В работе отсутствует другой владелец.",
+  "result": "Штатный редактор продолжает оставшиеся входящие и исходящие русла через ядро. Сопоставлены Node, отдельная и совместная браузерные сборки: карта seed 42, два хода, неизменные старые рёбра и полноводность, пять секторов реки через озеро.",
+  "score_change": "none_pending_acceptance",
+  "next": {
+    "task_id": "HX-BL-068",
+    "role": "programmer",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX068-great-lake-F1-programmer.json",
+    "step": "По F1 получить первый сквозной ход «Великого озера» со стартовым гексом под водой, компактным островом и сохранением JSON."
+  },
+  "remaining": "Оставшееся связывание старых русел и новой генерации в полном ходе Classic, включая ранний выбор пар, слои редактора и проверку AC01–AC05."
+}
