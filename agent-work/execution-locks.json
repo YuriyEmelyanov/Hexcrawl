@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 1945,
+  "revision": 1946,
   "state": "active",
   "owners": [
     {
@@ -22,26 +22,6 @@
       "dispatch_started_at": "2026-12-03T08:57:50Z",
       "status": "active",
       "execution_running": true
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "run_id": "2026-12-03-reddit-source-check-093232",
-      "branch": "agent-operations",
-      "base_sha": "d59a2a02ec8aed4103912f0b90f52f6ad755b6ca",
-      "launch_started_at": "2026-12-03T09:32:32Z",
-      "started_at": "2026-12-03T09:33:14Z",
-      "acquired_at": "2026-12-03T09:33:14Z",
-      "heartbeat_at": "2026-12-03T09:33:14Z",
-      "first_stage": "Reddit r/DnD — доступность открытых окон",
-      "stage": "Reddit r/DnD — доступность открытых окон",
-      "scope": "Сверить точный курсор и проверить новые разрешённые публичные архивы без повторения отклонённого обращения.",
-      "result_condition": "Установить доступность точного интервала и источника для января либо сохранить ограничение и перейти к краудфандингу.",
-      "claim_ref": "agent-work/claims/2026-12-03-reddit-source-check-093232.json",
-      "status": "active",
-      "execution_running": true,
-      "generation": 1945
     }
   ],
   "history": [
@@ -19613,6 +19593,29 @@
       "result_ref": "agent-work/results/2026-12-03-programmer-HX064-road-destination-085750.json",
       "result_sha": "5a500349313ba93f1bdfbf3d7dffb0548dfb1be1",
       "no_writing_processes_running": true
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-03-reddit-source-check-093232",
+      "branch": "agent-operations",
+      "base_sha": "d59a2a02ec8aed4103912f0b90f52f6ad755b6ca",
+      "launch_started_at": "2026-12-03T09:32:32Z",
+      "started_at": "2026-12-03T09:33:14Z",
+      "acquired_at": "2026-12-03T09:33:14Z",
+      "heartbeat_at": "2026-12-03T09:33:14Z",
+      "first_stage": "Reddit r/DnD — доступность открытых окон",
+      "stage": "Reddit r/DnD — доступность открытых окон",
+      "scope": "Сверить точный курсор и проверить новые разрешённые публичные архивы без повторения отклонённого обращения.",
+      "result_condition": "Установить доступность точного интервала и источника для января либо сохранить ограничение и перейти к краудфандингу.",
+      "claim_ref": "agent-work/claims/2026-12-03-reddit-source-check-093232.json",
+      "status": "checkpoint_released",
+      "execution_running": false,
+      "generation": 1945,
+      "no_writing_processes_running": true,
+      "released_at": "2026-12-03T09:33:56Z",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-source-check-093232.json"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -19634,7 +19637,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T09:33:14Z",
+  "updated_at": "2026-12-03T09:33:56Z",
   "programmer_slot": {
     "task_id": "HX-BL-071",
     "role": "programmer",
@@ -19657,8 +19660,7 @@
   },
   "active_owners": [
     "2026-12-03-reddit-dnd-gap19-retry-041553",
-    "2026-12-03-programmer-HX071-river-endpoints-085750",
-    "2026-12-03-reddit-source-check-093232"
+    "2026-12-03-programmer-HX071-river-endpoints-085750"
   ],
   "generation": 1791,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json"
