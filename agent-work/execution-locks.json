@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 2309,
+  "revision": 2310,
   "state": "idle",
   "owners": [],
   "history": [
@@ -23624,6 +23624,27 @@
       "no_writing_processes_running": true,
       "released_at": "2026-12-03T17:09:59Z",
       "result_ref": "agent-work/research/runs/2026-12-03-162510-summary-v2.json"
+    },
+    {
+      "task_id": "HX-BL-070",
+      "role": "programmer",
+      "run_id": "2026-12-03T163554Z-programmer-HX070-integration",
+      "claim_ref": "agent-work/claims/2026-12-03T163554Z-programmer-HX070-integration.json",
+      "branch": "agent/hx070-classic-region-core-f1",
+      "base_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+      "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+      "launch_started_at": "2026-12-03T16:35:54Z",
+      "acquired_at": "2026-12-03T17:05:03Z",
+      "heartbeat_at": "2026-12-03T17:05:03Z",
+      "status": "checkpoint_released",
+      "execution_running": false,
+      "scope": "Resolve native command dependencies and exact compatible integration with already approved PR530 branch, no changes to PR530 or main.",
+      "generation": 2304,
+      "no_writing_processes_running": true,
+      "released_at": "2026-12-03T17:33:51Z",
+      "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-integration-continue.json",
+      "checkpoint_sha": "b6edcd195b886574eff856a590f54b79563f209b"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -23645,44 +23666,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T17:09:59Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-070",
-    "role": "programmer",
-    "run_id": "2026-12-03T163554Z-programmer-HX070-integration",
-    "claim_ref": "agent-work/claims/2026-12-03T163554Z-programmer-HX070-integration.json",
-    "branch": "agent/hx070-classic-region-core-f1",
-    "base_sha": "c775f2c20337f07f743a1e4138669656499270e6",
-    "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
-    "launch_started_at": "2026-12-03T16:35:54Z",
-    "acquired_at": "2026-12-03T17:05:03Z",
-    "heartbeat_at": "2026-12-03T17:05:03Z",
-    "status": "active",
-    "execution_running": true,
-    "scope": "Resolve native command dependencies and exact compatible integration with already approved PR530 branch, no changes to PR530 or main.",
-    "generation": 2304
-  },
+  "updated_at": "2026-12-03T17:33:51Z",
+  "programmer_slot": null,
   "active_owners": [
     "2026-12-03-reddit-dnd-gap19-retry-041553"
   ],
   "generation": 2308,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
-  "claims": [
-    {
-      "task_id": "HX-BL-070",
-      "role": "programmer",
-      "run_id": "2026-12-03T163554Z-programmer-HX070-integration",
-      "claim_ref": "agent-work/claims/2026-12-03T163554Z-programmer-HX070-integration.json",
-      "branch": "agent/hx070-classic-region-core-f1",
-      "base_sha": "c775f2c20337f07f743a1e4138669656499270e6",
-      "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
-      "launch_started_at": "2026-12-03T16:35:54Z",
-      "acquired_at": "2026-12-03T17:05:03Z",
-      "heartbeat_at": "2026-12-03T17:05:03Z",
-      "status": "active",
-      "execution_running": true,
-      "scope": "Resolve native command dependencies and exact compatible integration with already approved PR530 branch, no changes to PR530 or main.",
-      "generation": 2304
-    }
-  ]
+  "claims": []
 }
