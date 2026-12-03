@@ -60,12 +60,12 @@
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
   "next_role": "programmer",
-  "current_task_id": "HX-BL-070",
+  "current_task_id": "HX-BL-069",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После обязательных проверок черновика PR №529 на SHA bd9378f7afee48aa45859d60a21cfc7b8dc29648 отделить подготовку полного принятого документа региона для общего вызова редактора и Node.js. В первом сквозном ходе сравнить биомы, названия, воду, дороги, переправы, кандидаты, счётчики и RNG по CORE02-AC01.",
+  "next_step": "Исправить RV01–RV06 в PR №528. Восстановить ручные изменения внешних объектов и клеток по принятому перед перебросом документу. Перепроверить все воспроизведения на новом SHA.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-070",
+  "next_task_id": "HX-BL-069",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T00:07:47.988Z",
+      "checked_at": "2026-12-03T00:14:29.418Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T00:13:51.609Z",
+      "checked_at": "2026-12-03T00:20:36.183Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T00:14:12.040Z",
+  "updated_at": "2026-12-03T00:20:56.362Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2082,7 +2082,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-070",
+  "last_completed_stage_task_id": "HX-BL-069",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-generation-core-entry.json",
+  "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-16fb6ed.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-generation-core-entry-complete-command.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-16fb6ed-fix.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23518,23 +23518,29 @@
         "role": "programmer",
         "result_ref": "agent-work/results/2026-12-03-programmer-HX070-generation-core-entry.json",
         "result_sha": "79ea0790fc524bad1acd4f02d19c47c8406ee45d"
+      },
+      {
+        "task_id": "HX-BL-069",
+        "role": "reviewer",
+        "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-16fb6ed.json",
+        "result_sha": "c5aeb55232efb9d3e20b351c4f699c4df4beb5c0"
       }
     ],
     "next": {
-      "task_id": "HX-BL-070",
+      "task_id": "HX-BL-069",
       "role": "programmer",
-      "step": "После обязательных проверок черновика PR №529 на SHA bd9378f7afee48aa45859d60a21cfc7b8dc29648 отделить подготовку полного принятого документа региона для общего вызова редактора и Node.js. В первом сквозном ходе сравнить биомы, названия, воду, дороги, переправы, кандидаты, счётчики и RNG по CORE02-AC01.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-generation-core-entry-complete-command.json"
+      "step": "Исправить RV01–RV06 в PR №528. Восстановить ручные изменения внешних объектов и клеток по принятому перед перебросом документу. Перепроверить все воспроизведения на новом SHA.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-16fb6ed-fix.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T00:07:47.988Z",
+        "checked_at": "2026-12-03T00:14:29.418Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T00:13:51.609Z",
+        "checked_at": "2026-12-03T00:20:36.183Z",
         "is_enabled": true,
         "error": null
       },
@@ -23793,12 +23799,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "reviewer",
-    "run_id": "2026-12-03-reviewer-HX069-accept-16fb6ed",
-    "generation": 1665,
-    "claim_ref": "agent-work/claims/2026-12-03-reviewer-HX069-accept-16fb6ed.json"
   }
 }
