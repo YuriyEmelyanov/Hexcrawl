@@ -1,0 +1,117 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "5d118960e4277b99547f7c21503af0bd147b29a5",
+  "base_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+  "previous_head_sha": "d0c2eb99b079d2f9e8c211f5c8adbd755db27a20",
+  "source_blobs": [
+    [
+      "src/App.tsx",
+      "f547a0b4a985109eb137e1c19afd93b7a3ec6901"
+    ],
+    [
+      "src/manualWater.ts",
+      "58e92bc7a328c4984fe05ae53a7d8b07dd1dcf22"
+    ],
+    [
+      "docs/region-generation.md",
+      "74bf2e7d6cfbfe0ffc97b4ffc91ee094a4e24ffe"
+    ],
+    [
+      "test/browser/generation.smoke.mjs",
+      "51e68bcfcc8caa6b1b982aef22193ce95f1b45cd"
+    ]
+  ],
+  "test_change_summary": {
+    "base_sha": "d0c2eb99b079d2f9e8c211f5c8adbd755db27a20",
+    "head_sha": "5d118960e4277b99547f7c21503af0bd147b29a5",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "generation.smoke",
+    "scenario": "Успешное слияние с двумя вариантами ID, подтверждением и отменой; отказ при цикле рек на другом варианте того же входа.",
+    "reuse_or_new_reason": "Добавлены разные ветки договора GL-R06 в действующий браузерный сценарий, с повторным использованием штатного импорта и экспорта.",
+    "source": "Два исхода в diff test/browser/generation.smoke.mjs на точной версии."
+  },
+  "ci": {
+    "status": "in_progress",
+    "conclusion": null,
+    "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47095716855"
+  },
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "passed": 3,
+      "scope": "Existing Great Lake cases excluding temporary probes"
+    },
+    "browser": {
+      "desktop": {
+        "width": 1440,
+        "newWater": 7,
+        "kept": 3,
+        "removed": 2,
+        "notes": true,
+        "name": true,
+        "riverPaths": true,
+        "undoRedo": true,
+        "json": true,
+        "png": 423305
+      },
+      "mobile": {
+        "width": 390,
+        "newWater": 7,
+        "kept": 3,
+        "removed": 2,
+        "notes": true,
+        "name": true,
+        "riverPaths": true,
+        "undoRedo": true,
+        "json": true,
+        "png": 423305
+      },
+      "full_smoke": {
+        "clicks": 18,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 5
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      },
+      "two_ids": "Сохранён ID 3 и его имя, прежние гексы обоих озёр имеют ID=3. Варианты выбора показывают свои потери. Отмена черновика не меняет карту. Водная точка, заметка, дороги, переправы и русла сохранились.",
+      "incompatible_rivers": "Полный исходный набор рек образует RIV-016:CYCLE при слиянии. Подтверждение недоступно, сброс сохраняет карту. На позитивной копии удалено только одно несовместимое русло до импорта.",
+      "png": true
+    },
+    "boundary": {
+      "upperWaterHexes": 52,
+      "autoWaterHexes": 9,
+      "reproducible": true,
+      "sealedRefusal": true,
+      "sourceMapAndRngEqual": true,
+      "separated_existing_lake": "3,-8 no merge { terrainOverride: 'lake', lakeId: 3 }"
+    }
+  },
+  "preview": {
+    "desktop": "agent-work/evidence/HX-BL-068/2026-12-03-lake-merge-110503/lake-merge-1440-after.webp",
+    "mobile": "agent-work/evidence/HX-BL-068/2026-12-03-lake-merge-110503/lake-merge-390-draft.webp",
+    "pending_presentation": true
+  },
+  "limitations": [
+    "Пакет передаётся на независимую приёмку после завершения Check. Предыдущий прибрежный F1 входит в базу ветки.",
+    "Проверка касания проведена на двух группах без общей стороны; ID сохраняются раздельными."
+  ]
+}
