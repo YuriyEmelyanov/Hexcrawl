@@ -4,15 +4,15 @@
   "levels": {
     "L1": {
       "acceptance_ref": "agent-work/research/acceptance/L1-PR509/ledger.json",
-      "release_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
-      "points": 212.79061577987846,
+      "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "points": 214.86468985395254,
       "maximum": 1000,
       "criterion_release_overrides": {
         "S01-C04": "94f24f6d337a0816aeb4a1ed8a9f1c7ed06d4390",
         "S01-C05": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
         "S04-C01": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
         "S04-C04": "b887422b6b05663124f0ce431953f863350e4a86",
-        "S02-C01": "b887422b6b05663124f0ce431953f863350e4a86",
+        "S02-C01": "91a2457dc9d774c983f520dad241848fd8693268",
         "S02-C02": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
         "S02-C03": "b887422b6b05663124f0ce431953f863350e4a86",
         "S02-C04": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
@@ -20,7 +20,7 @@
         "S01-C02": "94f24f6d337a0816aeb4a1ed8a9f1c7ed06d4390",
         "S01-C03": "b887422b6b05663124f0ce431953f863350e4a86",
         "S03-C01": "3858b059ec940cc77c63b99c29ca17825268ab38",
-        "S03-C02": "b887422b6b05663124f0ce431953f863350e4a86",
+        "S03-C02": "91a2457dc9d774c983f520dad241848fd8693268",
         "S05-C03": "a4184a601fd045f326d0dc81164d8dc0322f2456",
         "S01-C01": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "S03-C04": "3858b059ec940cc77c63b99c29ca17825268ab38"
@@ -109,6 +109,124 @@
           ],
           "level": "L1",
           "applied_at": "2026-12-02T19:12:11.502Z"
+        },
+        {
+          "task_id": "HX-BL-069",
+          "stage_id": "CLASSIC-REROLL-F1",
+          "pr": 528,
+          "model_version": "1.3-rc8",
+          "level": "L1",
+          "status": "completed",
+          "score_update_status": "completed",
+          "verified_by": "reviewer",
+          "verified_at": "2026-12-03T05:45:38.864Z",
+          "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+          "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "release_tree_sha": "a3e6aebd343e1988244963ad4dce33137bcebd24",
+          "site_source_sha": "7dabacfce609feb96aedfd53f3c35921786c34da",
+          "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ba018b5d4f508191bb3deee88858509c",
+          "site_version_number": 7,
+          "site_deployment_id": "appgdep_6b10ff6a36588191aba0d9ff40808078",
+          "published_at": "2026-12-03T05:34:46.434815+00:00",
+          "publication_ref": "https://app.hexcrawl.ru/",
+          "provider_archive_hash": "sha256:2b6a8ecdc3b22633ccdbd8169c6302076b52407717909c939574eff18f0d34ea",
+          "provider_archive_file_count": 209,
+          "prior_acceptance_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
+          "publication_evidence_ref": "agent-work/evidence/HX-BL-069/review/3a76110/production.json",
+          "verification_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json",
+          "assessment_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-assessment.json",
+          "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
+          "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+          "level_totals": {
+            "L1": {
+              "before": 212.79061577987846,
+              "after": 214.86468985395254,
+              "delta": 2.074074074074074
+            },
+            "L2": {
+              "before": null,
+              "after": null,
+              "delta": null
+            },
+            "L3": {
+              "before": null,
+              "after": null,
+              "delta": null
+            }
+          },
+          "l1_before": 212.79061577987846,
+          "l1_after": 214.86468985395254,
+          "delta": 2.074074074074074,
+          "confirmed_increment": 2.074074074074074,
+          "criterion_ids": [
+            "S02-C01",
+            "S03-C02"
+          ],
+          "criteria": [
+            {
+              "criterion_id": "S02-C01",
+              "row_id": "SEED-07",
+              "level": "L1",
+              "grade_before": "unsupported",
+              "grade_after": "complete",
+              "points_before": 0,
+              "points_after": 10,
+              "max_points": 10,
+              "delta": 1.4814814814814814,
+              "l1_delta": 1.4814814814814814,
+              "source_ref": "agent-work/score/rules/S02-C01.md",
+              "evidence": [
+                "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+                "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+                "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+              ],
+              "before": {
+                "grade": "unsupported",
+                "points": 13.333333333333332,
+                "accepted_weight": 27
+              },
+              "after": {
+                "grade": "complete",
+                "points": 14.814814814814813,
+                "accepted_weight": 30
+              },
+              "row_delta": 10,
+              "maximum_weight": 30,
+              "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+            },
+            {
+              "criterion_id": "S03-C02",
+              "row_id": "RER-16",
+              "level": "L1",
+              "grade_before": "partial",
+              "grade_after": "complete",
+              "points_before": 1.2,
+              "points_after": 2.4,
+              "max_points": 2.4,
+              "delta": 0.5925925925925926,
+              "l1_delta": 0.5925925925925926,
+              "source_ref": "agent-work/score/rules/S03-C02.md",
+              "evidence": [
+                "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+                "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
+                "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+                "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+              ],
+              "before": {
+                "grade": "partial",
+                "points": 0.5925925925925926,
+                "accepted_weight": 1.2
+              },
+              "after": {
+                "grade": "complete",
+                "points": 1.1851851851851851,
+                "accepted_weight": 2.4
+              },
+              "row_delta": 1.2,
+              "maximum_weight": 45,
+              "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+            }
+          ]
         }
       ]
     },
@@ -264,39 +382,37 @@
   },
   "historical_snapshot": "agent-work/score/archive/current-score-1.2-PR511.json",
   "last_release_review": {
-    "task_id": "HX-BL-078",
-    "stage_id": "VTT-TERRAIN",
-    "pr": 527,
+    "task_id": "HX-BL-069",
+    "stage_id": "CLASSIC-REROLL-F1",
+    "pr": 528,
     "model_version": "1.3-rc8",
-    "publication_ref": "https://app.hexcrawl.ru/",
-    "published_at": "2026-12-02T20:45:15.310177+00:00",
-    "release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "accepted_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
-    "release_tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
-    "site_source_sha": "124f6e53b2cf8e5e33f9f8b1885e3f0f6ac1400f",
-    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_109ad08b45688191bb7c2cfa885d554f",
-    "site_version_number": 6,
-    "site_deployment_id": "appgdep_6b10834dec808191938e23c403d4bfc2",
-    "provider_archive_hash": "sha256:b4805b15c6445a371322e845c9dd96697a4aa79ae9c186fca25019f607cfb668",
-    "provider_archive_file_count": 209,
-    "prior_acceptance_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/score-assessment.json",
-    "publication_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/production.json",
-    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
-    "score_update_status": "completed",
+    "level": "L1",
     "status": "completed",
+    "score_update_status": "completed",
     "verified_by": "reviewer",
-    "verified_at": "2026-12-02T21:05:55.386Z",
-    "delta": 0,
-    "confirmed_increment": 0,
-    "l1_before": 212.79061577987846,
-    "l1_after": 212.79061577987846,
-    "l2_before": null,
-    "l2_after": null,
+    "verified_at": "2026-12-03T05:45:38.864Z",
+    "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+    "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "release_tree_sha": "a3e6aebd343e1988244963ad4dce33137bcebd24",
+    "site_source_sha": "7dabacfce609feb96aedfd53f3c35921786c34da",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ba018b5d4f508191bb3deee88858509c",
+    "site_version_number": 7,
+    "site_deployment_id": "appgdep_6b10ff6a36588191aba0d9ff40808078",
+    "published_at": "2026-12-03T05:34:46.434815+00:00",
+    "publication_ref": "https://app.hexcrawl.ru/",
+    "provider_archive_hash": "sha256:2b6a8ecdc3b22633ccdbd8169c6302076b52407717909c939574eff18f0d34ea",
+    "provider_archive_file_count": 209,
+    "prior_acceptance_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
+    "publication_evidence_ref": "agent-work/evidence/HX-BL-069/review/3a76110/production.json",
+    "verification_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json",
+    "assessment_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-assessment.json",
+    "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
     "level_totals": {
       "L1": {
         "before": 212.79061577987846,
-        "after": 212.79061577987846,
-        "delta": 0
+        "after": 214.86468985395254,
+        "delta": 2.074074074074074
       },
       "L2": {
         "before": null,
@@ -309,54 +425,77 @@
         "delta": null
       }
     },
+    "l1_before": 212.79061577987846,
+    "l1_after": 214.86468985395254,
+    "delta": 2.074074074074074,
+    "confirmed_increment": 2.074074074074074,
     "criterion_ids": [
-      "S04-C03",
-      "S02-C05"
+      "S02-C01",
+      "S03-C02"
     ],
-    "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
-    "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
-    "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
     "criteria": [
       {
-        "criterion_id": "S04-C03",
-        "level": "L2",
+        "criterion_id": "S02-C01",
+        "row_id": "SEED-07",
+        "level": "L1",
+        "grade_before": "unsupported",
+        "grade_after": "complete",
+        "points_before": 0,
+        "points_after": 10,
+        "max_points": 10,
+        "delta": 1.4814814814814814,
+        "l1_delta": 1.4814814814814814,
+        "source_ref": "agent-work/score/rules/S02-C01.md",
+        "evidence": [
+          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+          "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+        ],
         "before": {
-          "grade": null,
-          "points": null
+          "grade": "unsupported",
+          "points": 13.333333333333332,
+          "accepted_weight": 27
         },
         "after": {
-          "grade": null,
-          "points": null
+          "grade": "complete",
+          "points": 14.814814814814813,
+          "accepted_weight": 30
         },
-        "delta": null,
-        "result": "insufficient_evidence_for_numeric_grade",
-        "method": "Сверка правила обзора, согласованных сценариев и выпущенного состояния PR №526.",
-        "evidence": [
-          "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/verification.json",
-          "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/README.md",
-          "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json"
-        ],
-        "limitation": "Нет принятой численной оценки L2. Не назначать grade по одному пользовательскому сценарию."
+        "row_delta": 10,
+        "maximum_weight": 30,
+        "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
       },
       {
-        "criterion_id": "S02-C05",
+        "criterion_id": "S03-C02",
+        "row_id": "RER-16",
         "level": "L1",
+        "grade_before": "partial",
+        "grade_after": "complete",
+        "points_before": 1.2,
+        "points_after": 2.4,
+        "max_points": 2.4,
+        "delta": 0.5925925925925926,
+        "l1_delta": 0.5925925925925926,
+        "source_ref": "agent-work/score/rules/S03-C02.md",
+        "evidence": [
+          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+          "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+        ],
         "before": {
-          "grade": "75/75 принятых единиц веса",
-          "points": 7.407407407407407
+          "grade": "partial",
+          "points": 0.5925925925925926,
+          "accepted_weight": 1.2
         },
         "after": {
-          "grade": "75/75 принятых единиц веса",
-          "points": 7.407407407407407
+          "grade": "complete",
+          "points": 1.1851851851851851,
+          "accepted_weight": 2.4
         },
-        "delta": 0,
-        "result": "score_neutral",
-        "method": "Изменение проекции не добавляет приёмку ни одной строки VAL-01–04.",
-        "evidence": [
-          "agent-work/score/rules/S02-C05.md",
-          "agent-work/evidence/HX-BL-078/vtt-terrain-F1/4a9bdc9/independent/verification.json",
-          "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json"
-        ]
+        "row_delta": 1.2,
+        "maximum_weight": 45,
+        "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
       }
     ]
   }

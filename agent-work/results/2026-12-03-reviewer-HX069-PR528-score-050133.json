@@ -1,0 +1,137 @@
+{
+  "task_id": "HX-BL-069",
+  "stage_id": "CLASSIC-REROLL-F1",
+  "pr": 528,
+  "model_version": "1.3-rc8",
+  "level": "L1",
+  "status": "completed",
+  "score_update_status": "completed",
+  "verified_by": "reviewer",
+  "verified_at": "2026-12-03T05:45:38.864Z",
+  "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+  "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "release_tree_sha": "a3e6aebd343e1988244963ad4dce33137bcebd24",
+  "site_source_sha": "7dabacfce609feb96aedfd53f3c35921786c34da",
+  "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ba018b5d4f508191bb3deee88858509c",
+  "site_version_number": 7,
+  "site_deployment_id": "appgdep_6b10ff6a36588191aba0d9ff40808078",
+  "published_at": "2026-12-03T05:34:46.434815+00:00",
+  "publication_ref": "https://app.hexcrawl.ru/",
+  "provider_archive_hash": "sha256:2b6a8ecdc3b22633ccdbd8169c6302076b52407717909c939574eff18f0d34ea",
+  "provider_archive_file_count": 209,
+  "prior_acceptance_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
+  "publication_evidence_ref": "agent-work/evidence/HX-BL-069/review/3a76110/production.json",
+  "verification_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json",
+  "assessment_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-assessment.json",
+  "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+  "level_totals": {
+    "L1": {
+      "before": 212.79061577987846,
+      "after": 214.86468985395254,
+      "delta": 2.074074074074074
+    },
+    "L2": {
+      "before": null,
+      "after": null,
+      "delta": null
+    },
+    "L3": {
+      "before": null,
+      "after": null,
+      "delta": null
+    }
+  },
+  "l1_before": 212.79061577987846,
+  "l1_after": 214.86468985395254,
+  "delta": 2.074074074074074,
+  "confirmed_increment": 2.074074074074074,
+  "criterion_ids": [
+    "S02-C01",
+    "S03-C02"
+  ],
+  "criteria": [
+    {
+      "criterion_id": "S02-C01",
+      "row_id": "SEED-07",
+      "level": "L1",
+      "grade_before": "unsupported",
+      "grade_after": "complete",
+      "points_before": 0,
+      "points_after": 10,
+      "max_points": 10,
+      "delta": 1.4814814814814814,
+      "l1_delta": 1.4814814814814814,
+      "source_ref": "agent-work/score/rules/S02-C01.md",
+      "evidence": [
+        "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+        "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+        "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+      ],
+      "before": {
+        "grade": "unsupported",
+        "points": 13.333333333333332,
+        "accepted_weight": 27
+      },
+      "after": {
+        "grade": "complete",
+        "points": 14.814814814814813,
+        "accepted_weight": 30
+      },
+      "row_delta": 10,
+      "maximum_weight": 30,
+      "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+    },
+    {
+      "criterion_id": "S03-C02",
+      "row_id": "RER-16",
+      "level": "L1",
+      "grade_before": "partial",
+      "grade_after": "complete",
+      "points_before": 1.2,
+      "points_after": 2.4,
+      "max_points": 2.4,
+      "delta": 0.5925925925925926,
+      "l1_delta": 0.5925925925925926,
+      "source_ref": "agent-work/score/rules/S03-C02.md",
+      "evidence": [
+        "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+        "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
+        "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+        "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+      ],
+      "before": {
+        "grade": "partial",
+        "points": 0.5925925925925926,
+        "accepted_weight": 1.2
+      },
+      "after": {
+        "grade": "complete",
+        "points": 1.1851851851851851,
+        "accepted_weight": 2.4
+      },
+      "row_delta": 1.2,
+      "maximum_weight": 45,
+      "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+    }
+  ],
+  "run_id": "2026-12-03-reviewer-HX069-PR528-score-050133",
+  "role": "reviewer",
+  "dispatch_started_at": "2026-12-03T05:01:33Z",
+  "result": "Публикация №528 подтверждена. Принятый редактор совпадает с боевым по байтам. L1 вырос на 2,074074074074074.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T05:40:51.002Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T05:45:35.599Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
