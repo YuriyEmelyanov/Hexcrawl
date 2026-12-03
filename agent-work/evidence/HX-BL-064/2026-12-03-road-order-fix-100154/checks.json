@@ -80,12 +80,21 @@
   "test_change_summary": {
     "base_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
     "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
-    "added": 0,
+    "added": 2,
     "removed": 0,
     "modified": 1,
     "suite": "generation.smoke",
     "scenario": "Reordered stored edges and one reversed edge share the existing COAST-AC02b scenario.",
     "reuse_or_new_reason": "Extend the existing hex and road continuity scenario with equivalent accepted save representations.",
-    "source": "Exact two-file diff."
+    "source": "Logical variants in the exact product diff; two added representations run the same assertions on different valid saves.",
+    "parameterized_cases": {
+      "added": [
+        "permuted",
+        "edge-reversed"
+      ],
+      "modified": [
+        "original"
+      ]
+    }
   }
 }

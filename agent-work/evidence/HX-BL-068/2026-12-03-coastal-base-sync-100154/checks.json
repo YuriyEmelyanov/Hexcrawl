@@ -1,0 +1,143 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "d0c2eb99b079d2f9e8c211f5c8adbd755db27a20",
+  "base_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+  "previous_head_sha": "260d0f12342c38aecce87fa0dda231a8759f40f8",
+  "common_ancestor": "c179eedb4d9856be020740c4c55377af599598da",
+  "merge_parents": [
+    "260d0f12342c38aecce87fa0dda231a8759f40f8",
+    "d5e2eb455706d6e266b8de6bfa526194eb298eff"
+  ],
+  "source_blob": "d525b243c9417762e0dda3aff4b24d6bdbea137e",
+  "resolved": [
+    "App.tsx: combined Great Lake and geometric road destination helpers",
+    "App.tsx: coastal road plan with the shared island generator"
+  ],
+  "pr_mergeable": true,
+  "previously_no_action_on_conflicted_tree": true,
+  "checks": {
+    "typescript": "passed",
+    "vite": "passed",
+    "node": {
+      "suites": [
+        "regionGeneration",
+        "roadContinuation",
+        "saveSafety"
+      ],
+      "passed": 117,
+      "failed": 0
+    },
+    "browser": {
+      "great_lake": [
+        {
+          "width": 1440,
+          "seed": 8,
+          "water": 6,
+          "land": [],
+          "undoRedo": true,
+          "import": true,
+          "pngBytes": 33263
+        },
+        {
+          "width": 1440,
+          "seed": 7,
+          "water": 6,
+          "land": [
+            "0,1"
+          ],
+          "undoRedo": true,
+          "import": true,
+          "pngBytes": 48039
+        },
+        {
+          "width": 1440,
+          "mergedLake": 2,
+          "newWater": 7,
+          "oldNameNotePoiRivers": true,
+          "undoRedo": true,
+          "import": true
+        },
+        {
+          "width": 1440,
+          "seaRefusal": true,
+          "unchanged": true
+        },
+        {
+          "width": 390,
+          "seed": 8,
+          "water": 6,
+          "land": [],
+          "undoRedo": true,
+          "import": true,
+          "pngBytes": 33263
+        },
+        {
+          "width": 390,
+          "seed": 7,
+          "water": 6,
+          "land": [
+            "0,1"
+          ],
+          "undoRedo": true,
+          "import": true,
+          "pngBytes": 48039
+        },
+        {
+          "width": 390,
+          "mergedLake": 2,
+          "newWater": 7,
+          "oldNameNotePoiRivers": true,
+          "undoRedo": true,
+          "import": true
+        },
+        {
+          "width": 390,
+          "seaRefusal": true,
+          "unchanged": true
+        }
+      ],
+      "coast": {
+        "clicks": 18,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 5
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      }
+    },
+    "git": {
+      "id": 47086946852,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47086946852",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "merged_base_tests": "Inherited the PR #531 browser check; Great Lake test file is identical to the previous PR #532 head.",
+  "test_change_summary": {
+    "base_sha": "260d0f12342c38aecce87fa0dda231a8759f40f8",
+    "head_sha": "d0c2eb99b079d2f9e8c211f5c8adbd755db27a20",
+    "comparison_base_for_inherited_tests": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Product PR",
+    "scenario": "Freshwater and coastal road cases rerun together.",
+    "reuse_or_new_reason": "Two-parent integration reuses unchanged tests from each branch.",
+    "source": "Exact compare against the merged coastal baseline and source blob verification."
+  }
+}
