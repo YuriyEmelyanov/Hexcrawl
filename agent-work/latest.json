@@ -22781,121 +22781,15 @@
     "next_step": "Проверяющему независимо принять минимальный сценарий Classic на PR №522 SHA 5ffbca495fd841cef55eb16dafd2af7613fc63c5 и дереве интеграции 13888f4ee30fea27b1c55ba8bfecfb64819a7ddc. Подтвердить вход двух гостей, ход, правку карты и восстановление на точной сборке на согласованной HTTPS-площадке. Приложить фактические снимки и предварительную оценку 1.3-rc8. Затем предъявить точный пакет владельцу на отдельное согласование выпуска."
   },
   "research_agent": {
-    "schema_version": 1,
-    "program_id": "HX-RSR-001",
-    "status": "completed_with_reddit_source_blocker",
-    "run_id": "2026-12-03-research-032623-summary",
-    "started_at": "2026-12-03T03:26:23.049Z",
-    "completed_at": "2026-12-03T04:09:42.021Z",
-    "result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
-    "state_ref": "agent-work/research/state.json",
+    "status": "completed_with_reddit_source_inconsistency",
+    "run_id": "2026-12-03-research-041553-summary",
+    "result_ref": "agent-work/research/runs/2026-12-03-research-041553-summary.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
-    "branch": "agent-operations",
-    "own_claims_released": true,
-    "execution_running": false,
-    "reddit": {
-      "community": "r/DnD",
-      "status": "source_blocked",
-      "exact_window_utc": [
-        "2026-11-19T10:37:12Z",
-        "2026-11-19T12:00:00Z"
-      ],
-      "attempts": 17,
-      "observed_error": "Timeout. Maybe slow down a bit",
-      "cause_status": "unknown",
-      "new_rows": 0,
-      "resume_after_epoch": 1795084631,
-      "overlap_id": "19sv8jf3snznk",
-      "safe_cursor_advance": false,
-      "annual_strict_pairs": 204,
-      "november_pairs": 19,
-      "registry_total": 298,
-      "open_exact_windows": 34
-    },
-    "top20_l1": {
-      "complete_game_corpora": {
-        "SI": {
-          "keep_L1": 7,
-          "partial": 6,
-          "not_implemented": 1,
-          "unknown": 0
-        },
-        "AWN": {
-          "keep_L1": 7,
-          "partial": 7,
-          "not_implemented": 0,
-          "unknown": 0
-        },
-        "VAARN": {
-          "keep_L1": 6,
-          "partial": 4,
-          "not_implemented": 2,
-          "unknown": 0
-        },
-        "BSH": {
-          "keep_L1": 5,
-          "partial": 3,
-          "not_implemented": 2,
-          "unknown": 0
-        }
-      },
-      "reconciled_keep_L1_total": 25,
-      "partial_total": 20,
-      "not_implemented_total": 5,
-      "unknown_total": 0,
-      "pf1": {
-        "operation_id": "PF1-UC-002-L1",
-        "status": "partial",
-        "next_operation_id": "PF1-UC-003-L1"
-      }
-    },
-    "changes": {
-      "active_rating": false,
-      "numeric_method": false,
-      "score": false,
-      "backlog": false,
-      "product": false,
-      "publication": false
-    },
-    "gate": {
-      "checked_at": "2026-12-03T04:08:33.934Z",
-      "remaining_minutes": 17.818583333333333,
-      "start_next": false,
-      "reason": "remaining time was not greater than 20 minutes after the released PF1 stage"
-    },
-    "next": {
-      "priority": "Retry r/DnD exact gap19 only after source recovery.",
-      "fallback": "PF1-UC-003-L1 first d20 terrain category."
-    },
-    "automation_health": {
-      "checked_at": "2026-12-03T04:09:42.021Z",
-      "research_agent": {
-        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
-        "enabled": true,
-        "schedule_status": "active",
-        "recorded_status": "in_progress",
-        "recorded_run_id": "c5005345-1510-8325-ad7d-69e1c36c2266",
-        "next_run_time": "2026-12-03T06:30:00+03:00"
-      },
-      "main_team": {
-        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-        "enabled": true,
-        "schedule_status": "active",
-        "recorded_status": "in_progress",
-        "recorded_run_id": "3c43c277-0c58-8325-9eca-8f1aafd218a5",
-        "next_run_time": "2026-12-03T07:00:00+03:00",
-        "requires_user_action": false
-      },
-      "restoration_performed": false
-    },
-    "diagnostic": {
-      "pf1_claim_create": {
-        "cause_status": "confirmed_cas_conflict",
-        "observed_error": "GitHub API error 409: branch head moved during create",
-        "recovery": "one fresh-head retry succeeded",
-        "result_loss": false
-      }
-    },
+    "started_at": "2026-12-03T04:15:53.285Z",
+    "completed_at": "2026-12-03T04:57:25.477Z",
+    "stages_saved": 5,
+    "latest_stage_result_ref": "agent-work/research/runs/2026-12-03-top20-l1-pf1-element-d20-045453.json",
+    "next": "r/DnD 2026-11-19T12:54:23Z–18:00:00Z, after=1795092862; retry source-stable partition. Fallback PF1-UC-006-L1.",
     "needs_owner_action": false
   },
   "latest_HX_BL_078_inline_minimum_review": {
