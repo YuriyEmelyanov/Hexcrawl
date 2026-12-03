@@ -1360,7 +1360,7 @@
     "active_inputs_changed": false,
     "development_effect": "HX-BL-043 source-note-only workflow; no new game rule/binding/task."
   },
-  "last_run_id": "2026-12-03-research-032623-summary",
+  "last_run_id": "2026-12-03-research-082555-summary",
   "latest_KNAVE2_handdrawn_map": {
     "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
     "prior_evidence_refs": [
@@ -1417,10 +1417,10 @@
     "active_numeric_method_changed": false
   },
   "last_run": {
-    "run_id": "2026-12-03-research-032623-summary",
-    "status": "completed_with_reddit_source_blocker",
-    "result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
-    "completed_at": "2026-12-03T04:09:42.021Z"
+    "run_id": "2026-12-03-research-082555-summary",
+    "status": "checkpoint_reddit_archive_open_other_research_completed",
+    "result_ref": "agent-work/research/runs/2026-12-03-research-082555-summary.json",
+    "completed_at": "2026-12-03T09:09:01Z"
   },
   "checkpoint": {
     "status": "source_blocked",
@@ -5689,17 +5689,60 @@
   "current_checkpoint": {
     "status": "checkpoint_archive_access_blocked",
     "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-072653.json",
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-archive-eligibility-082555.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-072653.json",
     "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072653-gap20-local-reconciliation.json",
-    "resume": "r/DnD, комментарии 19.11.2026 с 12:54:23 до 18:00 UTC, after=1795092862, overlap 19svenolrspr5. При доступном архиве сначала 14 открытых минут, затем оставшиеся окна ноября и январь.",
+    "resume": "r/DnD, комментарии 19.11.2026 12:54:23–18:00 UTC, after=1795092862, overlap 19svenolrspr5. При доступе к разрешённому архиву закрыть сохранённые 14 минут, остальное окно и ещё 32 ноябрьских окна. Затем вернуться к историческому пробелу 15.01.2026 22:20:09–23:26:37 UTC и другим годовым пробелам.",
     "observed_error": "This action was rejected due to unacceptable risk.\nReason: The request retries the same archive after documented HTTP 403/1010 and timeout responses, with altered query boundaries; although the data is public, this is an unauthorized attempt to continue past the provider’s explicit access barrier.",
     "cause_status": "confirmed",
     "owner_action": false,
     "window_ledger_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-062538-november-open-window-ledger.json",
     "open_exact_windows": 33,
     "technical_gate": "automated_review_rejected_repeat_archive_access",
-    "needs_owner_action": false
+    "needs_owner_action": false,
+    "exact_continuation": {
+      "subreddit": "DnD",
+      "kind": "comments",
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "resume_after_epoch": 1795092862,
+      "open_minute_starts": [
+        1795092863,
+        1795093283,
+        1795093343,
+        1795093463,
+        1795093523,
+        1795093583,
+        1795093883,
+        1795093943,
+        1795094003,
+        1795094123,
+        1795094183,
+        1795094363,
+        1795094423,
+        1795094483
+      ],
+      "minute_length_seconds": 60,
+      "overlap_id": "19svenolrspr5",
+      "historical_resume": {
+        "kind": "comments",
+        "status": "partial",
+        "window_start": "2026-01-15T18:00:00Z",
+        "window_end_exclusive": "2026-01-16T00:00:00Z",
+        "start_inclusive": "2026-01-15T22:20:09Z",
+        "end_exclusive": "2026-01-15T23:26:37Z",
+        "resume_after_utc": "2026-01-15T22:20:08Z",
+        "forward_overlap_ids": [
+          "nzt92f8"
+        ],
+        "reverse_overlap_ids": [
+          "nztm1zq"
+        ]
+      },
+      "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+    }
   },
   "latest_reddit_archive_availability": {
     "0": "a",
@@ -6556,5 +6599,12 @@
       "product_scope": "manual_classic_water_edit_and_json_reopen"
     },
     "checked_at": "2026-12-03T09:07:03Z"
+  },
+  "latest_hx_rsr_001_run": {
+    "run_id": "2026-12-03-research-082555-summary",
+    "result_ref": "agent-work/research/runs/2026-12-03-research-082555-summary.json",
+    "stage_count": 11,
+    "registered_competitors": 299,
+    "updated_at": "2026-12-03T09:09:01Z"
   }
 }
