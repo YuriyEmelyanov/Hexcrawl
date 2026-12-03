@@ -14,7 +14,7 @@
   "checkpoint_sha": "b6edcd195b886574eff856a590f54b79563f209b",
   "checkpoint_tree": "efdbb59a6909808eabf4bbfa183a3fcb11b7c11b",
   "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/b6edcd1/native-integration.json",
-  "next_step": "Подключить прямую команду Classic из интеграционной ветки b6edcd1 к обычному клику по кандидату в PR №529. На согласованной карте с добавленной мастером точкой проверить два хода, отказ на занятом гексе, Undo/Redo и продолжение после импорта. Передать точный итоговый SHA независимому проверяющему после CI.",
+  "next_step": "Разобрать сбой браузера и mapTransactions на b6edcd1 относительно c775f2c. Затем подключить общий набор правил к клику Classic и проверить на том же SHA два хода с ручной точкой, отказ, Undo/Redo и импорт. Передать независимому проверяющему после полного CI.",
   "scope": [
     "Подключить идентичный набор правил с обеих сторон существующей команды. Прямой запуск без React должен сохранить результат включённого маршрута редактора.",
     "Сохранить редакторскую транзакцию, оба направления истории, подсчёт генератора и имеющиеся границы именования моря. Масштаб 1 миля остаётся отдельным постпроцессом редактора.",
@@ -32,5 +32,20 @@
   ],
   "implementation_authorized": true,
   "review_ready": false,
-  "publication_authorized": false
+  "publication_authorized": false,
+  "current_check_findings": {
+    "baseline": {
+      "sha": "c775f2c20337f07f743a1e4138669656499270e6",
+      "local_chromium_generation": "passed: 19 clicks; coast, auto, mainland, regeneration, Undo, JSON reload and recovery",
+      "github_check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191"
+    },
+    "candidate": {
+      "sha": "b6edcd195b886574eff856a590f54b79563f209b",
+      "targeted_node": "36 passed",
+      "browser_failure": "Chromium reported Target crashed in the one-mile suite and during the broad generation smoke; a truncated Classic-only run also crashed. These did not produce a complete browser acceptance.",
+      "full_node_failure": "npm run check reported the mapTransactions file as failed. Keep required checks on the next combined SHA.",
+      "cause": "unconfirmed"
+    }
+  },
+  "first_diagnostic": "Изолировать загрузку standalone-правил за отдельной точкой входа при сравнении старого редактора, проверить размер/инициализацию браузерной сборки, затем воспроизвести mapTransactions без параллельного Chromium. Доказательства сохранять для точных деревьев."
 }
