@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "program_id": "HX-RSR-001",
-  "status": "active",
+  "status": "idle",
   "automation": {
     "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "title": "Исследователь HexCrawl",
@@ -67,28 +67,18 @@
   "next_candidate": {
     "priority": "reddit_when_source_recovers",
     "reddit_resume": "r/DnD after=1795084631",
-    "independent_stage": "BSH exact-current-SHA frontier",
-    "gate": "After release, start only if start+60min-current >20min."
+    "independent_stage": "next top20-l1 game after BSH",
+    "gate": "Start only if start+60min-current >20min; current run expected to stop below threshold."
   },
-  "active_task": {
-    "task_id": "HX-RSR-001",
-    "role": "research_agent",
-    "run_id": "2026-12-03-top20-l1-bsh-040349",
-    "stage": "BSH keep_L1 exact-SHA reconciliation",
-    "status": "in_progress",
-    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-bsh-040349.json",
-    "started_at": "2026-12-03T04:04:21.819Z",
-    "base_sha": "c8eb7d4bdc3754aaa2de2459aeeebbe3399d2ee6",
-    "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "result_condition": "Whole-corpus matrix with current exact-SHA components and zero unknown keep_L1."
-  },
+  "active_task": null,
   "claim": {
     "claim_id": "2026-12-03-top20-l1-bsh-040349",
     "claim_ref": "agent-work/claims/2026-12-03-top20-l1-bsh-040349.json",
-    "status": "active",
-    "acquired_at": "2026-12-03T04:04:21.819Z"
+    "status": "released",
+    "acquired_at": "2026-12-03T04:04:21.819Z",
+    "released_at": "2026-12-03T04:05:05.467Z"
   },
-  "last_completed_run": "2026-12-03-top20-l1-vaarn-040109",
+  "last_completed_run": "2026-12-03-top20-l1-bsh-040349",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -439,7 +429,8 @@
     "agent-work/research/runs/2026-12-03-top20-l1-si-reconcile-035338.json",
     "agent-work/research/runs/2026-12-03-top20-l1-awn-extend-035540.json",
     "agent-work/research/runs/2026-12-03-top20-l1-awn-sites-035833.json",
-    "agent-work/research/runs/2026-12-03-top20-l1-vaarn-040109.json"
+    "agent-work/research/runs/2026-12-03-top20-l1-vaarn-040109.json",
+    "agent-work/research/runs/2026-12-03-top20-l1-bsh-040349.json"
   ],
   "awaiting_owner_approval": [],
   "conflicts_observed": [
@@ -1420,10 +1411,10 @@
     "active_numeric_method_changed": false
   },
   "last_run": {
-    "run_id": "2026-12-03-top20-l1-vaarn-040109",
+    "run_id": "2026-12-03-top20-l1-bsh-040349",
     "status": "completed",
-    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-vaarn-040109.json",
-    "completed_at": "2026-12-03T04:02:48.180Z"
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-bsh-040349.json",
+    "completed_at": "2026-12-03T04:05:05.467Z"
   },
   "checkpoint": {
     "status": "source_blocked",
