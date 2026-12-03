@@ -1355,15 +1355,54 @@
             ],
             "observation": "Подтверждены соответствия сегментов исходным рекам и общий порт слияния в компоненте детализации. Повторное открытие отдельной карты королевства проверяется отдельно.",
             "measured": {}
+          },
+          {
+            "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+            "kind": "executed_exact_tree_combined_fixture",
+            "refs": [
+              "agent-work/research/top20-l1/coverage/2026-12-03-113419-wwn-kng001.json"
+            ],
+            "observation": "На 1-мильном представлении 3 471 гекс из четырёх регионов. При переключении выбора из региона 1 в регион 4 множество гексов осталось тем же. Шесть русел сохранили ID, горная зона из двух исходных гексов дала 68 ячеек с горным биомом. Одно локальное озеро сохранилось после JSON и повторного входа в детализацию. Исходные регионы, геометрия рек, биомные переопределения и крупная вода совпали до и после.",
+            "measured": {
+              "fine_cells": 3471,
+              "source_region_ids": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "river_ids": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "mountain_cells": 68,
+              "lake": {
+                "id": 1,
+                "origin": "manual",
+                "cells": [
+                  {
+                    "q": -3,
+                    "r": 7
+                  }
+                ]
+              },
+              "reselect_preserves_entire_fine_set": true,
+              "reopen_save_equal_without_savedAt": true,
+              "local_lake_render_records_after_reopen": 1
+            }
           }
         ],
         "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
         "current_evidence": {
           "sha": "91a2457dc9d774c983f520dad241848fd8693268",
-          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json#WWN-RU-KNG-001-L1",
-          "method": "Relevant verified GEO2 component and actual map-transaction tests on published tree",
-          "finding": "GEO2 сохраняет соответствие 53 исходных русловых сегментов и направленный общий порт, а обычная правка рек переживает повторный импорт. Проверки локального расширения озера и сохранения уточнённой области прошли отдельно. Единый приемочный прогон с границей K, наследуемой рекой, хребтом и отдельным озером не выполнялся.",
-          "remaining": "Повторить единый сценарий из готовой фикстуры с отсечением по K, границей крупной реки, участком хребта и добавлением L; проверить устойчивые ID в обоих представлениях."
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-113419-wwn-kng001.json",
+          "method": "Один полный прогон настоящих обработчиков App на опубликованном дереве, четыре существующих целевых теста, сверка соответствующего JSX и пути данных.",
+          "finding": "На 1-мильном представлении 3 471 гекс из четырёх регионов. При переключении выбора из региона 1 в регион 4 множество гексов осталось тем же. Шесть русел сохранили ID, горная зона из двух исходных гексов дала 68 ячеек с горным биомом. Одно локальное озеро сохранилось после JSON и повторного входа в детализацию. Исходные регионы, геометрия рек, биомные переопределения и крупная вода совпали до и после.",
+          "remaining": "Отдельная именованная карта выделенной области с отсечением объектов и самостоятельными ссылками на фрагмент B отсутствует в проверенном пути. Отдельная сущность хребта, локальный ручей и отдельный экспорт K не проверены положительным прогоном."
         }
       },
       "open_checks": [
@@ -1742,5 +1781,6 @@
   "latest_large_water_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json",
   "latest_coast_sides_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-coast-sides-082555.json",
   "latest_consolidated_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json",
-  "latest_consolidated_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-102932-wwn-l1-reconcile.json"
+  "latest_consolidated_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-03-102932-wwn-l1-reconcile.json",
+  "latest_kingdom_area_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-113419-wwn-kng001.json"
 }

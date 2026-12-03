@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-113419-wwn-kng001",
+  "status": "completed_bounded_stage",
+  "game_id": "WWN",
+  "operation_id": "WWN-RU-KNG-001-L1",
+  "stage": "L1 WWN, собственная карта и детализация KNG-001",
+  "research_base_sha": "25e2c71b9783e769ff5f27f61887424923915e0c",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "checked_at": "2026-12-03T11:55:16Z",
+  "source": {
+    "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+    "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+    "printed_pages": [
+      121,
+      122
+    ],
+    "primary_anchor": {
+      "source_id": "WWN-EN-FREE-040221",
+      "section": "Making the Kingdom Map",
+      "pdf_page": [
+        124,
+        125
+      ],
+      "mirror_line_locator": [
+        [
+          3927,
+          3931
+        ],
+        [
+          3960,
+          3961
+        ]
+      ]
+    },
+    "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+    "interpretation_limit": null
+  },
+  "common_rule_ids": [
+    "map.nested_scales"
+  ],
+  "criterion_ids": [
+    "S02-C02",
+    "S04-C04"
+  ],
+  "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-KNG-001-L1",
+  "requirement_readiness": "ready_for_review",
+  "implementation_status": "partial",
+  "prior_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-102932-wwn-l1-reconcile.json#WWN-RU-KNG-001-L1",
+  "operational_requirement": {
+    "layer": "L1",
+    "trigger_or_user_action": "Выбрать область K на обзорной карте, открыть её детализацию, добавить местное озеро L и сохранить документ.",
+    "inputs_and_units": {
+      "region_grid_example": "6 миль внутри проверенной реализации, не правило WWN",
+      "detail_grid_example": "1 миля внутри проверенной реализации, не правило WWN",
+      "fixture": "test/fixtures/road-entry-zigzags.json",
+      "chosen_coarse_cell": {
+        "q": 0,
+        "r": 1
+      },
+      "terrain_override_coarse_cells": [
+        {
+          "q": 0,
+          "r": 1
+        },
+        {
+          "q": 0,
+          "r": 0
+        }
+      ],
+      "local_lake_fine_cell": {
+        "q": -3,
+        "r": 7
+      }
+    },
+    "product_operation": "Наследовать относящуюся к области географию и зафиксировать малое озеро в детальном слое с JSON-восстановлением.",
+    "expected_output": "Региональная река и крупный рельеф сохраняют соответствия, область K включает только релевантные объекты, L видимо в детализации и не меняет обзорную географию.",
+    "constraints_and_exceptions": [
+      "Книга не задаёт коэффициент, способ геометрического отсечения или синхронизацию в обе стороны.",
+      "Замена отдельного ID хребта проверкой двух биомных гексов не допускается."
+    ],
+    "acceptance_cases": [
+      {
+        "id": "WWN-RU-KNG-001-L1-AC01-combined",
+        "given": "4 исходных региона, 6 рек, два соседних гекса mountains в регионе 1, озера L ещё нет.",
+        "when": "Выбрать гекс 0,1, открыть масштаб 1, сравнить после выбора центра региона 4, вернуться к ячейке -3,7 в детализации, сохранить озеро, закрыть и открыть JSON.",
+        "expected": "Область K ограничивает релевантную географию, ID R сохранены, малое L существует только в детальном слое.",
+        "observed": "Выбор не ограничивает набор географии. Все 6 ID рек и два горных гекса сохраняются. Одно малое озеро сохраняет ID 1 и координаты -3,7, обзорная гидрология неизменна.",
+        "result": "partial"
+      }
+    ]
+  },
+  "evidence": {
+    "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "ref": "agent-work/research/top20-l1/coverage/2026-12-03-113419-wwn-kng001.json",
+    "method": "Один полный прогон настоящих обработчиков App на опубликованном дереве, четыре существующих целевых теста, сверка соответствующего JSX и пути данных.",
+    "finding": "На 1-мильном представлении 3 471 гекс из четырёх регионов. При переключении выбора из региона 1 в регион 4 множество гексов осталось тем же. Шесть русел сохранили ID, горная зона из двух исходных гексов дала 68 ячеек с горным биомом. Одно локальное озеро сохранилось после JSON и повторного входа в детализацию. Исходные регионы, геометрия рек, биомные переопределения и крупная вода совпали до и после.",
+    "remaining": "Отдельная именованная карта выделенной области с отсечением объектов и самостоятельными ссылками на фрагмент B отсутствует в проверенном пути. Отдельная сущность хребта, локальный ручей и отдельный экспорт K не проверены положительным прогоном."
+  },
+  "checks": {
+    "probe_assertions": "passed",
+    "patch_track_files": "none",
+    "supporting_tests": {
+      "tests": 4,
+      "pass": 4,
+      "file": "test/mapTransactions.test.mjs",
+      "filter": "retained small lake|scoped16|geometry refinement|scale preparation|unrelated choices|scoped lake growth"
+    },
+    "observed": {
+      "fine_cells": 3471,
+      "source_region_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "river_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "mountain_cells": 68,
+      "lake": {
+        "id": 1,
+        "origin": "manual",
+        "cells": [
+          {
+            "q": -3,
+            "r": 7
+          }
+        ]
+      },
+      "reselect_preserves_entire_fine_set": true,
+      "reopen_save_equal_without_savedAt": true,
+      "local_lake_render_records_after_reopen": 1
+    },
+    "fixture_sha256": "cb2333bc60a64dcdffe44f49bbba680b6f496afc6f7a0d46cb38d56a26f52d01",
+    "app_code_locators": [
+      "src/App.tsx:1956",
+      "src/App.tsx:18849",
+      "src/App.tsx:18933",
+      "src/App.tsx:19046"
+    ],
+    "limitations": [
+      "Работали обработчики и модель состояния. Отдельный браузерный worker и пиксельная проверка здесь не выполнялись.",
+      "Проверялись готовые реки и заданный биом, а не генерация нового хребта."
+    ]
+  }
+}
