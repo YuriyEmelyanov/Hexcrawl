@@ -66,9 +66,9 @@
   },
   "next_candidate": {
     "priority": "reddit_when_source_recovers",
-    "reddit_resume": "r/DnD after=1795084631",
+    "reddit_resume": "r/DnD after=1795084631, exact UTC window 2026-11-19T10:37:12Z–12:00:00Z",
     "independent_stage": "PF1-UC-003-L1 first d20 terrain category",
-    "gate": "Stop if start+60min-current <=20min; resume next run."
+    "gate": "Start next stage only when start+60min-current >20min after the previous stage is saved and released."
   },
   "active_task": null,
   "claim": {
@@ -78,7 +78,7 @@
     "acquired_at": "2026-12-03T04:06:35.221Z",
     "released_at": "2026-12-03T04:07:44.339Z"
   },
-  "last_completed_run": "2026-12-03-top20-l1-pf1-nexthex-040559",
+  "last_completed_run": "2026-12-03-research-032623-summary",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -431,7 +431,8 @@
     "agent-work/research/runs/2026-12-03-top20-l1-awn-sites-035833.json",
     "agent-work/research/runs/2026-12-03-top20-l1-vaarn-040109.json",
     "agent-work/research/runs/2026-12-03-top20-l1-bsh-040349.json",
-    "agent-work/research/runs/2026-12-03-top20-l1-pf1-nexthex-040559.json"
+    "agent-work/research/runs/2026-12-03-top20-l1-pf1-nexthex-040559.json",
+    "agent-work/research/runs/2026-12-03-research-032623-summary.json"
   ],
   "awaiting_owner_approval": [],
   "conflicts_observed": [
@@ -447,30 +448,30 @@
   "setup_commit": "88448b734a8e9a1a35fba9352c2a6845eff98ae5",
   "last_setup_result_ref": "agent-work/research/runs/2026-11-06-setup.json",
   "automation_health": {
-    "checked_at": "2026-12-03T03:18:02.600Z",
+    "checked_at": "2026-12-03T04:09:42.021Z",
     "research_agent": {
       "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
       "is_enabled": true,
       "schedule_status": "active",
       "observed_run_status": "in_progress",
-      "observed_run_id": "a09066b0-d9e4-8325-a1cb-52567a50d41b",
-      "note": "Recorded in_progress does not by itself prove worker liveness; this repository result and released claims are the evidence of completed work."
+      "observed_run_id": "c5005345-1510-8325-ad7d-69e1c36c2266",
+      "next_run_time": "2026-12-03T06:30:00+03:00",
+      "note": "Recorded in_progress is not proof of worker liveness; repository artifacts and released claims are completion evidence."
     },
     "main_team": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "is_enabled": true,
       "schedule_status": "active",
-      "last_recorded_run_status": "failed",
-      "last_recorded_run_id": "341f09f9-1dc4-8323-837c-125ebf928fc8",
-      "observed_error": "There was a problem with your scheduled task.",
-      "cause_status": "unknown",
+      "observed_run_status": "in_progress",
+      "observed_run_id": "3c43c277-0c58-8325-9eca-8f1aafd218a5",
+      "next_run_time": "2026-12-03T07:00:00+03:00",
       "requires_user_action": false,
-      "next_run_time": "2026-12-03T07:00:00+03:00"
+      "note": "Latest result belongs to an older run; no conclusion about the current in-progress run."
     },
     "restoration_performed": false,
     "errors": []
   },
-  "last_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
+  "last_result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
   "blocked_source_work": [],
   "owner_scope_ref": "owner-decision-2026-11-06-knave-complete-rules-audit",
   "checkpoint_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
@@ -1213,7 +1214,7 @@
     "runtime_verified": false,
     "new_knowledge": "Worldographer documents an actual blank-completion operation (Terrain Wizard),not only repaint. Geometric Shapes offer a different multiscale alternative from artwork resizing. This weakens unsupported uniqueness claims for empty-terrain completion; matching safe regeneration,automatic POI footprints and exactscale semantics remain unverified."
   },
-  "updated_at": "2026-12-03T03:29:38.780Z",
+  "updated_at": "2026-12-03T04:11:59.746Z",
   "latest_TW2000_creation_disposition": {
     "ref": "agent-work/research/market/TW2000-create-zero-2026-11-12.json",
     "checks_ref": "agent-work/research/market/TW2000-create-zero-2026-11-12-checks.json",
@@ -1355,7 +1356,7 @@
     "active_inputs_changed": false,
     "development_effect": "HX-BL-043 source-note-only workflow; no new game rule/binding/task."
   },
-  "last_run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
+  "last_run_id": "2026-12-03-research-032623-summary",
   "latest_KNAVE2_handdrawn_map": {
     "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
     "prior_evidence_refs": [
@@ -1412,10 +1413,10 @@
     "active_numeric_method_changed": false
   },
   "last_run": {
-    "run_id": "2026-12-03-top20-l1-pf1-nexthex-040559",
-    "status": "completed",
-    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-pf1-nexthex-040559.json",
-    "completed_at": "2026-12-03T04:07:44.339Z"
+    "run_id": "2026-12-03-research-032623-summary",
+    "status": "completed_with_reddit_source_blocker",
+    "result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
+    "completed_at": "2026-12-03T04:09:42.021Z"
   },
   "checkpoint": {
     "status": "source_blocked",
@@ -1429,6 +1430,8 @@
         "rows": 14,
         "reverse_confirmed": false
       },
+      "observed_error": "Timeout. Maybe slow down a bit",
+      "attempts": 17,
       "rule": "Do not advance until every partition and same-second boundary is recovered bidirectionally."
     }
   },
@@ -2324,7 +2327,7 @@
     "research_outcome_completed": false,
     "selected_source_result_retained": true
   },
-  "last_run_at": "2026-12-03T03:29:38.780Z",
+  "last_run_at": "2026-12-03T04:09:42.021Z",
   "last_bounded_completed_run": "2026-12-03-reddit-dnd-gap11-005410",
   "scope_audit": {
     "status": "in_progress_across_games",
@@ -4436,11 +4439,11 @@
     "owner_action": null
   },
   "current_research_checkpoint": {
-    "run_id": "2026-12-03-reddit-dnd-gap18-020035",
-    "status": "partial_source_blocked",
+    "run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
+    "status": "checkpoint_source_blocked",
     "community": "DnD",
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-020035.json",
-    "next": "Retry forward after=1795043367 with limit=5 after cooldown, then paginate to 1795046400 and reconcile with the saved reverse boundary.",
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
+    "next": "Retry the exact 2026-11-19T10:37:12Z–12:00:00Z window from after=1795084631 only when the archive source recovers; do not advance the cursor until same-second-safe bidirectional reconciliation.",
     "owner_action": false
   },
   "latest_SD_L1_poi_location_development": {
@@ -5137,7 +5140,7 @@
       "unresolved_original_products_excluded": 2
     }
   },
-  "last_completed_at": "2026-12-03T02:01:50.117Z",
+  "last_completed_at": "2026-12-03T04:09:42.021Z",
   "previous_result_ref": "agent-work/research/runs/2026-11-27-top20-l1-salv-corpus-1030.json",
   "latest_competitor_discovery": {
     "tool_id": "mapperium",
@@ -5291,8 +5294,8 @@
   },
   "latest_reddit_l1_expansion": {
     "status": "partial_rolling_year_research",
-    "run_id": "2026-12-03-reddit-dnd-gap19-025830",
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-025830.json",
+    "run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
     "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
     "scope_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-reddit-window-and-order.json",
     "period_utc": {
@@ -5312,7 +5315,7 @@
     "community_queue_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/community-queue.csv",
     "in_progress_community": "DnD",
     "next_community_after_completion": "DnD",
-    "next_step": "Retry r/DnD 2026-11-19T10:37:12Z–12:00:00Z after source cooldown with same-second-safe pagination.",
+    "next_step": "Retry r/DnD 2026-11-19T10:37:12Z–12:00:00Z after source recovery with after=1795084631 and same-second-safe bidirectional pagination.",
     "registry_size": 298,
     "needs_owner_action": false,
     "predecessor_approach": {
@@ -5488,7 +5491,7 @@
     "latest_comparison_check_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-imaginarymaps-resume5-174133-comparison.json",
     "current_pathfinder2e_open_windows": {},
     "stage": "november_gap_recovery",
-    "updated_at": "2026-12-03T03:00:06.984Z",
+    "updated_at": "2026-12-03T04:09:42.021Z",
     "completed_communities": 21,
     "november_confirmed_pairs": 19,
     "current_dnd_coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-024849-coverage.json",
@@ -5607,7 +5610,7 @@
         "authors": 1
       }
     ],
-    "latest_exact_gap_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-015625-coverage.json",
+    "latest_exact_gap_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
     "confirmed_annual_pairs": 204,
     "confirmed_november_pairs": 19,
     "registry_entries": 298
@@ -5682,7 +5685,12 @@
   "current_checkpoint": {
     "status": "source_blocked_exact_window",
     "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
-    "resume": "r/DnD 2026-11-19T10:37:12Z–12:00:00Z; keep after=1795084631; prior 14-row forward fragment remains, reverse confirmation pending."
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
+    "resume": "r/DnD 2026-11-19T10:37:12Z–12:00:00Z; keep after=1795084631; overlap 19sv8jf3snznk; saved [1795088232,1795088832) 14 rows; reverse confirmation pending.",
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "attempts": 17,
+    "cause_status": "unknown",
+    "owner_action": false
   },
   "latest_reddit_archive_availability": {
     "0": "a",
@@ -5875,20 +5883,43 @@
     "owner_action": false
   },
   "run_summary": {
-    "new_unique_comments": 1,
-    "candidates_reviewed": 0,
-    "qualified_pairs": 0,
-    "registry_delta": 0,
-    "annual_confirmed_minimum": 204,
-    "november_confirmed_minimum": 19,
-    "registry_total": 298,
-    "closed_exact_windows": 0,
-    "remaining_exact_windows": 34,
-    "top20_operations_closed_this_run": 5,
-    "top20_status_changes": {
-      "unknown_to_not_implemented": 1,
-      "typed_gap_unknown_to_not_implemented": 2,
-      "operation_unknown_to_partial": 2
+    "status": "completed_with_reddit_source_blocker",
+    "overall_result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
+    "stages_saved": 14,
+    "reddit": {
+      "exact_slices_attempted": 17,
+      "successful_slices": 0,
+      "new_rows": 0,
+      "annual_strict_pairs": 204,
+      "november_pairs": 19,
+      "registry_total": 298,
+      "open_exact_windows": 34,
+      "safe_cursor_advance": false
+    },
+    "top20_l1": {
+      "complete_game_corpora": [
+        "SI",
+        "AWN",
+        "VAARN",
+        "BSH"
+      ],
+      "keep_L1_operations": 25,
+      "partial": 20,
+      "not_implemented": 5,
+      "unknown": 0,
+      "pf1_operation": "PF1-UC-002-L1",
+      "pf1_status": "partial",
+      "next_pf1_operation": "PF1-UC-003-L1"
+    },
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "product_changed": false,
+    "final_gate": {
+      "checked_at": "2026-12-03T04:08:33.934Z",
+      "remaining_minutes": 17.818583333333333,
+      "start_next": false
     }
   },
   "needs_owner_action": false,
@@ -5920,10 +5951,11 @@
     "updated_at": "2026-12-02T23:08:53.371Z"
   },
   "execution": {
-    "status": "active",
-    "execution_running": true,
-    "no_writing_processes_running": false,
-    "updated_at": "2026-12-03T03:47:31.854Z"
+    "status": "idle",
+    "execution_running": false,
+    "no_writing_processes_running": true,
+    "updated_at": "2026-12-03T04:09:42.021Z",
+    "own_claims_released": true
   },
   "latest_top20_l1_awn_structural_link_audit": {
     "run_id": "2026-12-03-top20-l1-awn-structural-links-020231",
@@ -5999,5 +6031,13 @@
       "quota": "not_implemented"
     },
     "updated_at": "2026-12-03T03:46:03.336Z"
+  },
+  "overall_run_summary": {
+    "run_id": "2026-12-03-research-032623-summary",
+    "status": "completed_with_reddit_source_blocker",
+    "result_ref": "agent-work/research/runs/2026-12-03-research-032623-summary.json",
+    "started_at": "2026-12-03T03:26:23.049Z",
+    "completed_at": "2026-12-03T04:09:42.021Z",
+    "stop_reason": "time_gate_reached_after_released_pf1_stage"
   }
 }
