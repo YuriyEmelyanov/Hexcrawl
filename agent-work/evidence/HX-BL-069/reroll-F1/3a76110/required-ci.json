@@ -1,0 +1,69 @@
+{
+  "run_id": 47021638224,
+  "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+  "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+  "conclusion": "success",
+  "completed_at": "2026-12-03T02:55:30Z",
+  "jobs": [
+    {
+      "id": 143964526799,
+      "name": "world-random",
+      "conclusion": "success",
+      "completed_at": "2026-12-03T02:48:02Z",
+      "steps": [
+        {
+          "name": "Run npm run build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run test:browser:rng",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 143964527063,
+      "name": "check",
+      "conclusion": "success",
+      "completed_at": "2026-12-03T02:55:29Z",
+      "steps": [
+        {
+          "name": "Run npm run check",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 143964527176,
+      "name": "browser",
+      "conclusion": "success",
+      "completed_at": "2026-12-03T02:51:48Z",
+      "steps": [
+        {
+          "name": "Run npm run build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run test:browser",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT production build over HTTPS",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT room recovery and supported map modes",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 143964529269,
+      "name": "engraved-map-comparison",
+      "conclusion": "skipped",
+      "completed_at": "2026-12-03T02:40:46Z",
+      "steps": []
+    }
+  ],
+  "scope": "Обязательные три задачи CI, браузерные шаги HTTPS и восстановления комнаты прошли на точном SHA."
+}
