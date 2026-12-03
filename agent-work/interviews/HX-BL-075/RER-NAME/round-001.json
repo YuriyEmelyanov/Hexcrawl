@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-075",
+  "stage_id": "RER-NAME",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-075-point-name-reroll-D1.md",
+  "draft_spec_version": "D1",
+  "trigger": "Первый самостоятельный выпуск по согласованной родительской задаче",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json"
+  ],
+  "questions": [
+    {
+      "question_id": "RER-NAME-Q01",
+      "topic": "У наземной точки уже есть имя, введённое мастером.",
+      "requirement_refs": [
+        "RER-NAME-AC01",
+        "RER-NAME-AC02"
+      ],
+      "choice": "У наземной точки уже есть имя, введённое мастером.",
+      "importance": "Ручное имя видно до замены, для обычных сгенерированных названий остаётся быстрый переброс.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Показать пару RU/EN с кнопками «Применить», «Ещё вариант» и «Отмена». Применение — один шаг истории; просмотр и отмена сохраняют старое имя. Для имени, созданного генератором, допускается прямой переброс одной отменяемой командой."
+        },
+        {
+          "id": "B",
+          "text": "Заменять любое имя сразу одним отменяемым действием. Мастер сначала видит новое имя, затем при желании возвращает старое."
+        }
+      ],
+      "recommendation": "A",
+      "recommendation_basis": "Ручное имя видно до замены, для обычных сгенерированных названий остаётся быстрый переброс.",
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "answer_ref": null,
+      "answered_at": null,
+      "interpretation": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "RER-NAME-Q02",
+      "topic": "В предложении повтор того же имени, либо русская или английская форма уже занята другим объектом.",
+      "requirement_refs": [
+        "RER-NAME-AC03",
+        "RER-NAME-AC04"
+      ],
+      "choice": "В предложении повтор того же имени, либо русская или английская форма уже занята другим объектом.",
+      "importance": "Успешный переброс даёт отличимое имя, сохраняется проверка обеих форм с учётом регистра и пробелов.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Искать другую допустимую пару. При исчерпании вариантов показать сообщение и сохранить прежнее имя и историю."
+        },
+        {
+          "id": "B",
+          "text": "Разрешить вернуть прежнее имя как результат переброса. Совпадения с чужими именами по-прежнему проверяются."
+        }
+      ],
+      "recommendation": "A",
+      "recommendation_basis": "Успешный переброс даёт отличимое имя, сохраняется проверка обеих форм с учётом регистра и пробелов.",
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "answer_ref": null,
+      "answered_at": null,
+      "interpretation": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "RER-NAME-Q03",
+      "topic": "Для наземных точек помимо поселений отсутствует собственный набор автоматически предлагаемых названий.",
+      "requirement_refs": [
+        "RER-NAME-AC01"
+      ],
+      "choice": "Для наземных точек помимо поселений отсутствует собственный набор автоматически предлагаемых названий.",
+      "importance": "В оба сценария первого выпуска входит действующий механизм и текущее двуязычное хранение.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Для первого выпуска переиспользовать имеющийся генератор топонимов Classic и подбирать разные действующие шаблоны по известным типам точек. Тип точки при этом сохраняется."
+        },
+        {
+          "id": "B",
+          "text": "Поставить в первый выпуск отдельные словари названий по видам точек. Понадобятся состав словарей, правила и отдельная приёмка."
+        }
+      ],
+      "recommendation": "A",
+      "recommendation_basis": "В оба сценария первого выпуска входит действующий механизм и текущее двуязычное хранение.",
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "answer_ref": null,
+      "answered_at": null,
+      "interpretation": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "RER-NAME-Q04",
+      "topic": "У точки пока нет имени, например `poi:2:0,2` на контрольной карте до ручной правки.",
+      "requirement_refs": [
+        "RER-NAME-AC01",
+        "RER-NAME-AC05"
+      ],
+      "choice": "У точки пока нет имени, например `poi:2:0,2` на контрольной карте до ручной правки.",
+      "importance": "Первый выпуск покрывает независимый переброс двух видов существующих имён.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Оставить «Назвать объект» ручным действием. Кнопку переброса показывать при существующем имени."
+        },
+        {
+          "id": "B",
+          "text": "В том же редакторе предлагать и первое имя для пустой точки. Пока мастер его не применил, точка остаётся без имени."
+        }
+      ],
+      "recommendation": "A",
+      "recommendation_basis": "Первый выпуск покрывает независимый переброс двух видов существующих имён.",
+      "always_allow_free_text": true,
+      "owner_answer": null,
+      "answer_ref": null,
+      "answered_at": null,
+      "interpretation": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": "2026-12-03T01:37:48.866Z",
+  "presented_in_chat_ref": null,
+  "presentation_ref_limitation": "В текущем чате показаны макеты и представлены четыре развилки; постоянный адрес сообщения недоступен.",
+  "presented_preview_ref": "agent-work/previews/HX-BL-075-point-name-D1/README.md",
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "RER-NAME-Q01",
+    "RER-NAME-Q02",
+    "RER-NAME-Q03",
+    "RER-NAME-Q04"
+  ],
+  "new_question_ids": [
+    "RER-NAME-Q01",
+    "RER-NAME-Q02",
+    "RER-NAME-Q03",
+    "RER-NAME-Q04"
+  ],
+  "status": "presented",
+  "next_role": "owner",
+  "next_step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T01:33:09.019Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T01:37:48.867Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
