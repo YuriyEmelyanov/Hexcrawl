@@ -1,0 +1,97 @@
+{
+  "run_id": "2026-12-03-143117-foundryvtt-posts",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — посты декабря–февраля и проверка модулей",
+  "base_sha": "10055cc7cf3a5736b60eaab46d448331fa297928",
+  "completed_at": "2026-12-03T14:53:43Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "FoundryVTT",
+        "kind": "posts",
+        "from_epoch": 1770292800,
+        "to_epoch_exclusive": 1770325200,
+        "asc": 8,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-foundryvtt-posts-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-foundryvtt-posts.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-143117-foundryvtt-posts-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-143117-foundryvtt-posts-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-143117-foundryvtt-posts-conditional-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-143117-foundryvtt-posts-conditional-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-143117-foundryvtt-posts-summary.json",
+    "agent-work/research/competitors/registry.json",
+    "agent-work/research/competitors/segmentation-2026-12-03.csv",
+    "agent-work/research/competitors/segmentation-2026-12-03-coverage.json",
+    "agent-work/research/competitors/2026-12-03-143117-foundryvtt-posts-registry-delta.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-foundryvtt-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-foundryvtt-posts.json",
+  "cell_changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2025-12",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 462,
+      "new_ids": 462,
+      "open_epochs": []
+    },
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 619,
+      "new_ids": 619,
+      "open_epochs": []
+    },
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-02",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 486,
+      "new_ids": 486,
+      "open_epochs": [
+        {
+          "from_epoch": 1770292800,
+          "to_epoch_exclusive": 1770325200
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 306,
+    "rows_added": 0,
+    "tool_changes": [],
+    "annual_delta": 0
+  },
+  "next": "Продолжить декабрьский курсор r/imaginarymaps и готовые исторические посты r/onednd, r/dndnext, r/DMAcademy. Для r/FoundryVTT × февраль × posts точный открытый интервал [1770292800,1770325200), затем март и следующие открытые типы. Уточнить MapExplorer только по идентифицируемому первоисточнику.",
+  "needs_owner_action": false
+}

@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-03T13:47:54Z",
+  "as_of": "2026-12-03T14:53:43Z",
   "target": 200,
-  "confirmed": 304,
+  "confirmed": 305,
   "remaining": 0,
   "direct": 185,
-  "partial": 119,
-  "also_L2": 111,
+  "partial": 120,
+  "also_L2": 112,
   "with_popularity_observation": 198,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -11889,6 +11889,48 @@
         "decision": "keep_L1"
       },
       "evidence_limits": "Модуль Fantasy Grounds, версии 2017/2020 и варианты 5e/Any Ruleset объединены. Сгенерированная локальная схема деревни не является региональной гекс-картой. Сетевую сессию ведёт внешняя платформа."
+    },
+    {
+      "id": "foundry-pin-cushion",
+      "name": "Pin Cushion (Foundry VTT)",
+      "aliases": [
+        "Pin Cushion",
+        "foundryvtt-pin-cushion"
+      ],
+      "project_dedup_key": "foundry:pin-cushion",
+      "publisher": "4535992",
+      "url": "https://foundryvtt.com/packages/pin-cushion",
+      "sources": [
+        "https://foundryvtt.com/packages/pin-cushion",
+        "https://github.com/p4535992/foundryvtt-pin-cushion",
+        "https://www.reddit.com/r/FoundryVTT/comments/1q9h1al/",
+        "https://www.reddit.com/r/FoundryVTT/comments/1pytxmg/"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Двойным щелчком размещать метку в нужном гексе существующей карты Foundry и создавать связанную запись журнала. Для метки можно задать собственный значок и подпись.",
+      "l2_action": "Мастер управляет раскрытием нанесённых меток и может показывать игрокам и мастеру разные подписи.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-03",
+      "popularity": null,
+      "hex_scope": "confirmed_from_documented_workflow_and_first_person_hex_context",
+      "product_types": [
+        "functional_module",
+        "editor"
+      ],
+      "access_level": "public_primary_description",
+      "digital_review": {
+        "date": "2026-12-03",
+        "source": "https://github.com/p4535992/foundryvtt-pin-cushion",
+        "locator": "Features → Create Pin on canvas with double click; Enable revealed state on scene Notes",
+        "decision": "keep_L1",
+        "basis": "Публичный репозиторий автора описывает создание метки со связанной записью, настройку значка и раскрытие. Независимые посты связывают операцию с картографией кампании, один прямо указывает большую гекс-карту."
+      },
+      "evidence_limits": "Модуль требует Foundry VTT. Генерация рельефа или гекс-сетки, самостоятельная сетевая сессия и отдельный экспорт не подтверждены. Граница L1 — нанесение и настройка меток. Автор поста о West Marches описывает попытку настройки доступа игроков. Размещение игроками в этой конфигурации не подтверждено. Второй автор подтверждает работу с ориентирами, но не указывает геометрию карты."
     }
   ],
   "pending_verification": [],
