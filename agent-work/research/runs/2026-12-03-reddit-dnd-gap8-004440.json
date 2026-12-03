@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap8-004440",
+  "status": "completed",
+  "stage": "r/DnD eighth exact November comment gap recovery",
+  "started_at_utc": "2026-12-03T00:45:57.558Z",
+  "completed_source_review_at_utc": "2026-12-03T00:47:35.968Z",
+  "goal": "Close the next saved r/DnD November comment window.",
+  "completion_condition": "Independent forward/reverse boundary proof, all rows screened, checkpoint advanced.",
+  "selection": {
+    "chosen": "Recover r/DnD 2026-11-11T22:00:39Z–2026-11-11T22:11:57Z.",
+    "alternatives": [
+      {
+        "task": "Top-20 L1 formalization",
+        "reason_not_chosen": "Reddit remains the active higher priority."
+      },
+      {
+        "task": "Later r/DnD window",
+        "reason_not_chosen": "Exact gaps are processed in checkpoint order."
+      }
+    ]
+  },
+  "result": {
+    "retrieved_unique_rows": 51,
+    "candidates_reviewed": 1,
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "closed_window": {
+      "start_inclusive": "2026-11-11T22:00:39Z",
+      "end_exclusive": "2026-11-11T22:11:57Z"
+    },
+    "next_window": {
+      "start_inclusive": "2026-11-12T16:59:08Z",
+      "end_exclusive": "2026-11-12T17:03:13Z",
+      "resume_after_epoch": 1794502747
+    },
+    "open_windows_after": 44
+  },
+  "diagnostic": {
+    "status": "completed",
+    "last_successful_step": "Forward and reverse pages returned the same 51 in-window IDs and crossed opposite boundaries.",
+    "observed_error": null,
+    "cause_status": "confirmed",
+    "needs_owner_action": false,
+    "claim_commit": "703d8147771a85c0a0e4103297cbd03f6f1dcb2f"
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-004440-gap-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-004440-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-004440-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-004440-comparison.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap8-004440.json"
+  }
+}
