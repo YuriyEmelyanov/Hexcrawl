@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T20:05:40Z",
+  "updated_at": "2026-12-03T20:11:21Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3630,16 +3630,16 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "review_changes_requested",
+      "execution_state": "awaiting_check",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Исправить две VM-инъекции отказа в worldAcceptance и worldContinuation: направить их в modes/regionSize, сохранив сценарии проверки отката, затем запустить Check для нового PR529 SHA.",
+      "next_step": "После зелёного Check на 7a1ccde независимо проверить договорённости Classic, оба сценария отката и совместный пакет HX-BL-071. При сбое вернуть точный результат проверяющему.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
@@ -3649,7 +3649,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-reviewer-HX070-check-failure-fix.json",
+      "next_handoff_ref": "agent-work/handoffs/20261203T200414Z-programmer-HX070-test-hooks-review.json",
       "publication_authorized": false,
       "spec_version": "F1",
       "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
@@ -3661,7 +3661,7 @@
       "implementation_completed": true,
       "branch": "agent/hx070-classic-region-core-f1",
       "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-      "head_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
+      "head_sha": "7a1ccde074728a4a88b817ffae6bc31e277c3c0f",
       "pr": 529,
       "pr_number": 529,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
