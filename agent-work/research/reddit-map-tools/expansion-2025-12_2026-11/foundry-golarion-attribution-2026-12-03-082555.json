@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-foundry-golarion-attribution-082555",
+  "status": "completed_release_attribution_with_open_reddit_timestamp",
+  "checked_at": "2026-12-03T08:55:32Z",
+  "project": "gmtoolkit/foundryvtt-golarion-maps",
+  "latest_release": {
+    "tag": "v0.3.3",
+    "utc": "2026-07-19T11:31:07Z",
+    "commit": "117ae78b6b6090833726c7d2cf8f9750d66095e2",
+    "url": "https://github.com/gmtoolkit/foundryvtt-golarion-maps/releases/tag/v0.3.3",
+    "assets": [
+      "maps_stand_alone.zip",
+      "module.json",
+      "module.zip"
+    ]
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/gmtoolkit/foundryvtt-golarion-maps/blob/117ae78b6b6090833726c7d2cf8f9750d66095e2/README.md#installation",
+      "locator": "Installation; map generation pipeline before end of document",
+      "fact": "Пользователь импортирует готовые сцены или выбирает одну сцену из компендия. Сборка в комплект готового продукта не входит как сценарий создания."
+    },
+    {
+      "url": "https://github.com/gmtoolkit/foundryvtt-golarion-maps/blob/117ae78b6b6090833726c7d2cf8f9750d66095e2/src/module.ts#L41",
+      "locator": "enablePicker setting guard",
+      "fact": "Контракт оставляет optional live Picker и API, выключенные по умолчанию."
+    },
+    {
+      "url": "https://github.com/gmtoolkit/foundryvtt-golarion-maps/blob/117ae78b6b6090833726c7d2cf8f9750d66095e2/src/scene-data.ts#L6",
+      "locator": "SceneOpts gridType; buildSceneData",
+      "fact": "Создание новой сцены через инструменты модуля допускает квадратную сетку и отсутствие сетки."
+    },
+    {
+      "url": "https://github.com/gmtoolkit/foundryvtt-golarion-maps/blob/117ae78b6b6090833726c7d2cf8f9750d66095e2/scripts/build-packs.mjs#L191",
+      "locator": "applyGridPolicy; scrapes configured compendium docs",
+      "fact": "Региональные сетки 50/10 миль накладываются в сборке фиксированных сцен и поступают к мастеру как уже подготовленные. Генерация нового настраиваемого регионального гекса через модуль не подтверждена."
+    },
+    {
+      "url": "https://github.com/gmtoolkit/foundryvtt-golarion-maps/blob/117ae78b6b6090833726c7d2cf8f9750d66095e2/DECISIONS.md",
+      "locator": "17–18 July decisions: compendium-first, explicit grid policy and published scope",
+      "fact": "Первый in-Foundry тест имел квадратную сетку. Источник различает рабочую сборку издателя и возможности конечного пользователя."
+    }
+  ],
+  "registry_decision": {
+    "state": "out_of_scope_for_active_registry",
+    "kind": "prepared_content_and_fixed_scene_import",
+    "scope": "v0.3.3. Живой генератор и API создают квадратные или бессеточные сцены. Hex подтверждён для готовых сцен. Возможности штатного редактора Foundry принадлежат платформе.",
+    "next_condition": "Подтверждённая операция создания или наполнения региональной гекс-карты силами модуля у мастера. Появление такой функции открыть для новой проверки."
+  },
+  "reddit_cases": [
+    {
+      "reddit_id": "1uzwpsm",
+      "author": "Gabriel_Dethahal",
+      "direct_url": "https://www.reddit.com/r/FoundryVTT/comments/1uzwpsm/297_free_map_scenes_of_golarion_world_map_down_to/",
+      "published_date_observed": "2026-07-18",
+      "published_utc": null,
+      "action": "Публикация своего готового компендия. Сетки 50 и 10 миль собирались скриптом, публикация описывает также выпуск готовых сцен и размещение географических меток.",
+      "l1_candidate_tool": "foundry-vtt",
+      "state": "pending_native_authoring_and_exact_utc",
+      "source_errors": [
+        "URL https://www.reddit.com/r/FoundryVTT/comments/1uzwpsm.json is not accessible via this tool.",
+        "URL https://old.reddit.com/r/FoundryVTT/comments/1uzwpsm/297_free_map_scenes_of_golarion_world_map_down_to/ is not accessible via this tool."
+      ],
+      "next": "Получить точное created_utc из разрешённого источника. Для пары Foundry установить по оригиналу проекта фактическое авторское добавление/редактирование регионального гекс-контента штатным Foundry, отдельно от сборки готового контента. Для модуля держать кейс создателя вне независимого счёта."
+    },
+    {
+      "reddit_id": "1uno1mb",
+      "author": "Kosen_",
+      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1uno1mb/",
+      "published_utc": "2026-07-05T00:12:47Z",
+      "state": "previously_counted_host_tool",
+      "action": "Карты Inner Sea и Darklands с отдельными слоями, областями и метками средствами Foundry. Тот же контент-проект в r/Pathfinder_RPG и тематической ветке. Один автор Foundry."
+    },
+    {
+      "reddit_id": "1ud5m40",
+      "author": "Narsiph",
+      "direct_url": "https://www.reddit.com/r/Pathfinder2e/comments/1ud5m40/",
+      "state": "previously_counted_wonderdraft_only",
+      "action": "Для того же авторского картографического проекта пользователю Foundry предоставлены готовая карта и инструкции выравнивания сетки. Признаков самостоятельного географического или содержательного редактирования в Foundry для новой пары нет."
+    }
+  ],
+  "ranking_delta": {
+    "annual": 0,
+    "monthly": 0,
+    "registry": 0
+  },
+  "coverage_limit": "Адресная ревизия публикаций Golarion. Исторический архив FoundryVTT за июль не закрыт этим этапом.",
+  "needs_owner_action": false
+}
