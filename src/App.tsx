@@ -63,7 +63,7 @@ import {localizedTagText} from './tags/tagPresentation';
 import {TagRow} from './tags/TagRow';
 import {KnaveContentRow} from './tags/KnaveContentRow';
 import {prepareRoadEdit, type RoadEdit} from './manualRoads';
-import { type RandomStreams, type GenerationState, fallbackRandomStreams, randomFrom, randomInt, shuffleArray, poiRandomStreams, createGenerationState, cloneGenerationState, draw, toponymSeedFor, newWorldSeed, isUint32 } from './worldRandom';
+import { type RandomStreams, type GenerationState, fallbackRandomStreams, randomFrom, randomInt as drawRandomInt, shuffleArray, poiRandomStreams, createGenerationState, cloneGenerationState, draw, toponymSeedFor, newWorldSeed, isUint32 } from './worldRandom';
 import { validateSaveStructure, SaveValidationError, assertGeneratedIds } from './saveValidation';
 import { installViewportRasterCache } from './rendering/viewportRasterCache';
 import {assignWoodlandStyle,type WoodlandStyle} from './modes/woodlandStyle';
@@ -2113,6 +2113,10 @@ function readTextFile(file: File): Promise<string> {
   });
 }
 
+
+function randomInt(min: number, max: number, rng: RandomStreams = fallbackRandomStreams): number {
+  return drawRandomInt(min, max, rng);
+}
 
 function getRiverWidth(hexWidth: number, fullness: RiverFullness): number {
   return hexWidth * (0.04 + fullness * 0.035);
