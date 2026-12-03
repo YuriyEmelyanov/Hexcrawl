@@ -1,0 +1,145 @@
+{
+  "run_id": "2026-12-03-143117-dungeonmasters-posts",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DungeonMasters — декабрьские и январь–мартовские посты",
+  "base_sha": "324e930cc2b42d27beead1a0d57edfbac1ea00db",
+  "completed_at": "2026-12-03T14:48:15Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "DungeonMasters",
+        "kind": "posts",
+        "from_epoch": 1772841600,
+        "to_epoch_exclusive": 1772874000,
+        "asc": null,
+        "desc": 1,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DungeonMasters",
+        "kind": "posts",
+        "from_epoch": 1772874000,
+        "to_epoch_exclusive": 1772906400,
+        "asc": 5,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DungeonMasters",
+        "kind": "posts",
+        "from_epoch": 1772906400,
+        "to_epoch_exclusive": 1772938800,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "DungeonMasters",
+        "kind": "posts",
+        "from_epoch": 1772938800,
+        "to_epoch_exclusive": 1772971200,
+        "asc": 1,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "curl: (28) Connection timed out after 10004 milliseconds",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-dungeonmasters-posts-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-dungeonmasters-posts.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-dungeonmasters-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-dungeonmasters-posts.json",
+  "cell_changes": [
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2025-12",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 502,
+      "new_ids": 502,
+      "open_epochs": []
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 575,
+      "new_ids": 575,
+      "open_epochs": []
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-02",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 468,
+      "new_ids": 468,
+      "open_epochs": []
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-03",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 508,
+      "new_ids": 508,
+      "open_epochs": [
+        {
+          "from_epoch": 1772841600,
+          "to_epoch_exclusive": 1772874000
+        },
+        {
+          "from_epoch": 1772874000,
+          "to_epoch_exclusive": 1772906400
+        },
+        {
+          "from_epoch": 1772906400,
+          "to_epoch_exclusive": 1772938800
+        },
+        {
+          "from_epoch": 1772938800,
+          "to_epoch_exclusive": 1772971200
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 305,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": "Проверить ранее подготовленные узкие окна r/worldbuilding и продолжение декабрьских комментариев r/imaginarymaps. Для r/DungeonMasters × март 2026 × posts четыре открытых интервала [1772841600,1772874000), [1772874000,1772906400), [1772906400,1772938800), [1772938800,1772971200) UTC epoch. После них переходить к апрелю и далее, комментарии сверять отдельно.",
+  "needs_owner_action": false
+}
