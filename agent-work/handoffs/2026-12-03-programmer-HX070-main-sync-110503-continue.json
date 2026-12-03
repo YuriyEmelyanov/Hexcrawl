@@ -1,0 +1,69 @@
+{
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "stage_id": "CORE02-resolve-main-conflicts",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "head_sha": "65407b759a1c2c970c43a1cbaae6b55b227561b8",
+  "previous_sha": "5573e965c3f40207fece01a507ac0adfab3ffcf3",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "status": "awaiting_check",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-main-sync-110503.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-03-main-sync-110503/checks.json",
+  "preview_ref": "agent-work/evidence/HX-BL-070/2026-12-03-region-features-080435/seed42-region-8.webp",
+  "checks": {
+    "typecheck": "passed",
+    "build": "passed",
+    "node": [
+      {
+        "suite": "mapTransactions: Classic reroll and loss confirmation",
+        "passed": 20,
+        "failed": 0
+      },
+      {
+        "suite": "generationDiagnostics and regionGeneration: candidate and simulated program error",
+        "passed": 41,
+        "failed": 0
+      }
+    ],
+    "browser": {
+      "generation": {
+        "clicks": 19,
+        "completed": [
+          {
+            "mode": "coast",
+            "regions": 6
+          },
+          {
+            "mode": "auto",
+            "regions": 6
+          },
+          {
+            "mode": "mainland",
+            "regions": 6
+          }
+        ],
+        "regeneration": true,
+        "undo": true,
+        "jsonReload": true,
+        "errorRecovery": true,
+        "pageErrors": []
+      },
+      "save_history": "passed, including 100 mixed Undo/Redo, import, room/editor history, Classic and Mythic"
+    },
+    "ci": {
+      "id": 47096841291,
+      "status": "in_progress",
+      "conclusion": null,
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47096841291"
+    }
+  },
+  "next_step": "После зелёного Check на 65407b75 закончить выбор маршрутов дорог и троп и подключить полный автономный ход Classic. Сверить документ и RNG по CORE02-AC01–05, затем включить речное ядро №530.",
+  "release_authorized": false,
+  "previous_head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
+  "mergeable": true,
+  "checks_ref": "agent-work/evidence/HX-BL-070/2026-12-03-main-sync-110503/checks.json",
+  "previous_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-features-080435-continue.json"
+}
