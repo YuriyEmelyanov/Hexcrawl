@@ -129,3 +129,7 @@ Shadowdark FR объединяет ядро и три готовых регио�
 ## Kickstarter × 2024 · оригиналы, совместимые и самостоятельные проекты
 
 Подтверждены оригинальный Sweet Revenge, два пакета OSE, смешанный The Fantasy Grind, самостоятельная The Island of Dr. Moreau с гексами в альтернативных кампаниях и бумажный ежедневник. Ardust использует гексы в развалинах города. 5.5e-адаптация Painted Wastelands вынесена на отдельный этап BackerKit. [Данные и границы](crowdfunding/kickstarter-2024-2026-12-03.json).
+
+### BackerKit × 2024
+
+Ограниченный проход по 9 из 9 карточек Purple Planet DCC Horde, 21 из 21 Mothership Month и отдельным нативным карточкам. Подтверждены шесть кампаний, включая три совместимых проекта DCC, физический Boreal Frostlands, подборку OSE/OSR и выпуск Worldographer. Участники проектов Purple Planet пересекаются. Продолжение — Gamefound × 2024. [Карточки и границы охвата](crowdfunding/backerkit-2024-2026-12-03.json).
