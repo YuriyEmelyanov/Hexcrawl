@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T04:40:27.288Z",
+  "updated_at": "2026-12-03T05:35:35.768Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3305,7 +3305,7 @@
     {
       "task_id": "HX-BL-069",
       "title": "Сохранить ручные правки в других регионах при перебросе последнего региона",
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C01.md"
@@ -3327,9 +3327,9 @@
         "Проверить после переброса, что у гекса 0,1 сохранился назначенный мастером биом, а второй регион получил новый вариант."
       ],
       "implementation_authorized": true,
-      "release_authorized": false,
+      "release_authorized": true,
       "ready_for_development": true,
-      "updated_at": "2026-12-03T02:41:33.831Z",
+      "updated_at": "2026-12-03T05:35:35.768Z",
       "proposal_status": "approved",
       "strategy_proposal": {
         "proposal_status": "approved",
@@ -3381,9 +3381,9 @@
           "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b887422b6b05663124f0ce431953f863350e4a86/test/worldContinuation.test.mjs"
         ]
       },
-      "next_step": "Владелец решает, выпускать ли на app.hexcrawl.ru принятый PR №528 3a76110. После отдельного разрешения программист проверит базу и точный пакет, выпустит через main и подтвердит сборку.",
-      "next_role": "owner",
-      "execution_state": "awaiting_release_approval",
+      "next_step": "Сверить опубликованный PR №528 с принятой сборкой и учесть выпуск по модели 1.3-rc8.",
+      "next_role": "reviewer",
+      "execution_state": "published_score_update_pending",
       "approval_ref": "agent-work/approvals.json#2026-11-22-owner-HX-BL-069-start",
       "approved_at": "2026-11-22T16:31:50.752Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-D1.md",
@@ -3419,7 +3419,7 @@
       "owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX069-reroll-answers.json",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-3a76110-023655-owner-release.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-publish-PR528-score-review.json",
       "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
       "spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
       "interview_completed": true,
@@ -3431,7 +3431,7 @@
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
       "review_ready": false,
       "implementation_completed": false,
-      "publication_authorized": false,
+      "publication_authorized": true,
       "evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/verification.json",
       "visible_evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/README.md",
       "review_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-3a76110-023655.json",
@@ -3493,7 +3493,21 @@
       "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
       "review_verdict": "accepted",
       "score_assessment_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
-      "release_ready_for_owner_decision": true
+      "release_ready_for_owner_decision": false,
+      "next_step_authorization": "published_package_score_review",
+      "published": true,
+      "published_at": "2026-12-03T05:34:46.434815+00:00",
+      "published_scope": "Classic · сохранность внешних правок при перебросе, PR №528",
+      "publication_verified": true,
+      "publication_approval_ref": "agent-work/decisions/owner-2026-12-03-HX069-approve-PR528-main-production.json",
+      "publication_result_ref": "agent-work/results/2026-12-03-programmer-HX069-publish-PR528.json",
+      "publication_evidence_ref": "agent-work/evidence/HX-BL-069/review/3a76110/production.json",
+      "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "main_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "publication_verified_head_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "score_update_status": "pending",
+      "score_update_pending": true,
+      "score_update_responsible": "reviewer"
     },
     {
       "task_id": "HX-BL-070",
