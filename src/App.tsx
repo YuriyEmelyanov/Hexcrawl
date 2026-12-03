@@ -44,7 +44,7 @@ import {localizedTagText} from './tags/tagPresentation';
 import {TagRow} from './tags/TagRow';
 import {KnaveContentRow} from './tags/KnaveContentRow';
 import {prepareRoadEdit, type RoadEdit} from './manualRoads';
-import { type RandomStreams, type GenerationState, fallbackRandomStreams, poiRandomStreams, createGenerationState, cloneGenerationState, draw, toponymSeedFor, newWorldSeed, isUint32 } from './worldRandom';
+import { type RandomStreams, type GenerationState, fallbackRandomStreams, poiRandomStreams, createGenerationState, cloneGenerationState, draw, streamsFor, toponymSeedFor, newWorldSeed, isUint32 } from './worldRandom';
 import { validateSaveStructure, SaveValidationError, assertGeneratedIds } from './saveValidation';
 import { installViewportRasterCache } from './rendering/viewportRasterCache';
 import {assignWoodlandStyle,type WoodlandStyle} from './modes/woodlandStyle';
@@ -2989,6 +2989,86 @@ function rollRegionSizeInCategory(category: Region['sizeCategory'], rng: RandomS
 
 function rollTractTargetSize(rng: RandomStreams = fallbackRandomStreams): number {
   return rollRegionSizeInCategory('tract', rng);
+}
+
+function classifySeaFrontier(
+  landFootprint: readonly AxialHex[],
+  terrain: Map<string, HexTerrainData>,
+  candidates: readonly AxialHex[]
+) {
+  const sea = getSeaHexKeys(terrain);
+  const deep = new Set<string>();
+  const marine = new Map<string, AxialHex>();
+  if (!sea.size) return { deep, marine, land: candidates };
+
+  const dry = new Set(landFootprint.map(hexKey).filter(key => waterKindAt(terrain, key) === 'land'));
+  const occupied = new Set([...landFootprint.map(hexKey), ...terrain.keys()]);
+  const touchesDry = (hex: AxialHex) => getHexNeighbors(hex).some(neighbor => dry.has(hexKey(neighbor)));
+  for (const key of sea) {
+    const hex = parseHexKey(key);
+    if (!touchesDry(hex)) {
+      deep.add(key);
+      continue;
+    }
+    for (const neighbor of getHexNeighbors(hex)) {
+      const neighborKey = hexKey(neighbor);
+      if (!occupied.has(neighborKey) && !touchesDry(neighbor)) marine.set(neighborKey, neighbor);
+    }
+  }
+  const land = candidates.filter(hex => !occupied.has(hexKey(hex)) && touchesDry(hex));
+  return { deep, marine, land };
+}
+
+function prepareCoastalGrowth(
+  before: MapSnapshot,
+  anchor: AxialHex,
+  category: Exclude<Region['sizeCategory'], 'tract'>
+): MapSnapshot | null {
+  const seaAt = new Map(before.seas.flatMap(sea => sea.hexKeys.map(key => [key, sea.id] as const)));
+  const sourceSeas = new Set(getHexNeighbors(anchor).map(hexKey).flatMap(key => {
+    const id = seaAt.get(key);
+    return id === undefined ? [] : [id];
+  }));
+  if (sourceSeas.size !== 1) return null;
+
+  const occupied = actualHexKeys(before);
+  const riverVertices = new Set(before.rivers.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+  const generation = cloneGenerationState(before.generation);
+  const rng = streamsFor(generation);
+  const target = rollRegionSizeInCategory(category, rng);
+  const min = REGION_SIZE_CATEGORY_RANGES[category][0];
+  const additions = new Set<string>();
+  const frontier = new Map<string, AxialHex>();
+  const offer = (hex: AxialHex) => {
+    const key = hexKey(hex);
+    if (occupied.has(key) || additions.has(key) || frontier.has(key)) return;
+    if (getHexNeighbors(hex).some(neighbor => {
+      const id = seaAt.get(hexKey(neighbor));
+      return id !== undefined && !sourceSeas.has(id);
+    })) return;
+    // Extending the sea must leave existing river mouths and channels intact.
+    if (getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key))) return;
+    frontier.set(key, hex);
+  };
+  offer(anchor);
+  while (additions.size < target && frontier.size) {
+    const next = randomFrom([...frontier.values()], rng);
+    const key = hexKey(next);
+    frontier.delete(key);
+    additions.add(key);
+    getHexNeighbors(next).forEach(offer);
+  }
+  if (additions.size < min) return null;
+
+  const hexTerrainByKey = new Map(before.hexTerrainByKey);
+  for (const key of additions) hexTerrainByKey.set(key, { terrainOverride: 'sea' });
+  const sea = prepareSeaIdentity(before, hexTerrainByKey);
+  if (sea.choices.length || sea.removedSeaIds.length) return null;
+  const map = {
+    ...before, generation, hexTerrainByKey, seas: sea.seas, nextSeaId: sea.nextSeaId,
+    candidateHexes: before.candidateHexes.filter(hex => !additions.has(hexKey(hex)))
+  };
+  return checkedRiverMap(before.physicalGrid?.geometryRefinement ? prepareSourceTransition(before, map) : map);
 }
 
 const TRACT_GROWTH_WEIGHT_EXPONENT = 1.5;
@@ -13371,6 +13451,13 @@ export function App() {
   // Each mutation prepares names before commit. No post-commit normalizer may
   // rewrite an imported map or a snapshot restored by undo/redo.
 
+  const coastalGrowthEnabled = generationMode === 'classic' && !knaveEnabled && !crowsEnabled;
+  const seaFrontier = useMemo(() => coastalGrowthEnabled
+    ? classifySeaFrontier(allRegionHexes, hexTerrainByKey, candidateHexes)
+    : { deep: new Set<string>(), marine: new Map<string, AxialHex>(), land: candidateHexes },
+  [allRegionHexes, hexTerrainByKey, candidateHexes, coastalGrowthEnabled]);
+  const visibleLandCandidates = seaFrontier.land;
+
   const positionedHexes = useMemo(() => {
     const isStartPromptVisible = allRegionHexes.length === 0 && candidateHexes.length === 0;
     // E6 retains regional ownership/biome underneath water. A persisted sea
@@ -13388,7 +13475,8 @@ export function App() {
       ...allRegionHexes.map((hex) => ({ ...hex, kind: isSeaHex(hex,hexTerrainByKey)?'sea' as const:'region' as const })),
       ...lakeHexList.map((hex) => ({ ...hex, kind: 'region' as const })),
       ...seaHexList.map((hex) => ({ ...hex, kind: 'sea' as const })),
-      ...candidateHexes.filter((hex) => !terrainHexKeySet.has(hexKey(hex))).map((hex) => ({ ...hex, kind: 'candidate' as const }))
+      ...visibleLandCandidates.filter(hex => !terrainHexKeySet.has(hexKey(hex))).map(hex => ({ ...hex, kind: 'candidate' as const })),
+      ...Array.from(seaFrontier.marine.values(), hex => ({ ...hex, kind: 'candidate' as const }))
     ];
     if (all.length === 0) {
       all.push({ ...START_HEX, kind: 'candidate' as const });
@@ -13410,16 +13498,16 @@ export function App() {
       height: maxY - minY + hexHeight + promptPadding * 2,
       hexes: withPixels.map((h) => ({ ...h, x: h.x + offsetX, y: h.y + offsetY }))
     };
-  }, [allRegionHexes, candidateHexes, metadataMap, hexTerrainByKey]);
+  }, [allRegionHexes, candidateHexes, metadataMap, hexTerrainByKey, visibleLandCandidates, seaFrontier.marine]);
 
   useEffect(() => {
-    if (regions.length < 1 || regions.length > 2 || candidateHexes.length === 0) {
+    if (regions.length < 1 || regions.length > 2 || visibleLandCandidates.length === 0) {
       setClickPromptCandidateKey(null);
       return;
     }
 
     const pickRandomCandidateKey = (previousKey: string | null = null) => {
-      const candidateKeys = candidateHexes.map(hexKey);
+      const candidateKeys = visibleLandCandidates.map(hexKey);
       const availableKeys = candidateKeys.length > 1
         ? candidateKeys.filter((candidateKey) => candidateKey !== previousKey)
         : candidateKeys;
@@ -13433,7 +13521,7 @@ export function App() {
     }, CLICK_PROMPT_INTERVAL_MS);
 
     return () => window.clearInterval(intervalId);
-  }, [regions.length, candidateHexes]);
+  }, [regions.length, visibleLandCandidates]);
 
   const lakeVertices = useMemo(() => getLakeVertices(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
   const lakeEdgeKeys = useMemo(() => getLakeEdgeKeys(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
@@ -15733,6 +15821,29 @@ export function App() {
     catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
   };
 
+  const growCoastalSea = (anchor: AxialHex) => {
+    if (mutationBlocked() || !seaFrontier.marine.has(hexKey(anchor))) return;
+    const before = captureDocument();
+    try {
+      const map = prepareCoastalGrowth(before.map, anchor, genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory);
+      if (map) {
+        const after = { ...before, map, selectedHex: anchor };
+        recordTransaction(before, after);
+        applyExactMap(map);
+        setSelectedHex(anchor);
+        setEditError(null);
+        return;
+      }
+      setEditError(language === 'ru'
+        ? 'Здесь не помещается море выбранного размера без изменения существующих объектов.'
+        : 'A sea of this size does not fit here without changing existing features.');
+    } catch (error) {
+      console.error('Coastal growth preparation failed', error);
+      setEditError(lakeSourceError(error) ?? (language === 'ru' ? 'Не удалось достроить море. Карта сохранена.' : 'The sea could not be extended. The map was preserved.'));
+    }
+    setIsSidePanelCollapsed(false);
+  };
+
   // Текущие параметры генерации, собранные из выпадающих списков.
   // Размер перебрасывается в момент вызова, чтобы каждая генерация в рамках
   // выбранной категории давала новое случайное значение из её диапазона.
@@ -16336,9 +16447,9 @@ export function App() {
   const coarseTextures = useMemo(() => !renderDetails || fineActive ? new Map<string, string>() : terrainTextures(
     positionedHexes.hexes.flatMap(hex => {
       const id = coarseTerrain.get(hex.key);
-      return id ? [{q:hex.q, r:hex.r, color:engravingFor(id)!.color}] : [];
+      return id ? [{q:hex.q, r:hex.r, color:seaFrontier.deep.has(hex.key) ? WATER_PALETTE.deepSea : engravingFor(id)!.color}] : [];
     }),
-  ), [renderDetails, fineActive, positionedHexes, coarseTerrain]);
+  ), [renderDetails, fineActive, positionedHexes, coarseTerrain, seaFrontier.deep]);
 
   useEffect(() => {
     headerLinksAutoCollapseTimerRef.current = window.setTimeout(() => {
@@ -18399,7 +18510,9 @@ export function App() {
       if (mutationBlocked()) return;
       trackGoal('region_add');
       if (!kingdomJob) {
-        generateAt({ q: hex.q, r: hex.r });
+        const anchor = { q: hex.q, r: hex.r };
+        if (seaFrontier.marine.has(hex.key)) growCoastalSea(anchor);
+        else generateAt(anchor);
       }
     } else {
       if(regionDraftRef.current||roadFeatureResolutionRef.current||riverCommandPreviewRef.current||riverDraftRef.current&&!finishRiverDraft())return;
@@ -19153,6 +19266,8 @@ export function App() {
               const radius = isStart ? HEX_SIZE * START_PROMPT_HEX_SCALE : HEX_SIZE;
               const id = coarseTerrain.get(hex.key);
               const art = id && engravingFor(id);
+              const deepSea = seaFrontier.deep.has(hex.key);
+              const marineCandidate = seaFrontier.marine.has(hex.key);
               const texture = coarseTextures.get(hex.key);
               const region = meta?.regionId ? regions.find(item => item.id === meta.regionId) : undefined;
               const occupied = waterPoiByKey.has(hex.key) || !!region &&
@@ -19161,7 +19276,11 @@ export function App() {
               return <g key={`${hex.kind}-${hex.key}`} data-editor-only={id ? undefined : 'candidate'}
                 onClick={event => mapHexClickRef.current(hex,event)}>
                 <polygon data-hex-key={hex.key} points={hexPoints(hex.x, hex.y, radius)} className={cls}
-                  style={art ? {fill:art.color, stroke:'none'} : undefined}/>
+                  data-sea-depth={hex.kind === 'sea' && coastalGrowthEnabled ? deepSea ? 'deep' : 'coastal' : undefined}
+                  data-growth-kind={hex.kind === 'candidate' ? marineCandidate ? 'marine' : 'land' : undefined}
+                  style={art ? {fill:deepSea ? WATER_PALETTE.deepSea : art.color, stroke:'none'} : undefined}>
+                  {marineCandidate && <title>{language === 'ru' ? 'Продолжить море' : 'Extend sea'}</title>}
+                </polygon>
                 {texture && <image className="terrain-blend" href={texture} clipPath={`url(#hex-clip-${hex.key})`}
                   x={hex.x-width/2} y={hex.y-radius} width={width} height={radius*2} preserveAspectRatio="none" pointerEvents="none" />}
                 {renderDetails && id && !occupied && <Engraving id={id} x={hex.x} y={hex.y} radius={radius} rotated={isMapRotated}/>}
@@ -19426,7 +19545,7 @@ export function App() {
             ) : null}
             <g className="top-hex-grid" transform={mapRotationTransform}><ColorHexGrid cells={positionedHexes.hexes.filter(hex => hex.kind !== 'candidate')} radius={HEX_SIZE} /></g>
   </>), [
-    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPreview, waterPoiByKey
+    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPreview, waterPoiByKey
   ]);
 
   useEffect(() => {
