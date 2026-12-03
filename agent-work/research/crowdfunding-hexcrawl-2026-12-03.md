@@ -237,3 +237,7 @@ Karvosti подтверждён как сбор второго тома Symbarou
 ### Game On Tabletop × 2017
 
 Стартовая карточка The Goon / Fear Agent одновременно обслуживала Kickstarter и новых участников. Game On показывает отдельно 66 587 USD и поздние 5 937 USD. Гекс-сценарий для этого пакета не доказан. Период до июня 2017 отделён от прежних сборов Casus Belli. [Свидетельства и границы](crowdfunding/gameontabletop-2017-123441.json).
+
+### Kickstarter × 2016
+
+Worldographer собрал 1 148 спонсоров как цифровой редактор. Переиздание ядра Swords & Wizardry получило 1 213. Operation Unfathomable открыл отдельный регион Odious Uplands как цель сбора, сетка в проверенном образце открыта. Redmark закрылся в январе 2016, но запуск относится к 2015. [Свидетельства и границы](crowdfunding/kickstarter-2016-123441.json).
