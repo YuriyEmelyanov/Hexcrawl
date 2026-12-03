@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-182804-summary",
+  "task_id": "HX-RSR-001",
+  "status": "completed_available_reddit_stages_annual_work_open",
+  "started_at": "2026-12-03T18:28:04Z",
+  "completed_at": "2026-12-03T19:20:54Z",
+  "stage": "Final readback and scoped research pointer",
+  "base_sha": "05236cfa6c0e621e7c7740ec5389f229b56ae88e",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-03-182804-imaginarymaps-december-gaps-started.json",
+  "last_successful_step": "Verified saved reports, annual and monthly ranks, segment IDs and held cursor.",
+  "stage_count": 9,
+  "automations_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "6c9408ee-f6a0-8321-9155-de9dc6051cd9",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T18:30:00Z",
+        "started_at": "2026-12-03T18:27:51.123997Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "55202013-f6e0-8321-a702-cb59c19caa47",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T18:00:00Z",
+        "started_at": "2026-12-03T18:27:19.889926Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  ],
+  "automations_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "last_run": {
+        "id": "6c9408ee-f6a0-8321-9155-de9dc6051cd9",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T18:30:00Z",
+        "started_at": "2026-12-03T18:59:56.861972Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "status": "active"
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "last_run": {
+        "id": "78330d07-0870-832c-80f7-4b8199ebfa3c",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T19:00:00Z",
+        "started_at": "2026-12-03T19:01:11.314682Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "status": "active"
+    }
+  ],
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archive windows in both sort orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10008 milliseconds",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "No bidirectional traversal in this run or prior window",
+    "HTTP 429: Too many requests",
+    "curl: (56) CONNECT tunnel failed, response 403",
+    "curl: (28) Connection timed out after 10003 milliseconds",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "The post-release gate had twenty minutes or less remaining; the next research stage is deferred. Remaining Arctic Shift response gaps are pinned to UTC bounds.",
+  "r_dnd_cursor_preserved": true,
+  "coverage": {
+    "start_utc": "2026-12-03T18:28:04Z",
+    "finish_utc": "2026-12-03T19:20:54Z",
+    "checked_before": 764,
+    "checked_after": 770,
+    "total": 888,
+    "open": 118,
+    "november_communities": 36,
+    "annual_communities": 28,
+    "annual_open_communities": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "Roll20",
+      "DnD"
+    ],
+    "archive_new_ids": 7447,
+    "closed_cells": [
+      [
+        "Roll20",
+        "2026-01",
+        "comments",
+        1555
+      ],
+      [
+        "Roll20",
+        "2026-04",
+        "posts",
+        143
+      ],
+      [
+        "Roll20",
+        "2026-09",
+        "posts",
+        152
+      ],
+      [
+        "dndnext",
+        "2026-07",
+        "posts",
+        609
+      ],
+      [
+        "Roll20",
+        "2026-08",
+        "posts",
+        116
+      ],
+      [
+        "Roll20",
+        "2026-10",
+        "posts",
+        106
+      ]
+    ],
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-worldbuilding-september-posts.json"
+  },
+  "rank": {
+    "verified_at": "2026-12-03T19:20:52Z",
+    "branch_sha": "4f8152ec4c849a45bf8440133168c2f644e56749",
+    "period_utc": [
+      "2025-12-01",
+      "2026-12-01"
+    ],
+    "annual_pairs": 223,
+    "annual_tools": 67,
+    "monthly_rows": 170,
+    "utc_months": 12,
+    "competitors": 308,
+    "segmented": 308,
+    "registry_validation_ref": "agent-work/research/competitors/segmentation-2026-12-03-coverage.json",
+    "owner_product": {
+      "tool_id": "hexcrawl-ru",
+      "tool": "HexCrawl.ru",
+      "unique_author_tool_pairs": "1",
+      "rank_min": "31",
+      "rank_max": "67",
+      "coverage_status": "confirmed_minimum",
+      "brand_search_queries": "hexcrawl.ru | app.hexcrawl.ru | HexCrawl ru",
+      "search_year_volume_or_index": "",
+      "search_rank": "",
+      "reddit_rank_comparable": "",
+      "mean_reddit_search_rank": "",
+      "search_source": "Google Trends via Supermetrics",
+      "search_status": "insufficient_trends_data",
+      "search_period_start": "2025-12-01",
+      "search_period_end": "2026-11-30",
+      "search_geo": "worldwide",
+      "search_channel": "google_web",
+      "search_query_applied": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+      "search_batch": "",
+      "search_batch_interest": "",
+      "search_scale_factor": ""
+    },
+    "search_comparable": 38,
+    "input_blobs": [
+      {
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/rank-independent-v1.1.mjs",
+        "sha": "e166a2a43f8af56e479c33906a12177fd9187ca9"
+      },
+      {
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-legacy-residual-113259-policy.json",
+        "sha": "c13eb4523540d076c1f8229499ecc694d18533e2"
+      },
+      {
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
+        "sha": "909520da9e87e367867b640830d3278d0f60af76"
+      },
+      {
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-annual.csv",
+        "sha": "97e949e05ac8510d03c3b7924e58825208655540"
+      },
+      {
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-monthly.csv",
+        "sha": "62226074e8e0637ea6d4057e59681e4cb309e267"
+      },
+      {
+        "ref": "agent-work/research/competitors/registry.json",
+        "sha": "12bf3c0cda5c80fe7cbd750972fe608814c1f2df"
+      },
+      {
+        "ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+        "sha": "4c77d7a527f4e7bbdf9908db8555d3e153772ad3"
+      }
+    ],
+    "annual_delta": 1,
+    "tool_changes": [
+      {
+        "tool_id": "hexer",
+        "before": [
+          4,
+          12,
+          15
+        ],
+        "after": [
+          5,
+          10,
+          12
+        ]
+      }
+    ]
+  },
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-182804-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-worldbuilding-september-posts.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-182804-worldbuilding-september-posts-monthly.csv",
+    "agent-work/research/competitors/segmentation-2026-12-03-coverage.json"
+  ],
+  "competitors": {
+    "registry": 308,
+    "segmented": 308,
+    "delta": 1
+  },
+  "stage_refs": [
+    {
+      "run_id": "2026-12-03-182804-imaginarymaps-december-gaps",
+      "commit": "a9d2fa0e7fb4d139e4c5f1eac7fa6f3f5619e36a",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-imaginarymaps-december-gaps.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-imaginarymaps-december-gaps-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-roll20-archive-reconciliation",
+      "commit": "5feb1f6d7be8f897a7dde1ca5540fd219de493a9",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-roll20-archive-reconciliation.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-roll20-archive-reconciliation-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-dndnext-july-october-posts",
+      "commit": "07bc77754ca23fbac6793ef7d0210cf511ef7da7",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-dndnext-july-october-posts.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-dndnext-july-october-posts-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-dmacademy-autumn-post-gaps",
+      "commit": "e3c69c3dc3041da04c5aef124221bf40f9537c50",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-dmacademy-autumn-post-gaps.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-dmacademy-autumn-post-gaps-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-worldbuilding-march-april",
+      "commit": "32828964db886eec314f1f3d5d766a00af0556cc",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-worldbuilding-march-april.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-worldbuilding-march-april-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-foundry-october-posts",
+      "commit": "17e793902a6f43fd7890bfee868a3aab03e3fd03",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-foundry-october-posts.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-foundry-october-posts-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-roll20-final-empty-ranges",
+      "commit": "8fc862f5ba04246a81de8cb687700aa901e4d760",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-roll20-final-empty-ranges.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-roll20-final-empty-ranges-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-worldbuilding-august-posts",
+      "commit": "b1193de8b27e0b0638bcc4aeb726d3f2090ac5f3",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-worldbuilding-august-posts.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-worldbuilding-august-posts-coverage.json"
+    },
+    {
+      "run_id": "2026-12-03-182804-worldbuilding-september-posts",
+      "commit": "69588a4fcb4ba22afc37e39235e62cea6c1a418e",
+      "result_ref": "agent-work/research/runs/2026-12-03-182804-worldbuilding-september-posts.json",
+      "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-worldbuilding-september-posts-coverage.json"
+    }
+  ],
+  "next": "Сначала проверить пять коротких интервалов постов r/DMAcademy за август–октябрь, начиная с [2026-08-15 11:30, 12:00) UTC. Затем закрывать точные остатки августа и сентября r/worldbuilding и брать доступные октябрьские окна. Курсор r/DnD закреплён в контрольной точке, подтверждённый ноябрь переиспользуется.",
+  "needs_owner_action": false
+}
