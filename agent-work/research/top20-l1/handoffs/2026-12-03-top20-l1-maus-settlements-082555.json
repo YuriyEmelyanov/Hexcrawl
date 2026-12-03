@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-maus-settlements-082555",
+  "status": "research_handoff_ready_for_model_review",
+  "title": "Поселения Mausritter на одномильной карте",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "matrix_ref": "agent-work/research/top20-l1/games/MAUS.json",
+  "source": "https://mausritter.com/srd/hexcrawl-toolbox/",
+  "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json",
+  "probe_ref": "agent-work/research/top20-l1/coverage/2026-12-03-maus-settlements-082555.probe.mjs",
+  "layer": "L1",
+  "summary": {
+    "operations": 4,
+    "acceptance_cases": 8,
+    "ready_for_review": 4,
+    "partial": 2,
+    "not_implemented": 2,
+    "roundtrips": 3,
+    "full": 0
+  },
+  "operations": [
+    {
+      "id": "MAUS-obs-05",
+      "rule_ids": [
+        "map.settlement_density",
+        "content.place_description"
+      ],
+      "game_binding_refs": [],
+      "criterion_ids": [
+        "S05-C01"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "partial",
+      "required_behavior": "Поселение сохраняет ID и адрес. Поле категории получает результат по меньшему кубу.",
+      "acceptance": [
+        {
+          "id": "MAUS-obs-05-AC01",
+          "given": "Поселение S в гексе H; броски 2 и 5",
+          "when": "Применить таблицу, сохранить и открыть",
+          "expected": "S остаётся в H; категория Crossroads, справочный диапазон 3–5 семей."
+        },
+        {
+          "id": "MAUS-obs-05-AC02",
+          "given": "То же поселение; броски 6 и 6",
+          "when": "Применить таблицу",
+          "expected": "Категория City."
+        },
+        {
+          "id": "MAUS-obs-05-AC03",
+          "given": "То же поселение; броски 0 и 5",
+          "when": "Попытаться применить результат",
+          "expected": "Отказ до правки поселения."
+        },
+        {
+          "id": "MAUS-obs-05-AC04",
+          "given": "Для одного поселения выпало 1+6, для другого 3+6.",
+          "when": "Применить минимум и открыть сохранение.",
+          "expected": "Первое — Farm/manor, 1–3 семьи; второе — Hamlet, 50–150 мышей. Единицы хранятся раздельно."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-003",
+      "rule_ids": [
+        "content.place_description"
+      ],
+      "game_binding_refs": [],
+      "criterion_ids": [
+        "S05-C01",
+        "S04-C04"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "not_implemented",
+      "required_behavior": "В карточке поселения после открытия доступны два независимых списка с числом строк по размеру.",
+      "acceptance": [
+        {
+          "id": "MAUS-SRD-L1-003-AC01",
+          "given": "Город C, черты d20=3 и 12, занятия d20=11 и 12; соседняя деревня V уже заполнена.",
+          "when": "Записать и открыть.",
+          "expected": "У C две особенности, святыня из чёрного дерева и скрытый причал, и два занятия, мукомольная мельница с водяным колесом и глубокая шахта. У V прежние данные."
+        },
+        {
+          "id": "MAUS-SRD-L1-003-AC02",
+          "given": "Town; при выборе поданы два занятия и одна особенность.",
+          "when": "Сохранить и открыть.",
+          "expected": "Одна особенность, два занятия. Особенность другого поселения не меняется."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-004",
+      "rule_ids": [
+        "content.place_description"
+      ],
+      "game_binding_refs": [],
+      "criterion_ids": [
+        "S05-C01",
+        "S04-C04"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "not_implemented",
+      "required_behavior": "Хутор Hamlet и более крупные категории по умолчанию имеют указанную услугу. Меньшим типам она автоматически не назначена.",
+      "acceptance": [
+        {
+          "id": "MAUS-SRD-L1-004-AC01",
+          "given": "A=Crossroads, B=Hamlet. Для B выбран авторский постоялый двор K.",
+          "when": "Подтвердить данные и переоткрыть карту.",
+          "expected": "У A нет автоматически добавленной услуги; у B сохранён постоялый двор K. На карте нет лишнего регионального маркера."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-005",
+      "rule_ids": [
+        "map.reference_labels"
+      ],
+      "game_binding_refs": [],
+      "criterion_ids": [
+        "S04-C03",
+        "S04-C04"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "partial",
+      "required_behavior": "Имя воспроизводится после открытия у прежнего ID. Соседние поселения не переименовываются.",
+      "acceptance": [
+        {
+          "id": "MAUS-SRD-L1-005-AC01",
+          "given": "Броски 1 и 6; старт B, окончание A; один сосед уже назван.",
+          "when": "Предложить имя, подтвердить и открыть.",
+          "expected": "Предложено Swamptown; подтверждённая строка сохранена у выбранного места. Соседнее имя прежнее."
+        }
+      ]
+    }
+  ],
+  "product_decision": "Исследовательская передача. Допуск вовлечения в разработку и оценки требует решения владельца."
+}

@@ -541,7 +541,7 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "partial",
         "historical_evidence": {
           "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-ST-009-v2",
           "sha": null,
@@ -550,17 +550,20 @@
           "scope": "unresolved_or_analogy",
           "matching_prior_operation": "PF2-RM-ST-009-v2"
         },
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json#MAUS-obs-05",
+          "method": "executed_App_callbacks_on_pinned_main_and_static_contract",
+          "finding": "Classic хранит и восстанавливает типы village/town/city в крупной сетке, на одномильном адресе сохранена авторская строка Crossroads. Типы farm_manor/crossroads/hamlet в предъявленном действии не принимаются. На одной миле у localPlace значение обнаружения, а категория у места не записывается.",
+          "remaining": "Два независимых d6, нижний результат, все шесть категорий вместе с разными единицами и структура поселения на одномильной карте."
+        }
       },
       "open_checks": [
         "Confirm applicable binding and canonical mapping before adoption.",
         "Confirm historical evidence at a source-specific product SHA."
       ],
-      "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
-        "separate_from_implementation": true
-      },
+      "requirement_readiness": "ready_for_review",
       "scope_basis": "Определить и сохранить размер мышиного поселения"
     },
     {
@@ -825,7 +828,7 @@
           {
             "given": "Город C, черты d20=3 и 12, занятия d20=11 и 12; соседняя деревня V уже заполнена.",
             "when": "Записать и открыть.",
-            "expected": "У C две черты — святыня и скрытый причал; два занятия — водяная мельница и добыча руды. У V прежние данные.",
+            "expected": "У C две особенности, святыня из чёрного дерева и скрытый причал, и два занятия, мукомольная мельница с водяным колесом и глубокая шахта. У V прежние данные.",
             "id": "MAUS-SRD-L1-003-AC01"
           },
           {
@@ -846,17 +849,20 @@
         "expected_output": "В карточке поселения после открытия доступны два независимых списка с числом строк по размеру."
       },
       "implementation": {
-        "current_status": "unknown",
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "current_status": "not_implemented",
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json#MAUS-SRD-L1-003",
+          "method": "executed_App_callbacks_on_pinned_main_and_static_contract",
+          "finding": "Редактор принимает обычный текст по адресу. Код полей одномильной ячейки не хранит отдельные признаки и занятия. При переносе крупного POI заметка остаётся в прежнем гексе.",
+          "remaining": "Два отдельных адресованных списка, привязанных к поселению. Для City две особенности и два занятия, для Town одна и два, для остальных один и один."
+        }
       },
       "open_checks": [
         "Проверить полный сценарий на опубликованной версии приложения."
       ],
-      "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
-        "separate_from_implementation": true
-      }
+      "requirement_readiness": "ready_for_review"
     },
     {
       "id": "MAUS-SRD-L1-004",
@@ -935,17 +941,20 @@
         "expected_output": "Хутор Hamlet и более крупные категории по умолчанию имеют указанную услугу. Меньшим типам она автоматически не назначена."
       },
       "implementation": {
-        "current_status": "unknown",
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null
+        "current_status": "not_implemented",
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json#MAUS-SRD-L1-004",
+          "method": "executed_App_callbacks_on_pinned_main_and_static_contract",
+          "finding": "Авторская строка о дворе K переживает экспорт и импорт. Дополнительный маркер в фикстуре не появился. Вызов с полем inn отвергнут без изменений.",
+          "remaining": "Адресованное поле услуги поселения и порог Hamlet+. Авторское исключение требуется отразить как предлагаемую возможность редактора."
+        }
       },
       "open_checks": [
         "Проверить полный сценарий на опубликованной версии приложения."
       ],
-      "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
-        "separate_from_implementation": true
-      }
+      "requirement_readiness": "ready_for_review"
     },
     {
       "id": "MAUS-SRD-L1-005",
@@ -1024,9 +1033,15 @@
         "expected_output": "Имя воспроизводится после открытия у прежнего ID. Соседние поселения не переименовываются."
       },
       "implementation": {
-        "current_status": "unknown",
-        "product_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
-        "current_evidence": null,
+        "current_status": "partial",
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json#MAUS-SRD-L1-005",
+          "method": "executed_App_callbacks_on_pinned_main_and_static_contract",
+          "finding": "Ручной выбор имени Swamptown переживает импорт на одномильном адресе, редактирование в нём не меняет Willowmill. В Classic имя переходит с типом при переносе, а совпадающее имя соседнего поселения отклонено.",
+          "remaining": "Разрешение пары d12 с двумя вариантами начала и конца. Запрет одинаковых имён — отдельное расхождение Classic с отсутствием требования об уникальности в источнике."
+        },
         "adjacent_evidence": [
           {
             "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
@@ -1038,10 +1053,7 @@
       "open_checks": [
         "Проверить полный сценарий на опубликованной версии приложения."
       ],
-      "requirement_readiness": {
-        "status": "specified_for_bounded_acceptance",
-        "separate_from_implementation": true
-      }
+      "requirement_readiness": "ready_for_review"
     }
   ],
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/coverage/2026-11-25-second-pass.json",
@@ -1113,5 +1125,6 @@
     "matched_model_ops": 5,
     "research_candidates": 5,
     "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-27-top20-l1-maus-corpus-0730.json"
-  }
+  },
+  "latest_settlement_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-maus-settlements-082555.json"
 }

@@ -1,0 +1,438 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-maus-settlements-082555",
+  "status": "completed_bounded_verification",
+  "scope": "Четыре операции L1 из Mouse settlements. Раздел исследован по официальному веб-SRD. Governance, события, нравы, цены и экономика не включены в эту проверку. Сохранение записей и правила таблиц проверяются отдельно.",
+  "selection_reason": "Четыре связанные операции ранее имели unknown. PF1 уже сверен на том же SHA и не требует повтора, а SI-obs-02 уже имеет независимое evidence. Доступ к архиву Reddit остаётся ограничен.",
+  "source_revision": "Mausritter (Isaac Williams / Losing Games), официальный веб-SRD на английском, номер версии на странице не указан",
+  "checked_at": "2026-12-03T08:45:28Z",
+  "source_refs": {
+    "source": "https://mausritter.com/srd/hexcrawl-toolbox/",
+    "product_paths": [
+      "src/App.tsx#L14814",
+      "src/App.tsx#L14859",
+      "src/App.tsx#L16191",
+      "src/App.tsx#L16641",
+      "src/App.tsx#L17788",
+      "src/App.tsx#L17875",
+      "src/App.tsx#L18008",
+      "src/App.tsx#L18960",
+      "src/oneMile.ts#L14",
+      "src/oneMile.ts#L134",
+      "test/helpers/generation-harness.mjs"
+    ],
+    "common_rules_sha": "d53284a51d6fb726238f029909856ac18a652560",
+    "game_bindings_sha": "f4bb0500fff9b67585d72222253b929ba4e23422",
+    "active_model_game_blob": "c1367f6b189769487f9a6e568b597d79b5577a6b"
+  },
+  "app_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "method": "Обработчики App.tsx и его проверка JSON из опубликованного дерева через штатный generation-harness. Реплей без DOM, 1-мильный и Classic 6-мильный режимы. Изменения только тестовой копии.",
+  "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-maus-settlements-082555.probe.mjs",
+  "trace": {
+    "fine": {
+      "addresses": [
+        "0,0",
+        "1,0"
+      ],
+      "persisted": {
+        "0,0": {
+          "localPlace": "interaction",
+          "name": {
+            "en": "Swamptown"
+          },
+          "note": "Crossroads, 3–5 families"
+        },
+        "1,0": {
+          "localPlace": "interaction",
+          "name": {
+            "en": "Willowmill"
+          },
+          "note": "Hamlet, inn K. Feature: shrine. Industry: herbs."
+        }
+      },
+      "unsupported_patches_rejected": 5,
+      "sibling_unchanged": true
+    },
+    "coarse": {
+      "original_owner": "settlement:1:2,0",
+      "moved_owner": "settlement:1:1,0",
+      "name": "Swamptown",
+      "prior_note_hex": "2,0",
+      "destination_has_note": false,
+      "duplicate_name_rejected": true,
+      "sibling": "Willowmill",
+      "authored_poi_count": 2
+    },
+    "roundtrips": 3
+  },
+  "results": [
+    {
+      "id": "MAUS-obs-05",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Mouse settlements → Settlement size",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "Для размера мышиного поселения используют меньший из двух d6.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "normative_kind": "procedure_with_GM_choices",
+        "applicability": "Подготовка региональной карты выбранной кампании",
+        "layer": "L1",
+        "trigger_or_user_action": "Определить и сохранить размер мышиного поселения",
+        "inputs_and_units": {
+          "dice": "2d6",
+          "selection": "minimum",
+          "categories": {
+            "1": "Farm/manor",
+            "2": "Crossroads",
+            "3": "Hamlet",
+            "4": "Village",
+            "5": "Town",
+            "6": "City"
+          }
+        },
+        "product_operation": "Определить и сохранить размер мышиного поселения",
+        "expected_output": "Поселение сохраняет ID и адрес. Поле категории получает результат по меньшему кубу.",
+        "constraints_and_exceptions": [
+          "Размер поселения применяется к выбранному мышиному поселению. Генерация населения в пределах диапазона не требуется этим шагом.",
+          "Первые две категории измерены в семьях, следующие четыре — мышах. Общая оценка в мышах для фермы и перекрёстка не выводится."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Поселение S в гексе H; броски 2 и 5",
+            "when": "Применить таблицу, сохранить и открыть",
+            "expected": "S остаётся в H; категория Crossroads, справочный диапазон 3–5 семей.",
+            "id": "MAUS-obs-05-AC01"
+          },
+          {
+            "given": "То же поселение; броски 6 и 6",
+            "when": "Применить таблицу",
+            "expected": "Категория City.",
+            "id": "MAUS-obs-05-AC02"
+          },
+          {
+            "given": "То же поселение; броски 0 и 5",
+            "when": "Попытаться применить результат",
+            "expected": "Отказ до правки поселения.",
+            "id": "MAUS-obs-05-AC03"
+          },
+          {
+            "given": "Для одного поселения выпало 1+6, для другого 3+6.",
+            "when": "Применить минимум и открыть сохранение.",
+            "expected": "Первое — Farm/manor, 1–3 семьи; второе — Hamlet, 50–150 мышей. Единицы хранятся раздельно.",
+            "id": "MAUS-obs-05-AC04"
+          }
+        ],
+        "source_vs_product_interpretation": "Требование к подготовке карты. Входы тестов и хранение в приложении — предлагаемая проверка.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.settlement_density",
+          "agent-work/rules/common-rules.json#content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "map.settlement_density",
+        "content.place_description"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_game_binding_on_checked_registry",
+      "active_model_operation": "MAUS-obs-05",
+      "related_criterion_ids": [
+        "S05-C01"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "partial",
+      "verified_product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "observed": "Classic хранит и восстанавливает типы village/town/city в крупной сетке, на одномильном адресе сохранена авторская строка Crossroads. Типы farm_manor/crossroads/hamlet в предъявленном действии не принимаются. На одной миле у localPlace значение обнаружения, а категория у места не записывается.",
+      "gap": "Два независимых d6, нижний результат, все шесть категорий вместе с разными единицами и структура поселения на одномильной карте.",
+      "acceptance_results": [
+        {
+          "given": "Поселение S в гексе H; броски 2 и 5",
+          "when": "Применить таблицу, сохранить и открыть",
+          "expected": "S остаётся в H; категория Crossroads, справочный диапазон 3–5 семей.",
+          "id": "MAUS-obs-05-AC01",
+          "status": "partial",
+          "observed": "На 0,0 сохранилась строка Crossroads, 3–5 семей. Структурированный расчёт 2+5 и категория отсутствуют."
+        },
+        {
+          "given": "То же поселение; броски 6 и 6",
+          "when": "Применить таблицу",
+          "expected": "Категория City.",
+          "id": "MAUS-obs-05-AC02",
+          "status": "partial",
+          "observed": "В Classic вручную сохранён city; вычисление 6+6 не применяется."
+        },
+        {
+          "given": "То же поселение; броски 0 и 5",
+          "when": "Попытаться применить результат",
+          "expected": "Отказ до правки поселения.",
+          "id": "MAUS-obs-05-AC03",
+          "status": "negative_control_only",
+          "observed": "Редактор отклоняет оба неподдерживаемых входа [0,5] и [2,5] без изменения карты. Проверка границы d6 профиля отсутствует."
+        },
+        {
+          "given": "Для одного поселения выпало 1+6, для другого 3+6.",
+          "when": "Применить минимум и открыть сохранение.",
+          "expected": "Первое — Farm/manor, 1–3 семьи; второе — Hamlet, 50–150 мышей. Единицы хранятся раздельно.",
+          "id": "MAUS-obs-05-AC04",
+          "status": "not_implemented",
+          "observed": "Поля категорий и единиц на одномильной карте отсутствуют. Импульсы farm_manor и hamlet в Classic отвергнуты."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-003",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Hexcrawl toolbox → Mouse settlements → Settlement details → Notable feature / Industry",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "В карточке поселения после открытия доступны два независимых списка с числом строк по размеру.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/ — Mouse settlements → Settlement details → Notable feature / Industry",
+        "normative_kind": "map_settlement_authoring_guideline",
+        "applicability": "Адресуемое поселение на региональной карте в официальном веб-SRD.",
+        "layer": "L1",
+        "trigger_or_user_action": "Выбрать или бросить физическую особенность и занятие мышиного поселения.",
+        "inputs_and_units": {
+          "target": "ID поселения",
+          "size": "категория из Settlement size",
+          "roll": "d20 для каждой выбранной строки; мастер может зафиксировать уже выбранное значение",
+          "counts": {
+            "normal_features": 1,
+            "city_features": 2,
+            "normal_industries": 1,
+            "town_and_city_industries": 2
+          }
+        },
+        "product_operation": "Сохранить набор устойчивых особенностей и занятий у выбранного места.",
+        "expected_output": "В карточке поселения после открытия доступны два независимых списка с числом строк по размеру.",
+        "constraints_and_exceptions": [
+          "В этом сценарии отрасль — описание места. Складские остатки и экономика не рассчитываются.",
+          "Внутригородский объект не получает отдельный региональный маркер автоматически."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Город C, черты d20=3 и 12, занятия d20=11 и 12; соседняя деревня V уже заполнена.",
+            "when": "Записать и открыть.",
+            "expected": "У C две особенности, святыня из чёрного дерева и скрытый причал, и два занятия, мукомольная мельница с водяным колесом и глубокая шахта. У V прежние данные.",
+            "id": "MAUS-SRD-L1-003-AC01"
+          },
+          {
+            "given": "Town; при выборе поданы два занятия и одна особенность.",
+            "when": "Сохранить и открыть.",
+            "expected": "Одна особенность, два занятия. Особенность другого поселения не меняется.",
+            "id": "MAUS-SRD-L1-003-AC02"
+          }
+        ],
+        "source_vs_product_interpretation": "Число результатов, порог или выбор взяты из SRD. Адрес по ID и сохранение после открытия — критерии продукта.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "content.place_description"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_game_binding_on_checked_registry",
+      "active_model_operation": null,
+      "related_criterion_ids": [
+        "S05-C01",
+        "S04-C04"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "not_implemented",
+      "verified_product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "observed": "Редактор принимает обычный текст по адресу. Код полей одномильной ячейки не хранит отдельные признаки и занятия. При переносе крупного POI заметка остаётся в прежнем гексе.",
+      "gap": "Два отдельных адресованных списка, привязанных к поселению. Для City две особенности и два занятия, для Town одна и два, для остальных один и один.",
+      "acceptance_results": [
+        {
+          "given": "Город C, черты d20=3 и 12, занятия d20=11 и 12; соседняя деревня V уже заполнена.",
+          "when": "Записать и открыть.",
+          "expected": "У C две особенности, святыня из чёрного дерева и скрытый причал, и два занятия, мукомольная мельница с водяным колесом и глубокая шахта. У V прежние данные.",
+          "id": "MAUS-SRD-L1-003-AC01",
+          "status": "not_implemented",
+          "observed": "Отдельные поля отклонены. Ручные строки для двух признаков и двух отраслей сохраняются единым текстом, при переносе места остаются на старом адресе."
+        },
+        {
+          "given": "Town; при выборе поданы два занятия и одна особенность.",
+          "when": "Сохранить и открыть.",
+          "expected": "Одна особенность, два занятия. Особенность другого поселения не меняется.",
+          "id": "MAUS-SRD-L1-003-AC02",
+          "status": "not_implemented",
+          "observed": "При сохранении Town его тип у соседнего объекта остаётся, но отдельного хранения признаков и двух занятий нет."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-004",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Hexcrawl toolbox → Mouse settlements → Taverns and inns, вводная строка и таблица d12",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "Хутор Hamlet и более крупные категории по умолчанию имеют указанную услугу. Меньшим типам она автоматически не назначена.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/ — Mouse settlements → Taverns and inns, вводная строка и таблица d12",
+        "normative_kind": "map_settlement_authoring_guideline",
+        "applicability": "Адресуемое поселение на региональной карте в официальном веб-SRD.",
+        "layer": "L1",
+        "trigger_or_user_action": "Указать наличие таверны или постоялого двора в карточке поселения и при необходимости выбрать имя и специалитет.",
+        "inputs_and_units": {
+          "target": "ID поселения",
+          "size": "категория 1–6",
+          "optional_table": "d12, номера строк имени и блюда"
+        },
+        "product_operation": "Записать услугу поселения по порогу Hamlet+.",
+        "expected_output": "Хутор Hamlet и более крупные категории по умолчанию имеют указанную услугу. Меньшим типам она автоматически не назначена.",
+        "constraints_and_exceptions": [
+          "Порог не запрещает авторское исключение.",
+          "Это табличная услуга места. Автоматическая маршрутизация к таверне или цены не следуют из источника."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "A=Crossroads, B=Hamlet. Для B выбран авторский постоялый двор K.",
+            "when": "Подтвердить данные и переоткрыть карту.",
+            "expected": "У A нет автоматически добавленной услуги; у B сохранён постоялый двор K. На карте нет лишнего регионального маркера.",
+            "id": "MAUS-SRD-L1-004-AC01"
+          }
+        ],
+        "source_vs_product_interpretation": "Число результатов, порог или выбор взяты из SRD. Адрес по ID и сохранение после открытия — критерии продукта.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "content.place_description"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_game_binding_on_checked_registry",
+      "active_model_operation": null,
+      "related_criterion_ids": [
+        "S05-C01",
+        "S04-C04"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "not_implemented",
+      "verified_product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "observed": "Авторская строка о дворе K переживает экспорт и импорт. Дополнительный маркер в фикстуре не появился. Вызов с полем inn отвергнут без изменений.",
+      "gap": "Адресованное поле услуги поселения и порог Hamlet+. Авторское исключение требуется отразить как предлагаемую возможность редактора.",
+      "acceptance_results": [
+        {
+          "given": "A=Crossroads, B=Hamlet. Для B выбран авторский постоялый двор K.",
+          "when": "Подтвердить данные и переоткрыть карту.",
+          "expected": "У A нет автоматически добавленной услуги; у B сохранён постоялый двор K. На карте нет лишнего регионального маркера.",
+          "id": "MAUS-SRD-L1-004-AC01",
+          "status": "not_implemented",
+          "observed": "В 0,0 и 1,0 сохранён ручной текст. Структурное поле служебной записи и принятие порога Crossroads→Hamlet отсутствуют."
+        }
+      ]
+    },
+    {
+      "id": "MAUS-SRD-L1-005",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Mausritter, Isaac Williams / Losing Games, официальный веб-SRD EN, чтение 27.11.2026, без номера релиза на странице",
+        "locator": "Hexcrawl toolbox → Mouse settlements → Settlement name seeds",
+        "source_ref": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "recorded_facts": "Имя воспроизводится после открытия у прежнего ID. Соседние поселения не переименовываются.",
+        "access_level": "publisher_web_srd",
+        "verification": "official_srd_sections_rechecked",
+        "primary_url": "https://mausritter.com/srd/hexcrawl-toolbox/",
+        "checked_on": "2026-11-27"
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://mausritter.com/srd/hexcrawl-toolbox/ — Mouse settlements → Settlement name seeds",
+        "normative_kind": "map_settlement_authoring_guideline",
+        "applicability": "Адресуемое поселение на региональной карте в официальном веб-SRD.",
+        "layer": "L1",
+        "trigger_or_user_action": "Для выбранного поселения бросить два d12, выбрать один префикс в первой строке и один суффикс во второй, затем при необходимости отредактировать.",
+        "inputs_and_units": {
+          "target": "ID поселения и индекс гекса",
+          "rolls": "2 отдельных d12, префикс и суффикс",
+          "choice": "A или B в каждой строке",
+          "final_name": "строка, явно подтверждённая мастером"
+        },
+        "product_operation": "Сохранить подтверждённое имя у одного места.",
+        "expected_output": "Имя воспроизводится после открытия у прежнего ID. Соседние поселения не переименовываются.",
+        "constraints_and_exceptions": [
+          "Имена допускают авторскую правку. Обязательной уникальности и автоматического переброса нет."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Броски 1 и 6; старт B, окончание A; один сосед уже назван.",
+            "when": "Предложить имя, подтвердить и открыть.",
+            "expected": "Предложено Swamptown; подтверждённая строка сохранена у выбранного места. Соседнее имя прежнее.",
+            "id": "MAUS-SRD-L1-005-AC01"
+          }
+        ],
+        "source_vs_product_interpretation": "Число результатов, порог или выбор взяты из SRD. Адрес по ID и сохранение после открытия — критерии продукта.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.reference_labels"
+        ],
+        "unresolved_parameters": []
+      },
+      "canonical_rule_ids": [
+        "map.reference_labels"
+      ],
+      "binding_refs": [],
+      "binding_status": "no_game_binding_on_checked_registry",
+      "active_model_operation": null,
+      "related_criterion_ids": [
+        "S04-C03",
+        "S04-C04"
+      ],
+      "requirement_readiness": "ready_for_review",
+      "implementation_status": "partial",
+      "verified_product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "observed": "Ручной выбор имени Swamptown переживает импорт на одномильном адресе, редактирование в нём не меняет Willowmill. В Classic имя переходит с типом при переносе, а совпадающее имя соседнего поселения отклонено.",
+      "gap": "Разрешение пары d12 с двумя вариантами начала и конца. Запрет одинаковых имён — отдельное расхождение Classic с отсутствием требования об уникальности в источнике.",
+      "acceptance_results": [
+        {
+          "given": "Броски 1 и 6; старт B, окончание A; один сосед уже назван.",
+          "when": "Предложить имя, подтвердить и открыть.",
+          "expected": "Предложено Swamptown; подтверждённая строка сохранена у выбранного места. Соседнее имя прежнее.",
+          "id": "MAUS-SRD-L1-005-AC01",
+          "status": "partial",
+          "observed": "При 1B и 6A эталон Swamptown предварительно сверён по таблице. Введённое вручную имя сохраняется у нужного адреса, сосед сохранился; именование по входам d12 не реализовано."
+        }
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "operation": "First runtime probe: select fine hex after applying legacy preview",
+      "observed_error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: false !== true",
+      "cause_status": "confirmed",
+      "recovery": "Применение preview оставляет viewStep=6. Выполнено штатное переключение 6→1, после чего все утверждения прошли."
+    }
+  ],
+  "summary": {
+    "operations": 4,
+    "acceptance_cases": 8,
+    "ready_for_review": 4,
+    "partial": 2,
+    "not_implemented": 2,
+    "roundtrips": 3,
+    "full": 0
+  },
+  "next": "Оставшаяся отдельная тема Mausritter L1 — заполнение гекса по таблицам, адресованный ключ мест на карте, слухи и подготовка игрокам. Готовность требований и реализации вести отдельно."
+}
