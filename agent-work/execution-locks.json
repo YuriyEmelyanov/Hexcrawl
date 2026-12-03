@@ -1,23 +1,8 @@
 {
   "schema_version": 1,
-  "revision": 1816,
+  "revision": 1817,
   "state": "idle",
   "owners": [
-    {
-      "task_id": "HX-RSR-001-competitor-segmentation",
-      "role": "research_agent",
-      "stage": "Segment current competitor registry",
-      "run_id": "2026-12-03-competitor-segmentation",
-      "claim_ref": "agent-work/claims/2026-12-03-competitor-segmentation.json",
-      "branch": "agent-operations",
-      "base_sha": "e04dd393a9e7a3392ec4d2f82e3026007e500c71",
-      "acquired_at": "2026-12-03T05:32:30.969Z",
-      "heartbeat_at": "2026-12-03T05:32:30.969Z",
-      "generation": 1815,
-      "status": "active",
-      "execution_running": true,
-      "scope": "New immutable competitor segmentation CSV only, independent of Reddit checkpoint and registry."
-    },
     {
       "task_id": "HX-BL-069",
       "role": "programmer",
@@ -18087,6 +18072,26 @@
       "released_at": "2026-12-03T05:32:55.704Z",
       "result_ref": "agent-work/results/2026-12-03-programmer-HX071-browser-cycle-050133-interrupted.json",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-RSR-001-competitor-segmentation",
+      "role": "research_agent",
+      "stage": "Segment current competitor registry",
+      "run_id": "2026-12-03-competitor-segmentation",
+      "claim_ref": "agent-work/claims/2026-12-03-competitor-segmentation.json",
+      "branch": "agent-operations",
+      "base_sha": "e04dd393a9e7a3392ec4d2f82e3026007e500c71",
+      "acquired_at": "2026-12-03T05:32:30.969Z",
+      "heartbeat_at": "2026-12-03T05:32:30.969Z",
+      "generation": 1815,
+      "status": "completed_released",
+      "execution_running": false,
+      "scope": "New immutable competitor segmentation CSV only, independent of Reddit checkpoint and registry.",
+      "completed_at": "2026-12-03T05:33:15.423Z",
+      "result_ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+      "result_sha": "17c14a7a8e27c8294b6fedaacf53321ad7b197dc",
+      "released_at": "2026-12-03T05:33:24.006Z",
+      "no_writing_processes_running": true
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -18108,7 +18113,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T05:32:30.969Z",
+  "updated_at": "2026-12-03T05:33:24.006Z",
   "programmer_slot": {
     "task_id": "HX-BL-071",
     "role": "programmer",
