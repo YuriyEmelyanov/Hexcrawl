@@ -412,3 +412,7 @@ export function reconcileRegionRiverModel(
   }
   return { success: false, reason: 'Lake repair budget exhausted' };
 }
+
+export function isLakeHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
+  return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'lake';
+}

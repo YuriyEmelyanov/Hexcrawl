@@ -306,3 +306,33 @@ export function prepareNewRegionRiver(input: NewRegionRiverInput, rng: RandomStr
   }
   return { success: false, rivers: existingRivers, reason: 'no_valid_random_path' };
 }
+
+export function getRegionSharedVertices(
+  region: Region,
+  regions: Region[] = [],
+  candidateHexes: AxialHex[] = []
+): { candidateVertices: RiverVertex[]; neighborRegionVertices: RiverVertex[] } {
+  if (!region?.hexes?.length) return { candidateVertices: [], neighborRegionVertices: [] };
+  const vertexUsage = getVertexUsageByKeyForRegion(region, regions, candidateHexes);
+  const candidates = new Map<string, RiverVertex>();
+  const neighbors = new Map<string, RiverVertex>();
+  for (const hex of region.hexes) {
+    for (const vertex of getHexCornerPoints(hex)) {
+      const usage = vertexUsage.get(vertex.key);
+      if (usage?.candidateCount) candidates.set(vertex.key, vertex);
+      if (usage?.otherRegionCount) neighbors.set(vertex.key, vertex);
+    }
+  }
+  return { candidateVertices: [...candidates.values()], neighborRegionVertices: [...neighbors.values()] };
+}
+
+export function getRiversForRegion(region: Region, rivers: River[]): River[] {
+  const regionVertexKeys = new Set<string>();
+  for (const hex of region.hexes) {
+    for (const vertex of getHexCornerPoints(hex)) regionVertexKeys.add(vertex.key);
+  }
+
+  return rivers
+    .filter((river) => river.vertexPath.some((vertex) => regionVertexKeys.has(vertex.key)))
+    .sort((a, b) => a.id - b.id);
+}

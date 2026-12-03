@@ -1,6 +1,6 @@
 import { key as hexKey, neighbors as getHexNeighbors, type Hex as AxialHex } from '../modes/kingdoms.ts';
 import type { EditableRiver, RiverVertexValue as RiverVertex } from '../manualRivers.ts';
-import { edgeKey, getHexCornerPoints } from './generation.ts';
+import { edgeKey, getHexCornerPoints, getRiverEdgeKey } from './generation.ts';
 
 type RiverStartMode = NonNullable<EditableRiver['controlPoints']>['startMode'];
 type RiverSlope = { direction: string; strength: number; vector: { x: number; y: number } };
@@ -533,4 +533,53 @@ export function findBestFreeRiverPathToAnyTarget(
   }
 
   return bestPath;
+}
+
+export function getCandidateBoundaryVerticesForRegion(regionHexes: AxialHex[] = [], candidateHexes: AxialHex[] = []): RiverVertex[] {
+  const vertices = new Map<string, RiverVertex>();
+  for (const edge of getCandidateBoundaryEdgesForRegion(regionHexes, candidateHexes)) {
+    vertices.set(edge.from.key, edge.from);
+    vertices.set(edge.to.key, edge.to);
+  }
+  return Array.from(vertices.values());
+}
+
+export function uniqueHexes(hexes: AxialHex[]): AxialHex[] {
+  const unique = new Map<string, AxialHex>();
+  for (const hex of hexes) unique.set(hexKey(hex), hex);
+  return Array.from(unique.values());
+}
+
+export function getRiversForHex(hex: AxialHex, rivers: EditableRiver[]): EditableRiver[] {
+  const hexEdges = getHexEdgeKeys(hex);
+  const hexVertexKeys = new Set(getHexCornerPoints(hex).map((vertex) => vertex.key));
+  return rivers
+    .filter((river) => {
+      if (river.vertexPath.some((vertex) => hexVertexKeys.has(vertex.key))) return true;
+      for (let i = 1; i < river.vertexPath.length; i += 1) {
+        if (hexEdges.has(getRiverEdgeKey(river.vertexPath[i - 1], river.vertexPath[i]))) return true;
+      }
+      return false;
+    })
+    .sort((a, b) => a.id - b.id);
+}
+
+export function getNeighborRiverVertices(
+  vertex: RiverVertex,
+  riverGraph: RiverGraph
+): RiverVertex[] {
+  const node = riverGraph.nodes.get(vertex.key);
+  if (!node) return [];
+
+  return node.incidentEdgeKeys
+    .map((edgeKey) => riverGraph.edges.get(edgeKey))
+    .filter((edge): edge is RiverGraphEdge => Boolean(edge))
+    .map((edge) => {
+      const nextNode = edge.a.key === vertex.key ? edge.b : edge.a;
+      return { key: nextNode.key, x: nextNode.x, y: nextNode.y };
+    });
+}
+
+export function vertexTouchesAnyHex(vertex: RiverVertex, hexes: AxialHex[]): boolean {
+  return hexes.some((hex) => getHexCornerPoints(hex).some((corner) => corner.key === vertex.key));
 }
