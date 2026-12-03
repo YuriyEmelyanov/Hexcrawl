@@ -1,0 +1,22 @@
+{
+  "task_id": "HX-BL-070",
+  "from_role": "programmer",
+  "next_role": "programmer",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "exact_head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+  "exact_base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "state": "awaiting_check",
+  "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/c775f2c/verification.json",
+  "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
+  "requirements": [
+    "One successful Check at exact head or concrete failure handoff",
+    "Preserve public stock Classic map paths and existing Mythic",
+    "Use extracted rules from approved branch PR530 rather than duplicate river work",
+    "Full native binding that does not require App, VM or React"
+  ],
+  "next_step": "После зелёного Check на c775f2c подключить отдельные правила биомов и рек из PR №530 к перенесённой команде. Предъявить полный вызов из Node.js 24 без загрузки App и сверить всю карту, RNG, отказ и Undo/Redo.",
+  "release_authorized": false
+}
