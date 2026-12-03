@@ -1,0 +1,113 @@
+{
+  "head_sha": "3e09348027d577755456c68ba289cb432bcbf058",
+  "previous_head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "pr": 531,
+  "checks": {
+    "tsc": "passed",
+    "vite_build": "passed",
+    "affected_node": [
+      {
+        "suites": [
+          "roadContinuation",
+          "regionGeneration",
+          "generationDiagnostics"
+        ],
+        "passed": 58
+      },
+      {
+        "suites": [
+          "saveSafety"
+        ],
+        "passed": 61
+      }
+    ],
+    "generation_smoke": {
+      "status": "passed",
+      "clicks": 18,
+      "coast": true,
+      "mainland": true,
+      "auto": true,
+      "regeneration": true,
+      "undo": true,
+      "json_import": true,
+      "page_errors": []
+    },
+    "browser_reproductions": [
+      {
+        "name": "endpoint",
+        "stream": 1,
+        "new_cells": 57,
+        "perimeter": 84,
+        "road_exit": [
+          "0,3"
+        ],
+        "next_road_id": 2,
+        "unchanged_rng": false,
+        "fresh_import_land_cells": 45,
+        "warning": []
+      },
+      {
+        "name": "limit",
+        "stream": 1816551016,
+        "new_cells": 0,
+        "perimeter": 0,
+        "road_exit": [
+          "0,3"
+        ],
+        "next_road_id": 9007199254740991,
+        "unchanged_rng": true,
+        "fresh_import_land_cells": 45,
+        "warning": [
+          "The sea could not be extended. The map was preserved."
+        ]
+      },
+      {
+        "name": "control",
+        "stream": 1816551016,
+        "new_cells": 59,
+        "perimeter": 74,
+        "road_exit": [],
+        "next_road_id": 3,
+        "unchanged_rng": false,
+        "fresh_import_land_cells": 53,
+        "warning": []
+      },
+      {
+        "name": "control",
+        "stream": 1429274099,
+        "new_cells": 53,
+        "perimeter": 74,
+        "road_exit": [],
+        "next_road_id": 2,
+        "unchanged_rng": false,
+        "fresh_import_land_cells": 45,
+        "warning": []
+      }
+    ],
+    "git_check": {
+      "head_sha": "3e09348027d577755456c68ba289cb432bcbf058",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47072066053",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "findings_addressed": [
+    "HX064-REV-ROAD-EXIT",
+    "HX064-REV-COUNTER-LIMIT"
+  ],
+  "test_change_summary": {
+    "base_sha": "c179eedb4d9856be020740c4c55377af599598da",
+    "head_sha": "3e09348027d577755456c68ba289cb432bcbf058",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Browser generation smoke",
+    "scenario": "Сохранение единственного выхода дороги; отказ при переполнении ID до записи транзакции с валидным повторным импортом.",
+    "reuse_or_new_reason": "Два отдельных воспроизведения добавлены в существующий сценарий прибрежной генерации с переиспользованием фикстуры.",
+    "source": "Exact commit diff, test/browser/generation.smoke.mjs"
+  },
+  "images": [
+    "agent-work/evidence/HX-BL-064/2026-12-03-safe-coast-085750/road.webp",
+    "agent-work/evidence/HX-BL-064/2026-12-03-safe-coast-085750/counter.webp"
+  ]
+}
