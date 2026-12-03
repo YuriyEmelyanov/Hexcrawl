@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "program_id": "HX-RSR-001",
-  "status": "idle",
+  "status": "active",
   "automation": {
     "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "title": "Исследователь HexCrawl",
@@ -70,13 +70,23 @@
     "independent_stage": "next top20-l1 game after SI corpus closure; select from current checkpoint",
     "gate": "After release, start only if start+60min-current >20min."
   },
-  "active_task": null,
+  "active_task": {
+    "task_id": "HX-RSR-001",
+    "role": "research_agent",
+    "run_id": "2026-12-03-top20-l1-awn-extend-035540",
+    "stage": "AWN directed stocking and extension exact-SHA verification",
+    "status": "in_progress",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-awn-extend-035540.json",
+    "started_at": "2026-12-03T03:56:45.621Z",
+    "base_sha": "88f0ef04c87631d2d3254731350ba8ee763d6102",
+    "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "result_condition": "Exact component verdict on current SHA, separating supported manual workflow from absent AWN preparation profile."
+  },
   "claim": {
-    "claim_id": "2026-12-03-top20-l1-si-reconcile-035338",
-    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-reconcile-035338.json",
-    "status": "released",
-    "acquired_at": "2026-12-03T03:54:08.598Z",
-    "released_at": "2026-12-03T03:54:49.331Z"
+    "claim_id": "2026-12-03-top20-l1-awn-extend-035540",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-awn-extend-035540.json",
+    "status": "active",
+    "acquired_at": "2026-12-03T03:56:45.621Z"
   },
   "last_completed_run": "2026-12-03-top20-l1-si-reconcile-035338",
   "run_history_refs": [
