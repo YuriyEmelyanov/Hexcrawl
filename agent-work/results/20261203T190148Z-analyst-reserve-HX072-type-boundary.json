@@ -1,0 +1,39 @@
+{
+  "task_id": "HX-BL-072",
+  "role": "business_analyst",
+  "run_id": "20261203T190148Z-analyst-reserve-HX072-type-boundary",
+  "claim_ref": "agent-work/claims/20261203T190148Z-analyst-reserve-HX072-type-boundary.json",
+  "status": "reserve_draft_updated",
+  "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX072-type-boundary.json",
+  "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
+  "revision": "R4",
+  "draft_blob_sha": "3511c437fa227396659cb34d3526989a38cb9804",
+  "draft_git_commit": "5c2f25075558229077d18dc9328b1b233849a607",
+  "completed_at": "2026-12-03T19:26:15Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T19:25:27Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T19:26:15Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "role_selection_reason": "The exact product check remains active and previous approved reserves are saved. Updated candidate has a concrete new source input after the PR529 changes.",
+  "input_sha": "00510d213ee5b83b0503118499215b1e7c8ecfd7",
+  "criteria": [
+    "CORE04-RSV-AC07"
+  ],
+  "finding": "Exact active Classic command still has an App.tsx type-only edge; direct Node can pass while that proposed source rule fails. Draft specifies a negative control and allowed editor-to-core dependency.",
+  "candidate_status_preserved": true,
+  "development_authorized": false,
+  "score_changed": false,
+  "no_writing_processes_running": true,
+  "next_step": "Учесть R4 при согласовании старта HX-BL-072 после CORE-02 и CORE-03."
+}
