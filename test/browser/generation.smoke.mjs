@@ -53,7 +53,7 @@ try {
   let acceptCheckpointLoss=true,riverCheckpointPrompt='';
   page.on('dialog',async d=>{
     dialogMessages.push(d.message());
-    const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore/;
+    const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore|Будут восстановлены прежние заметки мастера|Earlier GM notes will be restored/;
     if(!riverWarning.test(d.message())&&isSmallLakeLossConfirmation(d)){await d.accept();return;}
     assert.match(d.message(),riverWarning);
     riverCheckpointPrompt=d.message();if(acceptCheckpointLoss)await d.accept();else await d.dismiss();
@@ -354,6 +354,36 @@ try {
   const coastRestoredAfterDelete = await snapshot();
   assert.deepEqual(coastRestoredAfterDelete.map, coastAfter.map);
   assert.deepEqual(coastRestoredAfterDelete.generation, coastAfter.generation);
+  await onCoast('2,3').dispatchEvent('click');
+  if (await edit.count()) await edit.click();
+  await page.locator('[data-name-key="sea:12"]').click();
+  await page.getByRole('textbox', { name: 'Название', exact: true }).fill('Северное море');
+  const seaEnglishName = page.getByRole('textbox', { name: 'Название (English)', exact: true });
+  await seaEnglishName.fill('North Sea');
+  await seaEnglishName.press('Enter');
+  const namedCoast = await snapshot();
+  assert.equal(namedCoast.map.editorNames['sea:12'].en, 'North Sea');
+  const beforeNamedDeleteDialogs = dialogMessages.length;
+  acceptCheckpointLoss = false;
+  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  acceptCheckpointLoss = true;
+  assert.equal(dialogMessages.length, beforeNamedDeleteDialogs + 1, 'falling back to the checkpoint warns about a later sea name');
+  assert.deepEqual((await snapshot()).map, namedCoast.map, 'cancel preserves the coast and the new sea name');
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  await onCoast('0,0').dispatchEvent('click');
+  await page.locator('.gm-notes .direct-value').click();
+  await page.locator('#gm-notes-text').fill('Новая заметка на старом берегу');
+  await page.locator('#gm-notes-text').press('Escape');
+  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  const notedCoast = await snapshot();
+  assert.notDeepEqual(notedCoast.generation, coastAfter.generation, 'coastal reroll still works after a note edit');
+  assert.equal(notedCoast.map.gmNotesByHexKey['0,0'], 'Новая заметка на старом берегу');
+  riverCheckpointPrompt = '';
+  acceptCheckpointLoss = false;
+  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  acceptCheckpointLoss = true;
+  assert.match(riverCheckpointPrompt, /Будут восстановлены прежние заметки мастера/);
+  assert.deepEqual((await snapshot()).map, notedCoast.map, 'cancel preserves an edited note even after a coastal reroll');
   await importCoast(coastAfter);
   assert.deepEqual((await snapshot()).map, coastAfter.map);
   assert.equal(await onCoast('-1,8').getAttribute('data-growth-kind'), 'land');

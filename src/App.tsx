@@ -16336,10 +16336,17 @@ export function App() {
   const deleteLastRegion = () => {
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
-    const reportWaterChange = !checkpoint.coastalTurn;
+    const before = captureDocument();
+    const coastalResult = checkpoint.coastalTurn?.result;
     const warnings:string[]=[];
     let exactLakeRollback=false;
+    let reportWaterChange = true;
     try{
+      if (coastalResult) {
+        // Generated water is expected to roll back. Warn if that rollback also
+        // replaces authored layers added after generation.
+        reportWaterChange = coastalResultSignature(before, before.map) !== coastalResultSignature(before, coastalResult);
+      }
       const state=physicalGridRef.current;
       const accepted=state?projectOneMile(oneMileSources(checkpoint),state.grid.origin):[];
       const support=new Set(accepted.map(row=>hexKey(row.cell)));
@@ -16368,10 +16375,15 @@ export function App() {
     if(removedNotes.length)warnings.push(language==='ru'
       ?`Будут удалены заметки мастера (${removedNotes.length}) в гексах ${removedNotes.join('; ')}.`
       :`GM notes will be removed (${removedNotes.length}) at ${removedNotes.join('; ')}.`);
+    if (exactWater && coastalResult) {
+      const restoredNotes = Object.keys(retainedNotes).filter(key => retainedNotes[key] !== before.map.gmNotesByHexKey[key]);
+      if (restoredNotes.length) warnings.push(language === 'ru'
+        ? `Будут восстановлены прежние заметки мастера в гексах ${restoredNotes.join('; ')}.`
+        : `Earlier GM notes will be restored at ${restoredNotes.join('; ')}.`);
+    }
     const map = exactWater?structuredClone(checkedRiverMap(checkpoint)):{ ...checkpoint,editorNames:retainPoiNames(checkpoint,editorNamesRef.current), tags:reconcileTags(tagsRef.current,checkpoint,captureMap(),generationRef.current.masterSeed,false), gmNotesByHexKey: retainedNotes, toponymSeed: checkpoint.toponymSeed ?? toponymSeed,
       toponyms: synchronizeToponyms(retainedNames,entities,checkpoint.toponymSeed ?? toponymSeed),
       roads: pruneRoadsToRegionHexes(cloneRoads(checkpoint.roads),checkpoint.regions) };
-    const before = captureDocument();
     map.poiDiscovery=retainedDiscoveryCheckpoint(map);
     map.knave=retainedKnaveCheckpoint(map);
     map.world=before.map.world;
