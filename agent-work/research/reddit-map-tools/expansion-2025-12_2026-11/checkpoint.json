@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_source_blocked",
-  "as_of": "2026-12-03T04:34:05.092Z",
+  "as_of": "2026-12-03T04:48:03.197Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -1227,7 +1227,9 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-010825-comparison.json",
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap14-010825.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-041553-coverage.json",
-    "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json"
+    "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-coverage.json",
+    "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json"
   ],
   "next": {
     "subreddit": "DnD",
@@ -1443,7 +1445,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 23,
-    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1801,7 +1803,7 @@
   "latest_fantasygrounds_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-resume2-154703-coverage.json",
   "current": {
     "subreddit": "DnD",
-    "action": "recover_next_exact_window",
+    "action": "retry_exact_window_after_source_inconsistency",
     "posts_complete": true,
     "resume_after_epoch": 1795092862,
     "window": {
@@ -1811,7 +1813,7 @@
     "forward_overlap_ids": [
       "19svenolrspr5"
     ],
-    "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    "reason": "First 30-minute segment produced 85 observed IDs but asc/desc unions differed 82 vs 77; no safe cursor advance."
   },
   "latest_dmacademy_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dmacademy-resume12-203454-coverage.json",
   "latest_dungeonmasters_complete_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-213006-coverage.json",
@@ -1861,16 +1863,20 @@
     "resolution_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json"
   },
   "latest_exact_gap_checkpoint": {
-    "run_id": "2026-12-03-reddit-dnd-gap19-retry-041553",
-    "status": "complete",
-    "window": {
-      "start_inclusive": "2026-11-19T10:37:12Z",
-      "end_exclusive": "2026-11-19T12:00:00Z"
+    "run_id": "2026-12-03-reddit-dnd-gap20-segment1-043621",
+    "status": "checkpoint_source_inconsistent",
+    "attempted_window": {
+      "start_inclusive": "2026-11-19T12:54:23Z",
+      "end_exclusive": "2026-11-19T13:24:23Z"
     },
-    "rows": 159,
+    "observed_unique": 85,
+    "asc_union": 82,
+    "desc_union": 77,
     "accepted_pairs": 0,
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json",
-    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-041553-gap19-final-manifest.json",
+    "cursor_advanced": false,
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json",
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-gap20-segment1-partial-manifest.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-coverage.json",
     "open_windows_after": 33
   }
 }
