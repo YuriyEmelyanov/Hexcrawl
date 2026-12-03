@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "run_id": "2026-12-03-competitor-segmentation-coverage-062538",
-  "checked_at": "2026-12-03T06:31:05Z",
-  "status": "full_id_join_and_sampled_primary_evidence",
+  "run_id": "2026-12-03-competitor-segmentation-audit-093232",
+  "checked_at": "2026-12-03T10:00:43Z",
+  "status": "full_id_join_and_artifact_evidence_replay",
   "inputs": {
     "registry": {
       "path": "agent-work/research/competitors/registry.json",
-      "blob_sha": "b91c704658185aab97a97f4106d24e4a36745e52"
+      "blob_sha": "ac8fe8196fecc8075409a164ce002035b9f08aea"
     },
     "segmentation": {
       "path": "agent-work/research/competitors/segmentation-2026-12-03.csv",
-      "blob_sha": "21a10bef2f9d5765a74bc91c7b2c316fc83a1d83"
+      "blob_sha": "b526ce64d2d0fac8247020d19da9f88170145043"
     }
   },
   "audit": {
-    "registry_rows": 298,
-    "registry_ids": 298,
-    "segmentation_rows": 298,
-    "segmentation_ids": 298,
+    "registry_rows": 299,
+    "registry_ids": 299,
+    "segmentation_rows": 299,
+    "segmentation_ids": 299,
     "registry_only": [],
     "segmentation_only": [],
     "duplicate_registry": [],
@@ -25,55 +25,57 @@
     "bad_width": 0,
     "owner_product_separate": true,
     "generation_labels": {
-      "Отрисовка или преобразование данных": 3,
-      "Не подтверждена": 154,
-      "Да, региональная гекс-карта": 100,
-      "Только содержимое или отдельные гексы": 18,
-      "Регион или мир с наложенной гекс-сеткой": 2,
-      "Мир и регион на основе симуляции": 1,
+      "Генерация подложки суши": 1,
       "Генерация слоя рельефа": 1,
-      "Растровое изображение карты": 1,
-      "Регион на основе данных рельефа": 2,
-      "Указана в реестре, масштаб генерации требует проверки": 8,
       "Да, достраивает карту по гексам": 7,
-      "Да, отдельный режим генерации рельефа": 1
+      "Да, отдельный режим генерации рельефа": 1,
+      "Да, региональная гекс-карта": 106,
+      "Мир и регион на основе симуляции": 1,
+      "Не подтверждена": 150,
+      "Отрисовка или преобразование данных": 4,
+      "Растровое изображение карты": 1,
+      "Регион или мир с наложенной гекс-сеткой": 2,
+      "Регион на основе данных рельефа": 2,
+      "Региональная гекс-карта через встроенный сторонний генератор": 1,
+      "Только содержимое или отдельные гексы": 21,
+      "Указана в реестре, масштаб генерации требует проверки": 1
     },
     "edit_labels": {
-      "Не подтверждено": 94,
-      "Да, объекты или содержимое на существующей карте": 17,
+      "Да, объекты или содержимое на существующей карте": 19,
+      "Да, региональная карта": 152,
+      "Да, редактирование сгенерированной карты": 1,
       "Да, ручная графическая сборка": 25,
-      "Да, региональная карта": 151,
       "Да, средствами модуля VTT": 4,
       "Да, средствами сцены или карты платформы": 6,
-      "Да, редактирование сгенерированной карты": 1
+      "Не подтверждено": 92
     },
     "vtt_labels": {
-      "Самостоятельная сессия не подтверждена": 251,
-      "Подтверждён только показ": 15,
-      "Закрытая альфа": 1,
-      "Через Foundry VTT": 16,
       "Да, собственная совместная сессия": 13,
-      "Подтверждён только экспорт": 2
+      "Закрытая альфа": 1,
+      "Подтверждён только показ": 17,
+      "Подтверждён только экспорт": 3,
+      "Самостоятельная сессия не подтверждена": 249,
+      "Через Foundry VTT": 16
     },
     "segments": {
-      "Технические инструменты": 13,
-      "Решение для НРИ или сеттинга": 52,
-      "Генератор региональной карты": 45,
-      "Универсальные редакторы": 25,
-      "Гекс-редактор региона": 95,
-      "ИИ общего назначения": 2,
       "VTT и менеджеры кампаний": 24,
+      "Гекс-редактор региона": 96,
+      "Генератор наполнения гексов": 13,
+      "Генератор региональной карты": 45,
+      "ИИ общего назначения": 2,
       "Модули карт в других программах": 18,
       "Общая картография": 11,
-      "Генератор наполнения гексов": 13
+      "Решение для НРИ или сеттинга": 52,
+      "Технические инструменты": 13,
+      "Универсальные редакторы": 25
     },
     "cross": {
       "100": 55,
       "101": 1,
-      "110": 49,
+      "110": 55,
       "111": 2,
-      "000": 38,
-      "010": 143,
+      "000": 36,
+      "010": 140,
       "011": 10
     },
     "strict_triple": [
@@ -263,13 +265,32 @@
         "https://www.reddit.com/r/osr/comments/1pntlkh/"
       ],
       "limits": "The author does not attribute the choice to habit or lack of specialist alternative."
+    },
+    {
+      "id": "worldbinder-atlas",
+      "generation": "Преобразовать полный экспорт существующего мира Azgaar в три уровня атласа. В региональном листе размер гекса 6 миль, в листе владения 30 миль.",
+      "editing": "Импортировать полный JSON из Azgaar, получить карту региона с адресуемыми гексами по 6 миль (или настроенными километрами), добавить свои места и изменить дорогу. Передача гекса другому государству меняет границу.",
+      "session": "Экспортировать отдельные PDF для ведущего и игроков с выбранным содержимым.",
+      "sources": [
+        "https://www.reddit.com/r/osr/comments/1ybj209/worldbinder_turns_azgaar_worlds_into_an_editable/",
+        "https://www.reddit.com/r/mapmaking/comments/1ybj4mb/worldbinder_turns_azgaar_worlds_into_an_editable/",
+        "https://www.reddit.com/r/FantasyMapGenerator/comments/1ybiwrh/worldbinder_turns_azgaar_worlds_into_an_editable/",
+        "https://worldbinderatlas.com/",
+        "https://worldbinderatlas.com/sample"
+      ],
+      "limits": "Публичное авторское описание рабочего прототипа, операции и факт демонстрации на своей кампании. Страницы сайта и PDF не прочитаны, сам редактор не запущен."
     }
   ],
   "limits": [
-    "The complete 298-row join and distributions validate the existing labels. The primary-source check is a five-product spot check, not a fresh re-verification of 298 products.",
+    "Сверены идентификаторы и обязательные поля 299 строк. Предыдущие первичные проверки переиспользованы. WorldBinder проверен по сохранённому сообщению автора.",
     "13 labelled sessions include different deployment types. Review network type as part of any comparison requiring internet-hosted sessions.",
     "Rows with unconfirmed features are not evidence of absence.",
     "HexCrawl.ru remains outside the external-competitor denominator."
   ],
-  "next": "After any registry update, compare both sets of IDs, add rows for new tools, and verify the three axes independently."
+  "next": "After any registry update, compare both sets of IDs, add rows for new tools, and verify the three axes independently.",
+  "previous_validation": {
+    "run_id": "2026-12-03-competitor-segmentation-coverage-062538",
+    "blob_sha": "e690202ec89797fb877180257a537985c40d4e55",
+    "result_ref": "agent-work/research/runs/2026-12-03-competitor-segmentation-coverage-062538.json"
+  }
 }
