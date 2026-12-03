@@ -15,7 +15,7 @@ export function createRegionTrialProgress(action: 'add' | 'regenerate' = 'add') 
   };
 }
 
-type RegionTrialProgress = ReturnType<typeof createRegionTrialProgress>;
+export type RegionTrialProgress = ReturnType<typeof createRegionTrialProgress>;
 
 function* seaRecoveryPlans(
   anchor: AxialHex,
