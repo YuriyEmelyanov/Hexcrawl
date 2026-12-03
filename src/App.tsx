@@ -3156,7 +3156,7 @@ function prepareClassicIsland(
   };
 }
 
-type CoastalRoadExit = { roadId: number; regionId: number; endpoint: AxialHex; atStart: boolean };
+type CoastalRoadExit = { roadId: number; regionId: number; endpoint: AxialHex; segmentIndex: number; atStart: boolean };
 
 function getCoastalRoadExits(before: MapSnapshot, occupied: ReadonlySet<string>, endpointKeys: ReadonlySet<string>) {
   const regionsByHex = new Map(before.regions.flatMap(region => region.hexes.map(hex => [hexKey(hex), region] as const)));
@@ -3170,11 +3170,10 @@ function getCoastalRoadExits(before: MapSnapshot, occupied: ReadonlySet<string>,
   }
   const exits = new Map<string, CoastalRoadExit[]>();
   const found = new Set<string>();
-  for (const road of before.roads) {
-    const start = road.segments[0], end = road.segments[road.segments.length - 1];
-    for (const [segment, atStart] of [[start, true], [end, false]] as const) {
-      if (segment?.kind !== 'road') continue;
-      const endpoint = atStart ? segment.from : segment.to;
+  // Imported segments can appear in arbitrary order or direction.
+  for (const road of before.roads) for (const [segmentIndex, segment] of road.segments.entries()) {
+    if (segment.kind !== 'road') continue;
+    for (const [endpoint, atStart] of [[segment.from, true], [segment.to, false]] as const) {
       const key = hexKey(endpoint), region = regionsByHex.get(key);
       if (!region || !endpointKeys.has(key) || connected.get(key)?.size !== 1 || found.has(key)
         || isLakeHex(endpoint, before.hexTerrainByKey) || isSeaHex(endpoint, before.hexTerrainByKey)
@@ -3184,7 +3183,7 @@ function getCoastalRoadExits(before: MapSnapshot, occupied: ReadonlySet<string>,
       if (free.length !== 1) continue;
       const exit = hexKey(free[0]);
       if (!exits.has(exit)) exits.set(exit, []);
-      exits.get(exit)!.push({ roadId: road.id, regionId: region.id, endpoint, atStart });
+      exits.get(exit)!.push({ roadId: road.id, regionId: region.id, endpoint, segmentIndex, atStart });
       found.add(key);
     }
   }
@@ -3193,18 +3192,21 @@ function getCoastalRoadExits(before: MapSnapshot, occupied: ReadonlySet<string>,
 
 function buildCoastalRoadDestinations(regions: Region[], roads: Road[], destinations: ReadonlyMap<string, CoastalRoadExit[]>) {
   const byRegion = new Map<number, AxialHex[]>();
-  const byRoad = new Map<number, { start?: RoadSegment; end?: RoadSegment }>();
+  type SegmentInsertions = { before?: RoadSegment; after?: RoadSegment };
+  const byRoad = new Map<number, Map<number, SegmentInsertions>>();
   for (const [key, exits] of destinations) {
     const hex = parseHexKey(key);
     // One destination cell, even when two roads share the same exit.
-    const regionId = exits[0].regionId;
+    const regionId = Math.min(...exits.map(exit => exit.regionId));
     if (!byRegion.has(regionId)) byRegion.set(regionId, []);
     byRegion.get(regionId)!.push(hex);
-    for (const { roadId, endpoint, atStart } of exits) {
-      const pieces = byRoad.get(roadId) ?? {};
-      if (atStart) pieces.start = { from: hex, to: endpoint, kind: 'road' };
-      else pieces.end = { from: endpoint, to: hex, kind: 'road' };
-      byRoad.set(roadId, pieces);
+    for (const { roadId, endpoint, segmentIndex, atStart } of exits) {
+      const insertions = byRoad.get(roadId) ?? new Map<number, SegmentInsertions>();
+      const atSegment = insertions.get(segmentIndex) ?? {};
+      if (atStart) atSegment.before = { from: hex, to: endpoint, kind: 'road' };
+      else atSegment.after = { from: endpoint, to: hex, kind: 'road' };
+      insertions.set(segmentIndex, atSegment);
+      byRoad.set(roadId, insertions);
     }
   }
   return {
@@ -3216,11 +3218,13 @@ function buildCoastalRoadDestinations(regions: Region[], roads: Road[], destinat
       } : region;
     }),
     roads: roads.map(road => {
-      const pieces = byRoad.get(road.id);
-      if (!pieces) return road;
-      const segments = [...road.segments];
-      if (pieces.start) segments.unshift(pieces.start);
-      if (pieces.end) segments.push(pieces.end);
+      const insertions = byRoad.get(road.id);
+      if (!insertions) return road;
+      const segments = road.segments.flatMap((segment, index) => {
+        const extra = insertions.get(index);
+        if (!extra) return [segment];
+        return [...(extra.before ? [extra.before] : []), segment, ...(extra.after ? [extra.after] : [])];
+      });
       return { ...road, segments };
     })
   };
