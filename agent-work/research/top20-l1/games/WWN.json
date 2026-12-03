@@ -1610,7 +1610,7 @@
         ]
       },
       "implementation": {
-        "current_status": "unknown",
+        "current_status": "implemented",
         "scoped_evidence": [
           {
             "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
@@ -1621,11 +1621,21 @@
             "observation": "Ручной компонент различает замкнутый водоём и открытое море. Контакты со всеми сторонами области и повторное открытие не проверялись.",
             "measured": {}
           }
-        ]
+        ],
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "current_evidence": {
+          "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+          "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-coast-sides-082555.json",
+          "method": "Actual Classic water edit handlers on published tree, three exact JSON close/reopen replays.",
+          "finding": "Три из трёх исходов подтверждены в ручном редактировании. При море на севере, востоке и западе суша выходит на юг, внутреннее озеро отдельно. При море со всех сторон суша не касается границы. Внутренняя карта сохраняется без моря.",
+          "limitation": "Границы 9×9 заданы в испытательной фикстуре. Стороны без крайних углов и число ячеек — условия примера. Автоматический режим выбора сторон и произвольное определение границы не входят в подтверждение."
+        }
       },
-      "open_checks": [
-        "На опубликованном интерфейсе проверить три и четыре явно выбранные морские стороны после JSON."
-      ]
+      "open_checks": [],
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      }
     }
   ],
   "checked_run_id": "2026-11-26-top20-l1-wwn-crosswalk-1330",
@@ -1693,5 +1703,6 @@
     "source_coverage_limit": "Geography regional and kingdom prep on printed 120–122, English Free; supplemented by previously extracted passages of supplied Deluxe RU. Complete worldbuilding chapter and later tables remain outside this bounded corpus."
   },
   "latest_regional_river_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-river-profile-082555.json",
-  "latest_large_water_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json"
+  "latest_large_water_verification_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json",
+  "latest_coast_sides_evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-coast-sides-082555.json"
 }
