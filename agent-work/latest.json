@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "owner",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261203T203704Z-reviewer-HX070-combined-private-route.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+  "next_step": "Сверить опубликованный PR №531 с принятым и учесть выпуск по 1.3-rc8.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -154,9 +154,9 @@
       "source": "Идентичные Git-деревья принятого SHA и squash-коммита"
     }
   },
-  "score_update_status": "completed",
-  "score_update_task_id": "HX-BL-069",
-  "score_update_release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "score_update_status": "pending",
+  "score_update_task_id": "HX-BL-064",
+  "score_update_release_sha": "33200307dc420073663916f02db59dd684916fb8",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
   "role_selection_reason": "Приоритетная задача после исправления потери отдельных мастерских записей.",
   "score_update_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
@@ -172,11 +172,11 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T21:06:59Z",
+      "checked_at": "2026-12-03T21:24:52Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-03T21:07:15Z",
+      "checked_at": "2026-12-03T21:30:15Z",
       "is_enabled": true
     },
     "restoration_performed": false,
@@ -610,7 +610,7 @@
   "merge_sha": "fd1f90173679a018833c9618a471d9d66241790c",
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
-  "last_release_pr": 525,
+  "last_release_pr": 531,
   "last_material_result_path": "agent-work/results/20261203T203704Z-reviewer-HX070-combined-private-route.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
@@ -777,7 +777,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T21:07:15Z",
+  "updated_at": "2026-12-03T21:30:15Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2539,28 +2539,7 @@
     "unverified_weight": 1000,
     "note": "This current queue pointer supersedes historical pause/E4 blocker fields only for queue navigation. Explicit owner resume01.11 remains authoritative. Prior result, PR483 owner pointer and every shared field preserved; no publication authorized."
   },
-  "latest_release_update": {
-    "task_id": "HX-BL-067",
-    "pr": 514,
-    "status": "published",
-    "head_sha": "c82e4c1b19f409f8bbfdc541ce268716ab9e3e9f",
-    "reviewed_sha": "c82e4c1b19f409f8bbfdc541ce268716ab9e3e9f",
-    "release_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
-    "merge_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
-    "tree_sha": "3d5f640c21fbff3f62feab7e892a7ff47dc120e2",
-    "release_authorized": true,
-    "release_approved": true,
-    "approval_ref": "agent-work/decisions/owner-2026-11-24-publish-PR514-c82e4c1.json",
-    "publication_ref": "agent-work/evidence/HX-BL-067/release-d8d8fe7/publication.json",
-    "publication_verified": true,
-    "deployment_run_id": 45407027946,
-    "score_update_status": "completed",
-    "score_update_responsible": "reviewer",
-    "score_update_delta": 0.21470746108427266,
-    "score_assessment_ref": "agent-work/evidence/HX-BL-067/release-d8d8fe7/score-assessment.json",
-    "score_update_result_ref": "agent-work/results/2026-11-24T1700-reviewer-PR514.json",
-    "completed_at": "2026-11-24T14:14:50.005Z"
-  },
+  "latest_release_update": "agent-work/results/20261203T212452Z-programmer-HX064-release-PR531.json",
   "latest_strategist_intake": {
     "recorded_at": "2026-11-01T08:29:05.094Z",
     "task_id": "HX-BL-010",
@@ -8061,13 +8040,6 @@
     "own_release_commit": "c7108aa51dc1623e6f1e7a91a77344f749017e7b",
     "independent_analysis_ready": true,
     "legacy_programmer_slot": "reserved_execution_unresolved"
-  },
-  "active_release_claim": {
-    "task_id": "HX-BL-064",
-    "pr": 531,
-    "run_id": "20261203T212452Z-programmer-HX064-release-PR531",
-    "generation": 2510,
-    "decision_ref": "agent-work/decisions/owner-2026-12-04-HX064-approve-PR531-main-production.json"
   },
   "previous_execution_before_PR499_release": {
     "run_id": "2026-11-10T0203-programmer-HX-BL-051-activation-fixes",
@@ -23239,10 +23211,10 @@
     "execution_gate_task_id": "HX-BL-078"
   },
   "publication_verified_at": "2026-12-01T17:04:25.223Z",
-  "production_release_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "production_release_sha": "33200307dc420073663916f02db59dd684916fb8",
   "production_release_head_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
-  "production_site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_982dd95d144881919c4e40ced191244c",
-  "production_site_deployment_id": "appgdep_6b0f0ad4696881918c591c9853a73470",
+  "production_site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ec7e6c071a888191b64384c1a859d91a",
+  "production_site_deployment_id": "appgdep_6b11df053a4c819198c320f4bce718f9",
   "production_main_only_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-main-only-production.json",
   "main_release_candidate": {
     "pr": 523,
@@ -24096,5 +24068,69 @@
     "result_ref": "agent-work/results/20261203T194046Z-reviewer-HX064-coastal-delete-bbceb57.json",
     "handoff_ref": "agent-work/handoffs/20261203T194046Z-reviewer-HX064-coastal-delete-bbceb57-owner.json",
     "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808"
+  },
+  "latest_PR531_publication": {
+    "schema_version": 1,
+    "task_id": "HX-BL-064",
+    "stage_id": "CLASSIC-COASTAL-SEA-F2.1",
+    "pr": 531,
+    "accepted_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+    "release_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "merge_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "release_tree_sha": "779a78ed2521394019eb53bb34051dc77b8256d0",
+    "site_project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "site_source_sha": "fc66fe4281a89c7d083a75e2559571a92e0d7d66",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ec7e6c071a888191b64384c1a859d91a",
+    "site_version_number": 8,
+    "site_deployment_id": "appgdep_6b11df053a4c819198c320f4bce718f9",
+    "published_at": "2026-12-03T21:28:50.493599+00:00",
+    "app_url": "https://app.hexcrawl.ru/",
+    "archive_provider_hash": "sha256:5be7dabd22c85935b1426f14fa0db74440d19b7958d0d56f49df835bf2ad6f90",
+    "archive_file_count": 209,
+    "publication_verified": true,
+    "source_match": {
+      "reviewed_head_is_main_parent": true,
+      "main_tree_match": true,
+      "site_only_difference": ".openai/hosting.json: Sites project_id",
+      "database_binding": "D1 DB"
+    },
+    "https_smoke": {
+      "editor_bundle": "/assets/index-DwQmjaN5.js",
+      "editor_sha256": "c7d3b6c19e93587e5f14caf60bc7115e87c0b6aa32d8e2abf507323451f02068",
+      "guest_script": "/ui.mjs",
+      "guest_sha256": "f59514558cf8df953784da885edd912611c723965ad40c4bd5e87cdf364d1003",
+      "both_assets_byte_match": true
+    },
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+    "role": "programmer",
+    "run_id": "20261203T212452Z-programmer-HX064-release-PR531",
+    "generation": 2510,
+    "main_changed": true,
+    "published": true,
+    "publication_authorized": true,
+    "publication_approval_ref": "agent-work/decisions/owner-2026-12-04-HX064-approve-PR531-main-production.json",
+    "acceptance_ref": "agent-work/handoffs/20261203T194046Z-reviewer-HX064-coastal-delete-bbceb57-owner.json",
+    "score_assessment_ref": "agent-work/evidence/HX-BL-064/2026-12-03-coastal-land-delete-bbceb57/score-assessment.json",
+    "score_update_status": "pending",
+    "next_role": "reviewer",
+    "next_step": "Сверить опубликованный PR №531 с принятым и учесть выпуск по 1.3-rc8.",
+    "status": "published_score_update_pending",
+    "result_ref": "agent-work/results/20261203T212452Z-programmer-HX064-release-PR531.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-064/release-PR531/production.json",
+    "next_handoff_ref": "agent-work/handoffs/20261203T212452Z-programmer-HX064-release-PR531-score-review.json",
+    "completed_at": "2026-12-03T21:30:15Z",
+    "automation_health": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "start": {
+        "checked_at": "2026-12-03T21:24:52Z",
+        "is_enabled": true
+      },
+      "end": {
+        "checked_at": "2026-12-03T21:30:15Z",
+        "is_enabled": true
+      },
+      "restoration_performed": false,
+      "errors": []
+    }
   }
 }
