@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 2012,
+  "revision": 2013,
   "state": "active",
   "owners": [
     {
@@ -21,6 +21,25 @@
       "acquired_at": "2026-12-03T11:27:01.233Z",
       "heartbeat_at": "2026-12-03T11:27:01.233Z",
       "dispatch_started_at": "2026-12-03T11:05:03Z",
+      "status": "active",
+      "execution_running": true
+    },
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-03-113419-reddit",
+      "stage": "Reddit r/DnD и годовые пропуски",
+      "first_stage": "Reddit r/DnD и годовые пропуски",
+      "scope": "Сверить текущий курсор и ранее опробованные точные источники, проверить достижимый диапазон или сохранить доказанный блокер и точное продолжение.",
+      "result_condition": "Подтверждение архивных окон либо отделённая допустимая точечная проверка с точным остатком.",
+      "branch": "agent-operations",
+      "base_sha": "7265a4e6e652f677223639dffa188dbbf2aaec36",
+      "started_at": "2026-12-03T11:35:15Z",
+      "launch_started_at": "2026-12-03T11:34:19.191698Z",
+      "acquired_at": "2026-12-03T11:35:15Z",
+      "heartbeat_at": "2026-12-03T11:35:15Z",
+      "generation": 2013,
+      "claim_ref": "agent-work/claims/2026-12-03-113419-reddit.json",
       "status": "active",
       "execution_running": true
     }
@@ -20421,7 +20440,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T11:27:01.233Z",
+  "updated_at": "2026-12-03T11:35:15Z",
   "programmer_slot": {
     "task_id": "HX-BL-070",
     "role": "programmer",
@@ -20445,7 +20464,8 @@
   },
   "active_owners": [
     "2026-12-03-reddit-dnd-gap19-retry-041553",
-    "2026-12-03-programmer-HX070-main-sync-110503"
+    "2026-12-03-programmer-HX070-main-sync-110503",
+    "2026-12-03-113419-reddit"
   ],
   "generation": 1791,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json"
