@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { classicRegionAnchorRejection, growConnectedRegion } from '../src/regionGrowth.ts';
+import { createGenerationState, streamsFor } from '../src/worldRandom.ts';
 import assert from 'node:assert/strict';
 import { createGenerationHarness } from './helpers/generation-harness.mjs';
 
@@ -98,4 +101,49 @@ test('last rejection records lake reentry rather than a stale earlier river fail
   assert.equal(event.kind, 'constraint-rejection');
   assert.match(event.reason, /river_lake_reentry/);
   assert.ok(event.rejectionCounts.river_lake_reentry > 0);
+});
+
+
+test('the first Classic click uses the same seeded region outline as a direct Node call', () => {
+  const h = createGenerationHarness(42);
+  const anchor = {q:0,r:0};
+  const state = createGenerationState(42);
+  const streams = streamsFor(state);
+  // Match the starting settings: locality rolls its size and the generator
+  // consumes the coast decision before proposing an outline.
+  const targetSize = 6 + Math.floor(streams.geography() * 5);
+  streams.geography();
+  const outline = growConnectedRegion(anchor,targetSize,new Set(),new Set(),new Set(),streams);
+  const expected = JSON.parse(JSON.stringify(outline));
+  h.render().setSeedInput('42');
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenCoastal('mainland');
+  h.render().generateAt(anchor);
+  assert.equal(h.render().regions.length,1);
+  assert.deepEqual(JSON.parse(save(h)).map.regions[0].hexes,expected);
+});
+
+test('a stale occupied Classic candidate preserves the map, RNG and both history branches', async () => {
+  const h = createGenerationHarness(42);
+  h.injectFunction('readTextFile',async file => file.text);
+  h.setWindow({alert:message => assert.fail(message)});
+  const fixture = readFileSync(new URL('./fixtures/classic-six-regions-seed42.json',import.meta.url),'utf8');
+  await h.render().handleImportJson({target:{files:[{text:fixture}],value:'file'}});
+  h.render().setGenSizeCategory('locality');
+  const occupied = {q:4,r:-6};
+  h.render().generateAt(occupied);
+  h.render().generateAt({q:-1,r:0});
+  assert.equal(h.render().regions.length,8);
+  const afterTwo = save(h);
+  h.render().undoMap();
+  const before = save(h);
+  const stacks = [h.render().undoHistory,h.render().redoHistory];
+  const direct = classicRegionAnchorRejection(occupied,h.render().regions,h.render().candidateHexes);
+  assert.equal(direct,'occupied_anchor');
+  assert.equal(h.render().generateAt(occupied)?.reason,direct);
+  assert.equal(save(h),before);
+  assert.equal(h.render().undoHistory,stacks[0]);
+  assert.equal(h.render().redoHistory,stacks[1]);
+  h.render().redoMap();
+  assert.equal(save(h),afterTwo);
 });
