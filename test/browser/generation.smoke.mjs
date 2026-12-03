@@ -370,6 +370,95 @@ try {
     assert.deepEqual(stable(await snapshot()), stable(roadExitAfter));
   }
 
+  // Great Lake joins named freshwater components only after the water editor's choices.
+  {
+    const twoLakes = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+    const otherLake = {q:4,r:-6};
+    const otherKey = geometry.hexKey(otherLake);
+    const importedRegion = twoLakes.map.regions.at(-1);
+    const newRegionId = Math.max(...twoLakes.map.regions.map(region=>region.id)) + 1;
+    twoLakes.map.regions.push({
+      ...importedRegion, id:newRegionId, hexes:[otherLake],centerHex:otherLake,anchorHex:otherLake,
+      targetSize:1,finalSize:1,suppressCentralPoi:true,pointsOfInterest:[],pointOfInterestKinds:{}
+    });
+    const secondId=twoLakes.counters.nextLakeId++;
+    twoLakes.map.terrainByHexKey[otherKey]={terrainOverride:'lake',lakeId:secondId};
+    twoLakes.map.toponyms.names[`lake:${secondId}`]={...twoLakes.map.toponyms.names['lake:2'],ru:'Верхнее',en:'Upper Lake'};
+    twoLakes.map.waterPoiByHexKey[otherKey]='underwater_cave';
+    twoLakes.map.gmNotesByHexKey={...twoLakes.map.gmNotesByHexKey,[otherKey]:'Отметка второго озера'};
+    const configureLake = async () => {
+      await page.locator('.gen-params select').nth(3).selectOption('great_lake');
+      await selectSize();
+    };
+    const candidate=onCoast('3,-6');
+    const draft=page.locator('[data-water-draft]');
+    const retained=draft.getByRole('combobox',{name:/Сохраняемое озеро/});
+    const confirm=draft.locator('[data-water-confirm]');
+    // Both existing river reaches give a cycle when they are joined through the lake.
+    await importCoast(twoLakes);
+    await configureLake();
+    const incompatible=await snapshot();
+    await candidate.click();
+    await retained.selectOption(String(secondId));
+    await draft.getByRole('alert').waitFor();
+    assert.match(await draft.getByRole('alert').innerText(),/нельзя объединить/);
+    assert.equal(await confirm.isDisabled(),true);
+    await draft.locator('[data-water-reset]').click();
+    assert.deepEqual(stable(await snapshot()),stable(incompatible));
+
+    // Remove only the incompatible arm in the input. The remaining rivers and
+    // crossings still have to survive the merge.
+    twoLakes.map.rivers=twoLakes.map.rivers.filter(river=>river.id!==1);
+    twoLakes.map.crossings=twoLakes.map.crossings.filter(crossing=>crossing.riverId!==1);
+    twoLakes.map.riverFeatures={rapids:[],waterfalls:[]};
+    delete twoLakes.map.toponyms.names['river:1'];
+    await importCoast(twoLakes);
+    await configureLake();
+    const before=await snapshot();
+    assert.equal(before.map.terrainByHexKey[otherKey].lakeId,secondId);
+    assert.equal(await candidate.getAttribute('data-growth-kind'),'land');
+    await candidate.click();
+    await retained.waitFor();
+    assert.equal(await confirm.isDisabled(),true);
+    assert.deepEqual(stable(await snapshot()),stable(before));
+    await retained.selectOption(String(secondId));
+    await draft.locator('[data-water-loss="lake:2"]').waitFor({timeout:5000});
+    assert.equal(await confirm.isDisabled(),true);
+    for (const item of await draft.locator('[data-water-loss]').all()) await item.check();
+    assert.equal(await confirm.isEnabled(),true);
+    assert.deepEqual(stable(await snapshot()),stable(before));
+    await draft.locator('[data-water-reset]').click();
+    assert.deepEqual(stable(await snapshot()),stable(before));
+    await candidate.click();
+    assert.equal(await retained.inputValue(),'');
+    await retained.selectOption(String(secondId));
+    for (const item of await draft.locator('[data-water-loss]').all()) await item.check();
+    await confirm.click();
+    const after=await snapshot();
+    assert.equal(after.map.terrainByHexKey['3,-6'].lakeId,secondId);
+    assert.equal(after.map.terrainByHexKey['3,-7'].lakeId,secondId);
+    assert.equal(after.map.terrainByHexKey[otherKey].lakeId,secondId);
+    assert.deepEqual(after.map.toponyms.names[`lake:${secondId}`],before.map.toponyms.names[`lake:${secondId}`]);
+    assert.equal(after.map.toponyms.names['lake:2'],undefined);
+    assert.equal(after.map.gmNotesByHexKey[otherKey],before.map.gmNotesByHexKey[otherKey]);
+    assert.equal(after.map.waterPoiByHexKey[otherKey],'underwater_cave');
+    assert.equal(after.counters.nextLakeId,before.counters.nextLakeId);
+    assert.deepEqual(after.map.roads,before.map.roads);
+    assert.deepEqual(after.map.crossings,before.map.crossings);
+    assert.deepEqual(after.map.rivers.map(r=>r.vertexPath),before.map.rivers.map(r=>r.vertexPath));
+    const lakeNetwork=geometry.buildRegionRiverNetwork(after.map.rivers,before.map.rivers,after.map.regions,
+      after.map.candidateHexes,new Map(Object.entries(after.map.terrainByHexKey)),false);
+    assert.deepEqual(Array.from(lakeNetwork.issues),[]);
+    assert.equal(validateRiverNetwork(lakeNetwork.network).valid,true);
+    await page.getByRole('button',{name:'Отменить',exact:true}).click();
+    assert.deepEqual(stable(await snapshot()),stable(before));
+    await page.getByRole('button',{name:'Повторить',exact:true}).click();
+    assert.deepEqual(stable(await snapshot()),stable(after));
+    await importCoast(after);
+    assert.deepEqual(stable(await snapshot()),stable(after));
+  }
+  await selectCoast('auto');
+  await page.locator('.gen-params select').nth(0).selectOption('auto');
   // The same island exercise uses a legal save with no room for the next ID.
   const roadLimitFixture = structuredClone(coastalFixture);
   roadLimitFixture.map.roads[0].id = Number.MAX_SAFE_INTEGER - 1;
