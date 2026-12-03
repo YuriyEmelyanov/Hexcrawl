@@ -5686,17 +5686,14 @@
     "result_ref": "agent-work/research/runs/2026-12-02-top20-l1-cairn-paths-115306.json"
   },
   "current_checkpoint": {
-    "status": "reddit_exact_gap_complete",
+    "status": "reddit_source_inconsistent_checkpoint",
     "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json",
-    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-041553-coverage.json",
-    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-041553-gap19-final-manifest.json",
-    "completed_window": "r/DnD 2026-11-19T10:37:12Z–12:00:00Z; 159/159 bidirectional rows; 0 candidates.",
-    "resume": "r/DnD 2026-11-19T12:54:23Z–18:00:00Z; after=1795092862; overlap 19svenolrspr5.",
-    "annual_strict_pairs": 204,
-    "november_pairs": 19,
-    "registry_total": 298,
-    "open_exact_windows": 33,
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-coverage.json",
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-gap20-segment1-partial-manifest.json",
+    "resume": "r/DnD 2026-11-19T12:54:23Z–18:00:00Z; keep after=1795092862 and overlap 19svenolrspr5; 85 IDs observed in first 30 minutes but completeness not proved.",
+    "observed_error": "Archive returned non-identical record sets for asc/desc and aligned/offset partitions despite zero request failures.",
+    "cause_status": "unknown",
     "owner_action": false
   },
   "latest_reddit_archive_availability": {
@@ -5958,11 +5955,11 @@
     "updated_at": "2026-12-02T23:08:53.371Z"
   },
   "execution": {
-    "status": "active",
-    "execution_running": true,
-    "no_writing_processes_running": false,
-    "updated_at": "2026-12-03T04:36:21.499Z",
-    "own_claims_released": false
+    "status": "idle",
+    "execution_running": false,
+    "no_writing_processes_running": true,
+    "updated_at": "2026-12-03T04:48:29.183Z",
+    "own_claims_released": true
   },
   "latest_top20_l1_awn_structural_link_audit": {
     "run_id": "2026-12-03-top20-l1-awn-structural-links-020231",
@@ -6057,12 +6054,5 @@
     "accepted_pairs": 0,
     "open_windows_after": 33,
     "updated_at": "2026-12-03T04:35:46.629Z"
-  },
-  "active_run": {
-    "run_id": "2026-12-03-reddit-dnd-gap20-segment1-043621",
-    "claim_ref": "agent-work/claims/2026-12-03-reddit-dnd-gap20-segment1-043621.json",
-    "stage": "r/DnD gap20 first bounded segment",
-    "started_at": "2026-12-03T04:36:21.499Z",
-    "result_condition": "Complete bidirectional segment closure and screening, or exact source checkpoint without cursor loss."
   }
 }
