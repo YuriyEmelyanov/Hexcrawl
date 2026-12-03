@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "stage_id": "CLASSIC-GREAT-LAKE-F2-ISLANDS",
+  "role": "programmer",
+  "pr": 532,
+  "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
+  "tree_sha": "f42c3f88bfe49524d694bd299d1c4a5bd9b91e16",
+  "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "previous_head_sha": "11eb8afc216919287b5655d2c8dab55882a61b6c",
+  "dependency": {
+    "pr": 531,
+    "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657"
+  },
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F2.md",
+  "recorded_at": "2026-12-03T15:04:54.223Z",
+  "implementation": [
+    "Common 2% seed and 10% non-cascading adjacent expansion helper shared by Sea and Great Lake.",
+    "Retain connected water and full island perimeter within one freshwater identity and exact new-water budget.",
+    "Classic content per separate island, preserve safe rollback if an optional shape cannot be populated."
+  ],
+  "checks": {
+    "typecheck": "passed Node.js 24",
+    "focused_node": "6/6 including exact budgets, two islands, sea contact and river cycle",
+    "build": "passed",
+    "browser": [
+      {
+        "seed": 281,
+        "width": 390,
+        "water": 6,
+        "islands": [
+          1
+        ],
+        "pngBytes": 48793,
+        "undoRedo": true,
+        "roundtrip": true
+      },
+      {
+        "seed": 8,
+        "width": 1440,
+        "water": 6,
+        "islands": [],
+        "pngBytes": 29241,
+        "undoRedo": true,
+        "roundtrip": true
+      },
+      {
+        "seed": 7,
+        "width": 1440,
+        "water": 51,
+        "islands": [
+          2,
+          1
+        ],
+        "pngBytes": 290055,
+        "undoRedo": true,
+        "roundtrip": true
+      }
+    ],
+    "build_input_proof": {
+      "matches": 331,
+      "expected": 331,
+      "missing": [],
+      "truncated": false
+    }
+  },
+  "images": {
+    "commit": "aa69d568f4a72f738e07096bbc84da8bf0a3f6b0",
+    "paths": [
+      "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/lake-f2-281.jpg",
+      "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/lake-f2-8.jpg",
+      "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/lake-f2-7.jpg"
+    ]
+  },
+  "github_actions_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47133769445",
+  "test_change_summary": {
+    "base_sha": "11eb8afc216919287b5655d2c8dab55882a61b6c",
+    "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
+    "added": 0,
+    "removed": 0,
+    "modified": 2,
+    "suite": "Node regionGeneration",
+    "scope": "Own Great Lake changes. Incoming marine test history belongs to the already reviewed PR531 dependency.",
+    "scenarios": [
+      "Exact 6-water enclosed island under the new draw",
+      "51-water upper range with separated 2-hex and 1-hex islands"
+    ]
+  },
+  "owner_preview": {
+    "new_approved_private_site": false,
+    "existing_PR531_preview_preserved": true
+  },
+  "publication_authorized": false
+}
