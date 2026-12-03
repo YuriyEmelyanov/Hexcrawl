@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-071",
+  "pr": 530,
+  "base_sha": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
+  "previous_exact_sha": "194ad70af3b8a0536059849007b2ae5302713e60",
+  "status": "tested_isolated_patch",
+  "run_id": "2026-12-03-programmer-HX071-browser-cycle-050133",
+  "generation": 1814,
+  "ci_failure": {
+    "workflow": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47041326798",
+    "job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47041326798/job/144030092415",
+    "step": "npm run test:browser",
+    "assertion": "RIV-016 CYCLE in the accepted Classic continuation at generation.smoke.mjs:136",
+    "seed_available": false
+  },
+  "cause": "A local numerical model clips fixed old reaches. Two disjoint old river paths become a cycle after closing a second lake in a whole-network projection. Both exact pre-fix SHAs reproduced this condition using a geometric fixture.",
+  "deterministic_browser": {
+    "control_seeds": {
+      "coast": 42,
+      "auto": 42,
+      "mainland": 1257875020
+    },
+    "command": "generation.smoke.mjs with seeded auto mode and diagnostic labels, no product changes",
+    "old_and_failed_head": "matching whole trace through 19 additions, regen, undo, save/import and errors recovery",
+    "ci_unseeded_reset": "Auto resets with crypto seed that the smoke does not fix or report. The exact CI world is unavailable."
+  },
+  "fix": {
+    "diff": "agent-work/evidence/HX-BL-071/2026-12-03-full-river-cycle-050133/fix.patch",
+    "test": "test/riverEndpoints.test.mjs: RIV-016 refuses a new cycle through two lakes and unchanged river reaches",
+    "test_result": "Red on 4cf74d8; green with patch; unrelated inherited cycle preserved",
+    "typecheck": "passed",
+    "build": "passed",
+    "test_change_summary": {
+      "base_sha": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
+      "head_sha": null,
+      "added": 1,
+      "removed": 0,
+      "modified": 0,
+      "suite": "Node riverEndpoints",
+      "risk": "local validation misses cycle through unchanged reaches and two lakes",
+      "source": "exact isolated unified diff"
+    }
+  },
+  "separate_known_failure": {
+    "rule": "RIV-011 LAKE_AREA",
+    "seed": 3576916120,
+    "clicks": [
+      "0,0",
+      "1,-1",
+      "3,0",
+      "2,1",
+      "-3,1",
+      "-2,2"
+    ],
+    "node": "72.746,98",
+    "base_and_head": true
+  },
+  "next_step": "Занять HX-BL-071 с новым владением после согласования слота. На 4cf74d8 применить проверяемый патч и прогнать точный CI. Отдельно разобрать сохранённый RIV-011 seed 3576916120.",
+  "ownership": {
+    "status": "retired_by_later_reconciliation",
+    "interruption_ref": "agent-work/results/2026-12-03-programmer-HX071-browser-cycle-050133-interrupted.json",
+    "product_head_seen": "4cf74d8304a1c8196823bc8467bf7bb34935969e",
+    "pr_updated": false
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T05:30:56.120Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T05:40:18.198Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
