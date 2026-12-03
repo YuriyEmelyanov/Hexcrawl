@@ -60,12 +60,12 @@
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
   "next_role": "programmer",
-  "current_task_id": "HX-BL-075",
+  "current_task_id": "HX-BL-069",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Сверить падение HTTPS на b040ed4, перенести проверенную синхронизацию ревизии комнаты из PR №530, повторить обязательный CI и передать RV07–RV09 на независимую приёмку.",
+  "next_step": "После обязательного CI на f5d4041 сверить точный пакет №528 и передать повторную независимую приёмку RV07–RV09 и регрессий RV01–RV06.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T01:33:09.019Z",
+      "checked_at": "2026-12-03T02:05:08.354Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T01:39:09.239Z",
+      "checked_at": "2026-12-03T02:11:26.297Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T01:39:12.954Z",
+  "updated_at": "2026-12-03T02:11:51.120Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2082,7 +2082,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-075",
+  "last_completed_stage_task_id": "HX-BL-069",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-analyst-HX075-point-name-reroll-D1.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-fix-rv07-rv08-ci.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4-ci.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23554,182 +23554,36 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T01:02:40Z",
+    "started_at": "2026-12-03T02:04:52Z",
     "stages": [
       {
         "task_id": "HX-BL-069",
         "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-8037dbf.json",
-        "result_sha": "21d87905dff4e001a62ceb93a60f82ed12690fcb"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX070-detached-document.json",
-        "result_sha": "eeb8056a0e592251c3327f9dd35d050a5948e2b2"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX071-biome-river-height.json",
-        "result_sha": "d4a42b5da3e97d79ca1558958e8d986f7717fc7a"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-8037dbf.json",
-        "result_sha": "ccff7c4c979f8d627198bd6bf4017562c5e9b9e1"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-fix-rv07-rv08.json",
-        "result_sha": "d7ee64def1000f0c252242dce6e67ab8257db2c3"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX070-repair-check-901ba1b.json",
-        "result_sha": "3a5b43180327ef0129005e4bb8333a7b2e4cc8b0"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX071-stabilize-https-ci.json",
-        "result_sha": "89eaa0a46d134a2508fc8e334fefa957e771ad8c"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-03-analyst-HX075-point-name-reroll-D1.json",
-        "result_sha": "f354ae9a664a7a4997b91cc54daa4afa9bf3057b"
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4.json",
+        "result_sha": "74404d17348dde78e64ede2324c07ed70ab7f85b"
       }
     ],
     "next": {
       "task_id": "HX-BL-069",
       "role": "programmer",
-      "step": "Сверить падение HTTPS на b040ed4, перенести проверенную синхронизацию ревизии комнаты из PR №530, повторить обязательный CI и передать RV07–RV09 на независимую приёмку.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-fix-rv07-rv08-ci.json"
+      "step": "После обязательного CI на f5d4041 сверить точный пакет №528 и передать повторную независимую приёмку RV07–RV09 и регрессий RV01–RV06.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4-ci.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T01:33:09.019Z",
+        "checked_at": "2026-12-03T02:05:08.354Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T01:39:09.239Z",
+        "checked_at": "2026-12-03T02:11:26.297Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    },
-    "stop": {
-      "reason": "insufficient_remaining_time_for_programmer",
-      "remaining_seconds": 1410,
-      "threshold_minutes": 30,
-      "next": {
-        "task_id": "HX-BL-069",
-        "role": "programmer",
-        "step": "Сверить падение HTTPS на b040ed4, перенести проверенную синхронизацию ревизии комнаты из PR №530, повторить обязательный CI и передать RV07–RV09 на независимую приёмку.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-fix-rv07-rv08-ci.json"
-      },
-      "selected_at": "2026-12-03T01:39:09.239Z",
-      "head_sha": "b040ed4f77bce14a0ac86205fa1bc5b4c1853ab7",
-      "failed_evidence": {
-        "job_id": 143929937056,
-        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47011411624/job/143929937056",
-        "step": "Verify VTT production build over HTTPS",
-        "symptom": "Timeout 30000ms waiting for Player link in openRoom at test/browser/vtt-production-preview.mjs:1531 after same-slot POI replacement.",
-        "room_recovery": "success",
-        "other_browser": "success",
-        "verified_fix_source": {
-          "pr": 530,
-          "sha": "81d0ce434347627af2a991d7085c4d4c78426ce0",
-          "scope": "test/browser/vtt-production-preview.mjs",
-          "precedent_ref": "agent-work/results/2026-12-03-programmer-HX071-stabilize-https-ci.json"
-        }
-      }
-    },
-    "latest_ci_observations": [
-      {
-        "run_id": "47011411624",
-        "jobs": [
-          {
-            "name": "browser",
-            "conclusion": "failure",
-            "status": "completed"
-          },
-          {
-            "name": "check",
-            "conclusion": null,
-            "status": "in_progress"
-          },
-          {
-            "name": "world-random",
-            "conclusion": "success",
-            "status": "completed"
-          },
-          {
-            "name": "engraved-map-comparison",
-            "conclusion": "skipped",
-            "status": "completed"
-          }
-        ]
-      },
-      {
-        "run_id": "47011878681",
-        "jobs": [
-          {
-            "name": "check",
-            "conclusion": null,
-            "status": "in_progress"
-          },
-          {
-            "name": "world-random",
-            "conclusion": "success",
-            "status": "completed"
-          },
-          {
-            "name": "browser",
-            "conclusion": null,
-            "status": "in_progress"
-          },
-          {
-            "name": "engraved-map-comparison",
-            "conclusion": "skipped",
-            "status": "completed"
-          }
-        ]
-      },
-      {
-        "run_id": "47012133525",
-        "jobs": [
-          {
-            "name": "world-random",
-            "conclusion": "success",
-            "status": "completed"
-          },
-          {
-            "name": "browser",
-            "conclusion": null,
-            "status": "in_progress"
-          },
-          {
-            "name": "check",
-            "conclusion": null,
-            "status": "in_progress"
-          },
-          {
-            "name": "engraved-map-comparison",
-            "conclusion": "skipped",
-            "status": "completed"
-          }
-        ]
-      }
-    ]
+    }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
   "latest_release_2_publication": {
@@ -23982,12 +23836,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4",
-    "generation": 1721,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX069-stabilize-vtt-https-b040ed4.json"
   }
 }
