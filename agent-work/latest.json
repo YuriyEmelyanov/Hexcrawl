@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
-  "current_task_id": "HX-BL-071",
+  "next_role": "reviewer",
+  "current_task_id": "HX-BL-069",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Снять контрольный экспорт Classic seed 42 на точной выбранной базе. Перенести выбор биома и подготовку речного продолжения на первом штатном ходе CORE03-AC01 и сравнить документ с контрольным.",
+  "next_step": "Повторная независимая приёмка версии 8037dbff9879fff88d659d8267ab73e9832942e4 по F1, включая RV01–RV06 и сохранность при перебросе, Undo/Redo и открытии JSON.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -164,7 +164,7 @@
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-071",
+  "next_task_id": "HX-BL-069",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T00:34:09.205Z",
+      "checked_at": "2026-12-03T01:02:58.305Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T00:35:43.062Z",
+      "checked_at": "2026-12-03T01:04:51.709Z",
       "is_enabled": true,
       "error": null
     },
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T00:36:02.160Z",
+  "updated_at": "2026-12-03T01:05:14.306Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2082,7 +2082,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-071",
+  "last_completed_stage_task_id": "HX-BL-069",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-analyst-HX071-core03-final-spec.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-8037dbf.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX071-core03-final-spec-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-ci-8037dbf-review.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23505,94 +23505,35 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T00:04:18Z",
+    "started_at": "2026-12-03T01:02:40Z",
     "stages": [
       {
         "task_id": "HX-BL-069",
         "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-verify-ci-16fb6ed.json",
-        "result_sha": "f54021bf6c220f4fd3f0fd60b444fa0c0db52de0"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX070-generation-core-entry.json",
-        "result_sha": "79ea0790fc524bad1acd4f02d19c47c8406ee45d"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-16fb6ed.json",
-        "result_sha": "c5aeb55232efb9d3e20b351c4f699c4df4beb5c0"
-      },
-      {
-        "task_id": "HX-BL-069",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-fix-review-16fb6ed.json",
-        "result_sha": "f0232ee8f39f178c0895424701b801219e7e4611"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX070-https-room-check.json",
-        "result_sha": "1567ecd3b5ec9baa5b6088c4ddeb09513e81872a"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "business_analyst",
-        "result_ref": "agent-work/results/2026-12-03-analyst-HX071-core03-final-spec.json",
-        "result_sha": "ffc2194dd98562ee9832c4a89538cb8a77950712"
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-8037dbf.json",
+        "result_sha": "21d87905dff4e001a62ceb93a60f82ed12690fcb"
       }
     ],
     "next": {
-      "task_id": "HX-BL-071",
-      "role": "programmer",
-      "step": "Снять контрольный экспорт Classic seed 42 на точной выбранной базе. Перенести выбор биома и подготовку речного продолжения на первом штатном ходе CORE03-AC01 и сравнить документ с контрольным.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX071-core03-final-spec-programmer.json"
+      "task_id": "HX-BL-069",
+      "role": "reviewer",
+      "step": "Повторная независимая приёмка версии 8037dbff9879fff88d659d8267ab73e9832942e4 по F1, включая RV01–RV06 и сохранность при перебросе, Undo/Redo и открытии JSON.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-ci-8037dbf-review.json"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T00:34:09.205Z",
+        "checked_at": "2026-12-03T01:02:58.305Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T00:35:43.062Z",
+        "checked_at": "2026-12-03T01:04:51.709Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    },
-    "stop": {
-      "reason": "next_role_time_threshold",
-      "next_task_id": "HX-BL-071",
-      "next_role": "programmer",
-      "remaining_ms": 1676511,
-      "threshold_ms": 1800000,
-      "at": "2026-12-03T00:36:23.195Z",
-      "checks_in_progress": [
-        {
-          "run_id": 47003309914,
-          "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
-          "status": "in_progress",
-          "conclusion": null,
-          "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47003309914"
-        },
-        {
-          "run_id": 47004000229,
-          "head_sha": "7fbc27cef5cd48f97f890be80d3705a2da4904b5",
-          "status": "in_progress",
-          "conclusion": null,
-          "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47004000229"
-        }
-      ],
-      "automation_end": {
-        "checked_at": "2026-12-03T00:36:22.260Z",
-        "is_enabled": true,
-        "error": null
-      }
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -23846,12 +23787,5 @@
     "assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX069-ci-8037dbf",
-    "generation": 1689,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX069-ci-8037dbf.json"
   }
 }
