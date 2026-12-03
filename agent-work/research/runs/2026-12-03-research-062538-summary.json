@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-research-062538-summary",
+  "status": "completed_research_slices_reddit_archive_checkpoint",
+  "started_at": "2026-12-03T06:25:38.427513Z",
+  "start_first_clock_observation": "2026-12-03 06:25:54 UTC",
+  "completed_at": "2026-12-03T06:46:50Z",
+  "branch": "agent-operations",
+  "stages": [
+    {
+      "run_id": "2026-12-03-reddit-dnd-open-minutes-062538",
+      "status": "checkpoint_archive_access_blocked",
+      "stage": "r/DnD — сверка 14 открытых минут",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-competitor-segmentation-coverage-062538",
+      "status": "completed",
+      "stage": "Сегментация — сверка покрытия действующего цифрового реестра",
+      "result_ref": "agent-work/research/runs/2026-12-03-competitor-segmentation-coverage-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-pf1-climate-062538",
+      "status": "completed",
+      "stage": "PF1 — два сценария климатической адаптации карты",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-pf1-climate-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-reddit-dnd-historical-public-index-062538",
+      "status": "completed_bounded_index_and_replay",
+      "stage": "r/DnD — независимый исторический проход по публичному индексу",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-historical-public-index-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-top20-pf1-map-elements-062538",
+      "status": "completed",
+      "stage": "PF1 — постоянные препятствия, ресурсы и секреты на региональной карте",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-pf1-map-elements-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-reddit-dnd-november-ledger-062538",
+      "status": "completed_repository_coverage_reconciliation",
+      "stage": "r/DnD — восстановление перечня открытых ноябрьских окон",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-november-ledger-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-segmentation-vtt-session-evidence-062538",
+      "status": "completed",
+      "stage": "Сегментация — качество доказательств для всех 13 собственных сетевых сессий",
+      "result_ref": "agent-work/research/runs/2026-12-03-segmentation-vtt-session-evidence-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-reddit-dnd-source-alternatives-062538",
+      "status": "checkpoint_alternative_archives_unavailable_for_exact_window",
+      "stage": "r/DnD — проверка независимых путей к ноябрьскому и январскому архиву",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-source-alternatives-062538.json"
+    },
+    {
+      "run_id": "2026-12-03-segmentation-generator-scale-062538",
+      "status": "completed",
+      "stage": "Сегментация — восемь открытых меток масштаба генерации",
+      "result_ref": "agent-work/research/runs/2026-12-03-segmentation-generator-scale-062538.json"
+    }
+  ],
+  "results": {
+    "reddit": {
+      "open_november_exact_windows": 33,
+      "prior_19_closed_mapped_to_manifest": true,
+      "open_original_duration_seconds": 428937,
+      "cursor_advanced": false,
+      "underlying_confirmed_annual_pairs": 204,
+      "underlying_confirmed_november_pairs": 19,
+      "conditional_annual_pairs": 212,
+      "conditional_november_pairs": 20,
+      "hexroll_strict": [
+        9,
+        5,
+        8
+      ],
+      "hexroll_conditional": [
+        9,
+        7,
+        8
+      ],
+      "new_pairs": 0
+    },
+    "segmentation": {
+      "registry_coverage": "298/298",
+      "registry_delta": 0,
+      "external_registry_size": 298,
+      "owner_product_separate": true,
+      "own_network_sessions_documented": 13,
+      "closed_alpha": 1,
+      "regional_generation_and_growth_labels_after": 113,
+      "verified_changes": 7,
+      "remaining_scale_unknown": "nevirr-simplemap"
+    },
+    "pf1": {
+      "partial_statuses_from_unknown": 5,
+      "exact_main_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+      "method": "Static code and schema evidence. Runtime acceptance remains open."
+    }
+  },
+  "diagnostics": {
+    "archive_open_minutes_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json",
+    "archive_alternatives_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-source-alternatives-062538.json",
+    "last_successful_step": "Read and checked all 19 closure manifests, indexed 33 outstanding windows, confirmed January bulk catalog availability. No archived rows were recovered from accessible exact-window routes.",
+    "failed_operation": {
+      "tool": "curl / public Arctic Shift archive API; Python urllib",
+      "action": "Получить комментарии r/DnD с альтернативными перекрывающимися границами asc и desc",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "sample_window": [
+        1795092863,
+        1795092923
+      ]
+    },
+    "observed_errors": [
+      {
+        "observed_error": "Timeout. Maybe slow down a bit",
+        "http_status": 422,
+        "attempts": 2
+      },
+      {
+        "observed_error": "error code: 1010\n",
+        "http_status": 403,
+        "error_code": 1010,
+        "attempts": 8,
+        "slice_plans": [
+          "expanded asc",
+          "overlapping split desc"
+        ]
+      }
+    ],
+    "cause_status": "unknown",
+    "stop_reason": "Priority Reddit archive remains inaccessible, alternatives were tested and documented. Known PF1 unknown and bounded segmentation reviews from this run are saved. Full 37-community reconciliation follows r/DnD by owner order."
+  },
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "final_gate": {
+    "at": "2026-12-03T06:46:20Z",
+    "remaining_minutes": 39.307116666666666,
+    "contract_sha": "94937a76b04887b385ab917ecf7210987e601041",
+    "cursor": 1795092862,
+    "owners": [],
+    "chosen_next": null,
+    "reason": "Priority Reddit archive remains inaccessible, alternatives were tested and documented. Known PF1 unknown and bounded segmentation reviews from this run are saved. Full 37-community reconciliation follows r/DnD by owner order."
+  },
+  "automation_checks": {
+    "initial": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule_status": "active",
+        "run": {
+          "id": "428b7c51-93a4-8325-a475-d6e827984f18",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-03T06:30:00Z",
+          "started_at": "2026-12-03T06:25:38.427513Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "result": "a09066b0-d9e4-8325-a1cb-52567a50d41b"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule_status": "active",
+        "run": {
+          "id": "4dea639d-1f90-8327-8e76-654661450055",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-03T06:00:00Z",
+          "started_at": "2026-12-03T06:01:45.330144Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "result": "81d21682-3ac4-8330-864d-a64c25f27417"
+      }
+    ],
+    "final": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "active",
+        "last": {
+          "id": "428b7c51-93a4-8325-a475-d6e827984f18",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-03T06:30:00Z",
+          "started_at": "2026-12-03T06:25:38.427513Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "latest_result": {
+          "run_id": "a09066b0-d9e4-8325-a1cb-52567a50d41b",
+          "is_failure_message": false,
+          "message_if_current_failure": null
+        }
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "active",
+        "last": {
+          "id": "4dea639d-1f90-8327-8e76-654661450055",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-03T06:00:00Z",
+          "started_at": "2026-12-03T06:34:12.487128Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "latest_result": {
+          "run_id": "81d21682-3ac4-8330-864d-a64c25f27417",
+          "is_failure_message": false,
+          "message_if_current_failure": null
+        }
+      }
+    ]
+  },
+  "mutations": {
+    "rating": false,
+    "method": false,
+    "score": false,
+    "backlog": false,
+    "main": false,
+    "schedules": false
+  },
+  "needs_owner_action": false
+}
