@@ -18,7 +18,7 @@ export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress } from './regionTrials';
 import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionConstructionProposal } from './regionConstruction';
 import { createClassicRegionRules } from './classicRegionRules';
-import { getRegionByHexKey,
+import { actualHexKeys, getRegionByHexKey, missingNoteHexKeys,
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
   type PoiKind, type WaterPoiKind,
   type RegionHeightLevel, type AutomaticBiomeId, type BiomeId, type Region,
@@ -1726,10 +1726,6 @@ function crowsLandPoiKinds(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>
     const kind = central ? region.centralPoiKind : region?.pointOfInterestKinds?.[key];
     return waterKindAt(map.hexTerrainByKey, key) === 'land' ? kind : undefined;
   };
-}
-
-function actualHexKeys(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>) {
-  return new Set([...map.regions.flatMap(region => region.hexes.map(hexKey)),...map.hexTerrainByKey.keys()]);
 }
 
 function retainedCrowsEnvironment(map: MapSnapshot, layer = map.crowsEnvironmentByHex): CrowsEnvironmentByHex | undefined {
@@ -10475,7 +10471,7 @@ export function App() {
     } // Internal kingdom steps form one transaction at finish.
     const before = backup?.document ?? { ...captureDocument(), map: { ...captureMap(), generation: cloneGenerationState(checkpoint.generation) } };
     const notes = before.map.gmNotesByHexKey ?? gmNotesByHexKey;
-    const keys = actualHexKeys(map), missing = Object.keys(notes).filter(key => !keys.has(key));
+    const missing = missingNoteHexKeys(map, notes);
     if (missing.length) throw new NotesLossConflict(missing);
     map.tags=reconcileTags(map.tags??emptyTags(),map,checkpoint,generationRef.current.masterSeed,generationMode==='mythic'||!!kingdomJob);
     map.gmNotesByHexKey = {...notes};

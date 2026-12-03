@@ -234,6 +234,20 @@ export type MapSnapshot = {
   toponymSeed: number;
 };
 
+export function actualHexKeys(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>) {
+  return new Set([...map.regions.flatMap(region => region.hexes.map(hexKey)), ...map.hexTerrainByKey.keys()]);
+}
+
+export function missingNoteHexKeys(
+  map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>,
+  notes: Readonly<Record<string, string>>
+): string[] {
+  const noteKeys = Object.keys(notes);
+  if (!noteKeys.length) return [];
+  const keys = actualHexKeys(map);
+  return noteKeys.filter(key => !keys.has(key));
+}
+
 const WATER_POI_KIND_ORDER: WaterPoiKind[] = ['whirlpool', 'underwater_ruins', 'lair', 'rocks', 'underwater_cave', 'shipwreck'];
 
 const WILD_LAKE_WATER_POI_KIND_ORDER: WaterPoiKind[] = ['whirlpool', 'underwater_ruins', 'lair', 'rocks', 'underwater_cave'];

@@ -185,3 +185,51 @@ test('Classic coast construction includes the same sea registry and counters as 
   editor.render().generateAt(anchorHex);
   assert.deepEqual(comparableMap(coast.proposal.map), comparableMap(editor.render().captureDocument().map));
 });
+
+test('sea recovery preserves a note-bearing hex or rejects the same turn in both Classic entries', async () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/sea-pocket-map.json', import.meta.url), 'utf8'));
+  fixture.generation = createGenerationState(1);
+  const editor = createGenerationHarness(1);
+  editor.injectFunction('readTextFile', async file => file.text);
+  editor.setWindow({alert: message => assert.fail(message)});
+  await editor.render().handleImportJson({target: {files: [{text: JSON.stringify(fixture)}], value: 'fixture'}});
+  editor.render().setGenCoastal('mainland');
+
+  const noteHex = {q: 3, r: -5};
+  const noteKey = '3,-5';
+  const next = {q: 3, r: -3};
+  const note = 'A GM note on a sea hex';
+  editor.render().setSelectedHex(noteHex);
+  editor.render().changeNotesText(noteKey, note);
+  editor.render().finishNotesGroup();
+  editor.render().changeNotesText(noteKey, '');
+  editor.render().finishNotesGroup();
+  editor.render().undoMap();
+
+  const accepted = editor.render().captureDocument().map;
+  assert.equal(accepted.hexTerrainByKey.get(noteKey).terrainOverride, 'sea');
+  assert.equal(accepted.gmNotesByHexKey[noteKey], note);
+  const before = structuredClone(accepted);
+  const history = structuredClone([editor.render().undoHistory, editor.render().redoHistory]);
+  assert.ok(history[1].length > 0);
+  const command = createClassicRegionCommand(createRegionTrialProgress(), log);
+  assert.deepEqual(command.buildRegion({accepted, anchorHex: next, options}), {
+    success: false, reason: 'notes_loss_conflict'
+  });
+  assert.deepEqual(structuredClone(accepted), before);
+
+  editor.render().generateAt(next);
+  assert.equal(editor.render().generationError.reason, 'notes_loss_conflict');
+  assert.deepEqual(structuredClone(editor.render().captureDocument().map), before);
+  assert.deepEqual(structuredClone([editor.render().undoHistory, editor.render().redoHistory]), history);
+
+  editor.render().redoMap();
+  const withoutNote = editor.render().captureDocument().map;
+  assert.equal(withoutNote.gmNotesByHexKey[noteKey], undefined);
+  const direct = command.buildRegion({accepted: withoutNote, anchorHex: next, options});
+  assert.equal(direct.success, true);
+  assert.equal(direct.proposal.map.hexTerrainByKey.has(noteKey), false);
+  editor.render().generateAt(next);
+  assert.equal(editor.render().generationError, null);
+  assert.deepEqual(comparableMap(direct.proposal.map), comparableMap(editor.render().captureDocument().map));
+});

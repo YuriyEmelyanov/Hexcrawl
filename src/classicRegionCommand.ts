@@ -2,7 +2,7 @@ import { createClassicRegionRules } from './classicRegionRules.ts';
 import { reconcilePoiMetadata } from './poiDiscovery.ts';
 import { createRegionCommand, type GenerationOptions, type RegionConstructionLog } from './regionConstruction.ts';
 import type { RegionTrialProgress } from './regionTrials.ts';
-import type { MapSnapshot } from './regionDocument.ts';
+import { missingNoteHexKeys, type MapSnapshot } from './regionDocument.ts';
 import type { AxialHex } from './regionGrowth.ts';
 import { prepareSeaIdentity } from './seaIdentity.ts';
 
@@ -28,6 +28,9 @@ export function createClassicRegionCommand(
     if (sea.unresolved.length) return { success: false as const, reason: 'sea_name_choice' };
     if (sea.removedSeaIds.some(id => proposal.map.editorNames[`sea:${id}`])) {
       return { success: false as const, reason: 'authored_name_loss' };
+    }
+    if (missingNoteHexKeys(proposal.map, accepted.gmNotesByHexKey).length) {
+      return { success: false as const, reason: 'notes_loss_conflict' };
     }
     return {
       ...outcome,
