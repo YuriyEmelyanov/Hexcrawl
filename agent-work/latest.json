@@ -60,20 +60,20 @@
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
   "next_role": "programmer",
-  "current_task_id": "HX-BL-068",
+  "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
+  "result_path": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Продолжить общий автономный ход Classic после зелёного Check PR №529.",
+  "next_step": "После зелёного Check на c775f2c подключить отдельные правила биомов и рек из PR №530 к перенесённой команде. Предъявить полный вызов из Node.js 24 без загрузки App и сверить всю карту, RNG, отказ и Undo/Redo.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
   "branch_name": "agent/hx078-vtt-f31",
-  "pr": 532,
-  "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
-  "tree_sha": "f42c3f88bfe49524d694bd299d1c4a5bd9b91e16",
+  "pr": 529,
+  "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+  "tree_sha": "4b2c94ab5ac942a3c3daeec04464ca79d5c0b12e",
   "checks_status": "passed_locally",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
   "review_verdict": "accepted_technical_awaiting_owner_private_acceptance",
@@ -166,9 +166,9 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "awaiting_owner_private_acceptance",
+  "last_completed_stage": "implementation_checkpoint",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
-  "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -177,7 +177,7 @@
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T16:42:53Z",
+      "checked_at": "2026-12-03T16:54:24Z",
       "is_enabled": true,
       "error": null
     },
@@ -613,7 +613,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 525,
-  "last_material_result_path": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
+  "last_material_result_path": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -779,7 +779,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-03T16:42:53Z",
+  "updated_at": "2026-12-03T16:54:24Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -5294,7 +5294,7 @@
       }
     }
   ],
-  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/532",
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
   "active_claim_scope": null,
   "other_active_claims": [
     {
@@ -5962,7 +5962,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
+  "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7806,7 +7806,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03T160306Z-programmer-HX070-roads-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-classic-command-continue.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8479,7 +8479,7 @@
   },
   "current_role_completed": true,
   "previous_approved_local_head_sha": "3e00851a9247d35e535b4439e35f64b30f5b1dc8",
-  "last_completed_run_id": "2026-12-03T163554Z-programmer-HX068-private-stand",
+  "last_completed_run_id": "2026-12-03T163554Z-programmer-HX070-classic-command",
   "storage_verification": {
     "materials_commit_sha": "c87d02f7fd7fe7c5ed3117bb790cbf40ecd91ae0",
     "result_readback": true,
@@ -9664,7 +9664,7 @@
   },
   "checkpoint_ref": "agent-work/results/2026-11-11T0838-programmer-PR496-canonical.json",
   "working_branch": "agent/hx078-vtt-f21",
-  "pr_number": 532,
+  "pr_number": 529,
   "latest_PR496_owner_corrections": {
     "run_id": "2026-11-11T0838-programmer-PR496-canonical",
     "task_id": "HX-BL-051",
@@ -19416,21 +19416,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-070",
-    "role": "programmer",
-    "run_id": "2026-12-03T163554Z-programmer-HX070-classic-command",
-    "claim_ref": "agent-work/claims/2026-12-03T163554Z-programmer-HX070-classic-command.json",
-    "branch": "agent/hx070-classic-region-core-f1",
-    "base_sha": "1007b2c3dcff40160b3f7d537fb368db49d5aac5",
-    "launch_started_at": "2026-12-03T16:35:54Z",
-    "acquired_at": "2026-12-03T16:44:08Z",
-    "heartbeat_at": "2026-12-03T16:44:08Z",
-    "status": "active",
-    "execution_running": true,
-    "scope": "Detach Classic ordinary/tract region command from App control flow and verify exact state parity in PR529; preserve inherited modes.",
-    "generation": 2258
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -23439,12 +23425,24 @@
         "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
         "result_sha": "2d54f088cdf83012a4ca074744efc3a4b354ac25",
         "site_url": "https://hexcrawl-great-lake-pr532.peppyhull9.chatgpt.site"
+      },
+      {
+        "task_id": "HX-BL-070",
+        "role": "programmer",
+        "pr": 529,
+        "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+        "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
+        "result_sha": "77c8f10376ae94e7d9ea696be6f9d94e362378ab",
+        "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191"
       }
     ],
     "next": {
       "task_id": "HX-BL-070",
       "role": "programmer",
-      "handoff_ref": "agent-work/handoffs/2026-12-03T160306Z-programmer-HX070-roads-continue.json"
+      "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-classic-command-continue.json",
+      "awaiting": "exact_check",
+      "step": "После зелёного Check на c775f2c подключить отдельные правила биомов и рек из PR №530 к перенесённой команде. Предъявить полный вызов из Node.js 24 без загрузки App и сверить всю карту, RNG, отказ и Undo/Redo.",
+      "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191"
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -23454,7 +23452,7 @@
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T16:42:53Z",
+        "checked_at": "2026-12-03T16:54:24Z",
         "is_enabled": true,
         "error": null
       },
