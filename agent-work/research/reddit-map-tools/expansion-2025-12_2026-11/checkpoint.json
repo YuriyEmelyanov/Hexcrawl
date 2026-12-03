@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "partial_source_blocked",
-  "as_of": "2026-12-03T04:48:03.197Z",
+  "as_of": "2026-12-03T06:28:44Z",
   "period_utc": {
     "start": "2025-12-01",
     "end_inclusive": "2026-11-30",
@@ -1229,7 +1229,8 @@
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-041553-coverage.json",
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json",
     "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-coverage.json",
-    "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json"
+    "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json",
+    "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json"
   ],
   "next": {
     "subreddit": "DnD",
@@ -1445,7 +1446,7 @@
     "current_pair_count": 310,
     "pathfinder2e_comment_months_complete": 12,
     "completed_communities": 23,
-    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json"
+    "latest_result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json"
   },
   "november_2026": {
     "status": "rolling_window_input",
@@ -1878,5 +1879,81 @@
     "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-gap20-segment1-partial-manifest.json",
     "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043621-coverage.json",
     "open_windows_after": 33
+  },
+  "latest_dnd_open_minutes_probe": {
+    "status": "checkpoint_archive_access_blocked",
+    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-open-minutes-062538.json",
+    "prior_owner_report": {
+      "segment": [
+        1795092863,
+        1795094663
+      ],
+      "matching_minutes": 16,
+      "open_minutes": 14,
+      "unique_comments_screened": 79,
+      "in_matching_minutes": 43,
+      "qualification": "Первичный текстовый поиск без совпадений. Это показатели предыдущей проверки, наборы ID в поручении не предоставлены."
+    },
+    "exact_continuation": {
+      "subreddit": "DnD",
+      "kind": "comments",
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "resume_after_epoch": 1795092862,
+      "open_minute_starts": [
+        1795092863,
+        1795093283,
+        1795093343,
+        1795093463,
+        1795093523,
+        1795093583,
+        1795093883,
+        1795093943,
+        1795094003,
+        1795094123,
+        1795094183,
+        1795094363,
+        1795094423,
+        1795094483
+      ],
+      "minute_length_seconds": 60,
+      "overlap_id": "19svenolrspr5",
+      "historical_resume": {
+        "kind": "comments",
+        "status": "partial",
+        "window_start": "2026-01-15T18:00:00Z",
+        "window_end_exclusive": "2026-01-16T00:00:00Z",
+        "start_inclusive": "2026-01-15T22:20:09Z",
+        "end_exclusive": "2026-01-15T23:26:37Z",
+        "resume_after_utc": "2026-01-15T22:20:08Z",
+        "forward_overlap_ids": [
+          "nzt92f8"
+        ],
+        "reverse_overlap_ids": [
+          "nztm1zq"
+        ]
+      },
+      "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+    },
+    "observed_errors": [
+      {
+        "observed_error": "Timeout. Maybe slow down a bit",
+        "http_status": 422,
+        "attempts": 2
+      },
+      {
+        "observed_error": "error code: 1010\n",
+        "http_status": 403,
+        "error_code": 1010,
+        "attempts": 8,
+        "slice_plans": [
+          "expanded asc",
+          "overlapping split desc"
+        ]
+      }
+    ],
+    "cause_status": "unknown"
   }
 }
