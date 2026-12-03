@@ -164,26 +164,27 @@
         "previous_checks": null
       },
       "implementation": {
-        "current_status": "unknown",
-        "historical_evidence": {
-          "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-123-L1-v2",
-          "sha": null,
-          "model_reported_status": "partial",
-          "finding": "Контуры суши и морские клетки редактируются. Подбор числа основных островов по области не воспроизведён.",
-          "scope": "unresolved_or_analogy",
-          "matching_prior_operation": "PF2-RM-123-L1-v2"
+        "current_status": "partial",
+        "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+        "components": {
+          "land_sea_geometry_and_coordinates": "implemented",
+          "save_reopen": "implemented",
+          "stable_island_identity": "not_implemented",
+          "main_vs_islet_role": "not_implemented",
+          "branch_quota_4_3_2": "not_implemented"
         },
-        "adjacent_evidence": [
+        "evidence": [
           {
-            "sha": "292428e970dbe66e2146d8f9528dd6f97f32666d",
-            "ref": "agent-work/research/requirements/PF2-Remaster-v2-L1-implementation.json#PF2-RM-123-L1-v2",
-            "scope": "other_game_analogy_only",
-            "finding": "В аудите PF2 проверены отдельные правки моря и побережья; нет сценария 4/3/2 и учёта островков."
+            "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json#evidence",
+            "kind": "exact_code_contract"
           }
-        ]
+        ],
+        "finding": "Regions/sea terrain persist, but there is no island entity. Region count cannot prove island count; main/islet and quota semantics absent.",
+        "requirement_readiness": "ready",
+        "implementation_readiness": "partial"
       },
       "open_checks": [
-        "Прогнать приёмочные случаи на проверяемом опубликованном SHA. Точного игрового binding в реестре пока нет."
+        "Repeat only after islandId/role/quota model exists; do not count regions as islands."
       ],
       "disposition_reason": "Применимо условно, когда мастер сам выбирает гекс-карту акватории для отображения географии. Берег и разделение суши/моря относятся к критерию. Число стартовых островов проверяется по игровому ID."
     },
@@ -890,11 +891,12 @@
     }
   ],
   "latest_formalization_base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-  "latest_formalization_run_id": "2026-12-03-top20-l1-si-port-034204",
+  "latest_formalization_run_id": "2026-12-03-top20-l1-si-islands-034456",
   "latest_source_coverage_review_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-si-atlas-1630.json",
   "latest_maritime_runtime_ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
   "latest_sea_route_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
   "latest_river_navigability_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
   "latest_settlement_controller_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
-  "latest_port_fields_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json"
+  "latest_port_fields_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json",
+  "latest_island_identity_static_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json"
 }
