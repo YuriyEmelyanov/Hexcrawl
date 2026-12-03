@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-03T17:02:28Z",
+  "updated_at": "2026-12-03T17:33:51Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3612,13 +3612,13 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": true,
-      "updated_at": "2026-12-03T16:54:24Z",
+      "updated_at": "2026-12-03T17:33:51Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "awaiting_check",
+      "execution_state": "implementation_checkpoint",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
@@ -3627,7 +3627,7 @@
       "execution_deferred": false,
       "next_role": "programmer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После зелёного Check на c775f2c подключить отдельные правила биомов и рек из PR №530 к перенесённой команде. Предъявить полный вызов из Node.js 24 без загрузки App и сверить всю карту, RNG, отказ и Undo/Redo.",
+      "next_step": "Разобрать сбой браузера и mapTransactions на b6edcd1 относительно c775f2c. Затем подключить общий набор правил к клику Classic и проверить на том же SHA два хода с ручной точкой, отказ, Undo/Redo и импорт. Передать независимому проверяющему после полного CI.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
@@ -3637,7 +3637,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-classic-command-continue.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-integration-continue.json",
       "publication_authorized": false,
       "spec_version": "F1",
       "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
@@ -3655,11 +3655,14 @@
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
       "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/c775f2c/verification.json",
       "visible_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/901ba1b/README.md",
-      "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json",
+      "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
       "verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/c775f2c/verification.json",
       "visual_ref": "agent-work/evidence/HX-BL-070/core02-F1/8383d8e/README.md",
       "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191",
-      "last_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-classic-command.json"
+      "last_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
+      "checkpoint_sha": "b6edcd195b886574eff856a590f54b79563f209b",
+      "checkpoint_branch": "agent/hx070-native-classic-integration-c775-7689",
+      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/b6edcd1/native-integration.json"
     },
     {
       "task_id": "HX-BL-071",
