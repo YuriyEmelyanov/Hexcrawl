@@ -1,0 +1,570 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-crowdfunding-fourthmarches-093232",
+  "status": "completed_public_beta_verification",
+  "game_candidate": {
+    "id": "FOURTHMARCHES-CANDIDATE",
+    "title": "Fourthmarches RPG",
+    "type": "standalone_rpg",
+    "publisher": "Thusili Media LLC",
+    "author": "Adam Christopher Boyd",
+    "language": "en",
+    "engine": "Year Zero Engine SRD; самостоятельная система",
+    "catalogue_checks": [
+      {
+        "path": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+        "blob": "aca91a7d487a31427cf5230867f66ac6e04b857d"
+      },
+      {
+        "path": "agent-work/research/top20-l1/index.json",
+        "blob": "4d91aff4d1587d17cde7fcfa8711a98e40f14ad6"
+      },
+      {
+        "path": "agent-work/market/catalog-pass2-2026-10-28.json",
+        "blob": "7eb865443c55418162f939db83e74131b907b4e4"
+      },
+      {
+        "path": "agent-work/market/catalog-discovery-2026-10-28.json",
+        "blob": "ceb5843cb13cc5fab2c46fd6ef1fe3b29b8b20ce"
+      }
+    ],
+    "market": {
+      "platform": "Kickstarter",
+      "source": "https://www.kickstarter.com/projects/acboyd/fourthmarches-rpg",
+      "from": "2026-07-15",
+      "to": "2026-08-14",
+      "backers": 60,
+      "pledged": 2880,
+      "currency": "USD",
+      "campaign_goal": 2500,
+      "state": "funded",
+      "observed_at": "2026-12-03T09:38:12Z"
+    },
+    "ranking_action": "Research candidate. Подходит для тестов общих механик, пока недостаточно рыночного основания для отдельного режима."
+  },
+  "source_refs": [
+    {
+      "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+      "files": [
+        [
+          "Guide",
+          38,
+          "8bc38f6d49bff86974323ecb2ed5a575d2e94adc98e1fb623aa10cc15c8e78f8"
+        ],
+        [
+          "GM Supplement",
+          31,
+          "49d3fcf4d3420222572a2372c48bce3f3f329d7f1fbfee581e05910f899e6f8c"
+        ],
+        [
+          "Game-Map",
+          1,
+          "b5adac748801a7ba10b9e542dcc600c693d984c4e8c85535a692259ebb10f53c"
+        ]
+      ],
+      "method": "Загрузка первичных PDF с сайта автора, тематическое текстовое чтение и визуальная сверка Game-Map."
+    },
+    {
+      "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart/devlog/1643860/revision-2026-08-28",
+      "editions": [
+        "qs-beta.itch-digital.20260828",
+        "qs-gm-beta.itch-digital.20260828"
+      ]
+    }
+  ],
+  "excluded": [
+    "Развитие, боевые действия, экономика, социальные процедуры и локальный pointcrawl.",
+    "Seedwire — отдельный сценарий линии по пройденным гексам; влияние на параметры персонажей вне текущей проверки. Извлечь при зрелом источнике полной игры.",
+    "Автоматическая генерация карты и радиус видимости соседних гексов не установлены."
+  ],
+  "source_scope": "Тематически просмотрены опубликованные Quickstart Guide, GM Supplement и одна страница Game-Map. Пакет беты относится к конкретной редакции; правила обещанного полного Gamemaster’s Guide не переносились.",
+  "rows": [
+    {
+      "id": "FM-QS-01",
+      "disposition": "keep_L1",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "Guide main-19, main-21; GM Supplement gm-13–14; Game-Map p. 1",
+        "recorded_fact": "Готовая региональная карта приблизительно шесть миль на гекс. Ведущий сверяет метки со своим ключом. Карта и текст различают Hob’s Overlook B10, Gull’s Point D2 и Bone Pyramid E11."
+      },
+      "rule_ids": [
+        "map.physical_hex_scale",
+        "map.reference_labels"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — Guide main-19, main-21; GM Supplement gm-13–14; Game-Map p. 1",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L1",
+        "trigger_or_user_action": "Подготовить стартовый регион с неизменными адресами мест.",
+        "inputs_and_units": {
+          "width_approx_miles": 6,
+          "known": [
+            "B10",
+            "D2"
+          ],
+          "gm_context": [
+            "E11"
+          ]
+        },
+        "product_operation": "Подготовить стартовый регион с неизменными адресами мест.",
+        "expected_output": "Гексы и привязки сохраняются при открытии карты.",
+        "constraints_and_exceptions": [
+          "Ось измерения не определена.",
+          "У E11 подтверждён адрес по книжке ведущего, степень публичности выбирается ведущим.",
+          "Штатный импорт авторской карты требует проверки."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-01-AC01",
+            "given": "На мастере B10, D2, E11; E11 помечен скрытым в тесте.",
+            "when": "Открыть экспорт и отдельно открыть представление игроков.",
+            "expected": "B10 и D2 остаются в исходных гексах; E11 доступен мастеру, в представлении игроков метка скрыта."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.physical_hex_scale",
+          "agent-work/rules/common-rules.json#map.reference_labels"
+        ],
+        "unresolved_parameters": [
+          "Семантика видимости задана в продуктовом примере, не полном воссоздании Quickstart."
+        ]
+      },
+      "related_criterion_ids": [
+        "S06-C04",
+        "S04-C04",
+        "S01-C02",
+        "S01-C04",
+        "S01-C05",
+        "S04-C03"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    },
+    {
+      "id": "FM-QS-02",
+      "disposition": "defer_L2",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "Guide main-22 March; main-24 Seed; main-28 Trailblazer",
+        "recorded_fact": "Марш за четверть дня ограничен одним переходом, два разрешены при особенно открытой местности в каждом гексе. Scavenge ограничивает марш одним гексом. Trailblazer раз за сессию позволяет ещё один переход, отменяет навигационный бросок и даёт возможность подавить случайную встречу."
+      },
+      "rule_ids": [
+        "travel.route_passability",
+        "travel.route_selection",
+        "travel.time_from_speed",
+        "travel.party_position"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — Guide main-22 March; main-24 Seed; main-28 Trailblazer",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L2",
+        "trigger_or_user_action": "Подтвердить соседние шаги и расход четверти дня.",
+        "inputs_and_units": {
+          "base_steps": 1,
+          "open_steps": 2,
+          "unit": "четверть дня",
+          "modifier": "scavenge / Trailblazer при явном выборе"
+        },
+        "product_operation": "Подтвердить соседние шаги и расход четверти дня.",
+        "expected_output": "После подтверждения позиция на последнем допустимом шаге, зарегистрирована одна четверть дня.",
+        "constraints_and_exceptions": [
+          "Ведущий классифицирует открытость.",
+          "Совместное применение Trailblazer и ограничения Scavenge в части приоритета правил не определено."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-02-AC01",
+            "given": "A→B→C, все гексы открыты. Затем независимый сценарий с неоткрытым B.",
+            "when": "Подтвердить марш без модификаторов.",
+            "expected": "В первом сценарии достигается C. Во втором в ту же четверть дня достигнут только B."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#travel.route_passability",
+          "agent-work/rules/common-rules.json#travel.route_selection",
+          "agent-work/rules/common-rules.json#travel.time_from_speed",
+          "agent-work/rules/common-rules.json#travel.party_position"
+        ],
+        "unresolved_parameters": [
+          "Точная классификация всех биомов и комбинации модификаторов."
+        ]
+      },
+      "related_criterion_ids": [
+        "S06-C04",
+        "S06-C03"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    },
+    {
+      "id": "FM-QS-03",
+      "disposition": "defer_L2",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "Guide main-23 Guide; GM Supplement gm-3 Travel Outline, gm-4 Repercussions",
+        "recorded_fact": "Проводник должен лично посетить исходный и целевой гексы. Иначе требуется BEING (survive). Успех обычно допускает переход, помеха может его прервать. При неудаче мастер решает, продвинулся ли отряд. Проводника можно менять каждый гекс."
+      },
+      "rule_ids": [
+        "travel.visit_and_reveal",
+        "travel.actual_vs_intended_route"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — Guide main-23 Guide; GM Supplement gm-3 Travel Outline, gm-4 Repercussions",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L2",
+        "trigger_or_user_action": "Сверить историю текущего проводника и разрешить мастеру подтвердить исход шага.",
+        "inputs_and_units": {
+          "guide_id": "персонаж",
+          "from": "A",
+          "to": "B",
+          "visited_personal": "множество гексов",
+          "choice_of_result": "решение ведущего"
+        },
+        "product_operation": "Сверить историю текущего проводника и разрешить мастеру подтвердить исход шага.",
+        "expected_output": "В истории движения фиксируется подтверждённая позиция. Гексы, открытые другими персонажами, не освобождают данного проводника от проверки.",
+        "constraints_and_exceptions": [
+          "Проводник и дозорный разные.",
+          "Неудача не означает обязательного смещения или остановки."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-03-AC01",
+            "given": "P посетил A и B; Q посетил только A. Для Q ведущий после неудачи выбрал остановку.",
+            "when": "Выполнить два независимых перехода A→B.",
+            "expected": "С P проверка не запрашивается и отряд может войти в B. С Q запросить проверку, затем оставить A при подтверждённой остановке."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#travel.visit_and_reveal",
+          "agent-work/rules/common-rules.json#travel.actual_vs_intended_route"
+        ],
+        "unresolved_parameters": []
+      },
+      "related_criterion_ids": [
+        "S06-C04",
+        "S06-C05",
+        "S06-C03"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    },
+    {
+      "id": "FM-QS-04",
+      "disposition": "defer_L2",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "Guide main-23 Watch; GM Supplement gm-3 Travel Outline, gm-5 Random Encounter",
+        "recorded_fact": "Когда есть что заметить, назначенный дозорный обычно проверяет BEING (observe). Штатный темп таблицы — один бросок за четверть дня и максимум два за полный день в Quickstart. Обнаружение может позволить избежать встречи или подготовиться."
+      },
+      "rule_ids": [
+        "travel.elapsed_time",
+        "travel.visit_and_reveal"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — Guide main-23 Watch; GM Supplement gm-3 Travel Outline, gm-5 Random Encounter",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L2",
+        "trigger_or_user_action": "Дать мастеру отмечать проверку дозора и применить дневной лимит проверок встречи.",
+        "inputs_and_units": {
+          "day": "от рассвета до рассвета",
+          "quarter_day": "четверть дня",
+          "max_daily_random_checks": 2,
+          "watcher": "персонаж, отличный от проводника"
+        },
+        "product_operation": "Дать мастеру отмечать проверку дозора и применить дневной лимит проверок встречи.",
+        "expected_output": "После двух проверок в том же полном дне третья автоматическая проверка не предлагается.",
+        "constraints_and_exceptions": [
+          "В отсутствии события проверка наблюдения не нужна.",
+          "Книга не задаёт фиксированные четверти дня для двух проверок."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-04-AC01",
+            "given": "В журнале текущего дня две проверки. Мастер начинает третью четверть дня без особого события.",
+            "when": "Продвинуть время и открыть блок дозора.",
+            "expected": "Третью проверку случайной встречи не назначить автоматически. Пустая четверть дня не требует observe."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#travel.elapsed_time",
+          "agent-work/rules/common-rules.json#travel.visit_and_reveal"
+        ],
+        "unresolved_parameters": [
+          "Для d66 встречи диапазоны на gm-5 читаются как таблица, но точную команду реализации в данном сценарии не добавляли."
+        ]
+      },
+      "related_criterion_ids": [
+        "S06-C04",
+        "S06-C03",
+        "S06-C05"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    },
+    {
+      "id": "FM-QS-05",
+      "disposition": "defer_L2",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "Guide main-25 Survey",
+        "recorded_fact": "Обследование занимает четверть дня. После успеха ведущий раскрывает наиболее интересную ещё неизвестную особенность, соответствующую выбранному подходу."
+      },
+      "rule_ids": [
+        "travel.elapsed_time",
+        "travel.visit_and_reveal",
+        "travel.reconnaissance_cost"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — Guide main-25 Survey",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L2",
+        "trigger_or_user_action": "Сохранить затраченную четверть дня и раскрытие выбранного места в гексе.",
+        "inputs_and_units": {
+          "hex": "H",
+          "effort_quarter_days": 1,
+          "approach": "заявление игроков",
+          "matched_unknown": "указанный мастером объект"
+        },
+        "product_operation": "Сохранить затраченную четверть дня и раскрытие выбранного места в гексе.",
+        "expected_output": "Затрачена четверть дня. Открыто выбранное подходящее место, другие остаются в прежнем состоянии.",
+        "constraints_and_exceptions": [
+          "Разрешено повторять обследование.",
+          "Раскрытие не определяется автоматически только по биому."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-05-AC01",
+            "given": "В H скрыты руина и источник. Подход связан с руиной, бросок успешен.",
+            "when": "Ведущий раскрывает руину.",
+            "expected": "Руина раскрыта, источник остаётся скрытым; время +1 четверть дня."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#travel.elapsed_time",
+          "agent-work/rules/common-rules.json#travel.visit_and_reveal",
+          "agent-work/rules/common-rules.json#travel.reconnaissance_cost"
+        ],
+        "unresolved_parameters": []
+      },
+      "related_criterion_ids": [
+        "S06-C04",
+        "S06-C03",
+        "S06-C05"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    },
+    {
+      "id": "FM-QS-06",
+      "disposition": "defer_L2",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "Guide main-21 The Hex; main-23 Watch; main-25 Survey",
+        "recorded_fact": "В центре плоского открытого гекса при ясной погоде обычно видно большую часть самого гекса. Дистанция раскрытия соседних гексов не задана этим правилом."
+      },
+      "rule_ids": [
+        "travel.line_of_sight_reveal",
+        "travel.visit_and_reveal"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — Guide main-21 The Hex; main-23 Watch; main-25 Survey",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L2",
+        "trigger_or_user_action": "Сохранить явное решение ведущего о том, что видно из текущего гекса.",
+        "inputs_and_units": {
+          "weather": "ясно",
+          "ground": "открыто и плоско",
+          "position": "центр гекса",
+          "reveal": "выбор мастера"
+        },
+        "product_operation": "Сохранить явное решение ведущего о том, что видно из текущего гекса.",
+        "expected_output": "Отражается выбранный видимый объект внутри текущего гекса.",
+        "constraints_and_exceptions": [
+          "Условие качественное.",
+          "Прохождение, видимая область и обнаружение скрытых POI — различные события."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-06-AC01",
+            "given": "Отряд в центре A, мастер указал открытый ориентир. B — соседний гекс.",
+            "when": "Применить явное раскрытие ориентира.",
+            "expected": "Ориентир виден; B не получает автоматический статус посещённого или раскрытого."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#travel.line_of_sight_reveal",
+          "agent-work/rules/common-rules.json#travel.visit_and_reveal"
+        ],
+        "unresolved_parameters": [
+          "Радиус соседних гексов и числовая формула видимости не определены."
+        ]
+      },
+      "related_criterion_ids": [
+        "S06-C04",
+        "S06-C05"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    },
+    {
+      "id": "FM-QS-07",
+      "disposition": "defer_L2",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "Guide main-23 Camp; GM Supplement gm-8 Campsite",
+        "recorded_fact": "Подходящий уже найденный лагерь можно использовать повторно. При обнаружении готового места из таблицы не требуется тратить четверть дня на подготовку."
+      },
+      "rule_ids": [
+        "travel.elapsed_time",
+        "travel.visit_and_reveal"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — Guide main-23 Camp; GM Supplement gm-8 Campsite",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L2",
+        "trigger_or_user_action": "Отметить готовую стоянку в гексе и повторно выбрать её при возврате.",
+        "inputs_and_units": {
+          "hex": "H",
+          "camp_status": "готовый",
+          "setup_cost_quarter_days": 0
+        },
+        "product_operation": "Отметить готовую стоянку в гексе и повторно выбрать её при возврате.",
+        "expected_output": "На H сохраняется адрес стоянки. Повторное использование известного пригодного места не добавляет время на поиск.",
+        "constraints_and_exceptions": [
+          "Обычный поиск места и подготовка могут занять четверть дня.",
+          "Изменение обстоятельств проверяет ведущий."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-07-AC01",
+            "given": "Ведущий обнаружил готовый лагерь в H, затем отряд повторно пришёл в H без изменений местности.",
+            "when": "Выбрать ту же стоянку.",
+            "expected": "Стоянка остаётся у H; два одинаковых POI не возникают; дополнительный поиск не начислен."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#travel.elapsed_time",
+          "agent-work/rules/common-rules.json#travel.visit_and_reveal"
+        ],
+        "unresolved_parameters": []
+      },
+      "related_criterion_ids": [
+        "S06-C04",
+        "S06-C03",
+        "S06-C05"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    },
+    {
+      "id": "FM-QS-08",
+      "disposition": "keep_L1",
+      "source": {
+        "access_level": "public_publisher_pdf",
+        "edition": "Quickstart itch-Beta, 2026-08-28",
+        "url": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart",
+        "locator": "GM Supplement gm-5–11 Ecology & Tables, gm-13–14 Gull’s Point; Guide main-25 Locale Encounters",
+        "recorded_fact": "Таблица встреч и описание мест поддерживают подготовку ключа существующего региона. D2 содержит Gull’s Point, внутри которого локальная сцена организована точками. Поддержка автоматической генерации региона не доказана."
+      },
+      "rule_ids": [
+        "map.reference_labels"
+      ],
+      "implementation": {
+        "status": "unknown",
+        "examined_reference_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "scope": "Нативный сценарий на SHA не воспроизводился. Связь с общим правилом означает возможность проверки."
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://thusilimedia.itch.io/fourthmarches-rpg-quickstart — GM Supplement gm-5–11 Ecology & Tables, gm-13–14 Gull’s Point; Guide main-25 Locale Encounters",
+        "normative_kind": "source_rule_with_product_acceptance_example",
+        "applicability": "Сценарий путешествия или подготовки региональной карты Fourthmarches Quickstart.",
+        "layer": "L1",
+        "trigger_or_user_action": "Привязать региональную карточку места и локальный материал к адресу D2.",
+        "inputs_and_units": {
+          "hex": "D2",
+          "place_kind": "опорный объект",
+          "local_reference": "ссылка на отдельный локальный ключ"
+        },
+        "product_operation": "Привязать региональную карточку места и локальный материал к адресу D2.",
+        "expected_output": "Повторное открытие сохраняет POI D2 и связь с локальным материалом.",
+        "constraints_and_exceptions": [
+          "Схема комнат остаётся отдельным материалом.",
+          "Встреча не превращается автоматически в постоянное место."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "FM-QS-08-AC01",
+            "given": "Регион содержит D2 и E11, локальный ключ прикреплён только к D2.",
+            "when": "Сохранить и открыть карту.",
+            "expected": "D2 открывает правильный локальный ключ, E11 отдельный. Нет новых гексов или POI от самого импорта ссылки."
+          }
+        ],
+        "source_vs_product_interpretation": "Числа и условия взяты из источника. Имена тестовых гексов, способ хранения и интерфейс являются примерами приёмки.",
+        "canonical_rule_refs": [
+          "agent-work/rules/common-rules.json#map.reference_labels"
+        ],
+        "unresolved_parameters": []
+      },
+      "related_criterion_ids": [
+        "S04-C03"
+      ],
+      "binding_status": "candidate_only_no_registered_binding"
+    }
+  ]
+}
