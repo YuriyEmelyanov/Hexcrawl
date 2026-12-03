@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-03T19:20:00Z",
+  "as_of": "2026-12-03T23:43:59Z",
   "target": 200,
-  "confirmed": 308,
+  "confirmed": 309,
   "remaining": 0,
   "direct": 186,
-  "partial": 122,
-  "also_L2": 114,
+  "partial": 123,
+  "also_L2": 115,
   "with_popularity_observation": 198,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -12065,6 +12065,51 @@
       },
       "evidence_limits": "Проверены описание и иллюстрация издателя, а также ссылка на выпуск. Выполнение кода не проверялось. Связь со статьями и экспорт PNG/PDF описаны, собственная сетевая сессия VTT и ведение партии не подтверждены. По README издателя карты и иллюстрации для личного использования.",
       "dedup_basis": "Совпадают домен errator.app, имя продукта и ссылка на релизы GitHub maximian11/Errator. Версии для Windows и Linux считаются одним продуктом."
+    },
+    {
+      "id": "augur-nexus",
+      "name": "Augur: Nexus",
+      "aliases": [
+        "Augur Nexus",
+        "Nexus for Foundry"
+      ],
+      "project_dedup_key": "foundry:augur-nexus",
+      "publisher": "Augur Studios",
+      "url": "https://foundryvtt.com/packages/augur-nexus",
+      "sources": [
+        "https://foundryvtt.com/packages/augur-nexus",
+        "https://www.reddit.com/r/FoundryVTT/comments/1so04zz/system_agnostic_augur_nexus_a_free_module_for/",
+        "https://www.reddit.com/r/FoundryVTT/comments/1so04zz/_/ogzvdg2/"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "Поставить точку Site на гексе существующей карты, назвать её и связать с локальной картой либо сценой места.",
+      "l2_action": "Открывать привязанную сцену из метки региона и управлять видимостью места для игроков внутри Foundry.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-03",
+      "popularity": null,
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "functional_module",
+        "campaign_management"
+      ],
+      "platforms": [
+        "Foundry VTT"
+      ],
+      "access_level": "public_primary_description_and_first_person_use",
+      "digital_review": {
+        "date": "2026-12-03",
+        "source": "https://foundryvtt.com/packages/augur-nexus",
+        "locator": "Sites; Faster Map Interaction; Player-Safe Connections",
+        "decision": "keep_L1",
+        "basis": "Издатель описывает размещение Site на карте, выбор имени и связи со сценой. В открытой ветке мастер документирует применение модуля при подготовке регионального гекскроула вместе с Hexlands."
+      },
+      "evidence_limits": "Модуль наполняет существующую гекс-карту точками и связями. Генерация геометрии и биомов выполняется другими инструментами, включая Hexlands. Совместная игра использует Foundry. Отдельный сервер сессий или экспорт в другую VTT в прочитанном источнике не установлены.",
+      "dedup_basis": "Отдельный пакет Foundry augur-nexus и собственная страница издателя. Ссылки на него из карточки Augur: Fantasy описывают зависимость. Hexlands, Fantasy и Sci-Fi — отдельные пакеты с отдельными операциями."
     }
   ],
   "pending_verification": [],
