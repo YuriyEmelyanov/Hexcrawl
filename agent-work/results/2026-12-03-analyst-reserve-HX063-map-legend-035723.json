@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-063",
+  "source_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "source": {
+    "map": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/test/fixtures/classic-six-regions-seed42.json",
+    "display": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/docs/poi-display.md",
+    "export": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e8aa93e910e1d32c7e7902338956e34d4b4cbf0b/docs/map-navigation.md"
+  },
+  "fixture": {
+    "seed": 42,
+    "region_count": 6,
+    "river_count": 4,
+    "road_styles": [
+      "road",
+      "trail"
+    ],
+    "bridge_key": "1:0,0|0,1:1",
+    "river": "Эйра",
+    "lake": "Данмир",
+    "settlement": "Дирксбург"
+  },
+  "acceptance_ids": [
+    "LEGEND-RSV-AC01",
+    "LEGEND-RSV-AC02"
+  ],
+  "observed_method": "Tracked fixture and current export documentation inspection.",
+  "open_scope": [
+    "Формат выгрузки, состав и расположение легенды."
+  ],
+  "status": "reserve_draft_saved",
+  "score_forecast": "unknown",
+  "implementation_authorized": false,
+  "run_id": "2026-12-03-analyst-reserve-HX063-map-legend-035723",
+  "role": "business_analyst",
+  "draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
+  "verification_ref": "agent-work/evidence/HX-BL-063/2026-12-03-export-legend-control.json",
+  "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json",
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "programmer",
+    "step": "После CI на 6737680 перенести целую попытку подготовки региона, включая биом, реки, дороги и итоговый документ, за границу App. Затем подтвердить прямой запуск полной команды по CORE02-AC01–AC05.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-land-attempt-035723-continue.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T04:19:09.922Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T04:19:58.365Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-03T04:20:03.101Z"
+}
