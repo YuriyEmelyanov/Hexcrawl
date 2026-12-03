@@ -1,6 +1,7 @@
 // Type-only bridge to the legacy biome and river rule wiring. Node never
 // loads the editor when it imports the construction command.
 import type { RegionAttemptRules } from './App.tsx';
+import { createClassicRegionRules } from './classicRegionRules.ts';
 import type { createGenerationLogger } from './generationDiagnostics.ts';
 import { MAX_REGION_ATTEMPTS } from './generationDiagnostics.ts';
 import { assignPointsOfInterestForTract, excludeWaterFromGeneratedLandPoi, assignPoiKindsForRegion } from './regionPoi.ts';
@@ -19,6 +20,8 @@ import { modeRegionSize } from './modes/regionSize.ts';
 import { initialMythicPoints } from './modes/pointsOfInterest.ts';
 import { pairKey } from './modes/obstacles.ts';
 import { validateRiverNetwork } from './riverModel/core.ts';
+import { prepareSeaIdentity } from './seaIdentity.ts';
+import { reconcilePoiMetadata } from './poiDiscovery.ts';
 import { cloneGenerationState, streamsFor, type GenerationState } from './worldRandom.ts';
 import type { GenerationMode } from './modes/kingdoms.ts';
 import type { ToponymRegistry } from './toponyms.ts';
@@ -983,4 +986,32 @@ export function createRegionCommand<Prepared = never>(
   }
 
   return { buildRegion, buildTract };
+}
+
+// Use the same construction transaction in a worker or Node process without
+// loading the React editor. Publishing the proposed snapshot is up to the caller.
+export function createClassicRegionCommand(
+  progress: RegionTrialProgress, log: RegionConstructionLog
+) {
+  const command = createRegionCommand(createClassicRegionRules(log), progress, log);
+  function buildRegion(input: Parameters<typeof command.buildRegion>[0]) {
+    const outcome = command.buildRegion(input);
+    if (!outcome.success) return outcome;
+
+    const { proposal } = outcome;
+    const sea = prepareSeaIdentity(input.accepted, proposal.map.hexTerrainByKey);
+    if (sea.unresolved.length) return { success: false as const, reason: 'sea_name_choice' };
+    if (sea.removedSeaIds.some(id => proposal.map.editorNames[`sea:${id}`])) {
+      return { success: false as const, reason: 'authored_name_loss' };
+    }
+    return {
+      ...outcome,
+      proposal: {
+        ...proposal,
+        map: reconcilePoiMetadata(input.accepted, { ...proposal.map, seas: sea.seas, nextSeaId: sea.nextSeaId })
+      }
+    };
+  }
+
+  return { buildRegion };
 }

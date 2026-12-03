@@ -41,7 +41,7 @@ import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
-import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
+import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
 import {ends, roundedRoutes, svgPoints} from './routeBends';
@@ -1714,43 +1714,6 @@ function scopedGeometryBoundary(map:OneMileDocumentMap,state:Detail1State){
  // This outward envelope changes no road/rail width or physical calibration.
  return prepareGeometryRefinementBoundary({...refinementSourceInput(map,state,refinement.riverPlan),widths,lakeInputs:geometryLakeInputs(map,state.grid.origin),roadPaddingMiles:detailSourcePixelToWorld({x:14,y:0}).x},refinement);
 }
-function reconcilePoiMetadata(before: MapSnapshot, after: MapSnapshot, moves: ReadonlyMap<string,string|null> = new Map(), creationMode?: GenerationMode): MapSnapshot {
-  const previous = poiNameLocators(before);
-  const live = poiNameLocators(after);
-  const values: DiscoveryMap = {};
-  const sourceIds: Record<string,string> = {};
-  const moved = new Map([...moves].map(([from,to]) => [to, from]));
-  const regions = new Map(after.regions.map(region => [region.id, region]));
-  for (const owner of live) {
-    const source = moved.get(owner) ?? owner;
-    const identity = previous.has(source) ? before.vttPoiSourceIds?.[source] : undefined;
-    if (identity) sourceIds[owner] = identity;
-    else if (!previous.has(source) && creationMode !== undefined && typeof crypto.randomUUID === 'function') {
-      sourceIds[owner] = crypto.randomUUID();
-    }
-    const existing = source === owner ? after.poiDiscovery?.[owner] : before.poiDiscovery?.[source];
-    if (existing) values[owner] = existing;
-    else if (!previous.has(source)) {
-      const [prefix, id, cell] = owner.split(':');
-      const region = prefix === 'waterPoi' ? undefined : regions.get(Number(id));
-      // Manual edits follow the active profile even inside imported regions.
-      // Other transitions may reconcile places from several region profiles.
-      if (creationMode === 'mythic') continue;
-      if (creationMode === undefined) {
-        const origin = prefix === 'waterPoi' ? after.regions.find(r => r.hexes.some(h => hexKey(h) === id)) : region;
-        if (origin?.generationMode === 'mythic' || (!origin && after.regions.every(r => r.generationMode === 'mythic'))) continue;
-      }
-      const kind = prefix === 'waterPoi' ? 'water:' + after.waterPoiByKey.get(id)
-        : region && hasCentralPoi(region) && hexKey(region.centerHex) === cell ? region.centralPoiKind
-        : region?.pointOfInterestKinds?.[cell];
-      values[owner] = assignDiscovery(kind ?? 'none', after.generation.masterSeed, owner);
-    }
-  }
-  const discovery = after.poiDiscovery || Object.keys(values).length ? {poiDiscovery:values} : {};
-  const identities = after.vttPoiSourceIds || Object.keys(sourceIds).length ? {vttPoiSourceIds:sourceIds} : {};
-  return {...after, ...discovery, ...identities};
-}
-
 function crowsLandPoiKinds(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>) {
   const live = poiNameLocators({ regions: map.regions, waterPoiByKey: new Map() });
   const byId = new Map(map.regions.map(region => [String(region.id), region]));
