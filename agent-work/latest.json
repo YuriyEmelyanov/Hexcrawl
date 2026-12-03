@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить HX064-REV-ROAD-EXIT и HX064-REV-COUNTER-LIMIT в PR №531. Сохранить сухой выход старой дороги и валидные счётчики до транзакции. Повторить оба воспроизведения и положительный компактный/островной контроль на новом SHA, затем передать на повторную независимую приёмку.",
+  "next_step": "После успешного Check независимо повторить два исправленных воспроизведения на 3e09348, затем сверить COAST-AC01–05, исходный компактный ход и островной контроль.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T08:04:52.596Z",
+      "checked_at": "2026-12-03T08:58:04.817Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T08:36:37.436Z",
+      "checked_at": "2026-12-03T09:04:13.654Z",
       "is_enabled": true,
       "error": null
     },
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-compactness-080435.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX064-safe-coast-085750.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-compactness-080435-fix.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-safe-coast-085750-review.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -23425,81 +23425,38 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-03T08:04:35Z",
+    "started_at": "2026-12-03T08:57:50Z",
     "stages": [
       {
-        "task_id": "HX-BL-070",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX070-region-features-080435.json",
-        "result_sha": "baec9c2f0f6e2d54ea1b566cb89424f973b44f5f"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX071-river-connections-080435.json",
-        "result_sha": "e8d04b9c5c91c285343b92ef3944bb3175d9a00f"
-      },
-      {
-        "task_id": "HX-BL-068",
-        "role": "programmer",
-        "result_ref": "agent-work/results/2026-12-03-programmer-HX068-great-lake-first-080435.json",
-        "result_sha": "7b752e53e9d8032b9c6dae5ecd9415f91142846b"
-      },
-      {
         "task_id": "HX-BL-064",
-        "role": "reviewer",
-        "result_ref": "agent-work/results/2026-12-03-reviewer-HX064-coastal-compactness-080435.json",
-        "result_sha": "eb792d46330110a1e4d6b7df5018be09ddfe12ec"
+        "role": "programmer",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX064-safe-coast-085750.json",
+        "result_sha": "3eee9bc667e3464e87cdf69f0f1ec1442f3b21bc"
       }
     ],
     "next": {
       "task_id": "HX-BL-064",
-      "role": "programmer",
-      "step": "Исправить HX064-REV-ROAD-EXIT и HX064-REV-COUNTER-LIMIT в PR №531. Сохранить сухой выход старой дороги и валидные счётчики до транзакции. Повторить оба воспроизведения и положительный компактный/островной контроль на новом SHA, затем передать на повторную независимую приёмку.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-compactness-080435-fix.json"
+      "role": "reviewer",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-safe-coast-085750-review.json",
+      "step": "После успешного Check независимо повторить два исправленных воспроизведения на 3e09348, затем сверить COAST-AC01–05, исходный компактный ход и островной контроль.",
+      "waiting_on": [
+        "exact_github_check"
+      ]
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T08:04:52.596Z",
+        "checked_at": "2026-12-03T08:58:04.817Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T08:36:37.436Z",
+        "checked_at": "2026-12-03T09:04:13.654Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
-    },
-    "completed_at": "2026-12-03T08:36:38.678Z",
-    "status": "completed_available_stages",
-    "completion": {
-      "next_stage_left_in_queue": true,
-      "reason": "insufficient_time_for_next_programmer_stage",
-      "threshold_ms": 1800000,
-      "remaining_ms": 1676322,
-      "checked_at": "2026-12-03T08:36:38.678Z",
-      "observed_ci": [
-        {
-          "pr": 529,
-          "head_sha": "48434a22e025029dde9ccec1ac1d78b63864b148",
-          "github_check": "workflow_not_visible"
-        },
-        {
-          "pr": 530,
-          "head_sha": "78e9856307725c1ac2dac96d06b8d9e46a0a621c",
-          "github_check": "completed",
-          "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47065613984"
-        },
-        {
-          "pr": 532,
-          "head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
-          "github_check": "in_progress",
-          "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47066798481"
-        }
-      ]
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -23910,25 +23867,5 @@
     "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47055488923",
     "next_role": "reviewer",
     "release_authorized": false
-  },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-064",
-    "role": "programmer",
-    "run_id": "2026-12-03-programmer-HX064-safe-coast-085750",
-    "stage_id": "MARINE-F1-acceptance",
-    "branch": "agent/hx064-coastal-growth-f1",
-    "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-    "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
-    "pr": 531,
-    "scope": "Защитить продолжение старых дорог и проверять идентификаторы морской карты до записи операции.",
-    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX064-coastal-compactness-080435-fix.json",
-    "generation": 1925,
-    "claim_ref": "agent-work/claims/2026-12-03-programmer-HX064-safe-coast-085750.json",
-    "started_at": "2026-12-03T08:59:09.154Z",
-    "acquired_at": "2026-12-03T08:59:09.154Z",
-    "heartbeat_at": "2026-12-03T08:59:09.154Z",
-    "dispatch_started_at": "2026-12-03T08:57:50Z",
-    "status": "active",
-    "execution_running": true
   }
 }
