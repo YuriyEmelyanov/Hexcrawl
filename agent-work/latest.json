@@ -65,7 +65,7 @@
   "spec_version": "F3.1",
   "result_path": "agent-work/results/2026-12-02-reviewer-HX078-F31-956049f.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После CI на 4cf74d8 вынести оркестрацию присоединения прежних русел к новому региону и подтвердить её прямой вызов. Затем повторно сверить интеграцию с №529.",
+  "next_step": "Реализовать прибрежный рост Classic по F1. Первый проход на береговой карте seed 42 — морской клик (2,3) и сухопутный клик (4,1), затем острова, водные POI и сохранение.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -155,16 +155,16 @@
     }
   },
   "score_update_status": "completed",
-  "score_update_task_id": "HX-BL-078",
-  "score_update_release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "score_update_task_id": "HX-BL-069",
+  "score_update_release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
   "score_process_decision_ref": "owner-decision-2026-10-24-score-responsibilities",
   "role_selection_reason": "Приоритетная задача после исправления потери отдельных мастерских записей.",
-  "score_update_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-  "score_update_completed_at": "2026-12-02T21:05:55.386Z",
-  "score_update_delta": 0,
+  "score_update_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
+  "score_update_completed_at": "2026-12-03T05:45:38.864Z",
+  "score_update_delta": 2.074074074074074,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-071",
+  "next_task_id": "HX-BL-064",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "terrain_awaiting_owner_release",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -172,12 +172,12 @@
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-03T05:26:02.977Z",
+      "checked_at": "2026-12-03T05:40:51.002Z",
       "is_enabled": true,
       "error": null
     },
     "end": {
-      "checked_at": "2026-12-03T05:30:01.618Z",
+      "checked_at": "2026-12-03T05:45:35.599Z",
       "is_enabled": true,
       "error": null
     },
@@ -1397,7 +1397,7 @@
   "historical_confirmed_points": 193.75,
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
-  "score_update_awarded_points": 0,
+  "score_update_awarded_points": 2.074074074074074,
   "handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-detached-records-956049f.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
@@ -2496,7 +2496,7 @@
     "manifest_ref": "agent-work/evidence/PR496-finish-f677629/ui-manifest.json",
     "head_sha": "f677629c4c1c3a84656ad88a6e118c56da3c7eb3"
   },
-  "score_update_stage_id": "VTT-TERRAIN",
+  "score_update_stage_id": "PR528-score-review",
   "previous_owner_pause": {
     "decision_ref": "owner-decision-2026-10-30-team-pause",
     "active": false,
@@ -5973,7 +5973,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-prepare-water-050133.json",
+  "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7817,7 +7817,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-new-channel-050133-continue.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-coastal-growth-F1-programmer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8221,7 +8221,7 @@
     "historical_task_accounting_only": true,
     "backlog_restored": false
   },
-  "last_completed_release_score_task": "HX-BL-073",
+  "last_completed_release_score_task": "HX-BL-069",
   "completed_release_claim": "agent-work/claims/2026-11-10-manual-programmer-release-PR499.json",
   "latest_DETAIL1_compatibility": {
     "run_id": "2026-11-10T0600-programmer-HX-BL-051-compatibility",
@@ -11188,7 +11188,7 @@
     "result_ref": "agent-work/results/2026-11-14T0157-programmer-ONE-MILE1-GEO2.json",
     "status": "checkpoint_saved_GEO2_river_candidate_in_progress"
   },
-  "product_score_changed": false,
+  "product_score_changed": true,
   "ui_actual_pending_for_full_GEO2": true,
   "previous_primary_before_GEO2_terminal_ports": {
     "run_id": "2026-11-14T0304-programmer-ONE-MILE1-GEO2",
@@ -15929,7 +15929,7 @@
   },
   "score_update_owner": "reviewer_after_verified_publication",
   "level_scores": {
-    "L1": 212.79061577987846,
+    "L1": 214.86468985395254,
     "L2": null,
     "L3": null
   },
@@ -17177,9 +17177,9 @@
     "execution_running": false,
     "completed_at": "2026-11-25T15:08:38Z"
   },
-  "score_update_pr": 527,
-  "score_update_level": "L2",
-  "score_update_level_points": null,
+  "score_update_pr": 528,
+  "score_update_level": "L1",
+  "score_update_level_points": 214.86468985395254,
   "published_score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-guest-review-793265e/score-assessment.json",
   "current_review_preliminary_score_delta": null,
   "current_task_has_product_pr": true,
@@ -17586,7 +17586,7 @@
     "next_step": "Ожидается утверждение владельцем задачи HX-BL-074 — ручное восстановление одного короткого рукава дельты в Classic.",
     "implementation_authorized": false
   },
-  "release_score_assessment_ref": "agent-work/evidence/HX-BL-077/release-3d85da6/score-assessment.json",
+  "release_score_assessment_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-assessment.json",
   "interview_decisions_ref": "agent-work/interviews/HX-BL-074/MANUAL-DELTA/decisions.json",
   "latest_HX_BL_074_interview": {
     "task_id": "HX-BL-074",
@@ -23287,7 +23287,7 @@
     "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-room-smoke.json",
     "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-score-PR522-523.json"
   },
-  "score_update_assessment_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-assessment.json",
+  "score_update_assessment_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-assessment.json",
   "latest_vtt_release_score_events": [
     {
       "pr": 522,
@@ -23460,23 +23460,48 @@
         "role": "programmer",
         "result_ref": "agent-work/results/2026-12-03-programmer-HX070-prepare-water-050133.json",
         "result_sha": "998899ef76da4e66c9c0601645391af8f8e99794"
+      },
+      {
+        "task_id": "HX-BL-071",
+        "role": "programmer",
+        "status": "isolated_checkpoint",
+        "result_ref": "agent-work/results/2026-12-03-programmer-HX071-browser-cycle-050133-checkpoint.json",
+        "result_sha": "d65e397b11e9c30835df19e59707ea0e6e6dc62b"
+      },
+      {
+        "task_id": "HX-BL-069",
+        "role": "reviewer",
+        "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
+        "result_sha": "80bd40bc60552b1541fcb86b414cf59f0bf0b743"
       }
     ],
     "next": {
-      "task_id": "HX-BL-071",
+      "task_id": "HX-BL-064",
       "role": "programmer",
-      "step": "После CI на 4cf74d8 вынести оркестрацию присоединения прежних русел к новому региону и подтвердить её прямой вызов. Затем повторно сверить интеграцию с №529.",
-      "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-new-channel-050133-continue.json"
+      "step": "Реализовать прибрежный рост Classic по F1. Первый проход на береговой карте seed 42 — морской клик (2,3) и сухопутный клик (4,1), затем острова, водные POI и сохранение.",
+      "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-coastal-growth-F1-programmer.json",
+      "status": "queued",
+      "time_gate": {
+        "remaining_ms": 943424,
+        "required_more_than_minutes": 30,
+        "outcome": "deferred_insufficient_time"
+      },
+      "blocking_ownership": "Не завершена сверка несогласованной записи слота HX-BL-071.",
+      "other_followup": {
+        "task_id": "HX-BL-071",
+        "step": "Применить и проверить изолированное исправление RIV-016 после сверки владения.",
+        "checkpoint_ref": "agent-work/results/2026-12-03-programmer-HX071-browser-cycle-050133-checkpoint.json"
+      }
     },
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-03T05:26:02.977Z",
+        "checked_at": "2026-12-03T05:40:51.002Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-03T05:30:01.618Z",
+        "checked_at": "2026-12-03T05:45:35.599Z",
         "is_enabled": true,
         "error": null
       },
@@ -23736,26 +23761,6 @@
     "verification_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR527-production-recheck.json",
     "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
   },
-  "active_dispatch_stage": {
-    "task_id": "HX-BL-069",
-    "role": "reviewer",
-    "stage_id": "PR528-score-review",
-    "stage": "Сверка опубликованного пакета и фиксация 1.3-rc8",
-    "run_id": "2026-12-03-reviewer-HX069-PR528-score-050133",
-    "branch": "main",
-    "base_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
-    "head_sha": "91a2457dc9d774c983f520dad241848fd8693268",
-    "pr": 528,
-    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-publish-PR528-score-review.json",
-    "why": "В ходе запуска появился подтверждённый опубликованный пакет с предварительной оценкой. Роль проверяющего готова; слот разработчика этому этапу не нужен.",
-    "generation": 1821,
-    "dispatch_started_at": "2026-12-03T05:01:33Z",
-    "acquired_at": "2026-12-03T05:40:57.488Z",
-    "heartbeat_at": "2026-12-03T05:40:57.488Z",
-    "claim_ref": "agent-work/claims/2026-12-03-reviewer-HX069-PR528-score-050133.json",
-    "status": "active",
-    "execution_running": true
-  },
   "latest_PR528_publication": {
     "pr": 528,
     "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
@@ -23774,5 +23779,123 @@
     "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
     "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-coastal-growth-F1-programmer.json",
     "completed_at": "2026-12-03T05:38:19.764Z"
+  },
+  "latest_PR528_score": {
+    "task_id": "HX-BL-069",
+    "stage_id": "CLASSIC-REROLL-F1",
+    "pr": 528,
+    "model_version": "1.3-rc8",
+    "level": "L1",
+    "status": "completed",
+    "score_update_status": "completed",
+    "verified_by": "reviewer",
+    "verified_at": "2026-12-03T05:45:38.864Z",
+    "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+    "release_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "release_tree_sha": "a3e6aebd343e1988244963ad4dce33137bcebd24",
+    "site_source_sha": "7dabacfce609feb96aedfd53f3c35921786c34da",
+    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ba018b5d4f508191bb3deee88858509c",
+    "site_version_number": 7,
+    "site_deployment_id": "appgdep_6b10ff6a36588191aba0d9ff40808078",
+    "published_at": "2026-12-03T05:34:46.434815+00:00",
+    "publication_ref": "https://app.hexcrawl.ru/",
+    "provider_archive_hash": "sha256:2b6a8ecdc3b22633ccdbd8169c6302076b52407717909c939574eff18f0d34ea",
+    "provider_archive_file_count": 209,
+    "prior_acceptance_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
+    "publication_evidence_ref": "agent-work/evidence/HX-BL-069/review/3a76110/production.json",
+    "verification_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json",
+    "assessment_ref": "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-assessment.json",
+    "result_ref": "agent-work/results/2026-12-03-reviewer-HX069-PR528-score-050133.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+    "level_totals": {
+      "L1": {
+        "before": 212.79061577987846,
+        "after": 214.86468985395254,
+        "delta": 2.074074074074074
+      },
+      "L2": {
+        "before": null,
+        "after": null,
+        "delta": null
+      },
+      "L3": {
+        "before": null,
+        "after": null,
+        "delta": null
+      }
+    },
+    "l1_before": 212.79061577987846,
+    "l1_after": 214.86468985395254,
+    "delta": 2.074074074074074,
+    "confirmed_increment": 2.074074074074074,
+    "criterion_ids": [
+      "S02-C01",
+      "S03-C02"
+    ],
+    "criteria": [
+      {
+        "criterion_id": "S02-C01",
+        "row_id": "SEED-07",
+        "level": "L1",
+        "grade_before": "unsupported",
+        "grade_after": "complete",
+        "points_before": 0,
+        "points_after": 10,
+        "max_points": 10,
+        "delta": 1.4814814814814814,
+        "l1_delta": 1.4814814814814814,
+        "source_ref": "agent-work/score/rules/S02-C01.md",
+        "evidence": [
+          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+          "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+        ],
+        "before": {
+          "grade": "unsupported",
+          "points": 13.333333333333332,
+          "accepted_weight": 27
+        },
+        "after": {
+          "grade": "complete",
+          "points": 14.814814814814813,
+          "accepted_weight": 30
+        },
+        "row_delta": 10,
+        "maximum_weight": 30,
+        "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+      },
+      {
+        "criterion_id": "S03-C02",
+        "row_id": "RER-16",
+        "level": "L1",
+        "grade_before": "partial",
+        "grade_after": "complete",
+        "points_before": 1.2,
+        "points_after": 2.4,
+        "max_points": 2.4,
+        "delta": 0.5925925925925926,
+        "l1_delta": 0.5925925925925926,
+        "source_ref": "agent-work/score/rules/S03-C02.md",
+        "evidence": [
+          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+          "agent-work/evidence/HX-BL-069/release-score-2026-12-03/PR528-production-recheck.json"
+        ],
+        "before": {
+          "grade": "partial",
+          "points": 0.5925925925925926,
+          "accepted_weight": 1.2
+        },
+        "after": {
+          "grade": "complete",
+          "points": 1.1851851851851851,
+          "accepted_weight": 2.4
+        },
+        "row_delta": 1.2,
+        "maximum_weight": 45,
+        "method": "Уточнён остаток по принятой строке; доля L1 = вес × 1000/(675 × 3)."
+      }
+    ]
   }
 }
