@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX070-region-proposal-023655",
+  "status": "implementation_checkpoint",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "8383d8e3e6008a22172928eb8637334d8e7142b4",
+  "previous_head_sha": "ab812230972472e5aee74f83e09469a96c7df93e",
+  "final_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "result": "Обычный регион и резервное урочище возвращают подготовленную карту в одном контракте до применения редактором. Пробы расходуют две копии потоков, принятый результат применяется единожды.",
+  "test_change_summary": {
+    "base_sha": "ab812230972472e5aee74f83e09469a96c7df93e",
+    "head_sha": "8383d8e3e6008a22172928eb8637334d8e7142b4",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node seaRecovery",
+    "scenario_risk": "Не принять кандидат неуспешной попытки и не менять исходную карту. Проверить именно возвращённый результат берегового повтора.",
+    "reuse_or_new_reason": "Расширен существующий сценарий прохода Node и редактора, новый логический случай не нужен.",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/8383d8e3e6008a22172928eb8637334d8e7142b4"
+  },
+  "checks": {
+    "typescript": "pass",
+    "build": "pass",
+    "node": {
+      "generation": 82,
+      "transactions": 2,
+      "failures": 0
+    },
+    "same_browser_exports": [
+      {
+        "fixture": "Classic seed 42",
+        "regions": [
+          6,
+          7,
+          8
+        ],
+        "candidates": [
+          42,
+          46,
+          58
+        ],
+        "undo_redo": true
+      },
+      {
+        "fixture": "sea-pocket-map.json",
+        "regions": [
+          15,
+          16
+        ],
+        "moves": [
+          "3,-3"
+        ],
+        "undo_redo": true
+      }
+    ],
+    "same_runtime_results": [
+      {
+        "mode": "ordinary",
+        "hash": "c29506508f1661fedb69eb4eebbf4de3cda0df51ef78626d0c38a4156c4918a6",
+        "regionSizes": [
+          9
+        ],
+        "undoRedo": true,
+        "rng": {
+          "geography": 2200060437,
+          "poi": 1958658864
+        }
+      },
+      {
+        "mode": "tract",
+        "hash": "d221c6c4258522552362fe3710db2436fd5df1c0ae018ce79ea50640a058505e",
+        "regionSizes": [
+          7,
+          6
+        ],
+        "undoRedo": true,
+        "rng": {
+          "geography": 2560978679,
+          "poi": 1198940840
+        }
+      }
+    ],
+    "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47022625265"
+  },
+  "verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/8383d8e/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-070/core02-F1/8383d8e/README.md",
+  "prior_verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/ab81223/verification.json",
+  "limitations": "App пока передаёт вычисление конкретной попытки. API полного вычисления без React требует выделения этой зависимости; финальная приёмка CORE02 остаётся открытой.",
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "programmer",
+    "step": "После CI 8383d8e отделить вычисление самой попытки со штатными областями и правилами от App. Соединить с готовым результатом команды и закрыть прямой проход CORE02-AC01–AC05.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-region-proposal-023655-continue.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:44:41.569Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:49:13.681Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_authorized": false,
+  "saved_at": "2026-12-03T02:49:15.624Z",
+  "exact_changed_blobs": {
+    "src/App.tsx": "77542cf971813b158d362222d635cc355ada43a9",
+    "src/regionTrials.ts": "0e845a5215bd8ba643d4f43aa801c3f4ea617e98",
+    "test/seaRecovery.test.mjs": "d555d5af7826e359b94ff6ca0b1a243094a57c26"
+  }
+}
