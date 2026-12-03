@@ -1,23 +1,8 @@
 {
   "schema_version": 1,
-  "revision": 2466,
+  "revision": 2467,
   "state": "active",
-  "owners": [
-    {
-      "task_id": "HX-BL-079",
-      "role": "business_analyst",
-      "run_id": "20261203T200414Z-analyst-reserve-HX079-unknown-send-draft",
-      "claim_ref": "agent-work/claims/20261203T200414Z-analyst-reserve-HX079-unknown-send-draft.json",
-      "scope": "Persist and verify R3 draft, correcting the prior incomplete write.",
-      "branch": "agent-operations",
-      "launch_started_at": "2026-12-03T20:04:14Z",
-      "acquired_at": "2026-12-03T20:12:44Z",
-      "heartbeat_at": "2026-12-03T20:12:44Z",
-      "generation": 2466,
-      "status": "active",
-      "execution_running": true
-    }
-  ],
+  "owners": [],
   "history": [
     {
       "task_id": "HX-RSR-001",
@@ -25381,6 +25366,37 @@
         "errors": []
       },
       "result_ref": "agent-work/results/20261203T200414Z-analyst-reserve-HX079-unknown-send.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "business_analyst",
+      "run_id": "20261203T200414Z-analyst-reserve-HX079-unknown-send-draft",
+      "claim_ref": "agent-work/claims/20261203T200414Z-analyst-reserve-HX079-unknown-send-draft.json",
+      "scope": "Persist and verify R3 draft, correcting the prior incomplete write.",
+      "branch": "agent-operations",
+      "launch_started_at": "2026-12-03T20:04:14Z",
+      "acquired_at": "2026-12-03T20:12:44Z",
+      "heartbeat_at": "2026-12-03T20:12:44Z",
+      "generation": 2466,
+      "status": "completed_released",
+      "execution_running": false,
+      "no_writing_processes_running": true,
+      "completed_at": "2026-12-03T20:13:04Z",
+      "released_at": "2026-12-03T20:13:04Z",
+      "automation_health": {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "start": {
+          "checked_at": "2026-12-03T20:12:43Z",
+          "is_enabled": true
+        },
+        "end": {
+          "checked_at": "2026-12-03T20:13:04Z",
+          "is_enabled": true
+        },
+        "restoration_performed": false,
+        "errors": []
+      },
+      "result_ref": "agent-work/results/20261203T200414Z-analyst-reserve-HX079-unknown-send-draft.json"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -25402,11 +25418,9 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-03T20:12:44Z",
+  "updated_at": "2026-12-03T20:13:04Z",
   "programmer_slot": null,
-  "active_owners": [
-    "20261203T200414Z-analyst-reserve-HX079-unknown-send-draft"
-  ],
+  "active_owners": [],
   "generation": 2466,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
