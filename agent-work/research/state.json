@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "program_id": "HX-RSR-001",
-  "status": "active",
+  "status": "idle",
   "automation": {
     "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
     "title": "Исследователь HexCrawl",
@@ -67,28 +67,17 @@
   "next_candidate": {
     "priority": "reddit_when_source_recovers",
     "reddit_resume": "r/DnD after=1795084631",
-    "independent_stage": "SI-obs-02 island properties",
+    "independent_stage": "SI-obs-04 starting locations",
     "gate": "After release, start only if start+60min-current >20min."
   },
-  "active_task": {
-    "task_id": "HX-RSR-001",
-    "role": "research_agent",
-    "run_id": "2026-12-03-top20-l1-si-island-props-034731",
-    "stage": "SI island name size terrain vitality exact-SHA verification",
-    "status": "in_progress",
-    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-island-props-034731.json",
-    "started_at": "2026-12-03T03:47:31.854Z",
-    "base_sha": "0bb7817d3cca8e4072fd7261ba7c235f2e15836b",
-    "target_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
-    "result_condition": "Determine island-level property support versus region analogies."
-  },
+  "active_task": null,
   "claim": {
-    "claim_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
-    "claim_ref": "agent-work/claims/2026-12-03-reddit-dnd-gap19-resume-032623.json",
-    "status": "active",
-    "acquired_at": "2026-12-03T03:27:38.120Z"
+    "claim_id": "2026-12-03-top20-l1-si-island-props-034731",
+    "claim_ref": "agent-work/claims/2026-12-03-top20-l1-si-island-props-034731.json",
+    "status": "releasing",
+    "acquired_at": "2026-12-03T03:47:31.854Z"
   },
-  "last_completed_run": "2026-12-03-top20-l1-awn-no-enclave-030222",
+  "last_completed_run": "2026-12-03-top20-l1-si-island-props-034731",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -433,7 +422,8 @@
     "agent-work/research/runs/2026-12-03-top20-l1-awn-structural-links-020231.json",
     "agent-work/research/runs/2026-12-03-top20-l1-awn-no-enclave-030222.json",
     "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-031312.json",
-    "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json"
+    "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
+    "agent-work/research/runs/2026-12-03-top20-l1-si-island-props-034731.json"
   ],
   "awaiting_owner_approval": [],
   "conflicts_observed": [
@@ -1414,10 +1404,10 @@
     "active_numeric_method_changed": false
   },
   "last_run": {
-    "run_id": "2026-12-03-reddit-dnd-gap19-resume-032623",
-    "status": "checkpoint_source_blocked",
-    "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
-    "completed_at": "2026-12-03T03:29:38.780Z"
+    "run_id": "2026-12-03-top20-l1-si-island-props-034731",
+    "status": "completed",
+    "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-si-island-props-034731.json",
+    "completed_at": "2026-12-03T03:49:59.757Z"
   },
   "checkpoint": {
     "status": "source_blocked",
