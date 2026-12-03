@@ -189,7 +189,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
       vm.runInContext(`${name} = __replacement`, context);
       const classicRule = new Map([
         ['exports.generateConnectedRegionFromAnchor', 'generateConnectedRegionFromAnchor'],
-        ['getNewRiverLakeReentryViolation', 'getNewRiverLakeReentryViolation'],
+        ['completeRegionRiverEnds', 'completeRegionRiverEnds'],
       ]).get(name);
       const previous = classicRuleOverrides.get(classicRule);
       if (classicRule) classicRuleOverrides.set(classicRule, replacement);

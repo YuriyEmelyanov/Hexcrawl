@@ -97,7 +97,10 @@ test(`AC05 ${mode}/${kind} rollback with redo and next clean control`,()=>{
    detached=proposal.generation!==h.render().generationRef.current;
    throw Error('after both streams advanced');
   })
-  :h.injectFunction('getNewRiverLakeReentryViolation',()=>({riverId:1,lakeId:1,vertexKey:'injected'}));
+  :mode==='classic'
+   // Block the shared river-completion boundary in both the region and tract.
+   ?h.injectFunction('completeRegionRiverEnds',()=>({success:false,reason:'injected closed river end'}))
+   :h.injectFunction('getNewRiverLakeReentryViolation',()=>({riverId:1,lakeId:1,vertexKey:'injected'}));
  h.render().generateAt(h.render().candidateHexes[0]);finish(h);restore();
  if(kind==='programming'){
   assert.ok(attempted);
