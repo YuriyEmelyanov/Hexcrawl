@@ -28,8 +28,8 @@
         {
           "id": 144944118202,
           "name": "world-random",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "id": 144944118744,
@@ -40,14 +40,8 @@
         {
           "id": 144944118839,
           "name": "browser",
-          "status": "in_progress",
-          "conclusion": null
-        },
-        {
-          "id": 144944120313,
-          "name": "engraved-map-comparison",
           "status": "completed",
-          "conclusion": "skipped"
+          "conclusion": "success"
         }
       ]
     }
@@ -63,10 +57,11 @@
       {
         "criterion_id": "S02-C05",
         "level": "L1",
-        "before": 14.814814814814815,
-        "after": 14.814814814814815,
+        "before": 7.407407407407407,
+        "after": 7.407407407407407,
         "delta": 0,
-        "method": "VTT synchronization does not change the accepted general validator rows."
+        "method": "VTT synchronization does not change the accepted general validator rows.",
+        "reference": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-assessment.json"
       },
       {
         "criterion_id": "S04-C03",
@@ -78,7 +73,17 @@
       }
     ],
     "status": "preliminary",
-    "confirmed_delta": 0
+    "confirmed_delta": 0,
+    "correction": {
+      "at": "2026-12-04T09:27:59Z",
+      "criterion_id": "S02-C05",
+      "recorded_value_before_correction": 14.814814814814815,
+      "corrected_before": 7.407407407407407,
+      "corrected_after": 7.407407407407407,
+      "delta": 0,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR526-assessment.json",
+      "reason": "The total criterion contribution is 15 × 1000 / 2025. The earlier absolute value belonged to a different row. Published score unchanged."
+    }
   },
   "evidence_ref": "agent-work/evidence/HX-BL-081/ece29a0/independent/verification.json",
   "handoff_ref": "agent-work/handoffs/20261204T090058Z-reviewer-HX081-single-followup-reviewer.json",
