@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T19:30:11Z",
+  "updated_at": "2026-12-04T19:30:30.579Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7223,15 +7223,15 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T17:40:07Z",
+      "updated_at": "2026-12-04T19:30:30.579Z",
       "start_authorized": true,
       "implementation_authorized": true,
-      "release_authorized": false,
-      "publication_authorized": false,
+      "release_authorized": true,
+      "publication_authorized": true,
       "ready_for_development": true,
-      "next_role": "owner",
-      "next_step": "Ждём личную приёмку PR №533 на общем приватном стенде, версия 6, c38c65d: открыть гекскроул до постановки, выбрать старт, проверить перенос и маршрут из двух шагов.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T173409Z-programmer-HX-BL-081-owner.json",
+      "next_role": "programmer",
+      "next_step": "Выпустить принятый PR №533 c38c65d: сверить актуальные main и SHA, слить только этот PR, собрать и выложить main на app.hexcrawl.ru, проверить сайт и передать учёт выпуска проверяющему.",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-04-owner-PR533-release-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
@@ -7251,9 +7251,9 @@
       "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
       "review_findings": [],
       "review_result_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
-      "execution_state": "awaiting_owner_private_acceptance",
+      "execution_state": "release_approved",
       "accepted_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
-      "owner_private_acceptance": "awaiting_owner_test",
+      "owner_private_acceptance": "approved_for_release",
       "private_acceptance_site": {
         "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
         "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
@@ -7276,7 +7276,8 @@
       "checkpoint_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
       "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-081/c38c65d/playback.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/score-assessment.json",
-      "private_acceptance_head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474"
+      "private_acceptance_head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-04-PR533-release-c38c65d.json"
     },
     {
       "task_id": "HX-BL-082",
