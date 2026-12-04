@@ -461,15 +461,51 @@ async function refresh() {
   await applyRoomView(await response.json());
 }
 
+function playMasterTravel(previous, next) {
+  const travel = next.confirmedTravel;
+  if (!previous || !travel || travel.revision !== next.revision || previous.revision >= next.revision ||
+      key(previous.position) !== key(travel.from) || travel.steps.length < 2) return;
+  const marker = map.querySelector('[data-party]');
+  if (!marker) return;
+  const places = [travel.from, ...routePositions({position:travel.from, proposedRoute:travel.steps})];
+  const moveTo = (location, moving) => {
+    const {x, y} = toPixel(location.q, location.r);
+    const atPoint = (next.pois ?? []).some(point => key(point) === key(location));
+    marker.toggleAttribute('data-vtt-party-moving', moving);
+    marker.setAttribute('data-vtt-playback-position', key(location));
+    marker.setAttribute('cx', x);
+    marker.setAttribute('cy', y);
+    marker.setAttribute('r', atPoint ? HEX_SIZE * .65 : 9);
+    marker.setAttribute('fill', atPoint ? 'none' : '#ffdc85');
+    marker.setAttribute('stroke', atPoint ? '#ffdc85' : '#654918');
+    marker.setAttribute('stroke-width', atPoint ? '2.5' : '1');
+  };
+  moveTo(places[0], false);
+  let step = 0;
+  const advance = () => {
+    if (!connected || !marker.isConnected) return;
+    const destination = places[++step];
+    if (!destination) {
+      marker.removeAttribute('data-vtt-party-moving');
+      return;
+    }
+    moveTo(destination, true);
+    setTimeout(advance, 310);
+  };
+  setTimeout(advance, 40);
+}
+
 async function applyRoomView(next) {
   if (revoked || next.revision < lastAppliedRevision) return;
   if (!connected || !view || next.revision > view.revision || (next.revision === view.revision && progress.dataset.error)) {
+    const previous = connected ? view : undefined;
     if (!master && !connected) commandError = '';
     connected = true;
     if (announceLiveResume) get('resume-notice').hidden = false;
     delete progress.dataset.error;
     draw(next);
     if (master) {
+      playMasterTravel(previous, next);
       const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
       const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode};
       const cache = await masterCache;

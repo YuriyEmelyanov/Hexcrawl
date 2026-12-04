@@ -479,3 +479,9 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-player-archive header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; align-items:center; }
 .vtt-player-archive [data-player-archive-map] { display:block; width:100%; height:clamp(12rem,52dvh,38rem); }
 .vtt-player-archive li { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-vtt-party-moving] {
+    transition: cx 260ms linear, cy 260ms linear;
+  }
+}

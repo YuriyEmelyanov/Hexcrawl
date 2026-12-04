@@ -69,7 +69,7 @@ import {prepareObstacleEdit,migrateLegacyObstacles,normalizeObstacleCounter,type
 import { kingdomBoundary } from './modes/kingdomBoundaries';
 import { createGenerationLogger, MAX_REGION_ATTEMPTS, type GenerationEvent } from './generationDiagnostics';
 import { solveRiverNetwork, validateRiverNetwork, minimumLakeHexes, isFullness, type RiverNetwork as ModelNetwork, type RiverEdge as ModelEdge, type SolveResult as ModelSolveResult } from './riverModel/core';
-import { type ReactNode, type ChangeEvent, type CSSProperties, type KeyboardEvent, type MouseEvent, type WheelEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, type ChangeEvent, type CSSProperties, type KeyboardEvent, type MouseEvent, type WheelEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   getOutgoingConnectorFullnessFromEndpoint,
   type RiverFullness
@@ -17175,6 +17175,7 @@ export function App() {
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
+    confirmedTravel?: {from: AxialHex; steps: number[]; revision: number};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
@@ -20008,6 +20009,47 @@ export function App() {
   const vttPartyHex = !fineActive && confirmedVtt && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(confirmedVtt.position));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
+  const [vttPlayback, setVttPlayback] = useState<{position: AxialHex; revision: number}>();
+  const observedParty = useRef<{key: string; position: AxialHex; revision: number}>();
+  const travel = vttView?.confirmedTravel;
+  const confirmedPosition = vttView?.position;
+  const confirmedRevision = vttView?.revision;
+  useLayoutEffect(() => {
+    if (!vttPlay || !vttReady || vttAsPlayer || !vttKey || !confirmedPosition || confirmedRevision === undefined) {
+      observedParty.current = undefined;
+      setVttPlayback(undefined);
+      return;
+    }
+    const previous = observedParty.current;
+    observedParty.current = {key:vttKey, position:confirmedPosition, revision:confirmedRevision};
+    if (!previous || previous.key !== vttKey || !travel || travel.revision !== confirmedRevision ||
+        previous.revision >= confirmedRevision || hexKey(previous.position) !== hexKey(travel.from) ||
+        travel.steps.length < 2 || !travel.steps.every(direction => vttDirections[direction])) {
+      setVttPlayback(undefined);
+      return;
+    }
+    let position = travel.from;
+    let index = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    setVttPlayback({position, revision:confirmedRevision});
+    const advance = () => {
+      const direction = travel.steps[index++];
+      if (direction === undefined) {
+        setVttPlayback(undefined);
+        return;
+      }
+      const [dq, dr] = vttDirections[direction];
+      position = {q:position.q + dq, r:position.r + dr};
+      setVttPlayback({position, revision:confirmedRevision});
+      timer = setTimeout(advance, 310);
+    };
+    timer = setTimeout(advance, 40);
+    return () => clearTimeout(timer);
+  }, [vttPlay, vttReady, vttAsPlayer, vttKey, confirmedRevision, confirmedPosition, travel]);
+  const playbackHex = vttPlayback?.revision === confirmedRevision && vttPlayback
+    ? positionedHexes.hexes.find(hex => hex.kind !== 'candidate' && hex.key === hexKey(vttPlayback.position))
+    : undefined;
+  const displayedPartyHex = playbackHex || vttPartyHex;
   const vttRoute = vttView?.proposedRoute ?? (vttView?.proposal != null ? [vttView.proposal] : []);
   const vttRouteEnd = vttView ? vttRoute.reduce(({q, r}, direction) => {
     const [dq, dr] = vttDirections[direction];
@@ -20054,7 +20096,7 @@ export function App() {
     ? positionedHexes.hexes.filter(hex => hex.kind !== 'candidate' && vttDirections.some(([dq, dr]) =>
       hex.key === hexKey({q: vttRouteEnd.q + dq, r: vttRouteEnd.r + dr})))
     : [];
-  const vttPartyHasPoi = Boolean(vttPartyHex && vttView?.pois?.some(point => hexKey(point) === vttPartyHex.key));
+  const vttPartyHasPoi = Boolean(displayedPartyHex && vttView?.pois?.some(point => hexKey(point) === displayedPartyHex.key));
   const relocationHex = vttRelocation && positionedHexes.hexes.find(hex =>
     hex.kind !== 'candidate' && hex.key === hexKey(vttRelocation.position));
   const pickExistingVttHex = (event: MouseEvent<HTMLDivElement>): AxialHex | undefined => {
@@ -21098,9 +21140,10 @@ export function App() {
                   <polyline points={vttRoutePoints.map(({x, y}) => `${x},${y}`).join(' ')}
                     fill="none" stroke="#ffdc85" strokeWidth={3} markerEnd="url(#vtt-route-tip)"/>
                 </g>}
-                <circle data-vtt-party={vttPartyHex.key} cx={vttPartyHex.x} cy={vttPartyHex.y}
+                {displayedPartyHex && <circle data-vtt-party={displayedPartyHex.key}
+                  data-vtt-party-moving={playbackHex ? '' : undefined} cx={displayedPartyHex.x} cy={displayedPartyHex.y}
                   r={vttPartyHasPoi ? HEX_SIZE * .65 : 9} fill={vttPartyHasPoi ? 'none' : '#ffdc85'}
-                  stroke={vttPartyHasPoi ? '#ffdc85' : '#654918'} strokeWidth={vttPartyHasPoi ? 2.5 : 2}/>
+                  stroke={vttPartyHasPoi ? '#ffdc85' : '#654918'} strokeWidth={vttPartyHasPoi ? 2.5 : 2}/>}
               </g>
             </svg>}
             {!vttAsPlayer&&poiDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="poi-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}><g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&(h.key===poiDraft.source.hexKey||h.key===`${poiDraft.q},${poiDraft.r}`)).map(h=><polygon key={h.key} data-poi-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill="none" stroke={h.key===poiDraft.source.hexKey?'#7dd3fc':'#facc15'} strokeWidth={3/mapScaleRef.current} strokeDasharray={h.key===poiDraft.source.hexKey?'5 4':undefined}/>)}</g></svg>}

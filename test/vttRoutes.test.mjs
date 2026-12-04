@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {mapCells, visibleAt} from '../scripts/vtt-preview/room.mjs';
 import {readRoutes, routesAt} from '../scripts/vtt-preview/routes.mjs';
-import {candidateRoom, confirmedMasterView, editedRoom, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {candidateRoom, confirmedRoomSnapshot, confirmedMasterView, editedRoom, nextRoom, reopenedRoom, resolveRoomEdit, restoreRoom, roomMapVersion, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 
 test('editing an active room updates its map without replacing the turn or invitation', async () => {
   const state = {position: {q: 0, r: 0}, proposal: 1, revision: 7, mapMode: 'classic', rotated: false};
@@ -93,6 +93,11 @@ test('a confirmed route observes every stop and rejects stale or invalid routes 
   assert.ok(confirmed.history.includes('1,1'), 'an intermediate-only observation is retained');
   assert.equal(confirmed.state.proposal, null);
   assert.equal(confirmed.state.proposedRoute, undefined);
+  assert.deepEqual(roomView(confirmed, true).confirmedTravel, {from:{q:0,r:0}, steps:[0,0,0], revision:3});
+  assert.equal(roomView(confirmed, false).confirmedTravel, undefined, 'no undisclosed playback receipt in guest projection');
+  assert.equal(confirmedRoomSnapshot(confirmed).confirmedTravel, undefined, 'exports keep only the settled position');
+  const relocated = await nextRoom(confirmed, {kind:'relocate-party', position:{q:0,r:0}, revision:3}, true, {});
+  assert.equal(roomView(relocated, true).confirmedTravel, undefined, 'relocation does not animate a prior route');
   const changedMap = {...reopened, cells: new Map([...cells].filter(([key]) => key !== '2,0'))};
   assert.equal(await nextRoom(changedMap, {kind: 'confirm', revision: 2}, true, {}), null);
   assert.deepEqual(changedMap.state.position, room.state.position);

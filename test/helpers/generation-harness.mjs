@@ -64,7 +64,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru') 
       return [state[index], value => { state[index] = typeof value === 'function' ? value(state[index]) : value; }];
     },
     useRef(current) { const index=cursor++; if(!(index in state)) state[index]={current}; return state[index]; },
-    useMemo: fn => fn(), useEffect() {}
+    useMemo: fn => fn(), useEffect() {}, useLayoutEffect() {}
   };
   const logs = [];
   const seededMath = Object.create(Math);
