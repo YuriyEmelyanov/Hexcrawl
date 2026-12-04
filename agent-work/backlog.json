@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T14:07:38Z",
+  "updated_at": "2026-12-04T14:08:57Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3223,7 +3223,7 @@
       "task_id": "HX-BL-068",
       "title": "Генерация региона «Великое озеро» с островами",
       "proposal_fixture_evidence_ref": "agent-work/evidence/HX-BL-068/proposal-fixture-controls-3858b05.json",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S01-C03.md"
@@ -3244,11 +3244,11 @@
       ],
       "implementation_authorized": true,
       "release_authorized": false,
-      "ready_for_development": false,
-      "updated_at": "2026-12-04T13:36:37.452Z",
-      "execution_state": "owner_private_acceptance_revision_requested",
-      "next_role": "business_analyst",
-      "next_step": "Актуализировать спецификацию PR №532 по D3: убрать Click Me!, перенести «Великое озеро» в выбор биома и закрепить правила связи чаши с реками при строительстве берега. Передать программисту новую версию с приёмкой и повторным показом.",
+      "ready_for_development": true,
+      "updated_at": "2026-12-04T14:08:57Z",
+      "execution_state": "ready_for_development",
+      "next_role": "programmer",
+      "next_step": "В PR №532 сначала довести сквозной выбор озёрного биома без мерцания, затем реализовать связь чаши с реками по GL-F3-AC02–04 и передать точный новый SHA проверяющему.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3355,7 +3355,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-04-owner-HX068-PR532-revision-analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T140805Z-analyst-HX068-F3-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3363,10 +3363,10 @@
       "ui_preview_ref": "agent-work/evidence/HX-BL-068/great-lake-D1/preview.json",
       "ui_preview_version": "D1-UI",
       "ui_preview_pending": true,
-      "ui_preview_owner": "business_analyst",
+      "ui_preview_owner": "business-analyst",
       "result_ref": "agent-work/results/2026-12-02-analyst-HX068-great-lake-D1.json",
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX068-great-lake-answers.json",
-      "final_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F2.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
       "final_spec_version": "F2",
       "size_evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-hydrolakes-size-calibration.md",
       "publication_authorized": false,
@@ -3376,7 +3376,7 @@
       "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
       "head_sha": "52346462e21decc798f937b9b6efa231371c6782",
       "reviewed_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "last_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
+      "last_result_ref": "agent-work/results/20261204T140805Z-analyst-HX068-F3.json",
       "review_result_ref": "agent-work/results/2026-12-03T160306Z-reviewer-HX068-F2.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json",
       "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
@@ -3405,7 +3405,9 @@
       },
       "private_acceptance_evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-private-site-5234646/verification.json",
       "revision_draft_ref": "agent-work/specs/HX-BL-068-pr532-revision-D3.md",
-      "owner_revision_decision_ref": "agent-work/decisions/owner-2026-12-04-HX068-pr532-private-review.json"
+      "owner_revision_decision_ref": "agent-work/decisions/owner-2026-12-04-HX068-pr532-private-review.json",
+      "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+      "spec_version": "F3"
     },
     {
       "task_id": "HX-BL-069",
