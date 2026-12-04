@@ -369,6 +369,10 @@ type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
+function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, weather}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
+  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(weather && {weather})};
+}
+
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
   return isRecord(value) && value.schema === 1 && isRecord(value.position) &&
     Number.isSafeInteger(value.position.q) && Number.isSafeInteger(value.position.r) &&
@@ -12078,8 +12082,7 @@ export function App() {
     if (activeVttKey.current !== key) return;
     setVttView(previous => previous && previous.revision >= view.revision ? previous : view);
     setVttConnected(true);
-    const {position, revision, rotated, mapMode, history, visibilityMode, weather} = view;
-    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history, visibilityMode, weather});
+    void saveConfirmedVtt(key, confirmedVttSnapshot(view));
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
@@ -12404,9 +12407,8 @@ export function App() {
           return;
         }
         if ((!vttConnected && !recovered) || !view || !editBase) return;
-        const {revision: roomRevision, position, rotated, mapMode, history} = view;
-        const edit = {id:crypto.randomUUID(), hasReceipt:true as const, save,
-          before:{schema:1 as const, revision:roomRevision, position, rotated, mapMode, history}};
+        const {revision: roomRevision, position} = view;
+        const edit = {id:crypto.randomUUID(), hasReceipt:true as const, save, before:confirmedVttSnapshot(view)};
         if (!await stageVttMapEdit(url, vttKey, edit)) throw new Error('Another map edit is awaiting confirmation');
         if (!isCurrent()) {
           await finishVttMapEdit(url, vttKey, edit.id);
@@ -13067,8 +13069,7 @@ export function App() {
             const recovered = await withVttMapEditLock(url, masterKey, () =>
               recoverVttMapEdit(url, masterKey, () => !cancelled));
             if (recovered?.applied) {
-              const {position, revision, rotated, mapMode, history} = recovered.view;
-              await saveConfirmedVtt(masterKey, {schema:1, position, revision, rotated, mapMode, history});
+              await saveConfirmedVtt(masterKey, confirmedVttSnapshot(recovered.view));
             }
           } catch {
             if (!cancelled) setVttLaunchStatus('room-check-unavailable');
