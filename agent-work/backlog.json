@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T10:41:46Z",
+  "updated_at": "2026-12-04T10:48:51Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3637,7 +3637,7 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": true,
-      "updated_at": "2026-12-04T10:41:46Z",
+      "updated_at": "2026-12-04T10:48:51Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
@@ -3652,7 +3652,7 @@
       "execution_deferred": false,
       "next_role": "reviewer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Проверяющему сверить полный Check 47318031239 для b5035f9 и оформить предварительную оценку CORE-02/03. После технической приёмки выложить тот же пакет на выбранный владельцем приватный стенд.",
+      "next_step": "Проверяющему завершить приёмку b5035f9 после полного Check 47318031239. Затем программист выкладывает принятую сборку на уже согласованный приватный VTT-стенд PR №522 и передаёт владельцу ссылку.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
@@ -3702,7 +3702,16 @@
       "current_integration_result_ref": "agent-work/results/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
       "review_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-main-integration-b5035f9/verification.json",
       "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
-      "private_stand_status": "awaiting_owner_destination"
+      "private_stand_status": "owner_authorized_existing_pilot_awaiting_exact_technical_acceptance",
+      "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
+      "private_stand_target": {
+        "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+        "slug": "hexcrawl-vtt-pilot-522",
+        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "visibility": "custom",
+        "owner_only_verified": true,
+        "latest_version_number": 2
+      }
     },
     {
       "task_id": "HX-BL-071",
@@ -3728,7 +3737,7 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": true,
-      "updated_at": "2026-12-04T10:41:46Z",
+      "updated_at": "2026-12-04T10:48:51Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-071-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX071-river-biome-control-pair.json",
@@ -3785,8 +3794,17 @@
       "current_integration_result_ref": "agent-work/results/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
       "review_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-main-integration-b5035f9/verification.json",
       "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
-      "private_stand_status": "awaiting_owner_destination",
-      "publication_authorized": false
+      "private_stand_status": "owner_authorized_existing_pilot_awaiting_exact_technical_acceptance",
+      "publication_authorized": false,
+      "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
+      "private_stand_target": {
+        "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+        "slug": "hexcrawl-vtt-pilot-522",
+        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "visibility": "custom",
+        "owner_only_verified": true,
+        "latest_version_number": 2
+      }
     },
     {
       "task_id": "HX-BL-072",
