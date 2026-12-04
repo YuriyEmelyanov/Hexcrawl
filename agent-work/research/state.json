@@ -1218,7 +1218,7 @@
     "runtime_verified": false,
     "new_knowledge": "Worldographer documents an actual blank-completion operation (Terrain Wizard),not only repaint. Geometric Shapes offer a different multiscale alternative from artwork resizing. This weakens unsupported uniqueness claims for empty-terrain completion; matching safe regeneration,automatic POI footprints and exactscale semantics remain unverified."
   },
-  "updated_at": "2026-12-04T10:03:20Z",
+  "updated_at": "2026-12-04T10:21:15Z",
   "latest_TW2000_creation_disposition": {
     "ref": "agent-work/research/market/TW2000-create-zero-2026-11-12.json",
     "checks_ref": "agent-work/research/market/TW2000-create-zero-2026-11-12-checks.json",
@@ -1417,10 +1417,10 @@
     "active_numeric_method_changed": false
   },
   "last_run": {
-    "run_id": "2026-12-04-093314-worldbuilding-march-tail",
+    "run_id": "2026-12-04-093314-worldbuilding-march-exact",
     "status": "checkpoint_saved",
-    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-tail.json",
-    "completed_at": "2026-12-04T10:03:20Z"
+    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-exact.json",
+    "completed_at": "2026-12-04T10:21:15Z"
   },
   "checkpoint": {
     "status": "source_blocked",
@@ -5861,32 +5861,43 @@
     "updated_at": "2026-12-02T13:12:31.324Z"
   },
   "latest_worldbuilding_archive": {
-    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-tail.json",
-    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-tail-coverage.json",
+    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-exact.json",
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-exact-coverage.json",
     "subreddit": "worldbuilding",
     "month_utc": "2026-03",
     "kind": "comments",
     "first_open": {
-      "from_epoch": 1772323200,
+      "from_epoch": 1772324400,
       "to_epoch_exclusive": 1772325000
     },
-    "open_intervals": 150,
+    "open_intervals": 197,
     "untraversed_from_epoch": null,
-    "preferred_after_this_stage": "Prioritize the March exact archive gaps or move to the next eligible non-DnD cell when the archive repeats a failure.",
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-04",
+      "kind": "comments",
+      "from_inclusive_epoch": 1775001600,
+      "first_week_to_exclusive_epoch": 1775606400
+    },
+    "preferred_after_this_stage": "Prioritize the next untraversed April comments if the narrowed March attempts still time out. Preserve the exact March gaps for an available source.",
     "stats": {
-      "previous_records": 32482,
-      "distinct_ids_added": 13684,
-      "records": 46166,
-      "verified_seconds": 2408400,
-      "verified_seconds_added": 766800,
-      "windows_attempted": 240,
-      "windows_closed": 199,
-      "windows_partly_closed": 28,
-      "remaining_intervals": 150,
-      "newly_checked_stage_open_intervals": 54,
-      "text_unavailable_in_replay": 143,
-      "candidates": 70,
-      "unresolved_context_cases": 1,
+      "previous_records": 46166,
+      "distinct_ids_added": 104,
+      "records": 46270,
+      "verified_seconds": 2560200,
+      "verified_seconds_added": 151800,
+      "ten_minute_windows_tried": 450,
+      "ten_minute_windows_confirmed": 253,
+      "windows_attempted": 150,
+      "windows_closed": 31,
+      "windows_partly_closed": 111,
+      "remaining_intervals": 197,
+      "remaining_unverified_seconds": 118200,
+      "new_texts_recovered": 0,
+      "newly_checked_stage_open_intervals": 197,
+      "text_unavailable_in_replay": 53,
+      "candidates": 33,
+      "unresolved_context_cases": 0,
       "supplemental_duplicate_records": 0,
       "new_ranked_pairs": 0
     }
@@ -6318,10 +6329,10 @@
     "access_status": "alternate_partition_retry_auto_review_rejected"
   },
   "latest_verified_reddit_utc_coverage_matrix": {
-    "run_id": "2026-12-04-093314-worldbuilding-march-tail",
-    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-tail.json",
-    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-tail.json",
-    "checked_at": "2026-12-04T10:03:20Z",
+    "run_id": "2026-12-04-093314-worldbuilding-march-exact",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-exact.json",
+    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-exact.json",
+    "checked_at": "2026-12-04T10:21:15Z",
     "november_enumerated": 36,
     "annual_unclosed": [
       "worldbuilding",
@@ -6853,11 +6864,11 @@
     "new_pairs": 0
   },
   "latest_non_dnd_annual_archive": {
-    "run_id": "2026-12-04-093314-worldbuilding-march-tail",
-    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-tail.json",
-    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-tail-coverage.json",
-    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-tail.json",
-    "latest_utc": "2026-12-04T10:03:20Z",
+    "run_id": "2026-12-04-093314-worldbuilding-march-exact",
+    "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-exact.json",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-exact-coverage.json",
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-exact.json",
+    "latest_utc": "2026-12-04T10:21:15Z",
     "annual_unclosed": [
       "worldbuilding",
       "imaginarymaps",
@@ -6873,12 +6884,19 @@
       "month_utc": "2026-03",
       "kind": "comments",
       "first_open": {
-        "from_epoch": 1772323200,
+        "from_epoch": 1772324400,
         "to_epoch_exclusive": 1772325000
       },
-      "open_intervals": 150,
+      "open_intervals": 197,
       "untraversed_from_epoch": null,
-      "preferred_after_this_stage": "Prioritize the March exact archive gaps or move to the next eligible non-DnD cell when the archive repeats a failure."
+      "next_available_cell": {
+        "subreddit": "worldbuilding",
+        "month_utc": "2026-04",
+        "kind": "comments",
+        "from_inclusive_epoch": 1775001600,
+        "first_week_to_exclusive_epoch": 1775606400
+      },
+      "preferred_after_this_stage": "Prioritize the next untraversed April comments if the narrowed March attempts still time out. Preserve the exact March gaps for an available source."
     }
   },
   "latest_reddit_independent_rollup": {

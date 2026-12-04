@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-093314-worldbuilding-march-exact",
+  "stage": "reddit_worldbuilding_march_exact",
+  "launch_started_at": "2026-12-04T09:33:14.961586Z",
+  "started_at": "2026-12-04T10:04:13Z",
+  "recorded_at": "2026-12-04T10:21:15Z",
+  "status": "checkpoint_saved",
+  "base_sha": "07afd9544f6dac53de109ae73ede23212ab45eb8",
+  "last_successful_step": "The committed archive shard was checked with two directions and a screened registry pinned to the active source revision.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "confirm narrowed intervals in both directions",
+    "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-exact-coverage.json"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 12002 milliseconds",
+    "curl: (28) Connection timed out after 12005 milliseconds",
+    "curl: (28) Connection timed out after 12003 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Chosen UTC archive slice processed. Exact unmatched or unreachable intervals are preserved for continuation.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-exact-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-exact.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-exact-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "stats": {
+    "previous_records": 46166,
+    "distinct_ids_added": 104,
+    "records": 46270,
+    "verified_seconds": 2560200,
+    "verified_seconds_added": 151800,
+    "ten_minute_windows_tried": 450,
+    "ten_minute_windows_confirmed": 253,
+    "windows_attempted": 150,
+    "windows_closed": 31,
+    "windows_partly_closed": 111,
+    "remaining_intervals": 197,
+    "remaining_unverified_seconds": 118200,
+    "new_texts_recovered": 0,
+    "newly_checked_stage_open_intervals": 197,
+    "text_unavailable_in_replay": 53,
+    "candidates": 33,
+    "unresolved_context_cases": 0,
+    "supplemental_duplicate_records": 0,
+    "new_ranked_pairs": 0
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-03",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1772324400,
+      "to_epoch_exclusive": 1772325000
+    },
+    "open_intervals": 197,
+    "untraversed_from_epoch": null,
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-04",
+      "kind": "comments",
+      "from_inclusive_epoch": 1775001600,
+      "first_week_to_exclusive_epoch": 1775606400
+    },
+    "preferred_after_this_stage": "Prioritize the next untraversed April comments if the narrowed March attempts still time out. Preserve the exact March gaps for an available source."
+  },
+  "needs_owner_action": false
+}
