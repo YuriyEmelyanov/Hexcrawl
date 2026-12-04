@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261204T110229Z-analyst-HX082-reserve-map-seed",
+  "run_id": "20261204T111048Z-programmer-HX070-delete-river-confirm",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "reserve_draft_updated",
+  "status": "owner_feedback_fixed_review_ready",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,21 +58,21 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "business-analyst",
-  "next_role": "owner",
-  "current_task_id": "HX-BL-082",
+  "current_role": "programmer",
+  "next_role": "reviewer",
+  "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
+  "result_path": "agent-work/results/20261204T111048Z-programmer-HX070-delete-river-confirm.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Владелец проверяет b5035f9 на приватном стенде и сообщает результат. После личной приёмки публичный выпуск возможен по отдельному разрешению на этот пакет.",
+  "next_step": "Проверяющему принять исправление 562ab9d на точном CI. Затем обновить согласованный приватный стенд №522 и повторно предъявить сборку владельцу; прежняя сборка b5035f9 остаётся доказательством замечания.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
-  "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-b5035f9-private-pilot/deployment.json",
+  "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-562ab9d-delete-confirmation.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 529,
-  "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "head_sha": "562ab9d6ef8e363c88449bf3b88cbb0bd6907221",
   "tree_sha": "4b2c94ab5ac942a3c3daeec04464ca79d5c0b12e",
   "checks_status": "passed_locally",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
@@ -172,12 +172,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T11:02:14Z",
+      "checked_at": "2026-12-04T11:10:49Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T11:03:22Z",
+      "checked_at": "2026-12-04T11:16:56Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2416,25 +2416,25 @@
   "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
-    "task_id": "HX-BL-082",
-    "role": "business-analyst",
-    "run_id": "20261204T110229Z-analyst-HX082-reserve-map-seed",
-    "claim_ref": "agent-work/claims/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
-    "scope": "Independently specify the separation of the optional VTT opening calendar draft from deterministic map generation and active-room state, without deciding TIME-START-Q01–04",
-    "branch": "agent-operations",
-    "base_sha": "ef048b837f67b44bd4120520646dab23d89981fe",
-    "launch_started_at": "2026-12-04T10:55:50Z",
-    "acquired_at": "2026-12-04T11:02:29Z",
-    "heartbeat_at": "2026-12-04T11:02:29Z",
-    "generation": 2788,
+    "task_id": "HX-BL-070",
+    "linked_task_id": "HX-BL-071",
+    "role": "programmer",
+    "run_id": "20261204T111048Z-programmer-HX070-delete-river-confirm",
+    "claim_ref": "agent-work/claims/20261204T111048Z-programmer-HX070-delete-river-confirm.json",
+    "branch": "agent/hx070-classic-region-core-f1",
+    "base_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "prior_handoff": "agent-work/handoffs/20261204T105656Z-programmer-HX070-HX071-private-stand-owner.json",
+    "scope": "Owner feedback on private PR529: delete last region without interruption for a river geometry-only checkpoint rollback, preserving exact Undo/Redo and data-specific guards.",
+    "launch_started_at": "2026-12-04T11:10:48Z",
+    "acquired_at": "2026-12-04T11:10:48Z",
+    "heartbeat_at": "2026-12-04T11:10:48Z",
+    "generation": 2790,
     "status": "completed_released",
     "execution_running": false,
-    "programmer_slot": false,
-    "stage": "reserve",
-    "authority": "owner-approved reserve policy",
-    "released_at": "2026-12-04T11:03:24Z",
-    "result_ref": "agent-work/results/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
-    "result_commit": "8f82a4acbf2eb19ecb43c438825e3a6ee48b6145",
+    "programmer_slot": true,
+    "released_at": "2026-12-04T11:16:57Z",
+    "result_ref": "agent-work/results/20261204T111048Z-programmer-HX070-delete-river-confirm.json",
+    "result_commit": "adb97de9cb184e52f7c9a7ed574242d01f468908",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5275,7 +5275,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Owner feedback on private PR529: delete last region without interruption for a river geometry-only checkpoint rollback, preserving exact Undo/Redo and data-specific guards.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5942,7 +5942,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
+  "result_ref": "agent-work/results/20261204T111048Z-programmer-HX070-delete-river-confirm.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7786,7 +7786,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T105656Z-programmer-HX070-HX071-private-stand-owner.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T111048Z-programmer-HX070-delete-river-confirm-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13472,7 +13472,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "8f82a4acbf2eb19ecb43c438825e3a6ee48b6145",
+  "result_commit": "adb97de9cb184e52f7c9a7ed574242d01f468908",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13620,7 +13620,13 @@
     "next_role": "business-analyst",
     "handoff_ref": "agent-work/handoffs/2026-11-16-manual-interviewer-biomes-Q02-closure-1794807826291-analyst.json"
   },
-  "next_ready_work": null,
+  "next_ready_work": {
+    "task_id": "HX-BL-070",
+    "role": "reviewer",
+    "pr": 529,
+    "head_sha": "562ab9d6ef8e363c88449bf3b88cbb0bd6907221",
+    "handoff_ref": "agent-work/handoffs/20261204T111048Z-programmer-HX070-delete-river-confirm-reviewer.json"
+  },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
     "task_id": "HX-BL-021",
@@ -16440,7 +16446,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T111048Z-programmer-HX070-delete-river-confirm",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19381,24 +19387,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-070",
-    "linked_task_id": "HX-BL-071",
-    "role": "programmer",
-    "run_id": "20261204T111048Z-programmer-HX070-delete-river-confirm",
-    "claim_ref": "agent-work/claims/20261204T111048Z-programmer-HX070-delete-river-confirm.json",
-    "branch": "agent/hx070-classic-region-core-f1",
-    "base_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
-    "prior_handoff": "agent-work/handoffs/20261204T105656Z-programmer-HX070-HX071-private-stand-owner.json",
-    "scope": "Owner feedback on private PR529: delete last region without interruption for a river geometry-only checkpoint rollback, preserving exact Undo/Redo and data-specific guards.",
-    "launch_started_at": "2026-12-04T11:10:48Z",
-    "acquired_at": "2026-12-04T11:10:48Z",
-    "heartbeat_at": "2026-12-04T11:10:48Z",
-    "generation": 2790,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20968,7 +20957,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2790,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -24529,5 +24518,6 @@
     "status": "succeeded",
     "live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
     "source_commit_sha": "2a546fcc61f581d07936c6ff52b522234de94131"
-  }
+  },
+  "private_stand_live_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f"
 }
