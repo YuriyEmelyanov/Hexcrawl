@@ -1,0 +1,141 @@
+{
+  "gate": {
+    "head": "a2cc91ce9915d2f5d888bb1d13c3e0185e2269a9",
+    "now": "2026-12-04T16:10:25.172Z",
+    "remaining_ms": 1191618,
+    "active": [],
+    "history_verified": 1434,
+    "next": {
+      "reddit": {
+        "subreddit": "worldbuilding",
+        "month_utc": "2026-08",
+        "kind": "comments",
+        "from_inclusive_epoch": 1787464800,
+        "to_exclusive_epoch": 1788220800
+      },
+      "crowdfunding": {
+        "platform": "Ulule",
+        "year": 2016,
+        "step": "Review dated native game and publisher records; require native supporter counts and keep 2017 bounded."
+      },
+      "dnd": {
+        "subreddit": "DnD",
+        "action": "recover_next_exact_window",
+        "posts_complete": true,
+        "resume_after_epoch": 1795092862,
+        "window": {
+          "from_inclusive_epoch": 1795092863,
+          "to_exclusive_epoch": 1795111200
+        },
+        "forward_overlap_ids": [
+          "19svenolrspr5"
+        ],
+        "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+      }
+    },
+    "completion": {
+      "reddit": {
+        "coverage_status": "incomplete",
+        "result_status": "awaiting_complete_coverage",
+        "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-153016-worldbuilding-august-tail.json",
+        "result_ref": null,
+        "blocker": "Открытые архивные окна и недоступные первичные тексты.",
+        "closed": 655,
+        "total": 888
+      },
+      "crowdfunding": {
+        "coverage_status": "incomplete",
+        "result_status": "awaiting_complete_coverage",
+        "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-04-153016-ulule-2017-matrix.json",
+        "result_ref": null,
+        "blocker": "Открытые годы и неполные публичные каталоги кампаний.",
+        "closed": 50,
+        "total": 153
+      }
+    },
+    "health": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "active",
+        "run": {
+          "id": "f54f2f1f-7b00-832d-93e2-f6213b5e3579",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-04T15:30:00Z",
+          "started_at": "2026-12-04T16:07:11.578700Z",
+          "completed_at": null,
+          "chat_ref": null
+        }
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "active",
+        "run": {
+          "id": "9ef76e87-5598-8325-9e72-09c0e16f10c9",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-04T16:00:00Z",
+          "started_at": "2026-12-04T16:02:49.891827Z",
+          "completed_at": null,
+          "chat_ref": null
+        }
+      }
+    ],
+    "launch_from_platform": "2026-12-04T16:07:11.578700Z"
+  },
+  "initial_later_platform_researcher": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "status": "active",
+      "enabled": true,
+      "run": {
+        "id": "f54f2f1f-7b00-832d-93e2-f6213b5e3579",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T15:30:00Z",
+        "started_at": "2026-12-04T15:34:59.112239Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  ],
+  "initial_team": [
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "run": {
+        "id": "15fc6cff-abf0-8323-95e3-50f4d5f1c10f",
+        "recorded_status": "failed",
+        "scheduled_for": "2026-12-04T14:00:00Z",
+        "started_at": "2026-12-04T14:37:35.173946Z",
+        "completed_at": "2026-12-04T15:07:39.476979Z",
+        "chat_ref": null
+      }
+    }
+  ],
+  "recorded_at": "2026-12-04T16:11:25.375Z",
+  "launch_started_at": "2026-12-04T15:30:16.790Z",
+  "timing_note": "First working UTC observation precedes start metadata; a subsequent delivery used the same automation recorded run ID and was folded into this launch. It did not restart or extend the stage budget.",
+  "recovered_operations": [
+    {
+      "failed_operation": "git push to agent-operations",
+      "observed_error": "fatal: could not read Username for 'https://github.com': No such device or address",
+      "recovery": "Used authorized GitHub app CAS; no permission change."
+    },
+    {
+      "failed_operation": "Read back own first claim registry JSON",
+      "observed_error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "cause_status": "confirmed",
+      "cause": "Shell output truncation entered the first GitHub write.",
+      "restored_in": "730959e1dead7258d2a6ba67c5f72f9729284c05",
+      "verification": "The initial 1434 history rows are an exact prefix of the fresh registry; all stage releases read back."
+    },
+    {
+      "failed_operation": "Release Ulule 2017 own claim on agent-operations",
+      "observed_error": "Something went wrong while executing your query on 2026-12-04T16:09:40Z.",
+      "request_id": "7C28:2A79C9:295021B:3D2A353:6B12E5C3",
+      "cause_status": "unknown",
+      "recovery": "Refreshed head and claim registry; retried scoped release once, preserving newly active unrelated owner."
+    }
+  ]
+}
