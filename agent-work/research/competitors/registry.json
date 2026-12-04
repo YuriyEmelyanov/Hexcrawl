@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-04T01:43:58Z",
+  "as_of": "2026-12-04T02:38:34Z",
   "target": 200,
-  "confirmed": 311,
+  "confirmed": 312,
   "remaining": 0,
-  "direct": 186,
+  "direct": 187,
   "partial": 125,
-  "also_L2": 116,
+  "also_L2": 117,
   "with_popularity_observation": 198,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
   "method": "Учитывается семейство программы один раз. Для специализированного инструмента проверяются назначение и операция в редакторе, генераторе или модуле. Для универсального — авторская карта или демонстрация процесса. Счётчик охватывает только внешние продукты.",
@@ -12197,6 +12197,51 @@
       },
       "evidence_limits": "Функции описаны разработчиком для своего игрового стола. Публичный установочный пакет и независимое использование пока не подтверждены. Процедурная генерация геометрии или рельефа, экспорт и самостоятельная сетевая сессия не подтверждены. Модуль использует Foundry VTT.",
       "dedup_basis": "Имя автора и прямой первичный пост. Expedition описан как отдельный модуль, использующий общий подход к управлению TableOS. Vellichor, TableOS и ADS выполняют другие операции."
+    },
+    {
+      "id": "blogofholding-hexer",
+      "name": "Hexer (Blog of Holding)",
+      "publisher": "Blog of Holding",
+      "aliases": [
+        "Blog of Holding Hexer",
+        "Paul Hughes Hexer"
+      ],
+      "url": "https://blogofholding.com/hex/",
+      "sources": [
+        "https://blogofholding.com/hex/",
+        "https://www.blogofholding.com/?p=7978",
+        "https://www.reddit.com/r/DungeonMasters/comments/1stnmur/_/oi1us1t/"
+      ],
+      "project_dedup_key": "web:blogofholding.com/hex",
+      "fit": "direct",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "l1_action": "В Exploration Mode нажатием достроить регион по гексам. На выбранном гексе вручную изменить рельеф, разместить поселение, дорогу или встречу и сохранить карту в браузере.",
+      "l2_action": "При продвижении отряда мастер открывает очередной гекс, генерирует его содержимое и ведёт заметки о месте.",
+      "l2_status": "documented",
+      "checked_on": "2026-12-04",
+      "popularity": null,
+      "product_types": [
+        "editor",
+        "generator"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "hex_scope": "confirmed_from_documented_workflow",
+      "access_level": "public_web_app_and_primary_author_demo",
+      "digital_review": {
+        "date": "2026-12-04",
+        "source": "https://blogofholding.com/hex/",
+        "locator": "Exploration Mode; Terrains; Hex Features; Save/Load Options",
+        "decision": "keep_L1",
+        "basis": "В Exploration Mode нажатием достроить регион по гексам. На выбранном гексе вручную изменить рельеф, разместить поселение, дорогу или встречу и сохранить карту в браузере."
+      },
+      "evidence_limits": "Подтверждена браузерная генерация региона по отдельным гексам, правка и локальное сохранение. Интерфейс предлагает импорт и экспорт собственной карты. Генерация целого региона одним действием, формат интеграции с VTT и собственная совместная сетевая сессия не подтверждены.",
+      "dedup_basis": "Приложение blogofholding.com/hex и анонс автора от 01.12.2021. Отдельный сайт и разработчик от Hexer на hexermap.com (Vellip) и Hexer от jonaspeheim на itch.io."
     }
   ],
   "pending_verification": [],
