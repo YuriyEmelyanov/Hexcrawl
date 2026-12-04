@@ -179,6 +179,8 @@ try {
     request.method() === 'POST');
   const master = await openRoom(editor, launch);
   const initialArtwork = (await initialMap).postDataJSON();
+  // The legacy and backup scenarios start after the master has placed the party.
+  const placedArtwork = {...initialArtwork, position: fixture.ui.selectedHex, deferActivation:false};
   assert.equal(new URL(master.url()).origin, editorOrigin);
   const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
@@ -889,7 +891,7 @@ try {
     const withoutKeys = items => items.map(({visibilityKey, ...item}) => item);
     const headers = {origin:editorOrigin};
     const open = roomOrigin + '/open';
-    const oldRoom = await legacyContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false,
+    const oldRoom = await legacyContext.request.post(open, {headers, data:{...placedArtwork,
       crossingArtworkVersion:4, routes:withoutKeys(initialArtwork.routes), marks:withoutKeys(initialArtwork.marks),
       pois:withoutKeys(initialArtwork.pois)}});
     assert.equal(oldRoom.status(), 200);
@@ -1436,7 +1438,7 @@ try {
     try {
       const open = roomOrigin + '/open';
       const headers = {origin:editorOrigin};
-      const created = await restoreContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false}});
+      const created = await restoreContext.request.post(open, {headers, data:placedArtwork});
       assert.equal(created.status(), 200);
       const {masterPath} = await created.json();
       const masterKey = masterPath.slice('/master#'.length);
@@ -1447,7 +1449,7 @@ try {
       const updatedMap = structuredClone(initialArtwork.save);
       updatedMap.map.gmNotesByHexKey['0,1'] = 'Запись сделана после снимка';
       updatedMap.map.gmNotesByHexKey['0,0'] = 'Новая запись на соседнем гексе';
-      const edit = await restoreContext.request.post(open, {headers:auth, data:{...initialArtwork, save:updatedMap,
+      const edit = await restoreContext.request.post(open, {headers:auth, data:{...placedArtwork, save:updatedMap,
         resume:true, editRevision:before.revision, editBase:before.mapVersion, editId:'a'.repeat(36)}});
       assert.equal(edit.status(), 200);
       const changeTurn = async (kind, revision) => {
