@@ -1,0 +1,96 @@
+{
+  "task_id": "HX-BL-081",
+  "role": "programmer",
+  "run_id": "20261204T143826Z-programmer-HX081-open-before-placement",
+  "claim_ref": "agent-work/claims/20261204T143826Z-programmer-HX081-open-before-placement.json",
+  "claim_generation": 2879,
+  "launch_started_at": "2026-12-04T14:37:42Z",
+  "started_at": "2026-12-04T14:38:26Z",
+  "completed_at": "2026-12-04T14:47:50Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T14:37:48Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T14:47:49Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "status": "checkpoint_awaiting_ci",
+  "outcome": "PR 533 F2 opens VTT without party coordinates and preserves map, same invitation, manual visibility and unplaced JSON until first master confirmation in the live room.",
+  "pr": 533,
+  "branch": "agent/hx081-vtt-party-placement",
+  "head_sha": "ec44895d6a486e18908a836d17f543237e8ce38e",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/ec44895/verification.json",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-081/ec44895/desktop.jpg",
+    "agent-work/evidence/HX-BL-081/ec44895/mobile.jpg"
+  ],
+  "test_change_summary": {
+    "base_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+    "head_sha": "ec44895d6a486e18908a836d17f543237e8ce38e",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node vttPartyPlacement",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Unplaced room through save/reopen, invitation and fog, master-only placement, water, stale and repeat requests",
+        "reuse_or_new_reason": "Existing relocate/move cases start with a party and cannot guard the newly valid empty state."
+      },
+      {
+        "suite": "Playwright VTT editor inline",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Entering, inviting two guests, manual reveal and backup before first placement",
+        "reuse_or_new_reason": "Extend the existing mobile end-to-end flow and its shared entry helper."
+      }
+    ],
+    "count_source": "git diff of logical cases in test/vttPartyPlacement.test.mjs and test/browser/vtt-editor-inline.mjs; helper is shared, not a logical case"
+  },
+  "checks": [
+    {
+      "suite": "Node placement/routes/master JSON/Workers storage",
+      "outcome": "passed",
+      "executed": 28,
+      "passed": 28,
+      "skipped": 0
+    },
+    {
+      "suite": "Production Vite build (HTTPS harness)",
+      "outcome": "passed"
+    },
+    {
+      "suite": "Chromium mobile VTT",
+      "outcome": "F2 path through first placement verified; later established map-edit flow locally interrupted by Chromium renderer crash",
+      "observations": [
+        "Second guest joins the empty room",
+        "Manual visibility reveals one specified hex",
+        "Master JSON restores the unplaced room",
+        "Reload preserves the invitation and remembering mode",
+        "The same room confirms placement and both guests see it"
+      ]
+    },
+    {
+      "suite": "Chromium production HTTPS full suite",
+      "outcome": "Local runner crashed after reaching the JSON export operation beyond first placement; rerun in repository CI"
+    }
+  ],
+  "remaining": [
+    "Confirm full Check on this SHA",
+    "Independent reviewer and private owner acceptance"
+  ],
+  "release_authorized": false
+}
