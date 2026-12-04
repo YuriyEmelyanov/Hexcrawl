@@ -527,7 +527,7 @@ try {
     assert.equal(await biome.locator('option[value="great_lake"]').textContent(), 'Great Lake');
     await coast.selectOption('coast');
     await biome.selectOption('great_lake');
-    assert.equal(await lakePage.getByText('Lake size', { exact: true }).count(), 1);
+    assert.match(await lakePage.locator('.gen-params label').first().textContent(), /^Lake size/);
     await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).fill('8');
     await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).press('Tab');
     await lakePage.locator('.gen-params select').first().selectOption('locality');
