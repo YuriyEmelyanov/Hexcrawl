@@ -1,0 +1,59 @@
+{
+  "run_id": "2026-12-04-123350-small-reddit-recovery",
+  "stage": "reddit_small_communities_missing_text_sources",
+  "status": "saved_verified_repairs",
+  "launch_started_at": "2026-12-04T12:33:50.939079Z",
+  "recorded_at": "2026-12-04T12:50:50.501Z",
+  "base_sha": "3935fdb075b5510a646e6deb362c0eeafaf6d8a3",
+  "last_successful_step": "Tested a separately documented public backup archive using exact IDs and known-good controls in the saved priority cells.",
+  "failed_operation": {
+    "tool": "Arctic Shift / PullPush",
+    "action": "Public listing by exact archived IDs",
+    "locator": "https://pullpush.io/"
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 15001 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Recovery results and unresolved IDs retained.",
+  "needs_owner_action": false,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-06",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1780273800,
+      "to_epoch_exclusive": 1780275600
+    },
+    "open_intervals": 47,
+    "untraversed_from_epoch": 1780876800,
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-06",
+      "kind": "comments",
+      "from_inclusive_epoch": 1780876800,
+      "to_exclusive_epoch": 1781481600
+    }
+  },
+  "stats": {
+    "target_cells": 7,
+    "prior_ids": 332,
+    "exact_unresolved": 6,
+    "recovered": 1,
+    "closed_delta": 1,
+    "new_pairs": 0
+  },
+  "coverage_status": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-small-reddit-recovery.json",
+    "result_ref": null,
+    "blocker": "Known unrecoverable text and unverified archive windows remain.",
+    "closed": 654,
+    "total": 888
+  },
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-123350-small-reddit-recovery-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-small-reddit-recovery.json"
+  ]
+}

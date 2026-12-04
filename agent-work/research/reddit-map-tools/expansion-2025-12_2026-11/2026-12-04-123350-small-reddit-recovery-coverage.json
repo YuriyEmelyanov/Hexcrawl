@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-123350-small-reddit-recovery",
+  "stage": "reddit_small_communities_missing_text_sources",
+  "status": "saved_verified_repairs",
+  "launch_started_at": "2026-12-04T12:33:50.939079Z",
+  "recorded_at": "2026-12-04T12:50:50.501Z",
+  "base_sha": "3935fdb075b5510a646e6deb362c0eeafaf6d8a3",
+  "last_successful_step": "Tested a separately documented public backup archive using exact IDs and known-good controls in the saved priority cells.",
+  "failed_operation": {
+    "tool": "Arctic Shift / PullPush",
+    "action": "Public listing by exact archived IDs",
+    "locator": "https://pullpush.io/"
+  },
+  "observed_error": [
+    "curl: (28) Operation timed out after 15001 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Recovery results and unresolved IDs retained.",
+  "needs_owner_action": false,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-06",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1780273800,
+      "to_epoch_exclusive": 1780275600
+    },
+    "open_intervals": 47,
+    "untraversed_from_epoch": 1780876800,
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-06",
+      "kind": "comments",
+      "from_inclusive_epoch": 1780876800,
+      "to_exclusive_epoch": 1781481600
+    }
+  },
+  "stats": {
+    "target_cells": 7,
+    "prior_ids": 332,
+    "exact_unresolved": 6,
+    "recovered": 1,
+    "closed_delta": 1,
+    "new_pairs": 0
+  },
+  "coverage_status": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-small-reddit-recovery.json",
+    "result_ref": null,
+    "blocker": "Known unrecoverable text and unverified archive windows remain.",
+    "closed": 654,
+    "total": 888
+  },
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-123350-small-reddit-recovery-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-small-reddit-recovery.json"
+  ],
+  "source_checks": [
+    {
+      "subreddit": "FantasyGrounds",
+      "month_utc": "2026-01",
+      "kind": "posts",
+      "epoch": [
+        1767225600,
+        1769904000
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-132812-annual-coverage.json",
+      "prior_total": 30,
+      "native_id_count": 30,
+      "native_unavailable": [
+        "1qrnx0m"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1qrnx0m"
+      ],
+      "controls": [
+        "1q15we0"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1q15we0%2C1q3388t%2C1q3q8dr%2C1q59btv%2C1q6iuyg%2C1q7ckae%2C1q9pe6n%2C1qafja5%2C1qb55hu%2C1qbcq34%2C1qbrny3%2C1qczmya%2C1qelko1%2C1qfpvgk%2C1qfvrz4%2C1qi7buy%2C1qil9o5%2C1qj9e0l%2C1qnbb0l%2C1qney8u%2C1qnul3x%2C1qokylc%2C1qolrg0%2C1qp68qf%2C1qpkjy4%2C1qpse2k%2C1qri3cz%2C1qrim0s%2C1qrnx0m%2C1qsccku",
+          "returned": 30
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1qrnx0m%2C1q15we0&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "1qrnx0m",
+            "1q15we0"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1qrnx0m%2C1q15we0&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "1qrnx0m",
+            "1q15we0"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "FantasyGrounds",
+      "month_utc": "2026-03",
+      "kind": "comments",
+      "epoch": [
+        1772323200,
+        1775001600
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-132812-annual-coverage.json",
+      "prior_total": 80,
+      "native_id_count": 80,
+      "native_unavailable": [
+        "oait0dm"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "oait0dm"
+      ],
+      "controls": [
+        "o8nvkia"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o8nvkia%2Co8o3ebv%2Co8pa4z8%2Co906idn%2Co9hdyqk%2Co9rvcaj%2Co9swfxg%2Coaawidg%2Coab1pez%2Coab3leh%2Coabbg3i%2Coacbq4k%2Coad7nt4%2Coaddbw9%2Coadh1fv%2Coadi44l%2Coadsfma%2Coady5km%2Coaeevc9%2Coaepwyq%2Coaewm8t%2Coaf5j9i%2Coafawz4%2Coafbmji%2Coai099o%2Coai0s10%2Coainf7j%2Coaipezk%2Coait0dm%2Coaivtuq%2Coaixkfq%2Coar6d6g%2Cob7e9fv%2Cobbtn76%2Cobc4nun%2Cobcl7pf%2Cobctz3b%2Cobcyii1%2Cobdbd6h%2Cobdra65%2Cobel0g6%2Cobfdez5%2Cobg9gaq%2Cobgbp7k%2Cobs6d4a%2Cobuc6a1%2Cobz6vpd%2Cobz6w5e%2Coc18a6f%2Coc6dhft%2Coc71epc%2Coc78vwk%2Coc7xlzq%2Coc83923%2Coco80mf",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ocpfu9o%2Cocs62hi%2Cocs8aag%2Cocs8cyf%2Cocsckin%2Codai6xf%2Codak650%2Codalc6h%2Codamjlr%2Codbw0k9%2Codby7wg%2Codchu1n%2Codcmkcp%2Codcs3lr%2Code7ir0%2Code8uab%2Codjiexs%2Codjmv0h%2Codk1c0o%2Codk4y93%2Codk607x%2Codk7mua%2Codkbgrs%2Codl1g1j%2Codlewnu",
+          "returned": 25
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=oait0dm%2Co8nvkia&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "oait0dm",
+            "o8nvkia"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=oait0dm%2Co8nvkia&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "oait0dm",
+            "o8nvkia"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "FantasyGrounds",
+      "month_utc": "2026-07",
+      "kind": "posts",
+      "epoch": [
+        1782864000,
+        1785542400
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-132812-annual-coverage.json",
+      "prior_total": 16,
+      "native_id_count": 16,
+      "native_unavailable": [
+        "1va4yus"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1va4yus"
+      ],
+      "controls": [
+        "1uo9ece"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1uo9ece%2C1uu9gea%2C1uujm88%2C1uwd757%2C1uwpco5%2C1uye3xo%2C1uz2p9l%2C1v2scex%2C1v3pq00%2C1v5xet3%2C1v7g0wq%2C1v8n7hh%2C1va4yus%2C1va55tv%2C1va77bx%2C1vb2oco",
+          "returned": 16
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1va4yus%2C1uo9ece&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "1va4yus",
+            "1uo9ece"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1va4yus%2C1uo9ece&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "1va4yus",
+            "1uo9ece"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "FantasyGrounds",
+      "month_utc": "2026-07",
+      "kind": "comments",
+      "epoch": [
+        1782864000,
+        1785542400
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-132812-annual-coverage.json",
+      "prior_total": 110,
+      "native_id_count": 110,
+      "native_unavailable": [
+        "oxyo5dc"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "oxyo5dc"
+      ],
+      "controls": [
+        "ovlfd3a"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ovlfd3a%2Covqd6dg%2Covqfyd3%2Covqh9oe%2Covqmw89%2Covr3y8p%2Covrl0gs%2Covrr68c%2Covsol8i%2Covzksg4%2Cox1rq0h%2Cox1ywao%2Cox25zeg%2Cox270dg%2Cox2gj2q%2Cox2v24h%2Cox2yx7e%2Cox3a2zn%2Cox3tiro%2Cox3tshs%2Cox3uk8e%2Cox3yifm%2Cox3zat3%2Cox42xxf%2Cox46o6t%2Cox4z8ng%2Cox4zdm5%2Cox4zfqd%2Cox4zhrq%2Cox4zk72%2Cox5t2zo%2Coxlvjxh%2Coxyn8xp%2Coxynjrj%2Coxynqdl%2Coxynvj1%2Coxynyvf%2Coxyo5dc%2Coxyoamn%2Coxyy4td%2Coxyz0tr%2Coxzfmvd%2Coxzjnce%2Coxzlbab%2Coxzlthh%2Coxzsfb4%2Coxzvltv%2Coy1963k%2Coy2745g%2Coy40bx8%2Coy40i9c%2Coy4owz0%2Coy50ubj%2Coy8sj74%2Coylm9dx",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oz24awq%2Coz2a3vy%2Coz5093m%2Coz59czi%2Coz6byw3%2Coz7coww%2Coz7xmuo%2Coz8n84t%2Coz9x3nr%2Cozda02i%2Cozdeebb%2Cozdeowi%2Cozg0a6o%2Cozj1czp%2Cozj5xw8%2Cozj9fq0%2Cozmcjl2%2Cozmevfw%2Cozmfuvr%2Cozmgjra%2Cozmh3rr%2Cozmia07%2Cozmlswa%2Cozmtohg%2Cozoov6r%2Cozpmuni%2Cozpn734%2Cozppepg%2Cozxwn3p%2Cozyue64%2Cozyupto%2Cozyv2bn%2Cozyvgk0%2Cozyw50t%2Cozywr3m%2Cozywu6g%2Cp07an86%2Cp086zrs%2Cp08ek26%2Cp08hc4h%2Cp09fcni%2Cp09uzny%2Cp09xbz6%2Cp09xcuw%2Cp0aj2tj%2Cp0ajghy%2Cp0ak30j%2Cp0oqsjh%2Cp0ouegn%2Cp0q6bam%2Cp0q9mln%2Cp0qbkla%2Cp0qf6b8%2Cp0qgwmj%2Cp0qmsgk",
+          "returned": 55
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=oxyo5dc%2Covlfd3a&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "oxyo5dc",
+            "ovlfd3a"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=oxyo5dc%2Covlfd3a&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "oxyo5dc",
+            "ovlfd3a"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "FantasyGrounds",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "epoch": [
+        1788220800,
+        1790812800
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasygrounds-132812-annual-coverage.json",
+      "prior_total": 20,
+      "native_id_count": 20,
+      "native_unavailable": [
+        "1wcvzs2"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1wcvzs2"
+      ],
+      "controls": [
+        "1w4dq9l"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1w4dq9l%2C1w7k4i6%2C1w8akiw%2C1wb8zct%2C1wbtn5s%2C1wcc06k%2C1wcdk7z%2C1wcqvs5%2C1wcvzs2%2C1wd1zl4%2C1wesdos%2C1wh4xyi%2C1wi2qsh%2C1wngczg%2C1wngsmd%2C1wo98so%2C1wppli2%2C1wt9u5a%2C1wu84ak%2C1wugcbo",
+          "returned": 20
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1wcvzs2%2C1w4dq9l&size=2",
+          "returned": 1,
+          "matched_ids": [
+            "1w4dq9l"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1wcvzs2%2C1w4dq9l&size=2",
+          "returned": 1,
+          "matched_ids": [
+            "1w4dq9l"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "epoch": [
+        1785542400,
+        1788220800
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 32,
+      "native_id_count": 32,
+      "native_unavailable": [
+        "1w0vthr"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1w0vthr"
+      ],
+      "controls": [
+        "1vdmkyk"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1vdmkyk%2C1vfvh5i%2C1vh4mpb%2C1vh7kkd%2C1vjm98v%2C1vjyp5x%2C1vktl55%2C1vkzrcj%2C1vlsse7%2C1vluqn9%2C1vmz8g2%2C1vn3vql%2C1vp05uj%2C1vpynkg%2C1vq6fr7%2C1vragjj%2C1vrf4r5%2C1vs5xh5%2C1vt64hh%2C1vwa3l4%2C1vwy8s0%2C1vxeeii%2C1vyqs41%2C1vzzzf3%2C1w0rs7a%2C1w0vthr%2C1w0vye1%2C1w1l2s1%2C1w1q5nb%2C1w1qp6v%2C1w1sq3a%2C1w1ud7a",
+          "returned": 32
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1w0vthr%2C1vdmkyk&size=2",
+          "returned": 2,
+          "matched_ids": [
+            "1w0vthr",
+            "1vdmkyk"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1w0vthr%2C1vdmkyk&size=2",
+          "error": "curl: (28) Operation timed out after 15001 milliseconds with 0 bytes received",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "epoch": [
+        1790812800,
+        1793491200
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 44,
+      "native_id_count": 44,
+      "native_unavailable": [
+        "1wwt8sq"
+      ],
+      "alternate_recovered_ids": [
+        "1wwt8sq"
+      ],
+      "unresolved": [],
+      "controls": [
+        "1wvcrfh"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1wvcrfh%2C1wvunzk%2C1ww4tz3%2C1wwnhud%2C1wwsigk%2C1wwt8sq%2C1wys973%2C1wyz1m9%2C1wzhhnj%2C1wzn6gc%2C1x11y86%2C1x147i4%2C1x1t5gv%2C1x1uv1e%2C1x1vp7x%2C1x3ja7f%2C1x7ox3c%2C1x8br35%2C1x9srk8%2C1xb2wan%2C1xblt02%2C1xccsey%2C1xcf2c3%2C1xcxd10%2C1xcxgip%2C1xd4673%2C1xdazf7%2C1xdfbpf%2C1xdum5t%2C1xdvv8g%2C1xe0hbt%2C1xexydo%2C1xey6i3%2C1xfab4l%2C1xfv7nx%2C1xg5xjy%2C1xg9gwz%2C1xgfz13%2C1xghqto%2C1xgqbus%2C1xijl65%2C1xjstm2%2C1xkitm0%2C1xkkghx",
+          "returned": 44
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1wwt8sq%2C1wvcrfh&size=2",
+          "returned": 1,
+          "matched_ids": [
+            "1wwt8sq"
+          ]
+        }
+      ],
+      "recovered_review": [
+        {
+          "id": "1wwt8sq",
+          "permalink": "https://www.reddit.com/r/OwlbearRodeo/comments/1wwt8sq/odin_extension_agent_sheets_turn_order_and_347/",
+          "utc": "2026-10-03T17:45:28.000Z",
+          "author": "CantaloupeOk3145",
+          "activity": "creator_case",
+          "disposition": "out_of_scope",
+          "l1_fit": "not_demonstrated",
+          "action": "Создатель O.D.I.N. описал модуль листов персонажа, боевой инициативы, состояний и токенов противников внутри Owlbear Rodeo. Региональная карта и наполнение региональных гексов в посте не показаны.",
+          "context_sources": [
+            "https://www.reddit.com/r/OwlbearRodeo/comments/1wwt8sq/odin_extension_agent_sheets_turn_order_and_347/",
+            "https://odin-rpg.pages.dev/en/tables"
+          ]
+        }
+      ]
+    }
+  ],
+  "rank_pending": null,
+  "selection": "Seven previously enumerated cells with exactly one unavailable source body. Custom alternate-source readback uses stable identifiers and a known-good control, preserving the prior July/June chronology."
+}
