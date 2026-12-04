@@ -1,0 +1,75 @@
+{
+  "platform": "Ulule",
+  "year": 2010,
+  "coverage_status": "documented_bounded",
+  "whole_year_verified": false,
+  "discovery_project_count": 1,
+  "native_card_count": 1,
+  "cards": [
+    {
+      "id": 464,
+      "name_fr": "Un CD en 80 Jours",
+      "date_start": "2010-08-27T00:00:00Z",
+      "date_end": "2010-11-21T22:59:59Z",
+      "absolute_url": "https://www.ulule.com/maxcornette/",
+      "supporters_count": 39,
+      "orders_count": 45,
+      "amount_raised": 2025,
+      "currency": "EUR",
+      "finished": true,
+      "goal_raised": true
+    }
+  ],
+  "focus_reviews": [
+    {
+      "id": 464,
+      "title": "Un CD en 80 Jours",
+      "type": "music album",
+      "disposition": "out_of_scope",
+      "sources": [
+        "https://api.ulule.com/v1/projects/464"
+      ],
+      "evidence": "The only 2010 project in the retained searches is the unrelated campaign for a music CD. Native launch 27 August is direct evidence for funded projects during beta before the formal October launch."
+    }
+  ],
+  "launch_boundary": {
+    "sources": [
+      "https://ulule.me/press/CP-ulule-EN.pdf#page=1",
+      "https://api.ulule.com/v1/projects/464",
+      "https://abfer.org/media/abfer-events-2019/annual-conference/corporate-finance/28-P3-Network-Effects-in-Crowdfunding.pdf#page=8",
+      "https://doi.org/10.1111/jems.12625"
+    ],
+    "facts": "October 2010 official launch after beta; study with platform data starts 5 July 2010. The study reports its campaign-level data are proprietary and available through the corresponding author on request. No contact was made."
+  },
+  "first_RPG_sector_signal": {
+    "sources": [
+      "https://api.ulule.com/v1/projects/1387",
+      "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/168412-sample.pdf#page=3",
+      "https://jdrcafebordeaux.wordpress.com/2018/03/13/le-foulancement-par-jeremie-coget/"
+    ],
+    "facts": "Di6dent editors date the earliest sector project to February 2011; native 16 February Dt and title identify a magazine. The historical chronology begins in 2011 and primarily covers successful and observable cases. No in-scope 2010 campaign observed; this is only a bounded negative."
+  },
+  "failure": {
+    "failed_operation": {
+      "tool": "Ulule public API",
+      "action": "Public catalogue search with sort:new status:all, offset 10000 and page size 1",
+      "locator": "https://api.ulule.com/v1/search/projects"
+    },
+    "error_code": 422,
+    "observed_error": "[{\"fieldNames\":[\"offset\"],\"classification\":\"ValueError\",\"message\":\"Must be between 0 and 9999\"}]",
+    "cause_status": "confirmed",
+    "limit_documentation": "https://developers.ulule.com/docs/ulule-api/#search-projects",
+    "other_observations": "No launch-date filter in the documented public search; public /sitemap.xml returned HTTP 404. Older academic full copy is proprietary."
+  },
+  "coverage_limit": "Public Ulule API documents no start-date qualifier and enforces offset at most 9999 of 62880 current matches. Two source checks locate the sector start in 2011 but do not supply a complete 2010 first-party catalogue. Keep year open for full coverage.",
+  "outcome": "Ulule начала принимать проекты летом 2010 года. Самый ранний подтверждённый проект из сферы НРИ — журнал Di6dent в феврале 2011-го. Полную проверку ранних каталогов блокирует лимит публичной выдачи. Сохранена ссылка на исследование с полным архивом площадки за 2010–ноябрь 2016, доступ к данным предоставляют по запросу.",
+  "next": {
+    "platform": "Planeta.ru",
+    "year": 2026,
+    "step": "Continue first open Planeta.ru year in approved order, after dated launch-boundary results for 2010/2011. Keep Ulule 2010–26 catalogue-exhaustiveness gaps for a project-only archival export."
+  },
+  "run_id": "2026-12-04-163243-ulule-2010",
+  "checked_at": "2026-12-04T16:56:28.794Z",
+  "base_sha": "57acb26a9bb5f1b1cddd910ee7816f5f3f95835e",
+  "catalogue_ledger_ref": "agent-work/research/crowdfunding/2026-12-04-163243-ulule-2010-catalog-ledger.json"
+}
