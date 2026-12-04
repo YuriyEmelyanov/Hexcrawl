@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { reconcileRegionRiverModel } from '../src/riverModel/generation.ts';
 import assert from 'node:assert/strict';
 import { createGenerationHarness } from './helpers/generation-harness.mjs';
 import {solveManualRiverPath} from '../src/manualRiverGeometry.ts';
@@ -332,4 +334,43 @@ test('E5 solved draft still rejects a new physical cycle beyond the fixed exteri
  const ctx=g.buildManualRiverGeometryContext(map),doc={rivers:map.rivers,riverFeatures:emptyRiverFeatures(),nextRiverId:map.nextRiverId},before=JSON.stringify(doc);
  assert.throws(()=>prepareRiverEdit(doc,{type:'create',regionId:1,path},{...ctx,rapid:()=>true,waterfall:()=>true,additionalValidation:()=>{}}),/RIV-016:CYCLE/);
  assert.equal(JSON.stringify(doc),before);assert.equal(doc.nextRiverId,map.nextRiverId);
+});
+
+test('the Classic lake continuation sends the same path and terrain to the standalone river solver', async () => {
+  const calls = [];
+  const h = createGenerationHarness(42, '', 'ru', {
+    onReconcileRegionRiverModel: (input, output) => calls.push({input, output})
+  });
+  const raw = readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8');
+  h.injectFunction('readTextFile', async file => file.text);
+  h.setWindow({alert:message => assert.fail(message)});
+  await h.render().handleImportJson({target:{files:[{text:raw}],value:'file'}});
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenCoastal('auto');
+  h.render().generateAt({q:4,r:-6});
+  const app = h.render();
+  assert.equal(app.regions.length, 7);
+  assert.ok(calls.length > 0);
+  for (const {input, output} of calls) {
+    const before = structuredClone(input);
+    assert.deepEqual(reconcileRegionRiverModel(...input), output);
+    assert.deepEqual(input, before);
+  }
+
+  const accepted = calls.filter(call => call.output.success).at(-1);
+  assert.ok(accepted);
+  const river = app.rivers.find(entry => entry.id === 1);
+  const solved = accepted.output.rivers.find(entry => entry.id === 1);
+  const sectors = river => JSON.parse(JSON.stringify(river.sectors.slice(4, 9)));
+  const expected = sectors(river);
+  assert.deepEqual(sectors(solved), expected);
+  assert.deepEqual(expected.map(sector => [sector.id,sector.startReason,sector.endReason,sector.fullness]), [
+    ['1:sector:5','region_boundary','lake',3],
+    ['1:sector:6','lake','lake',3],
+    ['1:sector:7','lake','lake',3],
+    ['1:sector:8','lake','lake',3],
+    ['1:sector:9','lake','region_boundary',3]
+  ]);
+  assert.equal(expected[0].endVertexKey, '72.746,-70');
+  assert.equal(expected[4].startVertexKey, '24.249,-14');
 });

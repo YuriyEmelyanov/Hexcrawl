@@ -40,7 +40,7 @@ const instrumented = prefix + `return {
 };` + source.slice(lastReturn.end) + `
 export const testGeometry = { geometryPlanInput, toPixel, getLakesForRegions, getRiverWidth, getHexWidth, oneMileSources, regionMarkKeys, detailMapRiverGeometry, knaveFactsForMap, prepareKnaveGeneratedMap, WaterEditError, TagCapacityError, prepareRegionMapEdit, generateConnectedRegionFromAnchorImpl, generateFallbackTractFromAnchor, findFillableEnclosedEmptyAreas, getNewRiverLakeReentryViolation, getHexCornerPoints, getHexEdgeKeys, getHexNeighbors, hexKey, buildRiverGraphForRegion,
   findRiverEndpointsTouchingRegion, getCandidateHexes, generateRiverForRegion, assertHexcrawlSaveData,
-  prepareWaterMapEdit, prepareRiverMapEdit, buildManualRiverGeometryContext, riverFeatureEligibility, buildRegionRiverNetwork, reconcileRegionRiverModel, completeRegionRiverEnds, addLakeAroundRiverSplitVertex, createInitialRiverSectors,
+  prepareWaterMapEdit, prepareRiverMapEdit, buildManualRiverGeometryContext, riverFeatureEligibility, buildRegionRiverNetwork, completeRegionRiverEnds, addLakeAroundRiverSplitVertex, createInitialRiverSectors,
   ...regionRoadGenerator, regionAttemptRules, getRoadEndpointHexKeysImpl, getSettledMainRoadLimit,
   BIOMES, BIOME_COMPATIBILITY_MATRIX, isBiomesCompatible, chooseBiomeIdAtHeightLevel, rollCoastalIslandShapes };
 `;
@@ -52,7 +52,7 @@ const localRequire = createRequire(sourceUrl);
 // still executes a fresh module graph in its own VM and keeps its own RNG.
 const compiledModes = new Map();
 
-export function createGenerationHarness(seed = 1, search = '', language = 'ru', {onPrepareRegionDocument} = {}) {
+export function createGenerationHarness(seed = 1, search = '', language = 'ru', {onPrepareRegionDocument, onReconcileRegionRiverModel} = {}) {
   const state = [];
   let cursor = 0;
   const hooks = {
@@ -72,7 +72,9 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   const classicRuleOverrides = new Map();
   const loadClassicRules = () => ({
     createClassicRegionRules(...args) {
-      const {createClassicRegionRules} = localRequire('./classicRegionRules.ts');
+      const {createClassicRegionRules} = onReconcileRegionRiverModel
+        ? loadMode(new URL('../../src/classicRegionRules.ts', import.meta.url))
+        : localRequire('./classicRegionRules.ts');
       return Object.assign(createClassicRegionRules(...args), Object.fromEntries(classicRuleOverrides));
     }
   });
@@ -81,7 +83,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   let regionWater;
   const context = vm.createContext({ module, exports: module.exports, Math: seededMath, Map, Set, JSON, crypto: {getRandomValues(a){ a[0]=seed >>> 0; return a; }},
     console: Object.fromEntries(['log', 'warn', 'error'].map(level => [level, (...args) => logs.push({ level, args })])),
-    require: name => name === './classicRegionRules' ? loadClassicRules() : name === './regionDocument' ? regionDocument : name === './regionWater' ? regionWater : name === './regionFootprint' ? regionFootprint : (name === './regionTrials' || name === './regionRoadGeneration' || name === './regionConstruction') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name==='./rendering/LakeWater'?{LakeWater:()=>null}:name==='./RefinedGeographyArtwork'?{RefinedGeographyArtwork:()=>null,RefinedLakeWater:()=>null}:name==='./OneMileArtwork'?{OneMileArtwork:()=>null}:name==='./OneMilePanel'?{OneMilePanel:()=>null}:name==='./MapWorldInfo'?{MapWorldInfo:()=>null}:name==='./CrowsVillageInfo'?{CrowsVillageInfo:()=>null}:name==='./tags/TagRow'?{TagRow:()=>null}:name==='./tags/KnaveContentRow'?{KnaveContentRow:()=>null}: (name.startsWith('./modes/') || name.startsWith('./rendering/') || name.startsWith('./tags/') || name === './worldRandom' || name === './saveValidation' || name === './manualWater' || name === './knaveClassic' || name === './seaIdentity' || name === './manualRivers' || name === './manualRiverGeometry' || name === './manualRiverDependencies') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name === './generationDiagnostics' ? diagnostics.exports : name === 'react' ? hooks : localRequire(name.startsWith('./') ? `${name}.ts` : name),
+    require: name => name === './classicRegionRules' ? loadClassicRules() : name.startsWith('./riverModel/') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name === './regionDocument' ? regionDocument : name === './regionWater' ? regionWater : name === './regionFootprint' ? regionFootprint : (name === './regionTrials' || name === './regionRoadGeneration' || name === './regionConstruction') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name==='./rendering/LakeWater'?{LakeWater:()=>null}:name==='./RefinedGeographyArtwork'?{RefinedGeographyArtwork:()=>null,RefinedLakeWater:()=>null}:name==='./OneMileArtwork'?{OneMileArtwork:()=>null}:name==='./OneMilePanel'?{OneMilePanel:()=>null}:name==='./MapWorldInfo'?{MapWorldInfo:()=>null}:name==='./CrowsVillageInfo'?{CrowsVillageInfo:()=>null}:name==='./tags/TagRow'?{TagRow:()=>null}:name==='./tags/KnaveContentRow'?{KnaveContentRow:()=>null}: (name.startsWith('./modes/') || name.startsWith('./rendering/') || name.startsWith('./tags/') || name === './worldRandom' || name === './saveValidation' || name === './manualWater' || name === './knaveClassic' || name === './seaIdentity' || name === './manualRivers' || name === './manualRiverGeometry' || name === './manualRiverDependencies') ? loadMode(new URL(`../../src/${name}.ts`, import.meta.url)) : name === './generationDiagnostics' ? diagnostics.exports : name === 'react' ? hooks : localRequire(name.startsWith('./') ? `${name}.ts` : name),
     performance, TextEncoder, TextDecoder, URLSearchParams, structuredClone, setTimeout, clearTimeout, window: { location: { search } }
   });
   const modeCache = new Map();
@@ -140,6 +142,17 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   regionDocument = loadMode(new URL('../../src/regionDocument.ts', import.meta.url));
   regionFootprint = loadMode(new URL('../../src/regionFootprint.ts', import.meta.url));
   regionWater = loadMode(new URL('../../src/regionWater.ts', import.meta.url));
+  const riverGeneration = loadMode(new URL('../../src/riverModel/generation.ts', import.meta.url));
+  const riverCompletion = loadMode(new URL('../../src/riverModel/regionCompletion.ts', import.meta.url));
+  if (onReconcileRegionRiverModel) {
+    const reconcile = riverGeneration.reconcileRegionRiverModel;
+    riverGeneration.reconcileRegionRiverModel = (...args) => {
+      const input = structuredClone(args);
+      const result = reconcile(...args);
+      onReconcileRegionRiverModel(input, structuredClone(result));
+      return result;
+    };
+  }
   if (onPrepareRegionDocument) {
     const prepare = regionDocument.prepareGeneratedRegionDocument;
     regionDocument.prepareGeneratedRegionDocument = (...args) => {
@@ -168,10 +181,26 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
       }
       return app;
     },
-    geometry: module.exports.testGeometry, logs,
+    geometry: { ...module.exports.testGeometry, reconcileRegionRiverModel: riverGeneration.reconcileRegionRiverModel }, logs,
     guardRandom() { seededMath.random = () => { throw Error("Unexpected Math.random in world operation"); }; },
     setWindow(value) { context.window={...windowDefaults,...value}; },
     injectFunction(name, replacement) {
+      if (name === 'completeRegionRiverEnds') {
+        const original = riverCompletion.completeRegionRiverEnds;
+        const previous = classicRuleOverrides.get(name);
+        riverCompletion.completeRegionRiverEnds = replacement;
+        classicRuleOverrides.set(name, replacement);
+        return () => {
+          riverCompletion.completeRegionRiverEnds = original;
+          if (previous) classicRuleOverrides.set(name, previous);
+          else classicRuleOverrides.delete(name);
+        };
+      }
+      if (name === 'reconcileRegionRiverModel') {
+        const original = riverGeneration.reconcileRegionRiverModel;
+        riverGeneration.reconcileRegionRiverModel = replacement;
+        return () => { riverGeneration.reconcileRegionRiverModel = original; };
+      }
       if (name === 'chooseRegionCenter') return regionFootprint.replaceCenterSearch(replacement);
       if (name === 'rollRegionSizeInCategory') {
         const regionSize = loadMode(new URL('../../src/modes/regionSize.ts', import.meta.url));
@@ -195,7 +224,6 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
       vm.runInContext(`${name} = __replacement`, context);
       const classicRule = new Map([
         ['exports.generateConnectedRegionFromAnchor', 'generateConnectedRegionFromAnchor'],
-        ['completeRegionRiverEnds', 'completeRegionRiverEnds'],
       ]).get(name);
       const previous = classicRuleOverrides.get(classicRule);
       if (classicRule) classicRuleOverrides.set(classicRule, replacement);
