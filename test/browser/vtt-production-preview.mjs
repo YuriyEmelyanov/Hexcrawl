@@ -1123,7 +1123,8 @@ try {
         const submitted = roomEditor.waitForRequest(isEdit);
         void editResult.catch(() => {});
         void submitted.catch(() => {});
-        await clickVttEntry(roomEditor, gameEntry(roomEditor));
+        // The test releases the deliberately held edit after observing this request.
+        await gameEntry(roomEditor).click();
         const request = await submitted;
         assert.equal(request.postDataJSON().editRevision, revision);
         if (fault === 'stale-revision') {
