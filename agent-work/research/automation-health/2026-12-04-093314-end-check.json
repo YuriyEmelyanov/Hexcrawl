@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-093314-end-check",
+  "launch_started_at": "2026-12-04T09:33:14.961586Z",
+  "checked_at": "2026-12-04T10:22:46Z",
+  "status": "verified",
+  "supersedes_summary_fields": {
+    "automations_end": [
+      {
+        "role": "research",
+        "enabled": true
+      },
+      {
+        "role": "team",
+        "enabled": true
+      }
+    ],
+    "crowdfunding_counts": {
+      "documented_bounded": 55,
+      "before_independent_launch": 48,
+      "open": 50
+    }
+  },
+  "summary_ref": "agent-work/research/runs/2026-12-04-093314-summary.json",
+  "summary_commit": "905b2ee90249e4d2b221abc91c11ae5323a9699d",
+  "source_notes": [
+    "The first end lookup used the suffix without the Automation_ prefix and returned no research task. Lookup using the full identifier and a private list independently confirmed both enabled states.",
+    "The matrix records counts under coverage.counts. The summary's unpopulated counts field is supplemented here."
+  ],
+  "crowdfunding_matrix_ref": "agent-work/research/crowdfunding/2026-12-04-093314-crowdrepublic-2016-matrix.json",
+  "needs_owner_action": false
+}
