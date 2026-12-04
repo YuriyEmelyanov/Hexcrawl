@@ -1265,7 +1265,7 @@ try {
     const [reserved] = await Promise.all([
       resumedEditor.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
         response.request().method() === 'POST' && response.ok()),
-      resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
+      clickVttEntry(resumedEditor, resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}))
     ]);
     await resumedEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     const abandonedKey = (await reserved.json()).masterPath.split('#')[1];
