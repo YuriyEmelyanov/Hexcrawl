@@ -23379,67 +23379,22 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-04T05:01:19Z",
-    "completed_at": "2026-12-04T05:03:29Z",
+    "started_at": "2026-12-04T05:56:04Z",
+    "updated_at": "2026-12-04T05:59:35Z",
     "stages": [
       {
-        "task_id": "HX-BL-066",
-        "role": "business_analyst",
-        "status": "reserve_draft_updated",
-        "result_ref": "agent-work/results/20261204T050119Z-analyst-reserve-HX066-same-river-descent.json",
-        "result_sha": "ad0cd40736d70676f3b46204700a9925addc70bf",
-        "draft_ref": "agent-work/specs/HX-BL-066-reserve-draft.md"
+        "task_id": "HX-BL-079",
+        "role": "programmer",
+        "status": "blocked_volatile_transport_unavailable",
+        "result_ref": "agent-work/results/20261204T055719Z-programmer-HX079-chat-transport-probe.json",
+        "result_commit": "80a98fef730c9f528941b89dcb26387e7f5ae0e0"
       }
     ],
     "next": {
-      "task_id": "HX-BL-070",
+      "task_id": "HX-BL-079",
       "role": "owner",
-      "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
-      "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
-    },
-    "pending_owner_routes": [
-      {
-        "task_id": "HX-BL-065",
-        "role": "owner",
-        "step": "Ожидается решение DELTA-AUTO-Q01 о границе работы, затем аналитик зафиксирует план подтверждения автоматической дельты.",
-        "handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json"
-      },
-      {
-        "task_id": "HX-BL-068",
-        "role": "owner",
-        "step": "Лично проверить PR №532 на приватном стенде. Для публичного выпуска точного совместимого пакета с PR №531 потребуется отдельное разрешение.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX068-private-stand-owner.json"
-      },
-      {
-        "task_id": "HX-BL-070",
-        "role": "owner",
-        "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
-      },
-      {
-        "task_id": "HX-BL-071",
-        "role": "owner",
-        "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
-        "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
-      },
-      {
-        "task_id": "HX-BL-075",
-        "role": "owner",
-        "step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json"
-      },
-      {
-        "task_id": "HX-BL-079",
-        "role": "owner",
-        "step": "Решения владельца по CHAT-Q01–Q04, затем чистовая спецификация и проверка возможности эфемерной доставки в действующем окружении.",
-        "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX079-chat-dice-070330-owner.json"
-      }
-    ],
-    "stop_reason": "no_further_ready_stage",
-    "readiness": {
-      "backlog_sha": "5955651e9b83d8b34753935c7ce0f1dba993e2e3",
-      "registry_sha": "45baa253023fec22a83a526a9143a860263e0ee1",
-      "rechecked_at": "2026-12-04T05:03:29Z"
+      "step": "Продолжить проверку чата после подтверждения поддерживаемого на Sites комнатного координатора с хранением только в памяти и отдельной приватной среды для прогона. При наличии варианта проверить три клиента и догрузку; до этого независимый этап HX-BL-081.",
+      "handoff_ref": "agent-work/handoffs/20261204T055719Z-programmer-HX079-chat-transport-probe-blocked.json"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -24278,52 +24233,48 @@
     "head_sha": "ce87d8571976047ec64d210436e52ba8b4f50493"
   },
   "vtt_chat_movement": {
-    "status": "final_spec_ready_for_environment_probe",
-    "confirmed_result": "Закрыты четыре вопроса. Чистовая спецификация описывает автоматические имена и цвета, быстрые броски и Fudge, временный буфер, кэш браузера и сообщения о подтверждённом ходе.",
-    "final_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.md",
-    "final_spec_version": "F1",
-    "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
-    "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-    "next_role": "programmer",
-    "next_step": "В действующем типе окружения VTT проверить эфемерный канал между мастером и двумя гостями, короткую догрузку после обрыва и отсутствие постоянной серверной записи. После подтверждения канала пройти сквозной сценарий чата на Classic по F1.",
-    "next_handoff_ref": "agent-work/handoffs/20261204T054907Z-analyst-HX079-chat-dice-F1-programmer.json",
-    "preview_ref": "agent-work/previews/HX-BL-079-chat-dice-F1",
-    "preview_commit": "e470688064604663ac3f15219885232e2782fc42",
+    "status": "blocked_volatile_transport_unavailable",
+    "confirmed_result": "Собран текущий Worker. У мастера и двух гостей открывается одна комнатная карта, но отправка, получение и догрузка чата не имеют действующего канала. Сверен манифест: есть D1, отдельного комнатного хранилища в памяти нет.",
+    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "evidence_ref": "agent-work/evidence/HX-BL-079/chat-transport/3320030.json",
+    "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.md",
+    "next_role": "owner",
+    "next_step": "Продолжить проверку чата после подтверждения поддерживаемого на Sites комнатного координатора с хранением только в памяти и отдельной приватной среды для прогона. При наличии варианта проверить три клиента и догрузку; до этого независимый этап HX-BL-081.",
+    "next_handoff_ref": "agent-work/handoffs/20261204T055719Z-programmer-HX079-chat-transport-probe-blocked.json",
     "commits": {
-      "decision": "e67a4400f0587971abf7eaf9671fbd889e4f33e3",
-      "spec": "7bc64bff393cdb458b71ba9f1e0184d6216e91db",
-      "round": "360dc15f47cd1e242470c3c474f1b14ee7a4db5d",
-      "handoff": "f1e7af67f0f18a30b95da85cc1fdafe8142cf0a6",
-      "backlog": "d5a453d7eba5fe897a0b67c3e9082a1698f683d8"
+      "evidence": "de539e0c385651fb4a17544992d19694164b9de7",
+      "handoff": "c187478ced7664713e149bf81c7e2650a935c87f",
+      "backlog": "a7fb8e339efc7f2df3c52b4d8a5238277b3739eb"
     },
+    "schema_version": 1,
     "task_id": "HX-BL-079",
-    "stage_id": "VTT-CHAT-DICE",
-    "role": "business_analyst",
-    "run_id": "20261204T054907Z-analyst-HX079-chat-dice-F1",
-    "started_at": "2026-12-04T05:49:07Z",
-    "completed_at": "2026-12-04T05:52:53Z",
+    "role": "programmer",
+    "stage_id": "VTT-CHAT-TRANSPORT-PROBE",
+    "run_id": "20261204T055719Z-programmer-HX079-chat-transport-probe",
+    "started_at": "2026-12-04T05:57:19Z",
+    "completed_at": "2026-12-04T05:59:35Z",
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-04T05:45:08Z",
+        "checked_at": "2026-12-04T05:56:14Z",
         "is_enabled": true,
         "error": null
       },
       "stage_start": {
-        "checked_at": "2026-12-04T05:49:08Z",
+        "checked_at": "2026-12-04T05:56:14Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-04T05:52:51Z",
+        "checked_at": "2026-12-04T05:59:33Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
     },
-    "result_ref": "agent-work/results/20261204T054907Z-analyst-HX079-chat-dice-F1.json",
-    "result_commit": "ccf1cc9389ebbd2c3b96e70d95f6e3f5c1dc5cc5"
+    "result_ref": "agent-work/results/20261204T055719Z-programmer-HX079-chat-transport-probe.json",
+    "result_commit": "80a98fef730c9f528941b89dcb26387e7f5ae0e0"
   },
   "vtt_party_placement": {
     "status": "final_spec_ready",
