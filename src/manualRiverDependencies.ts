@@ -47,17 +47,43 @@ export function prepareEditedRiverCrossings(before:EditableRiver[],after:Editabl
 export function validateEditedRiverDeltas(before:EditableRiver[],after:EditableRiver[],geometry:RiverEditingGeometry,beforeGeometry:RiverEditingGeometry=geometry):void{
   const group=(rivers:EditableRiver[],parent:number)=>JSON.stringify(rivers.filter(r=>r.id===parent||r.deltaParentRiverId===parent).map(physical).sort());
   for(const parentId of new Set(after.flatMap(r=>r.deltaParentRiverId===undefined?[]:[r.deltaParentRiverId]))){
-    const seaSupport=(rivers:EditableRiver[],g:RiverEditingGeometry)=>JSON.stringify(rivers.filter(r=>r.id===parentId||r.deltaParentRiverId===parentId).flatMap(r=>r.vertexPath.map(v=>[v.key,g.seaVertices.has(v.key)])).sort());
-    if(group(before,parentId)===group(after,parentId)&&seaSupport(before,beforeGeometry)===seaSupport(after,geometry))continue;
+    const waterSupport = (rivers: EditableRiver[], g: RiverEditingGeometry) => JSON.stringify(rivers
+      .filter(river => river.id === parentId || river.deltaParentRiverId === parentId)
+      .flatMap(river => river.vertexPath.map(vertex => [
+        vertex.key, g.seaVertices.has(vertex.key),
+        river.deltaParentRiverId === parentId && river.vertexPath.length > 2 ? g.lakeByVertex.get(vertex.key) : undefined,
+      ])).sort());
+    if (group(before, parentId) === group(after, parentId) &&
+        waterSupport(before, beforeGeometry) === waterSupport(after, geometry)) continue;
     const parent=after.find(r=>r.id===parentId),arms=after.filter(r=>r.deltaParentRiverId===parentId);
     if(!parent||parent.deltaParentRiverId!==undefined||parent.vertexPath.length<3)fail('delta_parent_conflict');
     const path=parent!.vertexPath,maximum=manualDeltaMaximum(parent!);
     if(!geometry.seaVertices.has(path[path.length-1].key)||maximum===undefined||arms.length>(maximum===3?1:2))fail('delta_parent_conflict');
     const branches=new Set<string>();
     for(const arm of arms){
-      if(arm.vertexPath.length!==2)fail('delta_geometry_conflict');const [a,b]=arm.vertexPath,key=riverFeatureEdge(a,b),af=knownRiverEdgeFullness(arm,key);
-      if(!path.slice(Math.max(1,path.length-3),path.length-1).some(v=>v.key===a.key)||branches.has(a.key)||geometry.seaVertices.has(a.key)||!geometry.seaVertices.has(b.key)||af===undefined||af<1||af>maximum!)fail('delta_geometry_conflict');
-      if(after.some(r=>r!==arm&&r.vertexPath.slice(1).some((v,i)=>riverFeatureEdge(r.vertexPath[i],v)===key)))fail('delta_overlap');branches.add(a.key);
+      const vertices = arm.vertexPath;
+      const branch = vertices[0]?.key;
+      const mouth = vertices[vertices.length - 1]?.key;
+      if (vertices.length < 2 || vertices.length > 4 ||
+          new Set(vertices.map(v => v.key)).size !== vertices.length ||
+          !path.slice(Math.max(1, path.length - 3), path.length - 1).some(v => v.key === branch) ||
+          branches.has(branch) || !geometry.seaVertices.has(mouth) ||
+          vertices.slice(0, -1).some(v => geometry.seaVertices.has(v.key))) fail('delta_geometry_conflict');
+      const otherRivers = after.filter(r => r !== arm);
+      if (vertices.length > 2) {
+        const route = new Set(vertices.slice(1).map(v => v.key));
+        if (vertices.some(v => geometry.lakeByVertex.has(v.key)) ||
+            otherRivers.some(r => r.vertexPath.some(v => route.has(v.key)))) fail('delta_geometry_conflict');
+      }
+      const keys = vertices.slice(1).map((vertex, index) => riverFeatureEdge(vertices[index], vertex));
+      const widths = keys.map(key => knownRiverEdgeFullness(arm, key));
+      const fullness = widths[0];
+      if (fullness === undefined || fullness < 1 || fullness > maximum! ||
+          widths.some(width => width !== fullness)) fail('delta_geometry_conflict');
+      const armEdges = new Set(keys);
+      if (otherRivers.some(r => r.vertexPath.slice(1).some((v, i) =>
+        armEdges.has(riverFeatureEdge(r.vertexPath[i], v))))) fail('delta_overlap');
+      branches.add(branch);
     }
   }
   // Include marked arms for cycle evidence only. Do not reinterpret their split

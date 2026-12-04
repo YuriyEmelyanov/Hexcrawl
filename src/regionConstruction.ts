@@ -1,6 +1,7 @@
 // Type-only bridge to the legacy biome and river rule wiring. Node never
 // loads the editor when it imports the construction command.
 import type { RegionAttemptRules } from './App.tsx';
+import type { createClassicRegionRules } from './classicRegionRules.ts';
 import type { createGenerationLogger } from './generationDiagnostics.ts';
 import { MAX_REGION_ATTEMPTS } from './generationDiagnostics.ts';
 import { assignPointsOfInterestForTract, excludeWaterFromGeneratedLandPoi, assignPoiKindsForRegion } from './regionPoi.ts';
@@ -43,6 +44,8 @@ export type GenerationOptions = {
 };
 
 export type RegionConstructionProposal<Prepared> = RegionProposal & { prepared?: Prepared };
+type ConstructionRules = Omit<RegionAttemptRules, 'buildDeltaArmsForRivers'> &
+  Pick<ReturnType<typeof createClassicRegionRules>, 'buildDeltaArmsForRivers'>;
 type ChooseBiomeResult = ReturnType<RegionAttemptRules['chooseBiomeId']>;
 type RiverHeightConstraint = ReturnType<RegionAttemptRules['getRiverHeightConstraintForCandidateRegion']>;
 
@@ -59,7 +62,7 @@ type ProposalValidation<Prepared> = (proposal: RegionProposal, region: Region) =
   { success: true; prepared: Prepared } | { success: false; reason: string } | undefined;
 
 export function createRegionCommand<Prepared = never>(
-  rules: RegionAttemptRules,
+  rules: ConstructionRules,
   generationProgress: RegionTrialProgress,
   generationLog: RegionConstructionLog,
   validateRegularProposal?: ProposalValidation<Prepared>
@@ -873,7 +876,15 @@ export function createRegionCommand<Prepared = never>(
         const finalSea = getSeaHexKeys(modelResult.terrain);
         const seaBoundary = buildSeaMouthBoundary(finalSea);
         const graph = buildRiverGraphForRegion(finalRegionAfterLandPockets.hexes, finalLandHexesForCandidates, finalCandidateHexes);
-        const arms = buildDeltaArmsForRivers(riversWithDeltas, regionId, graph, seaBoundary.vertexKeys, seaBoundary.edgeKeys, Math.max(0, ...riversWithDeltas.map(r => r.id)) + 1, rng);
+        const extension = options.mode !== 'mythic' ? {
+          mouths: getSeaVertexKeysFromSeaKeys([...finalSea].filter(key => !existingSeaKeysBeforeRegion.has(key))),
+          lakeVertices: new Set([...modelResult.terrain].flatMap(([key, terrain]) =>
+            terrain.terrainOverride === 'lake' ? getHexCornerPoints(parseHexKey(key)).map(vertex => vertex.key) : [])),
+        } : undefined;
+        const arms = buildDeltaArmsForRivers(
+          riversWithDeltas, regionId, graph, seaBoundary.vertexKeys, seaBoundary.edgeKeys,
+          Math.max(0, ...riversWithDeltas.map(r => r.id)) + 1, rng, extension
+        );
         riversWithDeltas = [...riversWithDeltas, ...arms];
       }
 

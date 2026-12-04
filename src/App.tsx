@@ -1669,13 +1669,23 @@ function geometryRiverHydrology(map:MapSnapshot){
  const geometry=buildManualRiverGeometryContext(map).geometry;
  validateEditedRiverDeltas([],map.rivers,geometry);
  const nodes=new Map(hydrology.network.nodes.map(n=>[n.id,n])),edges=[...hydrology.network.edges];
- for(const arm of arms){
-  const [from,to]=arm.vertexPath,key=edgeKey(from,to),fullness=knownRiverEdgeFullness(arm,key),owner=arm.sectors.find(s=>s.edgeKeys.includes(key))?.assignedRegionId??arm.regionId;
-  const region=map.regions.find(r=>r.id===owner);
-  if(!region||!fullness||!geometry.seaVertices.has(to.key)||!nodes.has(from.key)||edges.some(e=>e.id===key))throw Error('GEO2 invalid_delta_terminal');
-  const prior=nodes.get(to.key);if(prior&&prior.kind!=='sea')throw Error('GEO2 conflicting_delta_terminal');
-  nodes.set(to.key,{id:to.key,kind:'sea'});
-  edges.push({id:key,from:from.key,to:to.key,regionId:owner,height:region.heightLevel,fullness:fullness as RiverFullness});
+ const usedEdges = new Set(edges.map(edge => edge.id));
+ for (const arm of arms) {
+  const path = arm.vertexPath;
+  if (!nodes.has(path[0].key)) throw Error('GEO2 invalid_delta_terminal');
+  for (let index = 1; index < path.length; index += 1) {
+   const from = path[index - 1], to = path[index], key = edgeKey(from, to);
+   const fullness = knownRiverEdgeFullness(arm, key);
+   const owner = arm.sectors.find(sector => sector.edgeKeys.includes(key))?.assignedRegionId ?? arm.regionId;
+   const region = map.regions.find(candidate => candidate.id === owner);
+   if (!region || !fullness || usedEdges.has(key)) throw Error('GEO2 invalid_delta_terminal');
+   const kind = index === path.length - 1 ? 'sea' : 'continuation';
+   const prior = nodes.get(to.key);
+   if (prior && prior.kind !== kind) throw Error('GEO2 conflicting_delta_terminal');
+   nodes.set(to.key, {id: to.key, kind});
+   usedEdges.add(key);
+   edges.push({id: key, from: from.key, to: to.key, regionId: owner, height: region.heightLevel, fullness: fullness as RiverFullness});
+  }
  }
  return {...hydrology,network:{nodes:[...nodes.values()],edges}};
 }
@@ -8916,7 +8926,7 @@ function buildDeltaArmsForRivers(
         sectors: [{
           id: `delta-${id}-0`,
           riverId: id,
-          sectorIndex: 0,
+          sectorIndex: 1,
           vertexPath: armPath,
           edgeKeys: [edgeKey(branch, target)],
           startVertexKey: branch.key,

@@ -39,6 +39,7 @@ import { getRiverEndpointSectorFullness, getRiverFullnessAtVertex } from './rive
 import { createRegionRiverGenerator } from './riverModel/regionRouting.ts';
 
 type Diagnostics = Pick<ReturnType<typeof createGenerationLogger>, 'detail' | 'warning'>;
+type DeltaArmExtension = { mouths: ReadonlySet<string>; lakeVertices: ReadonlySet<string> };
 type Profile = <T extends (...args: never[]) => unknown>(label: string, operation: T) => T;
 
 export function createClassicRegionRules(
@@ -1243,19 +1244,54 @@ export function createClassicRegionRules(
     return keys;
   }
 
+  function findDeltaArmPath(
+    branch: RiverVertex,
+    riverGraph: RiverGraph,
+    seaVertexKeys: ReadonlySet<string>,
+    seaEdgeKeys: ReadonlySet<string>,
+    occupiedVertices: ReadonlySet<string>,
+    extension?: DeltaArmExtension,
+  ): RiverVertex[] | undefined {
+    if (extension && (seaVertexKeys.has(branch.key) || extension.lakeVertices.has(branch.key))) return;
+    const maxEdges = extension ? 3 : 1;
+    const queue = [[branch]];
+    const visited = new Set([branch.key]);
+    for (let index = 0; index < queue.length; index += 1) {
+      const path = queue[index];
+      const vertex = path[path.length - 1];
+      const node = riverGraph.nodes.get(vertex.key);
+      if (!node) continue;
+      // Graph insertion order preserves the previous direct-edge priority.
+      for (const key of node.incidentEdgeKeys) {
+        const edge = riverGraph.edges.get(key);
+        if (!edge?.touchesRegion || seaEdgeKeys.has(key)) continue;
+        const next = edge.a.key === vertex.key ? edge.b : edge.a;
+        if (visited.has(next.key) || occupiedVertices.has(next.key) || extension?.lakeVertices.has(next.key)) continue;
+        const nextPath = [...path, { key: next.key, x: next.x, y: next.y }];
+        visited.add(next.key);
+        if (seaVertexKeys.has(next.key)) {
+          if (path.length === 1 || extension?.mouths.has(next.key)) return nextPath;
+          continue;
+        }
+        if (path.length < maxEdges) queue.push(nextPath);
+      }
+    }
+  }
+
   function buildDeltaArmsForRivers(
     rivers: River[],
     regionId: number,
     riverGraph: RiverGraph,
     seaVertexKeys: Set<string>,
     seaEdgeKeys: Set<string>,
-    startRiverId: number, rng: RandomStreams = fallbackRandomStreams
+    startRiverId: number, rng: RandomStreams = fallbackRandomStreams,
+    extension?: DeltaArmExtension,
   ): River[] {
     const arms: River[] = [];
     const usedVertexKeys = new Set(rivers.flatMap((r) => r.vertexPath.map((v) => v.key)));
     let nextId = startRiverId;
     for (const river of rivers) {
-      if (river.regionId !== regionId) continue;
+      if (river.regionId !== regionId || river.deltaParentRiverId !== undefined) continue;
       const path = river.vertexPath;
       if (path.length < 3) continue;
       const mouth = path[path.length - 1];
@@ -1267,23 +1303,10 @@ export function createClassicRegionRules(
         const branchIndex = path.length - 2 - a;
         if (branchIndex < 1) break;
         const branch = path[branchIndex];
-        const node = riverGraph.nodes.get(branch.key);
-        if (!node) continue;
-        let target: RiverVertex | null = null;
-        for (const incidentEdgeKey of node.incidentEdgeKeys) {
-          const [k1, k2] = incidentEdgeKey.split('|');
-          const otherKey = k1 === branch.key ? k2 : k1;
-          if (otherKey === mouth.key || usedVertexKeys.has(otherKey)) continue;
-          if (!seaVertexKeys.has(otherKey)) continue;          // конец рукава — у берега
-          const otherNode = riverGraph.nodes.get(otherKey);
-          if (!otherNode) continue;
-          const candidate = { key: otherKey, x: otherNode.x, y: otherNode.y };
-          if (seaEdgeKeys.has(edgeKey(branch, candidate))) continue; // ребро не по морю (иначе скрыто)
-          target = candidate;
-          break;
-        }
-        if (!target) continue;
-        const armPath = [branch, target];
+        const expansion = extension?.mouths.has(mouth.key) ? extension : undefined;
+        const armPath = findDeltaArmPath(branch, riverGraph, seaVertexKeys, seaEdgeKeys, usedVertexKeys, expansion);
+        if (!armPath) continue;
+        const target = armPath[armPath.length - 1];
         const armFullness = (1 + Math.floor(rng.geography() * fullnessRange)) as RiverFullness;
         const id = nextId++;
         arms.push({
@@ -1294,9 +1317,9 @@ export function createClassicRegionRules(
           sectors: [{
             id: `delta-${id}-0`,
             riverId: id,
-            sectorIndex: 0,
+            sectorIndex: 1,
             vertexPath: armPath,
-            edgeKeys: [edgeKey(branch, target)],
+            edgeKeys: armPath.slice(1).map((vertex, index) => edgeKey(armPath[index], vertex)),
             startVertexKey: branch.key,
             endVertexKey: target.key,
             startReason: 'split',
@@ -1304,7 +1327,7 @@ export function createClassicRegionRules(
             fullness: armFullness
           }]
         });
-        usedVertexKeys.add(target.key);
+        for (const vertex of armPath.slice(1)) usedVertexKeys.add(vertex.key);
       }
     }
     return arms;

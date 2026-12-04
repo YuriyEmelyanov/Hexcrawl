@@ -184,11 +184,16 @@ export function validateSaveStructure(value: unknown, domain: {
     const path=vertices(r.vertexPath,p+'.vertexPath'), keys=new Set(path.map(v=>v.key));
     const edges=new Set(path.slice(1).map((v,j)=>edge(path[j],v))); riverEdges.set(r.id as number,edges);
     const sectorIds=new Set<string>();
-    for(const [j,v] of array(r.sectors,p+'.sectors').entries()) {
+    const sectors = array(r.sectors, p+'.sectors');
+    for(const [j,v] of sectors.entries()) {
       const sp=`${p}.sectors[${j}]`, s=record(v,sp), id=text(s.id,sp+'.id');
       if(sectorIds.has(id)) fail(sp+'.id','duplicate id'); sectorIds.add(id);
       if(String(s.riverId)!==String(r.id)) fail(sp+'.riverId','parent river');
-      integer(s.sectorIndex,sp+'.sectorIndex'); if(![1,2,3,4,5].includes(s.fullness as number)) fail(sp+'.fullness','Полноводность реки должна быть целым числом от 1 до 5');
+      // Earlier automatic arms wrote a single one-edge sector numbered zero.
+      const legacyDeltaSector = r.deltaParentRiverId !== undefined && path.length === 2 &&
+        sectors.length === 1 && s.startReason === 'split' && s.endReason === 'river_end';
+      integer(s.sectorIndex, sp+'.sectorIndex', legacyDeltaSector ? 0 : 1);
+      if(![1,2,3,4,5].includes(s.fullness as number)) fail(sp+'.fullness','Полноводность реки должна быть целым числом от 1 до 5');
       oneOf(s.startReason,['river_start','river_confluence','lake','region_boundary','split','unknown'],sp+'.startReason');
       oneOf(s.endReason,['river_confluence','lake','region_boundary','split','unknown','river_end'],sp+'.endReason');
       if(s.assignedRegionId!==undefined) reference(s.assignedRegionId,regionIds,sp+'.assignedRegionId');
