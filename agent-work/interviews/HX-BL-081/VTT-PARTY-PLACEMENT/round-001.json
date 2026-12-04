@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "stage_id": "VTT-PARTY-PLACEMENT",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
+  "draft_spec_version": "D1",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json"
+  ],
+  "questions": [
+    {
+      "question_id": "VTT-POS-Q01",
+      "topic": "Видимость после переноса отряда",
+      "requirement_refs": [
+        "POS-R02",
+        "POS-AC02"
+      ],
+      "situation": "Мастер переставляет отряд на дальний неисследованный гекс.",
+      "options": [
+        {
+          "id": "A",
+          "behavior": "Пересчитать видимость в точке назначения как при обычном прибытии. Гексы по пути между старой и новой точкой не открывать.",
+          "effect": "Сразу можно играть на новом месте с прежними ручными настройками видимости."
+        },
+        {
+          "id": "B",
+          "behavior": "Перенести маркер, но отложить автоматическое раскрытие на новом месте до следующего подтверждённого обычного хода или ручного показа.",
+          "effect": "Мастер может переставить маркер как исправление, не выдавая игрокам новую местность."
+        }
+      ],
+      "recommendation": "A. Перенос позволяет сразу продолжить игру в новой точке, сохраняя туман между двумя позициями.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "open_question_ids": [
+    "VTT-POS-Q01"
+  ],
+  "owner_answers": [],
+  "status": "ready_to_present_in_current_chat",
+  "next_role": "owner",
+  "next_step": "Ответить на VTT-POS-Q01 о видимости в месте переноса; аналитик готовит чистовую спецификацию и показывает предложенный вид на ПК и телефоне."
+}
