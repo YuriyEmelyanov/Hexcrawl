@@ -4,7 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelFrames, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
 
@@ -300,17 +300,22 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (!access) return denyRoom(req, res);
     const {room, role} = access;
     if (req.method === 'GET') {
-      const frames = role === 'player' && guestTravelFrames(room, req.headers['x-vtt-travel-after']);
-      if (frames) {
-        const routeId = room.state.confirmedTravel.revision;
+      const replay = role === 'player' && guestTravelReplay(room, req.headers['x-vtt-travel-after']);
+      if (replay) {
+        const {routeId, frames} = replay;
         const latest = () => {
           const active = roomAccess(rooms, req.headers, playerOnly)?.room;
-          return active && activeTravel(active)?.revision === routeId ? active : null;
+          const travel = active && activeTravel(active);
+          return travel && (travel.revision === routeId || travel.previousRevision === routeId) ? active : null;
         };
         const project = (frame, final) => {
           const active = latest();
-          return active && roomView(final ? active : {...frame, visibilityMode:active.visibilityMode,
-            state:{...frame.state, revision:active.state.revision}}, false, linkOrigin);
+          if (!active) return null;
+          const travel = activeTravel(active);
+          const current = travel.revision === routeId;
+          const revision = current ? active.state.revision : travel.revision - 1;
+          return roomView(final && current ? active
+            : travelFrameView(frame, current, active.visibilityMode, revision), false, linkOrigin);
         };
         const response = travelResponse(frames, project, latest);
         res.writeHead(response.status, Object.fromEntries(response.headers));

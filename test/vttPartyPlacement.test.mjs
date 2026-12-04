@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {candidateRoom, guestTravelFrames, nextRoom, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
-import {travelResponse} from '../scripts/vtt-preview/room-playback.mjs';
+import {candidateRoom, guestTravelReplay, nextRoom, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {travelResponse, travelStepMs} from '../scripts/vtt-preview/room-playback.mjs';
 
 const save = JSON.parse(readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
 const position = {q:0, r:1};
@@ -12,6 +12,7 @@ const hash = 'a'.repeat(64);
 const masterKey = 'm'.repeat(32);
 const originalLink = '/play/' + 'p'.repeat(22);
 const service = {newPlayerPath: () => '/play/' + 'n'.repeat(22), digestMap: async () => hash};
+const guestTravelFrames = (...args) => guestTravelReplay(...args)?.frames ?? null;
 const key = ({q,r}) => `${q},${r}`;
 const route = (room, extra = {}) => ({kind:'relocate-party', position:destination, revision:room.state.revision, ...extra});
 const makeRoom = () => ({
@@ -110,6 +111,40 @@ test('a guest replay projects each step through both fog modes without disclosin
   const secured = await nextRoom(offered, {kind:'close-player-access', expectedPlayerPath:offered.playerPath}, true, service);
   assert.equal(guestTravelFrames(secured, '1'), null);
   assert.equal(serialiseRoom(secured).travelMemory, undefined);
+});
+
+test('consecutive confirmations keep the earlier arrival and its fog available to a delayed guest', async () => {
+  const icon = '/poi/v2/unknown.svg';
+  const landmark = {q:0, r:2, icon, fill:'#36594f', label:'Second-route landmark',
+    discovery:'passage', visibilityKey:'poi:4:0,2'};
+  let room = {...makeRoom(), ...candidateRoom({save, position, routes:[], marks:[], pois:[landmark]}, new Set([icon]))};
+  room = await nextRoom(room, {kind:'propose-route', revision:0, route:[0,2,2]}, false, service);
+  room = await nextRoom(room, {kind:'confirm', revision:1}, true, service);
+  room = await nextRoom(room, {kind:'propose-route', revision:2, route:[5,5,3,5]}, false, service);
+  const presentationMs = (room.state.confirmedTravel.steps.length + 2) * travelStepMs;
+  const prior = {...room, travelMemory:{...room.travelMemory, startedAt:Date.now()-presentationMs-1}};
+  const moved = await nextRoom(prior, {kind:'confirm', revision:3}, true, service);
+  const restored = restoreRoom(serialiseRoom(moved), new Set([icon]));
+  for (const visibilityMode of ['current', 'remembered']) {
+    const replay = {...restored, visibilityMode};
+    const first = guestTravelReplay(replay, '1');
+    assert.equal(first.routeId, 2);
+    const frames = [...first.frames];
+    assert.deepEqual(frames.map(frame => key(frame.room.state.position)), ['0,1','1,1','1,0','1,-1']);
+    const arrival = roomView(frames.at(-1).room, false);
+    assert.equal(arrival.revision, 3);
+    assert.equal(arrival.proposal, null);
+    assert.ok(!arrival.pois.some(point => point.label === landmark.label));
+    const second = guestTravelReplay(replay, String(arrival.revision));
+    assert.equal(second.routeId, 4);
+    const secondFrames = [...second.frames];
+    assert.deepEqual(secondFrames.map(frame => key(frame.room.state.position)), ['1,-1','1,0','1,1','0,1','0,2']);
+    assert.ok(roomView(secondFrames.at(-1).room, false).pois.some(point => point.label === landmark.label));
+  }
+  assert.equal(guestTravelReplay(restored, null), null);
+  assert.deepEqual(roomView(restored, false).position, {q:0,r:2});
+  const revoked = await nextRoom(restored, {kind:'close-player-access', expectedPlayerPath:restored.playerPath}, true, service);
+  assert.equal(guestTravelReplay(revoked, '1'), null);
 });
 
 test('the guest stream stops before sending the next frame when room access changes', async () => {

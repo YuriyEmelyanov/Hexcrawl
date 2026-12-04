@@ -44,6 +44,11 @@ export async function packMasterStorage(snapshot, previous) {
       if (!(error instanceof SnapshotCapacityError)) throw error;
       const [field] = masterFields.filter(name => room[name] !== undefined)
         .sort((a,b) => JSON.stringify(room[b]).length - JSON.stringify(room[a]).length);
+      if (!field && room.travelMemory?.previous) {
+        const {previous, ...currentTravel} = room.travelMemory;
+        room.travelMemory = currentTravel;
+        continue;
+      }
       if (!field && room.travelMemory) {
         // Playback must never block the authoritative movement write.
         delete room.travelMemory;
