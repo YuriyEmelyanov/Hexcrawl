@@ -1,0 +1,137 @@
+{
+  "task_id": "HX-BL-075",
+  "pr": 534,
+  "head_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
+  "tree_sha": "5df54857be8c1d859ea8694cdace79643fb3f611",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "previous_head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+  "spec_ref": "agent-work/specs/HX-BL-075-classic-generated-names-F1.md",
+  "source_defect": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/verification.json",
+  "outcome": "Старое озеро Classic получило одну команду переброса. В мобильном редакторе озеро -3/3 сменило Fernwater на Wychpool/Уичпул. Состояние карты и RNG сохранились.",
+  "browser": {
+    "viewportMobile": [
+      390,
+      950
+    ],
+    "viewportDesktop": [
+      1200,
+      900
+    ],
+    "changes": [
+      {
+        "key": "poi:1:0,0",
+        "generator": "settlement:1:0,0",
+        "old": "North Lantern by the old stone bridge",
+        "shown": "Valkhuizen",
+        "pair": [
+          "Валькхаузен",
+          "Valkhuizen"
+        ]
+      },
+      {
+        "key": "region:1",
+        "generator": "region:1",
+        "old": "Eikenbos",
+        "shown": "Wilgenbos",
+        "pair": [
+          "Вилгенбос",
+          "Wilgenbos"
+        ]
+      },
+      {
+        "key": "region:2",
+        "generator": "region:2",
+        "old": "Falkengrund",
+        "shown": "Rosengau",
+        "pair": [
+          "Розенгау",
+          "Rosengau"
+        ]
+      },
+      {
+        "key": "lake:1",
+        "generator": "lake:1",
+        "old": "Dunmere",
+        "shown": "Yarrowlake",
+        "pair": [
+          "Ярроулейк",
+          "Yarrowlake"
+        ]
+      },
+      {
+        "key": "river:1",
+        "generator": "river:1",
+        "old": "Eira",
+        "shown": "Bergelv",
+        "pair": [
+          "Бергэльв",
+          "Bergelv"
+        ]
+      },
+      {
+        "key": "region:3",
+        "generator": "region:3",
+        "old": "Rookmoor",
+        "shown": "Wendmarsh",
+        "pair": [
+          "Уэндмарш",
+          "Wendmarsh"
+        ]
+      },
+      {
+        "key": "region:11",
+        "generator": "region:11",
+        "old": "Silberkamm",
+        "shown": "Falkenhorn",
+        "pair": [
+          "Фалькенхорн",
+          "Falkenhorn"
+        ]
+      },
+      {
+        "key": "lake:55",
+        "generator": "lake:55",
+        "old": "Fernwater",
+        "shown": "Wychpool",
+        "pair": [
+          "Уичпул",
+          "Wychpool"
+        ]
+      }
+    ],
+    "historyExact": true,
+    "jsonExact": true,
+    "png": [
+      1067,
+      1120
+    ],
+    "faults": []
+  },
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-075/a635ab4/mobile-lake.jpg"
+  ],
+  "checks": {
+    "node": {
+      "run": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    "typescript": "passed",
+    "build": "passed",
+    "git_diff_check": "passed",
+    "full_ci_at_handoff": "in_progress"
+  },
+  "test_change_summary": {
+    "base_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+    "head_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node toponyms.test.mjs",
+    "scenario": "Classic озеро вне сухопутных регионов, один переброс с точной историей; то же озеро на карте Mythic без команды.",
+    "reuse_or_new_reason": "Расширен существующий сценарий App по смене одного имени, чтобы поймать подтверждённую ошибку.",
+    "count_source": "git diff 80900a7..a635ab4, расширение одного test()"
+  },
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47375930489",
+  "release_authorized": false
+}
