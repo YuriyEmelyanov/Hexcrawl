@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T12:02:40Z",
+  "updated_at": "2026-12-04T12:03:28Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7220,6 +7220,41 @@
       "last_result_ref": "agent-work/results/20261204T093257Z-analyst-reserve-HX082-activation-recovery.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-082-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261204T093257Z-analyst-reserve-HX082-activation-recovery.json"
+    },
+    {
+      "task_id": "HX-BL-083",
+      "title": "VTT · Игровая погода",
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-04-HX083-vtt-weather.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-04-HX083-vtt-weather.json",
+      "related_tasks": [
+        "HX-BL-078",
+        "HX-BL-082"
+      ],
+      "requirements": [
+        "Добавить в VTT информацию об игровой погоде.",
+        "Позволить отключить использование погоды в комнате.",
+        "Позволить мастеру выбрать погоду вручную или определить её случайным броском."
+      ],
+      "acceptance_outline": [
+        "Мастер может отключить отображение и использование погоды.",
+        "Мастер может выбрать погоду вручную или бросить случайную.",
+        "Игровая погода доступна в VTT в согласованных пользовательских ролях."
+      ],
+      "approved_at": "2026-12-04T12:03:28Z",
+      "updated_at": "2026-12-04T12:03:28Z",
+      "start_authorized": true,
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "publication_authorized": false,
+      "ready_for_development": false,
+      "next_role": "business_analyst",
+      "next_step": "Подготовить черновик VTT-погоды, проверить взаимодействие с датой, восстановлением комнаты и картой игрока.",
+      "next_handoff_ref": null,
+      "execution_state": "approved_pending_analysis"
     }
   ],
   "retired_pr_packages": {
