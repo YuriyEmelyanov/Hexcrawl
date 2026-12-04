@@ -63,7 +63,7 @@
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
+  "result_path": "agent-work/results/20261204T120231Z-reviewer-HX070-HX071-close-score-route.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
   "next_step": "Проверяющему сверить опубликованные 9542f87 и версию 9 Sites с принятым 6fd4e35 и учесть CORE-02/03 в модели 1.3-rc8.",
   "owner_decisions_needed": [],
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T11:56:21Z",
+      "checked_at": "2026-12-04T12:02:01Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T12:01:14Z",
+      "checked_at": "2026-12-04T12:02:39Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2409,23 +2409,22 @@
     "task_id": "HX-BL-070",
     "linked_task_id": "HX-BL-071",
     "role": "reviewer",
-    "run_id": "20261204T115620Z-reviewer-HX070-HX071-score-9542f87",
-    "claim_ref": "agent-work/claims/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
-    "branch": "main",
-    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
-    "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+    "branch": "agent-operations",
+    "base_sha": "3252218645a55c7f0aa89f102525b548cfff4bfa",
     "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "scope": "Verify public app and apply accepted CORE-02/03 once under model 1.3-rc8.",
-    "launch_started_at": "2026-12-04T11:51:17Z",
-    "acquired_at": "2026-12-04T11:56:20Z",
-    "heartbeat_at": "2026-12-04T11:56:20Z",
-    "generation": 2814,
+    "scope": "Reconcile stale roadmap routes against verified score result with no new score entry.",
+    "run_id": "20261204T120231Z-reviewer-HX070-HX071-close-score-route",
+    "claim_ref": "agent-work/claims/20261204T120231Z-reviewer-HX070-HX071-close-score-route.json",
+    "generation": 2818,
+    "launch_started_at": "2026-12-04T11:56:39Z",
+    "acquired_at": "2026-12-04T12:02:31Z",
+    "heartbeat_at": "2026-12-04T12:02:31Z",
     "status": "completed_released",
     "execution_running": false,
     "programmer_slot": false,
-    "released_at": "2026-12-04T12:01:15Z",
-    "result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
-    "result_commit": "c7373d730faa45e914f1f4a989bfaa09dfc3426d",
+    "released_at": "2026-12-04T12:02:40Z",
+    "result_ref": "agent-work/results/20261204T120231Z-reviewer-HX070-HX071-close-score-route.json",
+    "result_commit": "8abe596ca36ef500afe47eb85e8bfeed6a72b34c",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5266,7 +5265,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Reconcile stale roadmap routes against verified score result with no new score entry.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5933,7 +5932,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
+  "result_ref": "agent-work/results/20261204T120231Z-reviewer-HX070-HX071-close-score-route.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -13463,7 +13462,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "c7373d730faa45e914f1f4a989bfaa09dfc3426d",
+  "result_commit": "8abe596ca36ef500afe47eb85e8bfeed6a72b34c",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -16431,7 +16430,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T120231Z-reviewer-HX070-HX071-close-score-route",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19372,24 +19371,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-070",
-    "linked_task_id": "HX-BL-071",
-    "role": "reviewer",
-    "branch": "agent-operations",
-    "base_sha": "3252218645a55c7f0aa89f102525b548cfff4bfa",
-    "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "scope": "Reconcile stale roadmap routes against verified score result with no new score entry.",
-    "run_id": "20261204T120231Z-reviewer-HX070-HX071-close-score-route",
-    "claim_ref": "agent-work/claims/20261204T120231Z-reviewer-HX070-HX071-close-score-route.json",
-    "generation": 2818,
-    "launch_started_at": "2026-12-04T11:56:39Z",
-    "acquired_at": "2026-12-04T12:02:31Z",
-    "heartbeat_at": "2026-12-04T12:02:31Z",
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20959,7 +20941,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2814,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -24619,5 +24601,10 @@
     "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
     "delta": 6.172839506172839,
     "l1": 222.44260024516217
+  },
+  "latest_score_route_reconciliation": {
+    "result_ref": "agent-work/results/20261204T120231Z-reviewer-HX070-HX071-close-score-route.json",
+    "score_result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
+    "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d"
   }
 }
