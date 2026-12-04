@@ -29,7 +29,7 @@
   "run_id": "20261204T233641Z-programmer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "in_progress",
+  "status": "awaiting_owner_private_acceptance",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "owner",
   "current_task_id": "HX-BL-068",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Обновить текущий общий приватный стенд точным принятым b612d27 вместо версии 8 на 00303ed, сверить хеш сборки и доступ владельца. Затем предъявить карту и сценарии seed 4, seed 272 и перегенерации seed 8 владельцу.",
+  "next_step": "Личная приёмка PR №532, b612d27, на общем приватном стенде. По решению владельца оформить отдельный выпуск принятого пакета. Следующий пакет стенда — PR №534.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -156,18 +156,18 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "Независимая проверка точного PR №532: берег, подсказка и перегенерация",
+  "last_completed_stage": "Выложить принятый PR №532 на общий приватный стенд",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "33200307dc420073663916f02db59dd684916fb8",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T23:29:51Z",
+      "checked_at": "2026-12-04T23:35:40Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T23:33:13Z",
+      "checked_at": "2026-12-04T23:39:40Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -769,7 +769,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-04T23:36:41Z",
+  "updated_at": "2026-12-04T23:39:40Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -5936,7 +5936,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T232953Z-reviewer-HX-BL-068.json",
+  "result_ref": "agent-work/results/20261204T233641Z-programmer-HX-BL-068.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6740,7 +6740,7 @@
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
   "role": "reviewer",
-  "latest_result_ref": "agent-work/results/20261204T232953Z-reviewer-HX-BL-068.json",
+  "latest_result_ref": "agent-work/results/20261204T233641Z-programmer-HX-BL-068.json",
   "checks": {
     "exact_ci": {
       "run_id": 46821901906,
@@ -7322,7 +7322,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": true,
+  "execution_running": false,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -7780,7 +7780,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T232953Z-reviewer-HX-BL-068-shared-stand.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T233641Z-programmer-HX-BL-068-owner.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8452,7 +8452,7 @@
   },
   "current_role_completed": true,
   "previous_approved_local_head_sha": "3e00851a9247d35e535b4439e35f64b30f5b1dc8",
-  "last_completed_run_id": "20261204T232953Z-reviewer-HX-BL-068",
+  "last_completed_run_id": "20261204T233641Z-programmer-HX-BL-068",
   "storage_verification": {
     "materials_commit_sha": "c87d02f7fd7fe7c5ed3117bb790cbf40ecd91ae0",
     "result_readback": true,
@@ -13616,11 +13616,11 @@
   },
   "next_ready_work": {
     "task_id": "HX-BL-068",
-    "role": "programmer",
+    "role": "owner",
     "pr": 532,
     "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
-    "handoff_ref": "agent-work/handoffs/20261204T232953Z-reviewer-HX-BL-068-shared-stand.json",
-    "step": "Обновить текущий общий приватный стенд точным принятым b612d27 вместо версии 8 на 00303ed, сверить хеш сборки и доступ владельца. Затем предъявить карту и сценарии seed 4, seed 272 и перегенерации seed 8 владельцу."
+    "handoff_ref": "agent-work/handoffs/20261204T233641Z-programmer-HX-BL-068-owner.json",
+    "step": "Личная приёмка PR №532, b612d27, на общем приватном стенде. По решению владельца оформить отдельный выпуск принятого пакета. Следующий пакет стенда — PR №534."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16441,7 +16441,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T233641Z-programmer-HX-BL-068",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19382,26 +19382,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-068",
-    "role": "programmer",
-    "stage": "Выложить принятый PR №532 на общий приватный стенд",
-    "scope": "Выложить принятый PR №532 на общий приватный стенд",
-    "run_id": "20261204T233641Z-programmer-HX-BL-068",
-    "claim_ref": "agent-work/claims/20261204T233641Z-programmer-HX-BL-068.json",
-    "branch": "agent/hx068-great-lake-f1",
-    "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
-    "base_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
-    "pr_base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
-    "pr": 532,
-    "launch_started_at": "2026-12-04T23:35:13Z",
-    "acquired_at": "2026-12-04T23:36:41Z",
-    "heartbeat_at": "2026-12-04T23:36:41Z",
-    "generation": 3111,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -24704,7 +24685,7 @@
     "version": 3,
     "privateOnly": true
   },
-  "private_stand_live_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+  "private_stand_live_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
   "release_approval_ref": "agent-work/decisions/owner-2026-12-04-publish-pr529-530-6fd4e35.json",
   "latest_PR529_530_score": {
     "result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
@@ -24742,32 +24723,20 @@
   "shared_private_stand": {
     "task_id": "HX-BL-068",
     "pr": 532,
-    "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
-    "head_tree_sha": "1dc3745899dcfe025bdc2f86a244d2f85c529d4a",
-    "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T214702Z-programmer-HX-BL-068/private-stand.json",
+    "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+    "head_tree_sha": "bc93d1efc43007003b8695500805d4b47853ed22",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T233641Z-programmer-HX-BL-068/private-stand.json",
     "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_cd63185c49f081918eb8860e7b22330d",
-    "version_number": 8,
-    "deployment_id": "appgdep_6b13357fd30481918c6973e43006853c",
-    "site_source_commit": "7077ce337c3325a4ebf3d1aace1957ad633024ab",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_303dc51a3120819190de0a326118f323",
+    "version_number": 9,
+    "deployment_id": "appgdep_6b134eeff13081919e4b7fac4ba73cd0",
+    "site_source_commit": "7d9c123f8e3ba22cf34b82cb6228416c18e97c32",
+    "status": "succeeded",
+    "access": "owner-only",
     "condition": "awaiting_owner_private_acceptance"
   },
   "current_head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
   "current_task_head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
-  "next_stage_time_gate": {
-    "checked_at": "2026-12-04T23:33:41Z",
-    "launch_started_at": "2026-12-04T23:03:00Z",
-    "remaining_seconds": 1759,
-    "role_minimum_seconds_exclusive": 1800,
-    "status": "queued_for_time_threshold",
-    "task_id": "HX-BL-068",
-    "role": "programmer",
-    "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
-    "handoff_ref": "agent-work/handoffs/20261204T232953Z-reviewer-HX-BL-068-shared-stand.json",
-    "automation_health_end": {
-      "checked_at": "2026-12-04T23:33:41Z",
-      "is_enabled": true,
-      "status": "checked"
-    }
-  }
+  "next_stage_time_gate": null
 }
