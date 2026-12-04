@@ -1,0 +1,94 @@
+{
+  "task_id": "HX-BL-083",
+  "pr": 535,
+  "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "e3829bd1e780cd30fb0805b4ae737b1276855366",
+  "spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47386677831",
+    "jobs": [
+      [
+        "check",
+        "completed",
+        "success"
+      ],
+      [
+        "browser",
+        "completed",
+        "success"
+      ],
+      [
+        "world-random",
+        "completed",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "completed",
+        "skipped"
+      ]
+    ]
+  },
+  "root": {
+    "node": {
+      "executed": 28,
+      "passed": 28,
+      "skipped": 0
+    },
+    "browser": {
+      "targets": [
+        "Preview",
+        "Compiled Sites Worker"
+      ],
+      "desktop_and_390px": true,
+      "two_guests_and_player_view": true,
+      "guest_write_denied": true,
+      "off_hides_and_reopen_restores": true,
+      "roll_and_room_isolation": true,
+      "map_unchanged": true
+    }
+  },
+  "independent": {
+    "agent": "wx_f1_pr535_accept",
+    "exact_head": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+    "environment": [
+      "Persistent Preview restarted with saved state",
+      "Compiled Sites Worker using real SQLite transactions and D1 migrations"
+    ],
+    "node": {
+      "executed": 12,
+      "passed": 12
+    },
+    "http_outcomes": "Guest and invalid/stale commands rejected before RNG, markers moved with weather intact, both backup modes and old field-less saves covered, mode toggles and two rooms remain isolated, no data beyond active value in the guest state or weather in the guest archive.",
+    "test_type": "Temporary independent diagnostic, not part of the repository suite",
+    "verdict": "passes WX-F1"
+  },
+  "actual_ui_refs": [
+    "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-mobile.jpg",
+    "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/guest-mobile.jpg",
+    "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-desktop.jpg"
+  ],
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+    "added": 3,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node VTT",
+    "scenario": "master-only control with guest projection and persisted disabled result, restore under both backup policies, eight equal random intervals",
+    "reuse_or_new_reason": "Distinct weather field and projection contract, existing master backup fixtures are reused.",
+    "count_source": "Added file test/vttWeather.test.mjs at exact PR head contains 3 logical tests",
+    "executed": 28,
+    "passed": 28,
+    "skipped": 0,
+    "review_conclusion": "The three additions cover the distinct room lifecycle/permissions, signed recovery, and RNG boundaries. Reuse existing room fixtures and storage paths, with separate temporary diagnostics."
+  },
+  "status": "accepted_exact_sha",
+  "findings": [],
+  "limitations": [
+    "Managed private stand awaits its slot. Weather release is standalone at the accepted base. If combined later with PR 533, must verify replay through weather changes."
+  ],
+  "score_assessment_ref": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/score-assessment.json",
+  "release_authorized": false
+}
