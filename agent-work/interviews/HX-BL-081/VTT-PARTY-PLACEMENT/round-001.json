@@ -31,14 +31,31 @@
       ],
       "recommendation": "A. Перенос позволяет сразу продолжить игру в новой точке, сохраняя туман между двумя позициями.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "source_ref": "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json",
+        "option_id": "owner_variant",
+        "interpretation": "Обычная видимость по текущему режиму с сохранением тумана между позициями."
+      }
     }
   ],
-  "open_question_ids": [
-    "VTT-POS-Q01"
+  "open_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "VTT-POS-Q01",
+      "source_ref": "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json",
+      "quote": "После переноса зависит от режима. Только то, что видно или всё, что видят скйчас и видели ранее. Гексы между в тумане. Да и перемещение на не колько гексов хочу видеть как двигается маркер, а не телепорт.",
+      "decision": "Режим определяет объём видимости на месте назначения. Перенос не открывает коридор.",
+      "requirement_refs": [
+        "POS-R03",
+        "POS-AC02"
+      ]
+    }
   ],
-  "owner_answers": [],
-  "status": "ready_to_present_in_current_chat",
-  "next_role": "owner",
-  "next_step": "Ответить на VTT-POS-Q01 о видимости в месте переноса; аналитик готовит чистовую спецификацию и показывает предложенный вид на ПК и телефоне."
+  "status": "closed",
+  "next_role": "programmer",
+  "next_step": "Реализовать явный старт, перенос мастером и последовательное движение маркера по уже подтверждённому маршруту. Проверить на Classic в обоих режимах видимости и в двух гостевых клиентах.",
+  "previous_status": "ready_to_present_in_current_chat",
+  "final_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "final_spec_version": "F1",
+  "closed_at": "2026-12-04T05:48:36Z"
 }
