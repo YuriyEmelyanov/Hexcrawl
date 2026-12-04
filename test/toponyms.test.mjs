@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createGenerationHarness } from './helpers/generation-harness.mjs';
 import { DEFAULT_TOPONYM_MODEL, makeToponym, renameToponym, rerollToponym, synchronizeToponyms, TOPONYM_KINDS, TOPONYM_MODEL_IDS } from '../src/toponyms.ts';
 import { GERMANIC_MODEL } from '../src/toponymModels/germanic.ts';
@@ -68,6 +69,19 @@ test('reroll preserves the model, renames accept paired values and reject duplic
   const renamed = renameToponym(changed, 'river:1', '  New River  ', '  Новаярека  ');
   assert.equal(renamed['river:1'].en, 'New River');
   assert.equal(renamed['river:1'].ru, 'Новаярека');
+  const authored = makeToponym(49, 'river:1', 'river', 'germanic', 1);
+  const blocked = makeToponym(49, 'river:1', 'river', 'germanic', 2);
+  const rolled = rerollToponym(first, 'river:1', 49, {
+    visible:{en:authored.en.toUpperCase(),ru:'Авторское имя'}, language:'en',
+    forbidden:[{en:'Unrelated',ru:'  '+blocked.ru.toUpperCase()+'  '}]
+  });
+  assert.ok(rolled['river:1'].revision > 2);
+  assert.notEqual(rolled['river:1'].en.toLowerCase(),authored.en.toLowerCase());
+  assert.notEqual(rolled['river:1'].ru.toLowerCase(),blocked.ru.toLowerCase());
+  assert.ok(rerollToponym({}, 'lake:1', 49, {kind:'lake'})['lake:1']);
+  const exhausted={...first,'river:1':{...first['river:1'],revision:Number.MAX_SAFE_INTEGER}};
+  assert.equal(rerollToponym(exhausted,'river:1',49),exhausted);
+
 });
 
 test('real map handlers save names, keep old names on growth, and restore them on undo', () => {
@@ -111,4 +125,60 @@ test('manual edits to old and regenerated regions survive the region history rol
   const regenerated = harness.render();
   assert.equal(regenerated.toponyms['region:1'].ru, 'Нортвотч');
   assert.equal(regenerated.toponyms['region:2'].en, 'Southwatch');
+});
+
+
+test('Classic reroll changes only the requested generated name and restores an authored overlay on undo', async () => {
+  const harness = createGenerationHarness(42);
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+  fixture.map.editorNames = {'poi:1:0,0':{en:'North Lantern',ru:'Северный фонарь'}};
+  const importMap = async (session,data) => {
+    const alerts=[];
+    session.setWindow({alert:message=>alerts.push(message)});
+    session.injectFunction('readTextFile',async file=>file.text);
+    await session.render().handleImportJson({target:{files:[{text:JSON.stringify(data)}],value:''}});
+    assert.deepEqual(alerts,[]);
+  };
+  await importMap(harness,fixture);
+  const snapshot = () => {
+    const {savedAt,...stable}=harness.render().createSaveData();
+    return JSON.parse(JSON.stringify(stable));
+  };
+  const objects = [
+    ['poi:1:0,0','settlement:1:0,0'],
+    ['region:1','region:1'],
+    ['river:1','river:1'],
+    ['lake:1','lake:1']
+  ];
+  for (const [target,key] of objects) {
+    harness.render().setEditMode(true);
+    const before=snapshot(), priorCount=harness.render().undoHistory.length;
+    const visible=harness.render().nameTargets.find(item=>item.key===target);
+    assert.ok(visible);
+    assert.equal(harness.render().rerollMapName(target,'info'),true);
+    const after=snapshot();
+    assert.equal(harness.render().undoHistory.length,priorCount+1);
+    assert.notEqual(harness.render().nameTargets.find(item=>item.key===target).ru,visible.ru);
+    assert.notEqual(after.map.toponyms.names[key].revision,before.map.toponyms.names[key].revision);
+    const unchanged = structuredClone(after);
+    unchanged.map.toponyms.names[key]=before.map.toponyms.names[key];
+    if(target.startsWith('poi:')) {
+      assert.notDeepEqual(after.map.editorNames[target],before.map.editorNames[target]);
+      unchanged.map.editorNames[target]=before.map.editorNames[target];
+    }
+    assert.deepEqual(unchanged,before);
+    harness.render().undoMap();
+    assert.deepEqual(snapshot(),before);
+    harness.render().redoMap();
+    assert.deepEqual(snapshot(),after);
+  }
+  harness.render().setEditMode(true);
+  const before=snapshot();
+  const plain=harness.render().nameTargets.find(item=>item.type==='poi'&&!item.generator);
+  assert.ok(plain);
+  assert.equal(harness.render().rerollMapName(plain.key,'info'),false);
+  assert.deepEqual(snapshot(),before);
+  const restored=createGenerationHarness(4);
+  await importMap(restored,before);
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.render().createSaveData().map.toponyms)),before.map.toponyms);
 });

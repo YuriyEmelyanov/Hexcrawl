@@ -97,14 +97,28 @@ export function synchronizeToponyms(
   return Object.fromEntries(Object.entries(result).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
 }
 
-export function rerollToponym(current: ToponymRegistry, key: string, seed: number): ToponymRegistry {
+export function rerollToponym(
+  current: ToponymRegistry, key: string, seed: number,
+  options: { kind?: ToponymKind; visible?: NamePair; language?: keyof NamePair; forbidden?: readonly NamePair[] } = {}
+): ToponymRegistry {
   const previous = current[key];
-  if (!previous) return current;
-  const others = Object.entries(current).filter(([otherKey]) => otherKey !== key);
-  for (let revision = previous.revision + 1; revision < previous.revision + 4096; revision += 1) {
-    const candidate = makeToponym(seed, key, previous.kind, previous.model, revision);
-    if (candidate.en === previous.en && candidate.ru === previous.ru) continue;
-    if (others.some(([, name]) => normalize(name.en) === normalize(candidate.en) || normalize(name.ru) === normalize(candidate.ru))) continue;
+  const kind = options.kind ?? previous?.kind;
+  if (!kind) return current;
+  const visible = options.visible ?? previous;
+  const model = previous?.model ?? DEFAULT_TOPONYM_MODEL;
+  const firstRevision = previous ? previous.revision + 1 : 0;
+  const others = [
+    ...Object.entries(current).filter(([otherKey]) => otherKey !== key).map(([, name]) => name),
+    ...(options.forbidden ?? [])
+  ];
+  const usedEnglish = new Set(others.map(name => normalize(name.en)));
+  const usedRussian = new Set(others.map(name => normalize(name.ru)));
+  for (let i = 0; i < 4096 && Number.isSafeInteger(firstRevision + i); i++) {
+    const candidate = makeToponym(seed, key, kind, model, firstRevision + i);
+    const en = normalize(candidate.en), ru = normalize(candidate.ru);
+    if (visible && (options.language ? normalize(candidate[options.language]) === normalize(visible[options.language])
+      : en === normalize(visible.en) && ru === normalize(visible.ru))) continue;
+    if (usedEnglish.has(en) || usedRussian.has(ru)) continue;
     return { ...current, [key]: candidate };
   }
   return current;

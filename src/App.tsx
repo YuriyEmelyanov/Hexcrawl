@@ -118,7 +118,7 @@ import { chooseRiverCrossingKind, type RiverCrossingKind } from './riverCrossing
 import { hasRiverRapids } from './riverRapids';
 import { hasRiverWaterfall } from './riverWaterfalls';
 import { getOnlyOutgoingRiversPreferredHeight } from './biomeHeight';
-import { DEFAULT_TOPONYM_MODEL, isToponymRegistry, synchronizeToponyms, renameToponym, type ToponymEntity, type ToponymRegistry, type ToponymModelId, type ToponymKind } from './toponyms';
+import { DEFAULT_TOPONYM_MODEL, isToponymRegistry, synchronizeToponyms, renameToponym, rerollToponym, type ToponymEntity, type ToponymRegistry, type ToponymModelId, type ToponymKind } from './toponyms';
 
 const generationLog = createGenerationLogger(typeof window !== 'undefined' ? window.location?.search : '');
 
@@ -9584,7 +9584,7 @@ export function App() {
   const [genBiome, setGenBiome] = useState<'auto' | BiomeId>('auto');
   const [genCoastal, setGenCoastal] = useState<'auto' | CoastalPreference>('mainland');
   // Inline drafts are UI-only; only their captured locale is committed.
-  type NameTarget = { key: string; type: 'region' | 'settlement' | 'river' | 'lake' | 'kingdom' | 'poi' | 'waterPoi' | EditorObject['type']; ru: string; en: string; location: string; poiLocator?:string; editorLocator?:string; fallback?:{ru:string;en:string} };
+  type NameTarget = { key: string; type: 'region' | 'settlement' | 'river' | 'lake' | 'kingdom' | 'poi' | 'waterPoi' | EditorObject['type']; ru: string; en: string; location: string; poiLocator?:string; editorLocator?:string; generator?:ToponymEntity; fallback?:{ru:string;en:string} };
   type NameDraft = { target: NameTarget; revision: number; language: Language; value: string; otherValue?:string; surface: string };
   const [editMode, setEditMode] = useState(false);
   type KnaveDraft={id:number;revision:number;token:object;hexKey:string;poiKey:string|null;difficulty:Difficulty;mode:Discovery};
@@ -9656,6 +9656,7 @@ export function App() {
   const [nameType, setNameType] = useState('all');
   const [nameErrors, setNameErrors] = useState<{general?: string}>({});
   const [nameStatus, setNameStatus] = useState<'saved' | 'stale' | null>(null);
+  const [failedNameRoll, setFailedNameRoll] = useState<{key:string;surface:string} | null>(null);
   const nameFocusRef = useRef<HTMLInputElement | null>(null);
   const nameComposingRef = useRef(false);
   const infoFocusRef = useRef<HTMLElement | null>(null);
@@ -13305,20 +13306,25 @@ export function App() {
     try { entities = getToponymEntities(regions, rivers, hexTerrainByKey); }
     catch { return {targets:[], unavailable:true}; }
     const livePoiNames=poiNameLocators({regions,waterPoiByKey});
+    const settlementGenerators = new Map<string, ToponymEntity>();
     for (const entity of entities) {
       const poiLocator=entity.key.startsWith('settlement:')?'poi:'+entity.key.slice(11):undefined;
-      if(poiLocator&&(!livePoiNames.has(poiLocator)||editorNames[poiLocator]))continue;
-      const name = toponyms[entity.key]; if (!name) continue;
+      if (poiLocator) {
+        if (!livePoiNames.has(poiLocator)) continue;
+        settlementGenerators.set(poiLocator,entity);
+        if (editorNames[poiLocator]) continue;
+      }
+      const name = toponyms[entity.key] ?? { ru:'', en:'' };
       const [type, id, hex] = entity.key.split(':');
       const location=coord(nameTargetHex(entity.key)??undefined);
-      targets.push({key:entity.key, type:type as NameTarget['type'], ru:name.ru, en:name.en, location,poiLocator,editorLocator:poiLocator});
+      targets.push({key:entity.key, type:type as NameTarget['type'], ru:name.ru, en:name.en, location,poiLocator,editorLocator:poiLocator,generator:entity});
     }
     for(const key of livePoiNames){
       if(targets.some(t=>t.poiLocator===key))continue;
       const water=key.startsWith('waterPoi:'),parts=key.split(':'),region=water?undefined:regions.find(r=>r.id===Number(parts[1]));
       const coordKey=water?parts[1]:parts[2],kind=water?waterPoiByKey.get(coordKey):region?(hasCentralPoi(region)&&hexKey(region.centerHex)===coordKey?region.centralPoiKind:region.pointOfInterestKinds?.[coordKey]):undefined;
       const fallback=water?WATER_POI_DETAILS[kind as WaterPoiKind]?.label:(POI_DETAILS[kind as PoiKind]?.label??CENTRAL_POI_DETAILS[kind as CentralPoiKind]?.label);
-      targets.push({key,type:water?'waterPoi':'poi',poiLocator:key,editorLocator:key,...editorNames[key]??{ru:'',en:''},fallback:fallback??{ru:'Точка интереса',en:'Point of interest'},location:coordKey.replace(',','/')});
+      targets.push({key,type:water?'waterPoi':'poi',poiLocator:key,editorLocator:key,generator:settlementGenerators.get(key),...editorNames[key]??{ru:'',en:''},fallback:fallback??{ru:'Точка интереса',en:'Point of interest'},location:coordKey.replace(',','/')});
     }
     for(const object of stableNameObjects)targets.push({key:object.key,type:object.type,editorLocator:object.key,...editorNames[object.key]??{ru:'',en:''},fallback:{ru:({sea:'Море',road:'Путь',obstacle:'Препятствие',crossing:'Переправа',rapid:'Порог',waterfall:'Водопад'})[object.type],en:({sea:'Sea',road:'Path',obstacle:'Barrier',crossing:'Crossing',rapid:'Rapids',waterfall:'Waterfall'})[object.type]},location:coord(object.hex)});
     for (const kingdom of kingdoms) targets.push({key:`kingdom:${kingdom.id}`,type:'kingdom',...kingdom.name,location:coord(nameTargetHex(`kingdom:${kingdom.id}`)??undefined)});
@@ -13422,6 +13428,36 @@ export function App() {
     setLiveNameDraft({...expected, value}); setNameErrors({}); setNameStatus(null);
   };
   const changeOtherNameDraft=(value:string,expected:NameDraft)=>{if(nameDraftRef.current!==expected||documentBusy()||expected.revision!==documentRevision.current)return;setLiveNameDraft({...expected,otherValue:value});setNameErrors({});};
+  const canRerollMapNames = generationMode === 'classic' && !knaveEnabled && !crowsEnabled;
+  const rerollMapName = (key: string, surface: string) => {
+    const target = nameTargets.find(item => item.key === key);
+    const generator = target?.generator;
+    if (!target || !generator || !canRerollMapNames || !editMode || mutationBlocked()) return false;
+    const before = captureDocument();
+    const current = before.map;
+    const overlay = target.editorLocator;
+    const forbidden = [
+      ...Object.entries(current.editorNames).filter(([locator]) => locator !== overlay).map(([, name]) => name),
+      ...(current.kingdoms ?? []).map(kingdom => kingdom.name)
+    ];
+    const toponyms = rerollToponym(current.toponyms, generator.key, current.toponymSeed, {
+      kind:generator.kind, visible:target, language, forbidden
+    });
+    if (toponyms === current.toponyms) { setFailedNameRoll({key,surface}); return false; }
+    try {
+      const candidate = toponyms[generator.key];
+      const map = checkedRiverMap({ ...current, toponyms, editorNames: overlay && current.editorNames[overlay]
+        ? { ...current.editorNames, [overlay]: { ru:candidate.ru, en:candidate.en } }
+        : current.editorNames });
+      recordTransaction(before,{ ...before, map });
+      applyExactMap(map);
+      setFailedNameRoll(null);
+      return true;
+    } catch {
+      setFailedNameRoll({key,surface});
+      return false;
+    }
+  };
   const renderName = (key: string, surface = 'info') => {
     const target = nameTargets.find(t => t.key === key);
     if (!target) return null;
@@ -13438,10 +13474,14 @@ export function App() {
         onBlur={e => { if (!(e.relatedTarget as Element|null)?.closest('[data-inline-name]')&&nameDraftRef.current === nameDraft) saveNameDraft(nameDraft,false); }} />
       {target.editorLocator&&nameDraft.language==='ru'&&<label className="poi-name-other">English<input aria-label="Название (English)" value={nameDraft.otherValue??''} maxLength={80} onChange={e=>changeOtherNameDraft(e.target.value,nameDraft)} onCompositionStart={()=>{nameComposingRef.current=true;}} onCompositionEnd={()=>{nameComposingRef.current=false;}} onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();cancelNameDraft();}else if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!nameComposingRef.current){e.preventDefault();saveNameDraft(nameDraftRef.current);}}} onBlur={e=>{if(!(e.relatedTarget as Element|null)?.closest('[data-inline-name]')&&nameDraftRef.current===nameDraft)saveNameDraft(nameDraft,false);}} /></label>}
       {nameErrors.general && <span id="direct-name-error" role="alert" className="direct-error">{nameErrors.general}</span>}
-    </span> : editMode ? <button type="button" className="direct-value" data-name-key={key}
+    </span> : editMode ? <>{(!target.generator || target.ru || target.en) && <button type="button" className="direct-value" data-name-key={key}
       aria-label={`${language === 'ru' ? 'Название' : 'Name'}: ${target[language]||target.fallback?.[language]||''}`}
-      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{target[language]||(language==='ru'?'Назвать объект':'Name object')}</strong></button>
-      : target[language]?<strong>{target[language]}</strong>:null;
+      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{target[language]||(language==='ru'?'Назвать объект':'Name object')}</strong></button>}
+      {target.generator && canRerollMapNames && <> <button type="button" className="direct-value" data-name-reroll={key}
+        onClick={() => rerollMapName(key,surface)}>{language === 'ru' ? 'Перебросить имя' : 'Reroll name'}</button>
+        {failedNameRoll?.key === key && failedNameRoll.surface === surface && <span role="status" className="direct-error">
+          {language === 'ru' ? 'Не удалось подобрать другое имя.' : 'Could not find another name.'}</span>}</>}
+    </> : target[language]?<strong>{target[language]}</strong>:null;
   };
   const renderToponym = (key: string, surface = 'info') => renderName(key.startsWith('settlement:')?(nameTargets.find(t=>t.poiLocator==='poi:'+key.slice(11))?.key??key):key, surface);
   const editableValue = (label: string, value: string, open: () => void) => editMode
