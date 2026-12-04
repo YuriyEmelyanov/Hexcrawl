@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T17:53:08Z",
+  "updated_at": "2026-12-04T17:55:26Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7355,16 +7355,16 @@
         "Игровая погода доступна в VTT в согласованных пользовательских ролях."
       ],
       "approved_at": "2026-12-04T12:03:28Z",
-      "updated_at": "2026-12-04T17:53:08Z",
+      "updated_at": "2026-12-04T17:55:26Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": false,
-      "next_role": "programmer",
-      "next_step": "Исправить WX-R03-CACHE на PR №535: сохранять погоду при подготовке правки карты и восстановлении после потерянного ответа, затем повторить сценарий офлайн-открытия с дождём.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T174903Z-reviewer-HX-BL-083-shared-stand.json",
-      "execution_state": "review_changes_requested",
+      "next_role": "reviewer",
+      "next_step": "После зелёного Check независимо перепроверить 8bcc520 по WX-R03-CACHE. Подтвердить дождь при офлайн-открытии для обоих сценариев оборванной правки и повторить один обычный гостевой проход.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T175343Z-programmer-HX-BL-083-reviewer.json",
+      "execution_state": "checkpoint_awaiting_ci",
       "next_role_after_answers": "business_analyst",
       "draft_spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-D1.md",
       "draft_spec_version": "D1",
@@ -7375,7 +7375,7 @@
       "ui_preview_owner": "business_analyst",
       "ui_preview_presented_at": "2026-12-04T17:17:00Z",
       "interview_ref": "agent-work/interviews/HX-BL-083/VTT-WEATHER/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T174903Z-reviewer-HX-BL-083.json",
+      "last_result_ref": "agent-work/results/20261204T175343Z-programmer-HX-BL-083.json",
       "open_question_ids": [],
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
       "final_spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
@@ -7387,8 +7387,8 @@
       "pr_number": 535,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/535",
       "branch": "agent/hx083-vtt-weather-f1",
-      "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
-      "review_head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+      "head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
+      "review_head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
       "actual_ui_refs": [
         "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-mobile.jpg",
         "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/guest-mobile.jpg",
@@ -7402,7 +7402,7 @@
       "review_findings": [
         "WX-R03-CACHE"
       ],
-      "owner_private_acceptance": "waiting_for_fix"
+      "owner_private_acceptance": "awaiting_repeated_review"
     }
   ],
   "retired_pr_packages": {
