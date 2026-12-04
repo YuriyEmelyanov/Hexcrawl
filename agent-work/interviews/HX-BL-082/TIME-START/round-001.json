@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-082",
+  "stage_id": "TIME-START",
+  "round_id": "001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-D1.md",
+  "draft_spec_version": "D1",
+  "ui_preview_ref": "agent-work/previews/HX-BL-082-start-calendar-D1/index.html",
+  "ui_preview_version": "D1",
+  "trigger": "Владелец поручил добавить опциональную стартовую игровую дату и время.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-04-HX082-vtt-start-date-time.json"
+  ],
+  "status": "prepared_for_owner",
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "questions": [
+    {
+      "question_id": "TIME-START-Q01",
+      "topic": "Стандартный календарь",
+      "requirement_refs": [
+        "TIME-R02",
+        "TIME-AC02"
+      ],
+      "question": "Требуется выбор: Стандартный календарь",
+      "options": [
+        {
+          "id": "A",
+          "effect": "12 месяцев обычной длины и правило високосных лет; число года может быть 0."
+        },
+        {
+          "id": "B",
+          "effect": "12 месяцев по 30 дней; в каждом месяце одинаковая граница."
+        }
+      ],
+      "recommended_option_id": "A",
+      "recommendation_reason": "Знакомые игрокам даты и удобная ручная проверка. Календарь Crows остаётся отдельным профилем.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "TIME-START-Q02",
+      "topic": "Ручная точность времени",
+      "requirement_refs": [
+        "TIME-R01",
+        "TIME-R02",
+        "TIME-AC03"
+      ],
+      "question": "Требуется выбор: Ручная точность времени",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Настройка с точностью до минуты: можно задать 08:35. Случайное предложение по-прежнему только целым часом."
+        },
+        {
+          "id": "B",
+          "effect": "Целый час и для ручного выбора. 08:35 ввести нельзя."
+        }
+      ],
+      "recommended_option_id": "A",
+      "recommendation_reason": "Случайное время остаётся простым, мастер может привязать старт к событию с точной минутой.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "TIME-START-Q03",
+      "topic": "Кто видит начальную дату и время",
+      "requirement_refs": [
+        "TIME-R03",
+        "TIME-AC06"
+      ],
+      "question": "Требуется выбор: Кто видит начальную дату и время",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Мастер и игроки видят одинаковые сохранённые значения уже при подключении."
+        },
+        {
+          "id": "B",
+          "effect": "Начальные значения видит только мастер, гостевой интерфейс их не получает."
+        }
+      ],
+      "recommended_option_id": "A",
+      "recommendation_reason": "Стартовое время становится общей точкой отсчёта для группы без отдельного обмена сообщениями.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "TIME-START-Q04",
+      "topic": "Перенос значений с мастерским VTT JSON",
+      "requirement_refs": [
+        "TIME-AC03",
+        "TIME-AC05"
+      ],
+      "question": "Требуется выбор: Перенос значений с мастерским VTT JSON",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Комната и мастерский VTT JSON сохраняют выбранный режим и значения. Без даты в старом файле всё остаётся пустым."
+        },
+        {
+          "id": "B",
+          "effect": "Хранить только в комнате. При переносе через JSON значения мастер выставляет заново, если они нужны."
+        }
+      ],
+      "recommended_option_id": "A",
+      "recommendation_reason": "Восстановление партии из файла сохраняет игровое состояние.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "open_question_ids": [
+    "TIME-START-Q01",
+    "TIME-START-Q02",
+    "TIME-START-Q03",
+    "TIME-START-Q04"
+  ],
+  "new_question_ids": [
+    "TIME-START-Q01",
+    "TIME-START-Q02",
+    "TIME-START-Q03",
+    "TIME-START-Q04"
+  ],
+  "next_role": "owner",
+  "next_step": "Решения по календарю, точности ручного времени, видимости игрокам и восстановлению через мастерский VTT JSON."
+}
