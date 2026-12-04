@@ -45,7 +45,32 @@
     "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/three.png"
   ],
   "reproduction": "Classic 5–6 mi with a fresh map, Big region, Coast, first click 0,0. Seed 2 yields a 2-edge arm, seed 109 yields 3. Compare baseline at seed 2; import in a blank session and undo/redo.",
-  "visual_show_pending": true,
+  "visual_show_pending": false,
   "release_authorized": false,
-  "post_review": "Queue the exact successfully reviewed package for owner acceptance on the shared private stand. Public delivery has its own gate."
+  "post_review": "Queue the exact successfully reviewed package for owner acceptance on the shared private stand. Public delivery has its own gate.",
+  "user_walkthrough": {
+    "package_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+    "before_release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "viewport": "desktop browser 1380×940, both PNG export maps 1213×952",
+    "scenarios": [
+      {
+        "seed": 2,
+        "setup": "Classic 5–6 mi, Large region, Coast, click (0,0)",
+        "result": "Right coast: earlier one mouth, new separate second above it",
+        "undo_redo": "Before shore and exact redo checked",
+        "reopened": "Fresh window JSON validates both mouths and IDs"
+      }
+    ],
+    "shown_in_chat": true,
+    "shown_at_utc": "2026-12-04T19:29:41Z",
+    "evidence_tree_commit": "d048f71b8231c26bd9f54d31b730016e2f3f6dae",
+    "refs": [
+      "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/before.png",
+      "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/after.png"
+    ],
+    "known_limitations": [
+      "Desktop map presentation used; no UI controls changed."
+    ],
+    "reviewer_verification": "pending"
+  }
 }
