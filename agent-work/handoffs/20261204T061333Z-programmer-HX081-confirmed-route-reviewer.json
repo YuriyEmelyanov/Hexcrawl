@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "stage_id": "VTT-CONFIRMED-ROUTE",
+  "role": "reviewer",
+  "status": "review_ready",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "spec_version": "F1",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "head_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029",
+  "branch": "agent/hx081-vtt-party-placement",
+  "pr": 533,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/533",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/8f2b246/verification.json",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47281731667",
+  "checks": {
+    "targeted_node_passed": 23,
+    "production_https_browser_suite": "passed",
+    "vtt_room_preview": "passed",
+    "github_full_check": "in_progress"
+  },
+  "coverage": [
+    "POS-AC01",
+    "POS-AC02",
+    "POS-AC03",
+    "POS-AC04"
+  ],
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить точный SHA 8f2b246 по F1. Повторить маршрут и перенос в двух гостевых профилях, проверить момент раскрытия карты, пересоединение, запуск новой игры поверх действующей комнаты и результат обязательного CI. После техприёмки подготовить приватный показ, публикация требует отдельного решения.",
+  "publication_authorized": false
+}
