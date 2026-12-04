@@ -42,6 +42,7 @@ import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {isVttWeatherId, isVttWeatherState, VTT_WEATHER, VTT_WEATHER_CHOICES, type VttWeatherId, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -362,7 +363,7 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; weather?: VttWeatherState; schema: 1; position: AxialHex; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
@@ -375,6 +376,7 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
     typeof value.rotated === 'boolean' && typeof value.mapMode === 'string' &&
     ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
     (value.visibilityMode === undefined || value.visibilityMode === 'current' || value.visibilityMode === 'remembered') &&
+    (value.weather === undefined || isVttWeatherState(value.weather)) &&
     Array.isArray(value.history) && value.history.every(key => typeof key === 'string');
 }
 
@@ -12033,14 +12035,14 @@ export function App() {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; weather?: VttWeatherState; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPlay, setVttPlay] = useState(false);
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {revision: number};
+  type PlayerProjection = RoomArtwork & {revision: number; weather?: VttWeatherId};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
@@ -12076,8 +12078,8 @@ export function App() {
     if (activeVttKey.current !== key) return;
     setVttView(previous => previous && previous.revision >= view.revision ? previous : view);
     setVttConnected(true);
-    const {position, revision, rotated, mapMode, history, visibilityMode} = view;
-    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history, visibilityMode});
+    const {position, revision, rotated, mapMode, history, visibilityMode, weather} = view;
+    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history, visibilityMode, weather});
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
@@ -15003,10 +15005,34 @@ export function App() {
     : undefined;
   const selectedVttFields = selectedVttPoint?.fields;
   const openVttFields = selectedVttPoint?.openFields ?? [];
+  const vttWeather = confirmedVtt?.weather;
+  const projectedWeather = playerProjection?.weather;
+  const weatherLabel = language === 'ru' ? 'Погода' : 'Weather';
+  const selectWeather = language === 'ru' ? 'Выбрать погоду' : 'Choose weather';
+  const weatherBusy = !vttReady || vttCommandBusy;
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       <strong>Hexcrawl</strong>
       {confirmedVtt && <p role="status">{language === 'ru' ? 'Отряд: ' : 'Party: '}<output data-vtt-position>{hexKey(confirmedVtt.position)}</output></p>}
+      {vttAsPlayer ? isVttWeatherId(projectedWeather) && <p role="status" data-vtt-weather>{weatherLabel} · {VTT_WEATHER[projectedWeather][language]}</p>
+        : confirmedVtt && <fieldset className="control-block vtt-weather-controls">
+          <legend>{weatherLabel}</legend>
+          <label><input type="checkbox" data-vtt-weather-enabled checked={vttWeather?.enabled ?? false} disabled={weatherBusy}
+            onChange={event => void sendVttAction('set-weather', {operation:'enable', enabled:event.target.checked})} />
+            {language === 'ru' ? 'Учитывать погоду' : 'Use weather'}
+          </label>
+          {vttWeather?.enabled && <div className="vtt-weather-actions">
+            <select aria-label={selectWeather} data-vtt-weather-value value={vttWeather.current ?? ''} disabled={weatherBusy}
+              onChange={event => void sendVttAction('set-weather', {operation:'choose', weather:event.target.value})}>
+              <option value="" disabled>{selectWeather}</option>
+              {VTT_WEATHER_CHOICES.map(id => <option key={id} value={id}>{VTT_WEATHER[id][language]}</option>)}
+            </select>
+            <button type="button" className="secondary" data-vtt-weather-roll disabled={weatherBusy}
+              onClick={() => void sendVttAction('set-weather', {operation:'roll'})}>
+              {language === 'ru' ? 'Бросить' : 'Roll'}
+            </button>
+          </div>}
+        </fieldset>}
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
         : (language === 'ru' ? 'Подключение к комнате…' : 'Connecting to room…')}</p>}

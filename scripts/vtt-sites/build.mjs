@@ -28,6 +28,7 @@ for (const [from, to] of [
 for (const [from, to] of [
   ['src/vttPlayerArchive.ts', 'vtt-player-archive.mjs'],
   ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],
+  ['src/vttWeather.ts', 'vtt-weather.mjs'],
   ['src/rendering/baseHexArtwork.ts', 'base-hex-artwork.mjs'],
   ['src/rendering/vttMapArtwork.ts', 'vtt-map-artwork.mjs'],
   ['src/rendering/terrainBlend.ts', 'terrain-blend.mjs']
