@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T15:08:11Z",
+  "updated_at": "2026-12-04T15:09:34Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7187,19 +7187,19 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T14:47:50Z",
+      "updated_at": "2026-12-04T15:09:34Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "reviewer",
-      "next_step": "После полного Check независимо проверить вход в уже открытую комнату, первый сухопутный и водный гекс, доступы и ручную видимость до старта, восстановление и движение.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T143826Z-programmer-HX081-open-before-placement-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Обновить PR №533 чистым объединением исправления F2 с актуальной main через уже проверенную интеграцию b9fb400. Записать новый SHA без force-push, запустить Check и передать независимому проверяющему.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T150844Z-reviewer-HX081-current-main-conflict-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T143826Z-programmer-HX081-open-before-placement.json",
+      "last_result_ref": "agent-work/results/20261204T150844Z-reviewer-HX081-current-main-conflict.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json",
         "agent-work/decisions/owner-2026-12-04-HX081-start-inside-hexcrawl.json"
@@ -7215,7 +7215,7 @@
       "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/ece29a0/verification.json",
       "review_findings": [],
       "review_result_ref": "agent-work/results/20261204T090058Z-reviewer-HX081-green-ci.json",
-      "execution_state": "checkpoint_awaiting_ci",
+      "execution_state": "ready_for_revision",
       "accepted_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
       "owner_private_acceptance": "revision_requested",
       "private_acceptance_site": {
@@ -7231,7 +7231,9 @@
       "private_acceptance_evidence_ref": "agent-work/evidence/HX-BL-081/pr533-private-stand-ece29a0.json",
       "private_stand_owner_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json",
       "review_ready": false,
-      "implementation_completed": false
+      "implementation_completed": false,
+      "review_status": "revision_required",
+      "review_issue_ref": "agent-work/evidence/HX-BL-081/20261204T150844Z-reviewer-HX081-current-main-conflict-merge.json"
     },
     {
       "task_id": "HX-BL-082",
