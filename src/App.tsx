@@ -41,8 +41,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, type VttCalendar, type VttCalendarDraft} from './vttCalendar';
-import {VttCalendarFields} from './VttCalendarFields';
+import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, type VttCalendar, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -344,6 +343,46 @@ type Biome = {
 
 const drawRoomMap = createRoomArtwork(vttGeometry, terrainTextures, engravingFor);
 
+type CalendarFieldsProps = {
+  draft: VttCalendarDraft;
+  language: 'ru' | 'en';
+  disabled: boolean;
+  error?: 'invalidDate' | 'invalidTime';
+  onChange: (draft: VttCalendarDraft) => void;
+};
+
+function VttCalendarFields({draft, language, disabled, error, onChange}: CalendarFieldsProps) {
+  const labels = VTT_CALENDAR_LABELS[language];
+  const dateFields = ['day', 'month', 'year'] as const;
+  return <fieldset className="vtt-calendar" disabled={disabled} data-vtt-calendar-draft>
+    <legend>{labels.calendar}</legend>
+    <div className="vtt-calendar__modes">
+      {VTT_CALENDAR_MODES.map(mode => <label key={mode}>
+        <input type="radio" name="start-calendar-mode" value={mode} checked={draft.mode === mode}
+          onChange={event => onChange({...draft, mode:event.target.value as VttCalendarMode})} />
+        {labels[mode]}
+      </label>)}
+    </div>
+    {draft.mode !== 'off' && <div className="vtt-calendar__date">
+      {dateFields.map(field => <label key={field}>
+        {labels[field]}
+        <input type="text" inputMode="numeric" maxLength={field === 'year' ? 5 : 2} value={draft[field]}
+          data-vtt-calendar-field={field} aria-invalid={error === 'invalidDate'}
+          aria-describedby={error === 'invalidDate' ? 'vtt-calendar-error' : undefined}
+          onChange={event => onChange({...draft, [field]:event.target.value})} />
+      </label>)}
+    </div>}
+    {draft.mode === 'date-time' && <label className="vtt-calendar__time">
+      {labels.time}
+      <input type="time" value={draft.time} data-vtt-calendar-field="time"
+        aria-invalid={error === 'invalidTime'}
+        aria-describedby={error === 'invalidTime' ? 'vtt-calendar-error' : undefined}
+        onChange={event => onChange({...draft, time:event.target.value})} />
+    </label>}
+    {error && <p id="vtt-calendar-error" role="status">{labels[error]}</p>}
+  </fieldset>;
+}
+
 function VttPlayerArtwork({view, transform}: {view?: RoomArtwork; transform: string}) {
   const group = useRef<SVGGElement>(null);
   useEffect(() => {
@@ -369,6 +408,10 @@ type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
+
+function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
+  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar})};
+}
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
   return isRecord(value) && value.schema === 1 &&
@@ -12111,9 +12154,7 @@ export function App() {
     if (activeVttKey.current !== key) return;
     setVttView(previous => previous && previous.revision >= view.revision ? previous : view);
     setVttConnected(true);
-    const {position, revision, rotated, mapMode, history, visibilityMode, calendar} = view;
-    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history, visibilityMode,
-      ...(calendar && {calendar})});
+    void saveConfirmedVtt(key, confirmedVttSnapshot(view));
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
@@ -12453,9 +12494,8 @@ export function App() {
           return;
         }
         if ((!vttConnected && !recovered) || !view || !editBase) return;
-        const {revision: roomRevision, position, rotated, mapMode, history, calendar} = view;
-        const edit = {id:crypto.randomUUID(), hasReceipt:true as const, save,
-          before:{schema:1 as const, revision:roomRevision, position, rotated, mapMode, history, ...(calendar && {calendar})}};
+        const {revision: roomRevision, position} = view;
+        const edit = {id:crypto.randomUUID(), hasReceipt:true as const, save, before:confirmedVttSnapshot(view)};
         if (!await stageVttMapEdit(url, vttKey, edit)) throw new Error('Another map edit is awaiting confirmation');
         if (!isCurrent()) {
           await finishVttMapEdit(url, vttKey, edit.id);
@@ -13114,8 +13154,7 @@ export function App() {
             const recovered = await withVttMapEditLock(url, masterKey, () =>
               recoverVttMapEdit(url, masterKey, () => !cancelled));
             if (recovered?.applied) {
-              const {position, revision, rotated, mapMode, history} = recovered.view;
-              await saveConfirmedVtt(masterKey, {schema:1, position, revision, rotated, mapMode, history});
+              await saveConfirmedVtt(masterKey, confirmedVttSnapshot(recovered.view));
             }
           } catch {
             if (!cancelled) setVttLaunchStatus('room-check-unavailable');
