@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261204T105656Z-programmer-HX070-HX071-private-stand",
+  "run_id": "20261204T110229Z-analyst-HX082-reserve-map-seed",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "private_stand_deployed_verified",
+  "status": "reserve_draft_updated",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,12 +58,12 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
+  "current_role": "business-analyst",
   "next_role": "owner",
-  "current_task_id": "HX-BL-070",
+  "current_task_id": "HX-BL-082",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T105656Z-programmer-HX070-HX071-private-stand.json",
+  "result_path": "agent-work/results/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
   "next_step": "Владелец проверяет b5035f9 на приватном стенде и сообщает результат. После личной приёмки публичный выпуск возможен по отдельному разрешению на этот пакет.",
   "owner_decisions_needed": [],
@@ -172,12 +172,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T10:55:50Z",
+      "checked_at": "2026-12-04T11:02:14Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T11:01:53Z",
+      "checked_at": "2026-12-04T11:03:22Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -613,7 +613,7 @@
   "deployment_url": "https://app.hexcrawl.ru/",
   "next_task_execution_allowed": false,
   "last_release_pr": 531,
-  "last_material_result_path": "agent-work/results/20261203T203704Z-reviewer-HX070-combined-private-route.json",
+  "last_material_result_path": "agent-work/results/20261204T105656Z-programmer-HX070-HX071-private-stand.json",
   "last_wait_check_at": "2026-11-22T06:59:13.314Z",
   "spec_status": "ready_for_development",
   "previous_task_release_approval": {
@@ -2416,25 +2416,25 @@
   "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
-    "task_id": "HX-BL-070",
-    "linked_task_id": "HX-BL-071",
-    "role": "programmer",
-    "run_id": "20261204T105656Z-programmer-HX070-HX071-private-stand",
-    "claim_ref": "agent-work/claims/20261204T105656Z-programmer-HX070-HX071-private-stand.json",
-    "scope": "Deploy the exact technically accepted PR529/530 package to the owner-approved private VTT pilot 522",
-    "branch": "agent/hx070-classic-region-core-f1",
-    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
-    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "task_id": "HX-BL-082",
+    "role": "business-analyst",
+    "run_id": "20261204T110229Z-analyst-HX082-reserve-map-seed",
+    "claim_ref": "agent-work/claims/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
+    "scope": "Independently specify the separation of the optional VTT opening calendar draft from deterministic map generation and active-room state, without deciding TIME-START-Q01–04",
+    "branch": "agent-operations",
+    "base_sha": "ef048b837f67b44bd4120520646dab23d89981fe",
     "launch_started_at": "2026-12-04T10:55:50Z",
-    "acquired_at": "2026-12-04T10:56:56Z",
-    "heartbeat_at": "2026-12-04T10:56:56Z",
-    "generation": 2784,
+    "acquired_at": "2026-12-04T11:02:29Z",
+    "heartbeat_at": "2026-12-04T11:02:29Z",
+    "generation": 2788,
     "status": "completed_released",
     "execution_running": false,
-    "programmer_slot": true,
-    "released_at": "2026-12-04T11:01:55Z",
-    "result_ref": "agent-work/results/20261204T105656Z-programmer-HX070-HX071-private-stand.json",
-    "result_commit": "152e8d5c8ad1b8bbce2aa23d908548f807164b6a",
+    "programmer_slot": false,
+    "stage": "reserve",
+    "authority": "owner-approved reserve policy",
+    "released_at": "2026-12-04T11:03:24Z",
+    "result_ref": "agent-work/results/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
+    "result_commit": "8f82a4acbf2eb19ecb43c438825e3a6ee48b6145",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5275,7 +5275,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Independently specify the separation of the optional VTT opening calendar draft from deterministic map generation and active-room state, without deciding TIME-START-Q01–04",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5942,7 +5942,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T105656Z-programmer-HX070-HX071-private-stand.json",
+  "result_ref": "agent-work/results/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -13472,7 +13472,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "152e8d5c8ad1b8bbce2aa23d908548f807164b6a",
+  "result_commit": "8f82a4acbf2eb19ecb43c438825e3a6ee48b6145",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -16440,7 +16440,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T110229Z-analyst-HX082-reserve-map-seed",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19381,24 +19381,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-082",
-    "role": "business-analyst",
-    "run_id": "20261204T110229Z-analyst-HX082-reserve-map-seed",
-    "claim_ref": "agent-work/claims/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
-    "scope": "Independently specify the separation of the optional VTT opening calendar draft from deterministic map generation and active-room state, without deciding TIME-START-Q01–04",
-    "branch": "agent-operations",
-    "base_sha": "ef048b837f67b44bd4120520646dab23d89981fe",
-    "launch_started_at": "2026-12-04T10:55:50Z",
-    "acquired_at": "2026-12-04T11:02:29Z",
-    "heartbeat_at": "2026-12-04T11:02:29Z",
-    "generation": 2788,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "stage": "reserve",
-    "authority": "owner-approved reserve policy"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20968,7 +20951,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2788,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -23504,12 +23487,12 @@
     "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780"
   },
   "last_reserve_result": {
-    "task_id": "HX-BL-080",
-    "role": "business_analyst",
+    "task_id": "HX-BL-082",
+    "role": "business-analyst",
     "status": "reserve_draft_updated",
-    "result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX080-crows-stages.json",
-    "result_sha": "8faf6980dc2c3bbd77a7a08647fa4b2a4d931a83",
-    "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md"
+    "result_ref": "agent-work/results/20261204T110229Z-analyst-HX082-reserve-map-seed.json",
+    "result_sha": "8f82a4acbf2eb19ecb43c438825e3a6ee48b6145",
+    "draft_ref": "agent-work/specs/HX-BL-082-reserve-draft.md"
   },
   "latest_PR525_publication": {
     "pr": 525,
@@ -24513,7 +24496,7 @@
       }
     }
   },
-  "reserve_task_id": "HX-BL-080",
+  "reserve_task_id": "HX-BL-082",
   "reserve_spec_path": "agent-work/specs/HX-BL-080-reserve-draft.md",
   "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
   "private_stand_target": {
