@@ -1,0 +1,81 @@
+{
+  "run_id": "2026-12-04-123350-worldbuilding-june-tail",
+  "stage": "reddit_worldbuilding_2026_06_15_30",
+  "status": "checkpoint_saved",
+  "launch_started_at": "2026-12-04T12:33:50.939079Z",
+  "started_at": "2026-12-04T13:04:38.094Z",
+  "recorded_at": "2026-12-04T13:24:15.832Z",
+  "base_sha": "8aceecb2e7e3b4e53f00c599bd89677a8469d3db",
+  "last_successful_step": "Compared both sort orders for UTC windows and screened returned records against the current registry and thematic cues.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Search public Reddit comments",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": {
+    "HTTP 422: Timeout. Maybe slow down a bit": 144,
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received": 1
+  },
+  "stop_reason": "UTC slice complete to its boundary; outstanding windows and unavailable texts recorded.",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-06",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1780273800,
+      "to_epoch_exclusive": 1780275600
+    },
+    "open_intervals": 248,
+    "untraversed_from_epoch": null,
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-07",
+      "kind": "comments",
+      "from_inclusive_epoch": 1782864000,
+      "to_exclusive_epoch": 1783468800
+    }
+  },
+  "stats": {
+    "expected_requests": 384,
+    "initial_windows_attempted": 384,
+    "unattempted": [],
+    "trailing_unattempted": null,
+    "records": 28787,
+    "verified_records": 22112,
+    "unavailable_text": 293,
+    "verified_windows": 432,
+    "attempted_seconds": 1382400,
+    "verified_seconds": 1130400,
+    "observed_errors": {
+      "HTTP 422: Timeout. Maybe slow down a bit": 144,
+      "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received": 1
+    },
+    "start_epoch": 1781481600,
+    "stop_epoch": 1782864000,
+    "planned_stop_epoch": 1782864000,
+    "records_cumulative": 51616,
+    "verified_seconds_cumulative": 2145600,
+    "text_unavailable_cumulative": 520,
+    "open_intervals": 248,
+    "new_pairs": 0,
+    "candidates": 202
+  },
+  "coverage_status": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-worldbuilding-june-tail.json",
+    "result_ref": null,
+    "blocker": "Open UTC intervals or unavailable archived texts remain.",
+    "closed": 654,
+    "total": 888
+  },
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-123350-worldbuilding-june-tail-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-worldbuilding-june-tail.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-123350-worldbuilding-june-tail-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-123350-worldbuilding-june-tail-id-ledger.json"
+  ],
+  "rank_update_ref": null
+}
