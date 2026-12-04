@@ -1,0 +1,661 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-04-093314-summary",
+  "launch_run_id": "2026-12-04-093314",
+  "branch": "agent-operations",
+  "status": "completed_available_stages_annual_work_open",
+  "launch_started_at": "2026-12-04T09:33:14.961586Z",
+  "recorded_at": "2026-12-04T10:21:45Z",
+  "stage_count": 4,
+  "stage_choice_basis": "Accessible non-DnD archive work followed the owner-ordered cursor. CrowdRepublic was independently scoped between Reddit stages. Repeated r/DnD archive requests and rule stages were deferred while non-DnD archive work was available.",
+  "recovered_operations": [
+    {
+      "observed_error": "GithubGraphQLAPIError: Something went wrong while executing your query",
+      "request_id": "45CC:1D63BA:1159A46:35B1903:6B12900F",
+      "observed_at": "2026-12-04T10:03:59Z",
+      "cause_status": "unknown",
+      "operation": "GitHub CAS for March exact-window scope"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "reddit_worldbuilding_march_middle",
+      "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-middle.json",
+      "commit": "75258217de6d68b15e9b241b1815977ba7c65f23",
+      "release_commit": "4e55206ba857aa855d51ae17a1b7bc3a8abacdf7",
+      "status": "checkpoint_saved",
+      "statistics": {
+        "previous_records": 11676,
+        "distinct_ids_added": 20806,
+        "records": 32482,
+        "verified_seconds": 1641600,
+        "verified_seconds_added": 1094400,
+        "windows_attempted": 336,
+        "windows_closed": 283,
+        "windows_partly_closed": 42,
+        "remaining_intervals": 96,
+        "newly_checked_stage_open_intervals": 64,
+        "text_unavailable_in_replay": 221,
+        "candidates": 150,
+        "unresolved_context_cases": 4,
+        "supplemental_duplicate_records": 0,
+        "new_ranked_pairs": 1
+      },
+      "failed_operation": {
+        "tool": "Arctic Shift comments/search",
+        "action": "confirm narrowed intervals in both directions",
+        "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-middle-coverage.json"
+      },
+      "observed_error": [
+        "HTTP 422: Timeout. Maybe slow down a bit",
+        "curl: (28) Connection timed out after 12002 milliseconds",
+        "curl: (28) Connection timed out after 12003 milliseconds",
+        "curl: (28) Connection timed out after 12005 milliseconds"
+      ],
+      "cause_status": "unknown"
+    },
+    {
+      "stage": "crowdfunding_crowdrepublic_2016",
+      "result_ref": "agent-work/research/runs/2026-12-04-093314-crowdrepublic-2016.json",
+      "commit": "2b2eb4d30ede995639e490f72b426e9451405180",
+      "release_commit": "729fd7a03037a08c6399e8ef1c8317e3b722bd95",
+      "status": "completed_bounded_stage",
+      "statistics": {
+        "profiled_2016_campaigns": 2,
+        "native_final_counters": 1,
+        "publisher_corroborated_finals": 1,
+        "verified_regional_hex_creation_or_filling": 0,
+        "verified_regional_hex_play": 0,
+        "verified_ready_reference_regional_map_rewards": 1,
+        "annual_denominator": null,
+        "exclusion_controls": 6,
+        "matrix_counts": {
+          "documented_bounded": 55,
+          "before_independent_launch": 48,
+          "open": 50
+        }
+      },
+      "failed_operation": {
+        "tool": "web search",
+        "action": "open legacy Deadlands campaign detail",
+        "locator": "https://crowdrepublic.ru/projects/1005969"
+      },
+      "observed_error": "URL https://crowdrepublic.ru/projects/1005969 is not accessible via this tool.",
+      "cause_status": "unknown"
+    },
+    {
+      "stage": "reddit_worldbuilding_march_tail",
+      "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-tail.json",
+      "commit": "8f38aa647ac44258ee6a9bd5a5b6d783a99a6d60",
+      "release_commit": "7df6e3ea94a48ef2852d8c23bed963cdc70ad156",
+      "status": "checkpoint_saved",
+      "statistics": {
+        "previous_records": 32482,
+        "distinct_ids_added": 13684,
+        "records": 46166,
+        "verified_seconds": 2408400,
+        "verified_seconds_added": 766800,
+        "windows_attempted": 240,
+        "windows_closed": 199,
+        "windows_partly_closed": 28,
+        "remaining_intervals": 150,
+        "newly_checked_stage_open_intervals": 54,
+        "text_unavailable_in_replay": 143,
+        "candidates": 70,
+        "unresolved_context_cases": 1,
+        "supplemental_duplicate_records": 0,
+        "new_ranked_pairs": 0
+      },
+      "failed_operation": {
+        "tool": "Arctic Shift comments/search",
+        "action": "confirm narrowed intervals in both directions",
+        "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-tail-coverage.json"
+      },
+      "observed_error": [
+        "HTTP 422: Timeout. Maybe slow down a bit",
+        "curl: (28) Connection timed out after 12003 milliseconds",
+        "curl: (28) Connection timed out after 12002 milliseconds"
+      ],
+      "cause_status": "unknown"
+    },
+    {
+      "stage": "reddit_worldbuilding_march_exact",
+      "result_ref": "agent-work/research/runs/2026-12-04-093314-worldbuilding-march-exact.json",
+      "commit": "50375c490131e32f0c26250c6b1e358a26ab51b9",
+      "release_commit": "7570c5b7a29791186ef53f612523c1a38d25d25b",
+      "status": "checkpoint_saved",
+      "statistics": {
+        "previous_records": 46166,
+        "distinct_ids_added": 104,
+        "records": 46270,
+        "verified_seconds": 2560200,
+        "verified_seconds_added": 151800,
+        "ten_minute_windows_tried": 450,
+        "ten_minute_windows_confirmed": 253,
+        "windows_attempted": 150,
+        "windows_closed": 31,
+        "windows_partly_closed": 111,
+        "remaining_intervals": 197,
+        "remaining_unverified_seconds": 118200,
+        "new_texts_recovered": 0,
+        "newly_checked_stage_open_intervals": 197,
+        "text_unavailable_in_replay": 53,
+        "candidates": 33,
+        "unresolved_context_cases": 0,
+        "supplemental_duplicate_records": 0,
+        "new_ranked_pairs": 0
+      },
+      "failed_operation": {
+        "tool": "Arctic Shift comments/search",
+        "action": "confirm narrowed intervals in both directions",
+        "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-exact-coverage.json"
+      },
+      "observed_error": [
+        "HTTP 422: Timeout. Maybe slow down a bit",
+        "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received",
+        "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+        "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received",
+        "curl: (28) Connection timed out after 12002 milliseconds",
+        "curl: (28) Connection timed out after 12005 milliseconds",
+        "curl: (28) Connection timed out after 12003 milliseconds"
+      ],
+      "cause_status": "unknown"
+    }
+  ],
+  "reddit": {
+    "period_utc": [
+      "2025-12-01T00:00:00Z",
+      "2026-12-01T00:00:00Z"
+    ],
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-exact.json",
+    "verified_cells": 797,
+    "total_cells": 888,
+    "annual_communities_open": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "DnD"
+    ],
+    "worldbuilding_march": {
+      "records": 46270,
+      "verified_seconds": 2560200,
+      "prior_verified_seconds": 547200,
+      "prior_records": 11676,
+      "remaining_unverified_seconds": 118200,
+      "remaining_intervals": 197
+    },
+    "worldbuilding_april": null,
+    "ranking": {
+      "annual_pairs": 236,
+      "tools": 68,
+      "november_pairs": 19,
+      "monthly_rows": 176,
+      "table_refs": {
+        "annual": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-annual.csv",
+        "monthly": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-monthly.csv",
+        "conditional_annual": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-conditional-annual.csv",
+        "conditional_monthly": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-conditional-monthly.csv",
+        "summary": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-summary.json"
+      },
+      "search_columns": 12,
+      "owner_product": {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "unique_author_tool_pairs": 1,
+        "rank_min": 32,
+        "rank_max": 68,
+        "coverage_status": "confirmed_minimum",
+        "brand_search_queries": "hexcrawl.ru | app.hexcrawl.ru | HexCrawl ru",
+        "search_year_volume_or_index": "",
+        "search_rank": "",
+        "reddit_rank_comparable": "",
+        "mean_reddit_search_rank": "",
+        "search_source": "Google Trends via Supermetrics",
+        "search_status": "insufficient_trends_data",
+        "search_period_start": "2025-12-01",
+        "search_period_end": "2026-11-30",
+        "search_geo": "worldwide",
+        "search_channel": "google_web",
+        "search_query_applied": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+        "search_batch": "",
+        "search_batch_interest": "",
+        "search_scale_factor": ""
+      },
+      "illustrator": {
+        "annual": {
+          "tool_id": "illustrator",
+          "tool": "Adobe Illustrator",
+          "unique_author_tool_pairs": 4,
+          "rank_min": 15,
+          "rank_max": 17,
+          "coverage_status": "confirmed_minimum",
+          "brand_search_queries": "Adobe Illustrator",
+          "search_year_volume_or_index": "117.651",
+          "search_rank": "8",
+          "reddit_rank_comparable": 11,
+          "mean_reddit_search_rank": 9.5,
+          "search_source": "Google Trends via Supermetrics",
+          "search_status": "comparable",
+          "search_period_start": "2025-12-01",
+          "search_period_end": "2026-11-30",
+          "search_geo": "worldwide",
+          "search_channel": "google_web",
+          "search_query_applied": "\"Adobe Illustrator\"",
+          "search_batch": "general1",
+          "search_batch_interest": "5.2276",
+          "search_scale_factor": "22.50578207"
+        },
+        "march": [
+          "illustrator",
+          "Adobe Illustrator",
+          2,
+          1,
+          6
+        ]
+      }
+    },
+    "reused_pilot": {
+      "reused_all_three": true,
+      "source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json",
+      "checks": [
+        {
+          "subreddit": "FantasyGrounds",
+          "cells": [
+            {
+              "month_utc": "2025-12",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 17
+            },
+            {
+              "month_utc": "2025-12",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 79
+            },
+            {
+              "month_utc": "2026-01",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 30
+            },
+            {
+              "month_utc": "2026-01",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 246
+            },
+            {
+              "month_utc": "2026-02",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 10
+            },
+            {
+              "month_utc": "2026-02",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 45
+            },
+            {
+              "month_utc": "2026-03",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 22
+            },
+            {
+              "month_utc": "2026-03",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 80
+            },
+            {
+              "month_utc": "2026-04",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 11
+            },
+            {
+              "month_utc": "2026-04",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 43
+            },
+            {
+              "month_utc": "2026-05",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 18
+            },
+            {
+              "month_utc": "2026-05",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 111
+            },
+            {
+              "month_utc": "2026-06",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 22
+            },
+            {
+              "month_utc": "2026-06",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 163
+            },
+            {
+              "month_utc": "2026-07",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 16
+            },
+            {
+              "month_utc": "2026-07",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 110
+            },
+            {
+              "month_utc": "2026-08",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 15
+            },
+            {
+              "month_utc": "2026-08",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 92
+            },
+            {
+              "month_utc": "2026-09",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 20
+            },
+            {
+              "month_utc": "2026-09",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 160
+            },
+            {
+              "month_utc": "2026-10",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 22
+            },
+            {
+              "month_utc": "2026-10",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 148
+            },
+            {
+              "month_utc": "2026-11",
+              "kind": "posts",
+              "status": "available_archive_enumerated"
+            },
+            {
+              "month_utc": "2026-11",
+              "kind": "comments",
+              "status": "available_archive_enumerated"
+            }
+          ]
+        },
+        {
+          "subreddit": "OwlbearRodeo",
+          "cells": [
+            {
+              "month_utc": "2025-12",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 35
+            },
+            {
+              "month_utc": "2025-12",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 270
+            },
+            {
+              "month_utc": "2026-01",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 39
+            },
+            {
+              "month_utc": "2026-01",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 209
+            },
+            {
+              "month_utc": "2026-02",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 44
+            },
+            {
+              "month_utc": "2026-02",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 399
+            },
+            {
+              "month_utc": "2026-03",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 51
+            },
+            {
+              "month_utc": "2026-03",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 443
+            },
+            {
+              "month_utc": "2026-04",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 66
+            },
+            {
+              "month_utc": "2026-04",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 529
+            },
+            {
+              "month_utc": "2026-05",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 53
+            },
+            {
+              "month_utc": "2026-05",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 413
+            },
+            {
+              "month_utc": "2026-06",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 32
+            },
+            {
+              "month_utc": "2026-06",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 241
+            },
+            {
+              "month_utc": "2026-07",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 41
+            },
+            {
+              "month_utc": "2026-07",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 238
+            },
+            {
+              "month_utc": "2026-08",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 32
+            },
+            {
+              "month_utc": "2026-08",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 294
+            },
+            {
+              "month_utc": "2026-09",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 42
+            },
+            {
+              "month_utc": "2026-09",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 342
+            },
+            {
+              "month_utc": "2026-10",
+              "kind": "posts",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 44
+            },
+            {
+              "month_utc": "2026-10",
+              "kind": "comments",
+              "status": "archive_ids_enumerated_some_text_unavailable",
+              "records": 291
+            },
+            {
+              "month_utc": "2026-11",
+              "kind": "posts",
+              "status": "available_archive_enumerated",
+              "records": 37
+            },
+            {
+              "month_utc": "2026-11",
+              "kind": "comments",
+              "status": "available_archive_enumerated",
+              "records": 164
+            }
+          ]
+        }
+      ]
+    },
+    "dnd_cursor_preserved": true
+  },
+  "crowdfunding": {
+    "matrix_ref": "agent-work/research/crowdfunding/2026-12-04-093314-crowdrepublic-2016-matrix.json",
+    "counts": null,
+    "progress_ref": "agent-work/research/crowdfunding/progress.json"
+  },
+  "segmentation": {
+    "external": 313,
+    "segmented": 313,
+    "distinct": 313,
+    "missing": [],
+    "extra": [],
+    "registry_blob": "3060f4d30e76387cba125248ac9c39e9d58f5a9a",
+    "segmentation_blob": "47d8fce9d70fb0b4492b916f623dbdf7d686206c"
+  },
+  "gates": {
+    "active_game_ranking_sha": "aca91a7d487a31427cf5230867f66ac6e04b857d",
+    "numeric_proposal": null,
+    "registry_additions": 0,
+    "active_game_ranking_end_sha": "aca91a7d487a31427cf5230867f66ac6e04b857d",
+    "active_game_ranking_unchanged": true
+  },
+  "start_marker": {
+    "recorded_as_scoped_claim": "agent-work/claims/2026-12-04-093314-worldbuilding-march-middle.json",
+    "attempt_error": "GithubGraphQLAPIError: Something went wrong while executing your query on 2026-12-04T09:34:36Z. Request ID 2D45:41115:D9114F:2BABADC:6B12892B"
+  },
+  "automations_start": [
+    {
+      "role": "research",
+      "enabled": true
+    },
+    {
+      "role": "team",
+      "enabled": true
+    }
+  ],
+  "automations_end": [
+    {
+      "role": "research",
+      "enabled": null,
+      "schedule_status": null,
+      "recorded_status": null
+    },
+    {
+      "role": "team",
+      "enabled": true,
+      "schedule_status": "active",
+      "recorded_status": "completed"
+    }
+  ],
+  "verify_stage_threshold": {
+    "utc": "2026-12-04T10:21:44Z",
+    "remaining_ms": 690961,
+    "reason": "Twenty minutes or less remain before the launch deadline."
+  },
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-03",
+      "kind": "comments",
+      "first_open": {
+        "from_epoch": 1772324400,
+        "to_epoch_exclusive": 1772325000
+      },
+      "open_intervals": 197,
+      "untraversed_from_epoch": null,
+      "next_available_cell": {
+        "subreddit": "worldbuilding",
+        "month_utc": "2026-04",
+        "kind": "comments",
+        "from_inclusive_epoch": 1775001600,
+        "first_week_to_exclusive_epoch": 1775606400
+      },
+      "preferred_after_this_stage": "Prioritize the next untraversed April comments if the narrowed March attempts still time out. Preserve the exact March gaps for an available source."
+    },
+    "crowdfunding": {
+      "platform": "CrowdRepublic",
+      "year": 2015,
+      "step": "Проверить год запуска площадки с апреля 2015, актуальную карточку Pathfinder Beginner Box и точный состав Beginner Box GM Kit. Отделить кампанию от релиза 2016 и карточной линейки. После этой ячейки выбрать следующую из открытых по очереди действующей матрицы."
+    },
+    "dnd_cursor": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    }
+  },
+  "needs_owner_action": false
+}
