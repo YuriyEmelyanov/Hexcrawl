@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T13:38:49.927Z",
+  "updated_at": "2026-12-04T14:07:38Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3039,7 +3039,7 @@
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-04T13:29:08.422Z",
+      "updated_at": "2026-12-04T14:07:38Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
       "latest_analyst_reserve": {
         "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
@@ -3052,26 +3052,29 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "owner_answers_received",
+      "execution_state": "awaiting_owner_answers",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "business_analyst",
+      "next_role": "owner",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Подготовить чистовую спецификацию правки автоматических дельт в Classic по DELTA-AUTO-Q01 B.",
+      "next_step": "Согласовать правило длины нового рукава по DELTA-AUTO-Q02, затем закрепить выбранный вариант D2 для реализации.",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-04-owner-answers-HX-BL-065-analyst.json",
-      "draft_spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-D1.md",
-      "draft_spec_version": "D1",
-      "interview_ref": "agent-work/interviews/HX-BL-065/DELTA-AUTO/round-001.json",
-      "open_question_ids": [],
+      "next_handoff_ref": "agent-work/handoffs/20261204T140645Z-analyst-HX065-delta-owner.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-D2.md",
+      "draft_spec_version": "D2",
+      "interview_ref": "agent-work/interviews/HX-BL-065/DELTA-AUTO/round-002.json",
+      "open_question_ids": [
+        "DELTA-AUTO-Q02"
+      ],
       "result_ref": "agent-work/results/2026-12-02-analyst-HX065-automatic-delta-D1.json",
       "reserve_last_result_ref": "agent-work/results/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
-      "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json"
+      "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "last_result_ref": "agent-work/results/20261204T140645Z-analyst-HX065-delta.json"
     },
     {
       "task_id": "HX-BL-066",
