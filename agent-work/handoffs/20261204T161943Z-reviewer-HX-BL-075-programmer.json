@@ -1,0 +1,24 @@
+{
+  "task_id": "HX-BL-075",
+  "pr": 534,
+  "role": "programmer",
+  "status": "revision_required",
+  "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "branch": "agent/hx075-generated-names-f1",
+  "issue": {
+    "status": "revision_required",
+    "ac": "NAME-F1-AC01",
+    "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+    "fixture_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/off-region-lake.json",
+    "location": "-3,3",
+    "observed": "Импорт Classic валиден и назначает озеру lake:55 пару имён штатным генератором. Карточка показывает имя, кнопки переброса нет.",
+    "expected": "Карточка любого именуемого озера Classic поддерживает переброс, включая самостоятельные озёрные гексы из старого сейва.",
+    "root_cause": "Критерий допуска требует пересечения lakeId с hexes сухопутного региона, хотя генератор штатно читает озёра из всей terrainByHexKey."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/verification.json",
+  "spec_ref": "agent-work/specs/HX-BL-075-classic-generated-names-F1.md",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47361259644",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/score-assessment.json",
+  "next_step": "Исправить допуск озера Classic, которое существует только в terrainByHexKey вне границ суши. На приложенной карте lake:55 проверить новый RU/EN вариант, Undo и Redo, сохранив ограничения Mythic, Knave и Crows."
+}
