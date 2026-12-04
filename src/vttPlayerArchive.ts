@@ -81,7 +81,7 @@ function mapView(raw: unknown): RoomArtwork {
       ...(value.noteId != null && {noteId:text(value.noteId, 190)}),
       ...(Object.keys(fields).length && {fields})};
   });
-  return {position:hex(source.position), rotated:source.rotated === true, proposal:null, cells, routes, marks, pois};
+  return {position:source.position === null ? null : hex(source.position), rotated:source.rotated === true, proposal:null, cells, routes, marks, pois};
 }
 
 function archive(input: unknown): PlayerArchive {
@@ -123,7 +123,7 @@ export function playerArchiveFrame(map: RoomArtwork, toPixel: (q: number, r: num
     minX = Math.min(minX, x); minY = Math.min(minY, y);
     maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
   };
-  for (const hex of [map.position, ...map.cells, ...map.pois]) {
+  for (const hex of [...(map.position ? [map.position] : []), ...map.cells, ...map.pois]) {
     const {x, y} = toPixel(hex.q, hex.r);
     include(x, y);
   }

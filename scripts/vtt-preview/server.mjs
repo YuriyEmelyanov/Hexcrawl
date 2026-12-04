@@ -1,10 +1,12 @@
 // Development fixture only. Explicitly bound to loopback, outside the Pages build.
 import {createServer} from 'node:http';
+import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
+import {travelResponse} from './room-playback.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
 const masterKeyFrom = headers => headers.authorization?.match(/^Bearer ([\w-]{32})$/)?.[1];
@@ -255,7 +257,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         }
         try {
           if (!room) {
-            if (!hasStartingHex(candidate)) return json(res, 400, {error: 'Select an existing hex'});
+            if (!canOpenRoom(candidate)) return json(res, 400, {error: 'Select an existing hex'});
             const now = Date.now();
             const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
             if (maxRooms !== undefined && remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
@@ -298,6 +300,30 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (!access) return denyRoom(req, res);
     const {room, role} = access;
     if (req.method === 'GET') {
+      const replay = role === 'player' && guestTravelReplay(room, req.headers['x-vtt-travel-after']);
+      if (replay) {
+        const {routeId, frames} = replay;
+        const latest = () => {
+          const active = roomAccess(rooms, req.headers, playerOnly)?.room;
+          const travel = active && activeTravel(active);
+          return travel && (travel.revision === routeId || travel.previousRevisions?.some(entry => entry.revision === routeId))
+            ? {room:active, revision:active.state.revision} : null;
+        };
+        const project = (frame, final, {room:active}) => {
+          const travel = activeTravel(active);
+          const current = travel.revision === routeId;
+          const revision = current ? active.state.revision
+            : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
+          return roomView(final && current ? active
+            : travelFrameView(frame, current, active, revision), false, linkOrigin);
+        };
+        const response = travelResponse(frames, project, latest);
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        const body = Readable.fromWeb(response.body);
+        res.once('close', () => body.destroy());
+        body.on('error', () => res.destroy());
+        return body.pipe(res);
+      }
       return json(res, 200, roomView(room, role === 'master' && url.searchParams.get('view') !== 'player', linkOrigin));
     }
     if (req.method !== 'POST') return json(res, 405, {error: 'Method unavailable'});

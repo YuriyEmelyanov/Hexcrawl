@@ -1,6 +1,7 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
+import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {decodeRoomSnapshot} from './room-snapshot.mjs';
 import {hydrateMasterStorage, masterPartStatements, packMasterStorage} from './master-storage.mjs';
 
@@ -193,7 +194,7 @@ async function openRoom(request, env, url) {
     return json(409, {code: 'room-changed', error: 'Room changed'});
   }
 
-  if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
+  if (!canOpenRoom(candidate)) return json(400, {error: 'Select an existing hex'});
   const room = await withNotesRoomId({...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
   const now = Date.now();
   const pack = await packMasterStorage(serialiseRoom(room));
@@ -244,6 +245,40 @@ async function roomState(request, db, origin) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const current = await access(request, db, false, playerView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
       if (!current) return roomUnavailable(request, db);
+      const after = request.headers.get('x-vtt-travel-after');
+      const replay = !current.master && guestTravelReplay(current.room, after);
+      if (replay) {
+        const {routeId, frames} = replay;
+        const latest = async () => {
+          const row = await db.prepare("SELECT revision, json_extract(snapshot, '$.visibilityMode') AS mode, " +
+            "json_extract(snapshot, '$.visibilityOverrides') AS visibilityOverrides, " +
+            "json_extract(snapshot, '$.fieldPermissions') AS fieldPermissions, " +
+            "json_extract(snapshot, '$.state.confirmedTravel.revision') AS routeId, " +
+            "json_extract(snapshot, '$.state.confirmedTravel.throughRevision') AS throughRevision, " +
+            "(SELECT json_extract(value, '$.throughRevision') " +
+            "FROM json_each(snapshot, '$.state.confirmedTravel.previousRevisions') " +
+            "WHERE json_extract(value, '$.revision') = ?) AS replayThroughRevision " +
+            'FROM vtt_rooms WHERE player_path = ?').bind(routeId, current.room.playerPath).first();
+          return row && (row.routeId === routeId || row.replayThroughRevision !== null) &&
+            (row.throughRevision ?? row.routeId) === row.revision ? row : null;
+        };
+        const project = async (frame, final, current) => {
+          const isCurrentRoute = current.routeId === routeId;
+          if (final && isCurrentRoute) {
+            // Include any proposal received during replay in the settled view.
+            const settled = (await access(request, db, false))?.room;
+            return settled?.state.revision === current.revision ? guestView(db, settled, origin) : null;
+          }
+          const permissions = {
+            visibilityMode:current.mode,
+            visibilityOverrides:JSON.parse(current.visibilityOverrides ?? 'null'),
+            fieldPermissions:JSON.parse(current.fieldPermissions ?? 'null')
+          };
+          const revision = isCurrentRoute ? current.revision : current.replayThroughRevision;
+          return guestView(db, travelFrameView(frame, isCurrentRoute, permissions, revision), origin);
+        };
+        return travelResponse(frames, project, latest);
+      }
       const view = current.master && !playerView ? roomView(current.room, true, origin)
         : await guestView(db, current.room, origin);
       if (view) return json(200, view);

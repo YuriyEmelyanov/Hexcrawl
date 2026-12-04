@@ -8,7 +8,7 @@ type VttMapEdit = {
   id: string;
   hasReceipt?: true;
   save: unknown;
-  before: ConfirmedSnapshot & {position: {q: number; r: number}; rotated: boolean; mapMode: string; history: string[]};
+  before: ConfirmedSnapshot & {position: {q: number; r: number} | null; rotated: boolean; mapMode: string; history: string[]};
 };
 
 export async function vttDigest(value: string): Promise<string> {
