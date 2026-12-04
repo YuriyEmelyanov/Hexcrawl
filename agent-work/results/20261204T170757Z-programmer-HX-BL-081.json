@@ -1,0 +1,155 @@
+{
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "tree_sha": "a09688ed3cce3189c6b97038a46281e67496eddb",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "previous_head_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "defect_ref": "agent-work/evidence/HX-BL-081/20261204T170231Z-reviewer-HX-BL-081/verification.json",
+  "fixtures": {
+    "map": "test/fixtures/classic-six-regions-seed42.json",
+    "start": "0,1",
+    "route": [
+      "1,1",
+      "1,0"
+    ],
+    "manual_hide": "4,-2"
+  },
+  "verified": {
+    "node": {
+      "executed": 32,
+      "passed": 32,
+      "skipped": 0
+    },
+    "chrome_preview": {
+      "proofs": [
+        {
+          "samples": [
+            "0,1",
+            "1,1",
+            "1,0"
+          ],
+          "active": [
+            "0s"
+          ]
+        },
+        {
+          "samples": [
+            "0,1",
+            "1,1",
+            "1,0"
+          ],
+          "active": [
+            "0.26s, 0.26s"
+          ]
+        },
+        {
+          "samples": [
+            "0,1",
+            "1,1",
+            "1,0"
+          ],
+          "active": [
+            "0s"
+          ]
+        }
+      ],
+      "views": [
+        1,
+        1
+      ],
+      "position": {
+        "q": 1,
+        "r": 0
+      }
+    },
+    "chrome_sites_worker_with_sqlite": {
+      "proofs": [
+        {
+          "samples": [
+            "0,1",
+            "1,1",
+            "1,0"
+          ],
+          "active": [
+            "0s"
+          ]
+        },
+        {
+          "samples": [
+            "0,1",
+            "1,1",
+            "1,0"
+          ],
+          "active": [
+            "0.26s, 0.26s"
+          ]
+        },
+        {
+          "samples": [
+            "0,1",
+            "1,1",
+            "1,0"
+          ],
+          "active": [
+            "0s"
+          ]
+        }
+      ],
+      "views": [
+        1,
+        1
+      ],
+      "position": {
+        "q": 1,
+        "r": 0
+      }
+    },
+    "worker_build": "passed"
+  },
+  "github_check": {
+    "id": 47384224420,
+    "status": "in_progress"
+  },
+  "test_change_summary": {
+    "base_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+    "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node vttPartyPlacement",
+    "scenario": "Отложенный опрос после ручного скрытия, закрытия полей POI и смены ревизии во время отправки; отзыв приглашения сохраняет прежнее поведение.",
+    "reuse_or_new_reason": "Подтверждённый сбой связан с новым контрактом непрерывности. Существующая проверка отзыва приглашения переиспользована.",
+    "count_source": "git diff 8ddce8c..c38c65d, две новые test() и адаптация одного test() к проекции с контролем ревизии."
+  },
+  "release_authorized": false,
+  "scope": "Ручные изменения видимости и разрешений сохраняют подтверждённый путь. Гостевые кадры проектируются по актуальным разрешениям и перепроверяют ревизию перед отправкой.",
+  "status": "checkpoint_awaiting_ci",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/c38c65d/playback.json",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47384224420",
+  "next_step": "После зелёного Check независимо проверить c38c65d по POS-F2. Повторить последовательность 0,1 → 1,1 → 1,0 у двух гостей сразу после скрытия гекса и проверить актуальные разрешения POI на каждом кадре. После приёмки обновить существующий приватный стенд PR №533.",
+  "full_local_check": "interrupted_in_favor_of_exact_hosted_CI",
+  "role": "programmer",
+  "run_id": "20261204T170757Z-programmer-HX-BL-081",
+  "claim_ref": "agent-work/claims/20261204T170757Z-programmer-HX-BL-081.json",
+  "claim_generation": 2961,
+  "launch_started_at": "2026-12-04T16:59:18Z",
+  "started_at": "2026-12-04T17:07:57Z",
+  "completed_at": "2026-12-04T17:14:39Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:07:56Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T17:14:37Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
