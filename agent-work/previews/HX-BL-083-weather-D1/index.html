@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HexCrawl · Погода в VTT</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e8eef9; background: #0b111c; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1152px; margin: auto; padding: 32px; }
+h1 { margin: 0 0 8px; font-size: 30px; }
+.lead { margin: 0 0 26px; color: #b7c8df; }
+.examples { display: grid; grid-template-columns: minmax(330px,1fr) minmax(300px,.8fr); gap: 20px; align-items: start; }
+.column { display: grid; gap: 12px; }
+h2 { font-size: 15px; margin: 0; color: #c6d9f3; font-weight: 600; }
+.frame { background: #0f1726; border: 1px solid #31486b; border-radius: 16px; padding: 16px; }
+.room { font-size: 17px; font-weight: 700; }
+.position { color: #b7c8df; margin: 4px 0 16px; font-size: 14px; }
+.weather { border-block: 1px solid #31486b; padding-block: 13px; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.toggle { appearance: none; position: relative; width: 34px; height: 19px; margin: 0; border-radius: 12px; background: #283851; }
+.toggle:checked { background: #376598; }
+.toggle::after { content: ""; position: absolute; inset: 3px auto auto 3px; border-radius: 100%; background: #ddedff; width: 13px; height: 13px; }
+.toggle:checked::after { left: 18px; }
+.current { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-enabled] { margin-top: 12px; }
+.actions { display: flex; gap: 8px; }
+.narrow .actions { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+button, select { font: inherit; color: #e8eef9; min-height: 38px; padding: 7px 10px; border-radius: 8px; background: #14213a; border: 1px solid #47668c; }
+button { cursor: pointer; }
+.select { min-width: 0; max-width: 100%; }
+.moves { margin-top: 13px; }
+.label { color: #b7c8df; font-size: 13px; margin: 0 0 7px; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.views .frame { padding: 10px 12px; }
+.views p:last-child { margin: 0; font-size: 14px; }
+[hidden] { display: none; }
+@media (max-width: 750px) { main { padding: 19px; } .examples { grid-template-columns: 1fr; } }
+</style>
+<main>
+<h1>Погода в VTT</h1>
+<p class="lead">Предложение интерфейса на основе панели карты VTT</p>
+<div class="examples">
+<section class="column">
+<h2>Мастер · широкий экран</h2>
+<div class="frame"><div class="room">Гекскроул</div><p class="position">Позиция 4, −2</p>
+<div class="weather" data-weather><label class="line"><strong>Погода</strong><input class="toggle" type="checkbox" checked></label>
+<div data-enabled><p class="current" aria-live="polite">Пасмурно</p><div class="actions"><select class="select" aria-label="Выбрать погоду"><option>Ясно</option><option selected>Пасмурно</option><option>Ветер</option><option>Туман</option><option>Дождь</option><option>Ливень</option><option>Гроза</option><option>Снег</option></select><button class="roll" type="button">Бросить</button></div></div></div>
+<button class="moves" type="button" disabled>Перемещение</button></div>
+</section>
+<section class="column narrow">
+<h2>Мастер · узкий экран</h2>
+<div class="frame"><div class="room">Гекскроул</div><p class="position">Позиция 4, −2</p>
+<div class="weather" data-weather><label class="line"><strong>Погода</strong><input class="toggle" type="checkbox" checked></label>
+<div data-enabled><p class="current" aria-live="polite">Дождь</p><div class="actions"><select class="select" aria-label="Выбрать погоду"><option>Ясно</option><option>Пасмурно</option><option>Ветер</option><option>Туман</option><option selected>Дождь</option><option>Ливень</option><option>Гроза</option><option>Снег</option></select><button class="roll" type="button">Бросить</button></div></div></div>
+<button class="moves" type="button" disabled>Перемещение</button></div>
+<div class="views"><div class="frame"><p class="label">Мастер · выключено</p><p class="line"><strong>Погода</strong> <input class="toggle" type="checkbox" aria-label="Погода выключена" disabled></p></div><div class="frame"><p class="label">Игрок · только текст</p><p><strong>Погода</strong> · Дождь</p></div></div>
+</section>
+</div>
+</main>
+<script>
+for (const panel of document.querySelectorAll('[data-weather]')) {
+  const toggle = panel.querySelector('.toggle');
+  const current = panel.querySelector('.current');
+  const chooser = panel.querySelector('select');
+  const setWeather = value => { chooser.value = value; current.textContent = value; };
+  toggle.addEventListener('change', () => { panel.querySelector('[data-enabled]').hidden = !toggle.checked; });
+  chooser.addEventListener('change', () => setWeather(chooser.value));
+  panel.querySelector('.roll').addEventListener('click', () => {
+    const index = Math.floor(Math.random() * chooser.options.length);
+    setWeather(chooser.options[index].value);
+  });
+}
+</script>
+</html>
