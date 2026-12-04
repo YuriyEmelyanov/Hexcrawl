@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "role": "reviewer",
+  "pr": 532,
+  "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+  "head_tree_sha": "1dc3745899dcfe025bdc2f86a244d2f85c529d4a",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "previously_accepted_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+  "ci_checkout_sha": "9f1fde3112da862e98ac679b26840e54f6dfc0da",
+  "ci_tree_matches_head": true,
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47427848107",
+  "main_verification": {
+    "main_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+    "merge_tree": "9df6cd9e6be81cccc977f10636c04bed78ab293e",
+    "status": "conflict_free_simulation_requires_actual_release_build_check"
+  },
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "scope": "F3 reroll and rollback delta from 130cf8d84; other accepted F3 scenarios retain their prior verification.",
+  "verdict": "accepted_for_owner_private_stand",
+  "findings_closed": [
+    "HX-FB-032",
+    "HX068-RV-LAKE-ROLLBACK"
+  ],
+  "resolved": "Перегенерация сохраняет Великое озеро. Удаление повторного слияния возвращает исходную карту и RNG, JSON открывается. Undo восстанавливает озеро с заметкой.",
+  "checks": {
+    "github_check": {
+      "node": {
+        "executed": 529,
+        "passed": 529,
+        "failed": 0,
+        "skipped": 0
+      },
+      "browser_and_vtt": "passed",
+      "rng": "passed"
+    },
+    "independent": {
+      "build": "passed",
+      "targeted_node": {
+        "executed": 1,
+        "passed": 1
+      },
+      "git_diff_check": "passed",
+      "rollback": {
+        "chromium": "158.0.8127.0",
+        "node": "v24.22.3",
+        "mapEvents": [
+          {
+            "name": "direct-delete-control",
+            "anchorStillExists": false,
+            "orphanNote": null,
+            "restoredRng": true,
+            "dialogs": [
+              {
+                "kind": "confirm",
+                "message": "The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: none. Undo restores this current map exactly.\n\nGM notes will be removed (1) at 0,0.\n\nDelete the region? Undo restores the map."
+              }
+            ],
+            "reloadAlerts": []
+          },
+          {
+            "name": "reroll-delete-control",
+            "anchorStillExists": false,
+            "orphanNote": null,
+            "restoredRng": true,
+            "dialogs": [
+              {
+                "kind": "confirm",
+                "message": "The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: none. Undo restores this current map exactly.\n\nGM notes will be removed (1) at 0,0.\n\nDelete the region? Undo restores the map."
+              }
+            ],
+            "reloadAlerts": []
+          }
+        ],
+        "errors": [],
+        "diagnostics": [
+          {
+            "tag": "direct-delete-control",
+            "message": "Failed to load resource: net::ERR_FAILED"
+          },
+          {
+            "tag": "direct-delete-control-reload",
+            "message": "Failed to load resource: net::ERR_FAILED"
+          },
+          {
+            "tag": "reroll-delete-control",
+            "message": "Failed to load resource: net::ERR_FAILED"
+          },
+          {
+            "tag": "reroll-delete-control-reload",
+            "message": "Failed to load resource: net::ERR_FAILED"
+          }
+        ]
+      },
+      "comparison": {
+        "chromium": "158.0.8127.0",
+        "node": "v24.22.3",
+        "mapEvents": [
+          {
+            "name": "Accepted baseline, owner regression reproduced",
+            "before": {
+              "anchor": "0,0",
+              "anchorTerrain": "lake",
+              "regionBiome": "plain_mixed_forest",
+              "lakeLabel": true,
+              "lakeId": 1,
+              "lakeCells": 6,
+              "latestRegionHexes": 6,
+              "dryCells": 0,
+              "generation": {
+                "generatorVersion": "regions-2026-10-24-rng.1",
+                "rngVersion": "mulberry32-v1",
+                "masterSeed": 8,
+                "streams": {
+                  "geography": 2271577900,
+                  "poi": 758928751
+                }
+              },
+              "riverIds": []
+            },
+            "after": {
+              "anchor": "0,0",
+              "anchorTerrain": "land",
+              "regionBiome": "plain_deciduous_forest",
+              "lakeLabel": false,
+              "lakeCells": 0,
+              "latestRegionHexes": 8,
+              "dryCells": 8,
+              "generation": {
+                "generatorVersion": "regions-2026-10-24-rng.1",
+                "rngVersion": "mulberry32-v1",
+                "masterSeed": 8,
+                "streams": {
+                  "geography": 2952202167,
+                  "poi": 2526553367
+                }
+              },
+              "riverIds": [
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "Corrected desktop, Auto, lake connected at same anchor and exact exports through Undo/Redo",
+            "before": {
+              "anchor": "0,0",
+              "anchorTerrain": "lake",
+              "regionBiome": "plain_mixed_forest",
+              "lakeLabel": true,
+              "lakeId": 1,
+              "lakeCells": 6,
+              "latestRegionHexes": 6,
+              "dryCells": 0,
+              "generation": {
+                "generatorVersion": "regions-2026-10-24-rng.1",
+                "rngVersion": "mulberry32-v1",
+                "masterSeed": 8,
+                "streams": {
+                  "geography": 2271577900,
+                  "poi": 758928751
+                }
+              },
+              "riverIds": []
+            },
+            "rolls": [
+              {
+                "anchor": "0,0",
+                "anchorTerrain": "lake",
+                "regionBiome": "plain_mixed_forest",
+                "lakeLabel": true,
+                "lakeId": 1,
+                "lakeCells": 8,
+                "latestRegionHexes": 8,
+                "dryCells": 0,
+                "generation": {
+                  "generatorVersion": "regions-2026-10-24-rng.1",
+                  "rngVersion": "mulberry32-v1",
+                  "masterSeed": 8,
+                  "streams": {
+                    "geography": 1447918639,
+                    "poi": 3158389037
+                  }
+                },
+                "riverIds": []
+              },
+              {
+                "anchor": "0,0",
+                "anchorTerrain": "lake",
+                "regionBiome": "plain_mixed_forest",
+                "lakeLabel": true,
+                "lakeId": 1,
+                "lakeCells": 10,
+                "latestRegionHexes": 10,
+                "dryCells": 0,
+                "generation": {
+                  "generatorVersion": "regions-2026-10-24-rng.1",
+                  "rngVersion": "mulberry32-v1",
+                  "masterSeed": 8,
+                  "streams": {
+                    "geography": 1823989521,
+                    "poi": 1830776500
+                  }
+                },
+                "riverIds": []
+              },
+              {
+                "anchor": "0,0",
+                "anchorTerrain": "lake",
+                "regionBiome": "plain_mixed_forest",
+                "lakeLabel": true,
+                "lakeId": 1,
+                "lakeCells": 8,
+                "latestRegionHexes": 8,
+                "dryCells": 0,
+                "generation": {
+                  "generatorVersion": "regions-2026-10-24-rng.1",
+                  "rngVersion": "mulberry32-v1",
+                  "masterSeed": 8,
+                  "streams": {
+                    "geography": 1000330260,
+                    "poi": 3598401116
+                  }
+                },
+                "riverIds": []
+              },
+              {
+                "anchor": "0,0",
+                "anchorTerrain": "lake",
+                "regionBiome": "plain_mixed_forest",
+                "lakeLabel": true,
+                "lakeId": 1,
+                "lakeCells": 8,
+                "latestRegionHexes": 8,
+                "dryCells": 0,
+                "generation": {
+                  "generatorVersion": "regions-2026-10-24-rng.1",
+                  "rngVersion": "mulberry32-v1",
+                  "masterSeed": 8,
+                  "streams": {
+                    "geography": 176670999,
+                    "poi": 3534459919
+                  }
+                },
+                "riverIds": []
+              }
+            ]
+          },
+          {
+            "name": "Corrected 390px RU, Great Lake still selected, visible one-hex enclosed island before reroll, exact Undo/Redo",
+            "before": {
+              "anchor": "0,0",
+              "anchorTerrain": "lake",
+              "regionBiome": "plain_mixed_forest",
+              "lakeLabel": true,
+              "lakeId": 1,
+              "lakeCells": 6,
+              "latestRegionHexes": 6,
+              "dryCells": 1,
+              "generation": {
+                "generatorVersion": "regions-2026-10-24-rng.1",
+                "rngVersion": "mulberry32-v1",
+                "masterSeed": 281,
+                "streams": {
+                  "geography": 3471308316,
+                  "poi": 2590494291
+                }
+              },
+              "riverIds": []
+            },
+            "after": {
+              "anchor": "0,0",
+              "anchorTerrain": "lake",
+              "regionBiome": "plain_mixed_forest",
+              "lakeLabel": true,
+              "lakeId": 1,
+              "lakeCells": 10,
+              "latestRegionHexes": 10,
+              "dryCells": 0,
+              "generation": {
+                "generatorVersion": "regions-2026-10-24-rng.1",
+                "rngVersion": "mulberry32-v1",
+                "masterSeed": 281,
+                "streams": {
+                  "geography": 3847379198,
+                  "poi": 63151611
+                }
+              },
+              "riverIds": []
+            },
+            "islandKey": "1,0"
+          }
+        ],
+        "errors": [],
+        "diagnostics": [
+          {
+            "tag": "130cf8d84",
+            "message": "Failed to load resource: net::ERR_FAILED"
+          },
+          {
+            "tag": "00303ed8a",
+            "message": "Failed to load resource: net::ERR_FAILED"
+          },
+          {
+            "tag": "narrow",
+            "message": "Failed to load resource: net::ERR_FAILED"
+          }
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Browser independently checked exact production build locally via headless Chromium, desktop and narrow Russian UI. This version has not yet been placed on the private stand.",
+    "Current public main integration is a different tree and requires exact candidate verification before release."
+  ],
+  "test_change_summary": {
+    "base_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+    "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "base_sha": "215c66cf0cad94c8cf59e057a0c21cdb21dc599c",
+        "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "suite": "Node.js 24: test/regionGeneration.test.mjs",
+        "scenario_risk": "Re-roll a merged Great Lake, delete it, then validate the exact restored map and RNG and compare Undo/Redo.",
+        "reuse_or_new_reason": "Extended the existing region-generation suite with one distinct end-to-end scenario. Existing one-lake and water-editor cases do not cover deletion after repeating a two-ID Great Lake merge.",
+        "count_source": "git diff 215c66cf0..00303ed8 -- test/regionGeneration.test.mjs"
+      },
+      {
+        "base_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+        "head_sha": "215c66cf0cad94c8cf59e057a0c21cdb21dc599c",
+        "suite": "browser / generation.smoke",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario_risk": "Existing Great Lake scenario checks Regenerate after changing biome to Auto, exact Undo/Redo of the exported map and RNG, and a second regenerate.",
+        "reuse_or_new_reason": "Extends the existing real generated Great Lake case using the existing export helper. The pre-fix handler sends this exact click to dry-land region generation.",
+        "count_source": "git diff 130cf8d84ec5abfde7a0b3dad8154055c42460ca..215c66cf0cad94c8cf59e057a0c21cdb21dc599c -- test/browser/generation.smoke.mjs"
+      }
+    ],
+    "count_source": "Individual execution cases based on git diff 130cf8d84..00303ed8a and 215c66cf0..00303ed8a."
+  },
+  "programmer_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T211951Z-programmer-HX-BL-068/verification.json",
+  "visual_evidence": {
+    "commit": "89bdc9984ebca3e68156db02929d5e72cbe0bdb6",
+    "paths": [
+      "agent-work/evidence/HX-BL-068/20261204T211951Z-programmer-HX-BL-068/regenerate-comparison.jpg",
+      "agent-work/evidence/HX-BL-068/20261204T211951Z-programmer-HX-BL-068/lake-mobile.jpg"
+    ]
+  },
+  "preliminary_score_assessment_ref": "agent-work/evidence/HX-BL-068/20261204T213803Z-reviewer-HX-BL-068/score-assessment.json",
+  "public_release_authorized": false
+}
