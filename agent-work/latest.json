@@ -63,9 +63,9 @@
   "current_task_id": "HX-BL-068",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T143826Z-programmer-HX081-open-before-placement.json",
+  "result_path": "agent-work/results/20261204T144820Z-programmer-HX068-F3-river-connections.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После полного Check независимо проверить вход в уже открытую комнату, первый сухопутный и водный гекс, доступы и ручную видимость до старта, восстановление и движение.",
+  "next_step": "После Check независимо проверить приток без стока у внутренней чаши, раздельные русла на готовом берегу, слияние, JSON/PNG и Undo/Redo по F3.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T14:37:48Z",
+      "checked_at": "2026-12-04T14:48:18Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T14:47:49Z",
+      "checked_at": "2026-12-04T15:00:49Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2406,23 +2406,23 @@
   "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
-    "task_id": "HX-BL-081",
+    "task_id": "HX-BL-068",
     "role": "programmer",
-    "scope": "Implement F2: enter the VTT and use the room before confirming party placement.",
-    "branch": "agent/hx081-vtt-party-placement",
-    "base_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
-    "run_id": "20261204T143826Z-programmer-HX081-open-before-placement",
-    "claim_ref": "agent-work/claims/20261204T143826Z-programmer-HX081-open-before-placement.json",
-    "generation": 2879,
+    "scope": "Complete the F3 river links and connected/closed basin acceptance for the Great Lake.",
+    "branch": "agent/hx068-great-lake-f1",
+    "base_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
+    "run_id": "20261204T144820Z-programmer-HX068-F3-river-connections",
+    "claim_ref": "agent-work/claims/20261204T144820Z-programmer-HX068-F3-river-connections.json",
+    "generation": 2883,
     "status": "completed_released",
     "execution_running": false,
     "programmer_slot": true,
     "launch_started_at": "2026-12-04T14:37:42Z",
-    "acquired_at": "2026-12-04T14:38:26Z",
-    "heartbeat_at": "2026-12-04T14:38:26Z",
-    "result_ref": "agent-work/results/20261204T143826Z-programmer-HX081-open-before-placement.json",
-    "result_commit": "be19ef139aafcb373c0bdcd77f3094bfc5d5c7cc",
-    "released_at": "2026-12-04T14:47:50Z",
+    "acquired_at": "2026-12-04T14:48:20Z",
+    "heartbeat_at": "2026-12-04T14:48:20Z",
+    "result_ref": "agent-work/results/20261204T144820Z-programmer-HX068-F3-river-connections.json",
+    "result_commit": "77b1a7e254b65cace6a379bcce41b5f466a4c45f",
+    "released_at": "2026-12-04T15:00:50Z",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5263,7 +5263,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Complete the F3 river links and connected/closed basin acceptance for the Great Lake.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5930,7 +5930,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T143826Z-programmer-HX081-open-before-placement.json",
+  "result_ref": "agent-work/results/20261204T144820Z-programmer-HX068-F3-river-connections.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7774,7 +7774,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T143826Z-programmer-HX081-open-before-placement-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T144820Z-programmer-HX068-F3-river-connections-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13460,7 +13460,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "be19ef139aafcb373c0bdcd77f3094bfc5d5c7cc",
+  "result_commit": "77b1a7e254b65cace6a379bcce41b5f466a4c45f",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13609,10 +13609,9 @@
     "handoff_ref": "agent-work/handoffs/2026-11-16-manual-interviewer-biomes-Q02-closure-1794807826291-analyst.json"
   },
   "next_ready_work": {
-    "task_id": "HX-BL-068",
-    "role": "programmer",
-    "next_step": "Check c730ebf passed. Continue the approved F3 paired river scenario and enclosed-basin control.",
-    "handoff_ref": "agent-work/handoffs/20261204T142041Z-programmer-HX068-browser-recheck-hydrology.json"
+    "task_id": "HX-BL-075",
+    "role": "reviewer",
+    "next_step": "Разобрать подтверждённое падение мобильной проверки PR №534 на 390px."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16433,7 +16432,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T144820Z-programmer-HX068-F3-river-connections",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19374,22 +19373,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-068",
-    "role": "programmer",
-    "scope": "Complete the F3 river links and connected/closed basin acceptance for the Great Lake.",
-    "branch": "agent/hx068-great-lake-f1",
-    "base_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
-    "run_id": "20261204T144820Z-programmer-HX068-F3-river-connections",
-    "claim_ref": "agent-work/claims/20261204T144820Z-programmer-HX068-F3-river-connections.json",
-    "generation": 2883,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "launch_started_at": "2026-12-04T14:37:42Z",
-    "acquired_at": "2026-12-04T14:48:20Z",
-    "heartbeat_at": "2026-12-04T14:48:20Z"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20959,7 +20943,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2814,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
