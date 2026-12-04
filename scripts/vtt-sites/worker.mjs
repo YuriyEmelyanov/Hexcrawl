@@ -1,4 +1,4 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, hasStartingHex, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
@@ -194,7 +194,7 @@ async function openRoom(request, env, url) {
     return json(409, {code: 'room-changed', error: 'Room changed'});
   }
 
-  if (!hasStartingHex(candidate)) return json(400, {error: 'Select an existing hex'});
+  if (!canOpenRoom(candidate)) return json(400, {error: 'Select an existing hex'});
   const room = await withNotesRoomId({...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
   const now = Date.now();
   const pack = await packMasterStorage(serialiseRoom(room));

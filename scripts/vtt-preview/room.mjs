@@ -59,6 +59,7 @@ function lineIsClear(cells, position, q, r, distance, height, side) {
 }
 
 export function visibleAt(cells, position, targets = cells.values()) {
+  if (!position) return [];
   return [...targets].filter(cell => {
     const q = cell.q - position.q, r = cell.r - position.r;
     const distance = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
@@ -102,12 +103,14 @@ export function nextPlaybackRevision(state, change) {
 export function applyAction(cells, state, action, master) {
   const {kind, direction, revision} = action;
   const {proposedRoute, confirmedTravel: _previousTravel, ...stateWithoutRoute} = state;
-  if (kind === 'relocate-party') {
+  if (kind === 'place-party' || kind === 'relocate-party') {
+    if ((kind === 'place-party') !== (state.position === null)) return null;
     const {q, r} = action.position ?? {};
     if (!master || revision !== state.revision ||
         !Number.isSafeInteger(q) || !Number.isSafeInteger(r) || !cells.has(key({q, r}))) return null;
     return {...stateWithoutRoute, position: {q, r}, revision: state.revision + 1, proposal: null};
   }
+  if (state.position === null) return null;
   if (kind === 'propose' && isDirection(direction)) {
     return nextPlaybackRevision(state, {proposal:direction, proposedRoute:undefined});
   }

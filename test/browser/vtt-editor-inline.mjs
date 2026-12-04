@@ -31,17 +31,72 @@ try {
   const originalUrl = editor.url();
   await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
   await launch.click();
-  await editor.locator('[data-vtt-start-confirm]').waitFor();
-  assert.equal(await editor.locator('[data-vtt-party]').count(), 0, 'the room waits for start confirmation');
+  const invite = editor.getByRole('link',{name:/Ссылка игроков|Player link/});
+  await invite.waitFor();
+  const link = await invite.getAttribute('href');
+  assert.equal(await editor.locator('[data-vtt-position]').textContent(), '—');
+  assert.equal(await editor.locator('[data-vtt-party]').count(), 0);
+  assert.ok(await editor.locator('[data-vtt-movement]').isDisabled());
+  assert.ok(await editor.locator('[data-vtt-visibility-select]').isEnabled());
+  const guests = [await browser.newPage(options), await browser.newPage(options)];
+  for (const guest of guests) {
+    await guest.goto(link);
+    await guest.waitForFunction(() => document.querySelector('#position')?.value === '—');
+    assert.equal(await guest.locator('[data-party]').count(), 0);
+    assert.ok(await guest.locator('#movement').isDisabled());
+  }
+  await editor.locator('[data-vtt-visibility-select]').click();
+  await editor.locator('polygon.hex[data-hex-key="4,-2"]').click();
+  await editor.locator('[data-vtt-visibility-show]').click();
+  const guestView = () => guests[0].evaluate(async () =>
+    (await fetch('/state', {headers:{'x-preview-room':location.pathname}})).json());
+  let unplacedView = await guestView();
+  assert.equal(unplacedView.position, null);
+  assert.ok(unplacedView.cells.length > 0 && unplacedView.cells.every(({q,r}) => q === 4 && r === -2));
+  await editor.locator('[data-vtt-visibility-select]').click();
+  await editor.locator('[data-vtt-view-mode="remembered"]').click();
+  await editor.waitForFunction(() => document.querySelector('[data-vtt-view-mode="remembered"]')?.getAttribute('aria-pressed') === 'true');
+
+  if (evidence) {
+    await editor.screenshot({path:join(evidence, 'mobile.jpg'), quality:85});
+    await editor.setViewportSize({width:1120, height:720});
+    await editor.screenshot({path:join(evidence, 'desktop.jpg'), quality:85});
+    await editor.setViewportSize(options.viewport);
+  }
+  await editor.getByRole('button',{name:/Создание карты|Map tools/}).click();
+  await editor.locator('details.export-menu summary').click();
+  const [unplacedBackup] = await Promise.all([
+    editor.waitForEvent('download'),
+    editor.getByRole('button',{name:/JSON игры мастера|Master game JSON/}).click()
+  ]);
+  const backupPage = await browser.newPage(options);
+  await backupPage.goto(editorUrl);
+  await backupPage.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await backupPage.locator('input[type=file]').setInputFiles(await unplacedBackup.path());
+  await backupPage.locator('[data-vtt-start-pick]').waitFor();
+  assert.equal(await backupPage.locator('[data-vtt-position]').textContent(), '—');
+  assert.equal(await backupPage.getByRole('link',{name:/Ссылка игроков|Player link/}).getAttribute('href'), link);
+  await backupPage.close();
+  await editor.reload();
+  await launch.click();
+  await invite.waitFor();
+  assert.equal(await invite.getAttribute('href'), link);
+  assert.equal(await editor.locator('[data-vtt-position]').textContent(), '—');
+  unplacedView = await guestView();
+  assert.equal(unplacedView.visibilityMode, 'remembered');
+  assert.ok(unplacedView.cells.some(({q,r}) => q === 4 && r === -2));
+  await editor.locator('[data-vtt-view-mode="current"]').click();
+  await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
+  await editor.locator('[data-vtt-start-pick]').click();
   assert.ok(await editor.locator('[data-vtt-start-confirm]').isDisabled(), 'prior editor selection cannot choose the VTT start');
+  await editor.locator('[data-vtt-start-cancel]').click();
+  assert.equal(await invite.getAttribute('href'), link);
   await chooseVttStart(editor);
   await editor.locator('[data-vtt-party="-1,1"]').waitFor({state:'attached'});
+  assert.equal(await invite.getAttribute('href'), link);
   assert.equal(editor.url(),originalUrl);
   assert.ok(await editor.evaluate(()=>window.heldMap === document.querySelector('.map-viewport .map-stage > svg')));
-  const invite=editor.getByRole('link',{name:/Ссылка игроков|Player link/});
-  const link=await invite.getAttribute('href');
-  const guests=[await browser.newPage(options),await browser.newPage(options)];
-  for(const guest of guests){await guest.goto(link);await guest.waitForFunction(()=>document.querySelector('#position')?.value==='-1,1');}
+  for (const guest of guests) await guest.waitForFunction(() => document.querySelector('#position')?.value === '-1,1');
   if (evidence) await editor.screenshot({path: join(evidence, 'play.jpg'), quality: 80});
   const mapTools = editor.getByRole('button',{name:/Создание карты|Map tools/});
   await inUpperRight(mapTools);

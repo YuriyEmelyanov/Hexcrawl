@@ -232,6 +232,7 @@ function displayPoint(point) {
 }
 
 function partyFrame() {
+  if (!view?.position) return view ? wholeMapFrame() : [-360, -260, 720, 520];
   const [x, y] = displayPoint(view.position);
   return [x - 360, y - 260, 720, 520];
 }
@@ -244,11 +245,12 @@ function wholeMapFrame() {
     top = Math.min(top, y);
     bottom = Math.max(bottom, y);
   };
-  for (const cell of [view.position, ...view.cells, ...(view.pois ?? [])]) include(...displayPoint(cell));
+  for (const cell of [view.position, ...view.cells, ...(view.pois ?? [])]) if (cell) include(...displayPoint(cell));
   for (const {points} of view.routes ?? []) {
     for (const [x, y] of points) include(...(view.rotated ? [-y, x] : [x, y]));
   }
   for (const {x, y} of view.marks ?? []) include(...(view.rotated ? [-y, x] : [x, y]));
+  if (!Number.isFinite(left)) return [-360, -260, 720, 520];
   const padding = HEX_SIZE + 12;
   return [left - padding, top - padding, right - left + 2 * padding, bottom - top + 2 * padding];
 }
@@ -379,7 +381,8 @@ function draw(next) {
     refreshPersonalNotes();
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
-  position.value = key(next.position);
+  get('focus-party').disabled = !next.position;
+  position.value = next.position ? key(next.position) : '—';
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
   if (master) {
@@ -393,6 +396,8 @@ function draw(next) {
     cancel.disabled = !connected || next.proposal === null;
     confirm.disabled = cancel.disabled || previousTravelPlaying();
     relocate.disabled = !connected;
+    relocate.textContent = next.position ? 'Перенести отряд' : 'Выбрать стартовый гекс';
+    confirmRelocation.textContent = next.position ? 'Перенести сюда' : 'Начать здесь';
     relocate.setAttribute('aria-pressed', String(relocation !== undefined));
     relocationPanel.hidden = relocation === undefined;
     confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision;
@@ -400,7 +405,7 @@ function draw(next) {
       : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
       : 'Комната изменилась. Выберите гекс заново.';
   }
-  setMoveEnabled(connected);
+  setMoveEnabled(connected && Boolean(next.position));
   if (resetCamera) camera = master ? wholeMapFrame() : undefined;
   drawCamera();
   const projected = master && connected && masterTravelFrame?.revision === next.confirmedTravel?.revision ? masterTravelFrame : undefined;
@@ -484,7 +489,7 @@ async function playGuestTravel(response) {
         const frame = JSON.parse(line);
         if (frame.step !== step || !frame.view || revoked) return false;
         if (!step) {
-          if (frame.view.revision <= view.revision || key(frame.view.position) !== key(view.position)) return false;
+          if (frame.view.revision <= view.revision || !view.position || !frame.view.position || key(frame.view.position) !== key(view.position)) return false;
           revision = frame.view.revision;
         } else {
           if (frame.view.revision < revision) return false;
@@ -541,7 +546,7 @@ function playMasterTravel(previous, next) {
   if (previous && masterTravelFrame && travel?.revision === masterTravelFrame.revision) return;
   masterTravelFrame = undefined;
   if (!previous || !travel || previous.revision >= travel.revision ||
-      key(previous.position) !== key(travel.from) || travel.steps.length < 2) return;
+      (!previous.position || key(previous.position) !== key(travel.from)) || travel.steps.length < 2) return;
   const places = [travel.from, ...routePositions({position:travel.from, proposedRoute:travel.steps})];
   const playback = {revision:travel.revision, step:0, position:places[0], visibilityFrames:travel.visibilityFrames};
   masterTravelFrame = playback;
@@ -679,7 +684,7 @@ get('cancel-relocation').addEventListener('click', () => {
 });
 confirmRelocation.addEventListener('click', async () => {
   if (!pendingActions && relocation && relocation.revision === view?.revision &&
-      await action('relocate-party', relocation)) {
+      await action(view.position ? 'relocate-party' : 'place-party', relocation)) {
     relocation = undefined;
     if (view) draw(view);
   }
@@ -724,6 +729,7 @@ map.addEventListener('click', event => {
   if (!matrix) return;
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   const last = routePositions(view).at(-1) ?? view.position;
+  if (!last) return;
   const direction = vectors.findIndex(([dq, dr]) => {
     const {x, y} = toPixel(last.q + dq, last.r + dr);
     const dx = Math.abs(point.x - x), dy = Math.abs(point.y - y);

@@ -34,12 +34,12 @@ const pointSourceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
   const mapMode = readMapMode(save);
   const viewStep = save?.map?.physicalGrid?.viewStep ?? 6;
-  if (!mapMode || viewStep !== 6 || !Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)) {
-    throw new TypeError('Select a 5–6 mile map and starting hex');
+  if (!mapMode || viewStep !== 6 || (position !== null && (!Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)))) {
+    throw new TypeError('Select a 5–6 mile map and a valid party position');
   }
   const cells = mapCells(save);
   const state = {
-    position: {q: position.q, r: position.r},
+    position: position === null ? null : {q: position.q, r: position.r},
     proposal: null,
     revision: 0,
     mapMode,
@@ -58,8 +58,8 @@ export async function withNotesRoomId(room, digestMap) {
   return room.notesRoomId ? room : {...room, notesRoomId: await digestMap(['vtt-notes', room.masterKey])};
 }
 
-export function hasStartingHex({cells, state}) {
-  return cells.has(key(state.position));
+export function canOpenRoom({cells, state}) {
+  return cells.size > 0 && (state.position === null || cells.has(key(state.position)));
 }
 
 export const roomMapVersion = room => `${room.mapDigest}:${Number(room.state.rotated)}`;
@@ -83,7 +83,7 @@ function inheritRouteOverrides(previous, candidate) {
 
 export function editedRoom(room, candidate, revision, editId) {
   if (revision !== room.state.revision || candidate.state.mapMode !== room.state.mapMode ||
-      !candidate.cells.has(key(room.state.position))) return null;
+      (room.state.position !== null && !candidate.cells.has(key(room.state.position)))) return null;
   const state = {...room.state, rotated: candidate.state.rotated, revision: revision + 1};
   if (candidate.crossingArtworkVersion < room.crossingArtworkVersion) {
     // The editor from an earlier release can still change the orientation of
@@ -203,6 +203,7 @@ function projectPoint(point, source, permissions, master = false) {
 }
 
 function localArtwork(room, position) {
+  if (!position) return {pois:[], marks:[], routes:[]};
   const automatic = item => !room.visibilityOverrides?.[item.visibilityKey];
   const pois = (room.pois.get(key(position)) ?? [])
     .filter(point => automatic(point) && point.discovery === 'passage').map(pointArtwork);
@@ -654,9 +655,10 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
   const state = applyAction(room.cells, room.state, action, master);
   if (!state) return null;
-  if (action.kind !== 'confirm' && action.kind !== 'relocate-party') return {...room, state};
-  const positions = action.kind === 'relocate-party' ? [state.position]
-    : routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal]);
+  if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state};
+  const positions = action.kind === 'confirm'
+    ? routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal])
+    : [state.position];
   const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
   const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
   if (action.kind !== 'confirm') return updated;
@@ -694,7 +696,10 @@ export function restoreRoom(snapshot, poiPaths) {
     return [key({q, r}), {q, r, biome, height, water}];
   }));
   if (!/^[\w-]{32}$/.test(masterKey) || (playerPath !== null && !/^\/play\/[\w-]{22}$/.test(playerPath)) ||
-      !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.has(key(state.position)) ||
+      !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.size ||
+      (state.position === null
+        ? state.proposal !== null || state.proposedRoute !== undefined || state.confirmedTravel !== undefined
+        : !Number.isSafeInteger(state.position?.q) || !Number.isSafeInteger(state.position?.r) || !cells.has(key(state.position))) ||
       !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
       !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
       !Number.isSafeInteger(state.revision) || state.revision < 0 || (lastEditId !== undefined && !isEditId(lastEditId)) ||

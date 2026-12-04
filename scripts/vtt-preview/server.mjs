@@ -4,7 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
 
@@ -257,7 +257,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         }
         try {
           if (!room) {
-            if (!hasStartingHex(candidate)) return json(res, 400, {error: 'Select an existing hex'});
+            if (!canOpenRoom(candidate)) return json(res, 400, {error: 'Select an existing hex'});
             const now = Date.now();
             const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
             if (maxRooms !== undefined && remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});

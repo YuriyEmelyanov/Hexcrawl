@@ -15,9 +15,31 @@ const service = {newPlayerPath: () => '/play/' + 'n'.repeat(22), digestMap: asyn
 const guestTravelFrames = (...args) => guestTravelReplay(...args)?.frames ?? null;
 const key = ({q,r}) => `${q},${r}`;
 const route = (room, extra = {}) => ({kind:'relocate-party', position:destination, revision:room.state.revision, ...extra});
-const makeRoom = () => ({
-  ...candidateRoom({save, position, routes:[], marks:[], pois:[]}, new Set()), mapDigest:hash,
+const makeRoom = (party = position) => ({
+  ...candidateRoom({save, position:party, routes:[], marks:[], pois:[]}, new Set()), mapDigest:hash,
   masterKey, playerPath:originalLink, retiredPlayerKeys:[]
+});
+
+test('a saved unplaced room keeps access and visibility while only its master can place the party', async () => {
+  const room = restoreRoom(serialiseRoom(makeRoom(null)), new Set());
+  assert.equal(roomView(room, true).position, null);
+  assert.equal(roomView(room, true).playerPath, originalLink);
+  assert.ok(roomView(room, true).cells.length > 0);
+  assert.deepEqual(roomView(room, false).cells, []);
+  const place = {kind:'place-party', position:lake, revision:0};
+  assert.equal(await nextRoom(room, place, false, service), null);
+  for (const kind of ['propose', 'propose-route', 'confirm', 'cancel', 'relocate-party']) {
+    assert.equal(await nextRoom(room, {...place, kind, direction:0, route:[0]}, true, service), null);
+  }
+  const reveal = await nextRoom(room, {kind:'set-object-visibility', revision:0, visibility:'show', targets:['hex:4,-2']}, true, service);
+  assert.deepEqual(roomView(reveal, false).cells.map(key), ['4,-2']);
+  assert.equal(await nextRoom(reveal, place, true, service), null);
+  assert.equal(await nextRoom(reveal, {...place, position:{q:999,r:999}, revision:1}, true, service), null);
+  const placed = await nextRoom(reveal, {...place, revision:1}, true, service);
+  assert.deepEqual(restoreRoom(serialiseRoom(placed), new Set()).state.position, lake);
+  assert.equal(roomView(placed, false).cells.find(cell => key(cell) === key(lake)).water, 'lake');
+  assert.equal(placed.playerPath, originalLink);
+  assert.equal(await nextRoom(placed, {...place, revision:2}, true, service), null);
 });
 
 test('master relocation preserves the invitation and visits only the destination area', async () => {
