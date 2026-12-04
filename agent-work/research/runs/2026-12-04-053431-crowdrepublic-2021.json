@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-053431-crowdrepublic-2021",
+  "stage": "CrowdRepublic — кампании 2021 года",
+  "base_sha": "a22ba318f1aaf8a51d2d1a86eefe73f6ff439b8c",
+  "started_at": "2026-12-04T05:34:31.119820Z",
+  "recorded_at": "2026-12-04T06:06:46Z",
+  "status": "bounded_public_index_review_native_cards_partial",
+  "last_successful_step": "Reconciled platform opening period, published campaign records, candidate categories and catalog matches.",
+  "failed_operation": {
+    "tool": "Gamefound and indexed primary pages",
+    "action": "Enumerate the historical platform-wide campaign archive",
+    "locator": "https://gamefound.com/en/projects"
+  },
+  "observed_error": [
+    "HTTP 404 — исторические карточки «Красной Земли» и «Книги Пепла».",
+    "«Подходящих проектов нет» — текущая публичная выдача /projects не предоставляет знаменатель 2021."
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Bounded published-source review completed. Global 2020 catalog denominator remains unverified.",
+  "result_refs": [
+    "agent-work/research/crowdfunding/2026-12-04-053431-crowdrepublic-2021.json",
+    "agent-work/research/crowdfunding/2026-12-04-053431-crowdrepublic-2021-matrix.json",
+    "agent-work/research/crowdfunding/progress.json"
+  ],
+  "counts": {
+    "documented_bounded": 50,
+    "before_independent_launch": 43,
+    "open": 60
+  },
+  "next": {
+    "platform": "CrowdRepublic",
+    "year": 2020,
+    "step": "Проверить датированные анонсы и карточки рубрики НРИ, открытой в 2020, сверить карты и правила найденных игр. Отделить первоначальные сборы от позднейших изданий и от настольных игр."
+  },
+  "needs_owner_action": false
+}
