@@ -1,0 +1,169 @@
+{
+  "task_id": "HX-BL-065",
+  "pr": 537,
+  "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "head_tree_sha": "1164b43636d781460662b4160bf94e8a71857ea7",
+  "spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-F1.md",
+  "verdict": "accepted_exact_sha",
+  "criteria": {
+    "AC01": "Normal Classic editor, seed 2 two edges, seed 109 three, distinct sea mouths",
+    "AC02": "Repeat, JSON fresh import and exact Undo/Redo passed; legacy index-0 one-edge arm also recorded",
+    "AC03": "Independent F1–3 none, F4 one, F5 two; direct priority, no shared/foreign/overlong path, legacy new land continuation matches published baseline",
+    "AC04": "Limited to new region and three edges; 96 paired samples, exact Checks and combined typecheck/build passed",
+    "AC05": "Real map clicks and separate extraction of mouth keys, PNG byte parity"
+  },
+  "github_check": {
+    "id": 47407666435,
+    "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+    "conclusion": "success",
+    "jobs": [
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "check",
+        "success"
+      ],
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ]
+  },
+  "integrated_local_checks": {
+    "main_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+    "tree_sha": "370005577a8ff68707c3e37d9d8f12a3d96daabe",
+    "local_test_commit": "8df2cb718e7a39003636bb3a4bc0b35705c0c33f",
+    "typecheck": "passed",
+    "site_compile": "passed",
+    "node": {
+      "total": 31,
+      "passed": 31,
+      "skipped": 0
+    },
+    "chromium_delta": [
+      {
+        "label": "before",
+        "seed": 2,
+        "actualHexes": 38,
+        "parent": 1,
+        "mainMouth": "169.741,70",
+        "arm": null,
+        "armPath": [],
+        "pngBytes": 552403
+      },
+      {
+        "label": "after",
+        "seed": 2,
+        "actualHexes": 38,
+        "parent": 1,
+        "mainMouth": "169.741,70",
+        "arm": 3,
+        "armPath": [
+          "145.492,56",
+          "145.492,28",
+          "169.741,14"
+        ],
+        "pngBytes": 553937
+      },
+      {
+        "label": "three",
+        "seed": 109,
+        "actualHexes": 40,
+        "parent": 1,
+        "mainMouth": "-193.99,-112",
+        "arm": 3,
+        "armPath": [
+          "-169.741,-98",
+          "-145.492,-112",
+          "-145.492,-140",
+          "-169.741,-154"
+        ],
+        "pngBytes": 284304
+      }
+    ],
+    "chromium_vtt_https": {
+      "production_entry": true,
+      "move_confirmed": true,
+      "room_restart": true,
+      "player_link_retained": true,
+      "private_save_reopen": true,
+      "player_layouts": true,
+      "rooms_isolated": true
+    },
+    "measured_p95": [
+      {
+        "variant": "base",
+        "inputs": 96,
+        "p50Ms": 11.607281000000512,
+        "p95Ms": 46.237920999999915,
+        "maxMs": 184.2899269999998
+      },
+      {
+        "variant": "candidate",
+        "inputs": 96,
+        "p50Ms": 11.739215999999942,
+        "p95Ms": 46.72844099999975,
+        "maxMs": 129.51341299999967
+      }
+    ],
+    "published_merge_ref_still_uses_earlier_base": {
+      "sha": "15de3d2185069139a9d128654be8888a0c23aceb",
+      "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d"
+    }
+  },
+  "independent_reviewer": {
+    "fresh_context": true,
+    "node": {
+      "total": 30,
+      "passed": 30,
+      "skipped": 0
+    },
+    "one_mile_scenes": {
+      "seed1": [
+        36,
+        36
+      ],
+      "seed2": [
+        24,
+        26
+      ],
+      "seed109": [
+        20,
+        23
+      ]
+    },
+    "checks": [
+      "Normal same region click",
+      "separate mouths",
+      "legacy one-edge JSON",
+      "old stream unchanged and region expanded",
+      "reject removal of supporting sea",
+      "F1–5 quotas",
+      "foreign edges and RNG"
+    ],
+    "blocking_findings": []
+  },
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node test/classicRegionCommand.test.mjs",
+    "scenario_risk": "Normal Classic 1/2/3-edge mouths, JSON/import/Undo and legacy sector; isolated path length/rejections/order",
+    "reuse_or_new_reason": "Added to existing suite. Existing seed checks do not cover normal 2/3-edge paths, legacy export compatibility, or traversal exclusions.",
+    "count_source": "git diff of test/classicRegionCommand.test.mjs"
+  },
+  "test_necessity": "One real document regression for construction/round trip and one bounded search regression, each covers a distinct gap",
+  "walkthrough_ref": "agent-work/handoffs/20261204T191430Z-programmer-HX-BL-065-reviewer.json",
+  "author_evidence_ref": "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/verification.json",
+  "checked_at": "2026-12-04T19:46:42Z",
+  "release_authorized": false
+}
