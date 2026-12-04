@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "2026-12-03T160306Z-reviewer-HX068-F2",
+  "run_id": "20261204T090058Z-programmer-HX081-route-continuity",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "review_ready",
@@ -58,18 +58,18 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
-  "next_role": "owner",
-  "current_task_id": "HX-BL-070",
+  "current_role": "programmer",
+  "next_role": "reviewer",
+  "current_task_id": "HX-BL-081",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261203T203704Z-reviewer-HX070-combined-private-route.json",
+  "result_path": "agent-work/results/20261204T090058Z-programmer-HX081-route-continuity.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+  "next_step": "Независимо перепроверить HX081-REV-06 на ff2094a и сверить GitHub CI. По итогам подготовить приёмку точной сборки на приватном стенде.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
-  "evidence_path": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/verification.json",
+  "evidence_path": "agent-work/evidence/HX-BL-081/ff2094a/verification.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 529,
   "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
@@ -170,18 +170,16 @@
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
   "automation_health": {
-    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T05:01:34Z",
-      "is_enabled": true,
-      "error": null
+      "checked_at": "2026-12-04T09:00:58Z",
+      "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-04T05:03:29Z",
-      "is_enabled": true,
-      "error": null
+      "checked_at": "2026-12-04T09:07:42Z",
+      "is_enabled": true
     },
-    "restoration_performed": false,
+    "restored": false,
     "errors": []
   },
   "open_findings": [],
@@ -2416,13 +2414,26 @@
   "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
-    "run_id": "2026-12-02-reviewer-HX078-F21-0c6dd2c",
-    "task_id": "HX-BL-078",
-    "generation": 1336,
+    "task_id": "HX-BL-081",
+    "role": "programmer",
+    "run_id": "20261204T090058Z-programmer-HX081-route-continuity",
+    "claim_ref": "agent-work/claims/20261204T090058Z-programmer-HX081-route-continuity.json",
+    "branch": "agent/hx081-vtt-party-placement",
+    "base_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
+    "launch_started_at": "2026-12-04T09:00:58Z",
+    "acquired_at": "2026-12-04T09:02:10Z",
+    "heartbeat_at": "2026-12-04T09:02:10Z",
+    "generation": 2728,
     "status": "completed_released",
-    "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-F21-0c6dd2c.json",
-    "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F21-0c6dd2c.json",
-    "released_at": "2026-12-02T05:12:02.306Z"
+    "execution_running": false,
+    "programmer_slot": true,
+    "scope": "Исправить HX081-REV-06 и проверить два последовательных маршрута при задержке одного опроса.",
+    "released_at": "2026-12-04T09:08:41Z",
+    "result_ref": "agent-work/results/20261204T090058Z-programmer-HX081-route-continuity.json",
+    "result_commit": "4d55e656c7d7fd5c92a4b3ecbc136be81ee8b7cc",
+    "handoff_ref": "agent-work/handoffs/20261204T090058Z-programmer-HX081-route-continuity-reviewer.json",
+    "current_head_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
+    "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
   "finding_ids": [],
@@ -5262,7 +5273,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Исправить HX081-REV-06 и проверить два последовательных маршрута при задержке одного опроса.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -7773,7 +7784,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T090058Z-programmer-HX081-route-continuity-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -16441,7 +16452,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T090058Z-programmer-HX081-route-continuity",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19382,22 +19393,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-081",
-    "role": "programmer",
-    "run_id": "20261204T090058Z-programmer-HX081-route-continuity",
-    "claim_ref": "agent-work/claims/20261204T090058Z-programmer-HX081-route-continuity.json",
-    "branch": "agent/hx081-vtt-party-placement",
-    "base_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
-    "launch_started_at": "2026-12-04T09:00:58Z",
-    "acquired_at": "2026-12-04T09:02:10Z",
-    "heartbeat_at": "2026-12-04T09:02:10Z",
-    "generation": 2728,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "scope": "Исправить HX081-REV-06 и проверить два последовательных маршрута при задержке одного опроса."
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20967,7 +20963,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2728,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
