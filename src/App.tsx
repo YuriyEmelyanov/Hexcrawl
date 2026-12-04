@@ -20983,7 +20983,7 @@ export function App() {
               if (!vttPlay && !vttStartRequest) return;
               event.preventDefault();
               event.stopPropagation();
-              if (vttStartRequest && !vttPlay) {
+              if (vttStartRequest) {
                 const start = pickExistingVttHex(event);
                 if (start) setSelectedHex(start);
                 return;
@@ -21188,6 +21188,7 @@ export function App() {
             <div className="vtt-preview-entry__actions">
               {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
                 setVttRelocation(undefined);
+                setVttStartRequest(undefined);
                 setVttPlay(false);
               }}>
                 {language === 'ru' ? 'Создание карты' : 'Map tools'}
@@ -21201,7 +21202,10 @@ export function App() {
                 disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
                 onClick={() => {
                   setVttRelocation(undefined);
-                  setVttPlay(false);
+                  setVttPreviewRequested(false);
+                  setVttRouteMode(false);
+                  setVttSelectionMode(false);
+                  clearVttSelection();
                   setVttStartRequest('new');
                 }}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
             </div>
