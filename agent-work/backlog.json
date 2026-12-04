@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T16:24:07Z",
+  "updated_at": "2026-12-04T16:27:13Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4286,7 +4286,7 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-04T16:24:07Z",
+      "updated_at": "2026-12-04T16:27:13Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-03T163554Z-analyst-reserve-HX075-road-reroll.json",
@@ -4300,19 +4300,19 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "ready_for_revision",
+      "execution_state": "checkpoint_awaiting_ci",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Исправить допуск озера Classic, которое существует только в terrainByHexKey вне границ суши. На приложенной карте lake:55 проверить новый RU/EN вариант, Undo и Redo, сохранив ограничения Mythic, Knave и Crows.",
+      "next_step": "После успешного Check проверить a635ab4 по NAME-F1 и повторить переброс standalone lake:55 на сохранённых картах. Сверить ровно одну команду, Undo/Redo и отсутствие команды у объекта Mythic.",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T161943Z-reviewer-HX-BL-075-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T162435Z-programmer-HX-BL-075-reviewer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-075-point-name-reroll-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-075/RER-NAME/round-001.json",
@@ -4322,7 +4322,7 @@
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX075-river-reach.json",
       "reserve_evidence_ref": "agent-work/evidence/HX-BL-075/2026-12-03-river-reroll-anchors-reserve.json",
       "reserve_last_result_ref": "agent-work/results/20261204T100212Z-analyst-reserve-HX075-empty-hex.json",
-      "last_result_ref": "agent-work/results/20261204T161943Z-reviewer-HX-BL-075.json",
+      "last_result_ref": "agent-work/results/20261204T162435Z-programmer-HX-BL-075.json",
       "open_question_ids": [],
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
       "final_spec_ref": "agent-work/specs/HX-BL-075-classic-generated-names-F1.md",
@@ -4333,21 +4333,22 @@
       "pr": 534,
       "pr_number": 534,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/534",
-      "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+      "head_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
       "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-      "checkpoint_ci_run_id": 47361259644,
-      "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47361259644",
+      "checkpoint_ci_run_id": 47375930489,
+      "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47375930489",
       "evidence_ref": "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/verification.json",
       "ui_preview_refs": [
-        "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/desktop.jpg",
-        "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/mobile.jpg"
+        "agent-work/evidence/HX-BL-075/a635ab4/mobile-lake.jpg"
       ],
       "review_ready": false,
-      "review_status": "revision_required",
+      "review_status": "awaiting_ci",
       "review_issue_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/verification.json",
       "implementation_completed": true,
       "reviewed_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/score-assessment.json"
+      "score_assessment_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/score-assessment.json",
+      "checkpoint_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
+      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-075/a635ab4/verification.json"
     },
     {
       "task_id": "HX-BL-077",
