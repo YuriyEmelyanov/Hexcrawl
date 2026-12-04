@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T17:25:41Z",
+  "updated_at": "2026-12-04T17:30:10Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7171,7 +7171,7 @@
     {
       "task_id": "HX-BL-081",
       "title": "VTT · Выбор стартового гекса и перенос отряда мастером",
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json"
@@ -7200,19 +7200,19 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T17:14:39Z",
+      "updated_at": "2026-12-04T17:30:10Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "reviewer",
-      "next_step": "После зелёного Check независимо проверить c38c65d по POS-F2. Повторить последовательность 0,1 → 1,1 → 1,0 у двух гостей сразу после скрытия гекса и проверить актуальные разрешения POI на каждом кадре. После приёмки обновить существующий приватный стенд PR №533.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T170757Z-programmer-HX-BL-081-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Обновить существующий общий приватный стенд PR №533 до c38c65d. Проверить доступ только владельцу, совпадение пакета, запуск карты без отряда, старт на суше, перенос на воду и движение 0,1 → 1,1 → 1,0 у двух гостей. Передать владельцу ссылку и короткий сценарий личной приёмки.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T172649Z-reviewer-HX-BL-081-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T170757Z-programmer-HX-BL-081.json",
+      "last_result_ref": "agent-work/results/20261204T172649Z-reviewer-HX-BL-081.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json",
         "agent-work/decisions/owner-2026-12-04-HX081-start-inside-hexcrawl.json"
@@ -7222,15 +7222,15 @@
       "draft_pr": 533,
       "branch": "agent/hx081-vtt-party-placement",
       "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
-      "review_ready_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
-      "independent_review_status": "revision_required",
-      "reviewed_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
-      "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/ece29a0/verification.json",
+      "review_ready_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+      "independent_review_status": "accepted",
+      "reviewed_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+      "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
       "review_findings": [],
-      "review_result_ref": "agent-work/evidence/HX-BL-081/20261204T170231Z-reviewer-HX-BL-081/verification.json",
-      "execution_state": "checkpoint_awaiting_ci",
-      "accepted_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
-      "owner_private_acceptance": "revision_requested",
+      "review_result_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
+      "execution_state": "private_stand_update_pending",
+      "accepted_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+      "owner_private_acceptance": "updated_head_pending_stand",
       "private_acceptance_site": {
         "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
         "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
@@ -7244,15 +7244,15 @@
       "private_acceptance_evidence_ref": "agent-work/evidence/HX-BL-081/pr533-private-stand-ece29a0.json",
       "private_stand_owner_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json",
       "review_ready": false,
-      "implementation_completed": false,
-      "review_status": "awaiting_ci",
-      "review_issue_ref": "agent-work/evidence/HX-BL-081/20261204T170231Z-reviewer-HX-BL-081/verification.json",
+      "implementation_completed": true,
+      "review_status": "accepted",
+      "review_issue_ref": null,
       "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
       "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47384224420",
       "checkpoint_ci_run_id": 47384224420,
       "checkpoint_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
       "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-081/c38c65d/playback.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T170231Z-reviewer-HX-BL-081/score-assessment.json"
+      "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/score-assessment.json"
     },
     {
       "task_id": "HX-BL-082",
