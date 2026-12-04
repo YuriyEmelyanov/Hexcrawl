@@ -1,0 +1,53 @@
+{
+  "task_id": "HX-BL-083",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+  "tree_sha": "e3829bd1e780cd30fb0805b4ae737b1276855366",
+  "pr": 535,
+  "spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+    "added": 3,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node VTT",
+    "scenario": "master-only control with guest projection and persisted disabled result, restore under both backup policies, eight equal random intervals",
+    "reuse_or_new_reason": "Distinct weather field and projection contract, existing master backup fixtures are reused.",
+    "count_source": "Added file test/vttWeather.test.mjs at exact PR head contains 3 logical tests",
+    "executed": 28,
+    "passed": 28,
+    "skipped": 0
+  },
+  "typescript": "tsc --noEmit passed",
+  "sites_worker_build": "npm run build:vtt-sites passed",
+  "browser": {
+    "environment": [
+      "VTT Preview server",
+      "Compiled Sites Worker with local SQLite and real D1 migrations"
+    ],
+    "clients": "One master plus two player sessions, 390px mobile and 1100px desktop",
+    "scenario": [
+      "Blank new room",
+      "Rain chosen and projected to both guests and master in player view",
+      "Guest write rejected",
+      "Disable hides weather without exposing retained choice",
+      "Re-enable after reload restores rain",
+      "Random weather reaches both views without map changes",
+      "Second room remains empty and first room retains its value"
+    ],
+    "executed_environments": 2,
+    "passed_environments": 2,
+    "permanent_suite_additions": 0
+  },
+  "screenshots": [
+    "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-mobile.jpg",
+    "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/guest-mobile.jpg",
+    "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-desktop.jpg"
+  ],
+  "check_run": {
+    "id": 47386677831,
+    "status": "in_progress",
+    "conclusion": null
+  }
+}
