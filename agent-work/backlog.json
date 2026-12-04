@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T17:48:27Z",
+  "updated_at": "2026-12-04T17:53:08Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7334,7 +7334,7 @@
     {
       "task_id": "HX-BL-083",
       "title": "VTT · Игровая погода",
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX083-vtt-weather.json"
@@ -7355,16 +7355,16 @@
         "Игровая погода доступна в VTT в согласованных пользовательских ролях."
       ],
       "approved_at": "2026-12-04T12:03:28Z",
-      "updated_at": "2026-12-04T17:25:41Z",
+      "updated_at": "2026-12-04T17:53:08Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": false,
-      "next_role": "reviewer",
-      "next_step": "После зелёного Check независимо проверить 2089fda по WX-F1 на Classic seed 42: выбор «Дождь», два гостя, бросок, отключение, перезагрузка и изоляция другой комнаты. Сохранить заключение с точным SHA.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T171726Z-programmer-HX-BL-083-reviewer.json",
-      "execution_state": "checkpoint_awaiting_ci",
+      "next_role": "programmer",
+      "next_step": "Исправить WX-R03-CACHE на PR №535: сохранять погоду при подготовке правки карты и восстановлении после потерянного ответа, затем повторить сценарий офлайн-открытия с дождём.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T174903Z-reviewer-HX-BL-083-shared-stand.json",
+      "execution_state": "review_changes_requested",
       "next_role_after_answers": "business_analyst",
       "draft_spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-D1.md",
       "draft_spec_version": "D1",
@@ -7375,7 +7375,7 @@
       "ui_preview_owner": "business_analyst",
       "ui_preview_presented_at": "2026-12-04T17:17:00Z",
       "interview_ref": "agent-work/interviews/HX-BL-083/VTT-WEATHER/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T171726Z-programmer-HX-BL-083.json",
+      "last_result_ref": "agent-work/results/20261204T174903Z-reviewer-HX-BL-083.json",
       "open_question_ids": [],
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
       "final_spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
@@ -7393,7 +7393,16 @@
         "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-mobile.jpg",
         "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/guest-mobile.jpg",
         "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-desktop.jpg"
-      ]
+      ],
+      "independent_review_status": "revision_required",
+      "review_status": "revision_required",
+      "reviewed_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+      "review_result_ref": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/verification.json",
+      "review_issue_ref": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/verification.json",
+      "review_findings": [
+        "WX-R03-CACHE"
+      ],
+      "owner_private_acceptance": "waiting_for_fix"
     }
   ],
   "retired_pr_packages": {
