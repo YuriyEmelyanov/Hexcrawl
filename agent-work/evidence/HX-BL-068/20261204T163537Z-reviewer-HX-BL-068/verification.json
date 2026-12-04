@@ -1,0 +1,112 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "374c26dd4e5293fe7e6b91ebd63f519211b86c6c",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "covered_acceptance": [
+    "GL-F3-AC01",
+    "GL-F3-AC02",
+    "GL-F3-AC03",
+    "GL-F3-AC04",
+    "GL-AC01–05 F2"
+  ],
+  "independent_context": true,
+  "review_result": "functional_pass",
+  "owner_acceptance_required": true,
+  "release_authorized": false,
+  "independent_checks": {
+    "node": {
+      "run": 66,
+      "passed": 66,
+      "skipped": 0
+    },
+    "generation_browser": {
+      "passed": true,
+      "clicks": 18,
+      "classic_regions": [
+        5,
+        6,
+        6
+      ],
+      "undo": true,
+      "json": true,
+      "regeneration": true,
+      "error_recovery": true,
+      "page_errors": []
+    },
+    "independently_checked_cases": [
+      "seed 51 lake inlet and sea outlet after coastal tract",
+      "seed 36 lower inland lake receiver and dry shore",
+      "seed 42 freshwater identity/cycle/refusal",
+      "Classic Auto/Coast/Mainland rollback"
+    ],
+    "additional_browser": [
+      {
+        "seed": 7,
+        "water": 51,
+        "islands": [
+          2,
+          1
+        ],
+        "png": [
+          1019,
+          952
+        ],
+        "viewportWidth": 1140,
+        "errors": []
+      },
+      {
+        "seed": 8,
+        "water": 6,
+        "islands": [],
+        "png": [
+          485,
+          448
+        ],
+        "viewportWidth": 390,
+        "errors": []
+      }
+    ]
+  },
+  "ci": {
+    "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47374312215",
+    "first_attempt": "cancelled",
+    "checks_steps_passed": true,
+    "browser_steps_passed": true,
+    "world_random_passed": true,
+    "rerun_started": {
+      "response": {
+        "success": true
+      },
+      "checked_at": "2026-12-04T16:36:04Z"
+    }
+  },
+  "related_evidence": [
+    "agent-work/evidence/HX-BL-068/130cf8d/verification.json",
+    "agent-work/evidence/HX-BL-068/130cf8d/islands-desktop.jpg",
+    "agent-work/evidence/HX-BL-068/130cf8d/inlet-outlet-mobile.jpg"
+  ],
+  "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261204T163537Z-reviewer-HX-BL-068/score-assessment.json",
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+    "added": 10,
+    "modified": 0,
+    "removed": 0,
+    "suites": [
+      {
+        "name": "Node regionGeneration",
+        "added": 9,
+        "scope": "Водный размер, острова, пресные и морские приёмники рек, откат и защита от цикла"
+      },
+      {
+        "name": "Chromium generation.smoke",
+        "added": 1,
+        "scope": "Выбор биома, размер озера, отсутствие мерцающего Click Me и возвращение к сухому режиму"
+      }
+    ],
+    "count_source": "git diff 9542f87..130cf8d – 9 новых test() и отдельно один новый сценарий в существующем browser run."
+  }
+}
