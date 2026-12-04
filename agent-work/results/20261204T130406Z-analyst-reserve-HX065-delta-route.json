@@ -1,0 +1,42 @@
+{
+  "task_id": "HX-BL-065",
+  "role": "business_analyst",
+  "run_id": "20261204T130406Z-analyst-reserve-HX065-delta-route",
+  "claim_ref": "agent-work/claims/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
+  "claim_generation": 2838,
+  "launch_started_at": "2026-12-04T13:00:38Z",
+  "started_at": "2026-12-04T13:04:06Z",
+  "completed_at": "2026-12-04T13:05:30Z",
+  "status": "reserve_draft_updated",
+  "mode": "analyst_reserve",
+  "reason": "Штатные этапы ждут ответов, личной приёмки, приватного стенда или доступного комнатного координатора. HX-BL-065 позволяет уточнить приёмку после выпуска 529/530 без нового замера.",
+  "outcome": "Сверены два маршрута на опубликованном SHA. Seed 44 с фиксированным размером 9 остаётся техническим контролем совместимого маршрута. В R10 добавлены критерии доказательства штатного появления дельты и сохранения ID связи рукава с родительской рекой.",
+  "spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-D1.md",
+  "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
+  "draft_version": "R10",
+  "draft_commit": "4ad60cf7c424b7b098c7e5773cde4c121e5b12d3",
+  "evidence_ref": "agent-work/evidence/HX-BL-065/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
+  "evidence_main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "acceptance_added": [
+    "DELTA-AUTO-AC05A",
+    "DELTA-AUTO-AC05B"
+  ],
+  "sampling_performed": false,
+  "score_delta": 0,
+  "next_step": "После DELTA-AUTO-Q01 согласовать границу проверки, затем найти положительный пример обычным кликом Classic и сверить связь рукава с родителем в экспортированном JSON.",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T13:00:58Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T13:05:24Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
