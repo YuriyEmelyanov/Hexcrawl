@@ -5,14 +5,13 @@
   "round_id": "DELTA-AUTO-R02",
   "draft_spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-D2.md",
   "draft_spec_version": "D2",
-  "status": "prepared_awaiting_owner_decision",
+  "status": "answered",
   "previous_round_ref": "agent-work/interviews/HX-BL-065/DELTA-AUTO/round-001.json",
   "source_owner_decision_refs": [
-    "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json"
+    "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+    "agent-work/decisions/owner-2026-12-04-HX065-delta-auto-q02.json"
   ],
-  "open_question_ids": [
-    "DELTA-AUTO-Q02"
-  ],
+  "open_question_ids": [],
   "questions": [
     {
       "question_id": "DELTA-AUTO-Q02",
@@ -35,8 +34,32 @@
       ],
       "recommended_option_id": "A",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "question_id": "DELTA-AUTO-Q02",
+        "owner_quote": "Дельты - 3 ребра норм.",
+        "option_id": "A",
+        "interpretation": "Если прямого выхода к другому морскому устью нет, искать кратчайший допустимый путь от развилки вдоль нового берега длиной не более трёх рёбер.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-delta-auto-q02.json",
+        "answered_at": "2026-12-04T19:09:10.932Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-delta-auto-q02.json",
+      "answered_at": "2026-12-04T19:09:10.932Z",
+      "status": "answered",
+      "interpretation": "Если прямого выхода к другому морскому устью нет, искать кратчайший допустимый путь от развилки вдоль нового берега длиной не более трёх рёбер."
     }
   ],
-  "recorded_at": "2026-12-04T14:07:32Z"
+  "recorded_at": "2026-12-04T14:07:32Z",
+  "owner_answers": [
+    {
+      "question_id": "DELTA-AUTO-Q02",
+      "owner_quote": "Дельты - 3 ребра норм.",
+      "option_id": "A",
+      "interpretation": "Если прямого выхода к другому морскому устью нет, искать кратчайший допустимый путь от развилки вдоль нового берега длиной не более трёх рёбер.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-delta-auto-q02.json",
+      "answered_at": "2026-12-04T19:09:10.932Z"
+    }
+  ],
+  "next_role": "business_analyst",
+  "next_step": "Закрепить вариант A для DELTA-AUTO-Q02 в чистовой спецификации автоматических дельт. Включить контрольный пример рукава из двух или трёх рёбер через обычную генерацию Classic и передать программисту.",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-delta-auto-q02.json"
 }
