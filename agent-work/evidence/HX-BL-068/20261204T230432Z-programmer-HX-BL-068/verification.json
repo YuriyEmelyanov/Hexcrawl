@@ -130,9 +130,53 @@
       "vtt_room": "success"
     },
     "attempt_2": {
-      "browser_job": 145434130747,
-      "browser_step": "success",
-      "remaining_workflow_steps": "in_progress_at_recording"
+      "jobs": [
+        {
+          "job": "browser",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 145434130747
+        },
+        {
+          "job": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "id": 145434132519
+        },
+        {
+          "job": "world-random",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 145434133994
+        },
+        {
+          "job": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 145434191690
+        }
+      ],
+      "required_browser_steps": [
+        {
+          "name": "Run npm run test:browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Verify VTT production build over HTTPS",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Verify VTT room recovery and supported map modes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        }
+      ],
+      "first_failure_not_reproduced": true
     },
     "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47443844888"
   }
