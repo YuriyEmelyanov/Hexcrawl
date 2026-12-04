@@ -397,13 +397,13 @@ function draw(next) {
   if (resetCamera) camera = master ? wholeMapFrame() : undefined;
   drawCamera();
   const projected = master && connected && masterTravelFrame?.revision === next.confirmedTravel?.revision ? masterTravelFrame : undefined;
-  const frameFog = projected && next.confirmedTravel.visibilityFrames?.[projected.step];
+  const frameFog = projected?.visibilityFrames?.[projected.step];
   const visibility = frameFog ? {...next.visibility, ...frameFog} : undefined;
   const fogView = visibility ? {...next,
     currentKeys:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'current').map(k => k.slice(4)),
     history:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'earlier').map(k => k.slice(4))
   } : next;
-  const {defs, layer} = drawRoomMap(projected ? {...next, position:projected.position} : next, {
+  const {defs, layer} = drawRoomMap(projected ? {...next, position:projected.position, proposal:null, proposedRoute:undefined} : next, {
     moving: movement.getAttribute('aria-pressed') === 'true',
     interactivePois: !master,
     masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(fogView)} : undefined
@@ -536,7 +536,7 @@ function playMasterTravel(previous, next) {
   if (!previous || !travel || previous.revision >= travel.revision ||
       key(previous.position) !== key(travel.from) || travel.steps.length < 2) return;
   const places = [travel.from, ...routePositions({position:travel.from, proposedRoute:travel.steps})];
-  const playback = {revision:travel.revision, step:0, position:places[0]};
+  const playback = {revision:travel.revision, step:0, position:places[0], visibilityFrames:travel.visibilityFrames};
   masterTravelFrame = playback;
   const active = () => connected && masterTravelFrame === playback && view?.confirmedTravel?.revision === playback.revision;
   const advance = () => {

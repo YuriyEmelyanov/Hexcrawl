@@ -83,7 +83,18 @@ test('a guest replay projects each step through both fog modes without disclosin
   assert.equal(master.confirmedTravel.revision, 2);
   assert.equal(master.visibility['poi:4:1,-1'], 'current');
   assert.equal(master.confirmedTravel.visibilityFrames[0]['poi:4:1,-1'], 'unseen');
-  const secured = await nextRoom(resumed, {kind:'close-player-access', expectedPlayerPath:resumed.playerPath}, true, service);
+  const offered = await nextRoom(resumed, {kind:'propose-route', route:[5], revision:3}, false, service);
+  const replay = [...guestTravelFrames(restoreRoom(serialiseRoom(offered), new Set([icon])), '1')];
+  assert.deepEqual(replay.map(frame => key(frame.room.state.position)), path);
+  assert.deepEqual(replay.map(frame => roomView(frame.room, false).proposal), [null, null, null, 5]);
+
+  const cancelled = await nextRoom(offered, {kind:'cancel', revision:4}, true, service);
+  assert.equal(cancelled.state.proposal, null);
+  assert.equal(cancelled.state.confirmedTravel.revision, 2);
+  const relocated = await nextRoom(cancelled, route(cancelled), true, service);
+  assert.equal(guestTravelFrames(relocated, '1'), null);
+
+  const secured = await nextRoom(offered, {kind:'close-player-access', expectedPlayerPath:offered.playerPath}, true, service);
   assert.equal(guestTravelFrames(secured, '1'), null);
   assert.equal(serialiseRoom(secured).travelMemory, undefined);
 });

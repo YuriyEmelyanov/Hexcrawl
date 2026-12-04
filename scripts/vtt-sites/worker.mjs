@@ -256,13 +256,16 @@ async function roomState(request, db, origin) {
             'FROM vtt_rooms WHERE player_path = ?').bind(current.room.playerPath).first();
           return row?.routeId === routeId && (row.throughRevision ?? row.routeId) === row.revision ? row : null;
         };
-        const project = async frame => {
+        const project = async (frame, final) => {
           for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
-            const access = await latest();
-            if (!access) return null;
-            const result = await guestView(db, {...frame, visibilityMode:access.mode,
-              state:{...frame.state, revision:access.revision}}, origin);
-            if ((await latest())?.revision === access.revision) return result;
+            const current = await latest();
+            if (!current) return null;
+            // Re-read the settled view once, including any proposal received during replay.
+            const settled = final ? (await access(request, db, false))?.room : null;
+            if (final && settled?.state.revision !== current.revision) continue;
+            const result = await guestView(db, settled ?? {...frame, visibilityMode:current.mode,
+              state:{...frame.state, revision:current.revision}}, origin);
+            if ((await latest())?.revision === current.revision) return result;
           }
           return null;
         };

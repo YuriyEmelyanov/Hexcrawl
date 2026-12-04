@@ -444,10 +444,24 @@ try {
     const originalMode = await remembered.getAttribute('aria-pressed') === 'true' ? 'remembered' : 'current';
     const nextMode = originalMode === 'remembered' ? 'current' : 'remembered';
     await master.locator('[data-vtt-confirm]').click();
-    await master.locator(`[data-vtt-view-mode="${nextMode}"]`).click();
-    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
+    await Promise.all([
+      master.waitForResponse(response => isState(response) && response.request().method() === 'POST' &&
+        response.request().postDataJSON()?.kind === 'set-visibility-mode' && response.ok()),
+      master.locator(`[data-vtt-view-mode="${nextMode}"]`).click()
+    ]);
+    // Offer the next step while the previous, accepted loop is still playing.
+    const offeredAfterConfirm = await routeGuest.evaluate(async () => {
+      const headers = {'x-preview-room':location.pathname, 'content-type':'application/json'};
+      const state = await fetch('/state', {headers}).then(response => response.json());
+      return (await fetch('/state', {method:'POST', headers,
+        body:JSON.stringify({kind:'propose-route', route:[5], revision:state.revision})})).status;
+    });
+    assert.equal(offeredAfterConfirm, 200);
     await Promise.all(watching.map(page => page.locator('body[data-vtt-route-observed="true"]').waitFor()));
     await Promise.all(watching.map(page => waitPosition(page, '0,0')));
+    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'attached'})));
+    await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
+    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
     await master.locator(`[data-vtt-view-mode="${originalMode}"]`).click();
     await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${originalMode}"]`).waitFor()));
     await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();

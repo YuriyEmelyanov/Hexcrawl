@@ -307,9 +307,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           const active = roomAccess(rooms, req.headers, playerOnly)?.room;
           return active && activeTravel(active)?.revision === routeId ? active : null;
         };
-        const project = frame => {
+        const project = (frame, final) => {
           const active = latest();
-          return active && roomView({...frame, visibilityMode:active.visibilityMode,
+          return active && roomView(final ? active : {...frame, visibilityMode:active.visibilityMode,
             state:{...frame.state, revision:active.state.revision}}, false, linkOrigin);
         };
         const response = travelResponse(frames, project, latest);

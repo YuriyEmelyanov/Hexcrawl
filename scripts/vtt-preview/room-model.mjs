@@ -1,4 +1,4 @@
-import {applyAction, directions, isProposedRoute, mapCells, routePositions, viewOf, visibleAt} from './room.mjs';
+import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 
@@ -537,8 +537,7 @@ function travelMemoryUndo(before, after) {
 }
 
 export function activeTravel(room) {
-  const receipt = room.state.confirmedTravel;
-  return receipt && (receipt.throughRevision ?? receipt.revision) === room.state.revision ? receipt : undefined;
+  return confirmedTravelFor(room.state);
 }
 
 export function guestTravelFrames(room, after, now = Date.now()) {
@@ -562,7 +561,9 @@ function* travelFrames(room, travel) {
   const positions = routePositions(travel.from, travel.steps);
   const added = new Set(retained.newSight ?? []);
   const history = room.history.filter(coord => !added.has(coord));
-  let frame = {...room, state:{...room.state, position:travel.from}, history, mapMemory:memory};
+  // A subsequent proposal starts at the settled destination, after this replay.
+  let frame = {...room, state:{...room.state, position:travel.from, proposal:null, proposedRoute:undefined},
+    history, mapMemory:memory};
   yield {room:frame, step:0, final:false};
   const seen = new Set(history);
   for (const [index, position] of positions.entries()) {
@@ -585,10 +586,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
   if (action.kind === 'set-visibility-mode') {
     if (!master || action.revision !== room.state.revision ||
         !['current', 'remembered'].includes(action.mode)) return null;
-    const travel = activeTravel(room);
-    const revision = room.state.revision + 1;
-    return {...room, visibilityMode: action.mode, state: {...room.state, revision,
-      ...(travel && {confirmedTravel:{...travel, throughRevision:revision}})}};
+    return {...room, visibilityMode: action.mode, state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-poi-fields') {
     if (!master || action.revision !== room.state.revision || !Array.isArray(action.fields) ||

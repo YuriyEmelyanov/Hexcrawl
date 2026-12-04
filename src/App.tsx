@@ -17198,11 +17198,12 @@ export function App() {
   const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
   const settledVttVisibility = vttPlay ? vttView?.visibility : undefined;
-  const [vttPlayback, setVttPlayback] = useState<{position: AxialHex; revision: number; step: number}>();
+  const [vttPlayback, setVttPlayback] = useState<{position: AxialHex; revision: number; step: number;
+    visibilityFrames?: NonNullable<LiveRoomView['confirmedTravel']>['visibilityFrames']}>();
   const travel = vttView?.confirmedTravel;
   const travelId = travel?.revision;
   const playingFrame = vttPlayback?.revision === travelId ? vttPlayback : undefined;
-  const playbackFog = playingFrame && travel?.visibilityFrames?.[playingFrame.step];
+  const playbackFog = playingFrame?.visibilityFrames?.[playingFrame.step];
   const vttObjectVisibility = useMemo(() => playbackFog ? {...settledVttVisibility, ...playbackFog}
     : settledVttVisibility, [settledVttVisibility, playbackFog]);
   const [vttConnected, setVttConnected] = useState(false);
@@ -20048,11 +20049,11 @@ export function App() {
       setVttPlayback(undefined);
       return;
     }
-    const {revision, steps} = travel;
+    const {revision, steps, visibilityFrames} = travel;
     let position = travel.from;
     let step = 0;
     let timer: ReturnType<typeof setTimeout>;
-    setVttPlayback({position, revision, step});
+    setVttPlayback({position, revision, step, visibilityFrames});
     const advance = () => {
       const direction = steps[step];
       if (direction === undefined) {
@@ -20061,9 +20062,9 @@ export function App() {
       }
       const [dq, dr] = vttDirections[direction];
       position = {q:position.q + dq, r:position.r + dr};
-      setVttPlayback({position, revision, step});
+      setVttPlayback({position, revision, step, visibilityFrames});
       timer = setTimeout(() => {
-        setVttPlayback({position, revision, step:++step});
+        setVttPlayback({position, revision, step:++step, visibilityFrames});
         timer = setTimeout(advance, 40);
       }, 270);
     };

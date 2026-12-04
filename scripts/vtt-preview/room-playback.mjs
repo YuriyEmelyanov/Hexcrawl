@@ -18,7 +18,7 @@ export function travelResponse(frames, project, allowed) {
         if (!cancelled) controller.close();
         return;
       }
-      const view = await project(room);
+      const view = await project(room, final);
       if (cancelled) return;
       if (!view || !await allowed()) {
         if (!cancelled) controller.close();
