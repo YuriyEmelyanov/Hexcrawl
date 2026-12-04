@@ -3394,9 +3394,11 @@ function prepareCoastalGrowth(
 // Kept only for the lifetime of a generation checkpoint, independently of the
 // bounded Undo stack. Manual actions may add history without changing lakes.
 type CoastalTurn = { anchor: AxialHex; result: MapSnapshot };
+type GreatLakeTurn = { anchor: AxialHex; resultSignature: string };
 type GenerationCheckpoint = MapSnapshot & {
   generatedLakeLayer?: SmallLakeLayer;
   coastalTurn?: CoastalTurn;
+  greatLakeTurn?: GreatLakeTurn;
   deletedExteriorRiverIds?: number[];
 };
 
@@ -10056,7 +10058,7 @@ export function App() {
   const riverFeatureTargetRef=useRef<RiverFeatureTarget|null>(null);
   riverFeatureTargetRef.current=riverFeatureTarget;
   type WaterDraft={id:number;revision:number;originKey:string;edit:WaterEdit;options:WaterEditOptions;preview:boolean;
-    greatLake?:{seed:number;category:GreatLakeSize;choice:LakeMergeChoice}};
+    greatLake?:{seed:number;category:GreatLakeSize;choice:LakeMergeChoice;checkpoint?:GenerationCheckpoint}};
   const [waterDraft,setWaterDraft]=useState<WaterDraft|null>(null);
   const waterDraftRef=useRef<WaterDraft|null>(null),waterDraftSerial=useRef(0);
   const waterDraftOverlayRef=useRef<SVGSVGElement|null>(null);
@@ -10851,11 +10853,30 @@ export function App() {
     const keys=connectedWaterBody(hexTerrainByKey,expected.originKey);
     return !!keys.length&&changeWaterDraft(expected,{edit:{target:expected.edit.target,hexKeys:[...new Set([...expected.edit.hexKeys,...keys])]},options:{},preview:false});
   };
+  const greatLakeGenerationSource = (current: MapSnapshot, checkpoint?: GenerationCheckpoint): MapSnapshot => {
+    if (!checkpoint) return current;
+    const { greatLakeTurn, ...source } = checkpoint;
+    return { ...source, generation: current.generation, world: current.world, gmNotesByHexKey: current.gmNotesByHexKey };
+  };
+
+  const greatLakeDocument = (before: DocumentSnapshot, map: MapSnapshot, anchor: AxialHex, previous?: GenerationCheckpoint): DocumentSnapshot => {
+    assertGeneratedIds(map);
+    const occupied = actualHexKeys(map);
+    const missingNotes = Object.keys(before.map.gmNotesByHexKey).filter(key => !occupied.has(key));
+    if (missingNotes.length) throw new NotesLossConflict(missingNotes);
+    const checkpoint: GenerationCheckpoint = {
+      ...greatLakeGenerationSource(before.map, previous),
+      greatLakeTurn: { anchor, resultSignature: generationResultSignature(before, map) }
+    };
+    const history = previous ? before.generationHistory.slice(0, -1) : before.generationHistory;
+    return { ...before, map, selectedHex: anchor, generationHistory: [...history, checkpoint] };
+  };
+
   const prepareWaterDraftPlan=(original:MapSnapshot,draft:WaterDraft)=>{
     if(!draft.greatLake)return prepareWaterMapEdit(original,draft.edit,draft.options);
-    const {seed,category,choice}=draft.greatLake;
+    const {seed,category,choice,checkpoint}=draft.greatLake;
     const selected=draft.edit.mergeKeep?.[choice.key];
-    const result=prepareGreatLake(original,parseHexKey(draft.originKey),seed,category,selected);
+    const result=prepareGreatLake(greatLakeGenerationSource(original, checkpoint),parseHexKey(draft.originKey),seed,category,selected);
     if(!result||typeof result==='string'||!('choice' in result))throw new WaterEditError('lake_generation');
     const geometry={choices:[result.choice],unresolved:selected===undefined?[result.choice]:[]};
     return {map:result.map??original,geometry,sea:{choices:[],unresolved:[]},losses:result.losses,
@@ -10875,10 +10896,9 @@ export function App() {
       }
       // Both full snapshots, validation and all allocation are ready before any setter.
       const before=copyDocument(captureDocument());
-      const history=draft.greatLake?[...before.generationHistory,before.map]:before.generationHistory;
-      const selection=draft.greatLake?parseHexKey(draft.originKey):before.selectedHex;
-      if(draft.greatLake)assertGeneratedIds(plan.map);
-      const after=copyDocument({...before,map:plan.map,generationHistory:history,selectedHex:selection});
+      const after=copyDocument(draft.greatLake
+        ? greatLakeDocument(before, plan.map, parseHexKey(draft.originKey), draft.greatLake.checkpoint)
+        : {...before,map:plan.map});
       const scene=validateAcceptedLakeShores(after.map);
       recordTransaction(before,after,scene?{preparedScene:scene}:undefined);applyPreparedDocument(after);return true;
     }catch(error){
@@ -11401,6 +11421,40 @@ export function App() {
     recordTransaction(before, {...before, map}); applyExactMap(map);
     return true;
   };
+  const runGreatLake = (anchor: AxialHex, seed: number, before: DocumentSnapshot, checkpoint?: GenerationCheckpoint) => {
+    try {
+      const map = prepareGreatLake(greatLakeGenerationSource(before.map, checkpoint), anchor, seed, genSizeCategory);
+      if (map === 'sea_contact' || map === 'river_conflict') {
+        setEditError(map === 'sea_contact'
+          ? language === 'ru' ? 'Пресное озеро не может соединяться с морем.' : 'A freshwater lake cannot join the sea.'
+          : language === 'ru' ? 'Озеро нарушит течение существующих рек. Карта сохранена.' : 'The lake would disrupt the existing rivers. The map was preserved.');
+      } else if (map && 'choice' in map) {
+        updateWaterDraft({id:++waterDraftSerial.current,revision:documentRevision.current,originKey:hexKey(anchor),
+          edit:{target:'lake',hexKeys:map.waterKeys},options:{},preview:true,
+          greatLake:{seed,category:genSizeCategory,choice:map.choice,checkpoint}});
+        setEditError(null);
+      } else if (map) {
+        const after = greatLakeDocument(before, map, anchor, checkpoint);
+        recordTransaction(before, after);
+        applyExactMap(map);
+        setHistory(after.generationHistory);
+        setSelectedHex(anchor);
+        setEditError(null);
+        return;
+      } else {
+        setEditError(language === 'ru'
+          ? 'Не удалось построить озеро выбранного размера. Карта сохранена.'
+          : 'The lake could not be generated at this size. The map was preserved.');
+      }
+    } catch (error) {
+      if (!(error instanceof NotesLossConflict)) console.error('Great Lake preparation failed', error);
+      setEditError(error instanceof NotesLossConflict
+        ? language === 'ru' ? `Гексы с заметками исчезнут: ${error.hexKeys.join('; ')}. Карта сохранена.` : error.message
+        : language === 'ru' ? 'Не удалось построить озеро. Карта сохранена.' : 'The lake could not be generated. The map was preserved.');
+    }
+    setIsSidePanelCollapsed(false);
+  };
+
   const generateAt = (anchor: AxialHex) => {
     if (mutationBlocked(false)) return;
     finishNotesGroup();
@@ -11409,41 +11463,7 @@ export function App() {
         : /^\d+$/.test(seedInput) ? Number(seedInput) : NaN;
       if (!isUint32(seed)) { setSeedError(true); return; }
       setSeedError(false);
-      const before = captureDocument();
-      try {
-        const map = prepareGreatLake(before.map, anchor, seed, genSizeCategory);
-        if (map === 'sea_contact' || map === 'river_conflict') {
-          setEditError(map === 'sea_contact'
-            ? language === 'ru' ? 'Пресное озеро не может соединяться с морем.' : 'A freshwater lake cannot join the sea.'
-            : language === 'ru' ? 'Озеро нарушит течение существующих рек. Карта сохранена.' : 'The lake would disrupt the existing rivers. The map was preserved.');
-          setIsSidePanelCollapsed(false);
-          return;
-        }
-        if (map && 'choice' in map) {
-          updateWaterDraft({id:++waterDraftSerial.current,revision:documentRevision.current,originKey:hexKey(anchor),
-            edit:{target:'lake',hexKeys:map.waterKeys},options:{},preview:true,
-            greatLake:{seed,category:genSizeCategory,choice:map.choice}});
-          setEditError(null);
-          setIsSidePanelCollapsed(false);
-          return;
-        }
-        if (map) {
-          assertGeneratedIds(map);
-          const generationHistory = [...before.generationHistory, before.map];
-          recordTransaction(before, { ...before, map, generationHistory, selectedHex: anchor });
-          applyExactMap(map);
-          setHistory(generationHistory);
-          setSelectedHex(anchor);
-          setEditError(null);
-          return;
-        }
-      } catch (error) {
-        console.error('Great Lake preparation failed', error);
-      }
-      setEditError(language === 'ru'
-        ? 'Не удалось построить озеро выбранного размера. Карта сохранена.'
-        : 'The lake could not be generated at this size. The map was preserved.');
-      setIsSidePanelCollapsed(false);
+      runGreatLake(anchor, seed, captureDocument());
       return;
     }
     if (generationMode === 'classic') {
@@ -11464,7 +11484,7 @@ export function App() {
     } catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
   };
 
-  const coastalResultSignature = (document: DocumentSnapshot, map: MapSnapshot) => {
+  const generationResultSignature = (document: DocumentSnapshot, map: MapSnapshot) => {
     const saved = createSaveData({ ...document, map });
     const { gmNotesByHexKey, world, ...layers } = saved.map;
     return JSON.stringify([layers, saved.counters]);
@@ -11514,7 +11534,7 @@ export function App() {
 
   const regenerateCoastalTurn = (checkpoint: GenerationCheckpoint, turn: CoastalTurn) => {
     const before = captureDocument();
-    if (coastalResultSignature(before, before.map) !== coastalResultSignature(before, turn.result)) {
+    if (generationResultSignature(before, before.map) !== generationResultSignature(before, turn.result)) {
       setEditError(language === 'ru'
         ? 'После создания моря карта была изменена. Отмените эти правки, чтобы перегенерировать море.'
         : 'The map has changed since this sea was created. Undo those edits to regenerate the sea.');
@@ -11749,6 +11769,19 @@ export function App() {
     if (!oldSnapshot) return;
     if (oldSnapshot.coastalTurn) {
       regenerateCoastalTurn(oldSnapshot, oldSnapshot.coastalTurn);
+      return;
+    }
+    if (oldSnapshot.greatLakeTurn) {
+      const { anchor, resultSignature } = oldSnapshot.greatLakeTurn;
+      const before = captureDocument();
+      if (generationResultSignature(before, before.map) !== resultSignature) {
+        setEditError(language === 'ru'
+          ? 'После создания озера карта была изменена. Отмените эти правки, чтобы перегенерировать озеро.'
+          : 'The map has changed since this lake was created. Undo those edits to regenerate the lake.');
+        setIsSidePanelCollapsed(false);
+        return;
+      }
+      runGreatLake(anchor, before.map.generation.masterSeed, before, oldSnapshot);
       return;
     }
     if (regions.length === 0) return;

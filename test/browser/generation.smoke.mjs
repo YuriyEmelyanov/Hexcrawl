@@ -79,19 +79,19 @@ try {
   // Chromium throttles rapid download bursts. Keep real exports below that
   // limit; each click must still produce a download and valid saved map.
   let lastDownloadAt = 0;
-  async function snapshot() {
+  async function snapshot(target = page) {
     const pause = 200 - (Date.now() - lastDownloadAt);
     if (pause > 0) await new Promise(resolve => setTimeout(resolve, pause));
-    const menu = page.locator('details.export-menu');
+    const menu = target.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
     let download;
     try {
       [download] = await Promise.all([
-        page.waitForEvent('download'),
-        page.getByRole('button', { name: 'JSON', exact: true }).click()
+        target.waitForEvent('download'),
+        target.getByRole('button', { name: 'JSON', exact: true }).click()
       ]);
     } catch (error) {
-      console.error(JSON.stringify({ errors, diagnostic, events: await page.evaluate(() => window.__smokeEvents) }));
+      console.error(JSON.stringify({ errors, diagnostic, events: await target.evaluate(() => window.__smokeEvents) }));
       throw error;
     }
     lastDownloadAt = Date.now();
@@ -562,7 +562,29 @@ try {
     await lakePage.setViewportSize({ width:390, height:844 });
     assert.equal(await biome.inputValue(), 'great_lake');
     assert.equal(await lakePage.locator('.click-prompt-label, .hex.candidate.click-prompt').count(), 0);
+    const originalLake = await snapshot(lakePage);
     await biome.selectOption('auto');
+    await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
+    const regeneratedLake = await snapshot(lakePage);
+    const assertLakeAtAnchor = ({ map }) => {
+      const anchor = map.terrainByHexKey['0,0'];
+      assert.equal(anchor?.terrainOverride, 'lake');
+      const basin = map.regions.at(-1);
+      assert.equal(basin.anchorHex.q, 0);
+      assert.equal(basin.anchorHex.r, 0);
+      assert.ok(basin.hexes.length >= 6 && basin.hexes.length <= 10);
+      assert.ok(basin.hexes.every(({q, r}) => map.terrainByHexKey[`${q},${r}`]?.lakeId === anchor.lakeId));
+    };
+    assertLakeAtAnchor(regeneratedLake);
+    assert.notDeepEqual(regeneratedLake.generation, originalLake.generation);
+    await lakePage.getByRole('button', { name: 'Undo', exact: true }).click();
+    assert.deepEqual(stable(await snapshot(lakePage)), stable(originalLake));
+    await lakePage.getByRole('button', { name: 'Redo', exact: true }).click();
+    assert.deepEqual(stable(await snapshot(lakePage)), stable(regeneratedLake));
+    await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
+    const secondLake = await snapshot(lakePage);
+    assertLakeAtAnchor(secondLake);
+    assert.notDeepEqual(secondLake.generation, regeneratedLake.generation);
     assert.equal(await coast.inputValue(), 'coast');
     await coast.selectOption('mainland');
     await lakePage.locator('polygon.hex.candidate').first().dispatchEvent('click');
