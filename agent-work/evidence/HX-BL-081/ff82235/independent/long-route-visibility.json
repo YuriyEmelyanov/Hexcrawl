@@ -1,0 +1,36 @@
+{
+  "id": "HX081-REV-04",
+  "head_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+  "criterion_ids": [
+    "POS-R04",
+    "POS-AC04"
+  ],
+  "severity": "blocking",
+  "environment": "Chromium standalone master, genuine Node VTT preview, Classic classic-six-regions-seed42.json, 52 cells",
+  "before": {
+    "playback": "1,1",
+    "position": "1,-1",
+    "point": false,
+    "destination": "unseen",
+    "duration": "0.26s, 0.26s"
+  },
+  "after": {
+    "playback": "0,1",
+    "position": "1,-1",
+    "point": false,
+    "destination": "current",
+    "duration": "0s"
+  },
+  "no_visibility_frames": true,
+  "started_at": "2026-12-04T06:59:55Z",
+  "evidence_at": "2026-12-04T07:02:48Z",
+  "steps": [
+    "Open a room at (0, 1) and open its standalone master map.",
+    "Offer an ordinary legal 39-step adjacent route. Repeat directions [0,3] 18 times to move between (0,1) and (1,1), then append [0,2,2] to finish at (1,-1). Wait for the proposal to appear.",
+    "Confirm once. At 10.15 seconds, while the marker is still on the alternating segment and the destination hex is outside LOS, change room visibility to remembered mode.",
+    "Compare the master fog polygon for 1,-1 to the visible marker at the moment the mode changes."
+  ],
+  "observed": "The marker is still at (0,1) or (1,1) and moving. Revision from the mode action does not include visibilityFrames after ten seconds; the fog immediately represents the settled destination (1,-1).",
+  "expected": "The master sees the fog belonging to the displayed step until the marker reaches a position with line of sight. A mode change alone cannot reveal the final visibility before the marker reaches that step.",
+  "acceptance": "Repeat the same route where the visibility mode changes after ten seconds and confirm per-step visibility. Also repeat ordinary 3-step and immediate-mode-switch scenarios plus guest projection and rejoin. Do not introduce a replay limit for routes where valid animation is active."
+}
