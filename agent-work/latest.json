@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261204T101041Z-programmer-HX070-HX071-main-integration",
+  "run_id": "20261204T104916Z-reviewer-HX070-HX071-b5035f9",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "integration_complete_handed_to_reviewer",
+  "status": "technical_acceptance_completed_private_stand_ready",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,18 +58,18 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
-  "next_role": "reviewer",
+  "current_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
+  "result_path": "agent-work/results/20261204T104916Z-reviewer-HX070-HX071-b5035f9.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Проверяющему завершить приёмку b5035f9 после полного Check 47318031239. Затем программист выкладывает принятую сборку на уже согласованный приватный VTT-стенд PR №522 и передаёт владельцу ссылку.",
+  "next_step": "Выложить b5035f9 на разрешённый приватный VTT-стенд PR №522, сверить опубликованные файлы с принятой сборкой и дать владельцу прямую ссылку с шагами приёмки. Публичный выпуск — после личной приёмки и отдельного разрешения.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
-  "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-main-integration-b5035f9/verification.json",
+  "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-b5035f9-combined-review/technical-acceptance.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 529,
   "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
@@ -172,12 +172,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
+      "checked_at": "2026-12-04T10:49:14Z",
       "is_enabled": true,
-      "checked_at": "2026-12-04T10:10:41Z",
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T10:41:44Z",
+      "checked_at": "2026-12-04T10:53:13Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2418,22 +2418,23 @@
   "completed_claim": {
     "task_id": "HX-BL-070",
     "linked_task_id": "HX-BL-071",
-    "role": "programmer",
-    "run_id": "20261204T101041Z-programmer-HX070-HX071-main-integration",
+    "role": "reviewer",
+    "run_id": "20261204T104916Z-reviewer-HX070-HX071-b5035f9",
     "branch": "agent/hx070-classic-region-core-f1",
-    "base_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
-    "scope": "По прямому поручению объединить PR №529/530 с актуальным main, сохранить PR531 и подготовить точную сборку к приёмке.",
-    "claim_ref": "agent-work/claims/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
+    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "scope": "Оформить независимую техническую приёмку совмещённого PR529/530 на b5035f9 по локальным и точным GitHub-проверкам, предварительно пересчитать CORE-02/03 и передать разрешённый приватный стенд.",
+    "claim_ref": "agent-work/claims/20261204T104916Z-reviewer-HX070-HX071-b5035f9.json",
     "launch_started_at": "2026-12-04T10:10:41Z",
-    "acquired_at": "2026-12-04T10:11:33Z",
-    "heartbeat_at": "2026-12-04T10:11:33Z",
-    "generation": 2770,
+    "acquired_at": "2026-12-04T10:49:16Z",
+    "heartbeat_at": "2026-12-04T10:49:16Z",
+    "generation": 2780,
     "status": "completed_released",
     "execution_running": false,
-    "programmer_slot": true,
-    "released_at": "2026-12-04T10:41:46Z",
-    "result_ref": "agent-work/results/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
-    "result_commit": "2cd1d434d23a9d6623e77a5541a89023c3be0e10",
+    "programmer_slot": false,
+    "released_at": "2026-12-04T10:53:14Z",
+    "result_ref": "agent-work/results/20261204T104916Z-reviewer-HX070-HX071-b5035f9.json",
+    "result_commit": "20acfbcfb8c6feafb2c0d8a3311ef8dd1b37ef42",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5274,7 +5275,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Оформить независимую техническую приёмку совмещённого PR529/530 на b5035f9 по локальным и точным GitHub-проверкам, предварительно пересчитать CORE-02/03 и передать разрешённый приватный стенд.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5941,7 +5942,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T101041Z-programmer-HX070-HX071-main-integration.json",
+  "result_ref": "agent-work/results/20261204T104916Z-reviewer-HX070-HX071-b5035f9.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7785,7 +7786,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T101041Z-programmer-HX070-HX071-main-integration-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T104916Z-reviewer-HX070-HX071-b5035f9-private-stand.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13471,7 +13472,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "2cd1d434d23a9d6623e77a5541a89023c3be0e10",
+  "result_commit": "20acfbcfb8c6feafb2c0d8a3311ef8dd1b37ef42",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13620,18 +13621,19 @@
     "handoff_ref": "agent-work/handoffs/2026-11-16-manual-interviewer-biomes-Q02-closure-1794807826291-analyst.json"
   },
   "next_ready_work": {
-    "task_id": "HX-BL-078",
+    "task_id": "HX-BL-070",
+    "linked_task_id": "HX-BL-071",
     "role": "programmer",
-    "step": "Исправить привязку новых имён к сохранившимся объектам и хранение больших описаний POI. Повторить три независимых воспроизведения и передать новый SHA на приёмку.",
-    "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
-    "pr": 526,
-    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-review-fixes-0555231.json",
-    "status": "vtt_release_3_programmer_continuation_ready",
+    "pr": 529,
+    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "step": "Выложить b5035f9 на разрешённый приватный VTT-стенд PR №522, сверить опубликованные файлы с принятой сборкой и дать владельцу прямую ссылку с шагами приёмки. Публичный выпуск — после личной приёмки и отдельного разрешения.",
+    "handoff_ref": "agent-work/handoffs/20261204T104916Z-reviewer-HX070-HX071-b5035f9-private-stand.json",
     "time_gate": {
-      "checked_at": "2026-12-02T16:36:56.028Z",
-      "remaining_ms": 1462972,
+      "checked_at": "2026-12-04T10:53:12Z",
+      "remaining_ms": 1049000,
       "required_more_than_minutes": 30,
-      "outcome": "deferred_insufficient_time"
+      "outcome": "deferred_insufficient_time",
+      "next_role": "programmer"
     }
   },
   "previous_primary_before_HX_BL_055": {
@@ -14826,10 +14828,10 @@
     "decision_ref": "agent-work/decisions/owner-decision-2026-11-18-HX-BL-021-snow-biomes.json",
     "recorded_at": "2026-11-18T10:44:51.514Z"
   },
-  "review_status": "review_running",
+  "review_status": "passed",
   "prior_review_ref": "agent-work/evidence/HX-BL-021-F1/review-fff2dfa/review.json",
   "review_ref": "agent-work/results/2026-11-24T0300-reviewer-HX062.json",
-  "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-070/2026-12-04-b5035f9-combined-review/score-assessment.json",
   "publication_gate": {
     "pr": 513,
     "head_sha": "192aa57e2dc2ee0f19590d69386f496bc450023f",
@@ -16453,7 +16455,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T104916Z-reviewer-HX070-HX071-b5035f9",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19394,24 +19396,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-070",
-    "linked_task_id": "HX-BL-071",
-    "role": "reviewer",
-    "run_id": "20261204T104916Z-reviewer-HX070-HX071-b5035f9",
-    "branch": "agent/hx070-classic-region-core-f1",
-    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
-    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
-    "scope": "Оформить независимую техническую приёмку совмещённого PR529/530 на b5035f9 по локальным и точным GitHub-проверкам, предварительно пересчитать CORE-02/03 и передать разрешённый приватный стенд.",
-    "claim_ref": "agent-work/claims/20261204T104916Z-reviewer-HX070-HX071-b5035f9.json",
-    "launch_started_at": "2026-12-04T10:10:41Z",
-    "acquired_at": "2026-12-04T10:49:16Z",
-    "heartbeat_at": "2026-12-04T10:49:16Z",
-    "generation": 2780,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20981,7 +20966,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2780,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
