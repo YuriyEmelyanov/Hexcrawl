@@ -6,7 +6,7 @@
   "previous_head_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029",
   "stage": "programmer_review_fixes",
   "specification_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
-  "updated_at": "2026-12-04T06:57:35Z",
+  "updated_at": "2026-12-04T06:57:56Z",
   "checks": [
     {
       "criteria": [
@@ -104,6 +104,23 @@
       "name": "Held edit fixture",
       "result": "pass",
       "observed": "The stale revision and second master scenarios intentionally pause the edit. The fixture now drives the release after observing the POST. This corrects a synchronization defect introduced in the chooser test helper; product JS is unchanged from 872fe19393d4e7d115dabc84b971a3bdfe574461."
+    },
+    {
+      "name": "node test/browser/vtt-room-preview.mjs",
+      "result": "pass",
+      "modes": [
+        "Classic",
+        "Knave 2e",
+        "Crows (Cornath)",
+        "Mythic Bastionland"
+      ],
+      "extras": [
+        "generated editor recovery",
+        "lake start and return",
+        "paired POIs",
+        "two ferry cases",
+        "legacy ford"
+      ]
     }
   ],
   "actions": {
@@ -136,5 +153,11 @@
     "source": "Count existing test cases changed between reviewer head and this head, not helpers, assertions, or runs."
   },
   "unchanged_product_blobs_since": "872fe19393d4e7d115dabc84b971a3bdfe574461",
-  "prior_evidence_ref": "agent-work/evidence/HX-BL-081/872fe19/verification.json"
+  "prior_evidence_ref": "agent-work/evidence/HX-BL-081/872fe19/verification.json",
+  "ui_artifact_delivery": {
+    "via": "GitHub",
+    "screen_ref": "agent-work/evidence/HX-BL-081/872fe19/start.webp",
+    "interactive_private_site": null,
+    "same_product_blobs": true
+  }
 }
