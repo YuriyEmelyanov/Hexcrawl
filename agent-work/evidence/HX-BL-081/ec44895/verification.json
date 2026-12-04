@@ -1,0 +1,73 @@
+{
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "branch": "agent/hx081-vtt-party-placement",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "previous_head_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+  "head_sha": "ec44895d6a486e18908a836d17f543237e8ce38e",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-081/ec44895/desktop.jpg",
+    "agent-work/evidence/HX-BL-081/ec44895/mobile.jpg"
+  ],
+  "ui_preview_commit": "6f9516d2b378e5fcb75624cb524eb1aa5a3ba7c4",
+  "test_change_summary": {
+    "base_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+    "head_sha": "ec44895d6a486e18908a836d17f543237e8ce38e",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node vttPartyPlacement",
+        "added": 1,
+        "removed": 0,
+        "modified": 0,
+        "scenario": "Unplaced room through save/reopen, invitation and fog, master-only placement, water, stale and repeat requests",
+        "reuse_or_new_reason": "Existing relocate/move cases start with a party and cannot guard the newly valid empty state."
+      },
+      {
+        "suite": "Playwright VTT editor inline",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Entering, inviting two guests, manual reveal and backup before first placement",
+        "reuse_or_new_reason": "Extend the existing mobile end-to-end flow and its shared entry helper."
+      }
+    ],
+    "count_source": "git diff of logical cases in test/vttPartyPlacement.test.mjs and test/browser/vtt-editor-inline.mjs; helper is shared, not a logical case"
+  },
+  "checks": [
+    {
+      "suite": "Node placement/routes/master JSON/Workers storage",
+      "outcome": "passed",
+      "executed": 28,
+      "passed": 28,
+      "skipped": 0
+    },
+    {
+      "suite": "Production Vite build (HTTPS harness)",
+      "outcome": "passed"
+    },
+    {
+      "suite": "Chromium mobile VTT",
+      "outcome": "F2 path through first placement verified; later established map-edit flow locally interrupted by Chromium renderer crash",
+      "observations": [
+        "Second guest joins the empty room",
+        "Manual visibility reveals one specified hex",
+        "Master JSON restores the unplaced room",
+        "Reload preserves the invitation and remembering mode",
+        "The same room confirms placement and both guests see it"
+      ]
+    },
+    {
+      "suite": "Chromium production HTTPS full suite",
+      "outcome": "Local runner crashed after reaching the JSON export operation beyond first placement; rerun in repository CI"
+    }
+  ],
+  "ci": {
+    "state": "synchronize_pending",
+    "link": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/533/checks"
+  },
+  "release_authorized": false
+}
