@@ -1,0 +1,40 @@
+{
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "head_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "e221255ea0003ffb72282b64ef072b30c2c39b4d",
+  "intermediate_sha": "9d85ce3912064fd8ae3ca93040678b87d5741df9",
+  "previous_head_sha": "6d51855e3e1d698558f89b504e2b3782b4085b43",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "changes": "Только подготовка VTT HTTPS fixtures: историческая позиция, обе политики загрузки копии, клик без ожидания задержанного ответа.",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47377226620",
+  "full_https_local": {
+    "passed": true,
+    "detailed_output": "dist/assets/automaticOneMileJob-DU_wTZdf.js          0.37 kB │ gzip:   0.26 kB\ndist/assets/mythMaterialData-CYKefgRu.js           279.70 kB │ gzip: 109.54 kB\ndist/assets/index-HVcs9-3q.js                    1,415.61 kB │ gzip: 442.54 kB\n\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n✓ built in 12.83s\n(node:27) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n{\"mode\":\"production-https\",\"editorOrigin\":true,\"separateMasterAndPlayerOrigins\":true,\"productionEntry\":true,\"confirmedMove\":true,\"roomRestart\":true,\"samePlayerLink\":true,\"authorisedProjectionAfterRestart\":true,\"publicBundleSecretFree\":true,\"isolatedRooms\":true,\"sameMapEditorRecovery\":true,\"linkedEditorTabsIsolated\":true,\"privateMasterFileReopened\":true,\"guestCameraOnWideAndNarrowScreens\":true,\"legacyPrivateImportUpgradesObjectSelection\":true,\"failedNewGameKeepsExistingRoom\":true,\"delayedNewGameKeepsImportedEditorIndependent\":true,\"delayedNewGameReservationReleased\":true,\"copiedTabPreservesPendingPrivateImport\":true,\"freshEditorFollowsExplicitImport\":true,\"explicitGameOutranksEarlierFailedRecovery\":true,\"firstExpiredReservationKeepsMapAcrossTabs\":true,\"lostEditReplyRestoresCommittedMap\":true,\"lostEditRequestKeepsConfirmedMap\":true,\"competingProposalSurvivesRejectedEdit\":true,\"secondEditorWaitsForActiveEdit\":true,\"staleEditorCannotOverwriteMap\":true,\"rejectedEditKeepsRoomAccessible\":true,\"lostRejectionUsesCompactRecovery\":true,\"pendingEditOfflineReadOnly\":true,\"olderSavePreservesLatestTurn\":true,\"restoreBothMasterPolicies\":true,\"restoreCancellationAndRevisionConflict\":true,\"sameSlotReplacementHasNewIdentity\":true,\"originalInvitationForTwoPlayers\":true,\"invalidSaveKeepsMap\":true,\"from\":\"0,1\",\"to\":\"0,0\"}\nreports/HX-BL-078/production-https/legacy-room-selection.jpg\nreports/HX-BL-078/production-https/master-restore-desktop.jpg\nreports/HX-BL-078/production-https/master-restore-mobile.jpg"
+  },
+  "node": {
+    "executed": 13,
+    "passed": 13,
+    "skipped": 0
+  },
+  "git_diff_check": "passed",
+  "test_change_summary": {
+    "base_sha": "6d51855e3e1d698558f89b504e2b3782b4085b43",
+    "head_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+    "added": 0,
+    "removed": 0,
+    "modified": 4,
+    "suite": "Browser/HTTPS production",
+    "scenario": [
+      "Legacy artwork upgrade",
+      "Backup replace-all",
+      "Backup keep-newer",
+      "Cancellation of a pending launch superseded by importing another map"
+    ],
+    "reuse_or_new_reason": "Прежние сценарии заставляли отправлять маршрут до постановки и дожидаться ответа, который сам тест удерживал. Сохранены проверки прежних контрактов.",
+    "count_source": "git diff 6d51855..8ddce8c, one existing browser suite covering four distinct scenarios including the two restore variants."
+  },
+  "previous_fault_ref": "agent-work/evidence/HX-BL-081/20261204T162741Z-reviewer-HX-BL-081-legacy-https.json",
+  "release_authorized": false
+}
