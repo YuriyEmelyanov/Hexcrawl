@@ -1,0 +1,28 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "recorded_at": "2026-12-04T20:57:35.736Z",
+  "observed_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+  "head_sha": "215c66cf0cad94c8cf59e057a0c21cdb21dc599c",
+  "report": "Когда нажимаю перегенерировать великое озера, появляется регион с сушей.",
+  "cause": "Great Lake wrote an untyped generation checkpoint. Regeneration treated it as a normal Classic land region.",
+  "baseline": {
+    "browser": "Chromium, production build",
+    "seed": 8,
+    "size": "locality",
+    "result": "After the normal Regenerate region UI command, the exported starting cell no longer had terrainOverride lake."
+  },
+  "fixed_browser": {
+    "result": "passed",
+    "steps": [
+      "Build the Great Lake from seed 8 at 0,0.",
+      "Change the biome selector to Auto.",
+      "Regenerate and inspect the JSON. The anchor and water region are part of the same lake.",
+      "Undo and redo and verify both full exported saves and RNG.",
+      "Regenerate again and verify the lake and new RNG state."
+    ]
+  },
+  "merge_path": "Uses the same generation checkpoint and water-identity confirmation as creation; independent review pending.",
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47423641388",
+  "public_release_authorized": false
+}
