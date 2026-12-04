@@ -29,7 +29,7 @@
   "run_id": "20261204T142638Z-programmer-HX075-names-F1",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "interface_checkpoint_verified",
+  "status": "implemented_waiting_full_ci",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-075",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T142041Z-programmer-HX068-browser-recheck.json",
+  "result_path": "agent-work/results/20261204T142638Z-programmer-HX075-names-F1.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После полного Check c730ebf продолжить F3: связать пригодный берег с чашей, подтвердить отдельные приток и сток на реальной карте и перепроверить закрытый водосбор.",
+  "next_step": "После полного Check PR №534 независимо проверить точный SHA по F1, включая смену авторского имени, Undo/Redo, разные языки, отсутствие чужих изменений и отрицательный сценарий без генератора.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T14:20:40Z",
+      "checked_at": "2026-12-04T14:26:21Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T14:25:48Z",
+      "checked_at": "2026-12-04T14:30:59Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2406,23 +2406,23 @@
   "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
-    "task_id": "HX-BL-068",
+    "task_id": "HX-BL-075",
     "role": "programmer",
-    "scope": "Recover the failed browser test for the exact pushed PR 532 UI checkpoint.",
-    "branch": "agent/hx068-great-lake-f1",
-    "base_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
-    "run_id": "20261204T142041Z-programmer-HX068-browser-recheck",
-    "claim_ref": "agent-work/claims/20261204T142041Z-programmer-HX068-browser-recheck.json",
-    "generation": 2866,
+    "scope": "Implement one-click Classic generated-name reroll across current supported entities.",
+    "branch": "agent/hx075-generated-names-f1",
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "run_id": "20261204T142638Z-programmer-HX075-names-F1",
+    "claim_ref": "agent-work/claims/20261204T142638Z-programmer-HX075-names-F1.json",
+    "generation": 2868,
     "status": "completed_released",
     "execution_running": false,
     "programmer_slot": true,
     "launch_started_at": "2026-12-04T14:05:10Z",
-    "acquired_at": "2026-12-04T14:20:41Z",
-    "heartbeat_at": "2026-12-04T14:20:41Z",
-    "result_ref": "agent-work/results/20261204T142041Z-programmer-HX068-browser-recheck.json",
-    "result_commit": "44cb9943622cabc2fd757382755d081e78f06b8e",
-    "released_at": "2026-12-04T14:25:49Z",
+    "acquired_at": "2026-12-04T14:26:38Z",
+    "heartbeat_at": "2026-12-04T14:26:38Z",
+    "result_ref": "agent-work/results/20261204T142638Z-programmer-HX075-names-F1.json",
+    "result_commit": "e760d43a9cc6eb8367842eff5cdf0e47cafe2e84",
+    "released_at": "2026-12-04T14:31:00Z",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5263,7 +5263,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Implement one-click Classic generated-name reroll across current supported entities.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5930,7 +5930,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T142041Z-programmer-HX068-browser-recheck.json",
+  "result_ref": "agent-work/results/20261204T142638Z-programmer-HX075-names-F1.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7774,7 +7774,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T142041Z-programmer-HX068-browser-recheck-hydrology.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T142638Z-programmer-HX075-names-F1-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13460,7 +13460,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "44cb9943622cabc2fd757382755d081e78f06b8e",
+  "result_commit": "e760d43a9cc6eb8367842eff5cdf0e47cafe2e84",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13609,10 +13609,10 @@
     "handoff_ref": "agent-work/handoffs/2026-11-16-manual-interviewer-biomes-Q02-closure-1794807826291-analyst.json"
   },
   "next_ready_work": {
-    "task_id": "HX-BL-075",
-    "role": "programmer",
-    "next_step": "Реализовать F1 отдельным PR: одно действие «Перебросить имя» для всех зарегистрированных типов Classic, затем доказать единый Undo, двуязычие и сохранность карты.",
-    "handoff_ref": "agent-work/handoffs/20261204T141908Z-analyst-HX075-names-F1-programmer.json"
+    "task_id": "HX-BL-082",
+    "role": "business_analyst",
+    "next_step": "Подготовить чистовую спецификацию даты и времени VTT по TIME-START-Q01–Q04, все A.",
+    "handoff_ref": "agent-work/handoffs/2026-12-04-owner-answers-HX-BL-082-analyst.json"
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16433,7 +16433,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T142638Z-programmer-HX075-names-F1",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19374,22 +19374,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-075",
-    "role": "programmer",
-    "scope": "Implement one-click Classic generated-name reroll across current supported entities.",
-    "branch": "agent/hx075-generated-names-f1",
-    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "run_id": "20261204T142638Z-programmer-HX075-names-F1",
-    "claim_ref": "agent-work/claims/20261204T142638Z-programmer-HX075-names-F1.json",
-    "generation": 2868,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "launch_started_at": "2026-12-04T14:05:10Z",
-    "acquired_at": "2026-12-04T14:26:38Z",
-    "heartbeat_at": "2026-12-04T14:26:38Z"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20959,7 +20944,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2814,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
