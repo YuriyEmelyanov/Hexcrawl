@@ -1,0 +1,53 @@
+{
+  "status": "revision_required",
+  "summary": "Verified two distinct failures on exact PR 536: extension assumption in the generation harness and the outdated allowlist for the intentionally expanded player projection.",
+  "pr": 536,
+  "head_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+  "findings": [
+    {
+      "id": "TIME-F2-CI-IMPORT",
+      "category": "existing test infrastructure regression",
+      "observed": "The Node/generation harness resolves extensionless local imports in App.tsx as .ts and cannot load the new .tsx helper. Node checks and the standard browser run both failed.",
+      "expected": "The added UI compiles through the same App entry point used by existing generation tests, preserving their behavior.",
+      "root_cause": "The test harness rewrites relative App imports to .ts. Moving the small calendar field component into the existing App module avoids changing shared test infrastructure.",
+      "proof": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47390808836/job/145243335734"
+      ]
+    },
+    {
+      "id": "TIME-F2-CI-PLAYER-PROJECTION",
+      "category": "outdated expectation in existing approved player API scenario",
+      "observed": "The editor's normal start now records the default date/time. The guest projection contains calendar as intended but the existing verifyRoom assertion excludes it.",
+      "expected": "The guest view lists the agreed committed calendar field, validated against the master's display or the calendar value that was actually confirmed, and still excludes other protected room fields.",
+      "proof": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47390808836/job/145243336191"
+      ]
+    }
+  ],
+  "check_run_id": 47390808836,
+  "evidence_ref": "agent-work/evidence/HX-BL-082/20261204T175610Z-reviewer-HX-BL-082/ci-failures.json",
+  "handoff_ref": "agent-work/handoffs/20261204T175610Z-reviewer-HX-BL-082-programmer.json",
+  "task_id": "HX-BL-082",
+  "role": "reviewer",
+  "run_id": "20261204T175610Z-reviewer-HX-BL-082",
+  "claim_ref": "agent-work/claims/20261204T175610Z-reviewer-HX-BL-082.json",
+  "claim_generation": 2989,
+  "launch_started_at": "2026-12-04T17:31:48Z",
+  "started_at": "2026-12-04T17:56:10Z",
+  "completed_at": "2026-12-04T17:56:27Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:56:09Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T17:56:25Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
