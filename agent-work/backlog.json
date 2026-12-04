@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T09:08:41Z",
+  "updated_at": "2026-12-04T09:11:25Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7054,19 +7054,19 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T09:08:41Z",
+      "updated_at": "2026-12-04T09:11:25Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "reviewer",
-      "next_step": "Независимо перепроверить HX081-REV-06 на ff2094a и сверить GitHub CI. По итогам подготовить приёмку точной сборки на приватном стенде.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T090058Z-programmer-HX081-route-continuity-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Исправить HX081-REV-06 для маршрута из 11 шагов с последующим одиночным шагом, сохранив результаты 11+2, новый вход, туман и отзыв доступа.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T090058Z-reviewer-HX081-route-continuity-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T090058Z-programmer-HX081-route-continuity.json",
+      "last_result_ref": "agent-work/results/20261204T090058Z-reviewer-HX081-route-continuity.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json"
       ],
@@ -7076,13 +7076,13 @@
       "branch": "agent/hx081-vtt-party-placement",
       "head_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
       "review_ready_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
-      "independent_review_status": "review_ready",
-      "reviewed_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
+      "independent_review_status": "changes_requested",
+      "reviewed_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
       "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/ff2094a/verification.json",
       "review_findings": [
         "HX081-REV-06"
       ],
-      "review_result_ref": "agent-work/evidence/HX-BL-081/e183505/independent/verification.json"
+      "review_result_ref": "agent-work/evidence/HX-BL-081/ff2094a/independent/verification.json"
     },
     {
       "task_id": "HX-BL-082",
