@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-083300-worldbuilding-february-week4",
+  "stage": "reddit_worldbuilding_february_week4",
+  "launch_started_at": "2026-12-04T08:33:00.711375Z",
+  "started_at": "2026-12-04T08:46:22Z",
+  "recorded_at": "2026-12-04T08:54:53Z",
+  "status": "checkpoint_saved",
+  "base_sha": "03e236d038a9f310535fe554d24f22fa12902ca6",
+  "last_successful_step": "Archive window partition verified against raw IDs and screened at pinned registry/evidence versions.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "confirm intervals in both directions",
+    "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-083300-worldbuilding-february-week4-coverage.json"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 12002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Chosen seven-day archive tranche processed. Matter remaining is recorded as exact intervals and the month cursor.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-083300-worldbuilding-february-week4-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-083300-worldbuilding-february-week4.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-083300-worldbuilding-february-week4-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "stats": {
+    "previous_records": 37834,
+    "observed_ids": 11844,
+    "distinct_ids_added": 11844,
+    "records": 49678,
+    "verified_seconds": 2032200,
+    "verified_seconds_added": 531000,
+    "windows_attempted": 168,
+    "windows_closed": 138,
+    "windows_partly_closed": 19,
+    "remaining_intervals": 215,
+    "newly_checked_stage_open_intervals": 41,
+    "text_unavailable_in_replay": 85,
+    "candidates": 101,
+    "supplemental_duplicate_records": 2,
+    "new_ranked_pairs": 0
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-02",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1769945400,
+      "to_epoch_exclusive": 1769947200
+    },
+    "open_intervals": 215,
+    "untraversed_from_epoch": null,
+    "preferred_after_this_stage": "Prioritize the exact February gaps or use the next accessible non-DnD cell when the archive returns repeated errors."
+  },
+  "needs_owner_action": false
+}
