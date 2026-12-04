@@ -253,9 +253,11 @@ async function roomState(request, db, origin) {
           const row = await db.prepare("SELECT revision, json_extract(snapshot, '$.visibilityMode') AS mode, " +
             "json_extract(snapshot, '$.state.confirmedTravel.revision') AS routeId, " +
             "json_extract(snapshot, '$.state.confirmedTravel.throughRevision') AS throughRevision, " +
-            "json_extract(snapshot, '$.state.confirmedTravel.previousRevision') AS previousRevision " +
-            'FROM vtt_rooms WHERE player_path = ?').bind(current.room.playerPath).first();
-          return row && (row.routeId === routeId || row.previousRevision === routeId) &&
+            "(SELECT json_extract(value, '$.throughRevision') " +
+            "FROM json_each(snapshot, '$.state.confirmedTravel.previousRevisions') " +
+            "WHERE json_extract(value, '$.revision') = ?) AS replayThroughRevision " +
+            'FROM vtt_rooms WHERE player_path = ?').bind(routeId, current.room.playerPath).first();
+          return row && (row.routeId === routeId || row.replayThroughRevision !== null) &&
             (row.throughRevision ?? row.routeId) === row.revision ? row : null;
         };
         const project = async (frame, final) => {
@@ -267,7 +269,7 @@ async function roomState(request, db, origin) {
             const useSettled = final && isCurrentRoute;
             const settled = useSettled ? (await access(request, db, false))?.room : null;
             if (useSettled && settled?.state.revision !== current.revision) continue;
-            const revision = isCurrentRoute ? current.revision : current.routeId - 1;
+            const revision = isCurrentRoute ? current.revision : current.replayThroughRevision;
             const result = await guestView(db, settled ?? travelFrameView(frame, isCurrentRoute, current.mode, revision), origin);
             if ((await latest())?.revision === current.revision) return result;
           }

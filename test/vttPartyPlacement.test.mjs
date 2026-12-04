@@ -143,6 +143,20 @@ test('consecutive confirmations keep the earlier arrival and its fog available t
   }
   assert.equal(guestTravelReplay(restored, null), null);
   assert.deepEqual(roomView(restored, false).position, {q:0,r:2});
+  const single = await nextRoom({...prior, state:{...prior.state, proposedRoute:[5]}}, {kind:'confirm', revision:3}, true, service);
+  const singleRestored = restoreRoom(serialiseRoom(single), new Set([icon]));
+  const oldArrival = [...guestTravelReplay(singleRestored, '1').frames].at(-1).room.state;
+  assert.deepEqual(oldArrival.position, {q:1,r:-1});
+  const oneStep = [...guestTravelReplay(singleRestored, String(oldArrival.revision)).frames];
+  assert.deepEqual(oneStep.map(frame => key(frame.room.state.position)), ['1,-1','1,0']);
+  assert.equal(roomView(singleRestored, true).confirmWaitMs, undefined);
+  assert.equal(roomView(singleRestored, true).confirmedTravel, undefined);
+
+  const offeredThird = await nextRoom(singleRestored, {kind:'propose-route', revision:4, route:[5]}, false, service);
+  const third = await nextRoom(offeredThird, {kind:'confirm', revision:5}, true, service);
+  assert.deepEqual(['1','3','5'].map(after => [...guestTravelReplay(third, after).frames].at(-1).room.state.position),
+    [{q:1,r:-1},{q:1,r:0},{q:1,r:1}], 'multiple fast one-step confirmations keep the earlier arrivals in order');
+
   const revoked = await nextRoom(restored, {kind:'close-player-access', expectedPlayerPath:restored.playerPath}, true, service);
   assert.equal(guestTravelReplay(revoked, '1'), null);
 });

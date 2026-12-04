@@ -280,7 +280,7 @@ export function roomView(room, master, linkOrigin) {
     const travel = activeTravel(room);
     const visibility = masterVisibility(room);
     const confirmWaitMs = pendingTravelMs(room);
-    const confirmedTravel = travel && {from:travel.from, steps:travel.steps, revision:travel.revision,
+    const confirmedTravel = travel?.steps.length > 1 && {from:travel.from, steps:travel.steps, revision:travel.revision,
       ...(room.travelMemory && Date.now() - room.travelMemory.startedAt <= travelReplayMs && {
         visibilityFrames: [...travelFrames(room, travel)].map(frame => Object.fromEntries(
           Object.entries(masterVisibility(frame.room)).filter(([k, status]) => status !== visibility[k])))
@@ -527,6 +527,7 @@ export function serialiseRoom(room) {
 
 const memoryGroups = ['cells', 'areas'];
 const travelReplayMs = 10_000;
+const maxPreviousTravels = 4;
 
 function travelMemoryUndo(before, after) {
   return Object.fromEntries(memoryGroups.map(group => {
@@ -546,7 +547,7 @@ export function activeTravel(room) {
 function pendingTravelMs(room) {
   const travel = activeTravel(room);
   const startedAt = room.travelMemory?.startedAt;
-  if (!travel || startedAt === undefined) return 0;
+  if (!travel || travel.steps.length < 2 || startedAt === undefined) return 0;
   // Allow a connected guest to pick up the stream and display its last transition.
   const presentationEnd = startedAt + (travel.steps.length + 2) * travelStepMs;
   return Math.max(0, presentationEnd - Date.now());
@@ -558,15 +559,17 @@ export function guestTravelReplay(room, after, now = Date.now()) {
   const retained = room.travelMemory;
   if (!travel || !retained || Number(after) >= travel.revision || now - retained.startedAt > travelReplayMs) return null;
 
-  const previous = retained.previous;
-  if (previous && Number(after) < previous.travel.revision && now - previous.memory.startedAt <= travelReplayMs) {
-    // Undo the newer route first so none of its sightings leak into the earlier arrival.
-    const priorRoom = rewindTravel(room, travel, retained);
-    priorRoom.state.revision = travel.revision - 1;
-    priorRoom.travelMemory = previous.memory;
-    return {routeId:previous.travel.revision, frames:travelFrames(priorRoom, previous.travel)};
+  let replayRoom = room;
+  let replayTravel = travel;
+  for (const {travel:previous, throughRevision, memory} of retained.previous ?? []) {
+    if (Number(after) >= previous.revision || now - memory.startedAt > travelReplayMs) break;
+    // Rewind newer routes first so their sightings cannot leak into an earlier arrival.
+    replayRoom = rewindTravel(replayRoom, replayTravel, replayRoom.travelMemory);
+    replayRoom.state.revision = throughRevision;
+    replayRoom.travelMemory = memory;
+    replayTravel = previous;
   }
-  return {routeId:travel.revision, frames:travelFrames(room, travel)};
+  return {routeId:replayTravel.revision, frames:travelFrames(replayRoom, replayTravel)};
 }
 
 function rewindTravel(room, travel, retained) {
@@ -656,20 +659,30 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     : routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal]);
   const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
   const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
-  if (action.kind !== 'confirm' || !state.confirmedTravel) return updated;
-  const previousHistory = new Set(room.history);
+  if (action.kind !== 'confirm') return updated;
   const startedAt = Date.now();
   const priorTravel = activeTravel(room);
   const priorMemory = room.travelMemory;
-  const previous = priorTravel && priorMemory && startedAt - priorMemory.startedAt <= travelReplayMs
-    ? {travel:priorTravel, memory:{startedAt:priorMemory.startedAt, undo:priorMemory.undo, newSight:priorMemory.newSight}}
-    : undefined;
-  const confirmedTravel = previous ? {...state.confirmedTravel, previousRevision:priorTravel.revision} : state.confirmedTravel;
+  const previous = [];
+  if (priorTravel && priorMemory && startedAt - priorMemory.startedAt <= travelReplayMs) {
+    const {from, steps, revision} = priorTravel;
+    const {undo, newSight} = priorMemory;
+    previous.push({travel:{from,steps,revision}, throughRevision:room.state.revision,
+      memory:{startedAt:priorMemory.startedAt,undo,newSight}});
+    previous.push(...(priorMemory.previous ?? []).filter(entry => startedAt - entry.memory.startedAt <= travelReplayMs)
+      .slice(0,maxPreviousTravels - 1));
+  }
+  if (!state.confirmedTravel && !previous.length) return updated;
+  const receipt = state.confirmedTravel ?? {from:room.state.position, steps:room.state.proposedRoute ?? [room.state.proposal],
+    revision:state.revision, throughRevision:state.revision};
+  const confirmedTravel = previous.length ? {...receipt, previousRevisions:previous.map(({travel,throughRevision}) =>
+    ({revision:travel.revision, throughRevision}))} : receipt;
+  const previousHistory = new Set(room.history);
   return {...updated, state:{...state, confirmedTravel}, travelMemory:{
-      startedAt, undo:travelMemoryUndo(room.mapMemory, updated.mapMemory),
-      newSight:updated.history.filter(coord => !previousHistory.has(coord)),
-      ...(previous && {previous})
-    }};
+    startedAt, undo:travelMemoryUndo(room.mapMemory, updated.mapMemory),
+    newSight:updated.history.filter(coord => !previousHistory.has(coord)),
+    ...(previous.length && {previous})
+  }};
 }
 
 export function restoreRoom(snapshot, poiPaths) {
@@ -701,7 +714,7 @@ export function restoreRoom(snapshot, poiPaths) {
     .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
   const replay = snapshot.travelMemory;
   const travelMemory = replay && Number.isSafeInteger(replay.startedAt) && replay.undo?.cells && replay.undo?.areas
-    ? replay : undefined;
+    ? {...replay, previous:Array.isArray(replay.previous) ? replay.previous : undefined} : undefined;
   const room = {state, cells, history, notesRoomId, fieldPermissions, ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),

@@ -306,14 +306,16 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         const latest = () => {
           const active = roomAccess(rooms, req.headers, playerOnly)?.room;
           const travel = active && activeTravel(active);
-          return travel && (travel.revision === routeId || travel.previousRevision === routeId) ? active : null;
+          return travel && (travel.revision === routeId || travel.previousRevisions?.some(entry => entry.revision === routeId))
+            ? active : null;
         };
         const project = (frame, final) => {
           const active = latest();
           if (!active) return null;
           const travel = activeTravel(active);
           const current = travel.revision === routeId;
-          const revision = current ? active.state.revision : travel.revision - 1;
+          const revision = current ? active.state.revision
+            : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
           return roomView(final && current ? active
             : travelFrameView(frame, current, active.visibilityMode, revision), false, linkOrigin);
         };
