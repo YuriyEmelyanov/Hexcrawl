@@ -62,7 +62,7 @@
     },
     "http_outcomes": "Guest and invalid/stale commands rejected before RNG, markers moved with weather intact, both backup modes and old field-less saves covered, mode toggles and two rooms remain isolated, no data beyond active value in the guest state or weather in the guest archive.",
     "test_type": "Temporary independent diagnostic, not part of the repository suite",
-    "verdict": "passes WX-F1"
+    "verdict": "WX-F1 core passes; WX-R03 cached editor state requires revision"
   },
   "actual_ui_refs": [
     "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-mobile.jpg",
@@ -84,10 +84,24 @@
     "skipped": 0,
     "review_conclusion": "The three additions cover the distinct room lifecycle/permissions, signed recovery, and RNG boundaries. Reuse existing room fixtures and storage paths, with separate temporary diagnostics."
   },
-  "status": "accepted_exact_sha",
-  "findings": [],
+  "status": "revision_required",
+  "findings": [
+    {
+      "id": "WX-R03-CACHE",
+      "severity": "blocking",
+      "paths": [
+        "src/App.tsx:12408-12409",
+        "src/App.tsx:12554-12561",
+        "src/App.tsx:13070-13071"
+      ],
+      "expected": "Both cached baseline and recovered authoritative room snapshot retain the last confirmed weather. Offline mode disables commands and shows the retained weather.",
+      "actual": "The pending map edit baseline and the recovery callback rebuild the snapshot without weather. The confirmed-cache revision gate then skips a normal same-revision refresh. Offline reopen can look as if weather was never set even though the service still holds it.",
+      "reproduction": "Choose rain. Rotate the editor map in a running room. Interrupt the edit before the client sees its response, then interrupt connectivity during recovery or reopen offline after recovering the applied edit. Inspect the read-only weather controls.",
+      "technical_evidence": "Independent source inspection and server/worker checks passed. The identified client-side omission is in both reconstruction paths."
+    }
+  ],
   "limitations": [
-    "Managed private stand awaits its slot. Weather release is standalone at the accepted base. If combined later with PR 533, must verify replay through weather changes."
+    "Private deployment awaits fix and repeated review. No loss in authoritative room or backup was found."
   ],
   "score_assessment_ref": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/score-assessment.json",
   "release_authorized": false
