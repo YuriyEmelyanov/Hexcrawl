@@ -1,0 +1,44 @@
+{
+  "run_id": "2026-12-04-142729-worldbuilding-august",
+  "comparison_dataset": "Archived July 15–31 r/worldbuilding comments, 408 windows, 33,951 record IDs.",
+  "comparison_results": [
+    {
+      "script": "screen_fast.py",
+      "wall_seconds": 8.271699387998524,
+      "validation": {
+        "candidates": {
+          "exact": true,
+          "baseline_rows": 190,
+          "new_rows": 190
+        },
+        "scan": {
+          "exact": true,
+          "baseline_rows": 408,
+          "new_rows": 408
+        }
+      }
+    },
+    {
+      "script": "screen.py",
+      "wall_seconds": 53.37821171700125,
+      "validation": {
+        "candidates": {
+          "exact": true,
+          "baseline_rows": 190,
+          "new_rows": 190
+        },
+        "scan": {
+          "exact": true,
+          "baseline_rows": 408,
+          "new_rows": 408
+        }
+      }
+    }
+  ],
+  "dictionary_pattern_checks": {
+    "terms": 896,
+    "constructed_cases": 4480,
+    "identical": true
+  },
+  "result_limit": "This benchmark measures screening time, excluding network retrieval and manual review."
+}
