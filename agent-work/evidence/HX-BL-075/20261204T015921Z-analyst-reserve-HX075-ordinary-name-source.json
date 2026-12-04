@@ -1,0 +1,61 @@
+{
+  "task_id": "HX-BL-075",
+  "method": "Read-only source and two calls to the existing pure name generator. No reroll implementation, browser tests, or writes to a map.",
+  "main_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "source": [
+    {
+      "path": "src/toponyms.ts",
+      "sha": "d748053073e663d10589d1279e6027e9a9982a07",
+      "lines": [
+        31,
+        100
+      ]
+    },
+    {
+      "path": "src/toponymModels/types.ts",
+      "sha": "083f25f4ccda1b4fb955dbc1317a211507aef5b2",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "path": "src/App.tsx",
+      "sha": "7ebfd4d465345d6a0fc509fedc62022a4051c8c2",
+      "lines": [
+        3458,
+        18445
+      ]
+    }
+  ],
+  "name_data": {
+    "seed": 2246822465,
+    "registryKeys": [
+      "settlement:1:0,0"
+    ],
+    "ordinaryName": null,
+    "sameRegistry": true,
+    "examples": [
+      {
+        "en": "Oostveen",
+        "ru": "Остфен",
+        "kind": "region",
+        "model": "germanic",
+        "revision": 1
+      },
+      {
+        "en": "Zandlo",
+        "ru": "Зандло",
+        "kind": "forest",
+        "model": "germanic",
+        "revision": 1
+      }
+    ]
+  },
+  "ordinary_point": {
+    "key": "poi:2:0,2",
+    "kind": "cursed_place"
+  },
+  "acceptance": "RER-NAME-RSV-AC07",
+  "score_delta": 0
+}
