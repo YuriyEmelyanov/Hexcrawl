@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-04T11:01:51Z",
+  "task_ids": [
+    "HX-BL-070",
+    "HX-BL-071"
+  ],
+  "pr": 529,
+  "covered_pr": 530,
+  "accepted_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "tree_sha": "c28c65b32b6fd0f28e86535c61c69bcfc659494e",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "acceptance_ref": "agent-work/results/20261204T104916Z-reviewer-HX070-HX071-b5035f9.json",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
+  "decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
+  "site": {
+    "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "slug": "hexcrawl-vtt-pilot-522",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "visibility": "custom",
+    "owner_only_verified": true,
+    "latest_version_number": 2,
+    "deployed_version": 3,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_cbc2c8e40c488191bd22e1b36ec21a23",
+    "deployment_id": "appgdep_6b129ce536488191817ac52c86b30a77",
+    "status": "succeeded",
+    "live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "source_commit_sha": "2a546fcc61f581d07936c6ff52b522234de94131"
+  },
+  "previous_site_source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
+  "source_equivalence": {
+    "tracked_file_differences": [
+      ".openai/hosting.json"
+    ],
+    "preserved_pilot_manifest": true,
+    "d1_binding": "DB",
+    "r2": null,
+    "archives_sha256": "8e1dc5b21995d0d0c1727fa110d05a17bb00d701243d77d54a779aaba191ac01",
+    "artifacts_sha256": {
+      "dist/client/index.html": "8a4abd7249f8b64f7a11292d71d0e9ccda7cedc7c9a0163818a61a0ec2a2a6f1",
+      "dist/client/assets/index-Cw9FmWGv.js": "c2256bb1490e334523b8e5ca7a9026c4b216cd8aeb5579a9e0c9d3cb7fe50663",
+      "dist/client/assets/index-BQhMCFwm.css": "43d7209269687d7f34b759d5ea5e058ca90b82dc2cdee62c0f2293a97cb145cf",
+      "dist/server/index.js": "31e601292fe47f076f533a28490bdeb8d755619c3345efe075bdef745c594686"
+    }
+  },
+  "https_verification": {
+    "unauthenticated_root_status": 401,
+    "authorized": [
+      {
+        "path": "/",
+        "http": 200,
+        "sha256": "61b151374e3c0f5be8af6aa84dffd448cf77e4461c9c5dcad1d33b31c05d00a4",
+        "match": false
+      },
+      {
+        "path": "/assets/index-Cw9FmWGv.js",
+        "http": 200,
+        "sha256": "c2256bb1490e334523b8e5ca7a9026c4b216cd8aeb5579a9e0c9d3cb7fe50663",
+        "match": true
+      },
+      {
+        "path": "/assets/index-BQhMCFwm.css",
+        "http": 200,
+        "sha256": "43d7209269687d7f34b759d5ea5e058ca90b82dc2cdee62c0f2293a97cb145cf",
+        "match": true
+      },
+      {
+        "path": "/master",
+        "http": 200,
+        "match": true
+      },
+      {
+        "path": "/state",
+        "http": 404,
+        "match": true,
+        "storage_response": "no room session"
+      }
+    ],
+    "html_shell_diff": [
+      {
+        "path": "/",
+        "sha256": "bdccdb954757baae40ba82c46cbc00c6dd9a6329c7c4bdc0bbec4967fa0d499c",
+        "changes": [
+          {
+            "kind": "replace",
+            "local_lines": [
+              30,
+              31
+            ],
+            "live_lines": [
+              30,
+              31
+            ],
+            "tags": [
+              "script",
+              "script",
+              "body"
+            ],
+            "platform_markers": []
+          }
+        ],
+        "app_script": true,
+        "app_css": true,
+        "app_root": true,
+        "local_html_present": false
+      },
+      {
+        "path": "/index.html",
+        "sha256": "d6d1dd5fab055ef795ac32db26cf78858ee807c4f3f3551b531cde004c377df5",
+        "changes": [
+          {
+            "kind": "replace",
+            "local_lines": [
+              30,
+              31
+            ],
+            "live_lines": [
+              30,
+              31
+            ],
+            "tags": [
+              "script",
+              "script",
+              "body"
+            ],
+            "platform_markers": []
+          }
+        ],
+        "app_script": true,
+        "app_css": true,
+        "app_root": true,
+        "local_html_present": false
+      }
+    ],
+    "limits": "Platform injects a trailing script into live HTML. The expected app HTML content, asset links and app root are present, and JS/CSS hashes match exactly. Live tests only read; browser and room lifecycle are covered by exact head CI. The owner performs personal acceptance on the stand."
+  },
+  "private_acceptance_scenarios": [
+    {
+      "fixture": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b5035f9f2e567a9669b72bc29e37277a1606322f/test/fixtures/classic-six-regions-seed42.json",
+      "steps": "На карте Classic выберите «Материк», добавьте регионы в -1,0 и 1,3. При первом ходе река №1 сохраняет устье, после второго продолжается. Перегенерируйте последний регион, проверьте отмену и повторное открытие карты."
+    },
+    {
+      "fixture": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b5035f9f2e567a9669b72bc29e37277a1606322f/test/fixtures/classic-six-regions-seed42.json",
+      "steps": "Откройте исходную карту заново, выберите «Местность» и «Авто», добавьте регион в 4,-6. Река проходит через существующее озеро. Проверьте открытие карты в режиме игрока VTT."
+    },
+    {
+      "fixture": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b5035f9f2e567a9669b72bc29e37277a1606322f/test/fixtures/sea-pocket-map.json",
+      "steps": "Для добавления материка в 3,-3 проверьте успешный ход на исходной карте и отказ после установки заметки на 3,-5. Экспортируйте и повторно откройте полученную карту."
+    }
+  ],
+  "public_publication_authorized": false,
+  "published_to_production": false
+}
