@@ -1,3 +1,4 @@
+import {formatVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
@@ -214,7 +215,14 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.deepEqual(Object.keys(before).sort(), ['calendar', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    const calendar = readVttCalendar(before.calendar);
+    assert.equal(calendar?.mode, 'date-time');
+    assert.match(calendar.time, /:00$/);
+    assert.deepEqual((await snapshotMaster()).calendar, calendar);
+    for (const page of pages) {
+      assert.equal((await page.locator('[data-vtt-calendar]').textContent()).trim(), formatVttCalendar(calendar));
+    }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
     assert.equal(before.mapMode, mode);
