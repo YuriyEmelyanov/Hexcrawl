@@ -1,0 +1,45 @@
+{
+  "status": "checkpoint_awaiting_ci",
+  "summary": "Confirmed weather is retained in both pre-commit and post-commit edit-loss paths. Chromium reproduced the old defect and passed with both paths fixed.",
+  "pr": 535,
+  "head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
+  "evidence_ref": "agent-work/evidence/HX-BL-083/8bcc520/offline-cache.json",
+  "test_change_summary": {
+    "base_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+    "head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node VTT; temporary Chromium diagnostics kept separate",
+    "scenario": "Both interrupted map-edit cache recovery paths previously failed; both retain the last confirmed weather now",
+    "reuse_or_new_reason": "Reuse the verifier's two focused reproduction scripts and adapt the assertions after the fix",
+    "count_source": "Git diff contains App.tsx and vttMapCache.ts only",
+    "executed": 28,
+    "passed": 28,
+    "skipped": 0
+  },
+  "handoff_ref": "agent-work/handoffs/20261204T175343Z-programmer-HX-BL-083-reviewer.json",
+  "task_id": "HX-BL-083",
+  "role": "programmer",
+  "run_id": "20261204T175343Z-programmer-HX-BL-083",
+  "claim_ref": "agent-work/claims/20261204T175343Z-programmer-HX-BL-083.json",
+  "claim_generation": 2987,
+  "launch_started_at": "2026-12-04T17:31:48Z",
+  "started_at": "2026-12-04T17:53:43Z",
+  "completed_at": "2026-12-04T17:55:26Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:53:41Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T17:55:24Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
