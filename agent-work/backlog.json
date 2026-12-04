@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T05:38:08Z",
+  "updated_at": "2026-12-04T05:48:36Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7021,7 +7021,7 @@
     {
       "task_id": "HX-BL-081",
       "title": "VTT · Выбор стартового гекса и перенос отряда мастером",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json"
@@ -7033,27 +7033,35 @@
       ],
       "requirements": [
         "При запуске новой VTT-комнаты мастер явно выбирает, с какого гекса начнёт отряд.",
-        "Мастер может перенести отряд напрямую на любой существующий гекс карты, в том числе несоседний."
+        "Мастер может перенести отряд напрямую на любой существующий гекс карты, в том числе несоседний.",
+        "Перенос сохраняет туман между позициями и применяет текущий режим видимости на месте прибытия.",
+        "При обычном подтверждённом движении по нескольким гексам маркер последовательно проходит каждый шаг маршрута."
       ],
       "acceptance_outline": [
         "Новая комната требует явного выбора стартового гекса. Существующая открывается на сохранённой позиции.",
         "Мастер переносит отряд на несоседний созданный гекс суши или воды. У гостей меняется положение, карта и прошлые открытия сохраняются.",
-        "Игрок не может перенести отряд. Отмена, отсутствующий гекс и устаревший запрос не меняют игру."
+        "Игрок не может перенести отряд. Отмена, отсутствующий гекс и устаревший запрос не меняют игру.",
+        "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T05:38:08Z",
+      "updated_at": "2026-12-04T05:48:36Z",
       "start_authorized": true,
-      "implementation_authorized": false,
+      "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
-      "ready_for_development": false,
-      "next_role": "owner",
-      "next_step": "Ответить на VTT-POS-Q01 о видимости в месте переноса; аналитик готовит чистовую спецификацию и показывает предложенный вид на ПК и телефоне.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T053549Z-analyst-HX081-vtt-party-placement-owner.json",
+      "ready_for_development": true,
+      "next_role": "programmer",
+      "next_step": "Реализовать явный старт, перенос мастером и последовательное движение маркера по уже подтверждённому маршруту. Проверить на Classic в обоих режимах видимости и в двух гостевых клиентах.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T054605Z-analyst-HX081-placement-route-F1-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T053549Z-analyst-HX081-vtt-party-placement.json"
+      "last_result_ref": "agent-work/results/20261204T054605Z-analyst-HX081-placement-route-F1.json",
+      "scope_decision_refs": [
+        "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json"
+      ],
+      "final_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+      "final_spec_version": "F1"
     }
   ],
   "retired_pr_packages": {
