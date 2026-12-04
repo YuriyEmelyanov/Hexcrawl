@@ -1,0 +1,91 @@
+{
+  "status": "changes_requested",
+  "pr": 533,
+  "branch": "agent/hx081-vtt-party-placement",
+  "reviewed_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "spec_version": "F1",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/independent/verification.json",
+  "evidence_commit": "2046acacc59ee5b9cadac4c2ec3c94100ee273ab",
+  "verified_prior_findings": [
+    "HX081-REV-01",
+    "HX081-REV-02",
+    "HX081-REV-03"
+  ],
+  "new_findings": [
+    "HX081-REV-04",
+    "HX081-REV-05"
+  ],
+  "score_assessment": {
+    "status": "insufficient_evidence_for_award",
+    "version": "1.3-rc8",
+    "sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+    "method": "Scope against F1, exact-SHA cross-client evidence and accepted score ledger. No grade transition supported before corrections.",
+    "criteria": [
+      {
+        "id": "S02-C05",
+        "level": "L1",
+        "scope": "Общий валидатор мира",
+        "before": 7.407407407407407,
+        "after": 7.407407407407407,
+        "delta": 0,
+        "status": "score-neutral",
+        "baseline": "agent-work/evidence/HX-BL-073/release-b1b8c1b/score-assessment.json"
+      },
+      {
+        "id": "S04-C03",
+        "level": "L2",
+        "scope": "Игровые слои и визуальные представления",
+        "before": null,
+        "after": null,
+        "delta": 0,
+        "status": "preliminary_no_award",
+        "not_counted_reason": "POS-R04 / POS-AC04 блокируют приёмку, L2 пока без суммарного балла."
+      }
+    ],
+    "publication": false
+  },
+  "result": "Короткий маршрут, запуск и сохранность комнаты проверены. Два сценария независимо воспроизведены: ранний туман на длинном маршруте и потеря промежуточных шагов после нового предложения.",
+  "next_role": "programmer",
+  "next_step": "Устранить HX081-REV-04 и HX081-REV-05 в PR №533: сохранять туман отображаемого шага при смене режима после 10 секунд и закончить показ уже подтверждённого маршрута при новом неподтверждённом предложении. Проверить оба сценария у мастера и гостей, затем передать точный новый SHA на независимую проверку.",
+  "next_handoff_ref": "agent-work/handoffs/20261204T065955Z-reviewer-HX081-PR533-recheck-programmer.json",
+  "handoff_commit": "2bc66350ca71a76bb5ce34ffe2ac81c57f5dada1",
+  "next_stage_wait": "insufficient_stage_start_time",
+  "remaining_ms_at_selection": 1405000,
+  "schedule_observation": {
+    "status": "enabled_hourly",
+    "expected_slot": "2026-12-04T07:00:00Z",
+    "observed_start": "2026-12-04T06:59:13.075241Z",
+    "cause": null
+  },
+  "publication_authorized": false,
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "role": "reviewer",
+  "stage_id": "VTT-PARTY-PLACEMENT-INDEPENDENT-RECHECK",
+  "run_id": "20261204T065955Z-reviewer-HX081-PR533-recheck",
+  "launch_started_at": "2026-12-04T06:29:01Z",
+  "started_at": "2026-12-04T06:59:55Z",
+  "completed_at": "2026-12-04T07:05:39Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T06:29:08Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "stage_start": {
+      "checked_at": "2026-12-04T06:59:53Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-04T07:05:37Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
