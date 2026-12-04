@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261204T112702Z-reviewer-HX070-river-names",
+  "run_id": "20261204T114434Z-programmer-HX070-HX071-private-6fd4e35",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "technical_acceptance_completed_private_stand_ready",
+  "status": "private_stand_deployed_verified",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,18 +58,18 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
-  "next_role": "programmer",
+  "current_role": "programmer",
+  "next_role": "owner",
   "current_task_id": "HX-BL-070",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T112702Z-reviewer-HX070-river-names.json",
+  "result_path": "agent-work/results/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Обновить согласованный приватный VTT-стенд PR522 до проверенного 6fd4e35, сверить опубликованные файлы и предъявить владельцу удаление последнего региона без лишнего окна.",
+  "next_step": "Владелец проверяет на приватном стенде 6fd4e35 удаление последнего региона без окна и возврат карты через Undo, затем принимает пакет PR №529/530 и отдельно разрешает публичный выпуск.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
-  "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-delete-confirmation-review.json",
+  "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-private-pilot/deployment.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 529,
   "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
@@ -172,12 +172,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T11:27:03Z",
+      "checked_at": "2026-12-04T11:44:21Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T11:40:48Z",
+      "checked_at": "2026-12-04T11:46:59Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2418,23 +2418,24 @@
   "completed_claim": {
     "task_id": "HX-BL-070",
     "linked_task_id": "HX-BL-071",
-    "role": "reviewer",
-    "run_id": "20261204T112702Z-reviewer-HX070-river-names",
-    "claim_ref": "agent-work/claims/20261204T112702Z-reviewer-HX070-river-names.json",
+    "role": "programmer",
+    "run_id": "20261204T114434Z-programmer-HX070-HX071-private-6fd4e35",
+    "claim_ref": "agent-work/claims/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35.json",
     "branch": "agent/hx070-classic-region-core-f1",
     "base_sha": "33200307dc420073663916f02db59dd684916fb8",
     "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
-    "scope": "Independently accept exact private-stand rollback and author-data corrections after full CI.",
-    "launch_started_at": "2026-12-04T11:10:48Z",
-    "acquired_at": "2026-12-04T11:27:02Z",
-    "heartbeat_at": "2026-12-04T11:27:02Z",
-    "generation": 2803,
+    "prior_handoff": "agent-work/handoffs/20261204T112702Z-reviewer-HX070-river-names-programmer.json",
+    "scope": "Deploy reviewed 6fd4e35 to the owner-approved private VTT stand #522 and verify its live assets.",
+    "launch_started_at": "2026-12-04T11:44:13Z",
+    "acquired_at": "2026-12-04T11:44:34Z",
+    "heartbeat_at": "2026-12-04T11:44:34Z",
+    "generation": 2808,
     "status": "completed_released",
     "execution_running": false,
-    "programmer_slot": false,
-    "released_at": "2026-12-04T11:40:49Z",
-    "result_ref": "agent-work/results/20261204T112702Z-reviewer-HX070-river-names.json",
-    "result_commit": "1f13ab01bd1eee159ba65d31f2b03b8c780f4dc1",
+    "programmer_slot": true,
+    "released_at": "2026-12-04T11:47:00Z",
+    "result_ref": "agent-work/results/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35.json",
+    "result_commit": "a439c330f7abbba164180d09138f67b6e04d99c6",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5275,7 +5276,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Deploy reviewed 6fd4e35 to the owner-approved private VTT stand #522 and verify its live assets.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5942,7 +5943,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T112702Z-reviewer-HX070-river-names.json",
+  "result_ref": "agent-work/results/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7786,7 +7787,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T112702Z-reviewer-HX070-river-names-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35-owner.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13472,7 +13473,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "1f13ab01bd1eee159ba65d31f2b03b8c780f4dc1",
+  "result_commit": "a439c330f7abbba164180d09138f67b6e04d99c6",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13620,19 +13621,7 @@
     "next_role": "business-analyst",
     "handoff_ref": "agent-work/handoffs/2026-11-16-manual-interviewer-biomes-Q02-closure-1794807826291-analyst.json"
   },
-  "next_ready_work": {
-    "task_id": "HX-BL-070",
-    "role": "programmer",
-    "pr": 529,
-    "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
-    "handoff_ref": "agent-work/handoffs/20261204T112702Z-reviewer-HX070-river-names-programmer.json",
-    "time_gate": {
-      "checked_at": "2026-12-04T11:41:11Z",
-      "remaining_ms": 1777000,
-      "required_more_than_minutes": 30,
-      "outcome": "deferred_insufficient_time"
-    }
-  },
+  "next_ready_work": null,
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
     "task_id": "HX-BL-021",
@@ -16452,7 +16441,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T114434Z-programmer-HX070-HX071-private-6fd4e35",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19393,25 +19382,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-070",
-    "linked_task_id": "HX-BL-071",
-    "role": "programmer",
-    "run_id": "20261204T114434Z-programmer-HX070-HX071-private-6fd4e35",
-    "claim_ref": "agent-work/claims/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35.json",
-    "branch": "agent/hx070-classic-region-core-f1",
-    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
-    "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
-    "prior_handoff": "agent-work/handoffs/20261204T112702Z-reviewer-HX070-river-names-programmer.json",
-    "scope": "Deploy reviewed 6fd4e35 to the owner-approved private VTT stand #522 and verify its live assets.",
-    "launch_started_at": "2026-12-04T11:44:13Z",
-    "acquired_at": "2026-12-04T11:44:34Z",
-    "heartbeat_at": "2026-12-04T11:44:34Z",
-    "generation": 2808,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20981,7 +20952,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2808,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -24535,13 +24506,15 @@
     "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
     "visibility": "custom",
     "owner_only_verified": true,
-    "latest_version_number": 2,
-    "deployed_version": 3,
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_cbc2c8e40c488191bd22e1b36ec21a23",
-    "deployment_id": "appgdep_6b129ce536488191817ac52c86b30a77",
+    "latest_version_number": 4,
+    "deployed_version": 4,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_a6a845f83c50819198bcce6eaea6516d",
+    "deployment_id": "appgdep_6b12a7e41fac8191b9dd5049138b2712",
     "status": "succeeded",
     "live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "source_commit_sha": "2a546fcc61f581d07936c6ff52b522234de94131"
+    "source_commit_sha": "c48e961e143bcff386ed45536a0e63aa87fd4cb8",
+    "version": 3,
+    "privateOnly": true
   },
-  "private_stand_live_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f"
+  "private_stand_live_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52"
 }
