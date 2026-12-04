@@ -4,7 +4,7 @@
   "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
   "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
   "head_tree_sha": "bc93d1efc43007003b8695500805d4b47853ed22",
-  "status": "independent_checks_in_progress",
+  "status": "accepted_for_owner_private_stand",
   "independent_reviewer": "review532click",
   "fresh_checkout_build_passed": true,
   "official_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47443844888",
@@ -35,7 +35,21 @@
       "refuses_and_preserves_map_and_rng": true,
       "undo_then_regenerate": true
     },
-    "page_errors": []
+    "page_errors": [],
+    "regeneration": {
+      "seed": 8,
+      "desktop_native_click": true,
+      "mobile_native_tap_width": 390,
+      "water_counts": [
+        6,
+        10,
+        7
+      ],
+      "retained_coast": true,
+      "three_existing_coast_options": true,
+      "exported_map_and_rng_undo_redo_exact": true
+    },
+    "diff_check_passed": true
   },
   "test_change_summary": {
     "base_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
@@ -61,5 +75,11 @@
       }
     ]
   },
-  "programmer_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T230432Z-programmer-HX-BL-068/verification.json"
+  "programmer_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T230432Z-programmer-HX-BL-068/verification.json",
+  "limits": [
+    "Первый браузерный CI на этом SHA сообщил RIV-011 в обычной генерации, до сценария Великого озера. Seed в журнале отсутствует. Полный повтор и локальные сравнения прошли. Прямая связь с изменениями не установлена, исходная причина не выяснена.",
+    "Нативный клик, касание и время переноса подсказки дополнительно проверены в браузере. Постоянный smoke использует dispatchEvent.",
+    "Техническая приёмка точного SHA. Личная приёмка на приватном стенде и публичный выпуск остаются отдельными этапами."
+  ],
+  "subagent_completed_at": "2026-12-04T23:32:31Z"
 }
