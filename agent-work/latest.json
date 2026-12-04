@@ -23381,7 +23381,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-04T08:01:57.668Z",
-    "updated_at": "2026-12-04T08:22:58.226Z",
+    "updated_at": "2026-12-04T08:28:39.545Z",
     "stages": [
       {
         "task_id": "HX-BL-081",
@@ -23389,13 +23389,20 @@
         "status": "review_ready",
         "result_ref": "agent-work/results/20261204T080303Z-programmer-HX081-route-continuity.json",
         "result_commit": "5ed8f83953c1cf23da22cd5ccab290d4c18fa21f"
+      },
+      {
+        "task_id": "HX-BL-081",
+        "role": "reviewer",
+        "status": "changes_requested",
+        "result_ref": "agent-work/results/20261204T082337Z-reviewer-HX081-recheck-route-continuity.json",
+        "result_commit": "5b2577c0de1a3441af37e2e3f51bda0d583816fb"
       }
     ],
     "next": {
       "task_id": "HX-BL-081",
-      "role": "reviewer",
-      "step": "Независимо сверить PR №533 на 6489c1b, повторить длинный маршрут со сменой видимости и новый неподтверждённый маршрут в ходе принятого, проверить завершение Check на точном SHA.",
-      "handoff_ref": "agent-work/handoffs/20261204T080303Z-programmer-HX081-route-continuity-reviewer.json"
+      "role": "programmer",
+      "step": "Устранить HX081-REV-06: второй обычный ход, предложенный во время показа первого, не должен обрывать принятый маршрут. Воспроизвести через штатное подтверждение у мастера и проверить промежуточные гексы у мастера и двух гостей.",
+      "handoff_ref": "agent-work/handoffs/20261204T082337Z-reviewer-HX081-recheck-route-continuity-programmer.json"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -24280,12 +24287,12 @@
   "vtt_party_placement": {
     "schema_version": 1,
     "task_id": "HX-BL-081",
-    "role": "programmer",
-    "stage_id": "VTT-PARTY-PLAYBACK-CONTINUITY",
-    "run_id": "20261204T080303Z-programmer-HX081-route-continuity",
+    "role": "reviewer",
+    "stage_id": "RECHECK-ROUTE-CONTINUITY",
+    "run_id": "20261204T082337Z-reviewer-HX081-recheck-route-continuity",
     "launch_started_at": "2026-12-04T08:01:57.668Z",
-    "started_at": "2026-12-04T08:03:03.721Z",
-    "completed_at": "2026-12-04T08:22:58.226Z",
+    "started_at": "2026-12-04T08:23:37.772Z",
+    "completed_at": "2026-12-04T08:28:39.545Z",
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
@@ -24293,44 +24300,73 @@
         "is_enabled": true
       },
       "stage_start": {
-        "checked_at": "2026-12-04T08:01:57.668Z",
+        "checked_at": "2026-12-04T08:23:37.772Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-04T08:22:58.226Z",
+        "checked_at": "2026-12-04T08:28:39.545Z",
         "is_enabled": true
       },
       "restoration_performed": false,
       "errors": []
     },
-    "status": "review_ready",
+    "status": "changes_requested",
     "pr": 533,
-    "head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
-    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
     "branch": "agent/hx081-vtt-party-placement",
+    "reviewed_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
     "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
-    "spec_version": "F1",
-    "evidence_ref": "agent-work/evidence/HX-BL-081/6489c1b/verification.json",
-    "evidence_commit": "a5bc6a15b6329d780117b03628ba5355649029cc",
-    "result": "Покадровая видимость сохраняется до прибытия после поздней смены режима. Новое предложение не прерывает ранее подтверждённый маршрут у мастера и двух гостей.",
-    "addressed_findings": [
+    "verified_prior_findings": [
       "HX081-REV-04",
       "HX081-REV-05"
     ],
-    "checks": {
-      "browser_ci": "success",
-      "world_random_ci": "success",
-      "check_ci": "in_progress",
-      "node_scoped": 23,
-      "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47294710476"
+    "new_findings": [
+      "HX081-REV-06"
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-081/6489c1b/independent/verification.json",
+    "evidence_commit": "bcaded9b7d614c09f2b3f44aaa31fa1bbf0cc345",
+    "score_assessment": {
+      "status": "insufficient_evidence_for_award",
+      "version": "1.3-rc8",
+      "head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+      "criteria": [
+        {
+          "id": "S02-C05",
+          "level": "L1",
+          "before": 7.407407407407407,
+          "after": 7.407407407407407,
+          "delta": 0,
+          "status": "score-neutral"
+        },
+        {
+          "id": "S04-C03",
+          "level": "L2",
+          "before": null,
+          "after": null,
+          "delta": 0,
+          "status": "preliminary_no_award",
+          "reason": "POS-R04 and POS-AC04 remain blocked by two accepted moves overlapping."
+        }
+      ]
     },
-    "next_role": "reviewer",
-    "next_step": "Независимо сверить PR №533 на 6489c1b, повторить длинный маршрут со сменой видимости и новый неподтверждённый маршрут в ходе принятого, проверить завершение Check на точном SHA.",
-    "next_handoff_ref": "agent-work/handoffs/20261204T080303Z-programmer-HX081-route-continuity-reviewer.json",
-    "handoff_commit": "881e358e078379781c32327717776f5e645a1322",
+    "checks": {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47294710476",
+      "node": [
+        "2026-12-04T08:25:47.6210550Z ℹ tests 509",
+        "2026-12-04T08:25:47.6211315Z ℹ pass 509",
+        "2026-12-04T08:25:47.6211673Z ℹ fail 0"
+      ],
+      "check": "success",
+      "browser": "success",
+      "world_random": "success"
+    },
+    "next_role": "programmer",
+    "next_step": "Устранить HX081-REV-06: второй обычный ход, предложенный во время показа первого, не должен обрывать принятый маршрут. Воспроизвести через штатное подтверждение у мастера и проверить промежуточные гексы у мастера и двух гостей.",
+    "next_handoff_ref": "agent-work/handoffs/20261204T082337Z-reviewer-HX081-recheck-route-continuity-programmer.json",
+    "handoff_commit": "6978e15abfbb9b665f45058589ecda9371d39377",
     "publication_authorized": false,
-    "result_ref": "agent-work/results/20261204T080303Z-programmer-HX081-route-continuity.json",
-    "result_commit": "5ed8f83953c1cf23da22cd5ccab290d4c18fa21f"
+    "result_ref": "agent-work/results/20261204T082337Z-reviewer-HX081-recheck-route-continuity.json",
+    "result_commit": "5b2577c0de1a3441af37e2e3f51bda0d583816fb"
   },
   "last_manual_vtt_analysis": {
     "started_at": "2026-12-04T05:31:07Z",
@@ -24393,24 +24429,5 @@
         "is_enabled": true
       }
     }
-  },
-  "current_dispatch_claim": {
-    "task_id": "HX-BL-081",
-    "role": "reviewer",
-    "stage": "RECHECK-ROUTE-CONTINUITY",
-    "run_id": "20261204T082337Z-reviewer-HX081-recheck-route-continuity",
-    "claim_ref": "agent-work/claims/20261204T082337Z-reviewer-HX081-recheck-route-continuity.json",
-    "branch": "agent/hx081-vtt-party-placement",
-    "base_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
-    "head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
-    "launch_started_at": "2026-12-04T08:01:57.668Z",
-    "acquired_at": "2026-12-04T08:23:37.772Z",
-    "heartbeat_at": "2026-12-04T08:23:37.772Z",
-    "generation": 2715,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "scope": "Независимо перепроверить HX081-REV-04–05 и связанные сценарии VTT на точном новом SHA.",
-    "result_ref": "agent-work/results/20261204T082337Z-reviewer-HX081-recheck-route-continuity.json"
   }
 }
