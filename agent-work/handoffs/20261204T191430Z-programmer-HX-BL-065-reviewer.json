@@ -1,0 +1,51 @@
+{
+  "task_id": "HX-BL-065",
+  "role": "reviewer",
+  "stage": "independent_acceptance",
+  "pr": 537,
+  "branch": "agent/hx065-classic-automatic-delta",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+  "tree_sha": "1164b43636d781460662b4160bf94e8a71857ea7",
+  "spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-F1.md",
+  "spec_version": "F1",
+  "scope": "Classic ordinary coastal construction (5–6 miles) with separate automatic mouth through at most three edges; old delta imports",
+  "acceptance_ids": [
+    "DELTA-AUTO-AC01",
+    "DELTA-AUTO-AC02",
+    "DELTA-AUTO-AC03",
+    "DELTA-AUTO-AC04",
+    "DELTA-AUTO-AC05"
+  ],
+  "review_precondition": {
+    "workflow_name": "Check",
+    "run_id": 47407666435,
+    "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+    "required_jobs": [
+      "check",
+      "browser",
+      "world-random"
+    ],
+    "required_conclusion": "success"
+  },
+  "local_checks": {
+    "build": "passed",
+    "node_adjacent": "30 passed",
+    "chromium_generation_smoke": "18 normal candidate clicks, JSON and history passed",
+    "actual_delta_map_before_after": "seed 2 and seed 109, watched physical mouths in saved JSON and exported PNG"
+  },
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/verification.json",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/regressions.json",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/before.json",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/after.json",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/before.png",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/after.png",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/three.json",
+    "agent-work/evidence/HX-BL-065/20261204T191430Z-programmer-HX-BL-065/three.png"
+  ],
+  "reproduction": "Classic 5–6 mi with a fresh map, Big region, Coast, first click 0,0. Seed 2 yields a 2-edge arm, seed 109 yields 3. Compare baseline at seed 2; import in a blank session and undo/redo.",
+  "visual_show_pending": true,
+  "release_authorized": false,
+  "post_review": "Queue the exact successfully reviewed package for owner acceptance on the shared private stand. Public delivery has its own gate."
+}
