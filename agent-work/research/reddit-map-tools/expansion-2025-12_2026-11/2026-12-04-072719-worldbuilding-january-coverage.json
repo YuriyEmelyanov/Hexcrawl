@@ -1,0 +1,2446 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-072719-worldbuilding-january",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_saved",
+  "launch_started_at": "2026-12-04T07:27:19.460111Z",
+  "recorded_at": "2026-12-04T07:37:23Z",
+  "base_sha": "bbf4199d95c452f5ea20ff101b0f6be5f90cdb84",
+  "source": {
+    "url": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "kind": "comments",
+    "community": "worldbuilding",
+    "month_utc": "2026-01",
+    "access_level": "public_archive"
+  },
+  "input_pins": {
+    "previous_coverage": {
+      "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-071414-worldbuilding-january-gap-retry-2-coverage.json",
+      "sha": "0bf5b45636ec8ae0e96fe1e8048b77c20569cef8"
+    },
+    "previous_january_54207_rollup": {
+      "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-063446-worldbuilding-january-tail-comments-coverage.json",
+      "ids": 54207
+    },
+    "registry_blob": "3060f4d30e76387cba125248ac9c39e9d58f5a9a",
+    "previous_verified_evidence": "eb2bd2cebd7edacc6bbc29741e4caba1732ca80f"
+  },
+  "method": "Search matching subreddit over half-open UTC bounds in both directions; require equal returned IDs, no request errors, fewer than 100 results per direction, and reproduction of prior IDs. Subdivide failing 30-minute windows into 10-minute windows. Use thematic and registry name/domain screening and review original context for relevant matches.",
+  "retry": {
+    "original_windows": 218,
+    "attempted": 218,
+    "fully_verified_original_windows": 171,
+    "partly_verified_original_windows": 43,
+    "partially_closed": [
+      {
+        "from_epoch": 1767888000,
+        "to_epoch_exclusive": 1767889800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1767918600,
+        "to_epoch_exclusive": 1767920400,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1767970800,
+        "to_epoch_exclusive": 1767972600,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1767974400,
+        "to_epoch_exclusive": 1767976200,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1767979800,
+        "to_epoch_exclusive": 1767981600,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1767987000,
+        "to_epoch_exclusive": 1767988800,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1768154400,
+        "to_epoch_exclusive": 1768156200,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1768156200,
+        "to_epoch_exclusive": 1768158000,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1768221000,
+        "to_epoch_exclusive": 1768222800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768476600,
+        "to_epoch_exclusive": 1768478400,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1768478400,
+        "to_epoch_exclusive": 1768480200,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1768591800,
+        "to_epoch_exclusive": 1768593600,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768597200,
+        "to_epoch_exclusive": 1768599000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768602600,
+        "to_epoch_exclusive": 1768604400,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768681800,
+        "to_epoch_exclusive": 1768683600,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768696200,
+        "to_epoch_exclusive": 1768698000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768780800,
+        "to_epoch_exclusive": 1768782600,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1768782600,
+        "to_epoch_exclusive": 1768784400,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768784400,
+        "to_epoch_exclusive": 1768786200,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1768795200,
+        "to_epoch_exclusive": 1768797000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768917600,
+        "to_epoch_exclusive": 1768919400,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1768933800,
+        "to_epoch_exclusive": 1768935600,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1769011200,
+        "to_epoch_exclusive": 1769013000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769029200,
+        "to_epoch_exclusive": 1769031000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769101200,
+        "to_epoch_exclusive": 1769103000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769238000,
+        "to_epoch_exclusive": 1769239800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769245200,
+        "to_epoch_exclusive": 1769247000,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1769252400,
+        "to_epoch_exclusive": 1769254200,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1769272200,
+        "to_epoch_exclusive": 1769274000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769279400,
+        "to_epoch_exclusive": 1769281200,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1769292000,
+        "to_epoch_exclusive": 1769293800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769324400,
+        "to_epoch_exclusive": 1769326200,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769328000,
+        "to_epoch_exclusive": 1769329800,
+        "verified_seconds": 600
+      },
+      {
+        "from_epoch": 1769338800,
+        "to_epoch_exclusive": 1769340600,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769382000,
+        "to_epoch_exclusive": 1769383800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769400000,
+        "to_epoch_exclusive": 1769401800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769612400,
+        "to_epoch_exclusive": 1769614200,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769614200,
+        "to_epoch_exclusive": 1769616000,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769616000,
+        "to_epoch_exclusive": 1769617800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769751000,
+        "to_epoch_exclusive": 1769752800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769806800,
+        "to_epoch_exclusive": 1769808600,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769832000,
+        "to_epoch_exclusive": 1769833800,
+        "verified_seconds": 1200
+      },
+      {
+        "from_epoch": 1769841000,
+        "to_epoch_exclusive": 1769842800,
+        "verified_seconds": 1200
+      }
+    ],
+    "closed": [
+      {
+        "from_epoch": 1767290400,
+        "to_epoch_exclusive": 1767292200
+      },
+      {
+        "from_epoch": 1767398400,
+        "to_epoch_exclusive": 1767400200
+      },
+      {
+        "from_epoch": 1767402000,
+        "to_epoch_exclusive": 1767403800
+      },
+      {
+        "from_epoch": 1767405600,
+        "to_epoch_exclusive": 1767407400
+      },
+      {
+        "from_epoch": 1767407400,
+        "to_epoch_exclusive": 1767409200
+      },
+      {
+        "from_epoch": 1767412800,
+        "to_epoch_exclusive": 1767414600
+      },
+      {
+        "from_epoch": 1767578400,
+        "to_epoch_exclusive": 1767580200
+      },
+      {
+        "from_epoch": 1767585600,
+        "to_epoch_exclusive": 1767587400
+      },
+      {
+        "from_epoch": 1767621600,
+        "to_epoch_exclusive": 1767623400
+      },
+      {
+        "from_epoch": 1767625200,
+        "to_epoch_exclusive": 1767627000
+      },
+      {
+        "from_epoch": 1767628800,
+        "to_epoch_exclusive": 1767630600
+      },
+      {
+        "from_epoch": 1767632400,
+        "to_epoch_exclusive": 1767634200
+      },
+      {
+        "from_epoch": 1767636000,
+        "to_epoch_exclusive": 1767637800
+      },
+      {
+        "from_epoch": 1767643200,
+        "to_epoch_exclusive": 1767645000
+      },
+      {
+        "from_epoch": 1767646800,
+        "to_epoch_exclusive": 1767648600
+      },
+      {
+        "from_epoch": 1767652200,
+        "to_epoch_exclusive": 1767654000
+      },
+      {
+        "from_epoch": 1767655800,
+        "to_epoch_exclusive": 1767657600
+      },
+      {
+        "from_epoch": 1767657600,
+        "to_epoch_exclusive": 1767659400
+      },
+      {
+        "from_epoch": 1767659400,
+        "to_epoch_exclusive": 1767661200
+      },
+      {
+        "from_epoch": 1767693600,
+        "to_epoch_exclusive": 1767695400
+      },
+      {
+        "from_epoch": 1767697200,
+        "to_epoch_exclusive": 1767699000
+      },
+      {
+        "from_epoch": 1767781800,
+        "to_epoch_exclusive": 1767783600
+      },
+      {
+        "from_epoch": 1767785400,
+        "to_epoch_exclusive": 1767787200
+      },
+      {
+        "from_epoch": 1767879000,
+        "to_epoch_exclusive": 1767880800
+      },
+      {
+        "from_epoch": 1767882600,
+        "to_epoch_exclusive": 1767884400
+      },
+      {
+        "from_epoch": 1767889800,
+        "to_epoch_exclusive": 1767891600
+      },
+      {
+        "from_epoch": 1767895200,
+        "to_epoch_exclusive": 1767897000
+      },
+      {
+        "from_epoch": 1767904200,
+        "to_epoch_exclusive": 1767906000
+      },
+      {
+        "from_epoch": 1767922200,
+        "to_epoch_exclusive": 1767924000
+      },
+      {
+        "from_epoch": 1767965400,
+        "to_epoch_exclusive": 1767967200
+      },
+      {
+        "from_epoch": 1767967200,
+        "to_epoch_exclusive": 1767969000
+      },
+      {
+        "from_epoch": 1767969000,
+        "to_epoch_exclusive": 1767970800
+      },
+      {
+        "from_epoch": 1767972600,
+        "to_epoch_exclusive": 1767974400
+      },
+      {
+        "from_epoch": 1767978000,
+        "to_epoch_exclusive": 1767979800
+      },
+      {
+        "from_epoch": 1767983400,
+        "to_epoch_exclusive": 1767985200
+      },
+      {
+        "from_epoch": 1767985200,
+        "to_epoch_exclusive": 1767987000
+      },
+      {
+        "from_epoch": 1767988800,
+        "to_epoch_exclusive": 1767990600
+      },
+      {
+        "from_epoch": 1767990600,
+        "to_epoch_exclusive": 1767992400
+      },
+      {
+        "from_epoch": 1767992400,
+        "to_epoch_exclusive": 1767994200
+      },
+      {
+        "from_epoch": 1767994200,
+        "to_epoch_exclusive": 1767996000
+      },
+      {
+        "from_epoch": 1767996000,
+        "to_epoch_exclusive": 1767997800
+      },
+      {
+        "from_epoch": 1767997800,
+        "to_epoch_exclusive": 1767999600
+      },
+      {
+        "from_epoch": 1768001400,
+        "to_epoch_exclusive": 1768003200
+      },
+      {
+        "from_epoch": 1768006800,
+        "to_epoch_exclusive": 1768008600
+      },
+      {
+        "from_epoch": 1768008600,
+        "to_epoch_exclusive": 1768010400
+      },
+      {
+        "from_epoch": 1768042800,
+        "to_epoch_exclusive": 1768044600
+      },
+      {
+        "from_epoch": 1768044600,
+        "to_epoch_exclusive": 1768046400
+      },
+      {
+        "from_epoch": 1768046400,
+        "to_epoch_exclusive": 1768048200
+      },
+      {
+        "from_epoch": 1768048200,
+        "to_epoch_exclusive": 1768050000
+      },
+      {
+        "from_epoch": 1768050000,
+        "to_epoch_exclusive": 1768051800
+      },
+      {
+        "from_epoch": 1768051800,
+        "to_epoch_exclusive": 1768053600
+      },
+      {
+        "from_epoch": 1768069800,
+        "to_epoch_exclusive": 1768071600
+      },
+      {
+        "from_epoch": 1768145400,
+        "to_epoch_exclusive": 1768147200
+      },
+      {
+        "from_epoch": 1768168800,
+        "to_epoch_exclusive": 1768170600
+      },
+      {
+        "from_epoch": 1768177800,
+        "to_epoch_exclusive": 1768179600
+      },
+      {
+        "from_epoch": 1768179600,
+        "to_epoch_exclusive": 1768181400
+      },
+      {
+        "from_epoch": 1768201200,
+        "to_epoch_exclusive": 1768203000
+      },
+      {
+        "from_epoch": 1768203000,
+        "to_epoch_exclusive": 1768204800
+      },
+      {
+        "from_epoch": 1768212000,
+        "to_epoch_exclusive": 1768213800
+      },
+      {
+        "from_epoch": 1768217400,
+        "to_epoch_exclusive": 1768219200
+      },
+      {
+        "from_epoch": 1768219200,
+        "to_epoch_exclusive": 1768221000
+      },
+      {
+        "from_epoch": 1768224600,
+        "to_epoch_exclusive": 1768226400
+      },
+      {
+        "from_epoch": 1768226400,
+        "to_epoch_exclusive": 1768228200
+      },
+      {
+        "from_epoch": 1768275000,
+        "to_epoch_exclusive": 1768276800
+      },
+      {
+        "from_epoch": 1768278600,
+        "to_epoch_exclusive": 1768280400
+      },
+      {
+        "from_epoch": 1768282200,
+        "to_epoch_exclusive": 1768284000
+      },
+      {
+        "from_epoch": 1768291200,
+        "to_epoch_exclusive": 1768293000
+      },
+      {
+        "from_epoch": 1768293000,
+        "to_epoch_exclusive": 1768294800
+      },
+      {
+        "from_epoch": 1768302000,
+        "to_epoch_exclusive": 1768303800
+      },
+      {
+        "from_epoch": 1768327200,
+        "to_epoch_exclusive": 1768329000
+      },
+      {
+        "from_epoch": 1768330800,
+        "to_epoch_exclusive": 1768332600
+      },
+      {
+        "from_epoch": 1768334400,
+        "to_epoch_exclusive": 1768336200
+      },
+      {
+        "from_epoch": 1768338000,
+        "to_epoch_exclusive": 1768339800
+      },
+      {
+        "from_epoch": 1768347000,
+        "to_epoch_exclusive": 1768348800
+      },
+      {
+        "from_epoch": 1768375800,
+        "to_epoch_exclusive": 1768377600
+      },
+      {
+        "from_epoch": 1768379400,
+        "to_epoch_exclusive": 1768381200
+      },
+      {
+        "from_epoch": 1768386600,
+        "to_epoch_exclusive": 1768388400
+      },
+      {
+        "from_epoch": 1768408200,
+        "to_epoch_exclusive": 1768410000
+      },
+      {
+        "from_epoch": 1768411800,
+        "to_epoch_exclusive": 1768413600
+      },
+      {
+        "from_epoch": 1768435200,
+        "to_epoch_exclusive": 1768437000
+      },
+      {
+        "from_epoch": 1768455000,
+        "to_epoch_exclusive": 1768456800
+      },
+      {
+        "from_epoch": 1768474800,
+        "to_epoch_exclusive": 1768476600
+      },
+      {
+        "from_epoch": 1768485600,
+        "to_epoch_exclusive": 1768487400
+      },
+      {
+        "from_epoch": 1768489200,
+        "to_epoch_exclusive": 1768491000
+      },
+      {
+        "from_epoch": 1768491000,
+        "to_epoch_exclusive": 1768492800
+      },
+      {
+        "from_epoch": 1768496400,
+        "to_epoch_exclusive": 1768498200
+      },
+      {
+        "from_epoch": 1768500000,
+        "to_epoch_exclusive": 1768501800
+      },
+      {
+        "from_epoch": 1768552200,
+        "to_epoch_exclusive": 1768554000
+      },
+      {
+        "from_epoch": 1768555800,
+        "to_epoch_exclusive": 1768557600
+      },
+      {
+        "from_epoch": 1768588200,
+        "to_epoch_exclusive": 1768590000
+      },
+      {
+        "from_epoch": 1768590000,
+        "to_epoch_exclusive": 1768591800
+      },
+      {
+        "from_epoch": 1768599000,
+        "to_epoch_exclusive": 1768600800
+      },
+      {
+        "from_epoch": 1768608000,
+        "to_epoch_exclusive": 1768609800
+      },
+      {
+        "from_epoch": 1768611600,
+        "to_epoch_exclusive": 1768613400
+      },
+      {
+        "from_epoch": 1768654800,
+        "to_epoch_exclusive": 1768656600
+      },
+      {
+        "from_epoch": 1768658400,
+        "to_epoch_exclusive": 1768660200
+      },
+      {
+        "from_epoch": 1768662000,
+        "to_epoch_exclusive": 1768663800
+      },
+      {
+        "from_epoch": 1768665600,
+        "to_epoch_exclusive": 1768667400
+      },
+      {
+        "from_epoch": 1768669200,
+        "to_epoch_exclusive": 1768671000
+      },
+      {
+        "from_epoch": 1768680000,
+        "to_epoch_exclusive": 1768681800
+      },
+      {
+        "from_epoch": 1768683600,
+        "to_epoch_exclusive": 1768685400
+      },
+      {
+        "from_epoch": 1768687200,
+        "to_epoch_exclusive": 1768689000
+      },
+      {
+        "from_epoch": 1768689000,
+        "to_epoch_exclusive": 1768690800
+      },
+      {
+        "from_epoch": 1768692600,
+        "to_epoch_exclusive": 1768694400
+      },
+      {
+        "from_epoch": 1768719600,
+        "to_epoch_exclusive": 1768721400
+      },
+      {
+        "from_epoch": 1768725000,
+        "to_epoch_exclusive": 1768726800
+      },
+      {
+        "from_epoch": 1768732200,
+        "to_epoch_exclusive": 1768734000
+      },
+      {
+        "from_epoch": 1768739400,
+        "to_epoch_exclusive": 1768741200
+      },
+      {
+        "from_epoch": 1768752000,
+        "to_epoch_exclusive": 1768753800
+      },
+      {
+        "from_epoch": 1768753800,
+        "to_epoch_exclusive": 1768755600
+      },
+      {
+        "from_epoch": 1768791600,
+        "to_epoch_exclusive": 1768793400
+      },
+      {
+        "from_epoch": 1768843800,
+        "to_epoch_exclusive": 1768845600
+      },
+      {
+        "from_epoch": 1768878000,
+        "to_epoch_exclusive": 1768879800
+      },
+      {
+        "from_epoch": 1768879800,
+        "to_epoch_exclusive": 1768881600
+      },
+      {
+        "from_epoch": 1768899600,
+        "to_epoch_exclusive": 1768901400
+      },
+      {
+        "from_epoch": 1768901400,
+        "to_epoch_exclusive": 1768903200
+      },
+      {
+        "from_epoch": 1768903200,
+        "to_epoch_exclusive": 1768905000
+      },
+      {
+        "from_epoch": 1768905000,
+        "to_epoch_exclusive": 1768906800
+      },
+      {
+        "from_epoch": 1768906800,
+        "to_epoch_exclusive": 1768908600
+      },
+      {
+        "from_epoch": 1768914000,
+        "to_epoch_exclusive": 1768915800
+      },
+      {
+        "from_epoch": 1768915800,
+        "to_epoch_exclusive": 1768917600
+      },
+      {
+        "from_epoch": 1768919400,
+        "to_epoch_exclusive": 1768921200
+      },
+      {
+        "from_epoch": 1768937400,
+        "to_epoch_exclusive": 1768939200
+      },
+      {
+        "from_epoch": 1768944600,
+        "to_epoch_exclusive": 1768946400
+      },
+      {
+        "from_epoch": 1768948200,
+        "to_epoch_exclusive": 1768950000
+      },
+      {
+        "from_epoch": 1769023800,
+        "to_epoch_exclusive": 1769025600
+      },
+      {
+        "from_epoch": 1769097600,
+        "to_epoch_exclusive": 1769099400
+      },
+      {
+        "from_epoch": 1769108400,
+        "to_epoch_exclusive": 1769110200
+      },
+      {
+        "from_epoch": 1769113800,
+        "to_epoch_exclusive": 1769115600
+      },
+      {
+        "from_epoch": 1769155200,
+        "to_epoch_exclusive": 1769157000
+      },
+      {
+        "from_epoch": 1769157000,
+        "to_epoch_exclusive": 1769158800
+      },
+      {
+        "from_epoch": 1769158800,
+        "to_epoch_exclusive": 1769160600
+      },
+      {
+        "from_epoch": 1769160600,
+        "to_epoch_exclusive": 1769162400
+      },
+      {
+        "from_epoch": 1769162400,
+        "to_epoch_exclusive": 1769164200
+      },
+      {
+        "from_epoch": 1769164200,
+        "to_epoch_exclusive": 1769166000
+      },
+      {
+        "from_epoch": 1769166000,
+        "to_epoch_exclusive": 1769167800
+      },
+      {
+        "from_epoch": 1769167800,
+        "to_epoch_exclusive": 1769169600
+      },
+      {
+        "from_epoch": 1769169600,
+        "to_epoch_exclusive": 1769171400
+      },
+      {
+        "from_epoch": 1769171400,
+        "to_epoch_exclusive": 1769173200
+      },
+      {
+        "from_epoch": 1769230800,
+        "to_epoch_exclusive": 1769232600
+      },
+      {
+        "from_epoch": 1769270400,
+        "to_epoch_exclusive": 1769272200
+      },
+      {
+        "from_epoch": 1769364000,
+        "to_epoch_exclusive": 1769365800
+      },
+      {
+        "from_epoch": 1769383800,
+        "to_epoch_exclusive": 1769385600
+      },
+      {
+        "from_epoch": 1769389200,
+        "to_epoch_exclusive": 1769391000
+      },
+      {
+        "from_epoch": 1769428800,
+        "to_epoch_exclusive": 1769430600
+      },
+      {
+        "from_epoch": 1769457600,
+        "to_epoch_exclusive": 1769459400
+      },
+      {
+        "from_epoch": 1769470200,
+        "to_epoch_exclusive": 1769472000
+      },
+      {
+        "from_epoch": 1769623200,
+        "to_epoch_exclusive": 1769625000
+      },
+      {
+        "from_epoch": 1769626800,
+        "to_epoch_exclusive": 1769628600
+      },
+      {
+        "from_epoch": 1769634000,
+        "to_epoch_exclusive": 1769635800
+      },
+      {
+        "from_epoch": 1769637600,
+        "to_epoch_exclusive": 1769639400
+      },
+      {
+        "from_epoch": 1769641200,
+        "to_epoch_exclusive": 1769643000
+      },
+      {
+        "from_epoch": 1769653800,
+        "to_epoch_exclusive": 1769655600
+      },
+      {
+        "from_epoch": 1769657400,
+        "to_epoch_exclusive": 1769659200
+      },
+      {
+        "from_epoch": 1769664600,
+        "to_epoch_exclusive": 1769666400
+      },
+      {
+        "from_epoch": 1769706000,
+        "to_epoch_exclusive": 1769707800
+      },
+      {
+        "from_epoch": 1769707800,
+        "to_epoch_exclusive": 1769709600
+      },
+      {
+        "from_epoch": 1769709600,
+        "to_epoch_exclusive": 1769711400
+      },
+      {
+        "from_epoch": 1769716800,
+        "to_epoch_exclusive": 1769718600
+      },
+      {
+        "from_epoch": 1769720400,
+        "to_epoch_exclusive": 1769722200
+      },
+      {
+        "from_epoch": 1769727600,
+        "to_epoch_exclusive": 1769729400
+      },
+      {
+        "from_epoch": 1769731200,
+        "to_epoch_exclusive": 1769733000
+      },
+      {
+        "from_epoch": 1769734800,
+        "to_epoch_exclusive": 1769736600
+      },
+      {
+        "from_epoch": 1769738400,
+        "to_epoch_exclusive": 1769740200
+      },
+      {
+        "from_epoch": 1769740200,
+        "to_epoch_exclusive": 1769742000
+      },
+      {
+        "from_epoch": 1769758200,
+        "to_epoch_exclusive": 1769760000
+      },
+      {
+        "from_epoch": 1769814000,
+        "to_epoch_exclusive": 1769815800
+      },
+      {
+        "from_epoch": 1769821200,
+        "to_epoch_exclusive": 1769823000
+      },
+      {
+        "from_epoch": 1769844600,
+        "to_epoch_exclusive": 1769846400
+      },
+      {
+        "from_epoch": 1769848200,
+        "to_epoch_exclusive": 1769850000
+      },
+      {
+        "from_epoch": 1769855400,
+        "to_epoch_exclusive": 1769857200
+      }
+    ],
+    "open_leaves_with_http_or_transport_error": 68,
+    "archive_ids_observed": 9689,
+    "text_unavailable_in_replay": 53,
+    "added_verified_seconds": 351600
+  },
+  "january_after_retry": {
+    "records_previous_dedup_union": 54535,
+    "reconciled_previous_retry_extra": {
+      "nxga2gk": 1767454169,
+      "nxg9zgp": 1767454144,
+      "nxg9yv5": 1767454139,
+      "nxg9ugk": 1767454102,
+      "nxg9l08": 1767454023,
+      "nxg9kro": 1767454021,
+      "nxg9g76": 1767453984,
+      "nxg95wy": 1767453900,
+      "nxg91ky": 1767453864,
+      "nxg911m": 1767453859,
+      "nxg9012": 1767453851,
+      "nxg8yga": 1767453839,
+      "nxg8xjr": 1767453831,
+      "nxg8q77": 1767453770,
+      "nxg8f61": 1767453679,
+      "nxg8ewm": 1767453677,
+      "nxg8el3": 1767453674,
+      "nxg8df3": 1767453665,
+      "nxg8421": 1767453586,
+      "nxg82bh": 1767453572,
+      "nxg7zp0": 1767453550,
+      "nxg7x8j": 1767453530,
+      "nxg7w7k": 1767453521,
+      "nxg7tml": 1767453498,
+      "nxg7q7y": 1767453470,
+      "nxg7mr8": 1767453440,
+      "nxg7fhh": 1767453377,
+      "nxg7b81": 1767453341,
+      "nxg77fo": 1767453308,
+      "nxg75ha": 1767453290,
+      "nxg73ch": 1767453272,
+      "nxg6wez": 1767453213,
+      "nxg6u2o": 1767453193,
+      "nxg6tqm": 1767453190,
+      "nxg6t5z": 1767453185,
+      "nxg6m49": 1767453123,
+      "nxg6kn8": 1767453111,
+      "nxg6k8o": 1767453107,
+      "nxg6ffn": 1767453067,
+      "nxg6awc": 1767453027,
+      "nxg65or": 1767452981,
+      "nxg614d": 1767452941,
+      "nxg5z57": 1767452923,
+      "nxg5wo8": 1767452902,
+      "nxg5tjj": 1767452874,
+      "nxg5nt5": 1767452823,
+      "nxg5ngr": 1767452820,
+      "nxg5n5p": 1767452818,
+      "nxg5egg": 1767452742,
+      "nxg5dit": 1767452734,
+      "nxg5b0p": 1767452712,
+      "nxg596g": 1767452696,
+      "nxg5080": 1767452617,
+      "nxg4m1n": 1767452493,
+      "nxg4f65": 1767452433
+    },
+    "new_extra": {
+      "nxutops": 1767636000,
+      "nxuucfq": 1767636177,
+      "nxuujoz": 1767636233,
+      "nxuun6b": 1767636259,
+      "nxuuq0f": 1767636281,
+      "nxuute8": 1767636306,
+      "nxuuud6": 1767636313,
+      "nxuuwal": 1767636328,
+      "nxuv32e": 1767636379,
+      "nxuvgoi": 1767636481,
+      "nxuviho": 1767636495,
+      "nxuvpel": 1767636547,
+      "nxuvpiy": 1767636548,
+      "nxuvvk6": 1767636593,
+      "nxuvvzb": 1767636596,
+      "nxuw8tu": 1767636693,
+      "nxuwaa1": 1767636704,
+      "nxuwbt6": 1767636716,
+      "nxuwda2": 1767636726,
+      "nxuwdrf": 1767636730,
+      "nxuwdtg": 1767636730,
+      "nxuweje": 1767636736,
+      "nxuwfop": 1767636744,
+      "nxuwhqc": 1767636760,
+      "nxuwz5d": 1767636889,
+      "nxux5qr": 1767636938,
+      "nxuxfz0": 1767637015,
+      "nxuxo2k": 1767637075,
+      "nxuxo4b": 1767637075,
+      "nxuxwkz": 1767637138,
+      "nxuxxrz": 1767637147,
+      "nxuyd2f": 1767637259,
+      "nxuyqk8": 1767637360,
+      "nxuyvaa": 1767637396,
+      "nxuyvdp": 1767637397,
+      "nxuyvet": 1767637397,
+      "nxuyvfm": 1767637397,
+      "nxuz112": 1767637437,
+      "nxuz233": 1767637445,
+      "nxuz4y7": 1767637466,
+      "nxuza9q": 1767637506,
+      "nxuzil8": 1767637567,
+      "nxuzw6z": 1767637669,
+      "nxv06yk": 1767637750,
+      "nxwlx7y": 1767653913,
+      "nxwm3e3": 1767653965,
+      "nxwm3i7": 1767653966,
+      "nxwwgjw": 1767657224,
+      "nxwwguw": 1767657226,
+      "nxwwhha": 1767657232,
+      "nxwwk2j": 1767657254,
+      "nxwwot7": 1767657296,
+      "nxwwsqo": 1767657330,
+      "nxwwtk2": 1767657336,
+      "nxwwugh": 1767657344,
+      "nxwwxj1": 1767657371,
+      "nxwx3h9": 1767657421,
+      "nxwx7gw": 1767657456,
+      "nxwx8h3": 1767657465,
+      "nxwxcr8": 1767657502,
+      "nxwxex3": 1767657521,
+      "nxwxfym": 1767657531,
+      "nxwxihu": 1767657553,
+      "nytu51n": 1768069822,
+      "nytu612": 1768069829,
+      "nytu8gy": 1768069848,
+      "nytu8oa": 1768069850,
+      "nytuaf0": 1768069864,
+      "nytuc0d": 1768069876,
+      "nytugc1": 1768069910,
+      "nytuj2y": 1768069931,
+      "nytuk54": 1768069939,
+      "nytukk9": 1768069942,
+      "nytunv0": 1768069967,
+      "nyturp0": 1768069997,
+      "nytuscb": 1768070002,
+      "nytux7b": 1768070039,
+      "nytuyfw": 1768070048,
+      "nytuyx9": 1768070052,
+      "nytv1cp": 1768070070,
+      "nytv3fs": 1768070086,
+      "nytv3lb": 1768070087,
+      "nytv51z": 1768070099,
+      "nytv6tp": 1768070112,
+      "nytvj0q": 1768070205,
+      "nytvj10": 1768070206,
+      "nytvo1m": 1768070243,
+      "nytvsz6": 1768070281,
+      "nytvw7s": 1768070306,
+      "nytvwp3": 1768070310,
+      "nytvwzn": 1768070312,
+      "nytw284": 1768070352,
+      "nytw59v": 1768070375,
+      "nytw6nk": 1768070386,
+      "nytwbq9": 1768070424,
+      "nytwkl4": 1768070492,
+      "nytwkmv": 1768070492,
+      "nytwmqw": 1768070508,
+      "nytwmrb": 1768070509,
+      "nytwq5u": 1768070535,
+      "nytwql8": 1768070538,
+      "nytwrd1": 1768070544,
+      "nytwrs9": 1768070547,
+      "nytwwp7": 1768070584,
+      "nytwxn9": 1768070592,
+      "nytx327": 1768070633,
+      "nytx5cu": 1768070651,
+      "nytx802": 1768070671,
+      "nytx916": 1768070679,
+      "nytxaip": 1768070691,
+      "nytxb2t": 1768070695,
+      "nytxez3": 1768070724,
+      "nytxflf": 1768070729,
+      "nytxggn": 1768070736,
+      "nytxhx7": 1768070747,
+      "nytxjae": 1768070757,
+      "nytxjkh": 1768070759,
+      "nytxjnt": 1768070760,
+      "nytxve0": 1768070849,
+      "nytxy3l": 1768070870,
+      "nyty5bw": 1768070925,
+      "nyty5k4": 1768070927,
+      "nytyaju": 1768070965,
+      "nytyf15": 1768071000,
+      "nytyj3w": 1768071031,
+      "nytyk7r": 1768071040,
+      "nytylpe": 1768071051,
+      "nytym0m": 1768071054,
+      "nytyncw": 1768071064,
+      "nytypcb": 1768071080,
+      "nytyrbj": 1768071095,
+      "nytys0c": 1768071100,
+      "nytysjl": 1768071105,
+      "nytyvek": 1768071127,
+      "nytywqr": 1768071137,
+      "nytz84w": 1768071225,
+      "nytzcsw": 1768071261,
+      "nytze12": 1768071271,
+      "nytzhcv": 1768071297,
+      "nytzj76": 1768071311,
+      "nytzmyo": 1768071340,
+      "nytznoa": 1768071346,
+      "nytzqf3": 1768071367,
+      "nytzsgf": 1768071383,
+      "nytzust": 1768071401,
+      "nytzz7c": 1768071436,
+      "nyu02uu": 1768071464,
+      "nyu0652": 1768071490,
+      "nyu0b1y": 1768071529,
+      "nyu0c6c": 1768071538,
+      "nyu0hqc": 1768071582,
+      "nyu0hr6": 1768071583,
+      "o0n4bbp": 1768903223,
+      "o0n4dqi": 1768903261,
+      "o0n4ifp": 1768903334,
+      "o0n502a": 1768903609,
+      "o0n51k3": 1768903632,
+      "o0n53bk": 1768903659,
+      "o0n597m": 1768903750,
+      "o0n5doj": 1768903820,
+      "o0n5fcg": 1768903845,
+      "o0n5suk": 1768904054,
+      "o0n5wbp": 1768904107,
+      "o0n60wm": 1768904176,
+      "o0n6crv": 1768904356,
+      "o0n6cz6": 1768904359,
+      "o0n6gyu": 1768904420,
+      "o0n6nqq": 1768904522,
+      "o0n72ki": 1768904749,
+      "o0n7hih": 1768904973,
+      "o289j6i": 1769614199,
+      "o289gsd": 1769614181,
+      "o289dlx": 1769614159,
+      "o289dqh": 1769614159,
+      "o289dhu": 1769614158,
+      "o289cd6": 1769614149,
+      "o289bnz": 1769614144,
+      "o289bjd": 1769614143,
+      "o289a3w": 1769614133,
+      "o2899ay": 1769614127,
+      "o2896f1": 1769614105,
+      "o2896ab": 1769614104,
+      "o28965v": 1769614103,
+      "o2893wm": 1769614086,
+      "o28932c": 1769614080,
+      "o2890ml": 1769614061,
+      "o289049": 1769614057,
+      "o288zk8": 1769614053,
+      "o288zdr": 1769614052,
+      "o288yq9": 1769614047,
+      "o288v8h": 1769614021,
+      "o288v3x": 1769614020,
+      "o288tym": 1769614011,
+      "o288sdw": 1769613999,
+      "o288saq": 1769613998,
+      "o288s0i": 1769613996,
+      "o288rni": 1769613994,
+      "o288pu9": 1769613980,
+      "o288nic": 1769613963,
+      "o288mn0": 1769613956,
+      "o288kcx": 1769613939,
+      "o288jb4": 1769613931,
+      "o288im9": 1769613926,
+      "o288el6": 1769613895,
+      "o288ddl": 1769613886,
+      "o2887is": 1769613842,
+      "o2886f4": 1769613833,
+      "o2884xo": 1769613821,
+      "o288403": 1769613814,
+      "o2881mo": 1769613796,
+      "o2880kx": 1769613788,
+      "o287zyv": 1769613784,
+      "o287ypf": 1769613774,
+      "o287vsk": 1769613751,
+      "o287uba": 1769613740,
+      "o287sjb": 1769613727,
+      "o287ry7": 1769613722,
+      "o287rbr": 1769613718,
+      "o287qti": 1769613715,
+      "o287qt5": 1769613715,
+      "o287pof": 1769613705,
+      "o287of2": 1769613695,
+      "o287lws": 1769613677,
+      "o287ltb": 1769613676,
+      "o287jmb": 1769613659,
+      "o287iny": 1769613652,
+      "o287h1n": 1769613639,
+      "o287ewn": 1769613622,
+      "o2879fu": 1769613580,
+      "o287874": 1769613570,
+      "o2876yo": 1769613561,
+      "o2876vx": 1769613560,
+      "o2875tl": 1769613552,
+      "o2874vd": 1769613545,
+      "o2872nb": 1769613528,
+      "o28718o": 1769613518,
+      "o28n6v6": 1769617766,
+      "o28n6nq": 1769617764,
+      "o28mzg2": 1769617713,
+      "o28mygg": 1769617706,
+      "o28muzb": 1769617681,
+      "o28mubq": 1769617676,
+      "o28mtlx": 1769617671,
+      "o28mtek": 1769617670,
+      "o28mrtu": 1769617658,
+      "o28mrt7": 1769617658,
+      "o28mrdf": 1769617654,
+      "o28mq2o": 1769617645,
+      "o28mmoe": 1769617620,
+      "o28mmbc": 1769617618,
+      "o28mm29": 1769617616,
+      "o28ml6d": 1769617609,
+      "o28mgun": 1769617578,
+      "o28mg3s": 1769617573,
+      "o28me1r": 1769617558,
+      "o28mabe": 1769617531,
+      "o28m9lq": 1769617526,
+      "o28m957": 1769617522,
+      "o28m8dc": 1769617517,
+      "o28m84x": 1769617515,
+      "o28m1cy": 1769617466,
+      "o28m0tf": 1769617462,
+      "o28lsuq": 1769617405,
+      "o28lqav": 1769617386,
+      "o28lq9y": 1769617386,
+      "o28lq6l": 1769617385,
+      "o28lpwv": 1769617383,
+      "o28lpgf": 1769617380,
+      "o28loet": 1769617373,
+      "o28lhik": 1769617322,
+      "o28lf4a": 1769617306,
+      "o28l96y": 1769617261,
+      "o28l8zp": 1769617260
+    },
+    "verified_seconds": 2637600,
+    "exact_open_windows": 68,
+    "exact_open": [
+      {
+        "from_epoch": 1767888600,
+        "to_epoch_exclusive": 1767889200
+      },
+      {
+        "from_epoch": 1767919200,
+        "to_epoch_exclusive": 1767919800
+      },
+      {
+        "from_epoch": 1767970800,
+        "to_epoch_exclusive": 1767971400
+      },
+      {
+        "from_epoch": 1767971400,
+        "to_epoch_exclusive": 1767972000
+      },
+      {
+        "from_epoch": 1767974400,
+        "to_epoch_exclusive": 1767975000
+      },
+      {
+        "from_epoch": 1767979800,
+        "to_epoch_exclusive": 1767980400
+      },
+      {
+        "from_epoch": 1767987000,
+        "to_epoch_exclusive": 1767987600
+      },
+      {
+        "from_epoch": 1767988200,
+        "to_epoch_exclusive": 1767988800
+      },
+      {
+        "from_epoch": 1768155000,
+        "to_epoch_exclusive": 1768155600
+      },
+      {
+        "from_epoch": 1768155600,
+        "to_epoch_exclusive": 1768156200
+      },
+      {
+        "from_epoch": 1768156200,
+        "to_epoch_exclusive": 1768156800
+      },
+      {
+        "from_epoch": 1768156800,
+        "to_epoch_exclusive": 1768157400
+      },
+      {
+        "from_epoch": 1768222200,
+        "to_epoch_exclusive": 1768222800
+      },
+      {
+        "from_epoch": 1768438800,
+        "to_epoch_exclusive": 1768439400
+      },
+      {
+        "from_epoch": 1768439400,
+        "to_epoch_exclusive": 1768440000
+      },
+      {
+        "from_epoch": 1768440000,
+        "to_epoch_exclusive": 1768440600
+      },
+      {
+        "from_epoch": 1768442400,
+        "to_epoch_exclusive": 1768443000
+      },
+      {
+        "from_epoch": 1768443000,
+        "to_epoch_exclusive": 1768443600
+      },
+      {
+        "from_epoch": 1768443600,
+        "to_epoch_exclusive": 1768444200
+      },
+      {
+        "from_epoch": 1768446000,
+        "to_epoch_exclusive": 1768446600
+      },
+      {
+        "from_epoch": 1768446600,
+        "to_epoch_exclusive": 1768447200
+      },
+      {
+        "from_epoch": 1768447200,
+        "to_epoch_exclusive": 1768447800
+      },
+      {
+        "from_epoch": 1768477200,
+        "to_epoch_exclusive": 1768477800
+      },
+      {
+        "from_epoch": 1768477800,
+        "to_epoch_exclusive": 1768478400
+      },
+      {
+        "from_epoch": 1768479000,
+        "to_epoch_exclusive": 1768479600
+      },
+      {
+        "from_epoch": 1768479600,
+        "to_epoch_exclusive": 1768480200
+      },
+      {
+        "from_epoch": 1768487400,
+        "to_epoch_exclusive": 1768488000
+      },
+      {
+        "from_epoch": 1768488000,
+        "to_epoch_exclusive": 1768488600
+      },
+      {
+        "from_epoch": 1768488600,
+        "to_epoch_exclusive": 1768489200
+      },
+      {
+        "from_epoch": 1768591800,
+        "to_epoch_exclusive": 1768592400
+      },
+      {
+        "from_epoch": 1768597200,
+        "to_epoch_exclusive": 1768597800
+      },
+      {
+        "from_epoch": 1768602600,
+        "to_epoch_exclusive": 1768603200
+      },
+      {
+        "from_epoch": 1768681800,
+        "to_epoch_exclusive": 1768682400
+      },
+      {
+        "from_epoch": 1768697400,
+        "to_epoch_exclusive": 1768698000
+      },
+      {
+        "from_epoch": 1768781400,
+        "to_epoch_exclusive": 1768782000
+      },
+      {
+        "from_epoch": 1768782000,
+        "to_epoch_exclusive": 1768782600
+      },
+      {
+        "from_epoch": 1768783800,
+        "to_epoch_exclusive": 1768784400
+      },
+      {
+        "from_epoch": 1768785000,
+        "to_epoch_exclusive": 1768785600
+      },
+      {
+        "from_epoch": 1768785600,
+        "to_epoch_exclusive": 1768786200
+      },
+      {
+        "from_epoch": 1768796400,
+        "to_epoch_exclusive": 1768797000
+      },
+      {
+        "from_epoch": 1768917600,
+        "to_epoch_exclusive": 1768918200
+      },
+      {
+        "from_epoch": 1768933800,
+        "to_epoch_exclusive": 1768934400
+      },
+      {
+        "from_epoch": 1768934400,
+        "to_epoch_exclusive": 1768935000
+      },
+      {
+        "from_epoch": 1769012400,
+        "to_epoch_exclusive": 1769013000
+      },
+      {
+        "from_epoch": 1769030400,
+        "to_epoch_exclusive": 1769031000
+      },
+      {
+        "from_epoch": 1769102400,
+        "to_epoch_exclusive": 1769103000
+      },
+      {
+        "from_epoch": 1769238600,
+        "to_epoch_exclusive": 1769239200
+      },
+      {
+        "from_epoch": 1769245200,
+        "to_epoch_exclusive": 1769245800
+      },
+      {
+        "from_epoch": 1769245800,
+        "to_epoch_exclusive": 1769246400
+      },
+      {
+        "from_epoch": 1769252400,
+        "to_epoch_exclusive": 1769253000
+      },
+      {
+        "from_epoch": 1769253000,
+        "to_epoch_exclusive": 1769253600
+      },
+      {
+        "from_epoch": 1769272200,
+        "to_epoch_exclusive": 1769272800
+      },
+      {
+        "from_epoch": 1769279400,
+        "to_epoch_exclusive": 1769280000
+      },
+      {
+        "from_epoch": 1769280000,
+        "to_epoch_exclusive": 1769280600
+      },
+      {
+        "from_epoch": 1769292600,
+        "to_epoch_exclusive": 1769293200
+      },
+      {
+        "from_epoch": 1769325000,
+        "to_epoch_exclusive": 1769325600
+      },
+      {
+        "from_epoch": 1769328000,
+        "to_epoch_exclusive": 1769328600
+      },
+      {
+        "from_epoch": 1769328600,
+        "to_epoch_exclusive": 1769329200
+      },
+      {
+        "from_epoch": 1769338800,
+        "to_epoch_exclusive": 1769339400
+      },
+      {
+        "from_epoch": 1769382000,
+        "to_epoch_exclusive": 1769382600
+      },
+      {
+        "from_epoch": 1769401200,
+        "to_epoch_exclusive": 1769401800
+      },
+      {
+        "from_epoch": 1769613600,
+        "to_epoch_exclusive": 1769614200
+      },
+      {
+        "from_epoch": 1769614200,
+        "to_epoch_exclusive": 1769614800
+      },
+      {
+        "from_epoch": 1769616000,
+        "to_epoch_exclusive": 1769616600
+      },
+      {
+        "from_epoch": 1769751000,
+        "to_epoch_exclusive": 1769751600
+      },
+      {
+        "from_epoch": 1769808000,
+        "to_epoch_exclusive": 1769808600
+      },
+      {
+        "from_epoch": 1769833200,
+        "to_epoch_exclusive": 1769833800
+      },
+      {
+        "from_epoch": 1769842200,
+        "to_epoch_exclusive": 1769842800
+      }
+    ],
+    "untraversed_utc_tail": false
+  },
+  "screening": {
+    "candidates": [
+      {
+        "author": "OpinionNo4824",
+        "created_utc": "2026-01-05T16:03:10.000Z",
+        "id": "nxu4ekt",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4pbnd/_/nxu4ekt/",
+        "tool_ids": [
+          "wonderdraft"
+        ],
+        "thematic": false,
+        "disposition": "recommendation_request_only",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q4pbnd/"
+      },
+      {
+        "author": "Finnegan_Crane",
+        "created_utc": "2026-01-05T16:04:59.000Z",
+        "id": "nxu4sk4",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4pfjl/_/nxu4sk4/",
+        "tool_ids": [
+          "inkscape"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "be_em_ar",
+        "created_utc": "2026-01-05T16:07:01.000Z",
+        "id": "nxu5845",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4pfjl/_/nxu5845/",
+        "tool_ids": [
+          "gimp",
+          "inkscape",
+          "krita",
+          "ms-paint",
+          "paint-net"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "TheMuspelheimr",
+        "created_utc": "2026-01-05T16:12:23.000Z",
+        "id": "nxu6dm5",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4pfjl/_/nxu6dm5/",
+        "tool_ids": [
+          "gimp",
+          "inkarnate",
+          "inkscape",
+          "ms-paint"
+        ],
+        "thematic": false,
+        "disposition": "general_tools_and_nonspecific_maps",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q4pfjl/"
+      },
+      {
+        "author": "Natehz",
+        "created_utc": "2026-01-05T16:14:02.000Z",
+        "id": "nxu6q9f",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4pfjl/_/nxu6q9f/",
+        "tool_ids": [
+          "azgaar",
+          "inkarnate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Randomdude2501",
+        "created_utc": "2026-01-05T16:19:47.000Z",
+        "id": "nxu7ydf",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4odl3/_/nxu7ydf/",
+        "tool_ids": [
+          "grass-gis"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Random",
+        "created_utc": "2026-01-05T17:23:25.000Z",
+        "id": "nxulnco",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4pfjl/_/nxulnco/",
+        "tool_ids": [
+          "inkscape",
+          "qgis"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Kaduu01",
+        "created_utc": "2026-01-05T20:26:02.000Z",
+        "id": "nxvprlu",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4t09c/_/nxvprlu/",
+        "tool_ids": [
+          "ms-paint"
+        ],
+        "thematic": false,
+        "disposition": "personal_general_map_creation",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q4t09c/"
+      },
+      {
+        "author": "AnchBusFairy",
+        "created_utc": "2026-01-05T21:23:06.000Z",
+        "id": "nxw208z",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4t09c/_/nxw208z/",
+        "tool_ids": [
+          "sketchbook-pro"
+        ],
+        "thematic": false,
+        "disposition": "personal_general_map_creation",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q4t09c/"
+      },
+      {
+        "author": "uncagedborb",
+        "created_utc": "2026-01-06T00:06:18.000Z",
+        "id": "nxwyvte",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q4pfjl/_/nxwyvte/",
+        "tool_ids": [
+          "canva",
+          "gimp",
+          "illustrator",
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Content_Corgi1351",
+        "created_utc": "2026-01-08T13:48:59.000Z",
+        "id": "nyeb80q",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q7c3t7/_/nyeb80q/",
+        "tool_ids": [
+          "inkarnate"
+        ],
+        "thematic": false,
+        "disposition": "pending_hex_geometry_image_unavailable",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q7c3t7/",
+        "note": "Подготовка карты для домашней D&D, автор подтвердил Inkarnate. Геометрия не подтверждена в тексте, изображение недоступно в доступных источниках."
+      },
+      {
+        "author": "glitterroyalty",
+        "created_utc": "2026-01-08T16:29:45.000Z",
+        "id": "nyf8yo6",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q76c56/_/nyf8yo6/",
+        "tool_ids": [
+          "world-anvil"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "beekr427",
+        "created_utc": "2026-01-08T18:15:35.000Z",
+        "id": "nyfxbvz",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q76c56/_/nyfxbvz/",
+        "tool_ids": [
+          "legendkeeper"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Weaver_GM",
+        "created_utc": "2026-01-09T01:45:17.000Z",
+        "id": "nyilfhb",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q74eyt/_/nyilfhb/",
+        "tool_ids": [
+          "aseprite"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "iunodraws",
+        "created_utc": "2026-01-09T15:29:58.000Z",
+        "id": "nym07zc",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q6sc5d/_/nym07zc/",
+        "tool_ids": [
+          "obsidian-leaflet"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "MFin-Sorcerer",
+        "created_utc": "2026-01-09T15:51:14.000Z",
+        "id": "nym4v5g",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q5s9zx/_/nym4v5g/",
+        "tool_ids": [
+          "ms-paint"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Ahastabel",
+        "created_utc": "2026-01-09T18:44:58.000Z",
+        "id": "nyn7rm0",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q8fhxt/_/nyn7rm0/",
+        "tool_ids": [
+          "azgaar"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "kioshi_imako",
+        "created_utc": "2026-01-09T21:23:53.000Z",
+        "id": "nyo6f33",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q8khuk/_/nyo6f33/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Luke5353",
+        "created_utc": "2026-01-09T21:56:27.000Z",
+        "id": "nyodixp",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q7r5pl/_/nyodixp/",
+        "tool_ids": [
+          "krita"
+        ],
+        "thematic": false,
+        "disposition": "local_building_art",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q7r5pl/"
+      },
+      {
+        "author": "Kaze_336",
+        "created_utc": "2026-01-09T22:26:43.000Z",
+        "id": "nyojvrp",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q8jknr/_/nyojvrp/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_worldbuilding_no_rpg_hex",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q8jknr/"
+      },
+      {
+        "author": "warfollower98",
+        "created_utc": "2026-01-09T22:47:49.000Z",
+        "id": "nyoo58e",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q7sc3l/_/nyoo58e/",
+        "tool_ids": [
+          "illustrator"
+        ],
+        "thematic": false,
+        "disposition": "star_map_no_regional_hex",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q7sc3l/"
+      },
+      {
+        "author": "Glittering-Slip2879",
+        "created_utc": "2026-01-10T01:11:00.000Z",
+        "id": "nypf34o",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q8p4k0/_/nypf34o/",
+        "tool_ids": [
+          "inkarnate"
+        ],
+        "thematic": false,
+        "disposition": "comparison_to_other_maps",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1q8p4k0/"
+      },
+      {
+        "author": "gafsr",
+        "created_utc": "2026-01-10T13:15:23.000Z",
+        "id": "nys4p7f",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q8a397/_/nys4p7f/",
+        "tool_ids": [
+          "grass-gis"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "JustLetMeUseMy",
+        "created_utc": "2026-01-10T13:52:21.000Z",
+        "id": "nysaps8",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q93ae4/_/nysaps8/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "XenoPip",
+        "created_utc": "2026-01-11T18:42:15.000Z",
+        "id": "nz0lwf8",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q9xw7u/_/nz0lwf8/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "TorakTheDark",
+        "created_utc": "2026-01-12T00:45:16.000Z",
+        "id": "nz2qbt3",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1q9wv2y/_/nz2qbt3/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Ooorm",
+        "created_utc": "2026-01-12T07:15:39.000Z",
+        "id": "nz4h9pd",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qao3lv/_/nz4h9pd/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "Hi_IM-NOT_HERE-",
+        "created_utc": "2026-01-12T11:58:06.000Z",
+        "id": "nz5c7hq",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qaixsl/_/nz5c7hq/",
+        "tool_ids": [
+          "paint-net"
+        ],
+        "thematic": false,
+        "disposition": "creature_illustration",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qaixsl/"
+      },
+      {
+        "author": "Desmond2201",
+        "created_utc": "2026-01-12T14:05:19.000Z",
+        "id": "nz5w5mu",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qavqb7/_/nz5w5mu/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "Odd-Marzipan2934",
+        "created_utc": "2026-01-14T07:37:25.000Z",
+        "id": "nzi3vy0",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qch4xz/_/nzi3vy0/",
+        "tool_ids": [
+          "azgaar"
+        ],
+        "thematic": false,
+        "disposition": "general_worldbuilding_no_rpg_hex",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qch4xz/"
+      },
+      {
+        "author": "Al_Kane",
+        "created_utc": "2026-01-14T17:38:44.000Z",
+        "id": "nzkpqsd",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qctcxo/_/nzkpqsd/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "M4dmaddy",
+        "created_utc": "2026-01-15T11:13:38.000Z",
+        "id": "nzpjy5s",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qdffcj/_/nzpjy5s/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "Sber_",
+        "created_utc": "2026-01-15T11:24:01.000Z",
+        "id": "nzpl618",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qd537h/_/nzpl618/",
+        "tool_ids": [
+          "azgaar"
+        ],
+        "thematic": false,
+        "disposition": "pending_hex_geometry_image_unavailable",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qd537h/",
+        "note": "Азгаара назвал автор карты мира для D&D. Региональная гекс-геометрия в тексте не подтверждена."
+      },
+      {
+        "author": "C0rruptedAI",
+        "created_utc": "2026-01-15T11:29:30.000Z",
+        "id": "nzpltuw",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qdffcj/_/nzpltuw/",
+        "tool_ids": [
+          "azgaar"
+        ],
+        "thematic": false,
+        "disposition": "generic_generation_no_hex",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qdffcj/"
+      },
+      {
+        "author": "sweatpantsdiva",
+        "created_utc": "2026-01-15T11:46:55.000Z",
+        "id": "nzpnzgk",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qdffcj/_/nzpnzgk/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "RedditorsGetChills",
+        "created_utc": "2026-01-15T15:15:57.000Z",
+        "id": "nzqnwws",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qdffcj/_/nzqnwws/",
+        "tool_ids": [
+          "inkarnate"
+        ],
+        "thematic": false,
+        "disposition": "pending_hex_geometry",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qdffcj/",
+        "note": "Мастер подготовил карту Inkarnate и раскрывал области после сессий облаками. Региональная гекс-геометрия не подтверждена."
+      },
+      {
+        "author": "Martzillagoesboom",
+        "created_utc": "2026-01-15T15:16:19.000Z",
+        "id": "nzqnzmp",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qddhss/_/nzqnzmp/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "GoodTato",
+        "created_utc": "2026-01-16T08:58:57.000Z",
+        "id": "nzw1i4x",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qe32pg/_/nzw1i4x/",
+        "tool_ids": [
+          "clip-studio-paint"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "RENEGANCE2121",
+        "created_utc": "2026-01-16T18:34:35.000Z",
+        "id": "nzyu9qh",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qem0gb/_/nzyu9qh/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "wvduun",
+        "created_utc": "2026-01-16T18:36:17.000Z",
+        "id": "nzyunye",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qem0gb/_/nzyunye/",
+        "tool_ids": [
+          "inkarnate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Avarus_Lux",
+        "created_utc": "2026-01-16T19:27:22.000Z",
+        "id": "nzz63sa",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qe32pg/_/nzz63sa/",
+        "tool_ids": [
+          "fracterra-wilbur",
+          "inkscape",
+          "krita"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Superb_Sea_559",
+        "created_utc": "2026-01-17T13:23:49.000Z",
+        "id": "o03n79o",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfasuo/_/o03n79o/",
+        "tool_ids": [
+          "sketchbook-pro"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Fizzle_Bop",
+        "created_utc": "2026-01-17T15:01:03.000Z",
+        "id": "o044oyl",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfasuo/_/o044oyl/",
+        "tool_ids": [
+          "sketchbook-pro"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Last_Combination7381",
+        "created_utc": "2026-01-17T16:16:03.000Z",
+        "id": "o04k26s",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfasuo/_/o04k26s/",
+        "tool_ids": [
+          "sketchbook-pro"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "OldBrotherhood",
+        "created_utc": "2026-01-17T16:20:50.000Z",
+        "id": "o04l2ch",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfasuo/_/o04l2ch/",
+        "tool_ids": [
+          "sketchbook-pro"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "The_Lost_Jedi",
+        "created_utc": "2026-01-17T20:11:56.000Z",
+        "id": "o05y614",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfcln6/_/o05y614/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "Academic-Distance407",
+        "created_utc": "2026-01-17T21:07:33.000Z",
+        "id": "o068z90",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfasuo/_/o068z90/",
+        "tool_ids": [
+          "sketchbook-pro"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "unbridled-dreamer",
+        "created_utc": "2026-01-18T00:47:55.000Z",
+        "id": "o07fwfv",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfpj01/_/o07fwfv/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Earthen-Ware",
+        "created_utc": "2026-01-18T00:44:09.000Z",
+        "id": "o07f7as",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qftu0y/_/o07f7as/",
+        "tool_ids": [
+          "inkarnate"
+        ],
+        "thematic": false,
+        "disposition": "recommendation_only_general_world_map",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qftu0y/",
+        "note": "Рекомендация Inkarnate для импорта карты мира Donjon в проекции Меркатора."
+      },
+      {
+        "author": "alexxerth",
+        "created_utc": "2026-01-18T00:40:42.000Z",
+        "id": "o07ekh6",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qfasuo/_/o07ekh6/",
+        "tool_ids": [
+          "sketchbook-pro"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "mrcarrot0",
+        "created_utc": "2026-01-18T16:10:40.000Z",
+        "id": "o0b6oop",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qgbjg8/_/o0b6oop/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "BitcoinStonks123",
+        "created_utc": "2026-01-18T16:18:28.000Z",
+        "id": "o0b8cc5",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qgbjg8/_/o0b8cc5/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "rationalutility",
+        "created_utc": "2026-01-18T16:24:50.000Z",
+        "id": "o0b9onr",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qgbjg8/_/o0b9onr/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "rationalutility",
+        "created_utc": "2026-01-18T16:31:55.000Z",
+        "id": "o0bb682",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qgbjg8/_/o0bb682/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "rationalutility",
+        "created_utc": "2026-01-18T16:48:38.000Z",
+        "id": "o0beonf",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qgbjg8/_/o0beonf/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Loosescrew37",
+        "created_utc": "2026-01-18T16:51:49.000Z",
+        "id": "o0bfco0",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qgbjg8/_/o0bfco0/",
+        "tool_ids": [
+          "photoshop"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Triller-Man",
+        "created_utc": "2026-01-20T10:53:50.000Z",
+        "id": "o0na7qk",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qhrie9/_/o0na7qk/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "EightSun",
+        "created_utc": "2026-01-20T14:00:16.000Z",
+        "id": "o0o1eib",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qhyu60/_/o0o1eib/",
+        "tool_ids": [
+          "gimp",
+          "wonderdraft"
+        ],
+        "thematic": false,
+        "disposition": "same_author_tool_project_duplicate",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qhyu60/",
+        "note": "Подготовка Sunless Depths. Wonderdraft для основы, GIMP для постобработки. Тот же проект и месяц, что у o1tpl7y, поэтому нулевой вклад в год и январь.",
+        "access_level": "public_archive",
+        "use_stage": "campaign_preparation",
+        "linked_project": "Sunless Depths",
+        "role_by_tool": {
+          "wonderdraft": "regional_hex_map_base_creation",
+          "gimp": "regional_hex_map_editing"
+        },
+        "dedup_keys": [
+          "eightsun|wonderdraft",
+          "eightsun|gimp"
+        ],
+        "prior_event": "o1tpl7y"
+      },
+      {
+        "author": "Baphobabee",
+        "created_utc": "2026-01-20T22:44:39.000Z",
+        "id": "o0r4ofb",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qhltn4/_/o0r4ofb/",
+        "tool_ids": [
+          "clip-studio-paint"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Kampfzwuggel",
+        "created_utc": "2026-01-22T19:11:53.000Z",
+        "id": "o13lcdj",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qk39y2/_/o13lcdj/",
+        "tool_ids": [
+          "world-anvil"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Fabulous_Onion3297",
+        "created_utc": "2026-01-22T20:53:41.000Z",
+        "id": "o147ei0",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qk39y2/_/o147ei0/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Fabulous_Onion3297",
+        "created_utc": "2026-01-22T20:53:48.000Z",
+        "id": "o147fdd",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qk39y2/_/o147fdd/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "michael199310",
+        "created_utc": "2026-01-23T10:54:31.000Z",
+        "id": "o17u7tq",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qknmui/_/o17u7tq/",
+        "tool_ids": [
+          "wonderdraft"
+        ],
+        "thematic": true,
+        "disposition": "generic_mapmaking_no_linked_hex",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qknmui/"
+      },
+      {
+        "author": "Akuliszi",
+        "created_utc": "2026-01-23T12:18:55.000Z",
+        "id": "o1852a4",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qknmui/_/o1852a4/",
+        "tool_ids": [
+          "krita"
+        ],
+        "thematic": false,
+        "disposition": "generic_mapmaking_no_linked_hex",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qknmui/"
+      },
+      {
+        "author": "TrickyPreference2477",
+        "created_utc": "2026-01-23T12:57:09.000Z",
+        "id": "o18aww0",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qkpm5i/_/o18aww0/",
+        "tool_ids": [
+          "world-anvil"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "forestwolf42",
+        "created_utc": "2026-01-24T07:16:32.000Z",
+        "id": "o1dzuil",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qlfueq/_/o1dzuil/",
+        "tool_ids": [
+          "azgaar"
+        ],
+        "thematic": true,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Inspector_Beyond",
+        "created_utc": "2026-01-24T07:24:15.000Z",
+        "id": "o1e0qah",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qlfueq/_/o1e0qah/",
+        "tool_ids": [
+          "azgaar"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "OldBrotherhood",
+        "created_utc": "2026-01-24T09:08:11.000Z",
+        "id": "o1ec7a9",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qlfueq/_/o1ec7a9/",
+        "tool_ids": [
+          "azgaar"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "A_Forgotten_Guy",
+        "created_utc": "2026-01-24T16:27:16.000Z",
+        "id": "o1g5xzq",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qlpu2e/_/o1g5xzq/",
+        "tool_ids": [
+          "grass-gis"
+        ],
+        "thematic": false,
+        "disposition": "video_game_worldbuilding",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qlpu2e/"
+      },
+      {
+        "author": "itzzgioo",
+        "created_utc": "2026-01-24T18:36:10.000Z",
+        "id": "o1gzf6k",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qlun6u/_/o1gzf6k/",
+        "tool_ids": [
+          "inkarnate"
+        ],
+        "thematic": false,
+        "disposition": "generic_art_for_story_matched",
+        "context_url": "https://www.reddit.com/r/worldbuilding/comments/1qlun6u/"
+      },
+      {
+        "author": "AthayP",
+        "created_utc": "2026-01-25T18:17:33.000Z",
+        "id": "o1nuaxd",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qmop1o/_/o1nuaxd/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "Vi_Rants",
+        "created_utc": "2026-01-25T18:27:05.000Z",
+        "id": "o1nwmtz",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qmop1o/_/o1nwmtz/",
+        "tool_ids": [
+          "procreate"
+        ],
+        "thematic": false,
+        "disposition": "general_use_or_term_no_l1_match"
+      },
+      {
+        "author": "darklighthitomi",
+        "created_utc": "2026-01-26T04:08:00.000Z",
+        "id": "o1rboci",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qmq2vo/_/o1rboci/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      },
+      {
+        "author": "Old_Percentage_9624",
+        "created_utc": "2026-01-31T07:47:52.000Z",
+        "id": "o2r7i0f",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1qrvwyt/_/o2r7i0f/",
+        "tool_ids": [],
+        "thematic": true,
+        "disposition": "thematic_no_identified_l1_tool"
+      }
+    ],
+    "confirmed": [],
+    "prior_32_closed_intervals_check": {
+      "not_reproduced": []
+    }
+  },
+  "segmentation_validation": {
+    "sha": "47d8fce9d70fb0b4492b916f623dbdf7d686206c",
+    "rows": 313,
+    "registry": 313,
+    "missing": [],
+    "extra": [],
+    "distinct": 313
+  },
+  "rank_validation": {
+    "confirmed_annual_pairs": 235,
+    "strict_annual_tools": 68,
+    "independent_replay_matches_previous": true,
+    "previous_tables_reused": true
+  },
+  "request_setup_recovered": {
+    "observed_error": "HTTP 400: 'permalink' is not a valid field",
+    "resolution": "Removed the unsupported projection field and reconstructed permanent Reddit links using link_id and comment id. The failed setup responses contributed no rows or coverage."
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "kind": "comments",
+    "month_utc": "2026-01",
+    "remaining_intervals": 68,
+    "first_open": {
+      "from_epoch": 1767888600,
+      "to_epoch_exclusive": 1767889200
+    },
+    "alternative": "Next untouched r/worldbuilding comment month in the matrix or next eligible community if the remaining archive intervals fail again."
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "last_successful_step": "Compared bidirectional Arctic Shift results and deduplicated January IDs against existing files.",
+  "stop_reason": "Remaining disjoint UTC intervals have direction errors, divergent IDs, or prior archive IDs absent from one response.",
+  "needs_owner_action": false,
+  "archive_ledger_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-072719-worldbuilding-january-archive-ledger.json"
+}
