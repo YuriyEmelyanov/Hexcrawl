@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "reviewed_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "status": "changes_requested",
+  "recorded_at": "2026-12-04T08:28:17.606Z",
+  "independent": {
+    "exact_blob_count": 18,
+    "additional_blob_count": 4,
+    "passed": [
+      "HX081-REV-04: standalone and inline masters each displayed all 39 steps after a visibility switch at +10.15 s; arrival cell remained unseen until physically reachable.",
+      "HX081-REV-05: next pending proposal preserved three-step playback on standalone master and two guests, latest proposal appeared only after playback.",
+      "Compiled Worker with mobile master, standalone master and two guests passed next pending proposal during playback, immediate visibility switch and reload.",
+      "Guest arrival-only POI not available before arrival, fresh guest sees settled state, revocation stopped open stream and old link returned 404."
+    ],
+    "findings": [
+      {
+        "id": "HX081-REV-06",
+        "criterion_ids": [
+          "POS-R04",
+          "POS-AC04"
+        ],
+        "severity": "blocking",
+        "scenario": "Classic seed 42 with standalone master and two guests. Submit an 11-step adjacent route [0,3] × 4 then [0,2,2], accept it using the normal Confirm button, and wait until all clients show the first intermediate step. Guest proposes new [5,5]. Press the still enabled Confirm while the first marker is at (0,1).",
+        "observed": "Both confirmations succeeded (r2 and r4). The first accepted route is truncated on all clients. Master shows 0,1 → 1,1 → 0,1 → 1,-1 → 1,0 → 1,1; both guests jump from 0,1 to 1,1 and miss the first arrival and the intermediate step of the second route.",
+        "expected": "A later normal confirmation cannot make any client skip the steps of the earlier accepted route. Preserve both proposals and move ordering, keep staff control feedback explicit, and keep manual relocation a separate immediate action.",
+        "route_witness": "{\"first\":{\"revision\":2,\"position\":{\"q\":1,\"r\":-1},\"route\":[0,3,0,3,0,3,0,3,0,2,2]},\"second\":{\"revision\":4,\"position\":{\"q\":1,\"r\":1},\"route\":[5,5]},\"secondConfirmEnabled\":true,\"masterBeforeSecondConfirm\":{\"playback\":\"0,1\",\"position\":\"1,-1\",\"point\":false,\"destination\":\"unseen\",\"duration\":\"0s\"},\"expected\":[\"0,1\",\"1,1\",\"0,1\",\"1,1\",\"0,1\",\"1,1\",\"0,1\",\"1,1\",\"0,1\",\"1,1\",\"1,0\",\"1,-1\",\"1,0\",\"1,1\"],\"results\":[{\"label\":\"master\",\"steps\":[\"0,1\",\"1,1\",\"0,1\",\"1,-1\",\"1,0\",\"1,1\"],\"network\":[]},{\"label\":\"one\",\"steps\":[\"0,1\",\"1,1\",\"0,1\",\"1,1\"],\"network\":[[{\"step\":0,\"final\":false,\"pos\":\"0,1\",\"point\":false,\"proposal\":null},{\"step\":1,\"final\":false,\"pos\":\"1,1\",\"point\":false,\"proposal\":null},{\"step\":2,\"final\":false,\"pos\":\"0,1\",\"point\":false,\"proposal\":null}]]},{\"label\":\"two\",\"steps\":[\"0,1\",\"1,1\",\"0,1\",\"1,1\"],\"network\":[[{\"step\":0,\"final\":false,\"pos\":\"0,1\",\"point\":false,\"proposal\":null},{\"step\":1,\"final\":false,\"pos\":\"1,1\",\"point\":false,\"proposal\":null},{\"step\":2,\"final\":false,\"pos\":\"0,1\",\"point\":false,\"proposal\":null}]]}]}"
+      }
+    ]
+  },
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47294710476",
+    "node": [
+      "2026-12-04T08:25:47.6210550Z ℹ tests 509",
+      "2026-12-04T08:25:47.6211315Z ℹ pass 509",
+      "2026-12-04T08:25:47.6211673Z ℹ fail 0"
+    ],
+    "check": "success",
+    "browser": "success",
+    "world_random": "success"
+  },
+  "score_assessment": {
+    "status": "insufficient_evidence_for_award",
+    "version": "1.3-rc8",
+    "head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+    "criteria": [
+      {
+        "id": "S02-C05",
+        "level": "L1",
+        "before": 7.407407407407407,
+        "after": 7.407407407407407,
+        "delta": 0,
+        "status": "score-neutral"
+      },
+      {
+        "id": "S04-C03",
+        "level": "L2",
+        "before": null,
+        "after": null,
+        "delta": 0,
+        "status": "preliminary_no_award",
+        "reason": "POS-R04 and POS-AC04 remain blocked by two accepted moves overlapping."
+      }
+    ]
+  },
+  "publication_authorized": false
+}
