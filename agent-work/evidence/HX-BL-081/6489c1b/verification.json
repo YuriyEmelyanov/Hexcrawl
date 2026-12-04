@@ -232,7 +232,8 @@
     },
     {
       "name": "npm run check",
-      "result": "running"
+      "local": "duplicate constrained run stopped after 467 reported passing cases without a reported failing case; exact SHA GitHub Actions continues",
+      "github_actions": "in_progress"
     },
     {
       "name": "VTT room recovery and supported game modes",
@@ -277,13 +278,13 @@
   "ci_at_record": [
     [
       "browser",
-      "in_progress",
-      null
+      "completed",
+      "success"
     ],
     [
       "world-random",
-      "in_progress",
-      null
+      "completed",
+      "success"
     ],
     [
       "check",
@@ -296,5 +297,15 @@
       "skipped"
     ]
   ],
-  "updated_at": "2026-12-04T08:10:31.166Z"
+  "updated_at": "2026-12-04T08:22:51.544Z",
+  "visual_evidence": {
+    "paths": [
+      "agent-work/evidence/HX-BL-081/6489c1b/route-before-arrival.webp",
+      "agent-work/evidence/HX-BL-081/6489c1b/route-arrival.webp"
+    ],
+    "commit": "8c845f0beb485802dea48b3235637cb92ff05d6e",
+    "observed_intermediate_steps": 39,
+    "arrival": "1,-1",
+    "environment": "Classic seed 42 editor in local Chromium with the exact product source"
+  }
 }
