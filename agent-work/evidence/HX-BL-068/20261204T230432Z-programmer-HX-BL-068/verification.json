@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "base_sha": "29637d3bdebde5d01b11bbfe56dc5435a887b4c9",
+  "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+  "tree_sha": "bc93d1efc43007003b8695500805d4b47853ed22",
+  "prev_review_handoff": "agent-work/handoffs/2026-12-05-HX068-lake-peninsula-reviewer.json",
+  "previous_ci": {
+    "run_id": 47438016544,
+    "failed_jobs": [
+      145408263848,
+      145408264088
+    ],
+    "cause": "The CSS rule for the visible hint was loaded only by the SVG export clone. The live map hint caught pointer events, preventing generation or Playwright clicks."
+  },
+  "fix": "Add the live map hint's existing visual style and pointer-events:none to src/styles.css.",
+  "local_browser": {
+    "hint": {
+      "browser": "158.0.8127.0",
+      "before": {
+        "target": "text",
+        "key": "0,0",
+        "pointer": "auto"
+      },
+      "after": {
+        "target": "polygon",
+        "key": "0,0",
+        "pointer": "none"
+      },
+      "continuationHintFrom": "1,0",
+      "continuationHintTo": "1,-1",
+      "desktopDoubleClick": true,
+      "mobileFirstClick": true,
+      "errors": []
+    },
+    "shoreline": {
+      "seed": 4,
+      "lake": 1,
+      "firstWater": 10,
+      "firstUnbuilt": [
+        "-2,-1",
+        "-3,0",
+        "-3,1"
+      ],
+      "expandedWater": 29,
+      "addedWater": 19,
+      "allSidesWater": true,
+      "dryRegionId": 1,
+      "undoExact": true,
+      "pageErrors": []
+    }
+  },
+  "focused_node": {
+    "executed": 11,
+    "passed": 11,
+    "skipped": 0
+  },
+  "test_change_summary": {
+    "base_sha": "29637d3bdebde5d01b11bbfe56dc5435a887b4c9",
+    "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "scope": "CSS fix only; existing CI browser and RNG suites already catch this regression."
+  },
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47443844888",
+  "visual_evidence": {
+    "commit": "a3611eebb2f0c87cd4de14b77e07f0ebbf2666ac",
+    "paths": [
+      "agent-work/evidence/HX-BL-068/20261204T230432Z-programmer-HX-BL-068/peninsula.jpg",
+      "agent-work/evidence/HX-BL-068/20261204T230432Z-programmer-HX-BL-068/mobile.jpg"
+    ]
+  },
+  "release_authorized": false
+}
