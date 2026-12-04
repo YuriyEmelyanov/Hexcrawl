@@ -1,0 +1,148 @@
+{
+  "run_id": "2026-12-04-142729-summary",
+  "stage": "research_launch_results",
+  "status": "saved_research_results_coverage_open",
+  "started_at": "2026-12-04T14:27:29.257983Z",
+  "recorded_at": "2026-12-04T15:16:25.871Z",
+  "base_sha": "f0fe4d11169286f54acfa3072ab5ba954ed81503",
+  "started_marker_ref": "agent-work/claims/2026-12-04-142729-small-cells.json",
+  "last_successful_step": "Verified stage results and separate Reddit/crowdfunding coverage and outcome status.",
+  "stop_reason": "The verified stage release left 20 minutes or less. Exact archive gaps and bounded annual crowdfunding catalogue coverage remain.",
+  "progress": {
+    "beginning": {
+      "reddit": {
+        "closed": 654,
+        "total": 888
+      },
+      "crowdfunding": {
+        "closed": 48,
+        "total": 153
+      }
+    },
+    "ending": {
+      "reddit": {
+        "closed": 654,
+        "total": 888
+      },
+      "crowdfunding": {
+        "closed": 48,
+        "total": 153
+      }
+    },
+    "end_matrix_refs": {
+      "reddit": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-worldbuilding-august-week3.json",
+      "crowdfunding": "agent-work/research/crowdfunding/2026-12-04-142729-ulule-2021-matrix.json"
+    }
+  },
+  "completion": {
+    "reddit": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-worldbuilding-august-week3.json",
+      "result_ref": null,
+      "blocker": "Exact UTC gaps and records with unavailable substantive text remain.",
+      "closed": 654,
+      "total": 888
+    },
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-04-142729-ulule-2021-matrix.json",
+      "result_ref": null,
+      "blocker": "Bounded public searches and unvisited platform-years remain.",
+      "closed": 48,
+      "total": 153
+    }
+  },
+  "findings": [
+    "На контрольном срезе из 33 951 комментария текстовый скрининг ускорился с 53,378 до 8,272 секунды при тех же 190 кандидатах и 408 отметках по окнам. Пакетная сверка по 4 224 сохранённым ID уточнила список 63 недоступных текстов Owlbear Rodeo и Fantasy Grounds.",
+    "Для r/worldbuilding сохранён срез комментариев за 1–21 августа UTC. Получено 44 228 уникальных ID, из них 32 877 в проверенных интервалах. Зафиксированы 214 открытых интервалов и 403 недоступных текста. Новых подтверждённых пар автор–инструмент нет. В r/mapmaking два дневных перечня расходятся со счётчиком на одну запись каждый.",
+    "Проверены 52 первичные карточки Ulule за 2021–2022 годы. Для Dungeon World в En terres sauvages подтверждена процедура подготовки региона с опциональной гекс-сеткой и указан распространённый масштаб 5–10 км на гекс. Сбор Impitoyables bourgades относится к городскому дополнению."
+  ],
+  "recovered_attempts": [
+    {
+      "stage": "ulule-2021",
+      "operation": "Verify foreign claim file and lock registry on current branch head before writing an independent claim",
+      "observed": [
+        "Foreign claim inconsistent",
+        "GitHub API error 404: Not Found"
+      ],
+      "cause_status": "unknown",
+      "resolved": "Fresh branch head later had consistent claim metadata; the scoped research claim was saved and verified."
+    }
+  ],
+  "stages": [
+    {
+      "ref": "agent-work/research/runs/2026-12-04-142729-small-cells.json",
+      "artifact": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-small-cells-text-gaps.json",
+      "commit": "4f893dadd14bad7d8d9f96f73826a658f25ee709",
+      "status": "checkpoint_saved",
+      "result": null
+    },
+    {
+      "ref": "agent-work/research/runs/2026-12-04-142729-mapmaking-counters.json",
+      "artifact": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-mapmaking-counters-exact.json",
+      "commit": "ee2a5585d641918643e10811102af099f8e02759",
+      "status": "checkpoint_saved",
+      "result": null
+    },
+    {
+      "ref": "agent-work/research/runs/2026-12-04-142729-ulule-2022.json",
+      "artifact": "agent-work/research/crowdfunding/2026-12-04-142729-ulule-2022.json",
+      "commit": "131cf741e787571d341a1b9c578162f4df1450a4",
+      "status": "saved_bounded_result",
+      "result": "La Forêt Infestée (413 participants, €3,989) demonstrated a ready forest of numbered locations along paths. Metal Adventures published an explicitly square base galaxy map. Neither first-party artifact justifies a positive hex entry. Original La Geste du Nadir and its separate 2023 late pledge are now joined by stable campaign references."
+    },
+    {
+      "ref": "agent-work/research/runs/2026-12-04-142729-worldbuilding-august.json",
+      "artifact": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-worldbuilding-august-coverage.json",
+      "commit": "abad7343fe343e53686a377e5dedf90cf9623d69",
+      "status": "checkpoint_saved",
+      "result": null
+    },
+    {
+      "ref": "agent-work/research/runs/2026-12-04-142729-ulule-2021.json",
+      "artifact": "agent-work/research/crowdfunding/2026-12-04-142729-ulule-2021.json",
+      "commit": "6a81746052fd48ba934a886c3a089e6ce7626e08",
+      "status": "saved_bounded_result",
+      "result": "Dungeon World gained a direct rules source for optional 5–10 km regional hex preparation in En terres sauvages. The 2021 funding signal belongs to the separate urban Impitoyables bourgades; no rural hex demand inferred from its 242 backers. La Porte d’Ishtar’s 2021 original is linked to its separate 2023 late pledge."
+    },
+    {
+      "ref": "agent-work/research/runs/2026-12-04-142729-worldbuilding-august-week3.json",
+      "artifact": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-worldbuilding-august-week3-coverage.json",
+      "commit": "694498c035f7127f98010ccef67dff9d20e63870",
+      "status": "checkpoint_saved",
+      "result": null
+    }
+  ],
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "from_inclusive_epoch": 1787356800,
+      "to_exclusive_epoch": 1787961600
+    },
+    "crowdfunding": {
+      "platform": "Ulule",
+      "year": 2020,
+      "step": "Reuse mixed-year listings, verify French OSE original campaign and map procedure in its actual rewarded books. Keep bounded 2021 and 2022 open until annual corpus is enumerable."
+    },
+    "dnd": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    }
+  },
+  "needs_owner_action": false,
+  "automation_health_ref": "agent-work/research/automation-health/2026-12-04-142729-end-check.json"
+}
