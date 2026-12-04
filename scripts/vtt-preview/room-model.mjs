@@ -1,6 +1,7 @@
 import {applyAction, directions, isProposedRoute, mapCells, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
+import {isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
 
 const key = ({q, r}) => `${q},${r}`;
 const pointFields = ['name', 'description'];
@@ -47,6 +48,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   return remember({
     cells, state, authorSave: canonicalMasterMap(save), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {}, save.map?.vttPoiSourceIds ?? {})),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
+    weather:{enabled:true, current:null},
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   });
 }
@@ -276,7 +278,7 @@ export function roomView(room, master, linkOrigin) {
   const view = {...viewOf(cells, state, master), visibilityMode};
   if (master) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
-    return {...view, pois: [...pois.values()].flat().map(point =>
+    return {...view, ...(room.weather && {weather:room.weather}), pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
       playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
@@ -300,14 +302,16 @@ export function roomView(room, master, linkOrigin) {
     });
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
-  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId})};
+  const weather = room.weather?.enabled ? room.weather.current : null;
+  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather})};
 }
 
 // The private editor export contains confirmed gameplay only. The map is
 // exported by the editor and proposals stay in the live room.
 export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
-  return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room), visibilityMode:room.visibilityMode ?? 'current'};
+  return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room),
+    visibilityMode:room.visibilityMode ?? 'current', ...(room.weather && {weather:room.weather})};
 }
 
 // Full backup is opt-in on the authenticated master endpoint. Keep
@@ -480,6 +484,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, mapMemory:recovery.mapMemory,
+    weather:confirmed.weather ?? room.weather,
     visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths), save);
   let map = save.map;
   let detachedMasterRecords = recovery.detachedRecords ?? [];
@@ -512,7 +517,24 @@ export function serialiseRoom(room) {
   return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
 }
 
+function nextWeather(previous, action) {
+  const current = previous ?? {enabled:false, current:null};
+  if (action.operation === 'enable') {
+    return typeof action.enabled === 'boolean' && action.enabled !== current.enabled
+      ? {...current, enabled:action.enabled} : null;
+  }
+  if (!current.enabled) return null;
+  if (action.operation === 'choose' && isVttWeatherId(action.weather)) return {...current, current:action.weather};
+  if (action.operation === 'roll') return {...current, current:rollVttWeather()};
+  return null;
+}
+
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
+  if (action.kind === 'set-weather') {
+    if (!master || action.revision !== room.state.revision) return null;
+    const weather = nextWeather(room.weather, action);
+    return weather ? {...room, weather, state:{...room.state, revision:room.state.revision + 1}} : null;
+  }
   if (action.kind === 'close-player-access' || action.kind === 'rotate-player-link') {
     if (!master || action.expectedPlayerPath !== room.playerPath) return null;
     const playerPath = action.kind === 'rotate-player-link' ? newPlayerPath() : null;
@@ -575,6 +597,7 @@ export function restoreRoom(snapshot, poiPaths) {
   }));
   if (!/^[\w-]{32}$/.test(masterKey) || (playerPath !== null && !/^\/play\/[\w-]{22}$/.test(playerPath)) ||
       !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.has(key(state.position)) ||
+      (snapshot.weather !== undefined && !isVttWeatherState(snapshot.weather)) ||
       !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
       !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
       !Number.isSafeInteger(state.revision) || state.revision < 0 || (lastEditId !== undefined && !isEditId(lastEditId)) ||
@@ -593,6 +616,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const fieldPermissions = Object.fromEntries(Object.entries(snapshot.fieldPermissions ?? {})
     .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
   const room = {state, cells, history, notesRoomId, fieldPermissions, authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+    ...(snapshot.weather && {weather:snapshot.weather}),
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,

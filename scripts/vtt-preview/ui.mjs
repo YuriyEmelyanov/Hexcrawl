@@ -3,6 +3,7 @@ import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
 import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff} from '/vtt-map-cache.mjs';
+import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES} from '/vtt-weather.mjs';
 
 const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
 
@@ -16,6 +17,13 @@ const modeLabels = {
 const get = id => document.getElementById(id);
 const map = get('map');
 const position = get('position');
+const weather = get('weather');
+const weatherControls = get('weather-controls');
+const weatherEnabled = get('weather-enabled');
+const weatherActions = get('weather-actions');
+const weatherValue = get('weather-value');
+const weatherRoll = get('weather-roll');
+for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id].ru, id));
 const progress = get('progress');
 const confirm = get('confirm');
 const cancel = get('cancel');
@@ -368,6 +376,14 @@ function draw(next) {
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
   position.value = key(next.position);
+  weather.hidden = master || !isVttWeatherId(next.weather);
+  weather.textContent = weather.hidden ? '' : 'Погода · ' + VTT_WEATHER[next.weather].ru;
+  weatherControls.hidden = !master;
+  if (master) {
+    weatherEnabled.checked = next.weather?.enabled ?? false;
+    weatherValue.value = next.weather?.current ?? '';
+    weatherActions.hidden = !weatherEnabled.checked;
+  }
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
   if (master) {
@@ -454,8 +470,8 @@ async function applyRoomView(next) {
     delete progress.dataset.error;
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
-      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode};
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, weather} = next;
+      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, weather};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;
@@ -483,6 +499,8 @@ function hidePlayerView(message) {
   exportArchive.disabled = true;
   refreshPersonalNotes();
   position.value = '—';
+  weather.hidden = true;
+  weather.textContent = '';
   get('role').textContent = role;
   progress.textContent = message;
   map.replaceChildren();
@@ -495,6 +513,8 @@ function showRevoked() {
 }
 
 function updateProgress() {
+  weatherEnabled.disabled = !master || !connected || Boolean(pendingActions);
+  weatherRoll.disabled = weatherValue.disabled = weatherEnabled.disabled || !view?.weather?.enabled;
   progress.textContent = commandError || (pendingActions ? 'Отправка…' :
     view?.proposal == null ? 'Ход не предложен' : 'Ход предложен');
 }
@@ -530,6 +550,17 @@ movement.addEventListener('click', () => {
   movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
   if (view) draw(view);
 });
+weatherEnabled.addEventListener('change', () => {
+  const enabled = weatherEnabled.checked;
+  weatherEnabled.checked = view?.weather?.enabled ?? false;
+  void action('set-weather', {operation:'enable', enabled});
+});
+weatherValue.addEventListener('change', () => {
+  const chosen = weatherValue.value;
+  weatherValue.value = view?.weather?.current ?? '';
+  void action('set-weather', {operation:'choose', weather:chosen});
+});
+weatherRoll.addEventListener('click', () => void action('set-weather', {operation:'roll'}));
 
 map.addEventListener('keydown', event => {
   const id = event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
