@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "implementation_fix_complete_review_ready",
+  "pr": 532,
+  "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+  "base_sha": "29637d3bdebde5d01b11bbfe56dc5435a887b4c9",
+  "pr_base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "head_tree_sha": "bc93d1efc43007003b8695500805d4b47853ed22",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47443844888",
+  "checks_attempt": 2,
+  "review_ready": true,
+  "publication_authorized": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T230432Z-programmer-HX-BL-068/verification.json",
+  "handoff_ref": "agent-work/handoffs/20261204T230432Z-programmer-HX-BL-068-reviewer.json",
+  "summary": "Исправлен перехват клика подписью на реальной карте. На Classic seed 4 расширение добавило воду вокруг ранее сухого выступа, seed 272 сразу дал остров. Проверены нативное касание, двойной клик, локальные браузерные сценарии и CI.",
+  "test_change_summary": {
+    "base_sha": "29637d3bdebde5d01b11bbfe56dc5435a887b4c9",
+    "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "scope": "CSS fix only; existing CI browser and RNG suites already catch this regression."
+  },
+  "limitation": "Первый CI сообщил RIV-011 для устья обычного региона. Seed отсутствует. Полный повтор успешен, локально отказ не воспроизведён. Проверяющему оценить связь с изменениями, передаваемыми с приватной версии.",
+  "task_id": "HX-BL-068",
+  "role": "programmer",
+  "run_id": "20261204T230432Z-programmer-HX-BL-068",
+  "claim_ref": "agent-work/claims/20261204T230432Z-programmer-HX-BL-068.json",
+  "generation": 3107,
+  "launch_started_at": "2026-12-04T23:03:00Z",
+  "started_at": "2026-12-04T23:04:32Z",
+  "completed_at": "2026-12-04T23:29:27Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T23:03:15Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T23:29:27Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
