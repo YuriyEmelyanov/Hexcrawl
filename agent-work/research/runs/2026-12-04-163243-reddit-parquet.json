@@ -1,0 +1,74 @@
+{
+  "run_id": "2026-12-04-163243-reddit-parquet",
+  "stage": "archivefile",
+  "status": "checkpoint_saved",
+  "launch_started_at": "2026-12-04T16:32:43.546777Z",
+  "base_sha": "a700c34a53c82a4829fb774b949b3f911a1bffac",
+  "saved_at": "2026-12-04T17:05:12.404Z",
+  "last_successful_step": "Архивные файлы повторно подтвердили отсутствие текста у трёх постов в OwlbearRodeo и FantasyGrounds. Оба месяца остаются открыты до появления оригиналов. Реплика Parquet даёт доступ к постам, но в её текущем каталоге нет комментариев за нужный период.",
+  "coverage_before": {
+    "reddit": {
+      "closed": 655,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 50,
+      "total": 153
+    }
+  },
+  "coverage_after": {
+    "reddit": {
+      "closed": 655,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 50,
+      "total": 153
+    }
+  },
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-163243-reddit-parquet-verification.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-163243-reddit-archive.json",
+    "agent-work/research/crowdfunding/2026-12-04-163243-planeta-2026-matrix.json"
+  ],
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "from_inclusive_epoch": 1787508000,
+      "to_exclusive_epoch": 1788220800
+    },
+    "crowdfunding": {
+      "platform": "Planeta.ru",
+      "year": 2025,
+      "step": "Verify primary launch evidence for Tishina and Checkpoint; distinguish titles promoted as contestants from confirmed platform campaigns. Keep CrowdRepublic original Goblin campaign with its separate platform."
+    },
+    "dnd": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    }
+  },
+  "needs_owner_action": false,
+  "failed_operation": {
+    "tool": "Hugging Face Dataset Repository",
+    "action": "Read target modern comment partition list",
+    "locator": "https://huggingface.co/api/datasets/open-index/arctic/tree/main/data/comments/2025"
+  },
+  "observed_error": "{\"error\":\"data/comments/2025 does not exist on \\\"main\\\"\"}",
+  "error_code": 404,
+  "cause_status": "confirmed",
+  "stop_reason": "No original text in accessible alternate post shards; target comment partitions absent.",
+  "recovered_original_texts": 0,
+  "checked_exact_posts": 3
+}
