@@ -1222,7 +1222,7 @@
     "runtime_verified": false,
     "new_knowledge": "Worldographer documents an actual blank-completion operation (Terrain Wizard),not only repaint. Geometric Shapes offer a different multiscale alternative from artwork resizing. This weakens unsupported uniqueness claims for empty-terrain completion; matching safe regeneration,automatic POI footprints and exactscale semantics remain unverified."
   },
-  "updated_at": "2026-12-04T14:32:13.820Z",
+  "updated_at": "2026-12-04T14:36:29.840Z",
   "latest_TW2000_creation_disposition": {
     "ref": "agent-work/research/market/TW2000-create-zero-2026-11-12.json",
     "checks_ref": "agent-work/research/market/TW2000-create-zero-2026-11-12-checks.json",
@@ -6426,10 +6426,10 @@
     "access_status": "alternate_partition_retry_auto_review_rejected"
   },
   "latest_verified_reddit_utc_coverage_matrix": {
-    "run_id": "2026-12-04-142729-small-cells",
-    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-small-cells.json",
-    "result_ref": "agent-work/research/runs/2026-12-04-142729-small-cells.json",
-    "checked_at": "2026-12-04T14:32:13.820Z",
+    "run_id": "2026-12-04-142729-mapmaking-counters",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-mapmaking-counters.json",
+    "result_ref": "agent-work/research/runs/2026-12-04-142729-mapmaking-counters.json",
+    "checked_at": "2026-12-04T14:36:29.840Z",
     "november_enumerated": 36,
     "annual_unclosed": [
       "worldbuilding",
@@ -7032,11 +7032,11 @@
     "new_pairs": 0
   },
   "latest_non_dnd_annual_archive": {
-    "run_id": "2026-12-04-142729-small-cells",
-    "result_ref": "agent-work/research/runs/2026-12-04-142729-small-cells.json",
-    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-small-cells-text-gaps.json",
-    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-small-cells.json",
-    "latest_utc": "2026-12-04T14:32:13.820Z",
+    "run_id": "2026-12-04-142729-mapmaking-counters",
+    "result_ref": "agent-work/research/runs/2026-12-04-142729-mapmaking-counters.json",
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-mapmaking-counters-exact.json",
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-mapmaking-counters.json",
+    "latest_utc": "2026-12-04T14:36:29.840Z",
     "annual_unclosed": [
       "worldbuilding",
       "imaginarymaps",
@@ -7065,7 +7065,7 @@
         "to_exclusive_epoch": 1786147200
       }
     },
-    "previous_verified_result_ref": "agent-work/research/runs/2026-12-04-132659-worldbuilding-july-tail.json"
+    "previous_verified_result_ref": "agent-work/research/runs/2026-12-04-142729-small-cells.json"
   },
   "latest_reddit_independent_rollup": {
     "status": "independent_floor_partial_and_creator_filtered_diagnostic",
@@ -7141,7 +7141,7 @@
     "reddit": {
       "coverage_status": "incomplete",
       "result_status": "awaiting_complete_coverage",
-      "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-small-cells.json",
+      "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-mapmaking-counters.json",
       "result_ref": null,
       "blocker": "Exact UTC gaps and records with unavailable substantive text remain.",
       "closed": 654,
@@ -7204,13 +7204,11 @@
     "tool_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/tools/replay_saved_ids.py",
     "strategy": "Resolve reachable small gaps and cells with independent count comparison first. For archived ID sets, use batch ID lookup only when exact blockers are unknown or a source can return restored public text. Do not retry the denied public endpoints on unchanged access.",
     "next_candidate": {
-      "subreddit": "mapmaking",
-      "months_utc": [
-        "2026-04",
-        "2026-09"
-      ],
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-08",
       "kind": "comments",
-      "check": "Compare saved listings and independent counters; only enumerate exact unexplained gaps or test the counter/listing mismatch with stable IDs."
+      "from_inclusive_epoch": 1785542400,
+      "to_exclusive_epoch": 1786147200
     },
     "retained": {
       "subreddit": "worldbuilding",
@@ -7229,6 +7227,17 @@
         "from_inclusive_epoch": 1785542400,
         "to_exclusive_epoch": 1786147200
       }
-    }
+    },
+    "exact_counter_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-mapmaking-counters-exact.json",
+    "do_not_repeat_exact_rechecks": [
+      {
+        "subreddit": "mapmaking",
+        "days": [
+          "2026-04-21",
+          "2026-09-25"
+        ],
+        "condition": "A separately downloadable archive or directly attributable missing ID becomes available."
+      }
+    ]
   }
 }
