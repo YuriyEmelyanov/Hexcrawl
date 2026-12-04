@@ -102,8 +102,7 @@ svg { display:block; border:0; background:#0c1423; border-radius:0; transform-or
 .hex.center { stroke:#707f96; }
 .hex.candidate { fill:#4f5f72; stroke:#7f8ea3; cursor:pointer; stroke-dasharray:2 2; }
 .hex.sea { stroke:#163a55; stroke-width:1; }
-.hex.click-prompt { stroke:#f7dc6f; stroke-width:2; }
-.click-prompt-label { fill:#fff7bf; stroke:#0c1423; stroke-width:3px; paint-order:stroke; font-size:12px; font-weight:800; pointer-events:none; }
+.hex.start-candidate { stroke:#f7dc6f; stroke-width:2; }
 .hex-label { fill:#f4f8ff; font-size:11px; pointer-events:none; }
 .hex-coordinate-label { fill:#253247; font-family:Arial, Helvetica, sans-serif; font-size:7px; font-weight:600; letter-spacing:0; pointer-events:none; user-select:none; }
 .rivers-layer { pointer-events:none; }
@@ -404,7 +403,6 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .poi-target-coords input { box-sizing:border-box; padding:.5rem; font:inherit; color:inherit; background:#0c1423; border:1px solid #617187; border-radius:5px; }
 .poi-target-coords input:focus-visible,.poi-name-other input:focus-visible { outline:2px solid #8fb4ef; outline-offset:2px; }
 .direct-name-field:has(.poi-name-other) { display:flex; width:min(100%,320px); margin-top:6px; }
-.app:has(.poi-target-coords) .click-prompt-label { visibility:hidden; }
 
 .road-crossing-control { display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:100%; }
 

@@ -184,8 +184,9 @@ test('failed regeneration restores replaced region, selection and full undo hist
 test('Classic Great Lake owns six water cells at the starting hex and preserves one enclosed island on redo', () => {
   const h = createGenerationHarness(281);
   h.render().setSeedInput('281');
+  h.render().setGenCoastal('coast');
   h.render().setGenSizeCategory('locality');
-  h.render().setGenCoastal('great_lake');
+  h.render().setGenBiome('great_lake');
   const snapshot = () => {
     const { savedAt, ...document } = h.render().createSaveData();
     return JSON.parse(JSON.stringify(document));
@@ -216,6 +217,9 @@ test('Classic Great Lake owns six water cells at the starting hex and preserves 
   assert.deepEqual(snapshot(), before);
   h.render().redoMap();
   assert.deepEqual(snapshot(), accepted);
+  h.render().setGenSizeCategory('auto');
+  h.render().setGenBiome('auto');
+  assert.equal(h.render().buildGenerationOptions().coastalPreference, 'coast');
 });
 
 
@@ -223,7 +227,7 @@ test('Classic Great Lake can start with six water hexes and no land', () => {
   const h = createGenerationHarness(8);
   h.render().setSeedInput('8');
   h.render().setGenSizeCategory('locality');
-  h.render().setGenCoastal('great_lake');
+  h.render().setGenBiome('great_lake');
   h.render().generateAt({ q: 0, r: 0 });
   const save = h.render().createSaveData();
   assert.equal(save.map.terrainByHexKey['0,0'].terrainOverride, 'lake');
@@ -237,7 +241,7 @@ test('Classic Great Lake can generate two separate islands within an upper-size 
   const h = createGenerationHarness(7);
   h.render().setSeedInput('7');
   h.render().setGenSizeCategory('vast_land');
-  h.render().setGenCoastal('great_lake');
+  h.render().setGenBiome('great_lake');
   h.render().generateAt({ q: 0, r: 0 });
   const accepted = JSON.parse(JSON.stringify(h.render().createSaveData()));
   const { map } = accepted;
@@ -282,7 +286,7 @@ test('Classic Great Lake expands one existing lake and refuses a coastal join at
   };
   await open('classic-six-regions-seed42.json');
   h.render().setGenSizeCategory('locality');
-  h.render().setGenCoastal('great_lake');
+  h.render().setGenBiome('great_lake');
   const before = read();
   h.render().generateAt({ q: 3, r: -6 });
   const next = read();
@@ -302,7 +306,7 @@ test('Classic Great Lake expands one existing lake and refuses a coastal join at
   assert.deepEqual(read(), next);
 
   await open('classic-coastal-seed42.json');
-  h.render().setGenCoastal('great_lake');
+  h.render().setGenBiome('great_lake');
   const coast = read();
   const history = [h.render().undoHistory.length, h.render().redoHistory.length];
   h.render().generateAt({ q: 2, r: 3 });
@@ -319,7 +323,7 @@ test('Classic Great Lake rejects a river cycle when expanding a single existing 
   const fixture = await readFile(new URL('fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8');
   await h.render().handleImportJson({ target: { files: [{ text: fixture }], value: 'fixture' } });
   h.render().setGenSizeCategory('locality');
-  h.render().setGenCoastal('great_lake');
+  h.render().setGenBiome('great_lake');
   const initial = savedState(h.render());
   h.render().generateAt({ q: 3, r: -6 });
   const accepted = savedState(h.render());

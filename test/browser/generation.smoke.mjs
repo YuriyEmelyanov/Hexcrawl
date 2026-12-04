@@ -517,6 +517,35 @@ try {
   await page.waitForFunction(()=>document.querySelectorAll('.obstacles-layer line').length===24,{},{timeout:10000});
   assert.equal(await page.locator('.obstacles-layer line').count(),24);
   assert.deepEqual((await snapshot()).map,kingdomSave.map);
+  const lakePage = await browser.newPage();
+  await lakePage.route(/mc\.yandex/, route => route.abort());
+  try {
+    await lakePage.goto('http://127.0.0.1:4173/');
+    const biome = lakePage.locator('.gen-biome-field select');
+    const coast = lakePage.locator('.gen-coast-field select');
+    assert.equal(await coast.locator('option[value="great_lake"]').count(), 0);
+    assert.equal(await biome.locator('option[value="great_lake"]').textContent(), 'Great Lake');
+    await coast.selectOption('coast');
+    await biome.selectOption('great_lake');
+    assert.equal(await lakePage.getByText('Lake size', { exact: true }).count(), 1);
+    await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).fill('8');
+    await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).press('Tab');
+    await lakePage.locator('.gen-params select').first().selectOption('locality');
+    assert.equal(await lakePage.getByText('Click Me!', { exact: true }).count(), 0);
+    await lakePage.locator('polygon.hex.candidate[data-hex-key="0,0"]').dispatchEvent('click');
+    await lakePage.waitForFunction(() => document.querySelectorAll('polygon.hex.region[data-hex-key], polygon.hex.center[data-hex-key]').length === 6);
+    await lakePage.setViewportSize({ width:390, height:844 });
+    assert.equal(await biome.inputValue(), 'great_lake');
+    assert.equal(await lakePage.locator('.click-prompt-label, .hex.candidate.click-prompt').count(), 0);
+    await biome.selectOption('auto');
+    assert.equal(await coast.inputValue(), 'coast');
+    await coast.selectOption('mainland');
+    await lakePage.locator('polygon.hex.candidate').first().dispatchEvent('click');
+    await lakePage.waitForFunction(() => document.querySelectorAll('polygon.hex.region[data-hex-key], polygon.hex.center[data-hex-key]').length > 6);
+    assert.equal(await lakePage.locator('.click-prompt-label, .hex.candidate.click-prompt').count(), 0);
+  } finally {
+    await lakePage.close();
+  }
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({ clicks: clicks + 1, completed, regeneration: true, undo: true, jsonReload: true, errorRecovery: true, pageErrors: errors }));
 } finally {

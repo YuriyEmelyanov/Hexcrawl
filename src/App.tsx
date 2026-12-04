@@ -619,8 +619,7 @@ const SVG_EXPORT_STYLES = `
   .hex { stroke:#617187; stroke-width:1; }
   .hex.center { stroke:#707f96; }
   .hex.candidate { fill:#4f5f72; stroke:#7f8ea3; cursor:pointer; stroke-dasharray:2 2; }
-  .hex.click-prompt { stroke:#f7dc6f; stroke-width:2; }
-  .click-prompt-label { fill:#fff7bf; stroke:#0c1423; stroke-width:3px; paint-order:stroke; font-size:12px; font-weight:800; pointer-events:none; }
+  .hex.start-candidate { stroke:#f7dc6f; stroke-width:2; }
   .hex-label { fill:#f4f8ff; font-size:11px; pointer-events:none; }
   .hex-coordinate-label { fill:#253247; font-size:7px; font-weight:700; letter-spacing:.02em; pointer-events:none; user-select:none; }
   .rivers-layer, .roads-layer, .river-debug-layer { pointer-events:none; }
@@ -743,8 +742,6 @@ const FALLBACK_WILD_BIOME_ID: BiomeId = 'plain_deciduous_forest';
 const START_HEX: AxialHex = { q: 0, r: 0 };
 const START_PROMPT_HEX_SCALE = 1.45;
 const START_PROMPT_HEX_PADDING = HEX_SIZE * (START_PROMPT_HEX_SCALE - 1);
-const CLICK_PROMPT_INTERVAL_MS = 5000;
-const CLICK_PROMPT_LABEL = 'Click Me!';
 const NEIGHBOR_DIRECTIONS: AxialHex[] = [
   { q: 1, r: 0 },
   { q: 1, r: -1 },
@@ -13879,8 +13876,8 @@ export function App() {
   // Параметры ручной генерации ('auto' — прежнее случайное поведение).
   const [genSizeCategory, setGenSizeCategory] = useState<'auto' | Exclude<Region['sizeCategory'], 'tract'>>('auto');
   const [genLandType, setGenLandType] = useState<'auto' | BiomeLandType>('auto');
-  const [genBiome, setGenBiome] = useState<'auto' | BiomeId>('auto');
-  const [genCoastal, setGenCoastal] = useState<'auto' | CoastalPreference | 'great_lake'>('mainland');
+  const [genBiome, setGenBiome] = useState<'auto' | BiomeId | 'great_lake'>('auto');
+  const [genCoastal, setGenCoastal] = useState<'auto' | CoastalPreference>('mainland');
   // Inline drafts are UI-only; only their captured locale is committed.
   type NameTarget = { key: string; type: 'region' | 'settlement' | 'river' | 'lake' | 'kingdom' | 'poi' | 'waterPoi' | EditorObject['type']; ru: string; en: string; location: string; poiLocator?:string; editorLocator?:string; fallback?:{ru:string;en:string} };
   type NameDraft = { target: NameTarget; revision: number; language: Language; value: string; otherValue?:string; surface: string };
@@ -14003,7 +14000,6 @@ export function App() {
     targetSize: generationProgress.targetSize, rejectionCounts: generationProgress.rejectionCounts
   });
   const [coastNotice, setCoastNotice] = useState<string | null>(null);
-  const [clickPromptCandidateKey, setClickPromptCandidateKey] = useState<string | null>(null);
 
   // Accepted frontier is derived without sea cells at generation/import.
   // Never mutate accepted terrain in an effect outside its document transaction.
@@ -14033,7 +14029,8 @@ export function App() {
     ? classifySeaFrontier(allRegionHexes, hexTerrainByKey, candidateHexes)
     : { deep: new Set<string>(), marine: new Map<string, AxialHex>(), land: candidateHexes },
   [allRegionHexes, hexTerrainByKey, candidateHexes, coastalGrowthEnabled]);
-  const greatLakeMode = coastalGrowthEnabled && genCoastal === 'great_lake';
+  const greatLakeAvailable = coastalGrowthEnabled && fineDisplay?.viewStep !== 1;
+  const greatLakeMode = greatLakeAvailable && genBiome === 'great_lake';
   const visibleLandCandidates = greatLakeMode
     ? candidateHexes.filter(hex => !seaFrontier.marine.has(hexKey(hex)))
     : seaFrontier.land.length || !allRegionHexes.length || allRegionHexes.some(hex => !isLakeHex(hex, hexTerrainByKey))
@@ -14080,29 +14077,6 @@ export function App() {
       hexes: withPixels.map((h) => ({ ...h, x: h.x + offsetX, y: h.y + offsetY }))
     };
   }, [allRegionHexes, candidateHexes, metadataMap, hexTerrainByKey, visibleLandCandidates, seaFrontier.marine]);
-
-  useEffect(() => {
-    if (regions.length < 1 || regions.length > 2 || visibleLandCandidates.length === 0) {
-      setClickPromptCandidateKey(null);
-      return;
-    }
-
-    const pickRandomCandidateKey = (previousKey: string | null = null) => {
-      const candidateKeys = visibleLandCandidates.map(hexKey);
-      const availableKeys = candidateKeys.length > 1
-        ? candidateKeys.filter((candidateKey) => candidateKey !== previousKey)
-        : candidateKeys;
-      // The animated click hint is presentation only; never advance a world stream.
-      return availableKeys[Math.floor(getStableRandomValue(`${generationRef.current.masterSeed}:click-hint:${previousKey ?? 'initial'}`) * availableKeys.length)] ?? null;
-    };
-
-    setClickPromptCandidateKey((previousKey) => pickRandomCandidateKey(previousKey));
-    const intervalId = window.setInterval(() => {
-      setClickPromptCandidateKey((previousKey) => pickRandomCandidateKey(previousKey));
-    }, CLICK_PROMPT_INTERVAL_MS);
-
-    return () => window.clearInterval(intervalId);
-  }, [regions.length, visibleLandCandidates]);
 
   const lakeVertices = useMemo(() => getLakeVertices(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
   const lakeEdgeKeys = useMemo(() => getLakeEdgeKeys(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
@@ -16527,7 +16501,7 @@ export function App() {
   const buildGenerationOptions = (): GenerationOptions => ({
     targetSize: genSizeCategory === 'auto' ? undefined : rollRegionSizeInCategory(genSizeCategory, rng),
     landType: genLandType === 'auto' ? undefined : genLandType,
-    biomeId: genBiome === 'auto' ? undefined : genBiome,
+    biomeId: genBiome === 'auto' || genBiome === 'great_lake' ? undefined : genBiome,
     coastalPreference: genCoastal === 'coast' || genCoastal === 'mainland' ? genCoastal : undefined
   });
 
@@ -19960,8 +19934,7 @@ export function App() {
             {positionedHexes.hexes.map((hex) => {
               const meta = metadataMap.get(hex.key);
               const isStart = regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
-              const isPrompt = regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
-              const cls = `hex ${hex.kind === 'sea' ? 'sea' : hex.kind === 'candidate' ? 'candidate' : meta?.isCenter ? 'center' : 'region'}${isStart || isPrompt ? ' click-prompt' : ''}`;
+              const cls = `hex ${hex.kind === 'sea' ? 'sea' : hex.kind === 'candidate' ? 'candidate' : meta?.isCenter ? 'center' : 'region'}${isStart ? ' start-candidate' : ''}`;
               const radius = isStart ? HEX_SIZE * START_PROMPT_HEX_SCALE : HEX_SIZE;
               const id = coarseTerrain.get(hex.key);
               const art = id && engravingFor(id);
@@ -20147,24 +20120,6 @@ export function App() {
             <g className="emoji-layer">
               {renderDetails && <>
               {positionedHexes.hexes.map((hex) => {
-                const isStartClickPrompt = regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
-                const isCandidateClickPrompt = regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
-                if (!isStartClickPrompt && !isCandidateClickPrompt) return null;
-                const position = isMapRotated ? rotateMapPoint(hex.x, hex.y, positionedHexes.height) : hex;
-                return (
-                  <text
-                    key={`click-prompt-${hex.key}`}
-                    x={position.x}
-                    y={position.y}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="click-prompt-label"
-                  >
-                    {CLICK_PROMPT_LABEL}
-                  </text>
-                );
-              })}
-              {positionedHexes.hexes.map((hex) => {
                 const meta = metadataMap.get(hex.key);
                 const id = coarseTerrain.get(hex.key);
                 if (!id) return null;
@@ -20244,7 +20199,7 @@ export function App() {
             ) : null}
             <g className="top-hex-grid" transform={mapRotationTransform}><ColorHexGrid cells={positionedHexes.hexes.filter(hex => hex.kind !== 'candidate')} radius={HEX_SIZE} /></g>
   </>), [
-    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPreview, waterPoiByKey
+    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPreview, waterPoiByKey
   ]);
 
   useEffect(() => {
@@ -20766,20 +20721,20 @@ export function App() {
               </label>
               <label className="gen-biome-field">
                 {t.biome}
-                <select value={genBiome} onChange={(e) => setGenBiome(e.target.value as typeof genBiome)}>
+                <select value={genBiome === 'great_lake' && !greatLakeAvailable ? 'auto' : genBiome} onChange={(e) => setGenBiome(e.target.value as typeof genBiome)}>
                   <option value="auto">{t.auto}</option>
                   {(Object.values(BIOMES)).map((biome) => (
                     <option key={biome.id} value={biome.id}>{getBiomeLabel(biome.id, language)}</option>
                   ))}
+                  {greatLakeAvailable && <option value="great_lake">{language === 'ru' ? 'Великое озеро' : 'Great Lake'}</option>}
                 </select>
               </label>
               <label className="gen-coast-field">
                 {t.coast}
-                <select value={genCoastal === 'great_lake' && !coastalGrowthEnabled ? 'mainland' : genCoastal} onChange={(e) => setGenCoastal(e.target.value as typeof genCoastal)}>
+                <select value={genCoastal} onChange={(e) => setGenCoastal(e.target.value as typeof genCoastal)}>
                   <option value="auto">{t.auto}</option>
                   <option value="coast">{t.coastOption}</option>
                   <option value="mainland">{t.mainland}</option>
-                  {coastalGrowthEnabled && <option value="great_lake">{language === 'ru' ? 'Великое озеро' : 'Great Lake'}</option>}
                 </select>
               </label>
             </div>
