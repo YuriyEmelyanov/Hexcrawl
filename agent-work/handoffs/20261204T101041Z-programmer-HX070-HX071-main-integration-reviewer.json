@@ -4,7 +4,14 @@
   "linked_task_id": "HX-BL-071",
   "pr": 529,
   "covered_pr": 530,
-  "confirmed_private_site": null,
+  "confirmed_private_site": {
+    "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "slug": "hexcrawl-vtt-pilot-522",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "visibility": "custom",
+    "owner_only_verified": true,
+    "latest_version_number": 2
+  },
   "private_stand_options": [
     {
       "slug": "hexcrawl-classic-pr529",
@@ -44,9 +51,8 @@
       {
         "id": 144990131219,
         "name": "world-random",
-        "status": "in_progress",
-        "conclusion": null,
-        "step": "Run npx playwright install --with-deps chromium"
+        "status": "completed",
+        "conclusion": "success"
       },
       {
         "id": 144990131406,
@@ -60,7 +66,7 @@
         "name": "browser",
         "status": "in_progress",
         "conclusion": null,
-        "step": "Run npx playwright install --with-deps chromium"
+        "step": "Run npm run test:browser"
       },
       {
         "id": 144990133140,
@@ -69,10 +75,13 @@
         "conclusion": "skipped"
       }
     ],
-    "last_checked_at": "2026-12-04T10:41:42Z"
+    "last_checked_at": "2026-12-04T10:48:51Z"
   },
   "score_status": "prior_assessments_superseded_until_current_head_is_reviewed",
-  "next_step": "Проверяющему сверить полный Check 47318031239 для b5035f9 и оформить предварительную оценку CORE-02/03. После технической приёмки выложить тот же пакет на выбранный владельцем приватный стенд.",
+  "next_step": "Проверяющему завершить приёмку b5035f9 после полного Check 47318031239. Затем программист выкладывает принятую сборку на уже согласованный приватный VTT-стенд PR №522 и передаёт владельцу ссылку.",
   "publication_authorized": false,
-  "published": false
+  "published": false,
+  "private_stand_status": "owner_authorized_existing_pilot_awaiting_exact_technical_acceptance",
+  "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
+  "observed_at": "2026-12-04T10:48:51Z"
 }
