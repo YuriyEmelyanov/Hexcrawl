@@ -220,7 +220,9 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.equal(calendar?.mode, 'date-time');
     assert.match(calendar.time, /:00$/);
     assert.deepEqual((await snapshotMaster()).calendar, calendar);
-    assert.equal(await editor.locator('[data-vtt-calendar]').textContent().then(text => text.trim()), formatVttCalendar(calendar));
+    for (const page of pages) {
+      assert.equal((await page.locator('[data-vtt-calendar]').textContent()).trim(), formatVttCalendar(calendar));
+    }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
     assert.equal(before.mapMode, mode);
