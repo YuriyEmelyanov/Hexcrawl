@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T16:34:52Z",
+  "updated_at": "2026-12-04T16:39:05Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3245,10 +3245,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-04T16:19:15Z",
-      "execution_state": "checkpoint_awaiting_ci",
+      "updated_at": "2026-12-04T16:39:05Z",
+      "execution_state": "verified_functional_pending_ci",
       "next_role": "reviewer",
-      "next_step": "После успешного Check независимо проверить 130cf8d по GL-AC01–08, включая сток в нижнее пресное озеро, прибрежное урочище, закрытую чашу, JSON/PNG и Undo/Redo.",
+      "next_step": "Дождаться итоговой зелёной отметки повторного browser job, сверить 130cf8d и передать этот пакет в очередь общего приватного стенда после PR №533.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3355,7 +3355,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T161049Z-programmer-HX-BL-068-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T163537Z-reviewer-HX-BL-068-ci-recheck.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3375,10 +3375,10 @@
       "ui_preview_responsible": "programmer",
       "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
       "head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
-      "reviewed_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "last_result_ref": "agent-work/results/20261204T161049Z-programmer-HX-BL-068.json",
-      "review_result_ref": "agent-work/results/2026-12-03T160306Z-reviewer-HX068-F2.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json",
+      "reviewed_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+      "last_result_ref": "agent-work/results/20261204T163537Z-reviewer-HX-BL-068.json",
+      "review_result_ref": "agent-work/evidence/HX-BL-068/20261204T163537Z-reviewer-HX-BL-068/verification.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261204T163537Z-reviewer-HX-BL-068/score-assessment.json",
       "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
       "island_generation_owner_ref": "agent-work/decisions/owner-2026-12-03-islands-like-inland-lakes.json",
       "dependency_satisfied_by": {
@@ -3387,7 +3387,7 @@
       },
       "implementation_evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/verification.json",
       "accepted_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "review_status": "awaiting_ci",
+      "review_status": "functional_pass_awaiting_ci",
       "owner_private_acceptance": "revision_requested",
       "implementation_completed": true,
       "review_ready": false,
@@ -3414,10 +3414,12 @@
       "checkpoint_ci_run_id": 47374312215,
       "private_stand_live_sha": null,
       "ui_preview_refs": [
-        "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/desktop.jpg",
-        "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/mobile.jpg"
+        "agent-work/evidence/HX-BL-068/130cf8d/islands-desktop.jpg",
+        "agent-work/evidence/HX-BL-068/130cf8d/inlet-outlet-mobile.jpg"
       ],
-      "review_issue_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-outlet.json"
+      "review_issue_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-outlet.json",
+      "technical_acceptance_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+      "private_stand_order_after_pr": 533
     },
     {
       "task_id": "HX-BL-069",
