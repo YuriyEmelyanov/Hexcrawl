@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "role": "programmer",
+  "run_id": "20261204T090058Z-programmer-HX081-single-followup",
+  "status": "review_ready",
+  "head_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "previous_head_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
+  "pr": 533,
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "spec_version": "F1",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/ece29a0/verification.json",
+  "handoff_ref": "agent-work/handoffs/20261204T090058Z-programmer-HX081-single-followup-reviewer.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T09:11:55Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-04T09:14:13Z",
+      "is_enabled": true
+    },
+    "restored": false,
+    "errors": []
+  },
+  "result": "Оба гостя видят прибытие после 11 шагов и все шаги следующего хода, даже если он одиночный.",
+  "checks": {
+    "targeted_node": "20/20",
+    "typescript": "passed",
+    "sites_worker": {
+      "scenarios": [
+        "11+2 at 900ms",
+        "11+1 at 900ms",
+        "11+1 at 1250ms"
+      ],
+      "fresh_join": "pass",
+      "visibility_modes": "pass",
+      "revocation": "pass"
+    },
+    "standalone": {
+      "scenarios": [
+        "11+2 at 900ms",
+        "11+1 at 900ms"
+      ]
+    },
+    "github_check": {
+      "run": 47304487123,
+      "status": "in_progress"
+    }
+  },
+  "publication_authorized": false
+}
