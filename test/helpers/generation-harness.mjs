@@ -115,6 +115,19 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
           };
         `;
       }
+      if (url.pathname.endsWith('/riverModel/regionCompletion.ts')) {
+        code += `
+          exports.replaceLakeReentryCheck = replacement => {
+            const original = getNewRiverLakeReentryViolation;
+            getNewRiverLakeReentryViolation = replacement;
+            exports.getNewRiverLakeReentryViolation = replacement;
+            return () => {
+              getNewRiverLakeReentryViolation = original;
+              exports.getNewRiverLakeReentryViolation = original;
+            };
+          };
+        `;
+      }
       if (url.pathname.endsWith('/regionDocument.ts')) {
         // The target functions now live inside the module. Keep the existing
         // late-failure tests at those two production boundaries.
@@ -219,17 +232,22 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
         };
       }
       if (restoreStep) return restoreStep;
+      const restoreLakeReentryCheck = name === 'getNewRiverLakeReentryViolation'
+        ? riverCompletion.replaceLakeReentryCheck(replacement)
+        : undefined;
       const original = vm.runInContext(name, context);
       context.__replacement = replacement;
       vm.runInContext(`${name} = __replacement`, context);
       const classicRule = new Map([
         ['exports.generateConnectedRegionFromAnchor', 'generateConnectedRegionFromAnchor'],
+        ['getNewRiverLakeReentryViolation', 'getNewRiverLakeReentryViolation'],
       ]).get(name);
       const previous = classicRuleOverrides.get(classicRule);
       if (classicRule) classicRuleOverrides.set(classicRule, replacement);
       return () => {
         context.__replacement = original;
         vm.runInContext(`${name} = __replacement`, context);
+        restoreLakeReentryCheck?.();
         if (classicRule && previous) classicRuleOverrides.set(classicRule, previous);
         else if (classicRule) classicRuleOverrides.delete(classicRule);
       };
