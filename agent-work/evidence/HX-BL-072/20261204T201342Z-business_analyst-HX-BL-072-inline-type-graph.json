@@ -1,0 +1,22 @@
+{
+  "task_id": "HX-BL-072",
+  "revision": "R8",
+  "current_main_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "reviewed_candidate_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+  "source": {
+    "main": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/src/regionConstruction.ts#L1-L4",
+    "candidate": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/22e754ee8369e81dcf75b5104cb210181457f8d6/src/regionConstruction.ts#L1-L5",
+    "factory": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/22e754ee8369e81dcf75b5104cb210181457f8d6/src/classicRegionRules.ts#L1-L23"
+  },
+  "facts": [
+    "Main has an explicit type-only edge from the Classic command to App.tsx.",
+    "Accepted PR537 adds a separate type-only edge to createClassicRegionRules while retaining the existing App edge. The source check must distinguish both targets."
+  ],
+  "planned_case": {
+    "id": "CORE04-RSV-AC11",
+    "input": "Detached TypeScript type query into App.tsx, equivalent to direct type import; the ordinary Classic turn yields the same accepted map and follow-on RNG.",
+    "expected": "CI names source file, resolved editor target and location; case passes again after temporary fixture removal. Node-only signal stays separate.",
+    "status": "designed_from_source_inspection"
+  },
+  "score_status": "unchanged"
+}
