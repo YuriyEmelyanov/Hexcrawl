@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261204T232953Z-reviewer-HX-BL-068",
+  "run_id": "20261204T233641Z-programmer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "private_stand_ready",
+  "status": "in_progress",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -58,7 +58,7 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
+  "current_role": "programmer",
   "next_role": "programmer",
   "current_task_id": "HX-BL-068",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
@@ -769,7 +769,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-04T23:33:13Z",
+  "updated_at": "2026-12-04T23:36:41Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -7322,7 +7322,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": false,
+  "execution_running": true,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -16441,7 +16441,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": null,
+  "active_claim_run_id": "20261204T233641Z-programmer-HX-BL-068",
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19382,7 +19382,26 @@
       "errors": []
     }
   },
-  "active_claim": null,
+  "active_claim": {
+    "task_id": "HX-BL-068",
+    "role": "programmer",
+    "stage": "Выложить принятый PR №532 на общий приватный стенд",
+    "scope": "Выложить принятый PR №532 на общий приватный стенд",
+    "run_id": "20261204T233641Z-programmer-HX-BL-068",
+    "claim_ref": "agent-work/claims/20261204T233641Z-programmer-HX-BL-068.json",
+    "branch": "agent/hx068-great-lake-f1",
+    "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+    "base_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+    "pr_base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+    "pr": 532,
+    "launch_started_at": "2026-12-04T23:35:13Z",
+    "acquired_at": "2026-12-04T23:36:41Z",
+    "heartbeat_at": "2026-12-04T23:36:41Z",
+    "generation": 3111,
+    "status": "active",
+    "execution_running": true,
+    "programmer_slot": true
+  },
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
