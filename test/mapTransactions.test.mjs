@@ -252,6 +252,41 @@ for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const langu
 }
 
 });
+test('a restored river cannot silently overwrite a surviving authored name', () => {
+  const {h} = setup(42), g = h.geometry;
+  h.setWindow({alert() {}});
+  h.render().addFallbackTractToMap({q:0,r:0});
+  const base=h.render().captureDocument().map;
+  const a={q:0,r:0}, b={q:1,r:0};
+  const region={...base.regions[0],hexes:[a,b],centerHex:a,anchorHex:a,finalSize:2,targetSize:2,pointsOfInterest:[],pointOfInterestKinds:{},heightLevel:1};
+  h.render().restoreSnapshot({...base,regions:[region],rivers:[],roads:[],crossings:[],hexTerrainByKey:new Map(),waterPoiByKey:new Map(),biomeOverrideByHexKey:new Map(),candidateHexes:g.getCandidateHexes([a,b],new Set()),nextRiverId:1,nextRoadId:1});
+  for (const hex of [a,b]) {
+    const corners=g.getHexCornerPoints(hex);
+    const used=new Set(h.render().rivers.flatMap(river=>river.vertexPath.map(v=>v.key)));
+    const path = corners.map((corner,i) => [corner,corners[(i+1)%corners.length]]).find(edge=>edge.every(v=>!used.has(v.key))&&h.render().editRiverDocument({type:'create',regionId:region.id,path:edge,fullness:2}));
+    assert.ok(path);
+  }
+  const [restored,surviving]=h.render().rivers;
+  h.render().addFallbackTractToMap(h.render().candidateHexes[0]);
+  const checkpoint=h.render().history.at(-1);
+  assert.deepEqual(Array.from(checkpoint.rivers.map(river=>river.id)),[restored.id,surviving.id]);
+  assert.equal(h.render().editRiverDocument({type:'remove',riverId:restored.id,includeArms:true},{confirmed:true}),true);
+  const desiredName=checkpoint.toponyms['river:'+restored.id].ru;
+  h.render().setEditMode(true);
+  h.render().showNameTarget('river:'+surviving.id);
+  h.render().changeNameDraft(desiredName,h.render().nameDraft);
+  assert.equal(h.render().saveNameDraft(),true);
+  assert.equal(h.render().toponyms['river:'+surviving.id].ru,desiredName);
+  const before = stable(h.render());
+  const dialogs=[];
+  h.setWindow({alert(){},confirm(message){dialogs.push(message);return false;}});
+  h.render().deleteLastRegion();
+  assert.deepEqual(dialogs, []);
+  assert.equal(h.render().toponyms['river:'+surviving.id].ru,desiredName);
+  assert.notEqual(h.render().toponyms['river:'+restored.id].ru,desiredName);
+  assertUndoRedo(h,before,stable(h.render()));
+});
+
 test('pending file read serializes imports and blocks edits, generation and reset',async()=>{
   const {h}=setup();await load(h,fixture);const before=stable(h.render());
   let finish;h.injectFunction('readTextFile',()=>new Promise(resolve=>finish=resolve));

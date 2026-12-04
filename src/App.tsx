@@ -11230,9 +11230,12 @@ export function App() {
       } else {
         const entities = getToponymEntities(checkpoint.regions, checkpoint.rivers, checkpoint.hexTerrainByKey);
         const retainedNames: ToponymRegistry = { ...(checkpoint.toponyms ?? {}) };
-        for (const {key} of entities) if (toponyms[key]) retainedNames[key] = toponyms[key];
+        const surviving = entities.filter(({key}) => toponyms[key]);
+        const restored = entities.filter(({key}) => !toponyms[key]);
+        for (const {key} of surviving) retainedNames[key] = toponyms[key];
+        // Current names take precedence if a restored object would claim the same name.
         map = { ...checkpoint,editorNames:retainPoiNames(checkpoint,editorNamesRef.current), tags:reconcileTags(tagsRef.current,checkpoint,before.map,generationRef.current.masterSeed,false), gmNotesByHexKey:retainedNotes, toponymSeed:checkpoint.toponymSeed ?? toponymSeed,
-          toponyms:synchronizeToponyms(retainedNames,entities,checkpoint.toponymSeed ?? toponymSeed),
+          toponyms:synchronizeToponyms(retainedNames,[...surviving,...restored],checkpoint.toponymSeed ?? toponymSeed),
           roads:pruneRoadsToRegionHexes(cloneRoads(checkpoint.roads),checkpoint.regions) };
       }
       map.poiDiscovery=retainedDiscoveryCheckpoint(map);
