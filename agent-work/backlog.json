@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T11:47:00Z",
+  "updated_at": "2026-12-04T11:55:46Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3616,7 +3616,7 @@
     {
       "task_id": "HX-BL-070",
       "title": "Построение целого региона Classic без запуска интерфейса",
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -3637,22 +3637,22 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": true,
-      "updated_at": "2026-12-04T11:47:00Z",
+      "updated_at": "2026-12-04T11:55:46Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-region-contract.json",
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "awaiting_owner_private_acceptance",
+      "execution_state": "published_score_update_pending",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "owner",
+      "next_role": "reviewer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Владелец проверяет на приватном стенде 6fd4e35 удаление последнего региона без окна и возврат карты через Undo, затем принимает пакет PR №529/530 и отдельно разрешает публичный выпуск.",
+      "next_step": "Проверяющему сверить опубликованные 9542f87 и версию 9 Sites с принятым 6fd4e35 и учесть CORE-02/03 в модели 1.3-rc8.",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX070-classic-continuation-fixture.json",
         "draft_ref": "agent-work/specs/HX-BL-070-reserve-draft.md",
@@ -3662,8 +3662,8 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35-owner.json",
-      "publication_authorized": false,
+      "next_handoff_ref": "agent-work/handoffs/20261204T115159Z-programmer-HX070-HX071-public-6fd4e35-reviewer.json",
+      "publication_authorized": true,
       "spec_version": "F1",
       "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
       "final_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
@@ -3724,12 +3724,19 @@
       "preliminary_score_assessment_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-score-assessment.json",
       "private_stand_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-private-pilot/deployment.json",
       "private_stand_live_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
-      "current_feedback_ref": "HX-FB-029"
+      "current_feedback_ref": "HX-FB-029",
+      "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+      "released_at": "2026-12-04T11:54:28.107458+00:00",
+      "release_result_ref": "agent-work/results/20261204T115159Z-programmer-HX070-HX071-public-6fd4e35.json",
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-04-publish-pr529-530-6fd4e35.json",
+      "release_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
+      "publication_verified": true,
+      "score_update_status": "pending"
     },
     {
       "task_id": "HX-BL-071",
       "title": "Перенос правил генерации региона из интерфейса в ядро",
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -3750,7 +3757,7 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": true,
-      "updated_at": "2026-12-04T11:47:00Z",
+      "updated_at": "2026-12-04T11:55:46Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-071-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX071-river-biome-control-pair.json",
@@ -3762,7 +3769,7 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "awaiting_owner_private_acceptance",
+      "execution_state": "published_score_update_pending",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
@@ -3771,10 +3778,10 @@
       "execution_deferred": true,
       "next_role": null,
       "next_role_after_gate": "business_analyst",
-      "next_step": "Проверяется владельцем вместе с PR №529 на приватной сборке 6fd4e35.",
+      "next_step": "PR №530 опубликован через №529. Учёт ведётся в общей записи выпуска.",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T114434Z-programmer-HX070-HX071-private-6fd4e35-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T115159Z-programmer-HX070-HX071-public-6fd4e35-reviewer.json",
       "final_spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
       "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
       "spec_version": "F1",
@@ -3808,7 +3815,7 @@
       "review_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-main-integration-b5035f9/verification.json",
       "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511",
       "private_stand_status": "deployed_verified",
-      "publication_authorized": false,
+      "publication_authorized": true,
       "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
       "private_stand_target": {
         "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
@@ -3830,7 +3837,14 @@
       "preliminary_score_assessment_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-score-assessment.json",
       "private_stand_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-private-pilot/deployment.json",
       "private_stand_live_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
-      "current_feedback_ref": "HX-FB-029"
+      "current_feedback_ref": "HX-FB-029",
+      "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+      "released_at": "2026-12-04T11:54:28.107458+00:00",
+      "release_result_ref": "agent-work/results/20261204T115159Z-programmer-HX070-HX071-public-6fd4e35.json",
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-04-publish-pr529-530-6fd4e35.json",
+      "release_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
+      "publication_verified": true,
+      "score_update_status": "pending"
     },
     {
       "task_id": "HX-BL-072",
