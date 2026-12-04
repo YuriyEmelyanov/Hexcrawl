@@ -424,9 +424,26 @@ try {
       master.screenshot({path: join(evidenceDir, 'route-master.jpg'), quality: 76}),
       player.screenshot({path: join(evidenceDir, 'route-player.jpg'), quality: 76})
     ]);
+    const watching = [master, player, routeGuest];
+    for (const [index, page] of watching.entries()) {
+      await page.evaluate(attribute => {
+        const sequence = [];
+        const observer = new MutationObserver(() => {
+          const marker = document.querySelector('[' + attribute + ']');
+          const position = marker?.getAttribute(attribute);
+          if (position && sequence.at(-1) !== position) sequence.push(position);
+          if (sequence.slice(-4).join(' ') === '0,0 0,1 1,0 0,0') {
+            document.body.dataset.vttRouteObserved = 'true';
+            observer.disconnect();
+          }
+        });
+        observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:[attribute]});
+      }, index === 0 ? 'data-vtt-party' : 'data-vtt-playback-position');
+    }
     await master.locator('[data-vtt-confirm]').click();
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
-    await Promise.all([master, player, routeGuest].map(page => waitPosition(page, '0,0')));
+    await Promise.all(watching.map(page => page.locator('body[data-vtt-route-observed="true"]').waitFor()));
+    await Promise.all(watching.map(page => waitPosition(page, '0,0')));
     await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();
     const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
     assert.ok(target);

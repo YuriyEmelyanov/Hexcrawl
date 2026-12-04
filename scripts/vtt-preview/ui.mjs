@@ -446,9 +446,66 @@ async function isRevoked(response) {
   return body?.revoked === true;
 }
 
+let guestPlayingTravel = false;
+
+async function playGuestTravel(response) {
+  if (guestPlayingTravel || !view || !connected) return false;
+  guestPlayingTravel = true;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = '';
+  let step = 0;
+  let revision;
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) return false;
+      pending += decoder.decode(value, {stream:true});
+      const lines = pending.split('\n');
+      pending = lines.pop();
+      for (const line of lines) {
+        const frame = JSON.parse(line);
+        if (frame.step !== step || !frame.view || revoked) return false;
+        if (!step) {
+          if (frame.view.revision <= view.revision || key(frame.view.position) !== key(view.position)) return false;
+          revision = frame.view.revision;
+        } else {
+          if (frame.view.revision !== revision) return false;
+          const marker = map.querySelector('[data-party]');
+          if (marker) {
+            const {x, y} = toPixel(frame.view.position.q, frame.view.position.r);
+            marker.setAttribute('data-vtt-party-moving', '');
+            marker.setAttribute('cx', x);
+            marker.setAttribute('cy', y);
+            await new Promise(resolve => setTimeout(resolve, 270));
+          }
+        }
+        if (revoked || !connected) return false;
+        draw(frame.view);
+        map.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(frame.view.position));
+        if (frame.final) return true;
+        step++;
+      }
+    }
+  } finally {
+    guestPlayingTravel = false;
+    await reader.cancel().catch(() => {});
+  }
+}
+
 async function refresh() {
-  if (revoked) return;
-  let response = await fetch('/state', {headers});
+  if (revoked || guestPlayingTravel) return;
+  const pollingHeaders = !master && connected && view ? {...headers, 'x-vtt-travel-after':String(view.revision)} : headers;
+  let response = await fetch('/state', {headers:pollingHeaders});
+  if (!master && response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+    if (await playGuestTravel(response)) return;
+    response = await fetch('/state', {headers});
+    if (await isRevoked(response)) return showRevoked();
+    if (!response.ok) throw new Error('Travel interrupted');
+    const settled = await response.json();
+    if (settled.revision >= lastAppliedRevision && !revoked) draw(settled);
+    return;
+  }
   if (master && masterKey && !masterActivated && response.status === 404) {
     const activation = await fetch('/activate', {method: 'POST', headers});
     if (!activation.ok) throw new Error('Room unavailable');
@@ -552,7 +609,7 @@ function updateProgress() {
 }
 
 async function action(kind, details = {}) {
-  if (revoked || !connected) return;
+  if (revoked || !connected || guestPlayingTravel) return;
   commandError = '';
   pendingActions++;
   updateProgress();
@@ -610,7 +667,7 @@ map.addEventListener('keydown', event => {
   }
 });
 map.addEventListener('click', event => {
-  if (!view || !connected || pendingActions) return;
+  if (!view || !connected || pendingActions || guestPlayingTravel) return;
   if (master && relocation !== undefined) {
     const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
     if (!matrix) return;

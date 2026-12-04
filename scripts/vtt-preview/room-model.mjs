@@ -511,7 +511,49 @@ export const maxRoomActionBytes = 64 * 1024;
 export const roomLaunchLifetimeMs = 5 * 60 * 1000;
 
 export function serialiseRoom(room) {
-  return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
+  const {travelMemory, ...stored} = room;
+  const replayable = travelMemory && room.state.confirmedTravel?.revision === room.state.revision;
+  return {...stored, ...(replayable && {travelMemory}),
+    cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
+}
+
+const memoryGroups = ['cells', 'areas'];
+
+function travelMemoryUndo(before, after) {
+  return Object.fromEntries(memoryGroups.map(group => {
+    const oldItems = before?.[group] ?? {};
+    const newItems = after[group];
+    const keys = new Set([...Object.keys(oldItems), ...Object.keys(newItems)]);
+    return [group, Object.fromEntries([...keys].filter(k =>
+      oldItems[k] !== newItems[k] && JSON.stringify(oldItems[k]) !== JSON.stringify(newItems[k]))
+      .map(k => [k, oldItems[k] ?? null]))];
+  }));
+}
+
+export function guestTravelFrames(room, after, now = Date.now()) {
+  const travel = room.state.confirmedTravel;
+  const retained = room.travelMemory;
+  if (typeof after !== 'string' || !/^\d{1,16}$/.test(after) || !Number.isSafeInteger(Number(after)) ||
+      !travel || !retained || travel.revision !== room.state.revision || Number(after) >= travel.revision ||
+      now - retained.startedAt > 10_000) return null;
+  const memory = Object.fromEntries(memoryGroups.map(group => {
+    const items = {...room.mapMemory[group]};
+    for (const [key, value] of Object.entries(retained.undo[group])) {
+      if (value === null) delete items[key];
+      else items[key] = value;
+    }
+    return [group, items];
+  }));
+  return (function* () {
+    const positions = routePositions(travel.from, travel.steps);
+    let frame = {...room, state:{...room.state, position:travel.from}, mapMemory:memory};
+    yield {room:frame, step:0, final:false};
+    for (const [index, position] of positions.entries()) {
+      const final = index === positions.length - 1;
+      if (!final) frame = remember({...frame, state:{...frame.state, position}}, position);
+      yield {room:final ? room : frame, step:index+1, final};
+    }
+  })();
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
@@ -565,7 +607,10 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
   const positions = action.kind === 'relocate-party' ? [state.position]
     : routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal]);
   const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
-  return positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
+  const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
+  return action.kind === 'confirm' && state.confirmedTravel ? {
+    ...updated, travelMemory:{startedAt:Date.now(), undo:travelMemoryUndo(room.mapMemory, updated.mapMemory)}
+  } : updated;
 }
 
 export function restoreRoom(snapshot, poiPaths) {
@@ -595,7 +640,10 @@ export function restoreRoom(snapshot, poiPaths) {
   const notesRoomId = typeof snapshot.notesRoomId === 'string' && /^[0-9a-f]{64}$/.test(snapshot.notesRoomId) ? snapshot.notesRoomId : undefined;
   const fieldPermissions = Object.fromEntries(Object.entries(snapshot.fieldPermissions ?? {})
     .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
-  const room = {state, cells, history, notesRoomId, fieldPermissions, authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const replay = snapshot.travelMemory;
+  const travelMemory = replay && Number.isSafeInteger(replay.startedAt) && replay.undo?.cells && replay.undo?.areas
+    ? replay : undefined;
+  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,

@@ -1,6 +1,7 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, hasStartingHex, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelFrames, hasStartingHex, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
+import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {decodeRoomSnapshot} from './room-snapshot.mjs';
 import {hydrateMasterStorage, masterPartStatements, packMasterStorage} from './master-storage.mjs';
 
@@ -244,6 +245,14 @@ async function roomState(request, db, origin) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const current = await access(request, db, false, playerView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
       if (!current) return roomUnavailable(request, db);
+      const after = request.headers.get('x-vtt-travel-after');
+      const frames = !current.master && guestTravelFrames(current.room, after);
+      if (frames) {
+        const revision = current.room.state.revision;
+        const allowed = async () => (await db.prepare('SELECT revision FROM vtt_rooms WHERE player_path = ?')
+          .bind(current.room.playerPath).first())?.revision === revision;
+        return travelResponse(frames, room => guestView(db, room, origin), allowed);
+      }
       const view = current.master && !playerView ? roomView(current.room, true, origin)
         : await guestView(db, current.room, origin);
       if (view) return json(200, view);

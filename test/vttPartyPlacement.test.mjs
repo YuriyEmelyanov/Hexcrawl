@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {candidateRoom, nextRoom, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {candidateRoom, guestTravelFrames, nextRoom, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {travelResponse} from '../scripts/vtt-preview/room-playback.mjs';
 
 const save = JSON.parse(readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
 const position = {q:0, r:1};
@@ -55,4 +56,38 @@ test('master can relocate onto water while guests, missing hexes and stale revis
   const moved = await nextRoom(room, route(room, {position:lake}), true, service);
   assert.deepEqual(moved.state.position, lake);
   assert.equal(roomView(moved, false).cells.find(cell => key(cell) === key(lake)).water,'lake');
+});
+
+test('a guest replay projects each step through both fog modes without disclosing the end landmark early', async () => {
+  const icon = '/poi/v2/unknown.svg';
+  const artifact = {q:1, r:-1, icon, fill:'#36594f', label:'End landmark', discovery:'passage', visibilityKey:'poi:4:1,-1'};
+  const initial = {...makeRoom(), ...candidateRoom({save, position, routes:[], marks:[], pois:[artifact]}, new Set([icon]))};
+  const proposal = await nextRoom(initial, {kind:'propose-route', revision:0, route:[0, 2, 2]}, false, service);
+  const confirmed = await nextRoom(proposal, {kind:'confirm', revision:1}, true, service);
+  const room = restoreRoom(serialiseRoom(confirmed), new Set([icon]));
+  const path = ['0,1','1,1','1,0','1,-1'];
+  for (const visibilityMode of ['current', 'remembered']) {
+    const frames = [...guestTravelFrames({...room, visibilityMode}, '1')];
+    assert.deepEqual(frames.map(frame => key(frame.room.state.position)), path);
+    assert.deepEqual(frames.map(frame => roomView(frame.room, false).pois.some(point => point.label === artifact.label)),
+      [false, false, false, true]);
+    assert.equal(frames.at(-1).final, true);
+  }
+  assert.equal(guestTravelFrames(room, null), null);
+  assert.equal(guestTravelFrames(room, '2'), null);
+  assert.equal(guestTravelFrames(room, '1', room.travelMemory.startedAt + 10_001), null);
+  const changed = await nextRoom(room, {kind:'set-visibility-mode', mode:'remembered', revision:2}, true, service);
+  assert.equal(guestTravelFrames(changed, '1'), null);
+  assert.equal(serialiseRoom(changed).travelMemory, undefined);
+});
+
+test('the guest stream stops before sending the next frame when room access changes', async () => {
+  const frames = [{room:'initial',step:0,final:false},{room:'future',step:1,final:true}].values();
+  let active = true;
+  const response = travelResponse(frames, async room => room, () => active);
+  const reader = response.body.getReader();
+  const first = await reader.read();
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(first.value)), {step:0,final:false,view:'initial'});
+  active = false;
+  assert.equal((await reader.read()).done, true);
 });
