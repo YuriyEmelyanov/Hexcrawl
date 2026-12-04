@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {candidateRoom, guestTravelReplay, nextRoom, restoreRoom, roomView, serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {candidateRoom, guestTravelReplay, nextRoom, restoreRoom, roomView, serialiseRoom, travelFrameView} from '../scripts/vtt-preview/room-model.mjs';
 import {travelResponse, travelStepMs} from '../scripts/vtt-preview/room-playback.mjs';
 
 const save = JSON.parse(readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
@@ -183,10 +183,51 @@ test('consecutive confirmations keep the earlier arrival and its fog available t
   assert.equal(guestTravelReplay(revoked, '1'), null);
 });
 
+test('manual visibility and POI changes keep the route and apply to every remaining guest frame', async () => {
+  const icon = '/poi/v2/unknown.svg';
+  const point = {q:1, r:1, icon, fill:'#36594f', label:'Landmark', discovery:'passage',
+    visibilityKey:'poi:1:1,1', authorFields:{name:'Master name'}};
+  const original = {...makeRoom(), ...candidateRoom({save, position, routes:[], marks:[], pois:[point]}, new Set([icon]))};
+  const action = (room, kind, details) => nextRoom(room, {kind, revision:room.state.revision, ...details}, true, service);
+  const shown = await action(original, 'set-object-visibility', {targets:[point.visibilityKey], visibility:'show'});
+  const noteId = roomView(shown, false).pois[0].noteId;
+  const opened = await action(shown, 'set-poi-fields', {noteId, fields:['name'], open:true});
+  const proposed = await action(opened, 'propose-route', {route:[0,2]});
+  const confirmed = await action(proposed, 'confirm', {});
+  const started = [...guestTravelFrames(confirmed, String(proposed.state.revision))];
+  assert.equal(roomView(started[0].room, false).pois[0].fields.name, 'Master name');
+
+  const hidden = await action(confirmed, 'set-object-visibility', {targets:['hex:0,0'], visibility:'hide'});
+  const closed = await action(hidden, 'set-poi-fields', {noteId, fields:['name'], open:false});
+  const reloaded = restoreRoom(serialiseRoom(closed), new Set([icon]));
+  assert.equal(roomView(reloaded, true).confirmedTravel.revision, confirmed.state.revision);
+  const delayed = [...guestTravelFrames(reloaded, String(proposed.state.revision))];
+  const project = frame => roomView(travelFrameView(frame.room, true, reloaded, reloaded.state.revision), false);
+  for (const frames of [started, delayed]) {
+    const views = frames.map(project);
+    assert.deepEqual(views.map(view => key(view.position)), ['0,1', '1,1', '1,0']);
+    assert.ok(views.every(view => !view.cells.some(cell => key(cell) === '0,0')));
+    assert.ok(views.every(view => view.pois.some(item => item.noteId === noteId && !item.fields)));
+  }
+});
+
+test('the guest stream reprojections use current permissions when a revision changes during preparation', async () => {
+  const frames = [{room:'initial',step:0,final:true}].values();
+  let current = {revision:2, visible:true};
+  let calls = 0;
+  const response = travelResponse(frames, async (_room, _final, snapshot) => {
+    if (++calls === 1) current = {revision:3, visible:false};
+    return {position:'0,1', ...snapshot};
+  }, () => current);
+  const output = JSON.parse(await response.text());
+  assert.equal(calls, 2);
+  assert.deepEqual(output, {step:0,final:true,view:{position:'0,1',revision:3,visible:false}});
+});
+
 test('the guest stream stops before sending the next frame when room access changes', async () => {
   const frames = [{room:'initial',step:0,final:false},{room:'future',step:1,final:true}].values();
   let active = true;
-  const response = travelResponse(frames, async room => room, () => active);
+  const response = travelResponse(frames, async room => room, () => active ? {revision:2} : null);
   const reader = response.body.getReader();
   const first = await reader.read();
   assert.deepEqual(JSON.parse(new TextDecoder().decode(first.value)), {step:0,final:false,view:'initial'});

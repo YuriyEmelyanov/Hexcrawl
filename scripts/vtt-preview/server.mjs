@@ -307,17 +307,15 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           const active = roomAccess(rooms, req.headers, playerOnly)?.room;
           const travel = active && activeTravel(active);
           return travel && (travel.revision === routeId || travel.previousRevisions?.some(entry => entry.revision === routeId))
-            ? active : null;
+            ? {room:active, revision:active.state.revision} : null;
         };
-        const project = (frame, final) => {
-          const active = latest();
-          if (!active) return null;
+        const project = (frame, final, {room:active}) => {
           const travel = activeTravel(active);
           const current = travel.revision === routeId;
           const revision = current ? active.state.revision
             : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
           return roomView(final && current ? active
-            : travelFrameView(frame, current, active.visibilityMode, revision), false, linkOrigin);
+            : travelFrameView(frame, current, active, revision), false, linkOrigin);
         };
         const response = travelResponse(frames, project, latest);
         res.writeHead(response.status, Object.fromEntries(response.headers));

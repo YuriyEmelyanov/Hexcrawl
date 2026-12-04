@@ -587,8 +587,8 @@ function rewindTravel(room, travel, retained) {
     history:room.history.filter(coord => !added.has(coord)), mapMemory};
 }
 
-export function travelFrameView(frame, current, mode, revision) {
-  return {...frame, visibilityMode:mode, state:{...frame.state, revision,
+export function travelFrameView(frame, current, {visibilityMode, visibilityOverrides, fieldPermissions}, revision) {
+  return {...frame, visibilityMode, visibilityOverrides, fieldPermissions, state:{...frame.state, revision,
     ...(!current && {proposal:null, proposedRoute:undefined})}};
 }
 
@@ -632,7 +632,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     }
     if (fields.size) fieldPermissions[action.noteId] = [...fields];
     else delete fieldPermissions[action.noteId];
-    return {...room, fieldPermissions, state: {...room.state, revision: room.state.revision + 1}};
+    return {...room, fieldPermissions, state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-object-visibility') {
     if (!master || action.revision !== room.state.revision ||
@@ -649,7 +649,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
       ? action.targets.filter(target => !target.startsWith('hex:')) : []);
     const retain = new Set(action.visibility === 'auto'
       ? action.targets.filter(target => room.visibilityOverrides?.[target] === 'show') : []);
-    return remember({...room, visibilityOverrides, state: {...room.state, revision: room.state.revision + 1}},
+    return remember({...room, visibilityOverrides, state:nextPlaybackRevision(room.state)},
       room.state.position, refresh, retain);
   }
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;

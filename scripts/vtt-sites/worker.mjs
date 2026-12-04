@@ -251,6 +251,8 @@ async function roomState(request, db, origin) {
         const {routeId, frames} = replay;
         const latest = async () => {
           const row = await db.prepare("SELECT revision, json_extract(snapshot, '$.visibilityMode') AS mode, " +
+            "json_extract(snapshot, '$.visibilityOverrides') AS visibilityOverrides, " +
+            "json_extract(snapshot, '$.fieldPermissions') AS fieldPermissions, " +
             "json_extract(snapshot, '$.state.confirmedTravel.revision') AS routeId, " +
             "json_extract(snapshot, '$.state.confirmedTravel.throughRevision') AS throughRevision, " +
             "(SELECT json_extract(value, '$.throughRevision') " +
@@ -260,20 +262,20 @@ async function roomState(request, db, origin) {
           return row && (row.routeId === routeId || row.replayThroughRevision !== null) &&
             (row.throughRevision ?? row.routeId) === row.revision ? row : null;
         };
-        const project = async (frame, final) => {
-          for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
-            const current = await latest();
-            if (!current) return null;
-            // Re-read the settled view once, including any proposal received during replay.
-            const isCurrentRoute = current.routeId === routeId;
-            const useSettled = final && isCurrentRoute;
-            const settled = useSettled ? (await access(request, db, false))?.room : null;
-            if (useSettled && settled?.state.revision !== current.revision) continue;
-            const revision = isCurrentRoute ? current.revision : current.replayThroughRevision;
-            const result = await guestView(db, settled ?? travelFrameView(frame, isCurrentRoute, current.mode, revision), origin);
-            if ((await latest())?.revision === current.revision) return result;
+        const project = async (frame, final, current) => {
+          const isCurrentRoute = current.routeId === routeId;
+          if (final && isCurrentRoute) {
+            // Include any proposal received during replay in the settled view.
+            const settled = (await access(request, db, false))?.room;
+            return settled?.state.revision === current.revision ? guestView(db, settled, origin) : null;
           }
-          return null;
+          const permissions = {
+            visibilityMode:current.mode,
+            visibilityOverrides:JSON.parse(current.visibilityOverrides ?? 'null'),
+            fieldPermissions:JSON.parse(current.fieldPermissions ?? 'null')
+          };
+          const revision = isCurrentRoute ? current.revision : current.replayThroughRevision;
+          return guestView(db, travelFrameView(frame, isCurrentRoute, permissions, revision), origin);
         };
         return travelResponse(frames, project, latest);
       }
