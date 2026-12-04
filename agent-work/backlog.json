@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T16:07:01Z",
+  "updated_at": "2026-12-04T16:09:43Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3223,7 +3223,7 @@
       "task_id": "HX-BL-068",
       "title": "Генерация региона «Великое озеро» с островами",
       "proposal_fixture_evidence_ref": "agent-work/evidence/HX-BL-068/proposal-fixture-controls-3858b05.json",
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S01-C03.md"
@@ -3245,10 +3245,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-04T15:00:50Z",
-      "execution_state": "checkpoint_awaiting_ci",
-      "next_role": "reviewer",
-      "next_step": "После Check независимо проверить приток без стока у внутренней чаши, раздельные русла на готовом берегу, слияние, JSON/PNG и Undo/Redo по F3.",
+      "updated_at": "2026-12-04T16:09:43Z",
+      "execution_state": "ready_for_revision",
+      "next_role": "programmer",
+      "next_step": "Добавить допустимый сток Великого озера к нижнему внутреннему водоёму на готовой геометрии. На сохранённой карте seed 36 подтвердить отдельный приток и сток в разные чаши, сохранить защиту от циклов и продолжить проверку второго берега и слияния.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3355,7 +3355,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T144820Z-programmer-HX068-F3-river-connections-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T160734Z-reviewer-HX-BL-068-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3376,7 +3376,7 @@
       "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
       "head_sha": "d0349418bffe646490cfdc60fe418a144028ce5c",
       "reviewed_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "last_result_ref": "agent-work/results/20261204T144820Z-programmer-HX068-F3-river-connections.json",
+      "last_result_ref": "agent-work/results/20261204T160734Z-reviewer-HX-BL-068.json",
       "review_result_ref": "agent-work/results/2026-12-03T160306Z-reviewer-HX068-F2.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json",
       "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
@@ -3387,7 +3387,7 @@
       },
       "implementation_evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/verification.json",
       "accepted_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "review_status": "technically_accepted",
+      "review_status": "revision_required",
       "owner_private_acceptance": "revision_requested",
       "implementation_completed": true,
       "review_ready": false,
@@ -3416,7 +3416,8 @@
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/desktop.jpg",
         "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/mobile.jpg"
-      ]
+      ],
+      "review_issue_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-outlet.json"
     },
     {
       "task_id": "HX-BL-069",
