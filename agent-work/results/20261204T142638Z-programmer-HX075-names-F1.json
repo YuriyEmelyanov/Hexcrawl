@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-075",
+  "role": "programmer",
+  "run_id": "20261204T142638Z-programmer-HX075-names-F1",
+  "claim_ref": "agent-work/claims/20261204T142638Z-programmer-HX075-names-F1.json",
+  "claim_generation": 2868,
+  "launch_started_at": "2026-12-04T14:05:10Z",
+  "started_at": "2026-12-04T14:26:38Z",
+  "completed_at": "2026-12-04T14:31:00Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T14:26:21Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T14:30:59Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "status": "implemented_waiting_full_ci",
+  "outcome": "Открыл PR №534. В Chromium подтвердил замену авторского имени поселения и имени региона, один шаг Undo/Redo и доступность на узком экране. Целевые проверки четырёх групп прошли.",
+  "head_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+  "pr": 534,
+  "verification_ref": "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/verification.json",
+  "visual_refs": [
+    "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/desktop.jpg",
+    "agent-work/evidence/HX-BL-075/20261204T142638Z-programmer-HX075-names-F1/mobile.jpg"
+  ],
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47354614345",
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node topoynms",
+    "source": "test/toponyms.test.mjs logical cases",
+    "scenario": "Карта с четырьмя типами имён, авторским переопределением, Undo/Redo, JSON и исключением ручной точки. В прежнем тесте покрыта коллизия отдельного языка, первое имя и исчерпание."
+  },
+  "next_step": "После полного Check PR №534 независимо проверить точный SHA по F1, включая смену авторского имени, Undo/Redo, разные языки, отсутствие чужих изменений и отрицательный сценарий без генератора."
+}
