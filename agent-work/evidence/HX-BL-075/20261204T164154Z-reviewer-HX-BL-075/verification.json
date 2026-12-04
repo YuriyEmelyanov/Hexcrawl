@@ -1,0 +1,168 @@
+{
+  "task_id": "HX-BL-075",
+  "pr": 534,
+  "head_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "5df54857be8c1d859ea8694cdace79643fb3f611",
+  "spec_ref": "agent-work/specs/HX-BL-075-classic-generated-names-F1.md",
+  "criteria": [
+    "NAME-F1-AC01",
+    "NAME-F1-AC02",
+    "NAME-F1-AC03",
+    "NAME-F1-AC04"
+  ],
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47375930489",
+  "check_conclusion": "success",
+  "verification_status": "accepted_exact_sha",
+  "independent_context": true,
+  "separate_verifier": {
+    "node": {
+      "executed": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    "exact_generated_lake": {
+      "fixture_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/enclosed-lake-generated-terrain.json",
+      "ownerless": true,
+      "one_history_entry": true,
+      "changed_only_requested_name": true,
+      "undo_redo_exact": true,
+      "reimport_exact": true,
+      "mythic_ownerless_unchanged": true
+    }
+  },
+  "browser": {
+    "viewportMobile": [
+      390,
+      950
+    ],
+    "viewportDesktop": [
+      1200,
+      900
+    ],
+    "changes": [
+      {
+        "key": "poi:1:0,0",
+        "generator": "settlement:1:0,0",
+        "old": "North Lantern by the old stone bridge",
+        "shown": "Valkhuizen",
+        "pair": [
+          "Валькхаузен",
+          "Valkhuizen"
+        ]
+      },
+      {
+        "key": "region:1",
+        "generator": "region:1",
+        "old": "Eikenbos",
+        "shown": "Wilgenbos",
+        "pair": [
+          "Вилгенбос",
+          "Wilgenbos"
+        ]
+      },
+      {
+        "key": "region:2",
+        "generator": "region:2",
+        "old": "Falkengrund",
+        "shown": "Rosengau",
+        "pair": [
+          "Розенгау",
+          "Rosengau"
+        ]
+      },
+      {
+        "key": "lake:1",
+        "generator": "lake:1",
+        "old": "Dunmere",
+        "shown": "Yarrowlake",
+        "pair": [
+          "Ярроулейк",
+          "Yarrowlake"
+        ]
+      },
+      {
+        "key": "river:1",
+        "generator": "river:1",
+        "old": "Eira",
+        "shown": "Bergelv",
+        "pair": [
+          "Бергэльв",
+          "Bergelv"
+        ]
+      },
+      {
+        "key": "region:3",
+        "generator": "region:3",
+        "old": "Rookmoor",
+        "shown": "Wendmarsh",
+        "pair": [
+          "Уэндмарш",
+          "Wendmarsh"
+        ]
+      },
+      {
+        "key": "region:11",
+        "generator": "region:11",
+        "old": "Silberkamm",
+        "shown": "Falkenhorn",
+        "pair": [
+          "Фалькенхорн",
+          "Falkenhorn"
+        ]
+      },
+      {
+        "key": "lake:55",
+        "generator": "lake:55",
+        "old": "Fernwater",
+        "shown": "Wychpool",
+        "pair": [
+          "Уичпул",
+          "Wychpool"
+        ]
+      }
+    ],
+    "historyExact": true,
+    "jsonExact": true,
+    "png": [
+      1067,
+      1120
+    ],
+    "faults": [],
+    "standalone_lake_action_count": 1,
+    "standalone_lake_undo_redo_exact": true
+  },
+  "inherited_contract_validation": {
+    "ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/verification.json",
+    "scope": "Неизменившиеся коллизии имён RU/EN, отказ без затрагивания документа, отдельная ветка дельты, старый пустой JSON и первое имя."
+  },
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
+    "added": 1,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      {
+        "suite": "Node toponyms",
+        "added": 1,
+        "modified": 1,
+        "passed": 6,
+        "scope": "Коллизии и исчерпание, одна изменённая сущность, совместимость старого сохранения и точный откат."
+      },
+      {
+        "suite": "Browser save-history",
+        "added": 0,
+        "modified": 1,
+        "scope": "В режиме Classic не получить действия переброса объекта старого королевства."
+      }
+    ],
+    "count_source": "Exact Git diff 9542f87..a635ab4. Независимая браузерная диагностика не входит в постоянный набор."
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-075/20261204T164154Z-reviewer-HX-BL-075/score-assessment.json",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-075/a635ab4/mobile-lake.jpg"
+  ],
+  "owner_private_acceptance": "queued",
+  "release_authorized": false
+}
