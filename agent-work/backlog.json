@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T17:16:54Z",
+  "updated_at": "2026-12-04T17:25:41Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7324,7 +7324,7 @@
     {
       "task_id": "HX-BL-083",
       "title": "VTT · Игровая погода",
-      "status": "Согласована",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX083-vtt-weather.json"
@@ -7345,33 +7345,45 @@
         "Игровая погода доступна в VTT в согласованных пользовательских ролях."
       ],
       "approved_at": "2026-12-04T12:03:28Z",
-      "updated_at": "2026-12-04T17:16:54Z",
+      "updated_at": "2026-12-04T17:25:41Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
-      "ready_for_development": true,
-      "next_role": "programmer",
-      "next_step": "Реализовать WX-F1 в отдельной ветке от текущей main. Первый проход на Classic seed 42: мастер вручную выбирает дождь, игрок видит его, выключение скрывает результат.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T171506Z-business_analyst-HX-BL-083-programmer.json",
-      "execution_state": "ready_for_development",
+      "ready_for_development": false,
+      "next_role": "reviewer",
+      "next_step": "После зелёного Check независимо проверить 2089fda по WX-F1 на Classic seed 42: выбор «Дождь», два гостя, бросок, отключение, перезагрузка и изоляция другой комнаты. Сохранить заключение с точным SHA.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T171726Z-programmer-HX-BL-083-reviewer.json",
+      "execution_state": "checkpoint_awaiting_ci",
       "next_role_after_answers": "business_analyst",
       "draft_spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-D1.md",
       "draft_spec_version": "D1",
       "ui_preview_ref": "agent-work/previews/HX-BL-083-weather-F1/index.html",
       "ui_preview_image_ref": "agent-work/previews/HX-BL-083-weather-F1/weather.jpg",
       "ui_preview_version": "F1",
-      "ui_preview_pending": true,
+      "ui_preview_pending": false,
       "ui_preview_owner": "business_analyst",
-      "ui_preview_presented_at": "2026-12-04T12:07:07Z",
+      "ui_preview_presented_at": "2026-12-04T17:17:00Z",
       "interview_ref": "agent-work/interviews/HX-BL-083/VTT-WEATHER/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T171506Z-business_analyst-HX-BL-083.json",
+      "last_result_ref": "agent-work/results/20261204T171726Z-programmer-HX-BL-083.json",
       "open_question_ids": [],
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
       "final_spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
       "final_spec_version": "F1",
       "spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
-      "spec_version": "F1"
+      "spec_version": "F1",
+      "review_ready": false,
+      "pr": 535,
+      "pr_number": 535,
+      "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/535",
+      "branch": "agent/hx083-vtt-weather-f1",
+      "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+      "review_head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+      "actual_ui_refs": [
+        "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-mobile.jpg",
+        "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/guest-mobile.jpg",
+        "agent-work/previews/HX-BL-083-weather-F1/actual/2089fda/master-desktop.jpg"
+      ]
     }
   ],
   "retired_pr_packages": {
