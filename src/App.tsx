@@ -13322,13 +13322,24 @@ export function App() {
         if (water?.terrainOverride === 'lake' && water.lakeId !== undefined) owners.add(water.lakeId);
       }
     }
+    const kingdomHexes = new Set(kingdoms.flatMap(kingdom => [...kingdomKeys(kingdom.origin)]));
+    const detachedKingdomLakes = new Set<number>();
+    for (const [key, terrain] of hexTerrainByKey) {
+      if (terrain.terrainOverride === 'lake' && terrain.lakeId !== undefined && kingdomHexes.has(key)) {
+        detachedKingdomLakes.add(terrain.lakeId);
+      }
+    }
+    // Landlocked water can have a generated name without belonging to Region.hexes.
+    const hasClassicMap = classicRegions.size > 0 || (regions.length === 0 && kingdoms.length === 0);
 
     const settlementGenerators = new Map<string, ToponymEntity>();
     for (const entity of entities) {
       const [type, id] = entity.key.split(':');
       const number = Number(id);
       const classicOwner = type === 'river' ? classicRivers.has(number)
-        : type === 'lake' ? classicLakes.has(number) && !kingdomLakes.has(number) : classicRegions.has(number);
+        : type === 'lake'
+          ? !kingdomLakes.has(number) && (classicLakes.has(number) || (hasClassicMap && !detachedKingdomLakes.has(number)))
+          : classicRegions.has(number);
       const generator = classicOwner ? entity : undefined;
       const poiLocator=entity.key.startsWith('settlement:')?'poi:'+entity.key.slice(11):undefined;
       if (poiLocator) {
@@ -13716,7 +13727,7 @@ export function App() {
       {(['land','lake','sea'] as const).map(kind=><option value={kind} key={kind}>{waterKindLabel(kind)}</option>)}
     </select>:<span>{waterKindLabel(waterKindAt(hexTerrainByKey,selectedHexKey))}</span>}
     {isSelectedSea&&selectedHexKey?<>{' '}{renderName(`sea:${seaIdentity.seas.find(sea=>sea.hexKeys.includes(selectedHexKey))?.id}`)}</>:null}
-    {isSelectedLake&&selectedTerrain?.lakeId?<>{' '}{renderToponym(`lake:${selectedTerrain.lakeId}`)}{renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake')}</>:null}
+    {isSelectedLake&&selectedRegion&&selectedTerrain?.lakeId?<>{' '}{renderToponym(`lake:${selectedTerrain.lakeId}`)}{renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake')}</>:null}
     {editMode&&!poiDraft&&!regionDraft&&!waterDraft&&(isSelectedLake||isSelectedSea)&&<>{' '}<button type="button" className="direct-value" data-water-shore onClick={()=>startWaterDraft(waterKindAt(hexTerrainByKey,selectedHexKey))}>{language==='ru'?'Изменить берег':'Change shore'}</button></>}
     </div>
     {waterDraft&&<div data-water-draft>

@@ -181,4 +181,29 @@ test('Classic reroll changes only the requested generated name and restores an a
   const restored=createGenerationHarness(4);
   await importMap(restored,before);
   assert.deepEqual(JSON.parse(JSON.stringify(restored.render().createSaveData().map.toponyms)),before.map.toponyms);
+
+  const coast = JSON.parse(readFileSync(new URL('./fixtures/classic-coastal-seed42.json', import.meta.url), 'utf8'));
+  const detachedKey = '-3,3';
+  coast.map.terrainByHexKey[detachedKey].lakeId = 55;
+  coast.counters.nextLakeId = 56;
+  coast.ui.selectedHex = {q:-3, r:3};
+  assert.ok(coast.map.regions.every(region => !region.hexes.some(hex => `${hex.q},${hex.r}` === detachedKey)));
+  await importMap(harness, coast);
+  harness.render().setEditMode(true);
+  const lakeBefore = snapshot();
+  assert.equal(harness.render().rerollMapName('lake:55', 'info'), true);
+  const lakeAfter = snapshot();
+  assert.notEqual(lakeAfter.map.toponyms.names['lake:55'].en, lakeBefore.map.toponyms.names['lake:55'].en);
+  assert.deepEqual(lakeAfter.map.terrainByHexKey, lakeBefore.map.terrainByHexKey);
+  harness.render().undoMap();
+  assert.deepEqual(snapshot(), lakeBefore);
+  harness.render().redoMap();
+  assert.deepEqual(snapshot(), lakeAfter);
+
+  for (const region of coast.map.regions) region.generationMode = 'mythic';
+  await importMap(harness, coast);
+  harness.render().setEditMode(true);
+  const mythicBefore = snapshot();
+  assert.equal(harness.render().rerollMapName('lake:55', 'info'), false);
+  assert.deepEqual(snapshot(), mythicBefore);
 });
