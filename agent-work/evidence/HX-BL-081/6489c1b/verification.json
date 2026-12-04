@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+  "previous_head_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+  "main_base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "recorded_at": "2026-12-04T08:07:53.557Z",
+  "findings": [
+    "HX081-REV-04",
+    "HX081-REV-05"
+  ],
+  "checks": [
+    {
+      "finding": "HX081-REV-04",
+      "result": "passed",
+      "scenario": "Classic seed 42, 39 adjacent steps, switch visibility at 10.15 s",
+      "standalone": {
+        "routeLength": 39,
+        "before": {
+          "playback": "1,1",
+          "position": "1,-1",
+          "point": false,
+          "destination": "unseen",
+          "duration": "0.26s, 0.26s"
+        },
+        "after": {
+          "playback": "1,1",
+          "position": "1,-1",
+          "point": false,
+          "destination": "unseen",
+          "duration": "0s"
+        },
+        "masterMode": "remembered",
+        "framesRemaining": null
+      },
+      "inline": {
+        "before": {
+          "marker": "1,1",
+          "fog": "unseen"
+        },
+        "after": {
+          "marker": "1,1",
+          "fog": "unseen"
+        },
+        "retainedFrames": null
+      },
+      "expected": "Master fog reflects the displayed step even when the follow-up server response omits the initial frames."
+    },
+    {
+      "finding": "HX081-REV-05",
+      "result": "passed",
+      "scenario": "Confirm a three-step route, offer next route without confirming it while the accepted one is playing",
+      "clients": [
+        {
+          "label": "master",
+          "steps": [
+            "0,1",
+            "1,1",
+            "1,0",
+            "1,-1"
+          ],
+          "network": []
+        },
+        {
+          "label": "one",
+          "steps": [
+            "0,1",
+            "1,1",
+            "1,0",
+            "1,-1"
+          ],
+          "network": [
+            [
+              {
+                "step": 0,
+                "final": false,
+                "pos": "0,1",
+                "point": false
+              },
+              {
+                "step": 1,
+                "final": false,
+                "pos": "1,1",
+                "point": false
+              },
+              {
+                "step": 2,
+                "final": false,
+                "pos": "1,0",
+                "point": false
+              },
+              {
+                "step": 3,
+                "final": true,
+                "pos": "1,-1",
+                "point": true
+              }
+            ]
+          ]
+        },
+        {
+          "label": "two",
+          "steps": [
+            "0,1",
+            "1,1",
+            "1,0",
+            "1,-1"
+          ],
+          "network": [
+            [
+              {
+                "step": 0,
+                "final": false,
+                "pos": "0,1",
+                "point": false
+              },
+              {
+                "step": 1,
+                "final": false,
+                "pos": "1,1",
+                "point": false
+              },
+              {
+                "step": 2,
+                "final": false,
+                "pos": "1,0",
+                "point": false
+              },
+              {
+                "step": 3,
+                "final": true,
+                "pos": "1,-1",
+                "point": true
+              }
+            ]
+          ]
+        },
+        {
+          "acceptedRoute": [
+            0,
+            2,
+            2
+          ],
+          "nextProposal": [
+            5
+          ],
+          "nextProposalConfirmed": false,
+          "masterReceiptStillAvailable": true
+        }
+      ],
+      "compiled_worker": {
+        "runtime": "compiled Sites Worker in local environment",
+        "fixture": "classic-six-regions-seed42.json",
+        "explicit_start": true,
+        "two_guests_relocation": true,
+        "master_mobile_animation": [
+          "0,1",
+          "1,1",
+          "1,0"
+        ],
+        "master_standalone_animation": [
+          "0,1",
+          "1,1",
+          "1,0"
+        ],
+        "two_guests_animation": [
+          "0,1",
+          "1,1",
+          "1,0"
+        ],
+        "visibility_toggle_kept_route": true,
+        "new_pending_proposal_kept_route": true,
+        "guests_default_projection_has_no_playback_payload": true,
+        "reload_no_replay": true
+      }
+    },
+    {
+      "name": "VTT production HTTPS",
+      "result": "passed",
+      "details": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "guestCameraOnWideAndNarrowScreens": true,
+        "legacyPrivateImportUpgradesObjectSelection": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "restoreBothMasterPolicies": true,
+        "restoreCancellationAndRevisionConflict": true,
+        "sameSlotReplacementHasNewIdentity": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    {
+      "name": "Node.js 24 scoped VTT",
+      "result": "passed",
+      "passed": 23,
+      "failed": 0
+    },
+    {
+      "name": "TypeScript; Sites Worker build; git diff --check",
+      "result": "passed"
+    },
+    {
+      "name": "npm run check",
+      "result": "running"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+    "head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+    "added": 0,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      {
+        "name": "Node VTT party placement",
+        "modified": 1,
+        "scenario": "Pending proposals and cancellation preserve replay; relocation invalidates it and new proposal geometry is deferred to the settled frame."
+      },
+      {
+        "name": "Chromium production HTTPS",
+        "modified": 1,
+        "scenario": "A next proposal from a connected guest cannot suppress a pending visible confirmation."
+      }
+    ],
+    "source": "Existing logical cases modified in exact diff, not individual assertions. Long-route repro is temporary diagnostic evidence."
+  },
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47294710476",
+  "publication_authorized": false
+}
