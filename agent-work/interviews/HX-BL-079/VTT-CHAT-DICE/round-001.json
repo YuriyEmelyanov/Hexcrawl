@@ -33,7 +33,11 @@
       ],
       "recommendation": "A — участники узнают себя и товарищей без нового аккаунта.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+        "option_id": "owner_variant",
+        "interpretation": "Имена «Игрок 1», «Игрок 2» выдаются автоматически. Игрок может поменять своё имя и цвет. Действия узнаваемы по цвету и текстовой подписи."
+      }
     },
     {
       "question_id": "CHAT-Q02",
@@ -57,7 +61,11 @@
       ],
       "recommendation": "A — покрывает обычный бросок с модификатором в существующей комнате.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+        "option_id": "owner_variant",
+        "interpretation": "Быстрые кнопки и поле формулы. Включить кубики Fudge: кнопка 4dF и формулы NdF с необязательным модификатором."
+      }
     },
     {
       "question_id": "CHAT-Q03",
@@ -82,7 +90,11 @@
       ],
       "recommendation": "A — проверяемые границы хранения и первый выпуск с меньшим объёмом.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+        "option_id": "B",
+        "interpretation": "Короткий оперативный буфер для переподключения с удалением по истечении короткого окна. Технический стартовый предел зафиксирован в F1 как допущение."
+      }
     },
     {
       "question_id": "CHAT-Q04",
@@ -106,29 +118,71 @@
       ],
       "recommendation": "A — меньше неожиданного исчезновения истории при повторном входе.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+        "option_id": "owner_variant",
+        "interpretation": "История хранится в кэше браузера. Автоистечение по времени не запрошено. Показать исчерпание местной квоты явно."
+      }
     }
   ],
   "presented_in_chat_at": "2026-12-03T07:09:48.362Z",
   "presented_in_chat_ref": null,
   "presentation_note": "Развилки и макеты ПК/390 px предъявлены сообщением текущего чата. Идентификатор сообщения инструмент не предоставляет.",
-  "owner_answers": [],
-  "interpretation": null,
-  "open_question_ids": [
-    "CHAT-Q01",
-    "CHAT-Q02",
-    "CHAT-Q03",
-    "CHAT-Q04"
+  "owner_answers": [
+    {
+      "question_id": "CHAT-Q01",
+      "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+      "quote": "Автоматом Игрок1 с возможностью редактировать, задавать цвет игроку, все действия по цвету должны читаться. Кубы и кнопки и формулы, fudge дайсы не забудь. Давай короткий буфер. История пусть сохраняется в кэше.",
+      "decision": "Имена «Игрок 1», «Игрок 2» выдаются автоматически. Игрок может поменять своё имя и цвет. Действия узнаваемы по цвету и текстовой подписи.",
+      "requirement_refs": [
+        "CHAT-R07",
+        "CHAT-AC07"
+      ]
+    },
+    {
+      "question_id": "CHAT-Q02",
+      "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+      "quote": "Автоматом Игрок1 с возможностью редактировать, задавать цвет игроку, все действия по цвету должны читаться. Кубы и кнопки и формулы, fudge дайсы не забудь. Давай короткий буфер. История пусть сохраняется в кэше.",
+      "decision": "Быстрые кнопки и поле формулы. Включить кубики Fudge: кнопка 4dF и формулы NdF с необязательным модификатором.",
+      "requirement_refs": [
+        "CHAT-R02",
+        "CHAT-AC01",
+        "CHAT-AC08"
+      ]
+    },
+    {
+      "question_id": "CHAT-Q03",
+      "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+      "quote": "Автоматом Игрок1 с возможностью редактировать, задавать цвет игроку, все действия по цвету должны читаться. Кубы и кнопки и формулы, fudge дайсы не забудь. Давай короткий буфер. История пусть сохраняется в кэше.",
+      "decision": "Короткий оперативный буфер для переподключения с удалением по истечении короткого окна. Технический стартовый предел зафиксирован в F1 как допущение.",
+      "requirement_refs": [
+        "CHAT-R04",
+        "CHAT-AC02",
+        "CHAT-AC04"
+      ]
+    },
+    {
+      "question_id": "CHAT-Q04",
+      "source_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+      "quote": "Автоматом Игрок1 с возможностью редактировать, задавать цвет игроку, все действия по цвету должны читаться. Кубы и кнопки и формулы, fudge дайсы не забудь. Давай короткий буфер. История пусть сохраняется в кэше.",
+      "decision": "История хранится в кэше браузера. Автоистечение по времени не запрошено. Показать исчерпание местной квоты явно.",
+      "requirement_refs": [
+        "CHAT-R03",
+        "CHAT-AC03"
+      ]
+    }
   ],
+  "interpretation": null,
+  "open_question_ids": [],
   "new_question_ids": [
     "CHAT-Q01",
     "CHAT-Q02",
     "CHAT-Q03",
     "CHAT-Q04"
   ],
-  "status": "presented",
-  "next_role": "owner",
-  "next_step": "Решения владельца по CHAT-Q01–Q04, затем чистовая спецификация и проверка возможности эфемерной доставки в действующем окружении.",
+  "status": "closed",
+  "next_role": "programmer",
+  "next_step": "В действующем типе окружения VTT проверить эфемерный канал между мастером и двумя гостями, короткую догрузку после обрыва и отсутствие постоянной серверной записи. После подтверждения канала пройти сквозной сценарий чата на Classic по F1.",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -150,5 +204,9 @@
       "requirement_id": "CHAT-R06",
       "acceptance_id": "CHAT-AC06"
     }
-  ]
+  ],
+  "previous_status": "presented",
+  "final_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.md",
+  "final_spec_version": "F1",
+  "closed_at": "2026-12-04T05:52:35Z"
 }
