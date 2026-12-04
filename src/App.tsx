@@ -41,6 +41,8 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
+import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, type VttCalendar, type VttCalendarDraft} from './vttCalendar';
+import {VttCalendarFields} from './VttCalendarFields';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -362,7 +364,7 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRoomSnapshot = {calendar?: VttCalendar; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
@@ -376,6 +378,7 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
     typeof value.rotated === 'boolean' && typeof value.mapMode === 'string' &&
     ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
     (value.visibilityMode === undefined || value.visibilityMode === 'current' || value.visibilityMode === 'remembered') &&
+    (value.calendar === undefined || Boolean(readVttCalendar(value.calendar))) &&
     Array.isArray(value.history) && value.history.every(key => typeof key === 'string');
 }
 
@@ -12036,20 +12039,22 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPlay, setVttPlay] = useState(false);
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {revision: number};
+  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
   const [vttStartRequest, setVttStartRequest] = useState(false);
   const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
+  const [vttCalendarDraft, setVttCalendarDraft] = useState<VttCalendarDraft>();
+  const pendingVttCalendar = vttCalendarDraft && calendarFromDraft(vttCalendarDraft);
   const clearVttStart = () => {
     setVttStartRequest(false);
     setVttStartChoice(undefined);
@@ -12106,13 +12111,15 @@ export function App() {
     if (activeVttKey.current !== key) return;
     setVttView(previous => previous && previous.revision >= view.revision ? previous : view);
     setVttConnected(true);
-    const {position, revision, rotated, mapMode, history, visibilityMode} = view;
-    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history, visibilityMode});
+    const {position, revision, rotated, mapMode, history, visibilityMode, calendar} = view;
+    void saveConfirmedVtt(key, {schema: 1, position, revision, rotated, mapMode, history, visibilityMode,
+      ...(calendar && {calendar})});
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
       clearVttStart();
+      setVttCalendarDraft(undefined);
       setVttPreviewRequested(false);
       setVttProjection(undefined);
       setVttProjectionError(false);
@@ -12391,6 +12398,17 @@ export function App() {
       acceptVttView(vttKey, view);
       return true;
     } catch {
+      if (activeVttKey.current !== vttKey) return;
+      if (kind === 'place-party') {
+        // A lost response can follow a committed start, including one made in another tab.
+        const current = await fetch(new URL('/state', vttPreview.url), {
+          headers:{authorization:'Bearer ' + vttKey}, signal:AbortSignal.timeout(2500)
+        }).then(async response => response.ok ? await response.json() as LiveRoomView : undefined).catch(() => undefined);
+        if (current && activeVttKey.current === vttKey) {
+          acceptVttView(vttKey, current);
+          if (current.position) return true;
+        }
+      }
       if (activeVttKey.current === vttKey) setVttCommandError(true);
     } finally {
       vttCommand.current = false;
@@ -12435,9 +12453,9 @@ export function App() {
           return;
         }
         if ((!vttConnected && !recovered) || !view || !editBase) return;
-        const {revision: roomRevision, position, rotated, mapMode, history} = view;
+        const {revision: roomRevision, position, rotated, mapMode, history, calendar} = view;
         const edit = {id:crypto.randomUUID(), hasReceipt:true as const, save,
-          before:{schema:1 as const, revision:roomRevision, position, rotated, mapMode, history}};
+          before:{schema:1 as const, revision:roomRevision, position, rotated, mapMode, history, ...(calendar && {calendar})}};
         if (!await stageVttMapEdit(url, vttKey, edit)) throw new Error('Another map edit is awaiting confirmation');
         if (!isCurrent()) {
           await finishVttMapEdit(url, vttKey, edit.id);
@@ -15100,10 +15118,15 @@ export function App() {
     : undefined;
   const selectedVttFields = selectedVttPoint?.fields;
   const openVttFields = selectedVttPoint?.openFields ?? [];
+  const shownVttCalendar = readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
+  const calendarLabels = VTT_CALENDAR_LABELS[language];
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       <strong>Hexcrawl</strong>
       {confirmedVtt && <p role="status">{language === 'ru' ? 'Отряд: ' : 'Party: '}<output data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output></p>}
+      {shownVttCalendar && shownVttCalendar.mode !== 'off' && <p role="status" data-vtt-calendar>
+        {formatVttCalendar(shownVttCalendar)}
+      </p>}
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
         : (language === 'ru' ? 'Подключение к комнате…' : 'Connecting to room…')}</p>}
@@ -15173,18 +15196,22 @@ export function App() {
           <p role="status">{vttStartHex
             ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
             : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</p>
+          {vttCalendarDraft && <VttCalendarFields draft={vttCalendarDraft} language={language} disabled={vttCommandBusy}
+            error={pendingVttCalendar?.error} onChange={setVttCalendarDraft} />}
           <div className="controls">
-            <button type="button" data-vtt-start-confirm disabled={!vttReady || !vttStartHex || vttCommandBusy}
+            <button type="button" data-vtt-start-confirm disabled={!vttReady || !vttStartHex || !pendingVttCalendar?.calendar || vttCommandBusy}
               onClick={async () => {
-                if (vttStartHex && await sendVttAction('place-party', {position:vttStartHex})) clearVttStart();
+                const calendar = pendingVttCalendar?.calendar;
+                if (vttStartHex && calendar && await sendVttAction('place-party', {position:vttStartHex, calendar})) clearVttStart();
               }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
             <button type="button" className="secondary" data-vtt-start-cancel onClick={clearVttStart}>
-              {language === 'ru' ? 'Отмена' : 'Cancel'}
+              {calendarLabels.defer}
             </button>
           </div>
         </> : <button type="button" data-vtt-start-pick disabled={!vttReady || vttCommandBusy} onClick={() => {
           setVttSelectionMode(false);
           clearVttSelection();
+          setVttCalendarDraft(draft => draft ?? randomVttCalendarDraft());
           setVttStartRequest(true);
         }}>{language === 'ru' ? 'Выбрать стартовый гекс' : 'Choose starting hex'}</button>}
       </div>}

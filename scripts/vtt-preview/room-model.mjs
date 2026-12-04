@@ -2,6 +2,7 @@ import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, 
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {travelStepMs} from './room-playback.mjs';
+import {readVttCalendar} from '../../src/vttCalendar.ts';
 
 const key = ({q, r}) => `${q},${r}`;
 const pointFields = ['name', 'description'];
@@ -275,7 +276,8 @@ function masterVisibility(room) {
 export function roomView(room, master, linkOrigin) {
   const {state, cells, pois, history, playerPath} = room;
   const visibilityMode = room.visibilityMode ?? 'current';
-  const view = {...viewOf(cells, state, master), visibilityMode};
+  const view = {...viewOf(cells, state, master), visibilityMode,
+    ...(room.calendar && (master || room.calendar.mode !== 'off') && {calendar:room.calendar})};
   if (master) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
     const travel = activeTravel(room);
@@ -318,7 +320,8 @@ export function roomView(room, master, linkOrigin) {
 // exported by the editor and proposals stay in the live room.
 export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
-  return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room), visibilityMode:room.visibilityMode ?? 'current'};
+  return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room),
+    visibilityMode:room.visibilityMode ?? 'current', ...(room.calendar && {calendar:room.calendar})};
 }
 
 // Full backup is opt-in on the authenticated master endpoint. Keep
@@ -482,6 +485,8 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   }
   const {backupSeal: seal, ...confirmed} = snapshot;
   const {recovery} = confirmed;
+  const calendar = confirmed.calendar === undefined ? room.calendar : readVttCalendar(confirmed.calendar);
+  if (confirmed.calendar !== undefined && !calendar) return {status:400, code:'invalid-backup'};
   if (recovery.version !== 1 || typeof seal !== 'string' || seal !== await backupSeal(room, confirmed, digestMap) ||
       recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return {status:400, code:'invalid-backup'};
   if (policy === 'keep-newer' && !room.authorSave) return {status:409, code:'master-document-unavailable'};
@@ -490,7 +495,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     mapMode:confirmed.mapMode, proposal:null};
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
-    notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, mapMemory:recovery.mapMemory,
+    notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, mapMemory:recovery.mapMemory,
     visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths), save);
   let map = save.map;
   let detachedMasterRecords = recovery.detachedRecords ?? [];
@@ -512,8 +517,9 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
 }
 
 export function confirmedMasterView(room) {
-  const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode} = roomView(room, true);
-  return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode};
+  const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode, calendar} = roomView(room, true);
+  return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode,
+    ...(calendar && {calendar})};
 }
 
 export const maxRoomActionBytes = 64 * 1024;
@@ -656,11 +662,13 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
   const state = applyAction(room.cells, room.state, action, master);
   if (!state) return null;
   if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state};
+  const calendar = action.kind === 'place-party' && action.calendar !== undefined ? readVttCalendar(action.calendar) : undefined;
+  if (action.kind === 'place-party' && action.calendar !== undefined && !calendar) return null;
   const positions = action.kind === 'confirm'
     ? routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal])
     : [state.position];
   const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
-  const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
+  const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history, ...(calendar && {calendar})});
   if (action.kind !== 'confirm') return updated;
   const startedAt = Date.now();
   const priorTravel = activeTravel(room);
@@ -720,7 +728,9 @@ export function restoreRoom(snapshot, poiPaths) {
   const replay = snapshot.travelMemory;
   const travelMemory = replay && Number.isSafeInteger(replay.startedAt) && replay.undo?.cells && replay.undo?.areas
     ? {...replay, previous:Array.isArray(replay.previous) ? replay.previous : undefined} : undefined;
-  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const calendar = readVttCalendar(snapshot.calendar);
+  if (snapshot.calendar !== undefined && !calendar) throw new Error('Invalid saved VTT calendar');
+  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,

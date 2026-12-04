@@ -16,6 +16,15 @@ body { margin: 0; overflow: hidden; }
 .controls { position:relative; z-index:10; display:flex; align-items:center; gap:.5rem; min-width:0; }
 .control-block { width:100%; padding:.75rem; border:1px solid rgba(55,83,134,.62); background:rgba(12,20,35,.38); border-radius:10px; }
 .vtt-game-controls { width:100%; min-width:0; }
+.vtt-calendar { min-inline-size:0; margin:.5rem 0 .75rem; padding:.5rem; border:1px solid #375386; border-radius:8px; }
+.vtt-calendar__modes { display:grid; gap:.4rem; }
+.vtt-calendar__modes label { display:flex; align-items:center; gap:.35rem; }
+.vtt-calendar__date { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:.4rem; margin-top:.5rem; }
+.vtt-calendar__date label, .vtt-calendar__time { display:grid; gap:.25rem; min-width:0; }
+.vtt-calendar__time { margin-top:.5rem; }
+.vtt-calendar input:not([type=radio]) { width:100%; min-width:0; box-sizing:border-box; background:#0f1726; color:inherit; border:1px solid #375386; border-radius:6px; padding:.35rem; }
+.vtt-calendar :is([aria-invalid=true], [aria-invalid=true]:focus) { border-color:#e19e89; }
+.vtt-calendar [role=status] { margin:.45rem 0 0; color:#ffd3bc; }
 .vtt-backup-choice { display:grid; gap:.5rem; min-inline-size:0; }
 .vtt-backup-choice label { display:flex; align-items:flex-start; gap:.4rem; }
 .vtt-backup-choice p { margin:0; }
