@@ -11143,6 +11143,9 @@ export function App() {
       ||[...keys].some(key=>JSON.stringify(hexTerrainByKey.get(key))!==JSON.stringify(checkpoint.hexTerrainByKey.get(key)));
   };
   const riverCheckpointWarning=(checkpoint:MapSnapshot)=>{
+    const featuresChanged=JSON.stringify(riverFeatureOverrides)!==JSON.stringify(checkpoint.riverFeatures??emptyRiverFeatures());
+    const waterChanged=checkpointWaterChanged(checkpoint);
+    if(!featuresChanged&&!waterChanged)return null;
     const retained=new Set(checkpoint.regions.map(r=>r.id));
     const currentById=new Map(rivers.map(r=>[r.id,r]));
     const checkpointById=new Map(checkpoint.rivers.map(r=>[r.id,r]));
@@ -11159,9 +11162,6 @@ export function App() {
         ||river.sectors.some(sector=>retained.has(sector.assignedRegionId??river.regionId))));
       return affectsRetained&&JSON.stringify(current)!==JSON.stringify(previous);
     });
-    const featuresChanged=JSON.stringify(riverFeatureOverrides)!==JSON.stringify(checkpoint.riverFeatures??emptyRiverFeatures());
-    const waterChanged=checkpointWaterChanged(checkpoint);
-    if(!changed.length&&!featuresChanged&&!waterChanged)return null;
     if(waterChanged)return language==='ru'?`Будет восстановлена вода и берег из контрольной точки. Также будут восстановлены её POI, названия, теги, заметки и счётчики. Изменённые реки: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Undo вернёт текущую карту точно.`:`The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Undo restores this current map exactly.`;
     return language==='ru'?`Будет восстановлено исходное состояние рек. Изменённые русла: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Ручные отметки: ${featuresChanged?'будут заменены':'сохранятся'}. Отмена вернёт карту точно.`:`Original river state will be restored. Changed routes: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Manual markers: ${featuresChanged?'will be replaced':'retained'}. Undo restores this map exactly.`;
   };

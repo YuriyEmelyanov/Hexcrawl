@@ -114,7 +114,7 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
   h.render().regenerateLastRegion();h.render().finishPendingRegeneration();restore();
   assert.deepEqual(stable(h.render()),before);assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),stacks);
   h.render().regenerateLastRegion();h.render().finishPendingRegeneration();const after=stable(h.render());assertUndoRedo(h,before,after);
-  // HX023-E5-R1 / E5-06: only Delete warns before restoring a manually changed river.
+  // HX023-E5-R1 / E5-06: Delete restores the checkpoint and Undo restores the manually changed river.
   // HX-BL-069 F1 preserves a deletion of an independent exterior river
   // during Classic reroll, while Delete Last Region keeps checkpoint behavior.
   for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const language of ['ru','en'])for(const kind of ['deleted','moved','unchanged','new-last-region']) {
@@ -166,8 +166,7 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
       assert.equal(dialogs.length,0,'no retained manual river change');continue;
     }
     h.render().setSelectedHex(region.centerHex);h.render().setSelectedHexBiomeOverride('open_hills');h.render().undoMap();assert.ok(h.render().redoHistory.length);
-    const fullBefore=structuredClone(h.render().captureDocument());
-    const before=serial(h.render().captureDocument()),beforeSave=stable(h.render()),stacks=serial([h.render().undoHistory,h.render().redoHistory]);
+    const beforeSave=stable(h.render());
     const dialogs=[];h.setWindow({alert(){},confirm:m=>{dialogs.push(m);return false;},matchMedia:()=>({matches:false})});
     h.render()[command]();
     if(command==='regenerateLastRegion')h.render().finishPendingRegeneration();
@@ -185,14 +184,8 @@ test('manual edits do not replace generation checkpoints, regenerate rollback re
       }
       continue;
     }
-    assert.equal(dialogs.length,1,command+' warns before restoring '+kind);
-    assert.ok(dialogs[0].includes((kind==='deleted'?`${language==='ru'?'Река':'River'} ${id}`:h.render().toponyms[`river:${id}`][language])),'preview names the affected river');
-    assert.deepEqual(structuredClone(h.render().captureDocument()),fullBefore,'reject keeps complete Map/Set document');
-    assert.deepEqual(serial(h.render().captureDocument()),before,'reject keeps document, RNG and checkpoints');
-    assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),stacks,'reject keeps both stacks');
+    assert.deepEqual(dialogs,[],'river geometry alone does not interrupt deletion');
     assert.equal(h.render().pendingRegen,null);
-    h.setWindow({alert(){},confirm:()=>true,matchMedia:()=>({matches:false})});
-    h.render()[command]();
     const restored=stable(h.render());assert.ok(restored.map.rivers.some(r=>r.id===id));assertUndoRedo(h,beforeSave,restored);
   }
   // HX023-E5-R3: new cross-region river, no checkpoint identity.
@@ -239,12 +232,7 @@ for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const langu
   assert.equal(h.render().generationError,null);
   assert.deepEqual(dialogs,[]);
  }else{
-  assert.equal(dialogs.length,1,'R3 deletion warns before losing retained sector');
-  const label=h.render().toponyms[`river:${river.id}`]?.[language]??`${language==='ru'?'Река':'River'} ${river.id}`;
-  assert.ok(dialogs[0].includes(label),'warning identifies affected river');
-  assert.deepEqual(structuredClone(h.render().captureDocument()),before,'reject keeps full document');
-  assert.deepEqual(structuredClone([h.render().undoHistory,h.render().redoHistory]),stacks,'reject keeps full nonempty stacks');
-  h.setWindow({alert(){},confirm:()=>true});h.render()[command]();
+  assert.deepEqual(dialogs,[],'deleting a changed river sector is a single undoable action');
  }
  assert.equal(h.render().pendingRegen,null);
  const after=structuredClone(h.render().captureDocument());assert.notDeepEqual(after,before);

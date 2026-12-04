@@ -50,13 +50,12 @@ try {
   page.on('console', msg => { if (msg.type() === 'error') diagnostic.push(msg.text()); });
   page.on('pageerror', error => errors.push(error.message));
   const dialogMessages = [];
-  let acceptCheckpointLoss=true,riverCheckpointPrompt='';
   page.on('dialog',async d=>{
     dialogMessages.push(d.message());
     const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore/;
     if(!riverWarning.test(d.message())&&isSmallLakeLossConfirmation(d)){await d.accept();return;}
     assert.match(d.message(),riverWarning);
-    riverCheckpointPrompt=d.message();if(acceptCheckpointLoss)await d.accept();else await d.dismiss();
+    await d.accept();
   });
   await page.addInitScript(() => {
     window.__smokeEvents = [];
@@ -162,12 +161,14 @@ try {
   assert.equal((await snapshot()).map.regions.length, count);
   assert.equal(dialogMessages.length, previousDialogs, 'land reroll never asks for confirmation');
   assert.equal((await snapshot()).map.toponyms.names['region:1'].en, regionName.en);
-  const beforeCheckpointDelete=await snapshot();riverCheckpointPrompt='';acceptCheckpointLoss=false;
+  const beforeCheckpointDelete=await snapshot();
+  const priorDeleteDialogs=dialogMessages.length;
   await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
-  if(riverCheckpointPrompt){
-    assert.match(riverCheckpointPrompt,/Будет восстановлено исходное состояние рек|Будет восстановлена вода и берег/);const afterCancelledDelete=await snapshot();delete afterCancelledDelete.savedAt;delete beforeCheckpointDelete.savedAt;assert.deepEqual(afterCancelledDelete,beforeCheckpointDelete,'cancel checkpoint loss preserves exact map');
-    acceptCheckpointLoss=true;await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
-  }else acceptCheckpointLoss=true; // No retained river/marker loss needs no dialog.
+  assert.equal(dialogMessages.length,priorDeleteDialogs,'ordinary river rollback never asks for confirmation');
+  assert.equal((await snapshot()).map.regions.length, count - 1);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()),stable(beforeCheckpointDelete),'undo restores the map before deletion');
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
   assert.equal((await snapshot()).map.regions.length, count - 1);
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
