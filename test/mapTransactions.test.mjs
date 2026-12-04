@@ -221,6 +221,12 @@ for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const langu
  if(h.render().riverCommandPreview)assert.equal(h.render().confirmRiverCommand(h.render().riverCommandPreview),true);
  const river=h.render().rivers.at(-1);assert.equal(river.regionId,last.id);
  assert.ok(river.sectors.some(s=>s.assignedRegionId===region.id),'accepted river changes retained region');
+ const authoredName=language==='ru'?'Авторское русло':'Named river';
+ if(command==='deleteLastRegion'){
+  h.render().showNameTarget(`river:${river.id}`);
+  h.render().changeNameDraft(authoredName,h.render().nameDraft);
+  assert.equal(h.render().saveNameDraft(),true);
+ }
  h.geometry.assertHexcrawlSaveData(h.render().createSaveData());
  h.render().setSelectedHex(region.centerHex);h.render().setSelectedHexBiomeOverride('open_hills');h.render().undoMap();
  const before=structuredClone(h.render().captureDocument()),stacks=structuredClone([h.render().undoHistory,h.render().redoHistory]),dialogs=[];
@@ -232,7 +238,11 @@ for(const command of ['deleteLastRegion','regenerateLastRegion'])for(const langu
   assert.equal(h.render().generationError,null);
   assert.deepEqual(dialogs,[]);
  }else{
-  assert.deepEqual(dialogs,[],'deleting a changed river sector is a single undoable action');
+  assert.equal(dialogs.length,1,'losing a named river from a retained region requires consent');
+  assert.ok(dialogs[0].includes(authoredName));
+  assert.deepEqual(structuredClone(h.render().captureDocument()),before);
+  assert.deepEqual(structuredClone([h.render().undoHistory,h.render().redoHistory]),stacks);
+  h.setWindow({alert(){},confirm:()=>true});h.render()[command]();
  }
  assert.equal(h.render().pendingRegen,null);
  const after=structuredClone(h.render().captureDocument());assert.notDeepEqual(after,before);
