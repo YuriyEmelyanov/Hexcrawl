@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T14:18:44Z",
+  "updated_at": "2026-12-04T14:20:03Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4214,7 +4214,7 @@
     {
       "task_id": "HX-BL-075",
       "title": "Выборочная перегенерация с закреплением объектов и слоёв в Classic",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "Запрос владельца после приёмки S03-C02, 22.11.2026"
@@ -4280,8 +4280,8 @@
       ],
       "implementation_authorized": false,
       "release_authorized": false,
-      "ready_for_development": false,
-      "updated_at": "2026-12-04T13:29:08.422Z",
+      "ready_for_development": true,
+      "updated_at": "2026-12-04T14:20:03Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-03T163554Z-analyst-reserve-HX075-road-reroll.json",
@@ -4295,31 +4295,35 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "owner_answers_received",
+      "execution_state": "ready_for_development",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "business_analyst",
+      "next_role": "programmer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "Подготовить чистовую спецификацию переброса всех генерируемых имён. Сверить полный перечень с действующими генераторами и учесть RER-NAME-Q01–04.",
+      "next_step": "Реализовать F1 отдельным PR: одно действие «Перебросить имя» для всех зарегистрированных типов Classic, затем доказать единый Undo, двуязычие и сохранность карты.",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-04-owner-answers-HX-BL-075-analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T141908Z-analyst-HX075-names-F1-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-075-point-name-reroll-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-075/RER-NAME/round-001.json",
       "ui_preview_ref": "agent-work/previews/HX-BL-075-point-name-D1/README.md",
-      "ui_preview_pending": false,
+      "ui_preview_pending": true,
       "latest_result_ref": "agent-work/results/2026-12-03-analyst-HX075-point-name-reroll-D1.json",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX075-river-reach.json",
       "reserve_evidence_ref": "agent-work/evidence/HX-BL-075/2026-12-03-river-reroll-anchors-reserve.json",
       "reserve_last_result_ref": "agent-work/results/20261204T100212Z-analyst-reserve-HX075-empty-hex.json",
-      "last_result_ref": "agent-work/results/20261204T093257Z-analyst-reserve-HX075-fixed-boundary.json",
+      "last_result_ref": "agent-work/results/20261204T141908Z-analyst-HX075-names-F1.json",
       "open_question_ids": [],
-      "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json"
+      "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "final_spec_ref": "agent-work/specs/HX-BL-075-classic-generated-names-F1.md",
+      "spec_ref": "agent-work/specs/HX-BL-075-classic-generated-names-F1.md",
+      "spec_version": "F1",
+      "ui_preview_owner": "business-analyst"
     },
     {
       "task_id": "HX-BL-077",
