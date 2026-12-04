@@ -1,0 +1,145 @@
+{
+  "status": "saved_research_results_coverage_open",
+  "run_id": "2026-12-04-163243-summary",
+  "stage": "end_check",
+  "launch_started_at": "2026-12-04T16:32:43.546777Z",
+  "first_clock_observation": "2026-12-04T16:33:06.839Z",
+  "base_sha": "89cb11abf257cd4fd99b587be327a314bc55bbf9",
+  "baseline": {
+    "reddit": {
+      "closed": 655,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 50,
+      "total": 153
+    }
+  },
+  "start": {
+    "enabled_researcher": true,
+    "enabled_team": true,
+    "platform_run_id": "f0f7ed03-07d4-832d-9dd0-47cc78d2ffd9"
+  },
+  "end": {
+    "checked_at": "2026-12-04 17:13:25 UTC",
+    "researcher": {
+      "role": "researcher",
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule_status": "active",
+      "last_run": {
+        "id": "f0f7ed03-07d4-832d-9dd0-47cc78d2ffd9",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T16:30:00Z",
+        "started_at": "2026-12-04T17:04:51.385102Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "next_run_time": "2026-12-04T19:30:00+03:00"
+    },
+    "team": {
+      "role": "team",
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule_status": "active",
+      "last_run": {
+        "id": "0930b8bd-0040-8330-9b4b-aa140bda7fae",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T17:00:00Z",
+        "started_at": "2026-12-04T16:58:47.510594Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "next_run_time": "2026-12-04T20:00:00+03:00"
+    }
+  },
+  "stage_gate": {
+    "cutoff_utc": "2026-12-04T17:12:43.546777Z",
+    "protected_remaining_seconds": 1200,
+    "decision_checked_at": "2026-12-04 17:13:25 UTC",
+    "remaining_seconds_at_check": 1158.546,
+    "started_another_stage": false,
+    "reason": "20 minutes or less remain. Preserve the start first observed when this platform run ID was already active."
+  },
+  "timing_observation": "The end lookup reported a later started_at on the same platform run ID. The launch used the first verified value consistently. Cause unknown.",
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "from_inclusive_epoch": 1787508000,
+      "to_exclusive_epoch": 1788220800
+    },
+    "crowdfunding": {
+      "platform": "Planeta.ru",
+      "year": 2021,
+      "step": "Use dated Tesera listings and Planeta partner sources to verify native title and launch-year evidence; preserve 2023 archival blocker and unreadable native catalog."
+    },
+    "dnd": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    }
+  },
+  "stop_reason": "The saved Reddit and crowdfunding cursors remain open. The next stage gate was not met after saving Planeta.ru × 2022. Result documentation and claim release only.",
+  "last_successful_step": "Planeta.ru 2022 bounded result, released and verified by immutable ref, with the source/year distinction retained.",
+  "completed_work_refs": [
+    "agent-work/research/candidates/2026-12-04-163243-Oltree-2013-screen-v1.json",
+    "agent-work/research/crowdfunding/2026-12-04-163243-planeta-2026.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-163243-reddit-parquet-verification.json"
+  ],
+  "observed_errors": [
+    {
+      "tool": "GitHub GraphQL",
+      "action": "Create tree for Ulule 2015 result",
+      "locator": "refs/heads/agent-operations",
+      "observed_error": "Something went wrong while executing your query on 2026-12-04T16:45:08Z. Please include `E9F8:1866A1:18103C0:4A38D96:6B12EE13` when reporting this issue.",
+      "request_id": "E9F8:1866A1:18103C0:4A38D96:6B12EE13",
+      "cause_status": "unknown",
+      "resolved": "Successful on one fresh retry."
+    },
+    {
+      "tool": "GitHub GraphQL",
+      "action": "Create tree for Planeta 2024 scoped claim",
+      "locator": "refs/heads/agent-operations",
+      "observed_error": "Something went wrong while executing your query on 2026-12-04T17:07:42Z. Please include `250B:271509:1A58263:5179348:6B12F35D` when reporting this issue.",
+      "request_id": "250B:271509:1A58263:5179348:6B12F35D",
+      "cause_status": "unknown",
+      "resolved": "Successful on one fresh retry."
+    },
+    {
+      "tool": "GitHub GraphQL",
+      "action": "Create tree for summary scoped claim",
+      "locator": "refs/heads/agent-operations",
+      "observed_error": "Something went wrong while executing your query on 2026-12-04T17:14:46Z. Please include `5BA7:2F346D:2403E48:6DB6AB1:6B12F505` when reporting this issue.",
+      "request_id": "5BA7:2F346D:2403E48:6DB6AB1:6B12F505",
+      "cause_status": "unknown",
+      "next": "Reread branch and retry once.",
+      "resolved": "Successful on one fresh retry; scoped claim 047df14536113cb7f68f2ee1036cb16227c58bef."
+    },
+    {
+      "tool": "GitHub GraphQL",
+      "action": "Create tree for summary result",
+      "locator": "refs/heads/agent-operations",
+      "observed_error": "Something went wrong while executing your query on 2026-12-04T17:15:17Z. Please include `BA05:1D99B3:2139F5F:6555538:6B12F524` when reporting this issue.",
+      "request_id": "BA05:1D99B3:2139F5F:6555538:6B12F524",
+      "cause_status": "unknown",
+      "next": "Reread branch and retry summary save once."
+    }
+  ],
+  "owner_findings": [
+    "Сохранён кандидат [Oltréé!](candidates/2026-12-04-163243-Oltree-2013-screen-v1.json). В правилах подтверждены карта с гексами шириной 8 км, зонирование и размещение поселений. Данных об аудитории пока недостаточно для позиции в рейтинге.",
+    "На [Planeta.ru](crowdfunding/2026-12-04-163243-planeta-2026.json) городской модуль «Месть гоблинов 2» преодолел 1,25 млн ₽ по сообщению автора. У [Titan](crowdfunding/2026-12-04-163243-ulule-2014.json) подтверждены 158 спонсоров атласа с готовыми картами для Défis Fantastiques.",
+    "Годовой рейтинг Reddit остаётся предварительным из-за открытых архивных окон и недоступных исходных текстов. Итог по краудфандингу ждёт полной проверки годовых каталогов."
+  ],
+  "needs_owner_action": false
+}
