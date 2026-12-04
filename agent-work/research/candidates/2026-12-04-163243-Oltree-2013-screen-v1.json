@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "candidate_id": "OLTREE-2013-JOHN-DOE",
+  "version": 1,
+  "as_of": "2026-12-04",
+  "status": "rules_fit_verified_audience_unquantified",
+  "active_ranking_changed": false,
+  "identity": {
+    "title": "Oltréé!",
+    "author": "Le Grümph",
+    "publisher": "Éditions John Doe",
+    "edition": "2013, Le Gran’livre du fortin, 144-page published layout",
+    "country_language": "French / France",
+    "type": "standalone tabletop RPG",
+    "exclude_lookalike": "Studio H 2021 board game, its BGG ratings and spinoff pledges are separate product metrics."
+  },
+  "active_DB_snapshot": {
+    "games_index_ref": "agent-work/research/games-index.json",
+    "active_ranking_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "version": "three-scenario-ranks-1.4-CROWS-addition",
+    "observation": "No row for Oltréé, Oltrée, or Oltree in the active game list or instructions corpus."
+  },
+  "sources": [
+    {
+      "url": "https://johndoe-rpg.com/catalogue/oltree/",
+      "access_level": "public publisher product page",
+      "locator": "boxed core contents and blank numbered hex map"
+    },
+    {
+      "url": "https://johndoe-rpg.com/2013/06/02/oltree-sortie-prevue-en-juillet/",
+      "access_level": "public publisher date announcement",
+      "locator": "2 June 2013"
+    },
+    {
+      "url": "https://fr.scribd.com/document/694320482/Le-Grand-Livre",
+      "access_level": "published primary rule text read in public mirror",
+      "locator": "printed pp. 39–40, 68 and map p. 93; work title and pagination checked; no draft text substituted"
+    },
+    {
+      "url": "https://johndoe-rpg.com/wp-content/uploads/2014/09/Entretien-avec-Le-Gr%C3%BCmph-et-Emmanuel-Gharbi.pdf#page=3",
+      "access_level": "public publisher-hosted interview",
+      "locator": "p. 3, historical statement by publisher on financing and typical print runs"
+    }
+  ],
+  "observations": [
+    {
+      "disposition": "keep_L1",
+      "source_locator": "p. 39, La carte",
+      "common_rule_ids": [
+        "map.physical_hex_scale",
+        "map.reference_labels"
+      ],
+      "candidate_criterion_ids": [
+        "S04-C03",
+        "S04-C04"
+      ],
+      "operational_requirement": {
+        "actor_trigger": "GM prepares a new region before play",
+        "inputs_units": "Numbered hex sheet; source width 8 km; typical size approximately 25 hexes on a side, author allows 10 or 5 for short play",
+        "operation": "Mark the region and preserve the numbered hex keys and the fixed physical scale",
+        "expected_output": "An extensible region outline on a numbered regional hex sheet",
+        "acceptance": "For a chosen 10-hex-side area on the fixture, verify 8 km width is preserved and the underlying map retains its original cell IDs when extended."
+      }
+    },
+    {
+      "disposition": "keep_L1",
+      "source_locator": "p. 40, Séparer la région en zones",
+      "common_rule_ids": [
+        "map.terrain_zones",
+        "content.roll_table_resolution"
+      ],
+      "candidate_criterion_ids": [
+        "S03-C01",
+        "S05-C01"
+      ],
+      "operational_requirement": {
+        "actor_trigger": "GM zones a delimited sheet",
+        "inputs_units": "1d8 sets zone count; 1 relief type and 1 or 2 vegetation types per zone; GM traces boundaries along hex edges",
+        "operation": "Record the rolled number of manually outlined areas and their terrain and vegetation assignments",
+        "expected_output": "Areas bounded by hex edges, with independent group attributes",
+        "acceptance": "With a controlled roll of 3 and three valid outlines, store exactly three zones; two may differ in area. Verify the relative sizes are not inferred from the die result."
+      }
+    },
+    {
+      "disposition": "keep_L1",
+      "source_locator": "p. 40, Les communautés / La cité",
+      "common_rule_ids": [
+        "content.site_density",
+        "content.place_description"
+      ],
+      "candidate_criterion_ids": [
+        "S05-C01"
+      ],
+      "operational_requirement": {
+        "actor_trigger": "GM places the regional capital and its satellite towns on a regular-size map",
+        "inputs_units": "Capital cell; 1d8 communities; nearby hexes, at most 2 or 3 hexes away as GM selects; roll/type fields; small regions halve community-number rolls, rounding unknown",
+        "operation": "Place the capital and create a selected number of nearby settlements",
+        "expected_output": "Capital plus placed and named satellite POIs keyed to separate hexes in the selected range",
+        "acceptance": "On a normal-size fixture with roll 4, cap 2 and four chosen valid locations, store four satellites at distance ≤2 and preserve the capital."
+      }
+    },
+    {
+      "disposition": "defer_L2",
+      "source_locator": "pp. 63–68, travel, patrol and in-session log",
+      "basis": "Patrol cards develop details during play. The expedition log uses hex identifiers, dates and events. Keep the adaptation linked to play; no implementation inference."
+    }
+  ],
+  "comparison": [
+    {
+      "game": "Crows: Fortune or Death",
+      "ref": "agent-work/research/top20-l1/games/CROWS.json",
+      "finding": "5 miles and 8 km are closely related scales (5 mi = 8.04672 km); existing requirement can be reused as a comparison, and exact 8 km persistence still needs a check."
+    },
+    {
+      "game": "Cairn 2e",
+      "ref": "agent-work/research/top20-l1/games/CAIRN2.json",
+      "finding": "Analogous terrain-zone operation. Cairn uses 1d6 seed locations; Oltréé uses 1d8 to count manually outlined zones. Avoid treating seeds as the same rule."
+    }
+  ],
+  "market": {
+    "title_specific_sales": null,
+    "unique_GMs": null,
+    "crowdfunding_project": null,
+    "publisher_historical_context": "John Doe representative said they had not used crowdfunding in the period. The interview’s typical print run covers publisher portfolio and is excluded from title-level estimates. Publisher list price is not a market count."
+  },
+  "implementation": {
+    "status": "unknown",
+    "evidence_ref": null
+  },
+  "decision": "Keep as candidate for later comparable audience evidence and play verification. A mechanically useful test case for scale, zones and near-capital placement; there is not enough evidence to assign a potential/rank or initiate a dedicated product mode.",
+  "run_id": "2026-12-04-163243-ulule-2013",
+  "base_sha": "f55b839227906ca6292531f54f78f52a2dbe1030"
+}
