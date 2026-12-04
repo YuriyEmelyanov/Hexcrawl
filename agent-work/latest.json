@@ -63,9 +63,9 @@
   "current_task_id": "HX-BL-065",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T120850Z-analyst-reserve-HX082-room-context.json",
+  "result_path": "agent-work/results/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Получить решения WX-Q01–Q02 о начальном режиме и видимости погоды VTT. Следующий штатный этап HX-BL-083 — чистовая спецификация.",
+  "next_step": "После DELTA-AUTO-Q01 согласовать границу проверки, затем найти положительный пример обычным кликом Classic и сверить связь рукава с родителем в экспортированном JSON.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T12:08:48Z",
+      "checked_at": "2026-12-04T13:00:58Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T12:09:39Z",
+      "checked_at": "2026-12-04T13:05:24Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2406,23 +2406,24 @@
   "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
-    "task_id": "HX-BL-082",
+    "task_id": "HX-BL-065",
     "role": "business_analyst",
+    "run_id": "20261204T130406Z-analyst-reserve-HX065-delta-route",
+    "claim_ref": "agent-work/claims/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
     "branch": "agent-operations",
-    "base_sha": "20a39afac57fe37f399a284164d310432a41349e",
-    "scope": "Reserve R3: keep initial game date/time consistent during unrelated current-room actions and older backups, independently of open calendar decisions.",
-    "run_id": "20261204T120850Z-analyst-reserve-HX082-room-context",
-    "claim_ref": "agent-work/claims/20261204T120850Z-analyst-reserve-HX082-room-context.json",
-    "generation": 2822,
-    "launch_started_at": "2026-12-04T11:56:39Z",
-    "acquired_at": "2026-12-04T12:08:50Z",
-    "heartbeat_at": "2026-12-04T12:08:50Z",
+    "base_sha": "18435c10cb0fe81da2d9080d823b5e16aedf0cbb",
+    "evidence_main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "scope": "Reserve R10: distinguish the current Classic interactive delta route from an older accepted technical control.",
+    "launch_started_at": "2026-12-04T13:00:38Z",
+    "acquired_at": "2026-12-04T13:04:06Z",
+    "heartbeat_at": "2026-12-04T13:04:06Z",
+    "generation": 2838,
     "status": "completed_released",
     "execution_running": false,
     "programmer_slot": false,
-    "released_at": "2026-12-04T12:09:41Z",
-    "result_ref": "agent-work/results/20261204T120850Z-analyst-reserve-HX082-room-context.json",
-    "result_commit": "7b6ca59c365784729a74be7a5eca604f8fff1e68",
+    "released_at": "2026-12-04T13:05:30Z",
+    "result_ref": "agent-work/results/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
+    "result_commit": "490e672e68c909f260f79d4e87e12eab80b02fce",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5263,7 +5264,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Reserve R10: distinguish the current Classic interactive delta route from an older accepted technical control.",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5930,7 +5931,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T120850Z-analyst-reserve-HX082-room-context.json",
+  "result_ref": "agent-work/results/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -13460,7 +13461,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "7b6ca59c365784729a74be7a5eca604f8fff1e68",
+  "result_commit": "490e672e68c909f260f79d4e87e12eab80b02fce",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -16428,7 +16429,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T130406Z-analyst-reserve-HX065-delta-route",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19369,23 +19370,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-065",
-    "role": "business_analyst",
-    "run_id": "20261204T130406Z-analyst-reserve-HX065-delta-route",
-    "claim_ref": "agent-work/claims/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
-    "branch": "agent-operations",
-    "base_sha": "18435c10cb0fe81da2d9080d823b5e16aedf0cbb",
-    "evidence_main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "scope": "Reserve R10: distinguish the current Classic interactive delta route from an older accepted technical control.",
-    "launch_started_at": "2026-12-04T13:00:38Z",
-    "acquired_at": "2026-12-04T13:04:06Z",
-    "heartbeat_at": "2026-12-04T13:04:06Z",
-    "generation": 2838,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20955,7 +20940,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2814,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
@@ -23220,12 +23205,13 @@
   "production_cutover_status": "production_main_verified",
   "production_blocker": null,
   "latest_analyst_reserve": {
-    "task_id": "HX-BL-082",
-    "draft_ref": "agent-work/specs/HX-BL-082-reserve-draft.md",
-    "result_ref": "agent-work/results/20261204T120850Z-analyst-reserve-HX082-room-context.json",
+    "task_id": "HX-BL-065",
+    "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
+    "result_ref": "agent-work/results/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
+    "revision": "R10",
     "status": "reserve_draft_updated",
-    "updated_at": "2026-12-04T12:09:41Z",
-    "next_step": "После TIME-START-Q01–Q04 аналитик включит пригодный текст R3 в чистовую спецификацию; для HX-BL-083 отдельно ожидаются WX-Q01–Q02."
+    "updated_at": "2026-12-04T13:05:30Z",
+    "next_step": "После DELTA-AUTO-Q01 согласовать границу проверки, затем найти положительный пример обычным кликом Classic и сверить связь рукава с родителем в экспортированном JSON."
   },
   "site_public_ready": true,
   "latest_manual_product_result": {
@@ -23598,7 +23584,7 @@
     "verification_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json",
     "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780"
   },
-  "last_reserve_result": "agent-work/results/20261204T120850Z-analyst-reserve-HX082-room-context.json",
+  "last_reserve_result": "agent-work/results/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
   "latest_PR525_publication": {
     "pr": 525,
     "accepted_sha": "5187c1a14c4710eb25af413bc5ccb0624f9b5aa7",
@@ -24601,8 +24587,8 @@
       }
     }
   },
-  "reserve_task_id": "HX-BL-082",
-  "reserve_spec_path": "agent-work/specs/HX-BL-082-reserve-draft.md",
+  "reserve_task_id": "HX-BL-065",
+  "reserve_spec_path": "agent-work/specs/HX-BL-065-reserve-draft.md",
   "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
   "private_stand_target": {
     "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
