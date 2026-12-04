@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T14:20:03Z",
+  "updated_at": "2026-12-04T14:25:49Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3245,10 +3245,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-04T14:18:44Z",
+      "updated_at": "2026-12-04T14:25:49Z",
       "execution_state": "checkpoint_awaiting_ci",
       "next_role": "programmer",
-      "next_step": "По завершении Check точного SHA c867359 исправить наблюдаемые проблемы интерфейса, если они есть. Затем использовать сохранённые входы береговых ходов seed 8 и 281 для реализации гидрологии F3.",
+      "next_step": "После полного Check c730ebf продолжить F3: связать пригодный берег с чашей, подтвердить отдельные приток и сток на реальной карте и перепроверить закрытый водосбор.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3355,7 +3355,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T140925Z-programmer-HX068-F3-ui-continue.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T142041Z-programmer-HX068-browser-recheck-hydrology.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3374,9 +3374,9 @@
       "interview_status": "interview_completed",
       "ui_preview_responsible": "programmer",
       "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
-      "head_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
+      "head_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
       "reviewed_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "last_result_ref": "agent-work/results/20261204T140925Z-programmer-HX068-F3-ui.json",
+      "last_result_ref": "agent-work/results/20261204T142041Z-programmer-HX068-browser-recheck.json",
       "review_result_ref": "agent-work/results/2026-12-03T160306Z-reviewer-HX068-F2.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json",
       "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
@@ -3408,11 +3408,15 @@
       "owner_revision_decision_ref": "agent-work/decisions/owner-2026-12-04-HX068-pr532-private-review.json",
       "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
       "spec_version": "F3",
-      "checkpoint_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
-      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T140925Z-programmer-HX068-F3-ui.json",
-      "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47351650892",
-      "checkpoint_ci_run_id": 47351650892,
-      "private_stand_live_sha": null
+      "checkpoint_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
+      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/verification.json",
+      "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47353675615",
+      "checkpoint_ci_run_id": 47353675615,
+      "private_stand_live_sha": null,
+      "ui_preview_refs": [
+        "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/desktop.jpg",
+        "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/mobile.jpg"
+      ]
     },
     {
       "task_id": "HX-BL-069",
