@@ -10864,8 +10864,9 @@ export function App() {
     const occupied = actualHexKeys(map);
     const missingNotes = Object.keys(before.map.gmNotesByHexKey).filter(key => !occupied.has(key));
     if (missingNotes.length) throw new NotesLossConflict(missingNotes);
+    // Deleting this turn must restore the map from before the lake was built.
     const checkpoint: GenerationCheckpoint = {
-      ...greatLakeGenerationSource(before.map, previous),
+      ...(previous ?? before.map),
       greatLakeTurn: { anchor, resultSignature: generationResultSignature(before, map) }
     };
     const history = previous ? before.generationHistory.slice(0, -1) : before.generationHistory;

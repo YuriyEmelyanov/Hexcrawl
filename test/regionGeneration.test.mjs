@@ -476,3 +476,70 @@ test('Classic Great Lake rejects a river cycle when expanding a single existing 
   refused.redoMap();
   assert.equal(savedState(h.render()), accepted);
 });
+
+test('Great Lake reroll keeps the original rollback after merging two lakes', () => {
+  const anchor = { q: 0, r: 0 };
+  const template = createGenerationHarness(8);
+  template.render().setGenBiome('great_lake');
+  template.render().setGenSizeCategory('locality');
+  template.render().generateAt(anchor);
+  const waterRegion = template.render().captureDocument().map.regions[0];
+
+  const h = createGenerationHarness(8);
+  const read = () => {
+    const { savedAt, ...saved } = h.render().createSaveData();
+    return JSON.parse(JSON.stringify(saved));
+  };
+  const finishMerge = () => {
+    let app = h.render();
+    const choice = app.waterDraft.greatLake.choice;
+    app.changeWaterDraft(app.waterDraft, { edit: { ...app.waterDraft.edit, mergeKeep: { [choice.key]: 2 } } });
+    app = h.render();
+    const acceptedLosses = app.waterPreview.plan.losses.map(loss => loss.id);
+    app.changeWaterDraft(app.waterDraft, { options: { ...app.waterDraft.options, acceptedLosses } });
+    app = h.render();
+    assert.equal(app.finishWaterDraft(app.waterDraft, true), true);
+  };
+
+  h.setWindow({ confirm: () => true, alert: message => assert.fail(message) });
+  const shores = [{ q: -1, r: 0 }, { q: 1, r: 0 }];
+  const regions = shores.map((hex, i) => ({
+    ...waterRegion, id: i + 1, hexes: [hex], centerHex: hex, anchorHex: hex, targetSize: 1, finalSize: 1,
+  }));
+  const terrain = new Map(shores.map((hex, i) => [h.geometry.hexKey(hex), { terrainOverride: 'lake', lakeId: i + 1 }]));
+  const candidates = new Map();
+  for (const hex of shores.flatMap(h.geometry.getHexNeighbors)) {
+    const key = h.geometry.hexKey(hex);
+    if (!terrain.has(key)) candidates.set(key, hex);
+  }
+  const empty = h.render().captureDocument().map;
+  h.render().restoreSnapshot({
+    ...empty, regions, candidateHexes: [...candidates.values()], hexTerrainByKey: terrain,
+    gmNotesByHexKey: { '-1,0': 'Original shore note' }, nextLakeId: 3,
+  });
+  h.render().setGenBiome('great_lake');
+  h.render().setGenSizeCategory('locality');
+  const initial = read();
+  h.render().generateAt(anchor);
+  finishMerge();
+  h.render().changeNotesText('0,0', 'Basin note');
+  h.render().finishNotesGroup();
+  h.render().setGenBiome('auto');
+  const beforeReroll = read();
+  h.render().regenerateLastRegion();
+  finishMerge();
+  const rerolled = read();
+  assert.equal(rerolled.map.terrainByHexKey['0,0'].lakeId, 2);
+  assert.equal(rerolled.map.gmNotesByHexKey['0,0'], 'Basin note');
+  assert.notDeepEqual(rerolled.generation, beforeReroll.generation);
+
+  h.render().deleteLastRegion();
+  const deleted = read();
+  h.geometry.assertHexcrawlSaveData(deleted);
+  assert.deepEqual(deleted.map, initial.map);
+  assert.deepEqual(deleted.generation, initial.generation);
+  h.render().undoMap();
+  assert.deepEqual(read(), rerolled);
+  h.render().redoMap();
+  assert.deepEqual(read(), deleted);
+});
