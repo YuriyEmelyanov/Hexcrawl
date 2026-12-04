@@ -1,6 +1,7 @@
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
+import {travelStepMs} from './room-playback.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
 const pointFields = ['name', 'description'];
@@ -278,12 +279,13 @@ export function roomView(room, master, linkOrigin) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
     const travel = activeTravel(room);
     const visibility = masterVisibility(room);
+    const confirmWaitMs = pendingTravelMs(room);
     const confirmedTravel = travel && {from:travel.from, steps:travel.steps, revision:travel.revision,
       ...(room.travelMemory && Date.now() - room.travelMemory.startedAt <= 10_000 && {
         visibilityFrames: [...travelFrames(room, travel)].map(frame => Object.fromEntries(
           Object.entries(masterVisibility(frame.room)).filter(([k, status]) => status !== visibility[k])))
       })};
-    return {...view, ...(confirmedTravel && {confirmedTravel}),
+    return {...view, ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
       playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
@@ -540,6 +542,15 @@ export function activeTravel(room) {
   return confirmedTravelFor(room.state);
 }
 
+function pendingTravelMs(room) {
+  const travel = activeTravel(room);
+  const startedAt = room.travelMemory?.startedAt;
+  if (!travel || startedAt === undefined) return 0;
+  // Allow a connected guest to pick up the stream and display its last transition.
+  const presentationEnd = startedAt + (travel.steps.length + 2) * travelStepMs;
+  return Math.max(0, presentationEnd - Date.now());
+}
+
 export function guestTravelFrames(room, after, now = Date.now()) {
   const travel = activeTravel(room);
   const retained = room.travelMemory;
@@ -621,6 +632,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     return remember({...room, visibilityOverrides, state: {...room.state, revision: room.state.revision + 1}},
       room.state.position, refresh, retain);
   }
+  if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
   const state = applyAction(room.cells, room.state, action, master);
   if (!state) return null;
   if (action.kind !== 'confirm' && action.kind !== 'relocate-party') return {...room, state};

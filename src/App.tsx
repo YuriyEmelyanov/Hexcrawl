@@ -17174,7 +17174,7 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
-    position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
+    position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
     confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
@@ -17197,12 +17197,24 @@ export function App() {
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
+  const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
+  const vttRoomRevision = vttView?.revision;
+  const [vttConfirmReady, setVttConfirmReady] = useState<{key: string; revision: number}>();
+  useEffect(() => {
+    if (!vttKey || vttRoomRevision === undefined || !confirmWaitMs) return;
+    const timer = setTimeout(() =>
+      setVttConfirmReady({key:vttKey, revision:vttRoomRevision}), confirmWaitMs + 1);
+    return () => clearTimeout(timer);
+  }, [vttKey, vttRoomRevision, confirmWaitMs]);
   const settledVttVisibility = vttPlay ? vttView?.visibility : undefined;
   const [vttPlayback, setVttPlayback] = useState<{position: AxialHex; revision: number; step: number;
     visibilityFrames?: NonNullable<LiveRoomView['confirmedTravel']>['visibilityFrames']}>();
   const travel = vttView?.confirmedTravel;
   const travelId = travel?.revision;
   const playingFrame = vttPlayback?.revision === travelId ? vttPlayback : undefined;
+  const vttWaitingToConfirm = Boolean(playingFrame) || (
+    confirmWaitMs > 0 && (vttConfirmReady?.key !== vttKey || vttConfirmReady?.revision !== vttRoomRevision)
+  );
   const playbackFog = playingFrame?.visibilityFrames?.[playingFrame.step];
   const vttObjectVisibility = useMemo(() => playbackFog ? {...settledVttVisibility, ...playbackFog}
     : settledVttVisibility, [settledVttVisibility, playbackFog]);
@@ -20377,11 +20389,14 @@ export function App() {
         </button>}
       </section>}
       <div className="control-block controls">
-        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
+        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
         <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
       </div>
+      {!vttAsPlayer && vttView?.proposal != null && vttWaitingToConfirm && <p role="status">
+        {language === 'ru' ? 'Дождитесь завершения перемещения' : 'Wait for the party to finish moving'}
+      </p>}
       {vttReady && vttView && <div className="control-block controls">
         <button type="button" className="secondary" disabled={vttCommandBusy}
           onClick={() => void sendVttAction('rotate-player-link', {expectedPlayerPath: vttView.playerPath})}>

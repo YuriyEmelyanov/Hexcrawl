@@ -1,4 +1,4 @@
-const frameInterval = 310;
+export const travelStepMs = 310;
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export function travelResponse(frames, project, allowed) {
@@ -12,7 +12,7 @@ export function travelResponse(frames, project, allowed) {
         return;
       }
       const {room, step, final} = frame.value;
-      if (step) await pause(frameInterval);
+      if (step) await pause(travelStepMs);
       if (cancelled) return;
       if (!await allowed()) {
         if (!cancelled) controller.close();

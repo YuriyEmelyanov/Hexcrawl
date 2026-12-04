@@ -88,6 +88,19 @@ test('a guest replay projects each step through both fog modes without disclosin
   assert.deepEqual(replay.map(frame => key(frame.room.state.position)), path);
   assert.deepEqual(replay.map(frame => roomView(frame.room, false).proposal), [null, null, null, 5]);
 
+  const secondConfirm = {kind:'confirm', revision:offered.state.revision};
+  const duringReplay = {...offered, travelMemory:{...offered.travelMemory, startedAt:Date.now()}};
+  assert.ok(roomView(duringReplay, true).confirmWaitMs > 0);
+  assert.equal(roomView(duringReplay, false).confirmWaitMs, undefined);
+  assert.equal(await nextRoom(duringReplay, secondConfirm, true, service), null);
+  assert.deepEqual(duringReplay.state.position, {q:1,r:-1});
+  assert.deepEqual(duringReplay.state.proposedRoute, [5]);
+
+  const settled = {...duringReplay, travelMemory:{...offered.travelMemory, startedAt:Date.now()-10_001}};
+  assert.equal(roomView(settled, true).confirmWaitMs, undefined);
+  const second = await nextRoom(settled, secondConfirm, true, service);
+  assert.deepEqual(second.state.position, {q:1,r:0});
+
   const cancelled = await nextRoom(offered, {kind:'cancel', revision:4}, true, service);
   assert.equal(cancelled.state.proposal, null);
   assert.equal(cancelled.state.confirmedTravel.revision, 2);

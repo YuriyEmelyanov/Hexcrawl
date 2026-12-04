@@ -362,6 +362,12 @@ function shape(name, attrs) {
 }
 
 let masterTravelFrame;
+let confirmAvailableAt = 0;
+let confirmAvailabilityTimer;
+
+function previousTravelPlaying() {
+  return Boolean(masterTravelFrame) || performance.now() < confirmAvailableAt;
+}
 
 function draw(next) {
   const resetCamera = !view || view.rotated !== next.rotated;
@@ -384,7 +390,8 @@ function draw(next) {
     rotateLink.textContent = accessOpen ? 'Сменить ссылку' : 'Создать новую ссылку';
     if (accessOpen) join.href = next.playerUrl ?? next.playerPath;
     else join.removeAttribute('href');
-    confirm.disabled = cancel.disabled = !connected || next.proposal === null;
+    cancel.disabled = !connected || next.proposal === null;
+    confirm.disabled = cancel.disabled || previousTravelPlaying();
     relocate.disabled = !connected;
     relocate.setAttribute('aria-pressed', String(relocation !== undefined));
     relocationPanel.hidden = relocation === undefined;
@@ -573,7 +580,17 @@ async function applyRoomView(next) {
     connected = true;
     if (announceLiveResume) get('resume-notice').hidden = false;
     delete progress.dataset.error;
-    if (master) playMasterTravel(previous, next);
+    if (master) {
+      playMasterTravel(previous, next);
+      clearTimeout(confirmAvailabilityTimer);
+      const delay = next.confirmWaitMs ?? 0;
+      confirmAvailableAt = performance.now() + delay;
+      if (delay) {
+        confirmAvailabilityTimer = setTimeout(() => {
+          if (connected && view?.revision === next.revision) draw(view);
+        }, delay + 1);
+      }
+    }
     draw(next);
     if (master) {
       const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
@@ -617,8 +634,10 @@ function showRevoked() {
 }
 
 function updateProgress() {
-  progress.textContent = commandError || (pendingActions ? 'Отправка…' :
-    view?.proposal == null ? 'Ход не предложен' : 'Ход предложен');
+  const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
+  const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
+  progress.textContent = commandError || (pendingActions ? 'Отправка…'
+    : waitingForTravel ? 'Дождитесь завершения перемещения' : turnStatus);
 }
 
 async function action(kind, details = {}) {
