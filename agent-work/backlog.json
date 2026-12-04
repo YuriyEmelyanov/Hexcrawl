@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T06:32:48Z",
+  "updated_at": "2026-12-04T06:37:49Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7031,7 +7031,7 @@
     {
       "task_id": "HX-BL-081",
       "title": "VTT · Выбор стартового гекса и перенос отряда мастером",
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json"
@@ -7054,19 +7054,19 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T06:32:48Z",
+      "updated_at": "2026-12-04T06:37:49Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить точный SHA 8f2b246 по F1. Повторить маршрут и перенос в двух гостевых профилях, проверить момент раскрытия карты, пересоединение, запуск новой игры поверх действующей комнаты и результат обязательного CI. После техприёмки подготовить приватный показ, публикация требует отдельного решения.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T061333Z-programmer-HX081-confirmed-route-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Исправить HX081-REV-01–03 на отдельном коммите PR №533. Повторить быстрый переключатель видимости, покадровый туман мастера и явный выбор старта после генерации новой карты. Затем передать новый SHA на независимую проверку.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T063327Z-reviewer-HX081-PR533-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T061333Z-programmer-HX081-confirmed-route.json",
+      "last_result_ref": "agent-work/results/20261204T063327Z-reviewer-HX081-PR533.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json"
       ],
@@ -7075,7 +7075,9 @@
       "draft_pr": 533,
       "branch": "agent/hx081-vtt-party-placement",
       "head_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029",
-      "review_ready_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029"
+      "review_ready_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029",
+      "independent_review_status": "changes_requested",
+      "reviewed_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029"
     }
   ],
   "retired_pr_packages": {
