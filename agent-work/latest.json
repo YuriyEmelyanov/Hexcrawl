@@ -29,7 +29,7 @@
   "run_id": "20261204T191430Z-programmer-HX-BL-065",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "final_spec_ready",
+  "status": "implementation_complete_ci_pending",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-065",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T191150Z-business_analyst-HX-BL-065.json",
+  "result_path": "agent-work/results/20261204T191430Z-programmer-HX-BL-065.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать F1 и показать воспроизводимый двух- или трёхрёберный рукав на штатной карте Classic.",
+  "next_step": "После успеха обязательных заданий Check 47407666435 независимо проверить SHA 22e754e PR №537 по F1.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T19:11:47Z",
+      "checked_at": "2026-12-04T19:14:28Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T19:13:56Z",
+      "checked_at": "2026-12-04T19:30:08Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2407,22 +2407,22 @@
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
     "task_id": "HX-BL-065",
-    "role": "business_analyst",
-    "scope": "Finalize D2 into accepted automatic delta specification using Q02 A",
-    "branch": "agent-operations",
+    "role": "programmer",
+    "scope": "Implement F1 and reproduce a bounded automatic branch through Classic",
+    "branch": "agent/hx065-classic-automatic-delta",
     "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "run_id": "20261204T191150Z-business_analyst-HX-BL-065",
-    "claim_ref": "agent-work/claims/20261204T191150Z-business_analyst-HX-BL-065.json",
-    "generation": 3027,
+    "run_id": "20261204T191430Z-programmer-HX-BL-065",
+    "claim_ref": "agent-work/claims/20261204T191430Z-programmer-HX-BL-065.json",
+    "generation": 3029,
     "status": "completed_released",
     "execution_running": false,
-    "programmer_slot": false,
+    "programmer_slot": true,
     "launch_started_at": "2026-12-04T19:02:07Z",
-    "acquired_at": "2026-12-04T19:11:50Z",
-    "heartbeat_at": "2026-12-04T19:11:50Z",
-    "result_ref": "agent-work/results/20261204T191150Z-business_analyst-HX-BL-065.json",
-    "result_commit": "a14d5ed43895bd218bd5abf4d65efbb50ade411a",
-    "released_at": "2026-12-04T19:13:59Z",
+    "acquired_at": "2026-12-04T19:14:30Z",
+    "heartbeat_at": "2026-12-04T19:14:30Z",
+    "result_ref": "agent-work/results/20261204T191430Z-programmer-HX-BL-065.json",
+    "result_commit": "399919487eef1ce37548807e00dd1412577b8597",
+    "released_at": "2026-12-04T19:30:11Z",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5263,7 +5263,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Implement F1 and reproduce a bounded automatic branch through Classic",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5930,7 +5930,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T191150Z-business_analyst-HX-BL-065.json",
+  "result_ref": "agent-work/results/20261204T191430Z-programmer-HX-BL-065.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7774,7 +7774,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T191150Z-business_analyst-HX-BL-065-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T191430Z-programmer-HX-BL-065-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13460,7 +13460,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "a14d5ed43895bd218bd5abf4d65efbb50ade411a",
+  "result_commit": "399919487eef1ce37548807e00dd1412577b8597",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13610,8 +13610,10 @@
   },
   "next_ready_work": {
     "task_id": "HX-BL-065",
-    "role": "programmer",
-    "handoff_ref": "agent-work/handoffs/20261204T191150Z-business_analyst-HX-BL-065-programmer.json"
+    "role": "reviewer",
+    "handoff_ref": "agent-work/handoffs/20261204T191430Z-programmer-HX-BL-065-reviewer.json",
+    "dependency": "Required jobs on exact head must pass",
+    "conditions_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47407666435"
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16432,7 +16434,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T191430Z-programmer-HX-BL-065",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19373,22 +19375,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-065",
-    "role": "programmer",
-    "scope": "Implement F1 and reproduce a bounded automatic branch through Classic",
-    "branch": "agent/hx065-classic-automatic-delta",
-    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "run_id": "20261204T191430Z-programmer-HX-BL-065",
-    "claim_ref": "agent-work/claims/20261204T191430Z-programmer-HX-BL-065.json",
-    "generation": 3029,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "launch_started_at": "2026-12-04T19:02:07Z",
-    "acquired_at": "2026-12-04T19:14:30Z",
-    "heartbeat_at": "2026-12-04T19:14:30Z"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20958,7 +20945,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2814,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
