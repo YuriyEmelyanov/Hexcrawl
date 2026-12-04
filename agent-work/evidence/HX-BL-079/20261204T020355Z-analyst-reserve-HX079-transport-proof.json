@@ -1,0 +1,30 @@
+{
+  "task_id": "HX-BL-079",
+  "method": "Read-only comparison of current source, hosting capability description and platform documentation. No runtime probe or deploy.",
+  "main_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "current_manifest": {
+    "path": ".openai/hosting.json",
+    "git_blob_sha": "01e09acd90cec4b033fa9df11daece43e386e637",
+    "bindings": {
+      "d1": "DB",
+      "r2": null
+    }
+  },
+  "worker": {
+    "path": "scripts/vtt-sites/worker.mjs",
+    "git_blob_sha": "22d6624a36c06fb62882a91c32dad92b0dee20c3",
+    "lines": [
+      101,
+      291,
+      292
+    ]
+  },
+  "references": [
+    "https://developers.cloudflare.com/durable-objects/best-practices/websockets/",
+    "https://developers.cloudflare.com/durable-objects/examples/websocket-server/"
+  ],
+  "available_site_relay_binding": "unconfirmed",
+  "acceptance": "CHAT-TRANSPORT-AC01",
+  "open_dependency": "CHAT-Q03 with hosted feasibility proof",
+  "score_delta": 0
+}
