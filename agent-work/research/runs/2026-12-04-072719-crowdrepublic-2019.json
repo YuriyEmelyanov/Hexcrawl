@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-072719-crowdrepublic-2019",
+  "stage": "crowdfunding_crowdrepublic_2019",
+  "started_at": "2026-12-04T07:38:03Z",
+  "launch_started_at": "2026-12-04T07:27:19.460111Z",
+  "recorded_at": "2026-12-04T07:43:34Z",
+  "base_sha": "4e39b8b8db02910ae09134d13e895d991c101568",
+  "status": "completed_bounded_stage",
+  "last_successful_step": "Cross-checked ten dated campaigns with game identities, five public campaign totals, and primary text for two contrasting regional map scenarios.",
+  "failed_operation": {
+    "tool": "web search and current CrowdRepublic card index",
+    "action": "enumerate all 2019 RPG launches and recover remaining historical totals",
+    "locator": "https://crowdrepublic.ru/projects/RPG"
+  },
+  "observed_error": [
+    "Internal Error: legacy CrowdRepublic project URLs are not accessible via this tool.",
+    "Pубличный годовой индекс не найден в проверенном корпусе."
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Dated bounded review completed; five campaign totals and full annual denominator remain unverified.",
+  "result_refs": [
+    "agent-work/research/crowdfunding/2026-12-04-072719-crowdrepublic-2019.json",
+    "agent-work/research/crowdfunding/2026-12-04-072719-crowdrepublic-2019-matrix.json",
+    "agent-work/research/crowdfunding/progress.json"
+  ],
+  "counts": {
+    "documented_bounded": 52,
+    "before_independent_launch": 43,
+    "open": 58,
+    "profiled_campaigns": 10,
+    "native_funding_counters": 5,
+    "confirmed_ready_map_regional_hex_campaigns": 1,
+    "confirmed_hex_creation_or_filling_campaigns": 0,
+    "confirmed_square_grid_filling_campaigns": 1,
+    "annual_denominator": null,
+    "limits": "Публичная подборка датированных анонсов и нативных карточек. Не выявлен полный список стартов, а вклад поздних предзаказов в опубликованные итоги не разбит по фазам."
+  },
+  "next": {
+    "platform": "CrowdRepublic",
+    "year": 2018,
+    "step": "Проверить старт 31 января «Мышиной стражи» и перенос между площадками, исходный сбор «Ультиматум дракона» в ноябре 2018 и другие датированные кампании 2018. Разделить кампании, основные книги и геометрию региональной карты."
+  },
+  "needs_owner_action": false
+}
