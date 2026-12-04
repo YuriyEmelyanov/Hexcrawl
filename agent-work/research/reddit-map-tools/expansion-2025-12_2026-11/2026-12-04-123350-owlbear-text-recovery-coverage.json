@@ -1,0 +1,1125 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-123350-owlbear-text-recovery",
+  "stage": "reddit_owlbear_missing_text_alternate_archive",
+  "status": "checkpoint_saved_source_test",
+  "launch_started_at": "2026-12-04T12:33:50.939079Z",
+  "recorded_at": "2026-12-04T12:54:08.863Z",
+  "base_sha": "3c14837ae9726bbe4ea057521fc495677c3058d5",
+  "last_successful_step": "Tested a separately documented public backup archive using exact IDs and known-good controls in the saved priority cells.",
+  "failed_operation": {
+    "tool": "Arctic Shift / PullPush",
+    "action": "Public listing by exact archived IDs",
+    "locator": "https://pullpush.io/"
+  },
+  "observed_error": [
+    "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Public exact-source requests did not restore the required texts.",
+  "needs_owner_action": false,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-06",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1780273800,
+      "to_epoch_exclusive": 1780275600
+    },
+    "open_intervals": 47,
+    "untraversed_from_epoch": 1780876800,
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-06",
+      "kind": "comments",
+      "from_inclusive_epoch": 1780876800,
+      "to_exclusive_epoch": 1781481600
+    }
+  },
+  "stats": {
+    "target_cells": 17,
+    "prior_ids": 3936,
+    "exact_unresolved": 57,
+    "recovered": 0,
+    "closed_delta": 0,
+    "new_pairs": 0
+  },
+  "coverage_status": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-small-reddit-recovery.json",
+    "result_ref": null,
+    "blocker": "Known unrecoverable text and unverified archive windows remain.",
+    "closed": 654,
+    "total": 888
+  },
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-123350-owlbear-text-recovery-coverage.json"
+  ],
+  "source_checks": [
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2025-12",
+      "kind": "posts",
+      "epoch": [
+        1764547200,
+        1767225600
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json",
+      "prior_total": 35,
+      "native_id_count": 35,
+      "native_unavailable": [
+        "1pc92cp",
+        "1py1jfa"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1pc92cp",
+        "1py1jfa"
+      ],
+      "controls": [
+        "1pb0zea"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1pb0zea%2C1pb4avo%2C1pc4qtw%2C1pc92cp%2C1pc93nt%2C1pcngb0%2C1pd7biv%2C1pdiic4%2C1pe629w%2C1peakbv%2C1peqadd%2C1peqj7d%2C1pf0iee%2C1pf9q6a%2C1pgo7p7%2C1pgvv49%2C1pgwkjs%2C1ph42ww%2C1pil9y7%2C1pj2sm3%2C1pksnca%2C1plbsiu%2C1plv0g7%2C1pm02fw%2C1po9wku%2C1poar4t%2C1poc3wt%2C1pph8g1%2C1pprxu2%2C1pubqnh%2C1pvznv1%2C1pw25ox%2C1pwha2o%2C1py1jfa%2C1pyui45",
+          "returned": 35
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1pc92cp%2C1py1jfa%2C1pb0zea&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "1py1jfa",
+            "1pc92cp",
+            "1pb0zea"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1pc92cp%2C1py1jfa%2C1pb0zea&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "1py1jfa",
+            "1pc92cp",
+            "1pb0zea"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "epoch": [
+        1764547200,
+        1767225600
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json",
+      "prior_total": 270,
+      "native_id_count": 270,
+      "native_unavailable": [
+        "nubhd8z",
+        "nuoj3fh"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "nubhd8z",
+        "nuoj3fh"
+      ],
+      "controls": [
+        "nrmtfe5"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=nrmtfe5%2Cnro848l%2Cnroamh9%2Cnrob213%2Cnrv2uun%2Cnrv3bmd%2Cnrv74ye%2Cnrv7geh%2Cnrv9hzx%2Cnrvab2u%2Cnrvaxfa%2Cnrvayoj%2Cns0jtfq%2Cns166ty%2Cns16cke%2Cns16e1p%2Cns2etm7%2Cns33jxn%2Cns37mzp%2Cns39n55%2Cns3abq2%2Cns3ddar%2Cns3jlj6%2Cns3phw0%2Cns4bv69%2Cns4ck6w%2Cns4g6fi%2Cns4k6n2%2Cns4n58a%2Cns4pg31%2Cns4r6w3%2Cns4ua5k%2Cns52t4e%2Cns5c9x5%2Cns5d60w%2Cns5npkc%2Cns6dqlk%2Cns7jbe6%2Cnsa7j6s%2Cnsafde6%2Cnsah342%2Cnsah4vq%2Cnsah8gb%2Cnsatuht%2Cnsb15ts%2Cnsb4a8n%2Cnsbcqac%2Cnsbe5w7%2Cnsbgjz4%2Cnsbjrnh%2Cnsdtep7%2Cnse9dbe%2Cnse9usf%2Cnseaqqi%2Cnseb9qd",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=nsebfat%2Cnsef2p9%2Cnseguyq%2Cnsgaqf0%2Cnsgc228%2Cnsgcdgm%2Cnsge4eh%2Cnsggbvl%2Cnsgyytd%2Cnsh2i2u%2Cnsh6pga%2Cnsh7ate%2Cnshf4vs%2Cnshlkof%2Cnsitcmd%2Cnsj7cc2%2Cnsl3n3l%2Cnslgfwg%2Cnslz41v%2Cnsmhs0f%2Cnspaqiu%2Cnsq4dp5%2Cnsqe2wi%2Cnsrhjt1%2Cnsri244%2Cnss5bn3%2Cnsskhsy%2Cnsskp3a%2Cnssnskk%2Cnssnvj7%2Cnssyd0c%2Cnstdu62%2Cnstjtn7%2Cnstkk1t%2Cnstlhzx%2Cnstm35m%2Cnstqgtl%2Cnsu5p0p%2Cnsuf7cg%2Cnsufvgw%2Cnsugolc%2Cnsuhlur%2Cnsuid55%2Cnsuiid9%2Cnsuy21r%2Cnsv4u5d%2Cnsw4z38%2Cnswds0y%2Cnswqpjg%2Cnsxf7je%2Cnsxipwa%2Cnsz381v%2Cnt343ba%2Cnt3lvhj%2Cnt44n86",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=nt46ubc%2Cnt708b0%2Cnt70fqn%2Cnt78wxt%2Cnt79xjn%2Cntadizr%2Cntadth3%2Cntakmud%2Cntakv42%2Cntaqudg%2Cntdjyry%2Cntecqt7%2Cnteg1xf%2Cntfkiw2%2Cnti4f4m%2Cntl8qsk%2Cntljopf%2Cntn9s31%2Cntnbs1k%2Cntncfi5%2Cntndlaq%2Cntndpjx%2Cntne552%2Cntnm8ri%2Cntnoefm%2Cntnok66%2Cntnpbkv%2Cntnpnop%2Cntnqbjs%2Cntnsflc%2Cntnw6ou%2Cntnwg9t%2Cnto0m00%2Cnto9ez4%2Cntoa493%2Cntoal24%2Cntodr2t%2Cntofjc8%2Cntoltch%2Cntooci1%2Cntoqpxm%2Cntoqsmy%2Cntorb14%2Cntorqx7%2Cntoscfr%2Cntp8rzz%2Cntqdhs1%2Cntqiqk2%2Cntqk37f%2Cntryq9r%2Cnts1j1t%2Cnts5sog%2Cntshd5a%2Cntuzq9h%2Cntv4904",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ntv53va%2Cntv7xyq%2Cntvaylb%2Cntvc1no%2Cntvc4pd%2Cntvcp3x%2Cntvdbdd%2Cntvicw4%2Cntvj2i5%2Cntvyvug%2Cntwnevv%2Cntwod0l%2Cntwtsz5%2Cntxtfy7%2Cntxu2a4%2Cntyg0hl%2Cntzvonb%2Cnu0119o%2Cnu4jpl1%2Cnu4kk31%2Cnu4njln%2Cnu4od9e%2Cnu4w6g0%2Cnu4x0fp%2Cnu5mm08%2Cnu5pfv1%2Cnu5v5s6%2Cnu62jvg%2Cnu6o68z%2Cnua2oi8%2Cnubhd8z%2Cnubxoxm%2Cnudnqzt%2Cnudppkg%2Cnudsiib%2Cnudyszg%2Cnudz7u8%2Cnuea0u2%2Cnueea3b%2Cnuem2z4%2Cnuf0aa5%2Cnufppit%2Cnug0qhi%2Cnuh1wly%2Cnuhy2g4%2Cnuhzkgh%2Cnui0kdg%2Cnunr36g%2Cnuoj3fh%2Cnuoj54z%2Cnuokvyx%2Cnuotugp%2Cnuotx32%2Cnuou6zf%2Cnup31re",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=nup38x8%2Cnup49ak%2Cnup5v11%2Cnup5zil%2Cnup6q4n%2Cnup9euv%2Cnupbl1h%2Cnupn29i%2Cnuptbmd%2Cnupug5m%2Cnuq46u5%2Cnuq7nj4%2Cnuqqdtn%2Cnur5ewc%2Cnur6f79%2Cnur7yxu%2Cnuwmgy2%2Cnv1nk0x%2Cnve1f3o%2Cnvetvi8%2Cnvnhptr%2Cnvof4n7%2Cnvouda0%2Cnvrh8pm%2Cnvrlq6j%2Cnw0gdo2%2Cnw15mwz%2Cnw1saja%2Cnw1t8t9%2Cnw1to9o%2Cnw3jwee%2Cnw3rcep%2Cnw3ux1v%2Cnw3xy5v%2Cnw470bo%2Cnw6erbk%2Cnw6fcig%2Cnw6ike2%2Cnw906gt%2Cnwlct24%2Cnwln7w8%2Cnwlo8x7%2Cnwlr677%2Cnwmfnxm%2Cnwnbcux%2Cnwnbu2m%2Cnwnt6lt%2Cnwntesl%2Cnwtb7st%2Cnww4p6z",
+          "returned": 50
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=nubhd8z%2Cnuoj3fh%2Cnrmtfe5&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "nuoj3fh",
+            "nubhd8z",
+            "nrmtfe5"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=nubhd8z%2Cnuoj3fh%2Cnrmtfe5&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "nuoj3fh",
+            "nubhd8z",
+            "nrmtfe5"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "epoch": [
+        1767225600,
+        1769904000
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-jan-feb-coverage.json",
+      "prior_total": 209,
+      "native_id_count": 209,
+      "native_unavailable": [
+        "nz3f50k",
+        "nz3lb1g",
+        "nz3on1g",
+        "nzb9glg"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "nz3f50k",
+        "nz3lb1g",
+        "nz3on1g",
+        "nzb9glg"
+      ],
+      "controls": [
+        "nx4u5t5"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=nx4u5t5%2Cnxhuj6l%2Cnxqsu2m%2Cnxreh4q%2Cnxrf5x7%2Cnxrid15%2Cnxriets%2Cnxro3bc%2Cnxs1uqt%2Cnxs20w5%2Cnxs21w5%2Cnxsr5r6%2Cnxu85p6%2Cnxvjc9f%2Cnxvlutj%2Cnxx8131%2Cnxyzdxs%2Cny06ftb%2Cny52g7o%2Cny5avir%2Cny7q1ix%2Cny7qhnf%2Cny7qj0f%2Cny80k7b%2Cny871f0%2Cnyfwwle%2Cnyg5rw1%2Cnyga4bw%2Cnyhzzjk%2Cnyi062d%2Cnyke5z8%2Cnyl0hn0%2Cnym1cx9%2Cnym8uyo%2Cnym9l3z%2Cnymiykh%2Cnymligk%2Cnymwxb7%2Cnyn9q17%2Cnypk5td%2Cnysjh39%2Cnyv5ckj%2Cnyvsiic%2Cnyyq4f9%2Cnyzqq68%2Cnz3f50k%2Cnz3jngc%2Cnz3jwry%2Cnz3lb1g%2Cnz3lp2p%2Cnz3on1g%2Cnz72xhh%2Cnz8629o%2Cnz9lhau%2Cnz9qc79",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=nzagxyj%2Cnzb9glg%2Cnzixi5g%2Cnzj3k4a%2Cnzj42w2%2Cnzjoc2x%2Cnzjxlsz%2Cnzmabl3%2Cnzmbtki%2Cnzmml5t%2Cnzmnnix%2Cnznihh0%2Cnzohrov%2Cnzowum4%2Cnzpe9ld%2Cnzq5703%2Cnzq7s0h%2Cnzrb6dv%2Cnzu1mo7%2Cnzwhx2p%2Cnzwiouy%2Cnzx4hf8%2Cnzx4rl0%2Cnzxa210%2Co04dh7r%2Co05l4ho%2Co05msbg%2Co05ntdq%2Co0cstrp%2Co0e942z%2Co0ei8rf%2Co0nqe89%2Co0o59xi%2Co0o5njm%2Co0o5wn3%2Co171x09%2Co1724ei%2Co173fmw%2Co174v2d%2Co175174%2Co1752m0%2Co17ffk4%2Co17foei%2Co17fqo4%2Co17g646%2Co17gd9k%2Co17gh73%2Co17nflm%2Co185dtd%2Co188st6%2Co18cw1o%2Co1at65x%2Co1b7ihf%2Co1b8hwg%2Co1b8ynj",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o1b8zve%2Co1bk3c8%2Co1bk934%2Co1bqvq6%2Co1f4m4u%2Co1f4urp%2Co1fcc59%2Co1fd61j%2Co1fg4v1%2Co1g11m9%2Co1g1a4r%2Co1g2yw9%2Co1g4kyv%2Co1g7kud%2Co1g87o6%2Co1gh81h%2Co1l6tnc%2Co1la922%2Co1m1hdt%2Co1m7cym%2Co1m7lrx%2Co1mdqsh%2Co1molpl%2Co1nvc7g%2Co1o2pw3%2Co1odlz7%2Co1og0mc%2Co1pr82s%2Co1rx63u%2Co1s4fet%2Co1s4q1v%2Co1ygp2t%2Co1z4lwb%2Co20cnvd%2Co20cs5p%2Co22pbzf%2Co24lscf%2Co24za3s%2Co24zxme%2Co256wbx%2Co25kp6r%2Co25v644%2Co2662hm%2Co26epky%2Co26fznk%2Co26pbx4%2Co26yvlm%2Co26z7ga%2Co2709h6%2Co2a4rib%2Co2a89zs%2Co2boxuk%2Co2e156l%2Co2f5oc6%2Co2f6gy1",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o2fhw11%2Co2fidm2%2Co2fkgeo%2Co2fn5n9%2Co2fycmz%2Co2g0p1t%2Co2g38r0%2Co2g40ju%2Co2g46hu%2Co2gbnb2%2Co2gcfhk%2Co2gp5kk%2Co2gpxtq%2Co2h8jno%2Co2ha6nm%2Co2hx5e5%2Co2i0yr6%2Co2jc8rg%2Co2l2r85%2Co2l4113%2Co2l5sjc%2Co2ldinv%2Co2ls7xo%2Co2no3lj%2Co2np43g%2Co2o3grz%2Co2o3rgm%2Co2o79m9%2Co2oi3up%2Co2paveg%2Co2pkgv9%2Co2plkd8%2Co2q7i50%2Co2remgp%2Co2s69o9%2Co2tsht0%2Co2ttcha%2Co2u0q2p%2Co2ud07v%2Co2vahsy%2Co2vdn7o%2Co2ve9zp%2Co2vfbz6%2Co2vou3t",
+          "returned": 44
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=nz3f50k%2Cnz3lb1g%2Cnz3on1g%2Cnzb9glg%2Cnx4u5t5&size=5",
+          "returned": 5,
+          "matched_ids": [
+            "nzb9glg",
+            "nz3on1g",
+            "nz3lb1g",
+            "nz3f50k",
+            "nx4u5t5"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=nz3f50k%2Cnz3lb1g%2Cnz3on1g%2Cnzb9glg%2Cnx4u5t5&size=5",
+          "returned": 5,
+          "matched_ids": [
+            "nzb9glg",
+            "nz3on1g",
+            "nz3lb1g",
+            "nz3f50k",
+            "nx4u5t5"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "epoch": [
+        1769904000,
+        1772323200
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 399,
+      "native_id_count": 399,
+      "native_unavailable": [
+        "o4632r7",
+        "o4ucdyt",
+        "o4uhshk",
+        "o5svv2c",
+        "o5tdrx1",
+        "o5tdzh4",
+        "o5tehgn"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "o4632r7",
+        "o4ucdyt",
+        "o4uhshk",
+        "o5svv2c",
+        "o5tdrx1",
+        "o5tdzh4",
+        "o5tehgn"
+      ],
+      "controls": [
+        "o2xv669"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o2xv669%2Co2xwwvc%2Co31aeew%2Co31p0jb%2Co31whe3%2Co31wofj%2Co31x1vb%2Co31xj2a%2Co32yh9a%2Co33d1la%2Co347rbt%2Co352szw%2Co35vock%2Co35x9g3%2Co35xzfz%2Co365fay%2Co382q4h%2Co382zwi%2Co384ic8%2Co39l2ot%2Co39lzsl%2Co39ngtr%2Co39oxq6%2Co39s9pg%2Co3ago8z%2Co3c2202%2Co3c6ap6%2Co3c9926%2Co3dq324%2Co3dtbp3%2Co3dtuqx%2Co3dx77w%2Co3e2js3%2Co3e53rb%2Co3gn1w2%2Co3mtvy2%2Co3murto%2Co3mveng%2Co3mvqfs%2Co3mxjii%2Co3mxvsb%2Co3mxyc8%2Co3mxzut%2Co3my1ga%2Co3my43w%2Co3n0ro7%2Co3n6ixg%2Co3ng9av%2Co3nrmsz%2Co3o87xx%2Co3sp7st%2Co3spxqw%2Co3su4sx%2Co3suffi%2Co3svbu1",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o3sx508%2Co3sxwit%2Co3sxykv%2Co3t29os%2Co3t3pm3%2Co3t422p%2Co3tknk3%2Co3tn8g7%2Co3v6r99%2Co3vbmx9%2Co3vfot9%2Co3vuexu%2Co3vv3wt%2Co3vvaew%2Co3vvgo9%2Co3w8t8h%2Co3wq7qo%2Co3wr16h%2Co3wyt7l%2Co3x4ith%2Co3xpc27%2Co3xtyec%2Co3xuqod%2Co3y3s5d%2Co3ylpj8%2Co418uf7%2Co41p0k5%2Co42aiau%2Co453ctr%2Co453mco%2Co4632r7%2Co4639yx%2Co463ql2%2Co46bjy1%2Co46bo8y%2Co46cevr%2Co46eghw%2Co46fkle%2Co46v54s%2Co47y3ba%2Co48yvkz%2Co4agb4c%2Co4fasv1%2Co4fyar9%2Co4haim6%2Co4hf1b7%2Co4hgvsg%2Co4hlf7a%2Co4hm9r8%2Co4hn5hh%2Co4hnv3a%2Co4mq55f%2Co4qi30i%2Co4qnj8p%2Co4qu2dc",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o4qzk4l%2Co4rf6zw%2Co4rqoz4%2Co4rttat%2Co4rv4mk%2Co4rz0wh%2Co4sdg7y%2Co4se0jn%2Co4secn9%2Co4smqzl%2Co4tkvzb%2Co4tmve0%2Co4to7y4%2Co4tqqr3%2Co4u085i%2Co4u1205%2Co4u3dl9%2Co4u3w66%2Co4u4tpn%2Co4u68v7%2Co4u7384%2Co4u7qg5%2Co4u8hdi%2Co4u8j1p%2Co4u8mig%2Co4u92oh%2Co4u996h%2Co4u99ui%2Co4u9r43%2Co4u9tb2%2Co4ua8gh%2Co4uabra%2Co4uap58%2Co4uar0s%2Co4ub2bw%2Co4ubekt%2Co4ubnm0%2Co4uc4g0%2Co4ucawf%2Co4ucdyt%2Co4ucgx6%2Co4ucmrs%2Co4ucmvj%2Co4ucui0%2Co4ud108%2Co4ud1lx%2Co4ud5u0%2Co4udkfh%2Co4udno6%2Co4ue0es%2Co4uer0h%2Co4uev26%2Co4ufdpc%2Co4ufs0z%2Co4ugzqe",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o4uhnre%2Co4uhshk%2Co4ui366%2Co4ui5l4%2Co4ujkz3%2Co4ukd4a%2Co4ukrs8%2Co4ul4ik%2Co4ulk9p%2Co4uuowb%2Co4uzrg0%2Co4vazg0%2Co4vel7w%2Co4vf1bp%2Co4vfbwa%2Co4vw114%2Co4vwta4%2Co4w0ekp%2Co4x25rf%2Co4xraos%2Co4xvkfh%2Co4xxwur%2Co4zi8y4%2Co51o8b6%2Co51oh4l%2Co52ulc8%2Co54o65w%2Co55loce%2Co59reut%2Co59rua7%2Co5a4ycd%2Co5az88o%2Co5azaqp%2Co5b0x65%2Co5b16ak%2Co5b1jta%2Co5b44qp%2Co5dlmhg%2Co5f8i30%2Co5fjyu3%2Co5ielnc%2Co5ih78e%2Co5iiltu%2Co5ikqhr%2Co5iohyc%2Co5iqjpe%2Co5is04o%2Co5jfldk%2Co5jtero%2Co5jwqny%2Co5k0qoa%2Co5k5z3q%2Co5l6dd7%2Co5nmi2r%2Co5p37l9",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o5pblpu%2Co5q3rh3%2Co5qesyx%2Co5qxkyo%2Co5rbt70%2Co5svv2c%2Co5swev8%2Co5sxzy6%2Co5sy40t%2Co5tdrx1%2Co5tdzh4%2Co5tehgn%2Co5tevrd%2Co5tf3ob%2Co5tfdrn%2Co5tfm1y%2Co5ts758%2Co5twvh8%2Co5uxy3l%2Co5uyajb%2Co5uzdto%2Co5wk7iz%2Co5wnq2i%2Co5y211z%2Co5yzmyb%2Co5yzzrc%2Co63nyxd%2Co64vmob%2Co657qdy%2Co65855i%2Co69r37d%2Co6bflmk%2Co6bftwt%2Co6bgiqf%2Co6bhnax%2Co6binfg%2Co6bkm0i%2Co6bmki5%2Co6bmtw2%2Co6bv8q8%2Co6bvrnk%2Co6c7nkz%2Co6cb54l%2Co6cvsnq%2Co6dhr5q%2Co6ed2sk%2Co6eeh29%2Co6euihx%2Co6evm6a%2Co6fc6m3%2Co6h5i2m%2Co6i6z2z%2Co6i8zql%2Co6j27wu%2Co6jbhiz",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o6ltcti%2Co6lub34%2Co6m0hvu%2Co6m781s%2Co6mu1ey%2Co6mu3dh%2Co6n6808%2Co6ntqdd%2Co6oepj8%2Co6thh3b%2Co6tz7hn%2Co6x2frd%2Co6x7bdl%2Co6xa9yq%2Co6yqazk%2Co6yucpf%2Co6yzedk%2Co6zusjv%2Co6zzjc6%2Co703fba%2Co70dpvs%2Co70q1vg%2Co71s2wx%2Co71t521%2Co72bbpa%2Co73f3e7%2Co741kgk%2Co74ywco%2Co750d4s%2Co750nhp%2Co750r44%2Co75138x%2Co75pcn9%2Co76pqa6%2Co76qj1w%2Co76r7wk%2Co779k12%2Co7888tf%2Co788yk3%2Co78abh0%2Co7945y8%2Co79l936%2Co79wjjr%2Co7a0msh%2Co7a2zu2%2Co7advxr%2Co7aira2%2Co7arf85%2Co7asbsm%2Co7av19r%2Co7av2ij%2Co7avztp%2Co7az4ls%2Co7azjif%2Co7b00kw",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o7b0cog%2Co7b0f2q%2Co7b1k3b%2Co7b2do8%2Co7b35xo%2Co7b3xgw%2Co7b4zqs%2Co7b6xyh%2Co7b8wo3%2Co7bbe26%2Co7bnn2c%2Co7bqdtw%2Co7bqf23%2Co7br6ta%2Co7bs56k%2Co7bs8sn%2Co7bsfkp%2Co7bxdw1%2Co7bxfsd%2Co7c1t4y%2Co7c6485%2Co7cpefu%2Co7darzf%2Co7dc7lf%2Co7ddvng%2Co7dflcu%2Co7e0r95%2Co7e0t0x%2Co7e4ali%2Co7e5bo5%2Co7eehd5%2Co7eo5im%2Co7fml8m%2Co7fwamt%2Co7fxwaj%2Co7g2d7i%2Co7g2j3n%2Co7g2nks%2Co7g2voc%2Co7g2zsw%2Co7g3sg9%2Co7g3uel%2Co7h43bh%2Co7halqx%2Co7hphkw%2Co7hr22i%2Co7ikd7c%2Co7ikf9h%2Co7ikloq%2Co7j4p8u%2Co7jucjj%2Co7jzddw%2Co7l22ou%2Co7l29vi%2Co7lk5oi",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o7mn163%2Co7oiphq%2Co7qef1j%2Co7qgk7b%2Co7uqpm6%2Co7v1tmo%2Co7v720l%2Co7vj2ud%2Co7wkaac%2Co7wmqsi%2Co7wn9nd%2Co7wnd7c%2Co7wujn7%2Co7x0ib9",
+          "returned": 14
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=o4632r7%2Co4ucdyt%2Co4uhshk%2Co5svv2c%2Co5tdrx1%2Co5tdzh4%2Co5tehgn%2Co2xv669&size=8",
+          "returned": 8,
+          "matched_ids": [
+            "o5tehgn",
+            "o5tdzh4",
+            "o5tdrx1",
+            "o5svv2c",
+            "o4uhshk",
+            "o4ucdyt",
+            "o4632r7",
+            "o2xv669"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=o4632r7%2Co4ucdyt%2Co4uhshk%2Co5svv2c%2Co5tdrx1%2Co5tdzh4%2Co5tehgn%2Co2xv669&size=8",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-03",
+      "kind": "posts",
+      "epoch": [
+        1772323200,
+        1775001600
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 51,
+      "native_id_count": 51,
+      "native_unavailable": [
+        "1s6rp34",
+        "1s6rtim"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1s6rp34",
+        "1s6rtim"
+      ],
+      "controls": [
+        "1rhrkz7"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1rhrkz7%2C1ria941%2C1rif23e%2C1rifdk3%2C1rim5ea%2C1rj27uf%2C1rjdrw1%2C1rjrysb%2C1rkcny2%2C1rkdd9r%2C1rkf2jw%2C1rkfel4%2C1rkga4n%2C1rls6u1%2C1rlsgvr%2C1rmghy9%2C1rmr5f0%2C1rn5b34%2C1rnnfv9%2C1rnrl10%2C1rp4b6s%2C1rp5c7q%2C1rq44qy%2C1rqfac1%2C1rqj76o%2C1rsc6py%2C1rso7kh%2C1rswz9g%2C1rux01t%2C1rvboql%2C1rvbri4%2C1rwa6m8%2C1rxc6iu%2C1rxpoq1%2C1rysjis%2C1s142sn%2C1s17cz4%2C1s1bxc0%2C1s2na4c%2C1s3s9nj%2C1s4c594%2C1s6rp34%2C1s6rtim%2C1s7imuc%2C1s7o1kp%2C1s7rktp%2C1s7t647%2C1s7yoxj%2C1s7ytlv%2C1s8m5wj%2C1s8vp5f",
+          "returned": 51
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1s6rp34%2C1s6rtim%2C1rhrkz7&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "1s6rtim",
+            "1s6rp34",
+            "1rhrkz7"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1s6rp34%2C1s6rtim%2C1rhrkz7&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "1s6rtim",
+            "1s6rp34",
+            "1rhrkz7"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-03",
+      "kind": "comments",
+      "epoch": [
+        1772323200,
+        1775001600
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 443,
+      "native_id_count": 443,
+      "native_unavailable": [
+        "o8jyt24",
+        "o9yvtpl",
+        "oc3v3pp",
+        "ocf3xq7",
+        "ocm3dft",
+        "odd9f02"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "o8jyt24",
+        "o9yvtpl",
+        "oc3v3pp",
+        "ocf3xq7",
+        "ocm3dft",
+        "odd9f02"
+      ],
+      "controls": [
+        "o80qzz1"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o80qzz1%2Co80r2lj%2Co80r7e9%2Co80rtmx%2Co80udqn%2Co81856o%2Co81ehub%2Co81h5aj%2Co837rc1%2Co85leud%2Co85lle1%2Co85lqd5%2Co85q93s%2Co85tqy6%2Co85v8ol%2Co85wx9w%2Co869zhz%2Co86hmey%2Co86yald%2Co86z3e3%2Co872mcj%2Co8787bz%2Co87d9qx%2Co87tzm5%2Co87zuqw%2Co880dfh%2Co895e80%2Co89nz3w%2Co89oc5a%2Co89pq1g%2Co8a4cdj%2Co8a4q1e%2Co8a54cm%2Co8a55cx%2Co8aazji%2Co8ad1y0%2Co8b4fcf%2Co8bwufq%2Co8c1wub%2Co8c20mf%2Co8d0jks%2Co8dk31s%2Co8f99wr%2Co8fbz5s%2Co8fmxxr%2Co8gdbc1%2Co8gdx32%2Co8geys7%2Co8gr72p%2Co8gs21p%2Co8gwc86%2Co8h0tro%2Co8h0vq0%2Co8h1939%2Co8hnqhl",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o8i7yyg%2Co8ieskk%2Co8iw155%2Co8iyj8o%2Co8jpmli%2Co8jpw3r%2Co8jqezs%2Co8jqi4v%2Co8jsqm2%2Co8jt3ix%2Co8jvkbv%2Co8jyt24%2Co8k0gg5%2Co8k8h6e%2Co8kajh9%2Co8kb9ac%2Co8kbk2g%2Co8kcx6g%2Co8kd3c6%2Co8kdbx6%2Co8kgc98%2Co8kgotv%2Co8kj3j0%2Co8koo6i%2Co8kun1y%2Co8l7lqq%2Co8li1kx%2Co8ljhhp%2Co8lnsqa%2Co8lo652%2Co8lr3ao%2Co8ls9he%2Co8ltj5y%2Co8lyi2r%2Co8m3riy%2Co8mcufs%2Co8mcyx1%2Co8mdnjk%2Co8mnatv%2Co8ms0im%2Co8nebtt%2Co8obfvo%2Co8obug8%2Co8oift2%2Co8pddlt%2Co8pe5v8%2Co8pj3z9%2Co8q0htj%2Co8q0jba%2Co8ql9w2%2Co8qwea8%2Co8slxnq%2Co8ud1tm%2Co8ul5sb%2Co8uqhxt",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o8ur7du%2Co8vlaw7%2Co8vxa9d%2Co8y5rsx%2Co8ya6di%2Co8yp6bx%2Co8z9uyb%2Co8zjze7%2Co907vmc%2Co90id8o%2Co91d6te%2Co91fqlh%2Co91gts9%2Co91i317%2Co91w98a%2Co921zdy%2Co92848h%2Co92f48n%2Co92vn1h%2Co941d1j%2Co949ghz%2Co94cnax%2Co94f5l3%2Co94f8gq%2Co94fc1p%2Co94gjkd%2Co94gors%2Co94gwqn%2Co94hbbq%2Co95i8be%2Co95nttl%2Co967fxh%2Co96bl72%2Co970hkp%2Co98eanm%2Co98frjn%2Co98mmzf%2Co98stld%2Co99bv8e%2Co99othw%2Co9ahycw%2Co9c9hsp%2Co9cm3rl%2Co9cmr62%2Co9cvwoq%2Co9fr7sz%2Co9ikxyf%2Co9isyze%2Co9iy07m%2Co9j1bzh%2Co9jthfs%2Co9jthyf%2Co9lmnqm%2Co9mukox%2Co9pktwd",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=o9pm0vf%2Co9po7zu%2Co9q3hyr%2Co9q44zb%2Co9q4bf2%2Co9rv7ea%2Co9sc157%2Co9t8rme%2Co9t9kf6%2Co9tbmlg%2Co9tgb6n%2Co9tgd4o%2Co9wddxi%2Co9wffqh%2Co9yvtpl%2Coa05zig%2Coa06rpr%2Coa4rc7t%2Coa4yad4%2Coa621uv%2Coa64v15%2Coa6p2h1%2Coa7ayf0%2Coa88grz%2Coa8913a%2Coa8ey5w%2Coa925qr%2Coa9464w%2Coa99k37%2Coa9q8o6%2Coa9r0mc%2Coa9t5kt%2Coa9ticu%2Coaa4ay4%2Coaa7bfh%2Coaaczda%2Coaad8k2%2Coaadsru%2Coaae69v%2Coaaez0i%2Coaahmbk%2Coaarubp%2Coabvje5%2Coabw24v%2Coadxgk2%2Coaecnnp%2Coagflg8%2Coahf33j%2Coalortr%2Coalp1cj%2Coalz26w%2Coanus8n%2Coao18h5%2Coao4m95%2Coaolho6",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oaolqum%2Coaqaued%2Coar4w12%2Coarcvn4%2Coare8n5%2Coarknuz%2Coas9mqz%2Coasj9c8%2Coasr6v3%2Coass4xy%2Coat998n%2Coau84zn%2Coawm3cp%2Coawmhqz%2Coawoxs1%2Coawwxe0%2Coayepjj%2Coayfird%2Coayppty%2Coazdx40%2Coazsp6x%2Coazt3ig%2Coaztp1h%2Cob0016o%2Cob1f8ag%2Cob1rf78%2Cob3b677%2Cob5z76c%2Cob614u7%2Cob61oty%2Cob66e9p%2Cob6bnrg%2Cob6nwon%2Cob7eeip%2Cob7lz8u%2Cob7t8kc%2Cob7yegb%2Cob7yp63%2Cob879cl%2Cob8akeb%2Cob8b7gw%2Cob8bsje%2Cob8c6if%2Cob90gki%2Cob91f5v%2Cob934gp%2Cob93fm8%2Cob947eq%2Cob9551a%2Cob95jv2%2Cob95noi%2Cob95z5h%2Cob9nfjk%2Cob9pjgq%2Cob9prfm",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ob9qqsh%2Cob9rowg%2Cob9st60%2Cobajpao%2Cobb45za%2Cobb4g4g%2Cobddble%2Cobgnbz3%2Cobhoctt%2Cobhxfk4%2Cobhzked%2Cobiddjk%2Cobkndft%2Coblfugf%2Coblg164%2Cobmbtdz%2Cobyqkcu%2Cobyr1a5%2Cobyr2ny%2Cobyr2pr%2Cobys1cg%2Cobysdm0%2Cobysk2u%2Cobysr6r%2Cobysrzm%2Cobytluo%2Cobyu0dr%2Cobyvy9u%2Cobyxsxz%2Cobyzo8t%2Cobz1tig%2Cobz2jkd%2Cobzb382%2Cobzc0i2%2Cobzmzyg%2Cobznvxn%2Cobzq8ea%2Cobzrm4g%2Cobzrz1o%2Cobzsvos%2Cobzwn4k%2Cobzwxo4%2Cobzy6nn%2Cobzyboj%2Coc03mbx%2Coc07wq9%2Coc085bk%2Coc08px2%2Coc0975f%2Coc0b00q%2Coc0bj9u%2Coc0bqfr%2Coc0cco9%2Coc0cg8t%2Coc0gs7f",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oc0ipa4%2Coc0lt7j%2Coc0oryp%2Coc0svwo%2Coc10kns%2Coc1a1ry%2Coc1ag5b%2Coc1anj6%2Coc1c208%2Coc20nw3%2Coc266e1%2Coc27pfd%2Coc2bdvf%2Coc2d27i%2Coc2hmjd%2Coc2r4wm%2Coc2wjom%2Coc3m9yt%2Coc3rhkh%2Coc3v3pp%2Coc4b28z%2Coc4wtvq%2Coc8jvye%2Coc9b9vh%2Coc9df0p%2Coc9kshy%2Coc9kwg0%2Coc9px06%2Coca2b1i%2Cocangyt%2Cocaou4m%2Cocavaat%2Cocdlr0h%2Cocen7cj%2Cocepcs4%2Cocf16d3%2Cocf2pm4%2Cocf3xq7%2Cocgkp2z%2Coch7pun%2Coch7x9v%2Cochfmas%2Cochl3cl%2Coci3rqx%2Cocijq3r%2Cocjd2xu%2Coclumh1%2Cocm0wbc%2Cocm3dft%2Cocmbx4b%2Cocme75p%2Cocs45xm%2Cocspdk2%2Cocxo79n%2Cod15eyz",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=od93o2n%2Cod9d8py%2Cod9wx2j%2Codaqle0%2Codargby%2Codarzzl%2Codax88w%2Codaz398%2Codb0ja7%2Codb0jsw%2Codb2x6d%2Codb581j%2Codb5q4u%2Codbcesr%2Codbexmc%2Codbg4uq%2Codbn61e%2Codbpl62%2Codbpszj%2Codbqc9a%2Codbqgmf%2Codbr78j%2Codbs1tx%2Codbsbjo%2Codc8zt8%2Codci71e%2Codcvkuv%2Codcwhlo%2Codcwzm6%2Codd15ul%2Codd4bl7%2Codd4p8o%2Codd7hlc%2Codd8w01%2Codd9f02%2Coddql7b%2Coddriti%2Code105k%2Code215q%2Codee4pw%2Codf2qca%2Codhnk18%2Codhqqf9%2Codhqxau%2Codhrjeb%2Codhrskf%2Codhrz5v%2Codhrzap%2Codhtnez%2Codhug2i%2Codhxgm4%2Codhyr7t%2Codi1e1g%2Codjf9ii%2Codjndq5",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=odkrd32%2Codkvg2m%2Codlf5xu",
+          "returned": 3
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=o8jyt24%2Co9yvtpl%2Coc3v3pp%2Cocf3xq7%2Cocm3dft%2Codd9f02%2Co80qzz1&size=7",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=o8jyt24%2Co9yvtpl%2Coc3v3pp%2Cocf3xq7%2Cocm3dft%2Codd9f02%2Co80qzz1&size=7",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-04",
+      "kind": "posts",
+      "epoch": [
+        1775001600,
+        1777593600
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 66,
+      "native_id_count": 66,
+      "native_unavailable": [
+        "1sna7g7",
+        "1sow99q"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1sna7g7",
+        "1sow99q"
+      ],
+      "controls": [
+        "1s9a85d"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1s9a85d%2C1s9z4v7%2C1sbwpkn%2C1scv1m0%2C1scz2gh%2C1sd7kze%2C1sdgsj6%2C1sewcec%2C1sf6rn6%2C1sgotv3%2C1sguw96%2C1shogkq%2C1shunv3%2C1shz9rs%2C1sj9m82%2C1sjgpja%2C1sk174w%2C1sksh9i%2C1skwzig%2C1sl3cxf%2C1sl41oy%2C1slwtzr%2C1sm1jcz%2C1sma9ib%2C1smalr0%2C1smdp7b%2C1sna7g7%2C1snpl9x%2C1snrfl5%2C1snviph%2C1so01z3%2C1so2bv2%2C1so2u2c%2C1so4l2f%2C1so5voe%2C1so6dw7%2C1so8cfr%2C1sooml8%2C1sow99q%2C1sowb0q%2C1spgo9s%2C1spksml%2C1spnt1l%2C1sqc3g0%2C1sqvuq6%2C1sraalq%2C1srj9bt%2C1sry0tb%2C1ss359n%2C1ss5px5%2C1ssb4kt%2C1st15fj%2C1st8301%2C1stayqx%2C1stj8m7",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1stp865%2C1stxb7h%2C1sv4n73%2C1sv88od%2C1svchin%2C1svgxq5%2C1swi9ll%2C1sx36k1%2C1sxkg98%2C1sy3tra%2C1sz6jhr",
+          "returned": 11
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1sna7g7%2C1sow99q%2C1s9a85d&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "1sow99q",
+            "1sna7g7",
+            "1s9a85d"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1sna7g7%2C1sow99q%2C1s9a85d&size=3",
+          "returned": 3,
+          "matched_ids": [
+            "1sow99q",
+            "1sna7g7",
+            "1s9a85d"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-06",
+      "kind": "posts",
+      "epoch": [
+        1780272000,
+        1782864000
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 32,
+      "native_id_count": 32,
+      "native_unavailable": [
+        "1u1rqbh",
+        "1u46m6l",
+        "1u7qydx",
+        "1ub4fjw",
+        "1uiti1s"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1u1rqbh",
+        "1u46m6l",
+        "1u7qydx",
+        "1ub4fjw",
+        "1uiti1s"
+      ],
+      "controls": [
+        "1ttofz3"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ttofz3%2C1tudeyu%2C1tv902b%2C1twedse%2C1tzepf9%2C1tzo6l5%2C1u0moe7%2C1u1mybd%2C1u1rqbh%2C1u1rro9%2C1u34z5f%2C1u3sw1f%2C1u46m6l%2C1u4cy70%2C1u4lumx%2C1u6w6pv%2C1u7bfj3%2C1u7qydx%2C1u7u48h%2C1u8gumy%2C1u932hm%2C1ua64de%2C1uaeoir%2C1ub4fjw%2C1ucch1b%2C1ucvfdr%2C1ud92pi%2C1uge67r%2C1uhgyea%2C1ui5u89%2C1ui7dbk%2C1uiti1s",
+          "returned": 32
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1u1rqbh%2C1u46m6l%2C1u7qydx%2C1ub4fjw%2C1uiti1s%2C1ttofz3&size=6",
+          "returned": 6,
+          "matched_ids": [
+            "1uiti1s",
+            "1ub4fjw",
+            "1u7qydx",
+            "1u46m6l",
+            "1u1rqbh",
+            "1ttofz3"
+          ]
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1u1rqbh%2C1u46m6l%2C1u7qydx%2C1ub4fjw%2C1uiti1s%2C1ttofz3&size=6",
+          "returned": 6,
+          "matched_ids": [
+            "1uiti1s",
+            "1ub4fjw",
+            "1u7qydx",
+            "1u46m6l",
+            "1u1rqbh",
+            "1ttofz3"
+          ]
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-06",
+      "kind": "comments",
+      "epoch": [
+        1780272000,
+        1782864000
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 241,
+      "native_id_count": 241,
+      "native_unavailable": [
+        "orvqlkl",
+        "oslsrxo"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "orvqlkl",
+        "oslsrxo"
+      ],
+      "controls": [
+        "op2lepa"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=op2lepa%2Cop32ine%2Cop3vh5h%2Cop3vqms%2Cop3vuuj%2Cop3w3t3%2Cop3yq72%2Cop44fl3%2Cop6s952%2Cop8v9e7%2Cop91z3r%2Cop94d0b%2Copa9ofb%2Copaacej%2Copaappr%2Copbhjds%2Copf7z8i%2Copf8mpo%2Copf8suu%2Copf9lfu%2Copfdrul%2Copfk4e5%2Copflcvu%2Copgb6c6%2Copggx3c%2Cophaws1%2Cophs2ap%2Copineio%2Copjpawb%2Copmf7sk%2Copnrsja%2Copnsu5o%2Copo140f%2Copo1dg9%2Copo3cvv%2Copp0kwt%2Copplmh8%2Copplwdl%2Coppuu1r%2Coprah7q%2Copse87j%2Coptuxff%2Coptvdsy%2Copudoix%2Copue8ql%2Copuf1j2%2Copuxeod%2Copvvp8r%2Coq18mkq%2Coq27at2%2Coq2dhco%2Coq2hchl%2Coq6ik5d%2Coqa6z13%2Coqa92ca",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oqaa238%2Coqagszv%2Coqagvq7%2Coqbdzgn%2Coqc6o2t%2Coqevtml%2Coqey8vu%2Coqfxe4v%2Coqg0kn9%2Coqi0u3t%2Coqi0vuh%2Coqicput%2Coqjdjof%2Coqji38f%2Coqjini6%2Coqjjg20%2Coqjk2gr%2Coqorybc%2Coqpf2cc%2Coqpg536%2Coqpmgha%2Coqr1ilw%2Coqr1r21%2Coqs2nf2%2Coqs621k%2Coqs9vm3%2Coqsk8fc%2Coqsq636%2Coqsqnx4%2Coqt9ktw%2Coqxdp4r%2Coqxe4sf%2Cor2j3v9%2Cor2j8ly%2Cor2k1b7%2Cor2qqtk%2Cor2xq6c%2Cor7mdxl%2Cor7mmrd%2Cor7mt24%2Cor7n4s9%2Cor7ncdw%2Cor7o096%2Cor7o17v%2Cor7o7hn%2Cor7ojxr%2Cor7oxou%2Cor7p4iz%2Cor7rkz0%2Cor7rqle%2Corc2wac%2Corc72c2%2Corc8uis%2Corc9b65%2Corcb86z",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=orcfs8l%2Corcj5ye%2Corcnenm%2Corct1ls%2Corctet7%2Corcyqoa%2Cordcvbf%2Cordkpls%2Cordqikz%2Cordvez8%2Cordwl5e%2Cordxiag%2Cordxrxm%2Cordz211%2Core0k9o%2Core4nn0%2Coreda5d%2Coree1sb%2Coreejxo%2Coreemu1%2Corekkp3%2Corem2o7%2Coreo56e%2Corf7o75%2Corfh3t0%2Corflaid%2Corfodg5%2Corfrwlm%2Corlj46c%2Cornq11k%2Coro8glb%2Corppc1b%2Corvqlkl%2Cory1ozg%2Coryh3m9%2Coryshph%2Cos2i95t%2Cos351f7%2Cos353qv%2Cos37b6w%2Cos37rz2%2Cos37v1m%2Cos3lcik%2Cos3mh47%2Cos4trpw%2Cos5ai5t%2Cos9mcmw%2Cosaueuq%2Coscxauu%2Coskhsw9%2Coslmsr4%2Cosln2oe%2Coslsrxo%2Coslt6fa%2Cosltnva",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oslu52a%2Coslu6jl%2Cosm81f5%2Cosmahih%2Cosmj15b%2Cosnqxft%2Cosnzfui%2Coso0gqn%2Cosolm8v%2Cosomq2o%2Cosrsngo%2Cossh9z8%2Cot3beeh%2Cot540qk%2Cot5nres%2Cot6zg3r%2Cot701qk%2Cot70hpv%2Cot71wiy%2Cot79um5%2Cot7a529%2Cot7b518%2Cot7b6gf%2Cot7biyf%2Cot7bj5k%2Cot7c87e%2Cot7d19p%2Cot7dqtn%2Cot7dtnp%2Cot7ep4s%2Cot7g55c%2Cot7gdqb%2Cot7hk41%2Cot7i5pf%2Cot7ikqh%2Cot7ng6i%2Cot7s6p6%2Cot9hg0x%2Cot9yjf4%2Cot9z2j4%2Cot9z6y2%2Cot9zixk%2Cot9zoeb%2Cot9zss8%2Cota053h%2Cotam9ea%2Cotb5aer%2Cott7yve%2Cotzc1hs%2Cotzk9jm%2Cou2bka4%2Cou2c4i1%2Cou2ciz6%2Cou7mivv%2Cou7n1r8",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oubyti5%2Couc6w22%2Couct3e9%2Coud69ti%2Coud9qts%2Coudab0v%2Coudc5ra%2Coudcljy%2Couddcup%2Coudi8ex%2Coudkq06%2Coudkucv%2Coudl4ys%2Coudl6yt%2Coudm8c7%2Couecmod%2Couecw1l%2Couf6g80%2Coufat8m%2Couocpad%2Couoxxc5",
+          "returned": 21
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=orvqlkl%2Coslsrxo%2Cop2lepa&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=orvqlkl%2Coslsrxo%2Cop2lepa&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-07",
+      "kind": "posts",
+      "epoch": [
+        1782864000,
+        1785542400
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-late-and-recovery.json",
+      "prior_total": 41,
+      "native_id_count": 41,
+      "native_unavailable": [
+        "1upqbp6",
+        "1uqi0ca",
+        "1uw9psn"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1upqbp6",
+        "1uqi0ca",
+        "1uw9psn"
+      ],
+      "controls": [
+        "1ukmrdc"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1ukmrdc%2C1ul0f60%2C1ul42kf%2C1ulor6p%2C1um95a8%2C1umnz5z%2C1unnuzl%2C1upqbp6%2C1upzmb0%2C1uqi0ca%2C1ur3qxe%2C1ut3bgk%2C1ut6cyn%2C1utdgm9%2C1uupw2e%2C1uuvk6s%2C1uvv65f%2C1uw32tp%2C1uw34em%2C1uw9psn%2C1uw9s61%2C1uxilcy%2C1uy8hmo%2C1uyzl2w%2C1uzia7l%2C1uzwlws%2C1v0r0jh%2C1v1qg0c%2C1v356xp%2C1v3nxls%2C1v3upj3%2C1v44rvt%2C1v581r1%2C1v6inny%2C1v7j1a3%2C1v8mkvr%2C1v8wyst%2C1v9dc7l%2C1vbl07z%2C1vbpj8r%2C1vbqiyp",
+          "returned": 41
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1upqbp6%2C1uqi0ca%2C1uw9psn%2C1ukmrdc&size=4",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1upqbp6%2C1uqi0ca%2C1uw9psn%2C1ukmrdc&size=4",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-07",
+      "kind": "comments",
+      "epoch": [
+        1782864000,
+        1785542400
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 238,
+      "native_id_count": 238,
+      "native_unavailable": [
+        "ovv38pa",
+        "p02oobz",
+        "p04dq5b"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "ovv38pa",
+        "p02oobz",
+        "p04dq5b"
+      ],
+      "controls": [
+        "outgjg4"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=outgjg4%2Couthk4n%2Couup70a%2Couwbtdj%2Couwy0su%2Coux1ho7%2Couxzyx2%2Couy67g3%2Couy6kwn%2Couy86ea%2Couzwum9%2Couzx1u4%2Couzxhaf%2Cov09f5a%2Cov0a0o6%2Cov0dceq%2Cov0h15w%2Cov0jq3w%2Cov0on9x%2Cov0xyhh%2Cov0yccf%2Cov1pc6q%2Cov2ehkb%2Cov2fko6%2Cov5rfpi%2Cov6epgg%2Covb0vvh%2Covbd8bk%2Covcehkh%2Covekd7y%2Coverihu%2Covlpovd%2Covltjqz%2Covltsho%2Covlvyva%2Covv38pa%2Cow3ymvn%2Cow3z0tr%2Cow3za2r%2Cow427qj%2Cow47me2%2Cow4myr1%2Cow4nj0h%2Cow5t1zf%2Cow6q9jd%2Cow6r3yu%2Cow8qtdm%2Cow9ed7w%2Cow9qf2r%2Cowct7ur%2Cowcvyjq%2Cowd8xkx%2Cowddhge%2Cowe3qzs%2Cowe5k2q",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=owecrea%2Cowgno83%2Cowgsb6n%2Cowuvw1g%2Coww0o33%2Cowwk1ru%2Cowwutqj%2Cowwxl96%2Cowzo4n2%2Cox0ciz6%2Cox0cm6b%2Cox24ml5%2Cox5aimg%2Cox6imw1%2Cox7uqbm%2Coxe6uu7%2Coxf8vei%2Coxftrqt%2Coxfyv1s%2Coxg0aks%2Coxg1e1c%2Coxggb83%2Coxhcmu9%2Coxhddon%2Coxhxbkb%2Coxox8mf%2Coxoxj30%2Coxri25n%2Coxrkkqc%2Coxs1zpo%2Coxs65mf%2Coxsgmxr%2Coxsuj69%2Coxts1vx%2Coxtv2hm%2Coxtvumj%2Coxtvwal%2Coxtvyc6%2Coxudtnv%2Coxuivqn%2Coxx6d0j%2Coxx7uun%2Coxx821d%2Coxx8rb3%2Coxx9arx%2Coxxeg5f%2Coy3aui4%2Coy3dw89%2Coy3i0sp%2Coy3vpmm%2Coy6955a%2Coy8exgs%2Coyga3mr%2Coyh7kh4%2Coyh8chb",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oyhc549%2Coyhw3lz%2Coyplt6i%2Coypmylt%2Coypo0e8%2Coyppcaw%2Coypqnkm%2Coz0hfhh%2Coz0w6q0%2Coz0w8em%2Coz0w9go%2Coz0y3qv%2Coz0z9w5%2Coz4la0q%2Coz4v1o8%2Coz50t14%2Coz5k9l8%2Coz6y3g4%2Coz6ym6x%2Coz70fwa%2Coz7q0wd%2Coz8uv8q%2Coz948gg%2Coz991m8%2Coz9sn64%2Cozb8pbw%2Cozbagng%2Cozbbnis%2Cozc4j46%2Cozd6uuw%2Cozddfla%2Cozgt2c4%2Cozh2q21%2Cozhca96%2Cozhs2zk%2Cozkxyc9%2Cozm8msq%2Cozqs7mu%2Cozrlflg%2Cozrqt8z%2Cozwyp8g%2Cozwyymr%2Cozwzsp8%2Cozx0w3e%2Cozygxks%2Cozyh3m4%2Cozyjxfe%2Cozykji2%2Cozyzvph%2Cozz17mg%2Cozz8r4a%2Cozzemdf%2Cozzhth5%2Cozzi19c%2Cozzkjks",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ozzumrq%2Cp00uk3m%2Cp00znm1%2Cp016140%2Cp01kzy1%2Cp02d2d8%2Cp02ocj6%2Cp02olgz%2Cp02oobz%2Cp02pcj3%2Cp02pla6%2Cp02pt85%2Cp02sz3k%2Cp02u76l%2Cp02vp2v%2Cp04dj5o%2Cp04dq5b%2Cp04e9v9%2Cp04egb2%2Cp07395a%2Cp073gdm%2Cp079wzb%2Cp07aeg1%2Cp07c8yf%2Cp07hl1n%2Cp088bfz%2Cp089hbl%2Cp0913zf%2Cp0956nk%2Cp096p2p%2Cp098r3q%2Cp09bevw%2Cp09bxxk%2Cp09cd8x%2Cp09d2ye%2Cp09e76h%2Cp09iywq%2Cp09rwx8%2Cp09ui22%2Cp0bcp2g%2Cp0clqtn%2Cp0cohkx%2Cp0cp02m%2Cp0cvc45%2Cp0d0xz7%2Cp0d914i%2Cp0dh4qt%2Cp0dq8g8%2Cp0duv1f%2Cp0e9i9l%2Cp0f292a%2Cp0ginlj%2Cp0gs6lv%2Cp0igq31%2Cp0ijye3",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p0jbtrc%2Cp0jk2ad%2Cp0jpuj4%2Cp0jvdsa%2Cp0k0mds%2Cp0k56go%2Cp0k8rcn%2Cp0k9hmq%2Cp0u4iuu%2Cp0v2x9p%2Cp0v3n02%2Cp0v6iuq%2Cp0vdlbb%2Cp0vg2ql%2Cp0vgijy%2Cp0vhufm%2Cp0vjn8g%2Cp0vkhyq",
+          "returned": 18
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=ovv38pa%2Cp02oobz%2Cp04dq5b%2Coutgjg4&size=4",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=ovv38pa%2Cp02oobz%2Cp04dq5b%2Coutgjg4&size=4",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "epoch": [
+        1785542400,
+        1788220800
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-late-and-recovery.json",
+      "prior_total": 294,
+      "native_id_count": 294,
+      "native_unavailable": [
+        "p3otile",
+        "p4lqod9"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "p3otile",
+        "p4lqod9"
+      ],
+      "controls": [
+        "p0zxjg6"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p0zxjg6%2Cp1148nf%2Cp118qpo%2Cp11kert%2Cp11kolx%2Cp149kbb%2Cp156q2j%2Cp1587p4%2Cp15atg9%2Cp17ctss%2Cp1a5hf1%2Cp1amvmc%2Cp1b6hmz%2Cp1bnmq7%2Cp1bojdx%2Cp1byocg%2Cp1ne0ru%2Cp1o760r%2Cp1q6z24%2Cp1u1wud%2Cp1yh826%2Cp225xxh%2Cp22fcct%2Cp23e089%2Cp23f21x%2Cp23jold%2Cp23q5kv%2Cp24j4um%2Cp253tcn%2Cp25s0w2%2Cp26aw1f%2Cp26cyfl%2Cp2ms6fm%2Cp2nfxzb%2Cp2nlal4%2Cp2nmmuf%2Cp2o3rw0%2Cp2p7n24%2Cp2p8lfd%2Cp2p9yxn%2Cp2peh6h%2Cp2ph65v%2Cp2pwg2h%2Cp2qw3bm%2Cp2rq7s9%2Cp2wdhzj%2Cp2wka9v%2Cp2x2g3x%2Cp2xj13j%2Cp2xja01%2Cp2xjr4c%2Cp30fzzw%2Cp30h9nm%2Cp30ibzz%2Cp30ndn3",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p319ykz%2Cp31e6yo%2Cp32fnsp%2Cp396m1m%2Cp3eb4hr%2Cp3ejhie%2Cp3ejr5f%2Cp3ekvms%2Cp3ep8el%2Cp3f3bf7%2Cp3feg6a%2Cp3fhrkd%2Cp3fx9h0%2Cp3fy7w0%2Cp3g0tio%2Cp3g1yn5%2Cp3g3gnm%2Cp3g7p0u%2Cp3g8ghq%2Cp3gw6jc%2Cp3h13t2%2Cp3hll0j%2Cp3l2j9o%2Cp3ltk96%2Cp3lv00b%2Cp3onq0n%2Cp3otile%2Cp3otmio%2Cp3pl4d9%2Cp3ptvev%2Cp3qiz34%2Cp3qnsh5%2Cp3r4d6n%2Cp3s71iq%2Cp3u9xeq%2Cp3ud78c%2Cp3uiwn7%2Cp3uuj24%2Cp3v6zsp%2Cp3v7wko%2Cp3vt5oq%2Cp3vtbf7%2Cp3w8x2v%2Cp43ck6d%2Cp43eaeu%2Cp47fy1h%2Cp47hr1i%2Cp47j63z%2Cp47mxk0%2Cp4a9q18%2Cp4adcl3%2Cp4adkku%2Cp4c4tkt%2Cp4e01vd%2Cp4e0bwj",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p4e2p2h%2Cp4e8osl%2Cp4eid28%2Cp4ejsd2%2Cp4ek2wm%2Cp4elg8t%2Cp4ex7ef%2Cp4f879k%2Cp4gs6i2%2Cp4h78hv%2Cp4i3iux%2Cp4iuxae%2Cp4iw61d%2Cp4jhgxt%2Cp4kkjzc%2Cp4knyfj%2Cp4likyq%2Cp4lqod9%2Cp4oeeij%2Cp4p9ffz%2Cp4pevym%2Cp4pf97y%2Cp4q3jdf%2Cp4qkhsq%2Cp4qqygc%2Cp4rpy0j%2Cp4trg8f%2Cp4v4nf2%2Cp4vqlcx%2Cp5bn00b%2Cp5fch12%2Cp5fe6ou%2Cp5fpugz%2Cp5g4haa%2Cp5gjm33%2Cp5kkd9c%2Cp5kmeu1%2Cp5kmq6a%2Cp5konmf%2Cp5kqx5u%2Cp5kzi9p%2Cp5kzqdo%2Cp5l29vx%2Cp5l4ajv%2Cp5l6ysx%2Cp5lbz5c%2Cp5lgxxq%2Cp5ljhkm%2Cp5lnvl6%2Cp5lt0h1%2Cp5lvc8p%2Cp5lxng3%2Cp5m1ni4%2Cp5m1zzs%2Cp5m2h24",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p5m5nnr%2Cp5m8hha%2Cp5m91h7%2Cp5mab85%2Cp5mbbau%2Cp5mdfeo%2Cp5me8xd%2Cp5mgqkb%2Cp5mtnqq%2Cp5n0oor%2Cp5n6kn9%2Cp5nd4hz%2Cp5negzq%2Cp5o6z4q%2Cp5o7l30%2Cp5oay3v%2Cp5oc4vq%2Cp5oeckp%2Cp5ofrzk%2Cp5ogtc2%2Cp5oilen%2Cp5oinsa%2Cp5oiuqq%2Cp5okk88%2Cp5ol6pi%2Cp5oln0e%2Cp5opdxu%2Cp5otyuu%2Cp5p1hsw%2Cp5p1rb1%2Cp5p5inu%2Cp5pffcg%2Cp5pzwld%2Cp5ql8fu%2Cp5r2wkd%2Cp5rgeue%2Cp5ria2w%2Cp5rluae%2Cp5sbdqb%2Cp5sq834%2Cp5t658k%2Cp5t9t7i%2Cp5tbmfo%2Cp5tfib5%2Cp5toyjk%2Cp5urvue%2Cp5usroz%2Cp5vwk7u%2Cp5w8wg3%2Cp5w9qz5%2Cp5xtsue%2Cp5yul8i%2Cp5yvmlk%2Cp5z25h7%2Cp5zbvoz",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p616rvs%2Cp69163s%2Cp699kce%2Cp699o0j%2Cp699v1k%2Cp69an5f%2Cp69atxm%2Cp69poy0%2Cp6fan1v%2Cp6fblfi%2Cp6g9hwc%2Cp6gazrz%2Cp6gg61e%2Cp6hd4hw%2Cp6hkwr4%2Cp6j6b63%2Cp6jsn5j%2Cp6jsrau%2Cp6l6qun%2Cp6l7ini%2Cp6l88ik%2Cp6mcvmp%2Cp6mgxdr%2Cp6mk8nz%2Cp6ml2wa%2Cp6mm48z%2Cp6mnjvi%2Cp6mr72t%2Cp6mrs1j%2Cp6mtcbm%2Cp6n2niq%2Cp6n4ea8%2Cp6n551a%2Cp6n6m4i%2Cp6n9uu3%2Cp6na7au%2Cp6nawvb%2Cp6nbi7n%2Cp6nctpb%2Cp6nf87d%2Cp6ngaj6%2Cp6nhg0a%2Cp6nib7r%2Cp6nojn4%2Cp6nojvs%2Cp6np9g2%2Cp6npj3t%2Cp6npter%2Cp6nqxaj%2Cp6nrxoq%2Cp6o25i2%2Cp6o6irk%2Cp6o8jdo%2Cp6ocvqz%2Cp6od37k",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p6oefyq%2Cp6pgvqo%2Cp6r2mk9%2Cp6r5yxg%2Cp6r5zp8%2Cp6r65h1%2Cp6r7cwh%2Cp6r7dgn%2Cp6r7e78%2Cp6r7fto%2Cp6st75e%2Cp6tky5t%2Cp6uyp5r%2Cp6vch77%2Cp6vzj1p%2Cp6y2vuf%2Cp6y3pxp%2Cp6y5t4p%2Cp6y6kri",
+          "returned": 19
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=p3otile%2Cp4lqod9%2Cp0zxjg6&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=p3otile%2Cp4lqod9%2Cp0zxjg6&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "epoch": [
+        1788220800,
+        1790812800
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-available-spring-autumn.json",
+      "prior_total": 42,
+      "native_id_count": 42,
+      "native_unavailable": [
+        "1wbk4j4",
+        "1wr2dy0"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "1wbk4j4",
+        "1wr2dy0"
+      ],
+      "controls": [
+        "1w46r2o"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1w46r2o%2C1w59rnv%2C1w5a4k4%2C1w5z7g3%2C1w7fccv%2C1w7g90i%2C1w8xw39%2C1wb0zjc%2C1wbk4j4%2C1wbktr9%2C1wbl558%2C1wc0pq0%2C1wcetyo%2C1wf32nb%2C1wf4sy8%2C1wfdxh3%2C1wfj3ds%2C1wfunq6%2C1wiifdy%2C1wiruap%2C1wisb4w%2C1wj20n4%2C1wj2eb9%2C1wj6wq1%2C1wjcbym%2C1wjoti2%2C1wjr3jy%2C1wjrtz2%2C1wl0dot%2C1wlr6ze%2C1wlvk0j%2C1wlyfl8%2C1wn8vab%2C1wq49c7%2C1wq96ag%2C1wr2dy0%2C1wrcb6i%2C1wsuabn%2C1wt4uj4%2C1wu5b4l%2C1wu6i8v%2C1wubtgb",
+          "returned": 42
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/submission/?ids=1wbk4j4%2C1wr2dy0%2C1w46r2o&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/topic?ids=1wbk4j4%2C1wr2dy0%2C1w46r2o&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-09",
+      "kind": "comments",
+      "epoch": [
+        1788220800,
+        1790812800
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-late-and-recovery.json",
+      "prior_total": 342,
+      "native_id_count": 342,
+      "native_unavailable": [
+        "p7j51dw",
+        "p8x7tid",
+        "pak5e1c",
+        "pal0pyx",
+        "pcr5l4j"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "p7j51dw",
+        "p8x7tid",
+        "pak5e1c",
+        "pal0pyx",
+        "pcr5l4j"
+      ],
+      "controls": [
+        "p75dnah"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p75dnah%2Cp75j2e3%2Cp75lqna%2Cp75y5or%2Cp75z6jx%2Cp795wf4%2Cp79cxxh%2Cp7defq9%2Cp7dhdj2%2Cp7dhluy%2Cp7dhr5n%2Cp7dhzo4%2Cp7di62b%2Cp7dih5i%2Cp7dpooc%2Cp7dqsc1%2Cp7drusx%2Cp7dso66%2Cp7dss9b%2Cp7dsy6n%2Cp7dte90%2Cp7dtlv9%2Cp7du0y5%2Cp7duk3p%2Cp7dumos%2Cp7dvlld%2Cp7dvrhd%2Cp7dwwxp%2Cp7dxq5i%2Cp7dy3yq%2Cp7evzo7%2Cp7ggivf%2Cp7ghm0g%2Cp7hye1w%2Cp7j51dw%2Cp7j56j7%2Cp7j8olh%2Cp7ld35c%2Cp7ldvss%2Cp7m11ds%2Cp7m303d%2Cp7mghn6%2Cp7mhl6y%2Cp7mj2a4%2Cp7o5qhl%2Cp7o6tu6%2Cp7olen1%2Cp7ugyoz%2Cp7uhrd1%2Cp7ujdfm%2Cp7utn2x%2Cp7vntyo%2Cp7z0huw%2Cp81ky6a%2Cp81lpk0",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p81rbq9%2Cp81ru9v%2Cp81td4o%2Cp81tsse%2Cp81yndh%2Cp85xnum%2Cp86f08z%2Cp86fst1%2Cp89vtd9%2Cp8bfn6j%2Cp8btr1x%2Cp8cwfu4%2Cp8hgt9z%2Cp8ismwx%2Cp8iughc%2Cp8miu65%2Cp8mj9hk%2Cp8mn0mm%2Cp8mqo5z%2Cp8mvscg%2Cp8ncons%2Cp8o9n0o%2Cp8ogr7y%2Cp8pr0fo%2Cp8qc211%2Cp8qdglq%2Cp8qvodz%2Cp8qvzw3%2Cp8r0z4x%2Cp8r150k%2Cp8r34qi%2Cp8r6o07%2Cp8sh94u%2Cp8tlte5%2Cp8totfq%2Cp8tvw71%2Cp8tvyh0%2Cp8tw6r5%2Cp8u2quz%2Cp8u2xqg%2Cp8u3922%2Cp8ucjaq%2Cp8uds6s%2Cp8uegts%2Cp8utu1h%2Cp8uuy13%2Cp8v0zqx%2Cp8vobc0%2Cp8x7tid%2Cp8x7w2n%2Cp8x8iis%2Cp8xbeip%2Cp8xbs2b%2Cp8xc3y4%2Cp8xc7ql",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=p8xd794%2Cp8xdpxs%2Cp8xnrdk%2Cp92d9ss%2Cp93fba3%2Cp93nd8l%2Cp93noa5%2Cp9imhu0%2Cp9in5bv%2Cp9iueei%2Cp9izxxz%2Cp9j09n7%2Cp9jqn6n%2Cp9jzwd5%2Cp9l5sfi%2Cp9l9p1i%2Cp9lnpvt%2Cp9mmfhk%2Cp9mshpy%2Cp9netqx%2Cp9o4k0v%2Cp9pab9t%2Cp9pbt35%2Cp9pjye2%2Cp9pohi6%2Cp9px953%2Cp9pxmy0%2Cp9q0wg0%2Cp9qtvhb%2Cp9quvtb%2Cp9qwzse%2Cp9r64ii%2Cp9rlmj5%2Cp9ryges%2Cp9s0nw6%2Cp9sfwwk%2Cp9sgryi%2Cp9st1w0%2Cp9stpr0%2Cp9t0dt1%2Cpa6fuid%2Cpa6g52h%2Cpa6hanf%2Cpa9m0th%2Cpaaj3vt%2Cpab9ogq%2Cpab9qfc%2Cpacmvpu%2Cpacmwut%2Cpacomhv%2Cpacpdom%2Cpacpm28%2Cpacpuoj%2Cpacqjyw%2Cpacqugz",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=pacsfiv%2Cpacsw53%2Cpact0fk%2Cpactnun%2Cpacu9z5%2Cpacukyz%2Cpaculzx%2Cpacummp%2Cpacvon1%2Cpacw3ri%2Cpaepn47%2Cpaeqzp8%2Cpafqg4b%2Cpagegq6%2Cpaglxlt%2Cpagmbfp%2Cpagsdzw%2Cpahqbfj%2Cpahyubg%2Cpai2n93%2Cpajrm36%2Cpajs1xr%2Cpajsfxe%2Cpak5e1c%2Cpak5p72%2Cpak7sv5%2Cpak80lt%2Cpak8nen%2Cpakde15%2Cpakeqeu%2Cpakfac1%2Cpakfh3p%2Cpakfokm%2Cpakg4wc%2Cpakgo4e%2Cpakqi6i%2Cpakrjee%2Cpaks9bq%2Cpaksa71%2Cpaksfpv%2Cpaksiyc%2Cpaksqog%2Cpakt241%2Cpaktvd5%2Cpakvpak%2Cpakwdia%2Cpakwmd5%2Cpakwuz3%2Cpakzvwd%2Cpal0pyx%2Cpal1ibu%2Cpal2jq0%2Cpal3ez3%2Cpalac9s%2Cpalnvxj",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=palrv6b%2Cpam70a7%2Cpam849t%2Cpam9gxz%2Cpama7tv%2Cpamcj7h%2Cpamlrzn%2Cpamm15o%2Cpamyokz%2Cpan44xk%2Cpan6bnf%2Cpan8kag%2Cpanv7mc%2Cpazsxm9%2Cpb13bde%2Cpb1n82r%2Cpb1tnie%2Cpb2gpjz%2Cpb41mg7%2Cpba0ekg%2Cpbc3i0t%2Cpbc448c%2Cpbcyxj5%2Cpbczspt%2Cpbd5523%2Cpbd6o2o%2Cpbd6uj0%2Cpbd76tu%2Cpbd7851%2Cpbd7h48%2Cpbd7w2v%2Cpbd7zf5%2Cpbd8b82%2Cpbd8fl1%2Cpbdbrxu%2Cpbdloci%2Cpbdo65s%2Cpbee1fz%2Cpbeoa53%2Cpbet26b%2Cpbeu23n%2Cpbgu1vr%2Cpbh9txu%2Cpbigdqp%2Cpbipzpu%2Cpbjsl1e%2Cpbl8dsn%2Cpc25ld5%2Cpc25ou5%2Cpc26goq%2Cpc26kkg%2Cpc2a04c%2Cpc2f3ao%2Cpcclnop%2Cpchz71h",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=pckk8h6%2Cpcmr7lu%2Cpcoztff%2Cpcp055n%2Cpcp07t2%2Cpcp0f1f%2Cpcp0jlz%2Cpcp0ktq%2Cpcp0v2o%2Cpcqiq6e%2Cpcr2v02%2Cpcr46xd%2Cpcr4amu%2Cpcr4b3c%2Cpcr5bbr%2Cpcr5l4j%2Cpcr5mwx%2Cpcr75ua%2Cpcr76qq%2Cpcr7h54%2Cpcre7wl%2Cpcreoqk%2Cpcreuha%2Cpcrg4bm%2Cpcrk8zn%2Cpcrkcvu%2Cpcrmqqf%2Cpcroa3x%2Cpcrw86e%2Cpcrx4a8%2Cpcsgpbr%2Cpcuglp5%2Cpd0gtq9%2Cpd0iks8%2Cpd0k3cv%2Cpd0npc6%2Cpd0pn61%2Cpd0re96%2Cpd0z2yu%2Cpd10i8d%2Cpd10qyg%2Cpd1smg7%2Cpd1tfjj%2Cpd1v25p%2Cpd1wp56%2Cpd1xtpf%2Cpd201q4%2Cpd207sv%2Cpd20zl1%2Cpd218ve%2Cpd21fu4%2Cpd26pp3%2Cpd27nfa%2Cpd282f0%2Cpd2j4ti",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=pd2pimm%2Cpd2soq3%2Cpd37lx7%2Cpd3ionb%2Cpd3k2s4%2Cpd3kie6%2Cpd3knvy%2Cpd3kwc1%2Cpd3lgxr%2Cpd3sqhu%2Cpd3ssom%2Cpd3szrt",
+          "returned": 12
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=p7j51dw%2Cp8x7tid%2Cpak5e1c%2Cpal0pyx%2Cpcr5l4j%2Cp75dnah&size=6",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=p7j51dw%2Cp8x7tid%2Cpak5e1c%2Cpal0pyx%2Cpcr5l4j%2Cp75dnah&size=6",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-10",
+      "kind": "comments",
+      "epoch": [
+        1790812800,
+        1793491200
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-late-and-recovery.json",
+      "prior_total": 291,
+      "native_id_count": 291,
+      "native_unavailable": [
+        "pdmcmw3",
+        "pdmv9tb"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "pdmcmw3",
+        "pdmv9tb"
+      ],
+      "controls": [
+        "pd58l1s"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=pd58l1s%2Cpd6krpy%2Cpd6ua41%2Cpd7zf2c%2Cpdaqdma%2Cpdar1s4%2Cpdarkb7%2Cpdasu33%2Cpdatebs%2Cpdatjkn%2Cpdaxnmp%2Cpdb5jfu%2Cpdb7f7w%2Cpdb9kaz%2Cpdbinql%2Cpdbiyea%2Cpdbkrh1%2Cpdbmvrc%2Cpdc5eba%2Cpdcfilj%2Cpdcfugk%2Cpddjon3%2Cpdduisx%2Cpdekthh%2Cpdezi51%2Cpdezklk%2Cpdg2bp8%2Cpdhoooj%2Cpdhrwxh%2Cpdiqh2h%2Cpdlzhdy%2Cpdlzpf0%2Cpdm1mgo%2Cpdm2iy9%2Cpdm2udw%2Cpdm32hx%2Cpdm3dc7%2Cpdm46rj%2Cpdm563q%2Cpdm5aqm%2Cpdm5fdn%2Cpdm8opa%2Cpdmcmw3%2Cpdme9yz%2Cpdmi92u%2Cpdmma7m%2Cpdmtigp%2Cpdmv0ge%2Cpdmv9tb%2Cpdmxbmf%2Cpdmydy4%2Cpdmyn52%2Cpdmz1my%2Cpdn0ryp%2Cpdn15l1",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=pdn1976%2Cpdn47nv%2Cpdn61r1%2Cpdn6r9a%2Cpdn7yrd%2Cpdqtb99%2Cpdue7b1%2Cpe1ij3r%2Cpe29hn6%2Cpe5dku2%2Cpe5hek6%2Cpe5ibha%2Cpe60my8%2Cpe62bjd%2Cpe7517b%2Cpe7ca5c%2Cpe7gpxd%2Cpebrig4%2Cpeby7j5%2Cped4nt5%2Cpedd6or%2Cpedjbah%2Cpedmg4n%2Cpee0zo8%2Cpee8ca8%2Cpehbyg4%2Cpehc98c%2Cpehd0v6%2Cpeiz9lf%2Cpekg93q%2Cpeq22vz%2Cpes616u%2Cpeulgv7%2Cpeulmfi%2Cpevq3p7%2Cpewk15y%2Cpewl7s3%2Cpexotuu%2Cpeyap9h%2Cpeym3wk%2Cpeyoflc%2Cpeyuobj%2Cpez1ln2%2Cpez2yh1%2Cpezxxtj%2Cpf09msu%2Cpf0oc5u%2Cpf0t2jj%2Cpf0ztqt%2Cpf1768f%2Cpf18vbe%2Cpf1ujre%2Cpf2hizn%2Cpfbqa0g%2Cpfbqu0d",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=pfbr68s%2Cpfbueb9%2Cpfe7g07%2Cpfil148%2Cpfj6e5j%2Cpgfqqrz%2Cpgfrlcp%2Cpgg169x%2Cph2cmiw%2C19rfxpt4s6xs5%2C19rgf96wlf88w%2C19rgfbydev4w4%2C19rh0q1ypqm90%2C19rh3rn0n4y2r%2C19rh4j97divq8%2C19rh5r2udkppf%2C19rh6a1q1ihwh%2C19rh6px3f4pb4%2C19riad57p1vdu%2C19rioz96aym82%2C19rix1uzdvfok%2C19rj5yddpkop1%2C19rj6quiy59ms%2C19rjf5tmx5ute%2C19rjfnvztown7%2C19rjgakzpv5tt%2C19rjiaix5bh39%2C19rjiuzvvuybm%2C19rjk533kjv41%2C19rjknu1ilrgk%2C19rjldq3s55qb%2C19rjo02vkvmm8%2C19rjozojwsu9u%2C19rjp39s5ou9t%2C19rjpd6mmhlc1%2C19rjvkpw1smyt%2C19rjvmn3715c2%2C19rjwbai55nph%2C19rk3ov39nowy%2C19rk3u3cr5nts%2C19rk3xr2tw7hh%2C19rk3xw79wan8%2C19rk4lzbdqaxt%2C19rk4nituqs4k%2C19rk4pfbw01cy%2C19rk559eq0cte%2C19rk5hx0hadb4%2C19rk5l5drzu8z%2C19rk8bgztp25f%2C19rk8gtqin4f6%2C19rkbq80khzoi%2C19rkbrvcwnj1d%2C19rkbyusf7x7n%2C19rkcv73cni00%2Cph61cw1",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ph68j2q%2Cph6qynd%2Cph6s75n%2Cph7bzll%2Cphb8bxg%2Cphbeih1%2Cphc4646%2Cphcu3ht%2Cphdcfht%2Cphdd3be%2Cphdo0nl%2Cphfo3y0%2Cphlk1a0%2Cpho150u%2Cpho1bw3%2Cphoipof%2Cphoj9mv%2Cphomvoh%2Cphon6vs%2Cphqrvz0%2Cphqt9pb%2Cphtx361%2Cphu57te%2Cphxv1pg%2Cphyisl4%2Cphykp4i%2Cpi03va8%2Cpi0agfm%2Cpi0ckdk%2C19rkmal22e3fk%2C19rkmk6ooln36%2C19rkobq87k8f4%2C19rkxsn2lzkma%2C19rl0rwmst7ol%2C19rl2b7dslfq8%2C19rl45z9w1hid%2C19rl6m99zx2p0%2C19rl70rjuvtut%2C19rl85d736ug5%2C19rl87m5x7c82%2C19rl8l6wzh3fl%2C19rlbiqfxkxd0%2C19rlg3cd2p9vl%2C19rlgjal0eedf%2C19rlgr5lc00u9%2C19rlh9cdd2j6s%2C19rlhbf5fe0tc%2C19rlig18iamv7%2C19rlkaccabcma%2C19rlv85bs0h44%2C19rlygd24dmec%2C19rm02vlj7ogw%2C19rm62g7zhajn%2C19rm90945mizp%2C19rmgnna7fkg2",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=19rmgyh50obic%2C19rmjv8rpumv8%2C19rmklx9js5z4%2C19rmksgphzuhw%2C19rmktkn1kao5%2C19rmum263z5r6%2C19rnalow9if1e%2C19rnc56jsoqsl%2C19ro1kmxh9zb7%2C19roijj3nw65h%2C19rok4vxm0fts%2C19rolx88kdowz%2C19rp2pt27ftb9%2C19rp2wmrfdwkj%2C19rp7r69php51%2C19rp8hgf55wud%2C19rp8pyugznk4%2C19rpb7fzm8k5c%2C19rpbabunqvj5%2C19rpd9omq5mjk%2C19rpkc1m7rhcz%2C19rpnj8g5vkpu%2C19rpnzpz6kx9g%2C19rpomj06utlw%2C19rpr5ncx7eqr%2C19rps5wsed7xd%2C19rq4wqprdqp1%2C19rq55ov977mo%2C19rq5azyvspk5%2C19rq8i99haoio%2C19rq8kiqu2grl%2C19rqbefltmls4%2C19rqbo5dasi4l%2C19rqbv7ypq11d%2C19rqfv2m7w3ic%2C19rqhrg9wswqt%2C19rqied1z364j%2C19rqk1mya4ybk%2C19rqkdqn7jykh%2C19rrdwntxu4sl%2C19rru33iqwvcy%2C19rs46ulol6p1%2C19rs8y5f0gkp1%2C19rsb1g239k1u%2C19rskjrcy3i8z%2C19rslaozx5dlw%2C19rtzieps1ssl%2C19ru07ty27z7n%2C19ru25n8dtwqs%2C19rucp30smftx%2C19rv9glbng3d0%2C19rvvfxjndt6t%2C19rw6ijk1mosi%2C19rw6ss05y96p%2C19rwf417ef64l",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=19rwf8jj7vg78%2C19rwfc1dl7suc%2C19rwfgzhetvic%2C19rwg2ekmfmpx%2C19rwgaimsjf0h%2C19rwgcjcrvbgk%2C19rxj2vv2lwow%2C19ry2pp8ddz1h%2C19ry2xhiohjhf%2C19ry4gf8g38bo%2C19ry4ufcj4pgk%2C19ry7toh7u19d%2C19ry80utjs4is%2C19ry8314oxnfm%2C19ry8adv59zhc%2C19ry9ggtabick",
+          "returned": 16
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=pdmcmw3%2Cpdmv9tb%2Cpd58l1s&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=pdmcmw3%2Cpdmv9tb%2Cpd58l1s&size=3",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-04",
+      "kind": "comments",
+      "epoch": [
+        1775001600,
+        1777593600
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-annual-complete.json",
+      "prior_total": 529,
+      "native_id_count": 529,
+      "native_unavailable": [
+        "odpui6g",
+        "oet6edl",
+        "ogartff",
+        "ogqoapu"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "odpui6g",
+        "oet6edl",
+        "ogartff",
+        "ogqoapu"
+      ],
+      "controls": [
+        "odm7p38"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=odm7p38%2Codmyiun%2Codn1kgg%2Codn38st%2Codnb0nu%2Codnjy1s%2Codnuivp%2Codpui6g%2Codrfu90%2Cods14pd%2Cods2lnd%2Cods315a%2Cods5wsw%2Cods60jp%2Codsbml0%2Codu6icr%2Codvp5wm%2Coe416q8%2Coe59q1e%2Coe816kt%2Coedztjd%2Coeee0ns%2Coeeqls0%2Coef20kr%2Coef34by%2Coef3rho%2Coefciw8%2Coefcxkg%2Coefq2we%2Coefrx48%2Coefs08k%2Coefsixr%2Coeg1tmq%2Coeglsmb%2Coehfsrb%2Coeiial7%2Coeirys5%2Coejms2l%2Coejym69%2Coeke0xe%2Coeknb8o%2Coesmun5%2Coesnykc%2Coesyxo2%2Coet07og%2Coet0p8c%2Coet1yq2%2Coet3sm2%2Coet4lhd%2Coet50jq%2Coet6edl%2Coet7npe%2Coetetog%2Coeteziz%2Coetf356",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oetg1sy%2Coetnb64%2Coetsq96%2Coettd9u%2Coetvuv6%2Coeu0dzb%2Coeu2o9y%2Coeu2wpe%2Coeu32sr%2Coeu4qjk%2Coeubmd8%2Coev7f93%2Coevjq0z%2Coevox50%2Coevsgm0%2Coevwvs1%2Coevx5xf%2Coevxvwt%2Coewlcag%2Coeyzzbz%2Coez0bpv%2Cof2qfjf%2Cof35nv2%2Cof4tm5g%2Cof55836%2Cof7sjj7%2Cof7uccb%2Cof7xhew%2Cof92x4t%2Cof98rcs%2Cof994pj%2Cof9aczo%2Cofa7vwp%2Cofau90t%2Cofc4ngt%2Cofduwf3%2Cofdvdj4%2Cofe7kkd%2Cofedxrc%2Cofegme0%2Cofeotwd%2Cofesuh1%2Cofetf63%2Cofetuoa%2Cofeyc98%2Coff0abp%2Coff2nfw%2Coffirc6%2Coffjp75%2Coffzo33%2Cofg1qv0%2Cofggjnl%2Cofghgfh%2Cofghi53%2Cofghmch",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ofgho59%2Cofgjz13%2Cofhpm1p%2Cofilgkk%2Cofioh9s%2Cofiwp6l%2Cofj4fpa%2Cofjal9o%2Cofjseis%2Cofju6ro%2Cofjwq7q%2Cofk0xie%2Cofkxy0z%2Cofky4d3%2Cofno6pz%2Cofo3uut%2Cofpvnhk%2Cofq08k5%2Cofqccpq%2Cofqewsx%2Cofqkyzu%2Cofr2hwj%2Cofr8job%2Cofrtr40%2Cofru1a1%2Cofrvc81%2Cofrw4w4%2Cofrx7f6%2Cofrzs4r%2Cofs028v%2Cofs4hwq%2Cofscc0o%2Coft1mg4%2Coft2mn7%2Coftif05%2Coftkomv%2Cofu2qye%2Cofvx17m%2Cofw0njv%2Cofy0sj8%2Cofzngo5%2Cog1g5gp%2Cog1gnrx%2Cog1gxhh%2Cog1i6qq%2Cog1kfol%2Cog1loe1%2Cog1m33n%2Cog2f092%2Cog2frdg%2Cog2gmjv%2Cog2jkud%2Cog2kvsk%2Cog2lmry%2Cog2m3he",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=og2mrk6%2Cog3mes2%2Cog3qd39%2Cog3rn0y%2Cog3rvaz%2Cog3rxa8%2Cog3rysw%2Cog3s55x%2Cog3tisc%2Cog3ucnt%2Cog3uq6a%2Cog3uy7o%2Cog3x009%2Cog4065w%2Cog40jwg%2Cog40tlw%2Cog40w5o%2Cog42e8q%2Cog44keu%2Cog470rj%2Cog47yz9%2Cog4806l%2Cog48n4x%2Cog4a19a%2Cog4br4x%2Cog4foep%2Cog4ivpz%2Cog4jc6z%2Cog4jnkw%2Cog4jtns%2Cog4k2wa%2Cog4k4zq%2Cog4kf92%2Cog4kv65%2Cog4ldbf%2Cog4ly0n%2Cog4m8mt%2Cog4og3r%2Cog4qrdi%2Cog4qyhr%2Cog4sfnb%2Cog4tbag%2Cog502wm%2Cog5je4r%2Cog5qlft%2Cog5sff3%2Cog5stqi%2Cog600mm%2Cog6g4v9%2Cog6p4mp%2Cog6qv6x%2Cog812cm%2Cog81g9h%2Cog8280o%2Cog8mq10",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=og8q97x%2Cog90km0%2Cog9nxw8%2Cog9z67n%2Coga2965%2Cogai2y7%2Cogartff%2Cogarwgy%2Cogasl3k%2Cogasv5m%2Cogavdys%2Cogbdunu%2Cogbiwc7%2Cogcblcs%2Cogcdt27%2Cogcmjjr%2Cogcomip%2Cogcxxme%2Cogekwfj%2Cogemmke%2Cogerbzt%2Cogf2g09%2Cogf4jmg%2Cogf796b%2Cogf9it3%2Cogf9xcp%2Cogfa3hx%2Cogfeiah%2Cogh88rj%2Coghfjms%2Coghoe6w%2Cogikaih%2Coginro1%2Cogjj6vj%2Cogjry0e%2Cogkv90b%2Cogkvkby%2Cogkxg0c%2Cogle0yz%2Cogm0nap%2Cogm4kre%2Cogm904i%2Cogm9zly%2Cogmii2s%2Cognenmm%2Cognybfc%2Cogo0p7s%2Cogo1vhl%2Cogo34yh%2Cogo81u5%2Cogo8m9u%2Cogohwko%2Cogpd8ow%2Cogpdd0i%2Cogpf1l6",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ogpf3rr%2Cogpiahq%2Cogpktf6%2Cogpl8e5%2Cogpr0nb%2Cogpuoay%2Cogpwgf4%2Cogq06r4%2Cogq1jr0%2Cogq47ev%2Cogq4h2q%2Cogq7o9h%2Cogqbhwm%2Cogqco2q%2Cogqculx%2Cogqd8hp%2Cogqetns%2Cogqfynv%2Cogqg3sr%2Cogqgzqy%2Cogqhbya%2Cogqj6y1%2Cogqjo49%2Cogqm90c%2Cogqoapu%2Cogqz8sk%2Cogr26dl%2Cogr636f%2Cogr6kve%2Cogr6odq%2Cogr6r0g%2Cogr6tei%2Cogr7ius%2Cogr9sj3%2Cogrdaqg%2Cogrewq2%2Cogrhhv8%2Cogrzt8k%2Cogs1ebw%2Cogs2sfb%2Cogs7fja%2Cogsb1kh%2Cogsmn7d%2Cogtzg5z%2Coguiier%2Coguipx4%2Coguq7a4%2Coguqnxg%2Cogv1c47%2Cogv2kf3%2Cogybzy0%2Cogyxjlg%2Cogz21xf%2Cogz2v3o%2Cogz2yfj",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ogzhmd0%2Cogzp1jb%2Coh0fw3l%2Coh0ktkc%2Coh0ozyh%2Coh13s4d%2Coh19njf%2Coh1arip%2Coh1ir5b%2Coh1nour%2Coh1p05u%2Coh1wof3%2Coh1z7cc%2Coh20t5y%2Coh27x5z%2Coh2ctzl%2Coh2dqf5%2Coh2dz55%2Coh2k1el%2Coh2l2yx%2Coh2q97d%2Coh2rgn0%2Coh30h3a%2Coh49pwy%2Coh5gpln%2Coh5i7z8%2Coh5sqyz%2Coh6vw2z%2Coh6zbge%2Coh783wi%2Coh7k4lj%2Coh7r313%2Cohanaye%2Cohapr81%2Cohar2rf%2Cohbvlqu%2Cohcf612%2Cohckuzo%2Cohd5pmy%2Cohdviux%2Cohdx39p%2Coheey8w%2Cohef9yf%2Cohefhfa%2Cohel2mp%2Coheyv33%2Cohf1d54%2Cohf1fo0%2Cohf2ert%2Cohf3ft5%2Cohf6xni%2Cohf7fdk%2Cohf7whd%2Cohf9ciq%2Cohffrie",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ohftheq%2Cohfwwcm%2Cohhh90p%2Cohj4az5%2Cohj71f3%2Cohj92g9%2Cohjo2rx%2Cohjow1t%2Cohjoxnm%2Cohjwoe3%2Cohjydam%2Cohk7tpl%2Cohkeotq%2Cohkpmiz%2Cohksevf%2Cohksst9%2Cohl1b5u%2Cohl30zw%2Cohl34m0%2Cohl53ks%2Cohlic6l%2Cohnipno%2Coho0r42%2Cohoxh69%2Cohpxi1f%2Cohqmghe%2Cohqtrcg%2Cohqyv73%2Cohr05kg%2Cohrfsf3%2Cohrrdod%2Cohruo0h%2Cohrvk76%2Cohrvq6a%2Cohrw23b%2Cohsfu5a%2Coht79dy%2Cohtvlzs%2Cohu2opk%2Cohumdrr%2Cohuv8kj%2Cohvbpi1%2Cohvpl13%2Cohvq662%2Cohvunf2%2Cohwpj2x%2Cohwu1c5%2Cohy2vnp%2Cohyhugw%2Cohz16xo%2Cohz1qw8%2Cohzx0to%2Cohzyase%2Coi1a28d%2Coi1gf3j",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oi35i4p%2Coi3roxw%2Coi4e4ph%2Coi4ya7u%2Coi51n8z%2Coi5562d%2Coi5v7gv%2Coi5vf25%2Coi5ww9n%2Coi6asud%2Coi6ez27%2Coi6gem4%2Coi6l9ia%2Coi6m9zb%2Coi6mn3a%2Coi74a89%2Coi7akti%2Coi7em3g%2Coi7fzq6%2Coi7muv2%2Coi7qks6%2Coi7sam8%2Coi7ssqh%2Coi7t59r%2Coi7tefm%2Coi7tore%2Coi7wqw2%2Coi854n3%2Coi87vgd%2Coi88zr8%2Coi8f832%2Coi8h8uu%2Coi8hosa%2Coi8hq6y%2Coi94xzl%2Coi9b9oe%2Coi9k0r0%2Coi9lz6c%2Coi9wf7t%2Coi9zfrj%2Coiakvwg%2Coias0i8%2Coiav9ky%2Coiay3fd%2Coiay9xe%2Coiayh6f%2Coibb8g0%2Coibbbux%2Coibgivy%2Coibh90t%2Coic3fc9%2Coicniua%2Coidbgxq%2Coif44is%2Coifh8xb",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oifyc5e%2Coig1dcb%2Coig1jq0%2Coig3fqx%2Coihqunq%2Coihrn6j%2Coihtn0h%2Coihul5z%2Coihvtha%2Coihw0rc%2Coijduap%2Coijwk8t%2Coijz9jh%2Coikvs1j%2Coiqeu0w%2Coiqfe6h%2Coiqfkb9%2Coiqfwse%2Coiqhe4o%2Coircbj5%2Cois5do7%2Coisgcja%2Coitmgam%2Coiuyks8%2Coiwh9eo%2Coiwie72%2Coizh6k6%2Coizjt5r%2Coizl0q6%2Coizl7ok%2Coj1af57%2Coj3lqqd%2Coj3zw0c%2Coj7v55r",
+          "returned": 34
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=odpui6g%2Coet6edl%2Cogartff%2Cogqoapu%2Codm7p38&size=5",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=odpui6g%2Coet6edl%2Cogartff%2Cogqoapu%2Codm7p38&size=5",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    },
+    {
+      "subreddit": "OwlbearRodeo",
+      "month_utc": "2026-05",
+      "kind": "comments",
+      "epoch": [
+        1777593600,
+        1780272000
+      ],
+      "prior_source_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-annual-complete.json",
+      "prior_total": 413,
+      "native_id_count": 413,
+      "native_unavailable": [
+        "ol8l4xf",
+        "olaz0y5",
+        "onygups",
+        "oozbyhr"
+      ],
+      "alternate_recovered_ids": [],
+      "unresolved": [
+        "ol8l4xf",
+        "olaz0y5",
+        "onygups",
+        "oozbyhr"
+      ],
+      "controls": [
+        "oja030n"
+      ],
+      "checks": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=oja030n%2Cojamm8v%2Cojbddqx%2Cojbdres%2Cojbdw35%2Cojbfx32%2Cojbfy0j%2Cojbfzku%2Cojbnuaq%2Cojbqnnb%2Cojbqtxp%2Cojbskhf%2Cojcsfee%2Cojcsyhb%2Cojctcch%2Cojcty74%2Cojcv6ia%2Cojcw1ju%2Cojee0jd%2Cojevjh0%2Cojfe10w%2Cojjmriu%2Cojjn1m6%2Cojjo0e8%2Cojjo9a7%2Cojjobkn%2Cojjp8o4%2Cojltmte%2Cojmzbml%2Cojn5jud%2Cojpa1xf%2Cojpcdlg%2Cojpfazk%2Cojq5zkp%2Cojs2jss%2Cojs3w1e%2Cojs53xu%2Cojs5oub%2Cojticj0%2Cojvm1tw%2Cojw3vdg%2Cojx7562%2Cok66ffy%2Cok975bm%2Cok99755%2Cokajaod%2Cokakt70%2Cokbxepa%2Cokdbxp8%2Cokej21h%2Cokej6hj%2Cokek0tk%2Cokekw8d%2Cokemw5q%2Cokfl2wv",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=okfq88l%2Cokfqt0n%2Cokft988%2Cokftyra%2Cokfus7c%2Cokfyk1o%2Cokfzuez%2Cokg0rpl%2Cokg0y1g%2Cokg3sde%2Cokg4iwf%2Cokg4ogn%2Cokg4pgx%2Cokg4w6l%2Cokg54r0%2Cokg6at6%2Cokg6ljt%2Cokg6omj%2Cokg79yn%2Cokg7lvq%2Cokg7wna%2Cokg820u%2Cokg88ep%2Cokg8htu%2Cokg8z6m%2Cokg9dy4%2Cokg9fdq%2Cokgbon8%2Cokgcnye%2Cokgd5tl%2Cokgfmxn%2Cokghbc7%2Cokghlxq%2Cokgi1x2%2Cokgi3ml%2Cokgkqvf%2Cokglw84%2Cokgm7yq%2Cokgozms%2Cokgpgi4%2Cokgrdw5%2Cokgrlfn%2Cokgsys8%2Cokgu53h%2Cokgujhd%2Cokgx5ma%2Cokh9p3f%2Cokhlfo5%2Cokhvta4%2Coki0s8o%2Coki57ij%2Cokill49%2Cokimh8l%2Cokitnav%2Cokjr9ur",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=okk1sqb%2Cokk22sd%2Cokkzrgh%2Cokl4tc6%2Cokl6toe%2Cokl7wi7%2Coklcijo%2Cokm37f9%2Cokmcy90%2Cokmtulx%2Cokmvqc9%2Cokoly5v%2Cokon54f%2Cokp0yfu%2Cokpdkfl%2Cokq1lip%2Cokq2z6h%2Cokq4q8d%2Cokqi6ix%2Cokqllri%2Cokrnk6y%2Coksf3k3%2Coksf5d3%2Coksf8f8%2Coktpant%2Cokugwav%2Cokvfs0x%2Cokxib32%2Cokxiisz%2Cokxnhyk%2Cokz7p5a%2Col0dcbc%2Col0e9s1%2Col0ffj1%2Col0sfke%2Col0szas%2Col0xdjt%2Col0y0qt%2Col0yr33%2Col15k93%2Col19vwn%2Col1e304%2Col1qn0e%2Col1spdo%2Col23qe1%2Col246sx%2Col24qgd%2Col2ejdh%2Col2ewb9%2Col2fiq3%2Col2hwtb%2Col2j6mx%2Col2tjrn%2Col42fic%2Col4g9g0",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ol4jstc%2Col8l42u%2Col8l4xf%2Col8pqgw%2Col8rccf%2Col8s17o%2Col8sbyo%2Col8shgu%2Col8t7p6%2Col8tqfw%2Col8truh%2Col8tytn%2Col8tzwv%2Col8up3x%2Col8z32k%2Col9b3mo%2Col9b5o1%2Col9fy2j%2Col9v7g8%2Col9vra5%2Colaaon6%2Colayqvc%2Colaz0y5%2Colb0inv%2Colb1qvp%2Colb4nvq%2Colbb2qm%2Colbbf68%2Colbd131%2Colbdxxu%2Colbee5f%2Colc0228%2Colc1ecq%2Colc374u%2Colc4xni%2Colcco1d%2Coldirzs%2Coldps0q%2Coldxpeh%2Cole5kl3%2Coleabd2%2Coleod89%2Colfldrd%2Colfn5wj%2Colgyzg0%2Colhqet8%2Coli0aqx%2Coli2hg0%2Coli2ybf%2Colif2sb%2Coligk21%2Colim1ls%2Coliora2%2Coliq4lc%2Coljrndc",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=olk11ab%2Collyncq%2Colo3ram%2Colp9drn%2Colpbog3%2Colswdgf%2Colsyuch%2Colthtun%2Colu6sdj%2Colu72k7%2Colwgpxi%2Colwgr14%2Colwlxi9%2Colwpa9u%2Colx8l4l%2Colxxiwp%2Colynltr%2Colyuh1k%2Colyuwl8%2Colzwgz0%2Com1hc5q%2Com2y5d2%2Com3x9hq%2Com41mum%2Com4xe1t%2Com5a5lr%2Com5b3ie%2Combxy7v%2Comc8xb7%2Comh99ir%2Comhpggh%2Comhphbg%2Comhqkgs%2Comhsuw8%2Comk65so%2Comk876x%2Comk88x3%2Comk8975%2Comk8amo%2Comk8c7m%2Comk8klk%2Comk8ysn%2Comk93xn%2Comk9byd%2Comk9ep3%2Comkmlqv%2Coml2crb%2Coml2hkf%2Comljg6i%2Comljwji%2Comlutm6%2Comluwwy%2Comlvjx7%2Commw365%2Commwo1e",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=omo2sah%2Como3g2d%2Como3q3b%2Comp4xx1%2Comscqcb%2Comsm8a3%2Comtchnx%2Comzedl2%2Comzq2fg%2Con1mxw4%2Con2t97g%2Con2xf07%2Con36iyu%2Con3d7wu%2Con43zs6%2Con46if2%2Con46tbx%2Con479xa%2Con52k6q%2Con60qtl%2Con61bxz%2Con6m9a8%2Con6malh%2Con6sdvw%2Con7d0t6%2Con7d9og%2Con7o1ga%2Con7o6pr%2Con7oaa3%2Con7oemn%2Con7osvm%2Con7p0c3%2Con7p3nd%2Con7pqa2%2Con7pxox%2Con7q93n%2Con85tph%2Con96j3i%2Con9c63y%2Con9g6pb%2Con9qhrm%2Con9rfco%2Conbgrs6%2Conbt4cn%2Conbttll%2Conbul4f%2Conbwp6u%2Conc7kat%2Conc7tgh%2Concsldf%2Conctlbi%2Concwl5g%2Concxvh9%2Concy5cq%2Cond0kjt",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ond1x6w%2Cond9iu4%2Condc2wa%2Condc84c%2Condd8wj%2Condji2j%2Condjwkg%2Condr4f6%2Condw3to%2Cone3r7u%2Cone3xzi%2Cone7pen%2Cone86tp%2Conegkfz%2Conegmi7%2Conf2d5c%2Confhe3d%2Confndq1%2Congknh5%2Congmn81%2Conh5oou%2Conhsdjc%2Conhv8ei%2Conhx8cv%2Coniy4a6%2Conjupfj%2Conjyv2i%2Conlabio%2Conm3puh%2Conmkxo2%2Connaqie%2Conomfo5%2Conozcjr%2Conpd4dp%2Conpj608%2Conq6t4q%2Conrn0tf%2Conrn6bt%2Conrp42k%2Conrsf9l%2Conrslv3%2Conrsqcs%2Conrtm6c%2Cons8hfh%2Cons9k3s%2Consb8mo%2Consctpq%2Consismf%2Cont3vsv%2Conuqgli%2Convanbc%2Conxj2zb%2Conxljan%2Conxv1ql%2Conxv851",
+          "returned": 55
+        },
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ony5z6w%2Conybghq%2Conybjun%2Conybluu%2Conycyvr%2Conye0up%2Conyedhg%2Conyfh2k%2Conyg7s1%2Conygups%2Conyirux%2Conyoh22%2Coo28hlh%2Coo28q8h%2Coo3gdpe%2Coo4l55j%2Cooa1xp8%2Coobqyvp%2Cooceim0%2Cooeevyz%2Cooi2x0x%2Cooi3knj%2Cookwmv5%2Coou5i22%2Coouyskt%2Coov29o5%2Coozbliz%2Coozbyhr",
+          "returned": 28
+        },
+        {
+          "url": "https://api.pullpush.io/reddit/search/comment/?ids=ol8l4xf%2Colaz0y5%2Conygups%2Coozbyhr%2Coja030n&size=5",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        },
+        {
+          "url": "https://api.pullpush.io/comment?ids=ol8l4xf%2Colaz0y5%2Conygups%2Coozbyhr%2Coja030n&size=5",
+          "error": "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're",
+          "matched_ids": []
+        }
+      ],
+      "recovered_review": []
+    }
+  ],
+  "rank_pending": null,
+  "selection": "Previously enumerated priority cells with residual source bodies. Alternate-source readback uses stable identifiers and known-good controls. Chronological research cursors were preserved."
+}
