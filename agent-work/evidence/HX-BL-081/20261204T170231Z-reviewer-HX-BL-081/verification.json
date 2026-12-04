@@ -1,0 +1,60 @@
+{
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "head_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+  "tree_sha": "e221255ea0003ffb72282b64ef072b30c2c39b4d",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47377226620",
+  "checks": "success",
+  "local": {
+    "node": {
+      "passed": 15
+    },
+    "browser": {
+      "preview": "passed",
+      "worker_with_sqlite_and_drizzle": "passed",
+      "linked_guests": 2
+    }
+  },
+  "independent": {
+    "node": {
+      "passed": 21
+    },
+    "browser": {
+      "unplaced_role_controls": true,
+      "pre_start_manual_show": true,
+      "candidate_and_guest_rejected": true,
+      "land_start_two_guests": true,
+      "water_relocation_desktop_mobile": true,
+      "cancel_keeps_route": true,
+      "stale_and_missing_rejected": true,
+      "regular_playback_all_steps": true,
+      "reduced_motion": true,
+      "reopen_without_replay": true,
+      "visibility_interruption_skips_both_guests": true
+    }
+  },
+  "issue": {
+    "id": "POS-AC04-RV1",
+    "expected": "Оба подключённых гостя видят 0,1 → 1,1 → 1,0. Изменение ручной видимости применяется ко всем последующим кадрам.",
+    "actual": "Если после подтверждения маршрута скрыть другой гекс до опроса гостей, оба показывают 1,0 без промежуточного кадра. Контроль без скрытия проходит.",
+    "repro": {
+      "fixture": "test/fixtures/classic-six-regions-seed42.json",
+      "start": "0,1",
+      "steps": [
+        0,
+        2
+      ],
+      "hide": "hex:4,-2",
+      "capture": "отложить опрос двух подключённых игроков до записи новой ревизии; сравнить data-vtt-playback-position"
+    },
+    "root_cause": "set-object-visibility/set-poi-fields меняют ревизию, но оставляют прежний throughRevision. Путь теряется между подтверждением и очередным опросом. Сохранение записи пути должно учитывать последнее разрешённое представление во время воспроизведения."
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T170231Z-reviewer-HX-BL-081/score-assessment.json",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-081/8ddce8c/desktop-unplaced.jpg",
+    "agent-work/evidence/HX-BL-081/8ddce8c/mobile-unplaced.jpg"
+  ],
+  "review_status": "revision_required"
+}
