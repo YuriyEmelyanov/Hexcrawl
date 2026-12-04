@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T16:41:15Z",
+  "updated_at": "2026-12-04T16:44:55Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4221,7 +4221,7 @@
     {
       "task_id": "HX-BL-075",
       "title": "Выборочная перегенерация с закреплением объектов и слоёв в Classic",
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "Запрос владельца после приёмки S03-C02, 22.11.2026"
@@ -4288,7 +4288,7 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-04T16:27:13Z",
+      "updated_at": "2026-12-04T16:44:55Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md",
       "latest_analyst_reserve": {
         "result_ref": "agent-work/results/2026-12-03T163554Z-analyst-reserve-HX075-road-reroll.json",
@@ -4302,19 +4302,19 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "checkpoint_awaiting_ci",
+      "execution_state": "awaiting_shared_private_stand_slot",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "reviewer",
+      "next_role": "programmer",
       "next_role_after_gate": "business_analyst",
-      "next_step": "После успешного Check проверить a635ab4 по NAME-F1 и повторить переброс standalone lake:55 на сохранённых картах. Сверить ровно одну команду, Undo/Redo и отсутствие команды у объекта Mythic.",
+      "next_step": "Поставить a635ab4 в очередь личной приёмки после PR №533 на общем приватном стенде. Сценарий: в Classic выбрать поселение, реку, регион или озеро, нажать «Перебросить имя», проверить отмену и повтор. Публикацию согласовать отдельно.",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T162435Z-programmer-HX-BL-075-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T164154Z-reviewer-HX-BL-075-shared-stand.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-075-point-name-reroll-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-075/RER-NAME/round-001.json",
@@ -4324,7 +4324,7 @@
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX075-river-reach.json",
       "reserve_evidence_ref": "agent-work/evidence/HX-BL-075/2026-12-03-river-reroll-anchors-reserve.json",
       "reserve_last_result_ref": "agent-work/results/20261204T100212Z-analyst-reserve-HX075-empty-hex.json",
-      "last_result_ref": "agent-work/results/20261204T162435Z-programmer-HX-BL-075.json",
+      "last_result_ref": "agent-work/results/20261204T164154Z-reviewer-HX-BL-075.json",
       "open_question_ids": [],
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
       "final_spec_ref": "agent-work/specs/HX-BL-075-classic-generated-names-F1.md",
@@ -4344,13 +4344,19 @@
         "agent-work/evidence/HX-BL-075/a635ab4/mobile-lake.jpg"
       ],
       "review_ready": false,
-      "review_status": "awaiting_ci",
+      "review_status": "accepted_exact_sha",
       "review_issue_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/verification.json",
       "implementation_completed": true,
-      "reviewed_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/score-assessment.json",
+      "reviewed_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-075/20261204T164154Z-reviewer-HX-BL-075/score-assessment.json",
       "checkpoint_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
-      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-075/a635ab4/verification.json"
+      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-075/a635ab4/verification.json",
+      "acceptance_status": "accepted_exact_sha",
+      "accepted_sha": "a635ab4ea5c0630d604a9433143f403d1b5aaff5",
+      "review_result_ref": "agent-work/evidence/HX-BL-075/20261204T164154Z-reviewer-HX-BL-075/verification.json",
+      "owner_private_acceptance": "queued",
+      "private_stand_order_after_pr": 533,
+      "publication_authorized": false
     },
     {
       "task_id": "HX-BL-077",
