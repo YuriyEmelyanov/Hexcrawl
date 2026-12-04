@@ -1,0 +1,66 @@
+{
+  "status": "revision_required",
+  "pr": 534,
+  "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47361259644",
+  "evidence_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/verification.json",
+  "issue": {
+    "status": "revision_required",
+    "ac": "NAME-F1-AC01",
+    "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+    "fixture_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/off-region-lake.json",
+    "location": "-3,3",
+    "observed": "Импорт Classic валиден и назначает озеру lake:55 пару имён штатным генератором. Карточка показывает имя, кнопки переброса нет.",
+    "expected": "Карточка любого именуемого озера Classic поддерживает переброс, включая самостоятельные озёрные гексы из старого сейва.",
+    "root_cause": "Критерий допуска требует пересечения lakeId с hexes сухопутного региона, хотя генератор штатно читает озёра из всей terrainByHexKey."
+  },
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node toponyms.test.mjs",
+        "added": 2,
+        "changed": 0,
+        "passed": 6,
+        "risk": "Не менять RNG и не брать повтор имени на обоих языках, сохранять авторскую правку в истории."
+      },
+      {
+        "suite": "Browser save-history.smoke.mjs",
+        "added": 0,
+        "changed": 1,
+        "risk": "В Classic исключены владельцы старого королевства."
+      }
+    ],
+    "count_source": "git diff against exact main base; added test() declarations and existing browser smoke scenario."
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/score-assessment.json",
+  "next_step": "Исправить допуск озера Classic, которое существует только в terrainByHexKey вне границ суши. На приложенной карте lake:55 проверить новый RU/EN вариант, Undo и Redo, сохранив ограничения Mythic, Knave и Crows.",
+  "task_id": "HX-BL-075",
+  "role": "reviewer",
+  "run_id": "20261204T161943Z-reviewer-HX-BL-075",
+  "claim_ref": "agent-work/claims/20261204T161943Z-reviewer-HX-BL-075.json",
+  "claim_generation": 2920,
+  "launch_started_at": "2026-12-04T16:03:14Z",
+  "started_at": "2026-12-04T16:19:43Z",
+  "completed_at": "2026-12-04T16:24:07Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T16:19:41Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T16:24:05Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
