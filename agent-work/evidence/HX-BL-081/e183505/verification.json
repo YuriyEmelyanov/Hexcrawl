@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "head_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
+  "previous_head_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "recorded_at": "2026-12-04T08:33:15.689Z",
+  "finding": "HX081-REV-06",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "contract": "Keep the next proposal pending while the current accepted route is presented. Only ordinary confirmation waits. Relocation and cancellation use their existing rules.",
+  "checks": [
+    {
+      "name": "Classic seed 42, Node preview, master and two guests",
+      "result": "passed",
+      "witness": {
+        "first": {
+          "revision": 2,
+          "position": {
+            "q": 1,
+            "r": -1
+          },
+          "route": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            2,
+            2
+          ]
+        },
+        "second": {
+          "revision": 4,
+          "position": {
+            "q": 1,
+            "r": 1
+          },
+          "route": [
+            5,
+            5
+          ]
+        },
+        "secondConfirmBlockedDuringFirst": true,
+        "secondConfirmEnabled": true,
+        "masterBeforeSecondConfirm": {
+          "playback": "1,-1",
+          "position": "1,-1",
+          "point": false,
+          "destination": "current",
+          "duration": "0s"
+        },
+        "expected": [
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "1,0",
+          "1,-1",
+          "1,0",
+          "1,1"
+        ],
+        "results": [
+          {
+            "label": "master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ],
+            "network": []
+          },
+          {
+            "label": "one",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ],
+            "network": [
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 3,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 4,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 5,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 6,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 7,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 8,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 9,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 10,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 11,
+                  "final": true,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": 5
+                }
+              ],
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": true,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                }
+              ]
+            ]
+          },
+          {
+            "label": "two",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ],
+            "network": [
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 3,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 4,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 5,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 6,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 7,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 8,
+                  "final": false,
+                  "pos": "0,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 9,
+                  "final": false,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 10,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 11,
+                  "final": true,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": 5
+                }
+              ],
+              [
+                {
+                  "step": 0,
+                  "final": false,
+                  "pos": "1,-1",
+                  "point": true,
+                  "proposal": null
+                },
+                {
+                  "step": 1,
+                  "final": false,
+                  "pos": "1,0",
+                  "point": false,
+                  "proposal": null
+                },
+                {
+                  "step": 2,
+                  "final": true,
+                  "pos": "1,1",
+                  "point": false,
+                  "proposal": null
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Compiled Sites Worker, mobile inline master, standalone master and two guests",
+      "result": "passed",
+      "witness": {
+        "first": {
+          "position": {
+            "q": 1,
+            "r": -1
+          },
+          "revision": 2,
+          "route": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            3,
+            0,
+            2,
+            2
+          ]
+        },
+        "second": {
+          "position": {
+            "q": 1,
+            "r": 1
+          },
+          "revision": 4,
+          "route": [
+            5,
+            5
+          ]
+        },
+        "whenEnabled": {
+          "playback": [
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "0,1",
+            "1,1",
+            "1,0",
+            "1,-1"
+          ],
+          "enabled": true
+        },
+        "results": [
+          {
+            "label": "embedded-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "standalone-master",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "one",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          },
+          {
+            "label": "two",
+            "steps": [
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "0,1",
+              "1,1",
+              "1,0",
+              "1,-1",
+              "1,0",
+              "1,1"
+            ]
+          }
+        ],
+        "expected": [
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "0,1",
+          "1,1",
+          "1,0",
+          "1,-1",
+          "1,0",
+          "1,1"
+        ]
+      }
+    },
+    {
+      "name": "Node.js 24 targeted VTT tests",
+      "passed": 23,
+      "failed": 0,
+      "result": "passed"
+    },
+    {
+      "name": "TypeScript, Worker build and git diff --check",
+      "result": "passed"
+    },
+    {
+      "name": "Full VTT production HTTPS and map modes",
+      "result": "running"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+    "head_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node VTT party placement",
+    "scenario": "Approval waits while a prior confirmed movement is visible, leaves the next proposal and confirmed position intact, then succeeds with the same revision once playback has finished. The wait appears only in the master view.",
+    "source": "One existing case extended. The 11+2-step browser witness is diagnostic evidence."
+  },
+  "ci": {
+    "id": 47298427364,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47298427364",
+    "status": "in_progress"
+  },
+  "publication_authorized": false
+}
