@@ -50,13 +50,12 @@ try {
   page.on('console', msg => { if (msg.type() === 'error') diagnostic.push(msg.text()); });
   page.on('pageerror', error => errors.push(error.message));
   const dialogMessages = [];
-  let acceptCheckpointLoss=true,riverCheckpointPrompt='';
   page.on('dialog',async d=>{
     dialogMessages.push(d.message());
     const riverWarning=/Будет восстановлено исходное состояние рек|Original river state will be restored|Будет восстановлена вода и берег|The checkpoint water and shore/;
     if(!riverWarning.test(d.message())&&isSmallLakeLossConfirmation(d)){await d.accept();return;}
     assert.match(d.message(),riverWarning);
-    riverCheckpointPrompt=d.message();if(acceptCheckpointLoss)await d.accept();else await d.dismiss();
+    await d.accept();
   });
   await page.addInitScript(() => {
     window.__smokeEvents = [];
@@ -162,12 +161,14 @@ try {
   assert.equal((await snapshot()).map.regions.length, count);
   assert.equal(dialogMessages.length, previousDialogs, 'land reroll never asks for confirmation');
   assert.equal((await snapshot()).map.toponyms.names['region:1'].en, regionName.en);
-  const beforeCheckpointDelete=await snapshot();riverCheckpointPrompt='';acceptCheckpointLoss=false;
+  const beforeCheckpointDelete=await snapshot();
+  const priorDeleteDialogs=dialogMessages.length;
   await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
-  if(riverCheckpointPrompt){
-    assert.match(riverCheckpointPrompt,/Будет восстановлено исходное состояние рек|Будет восстановлена вода и берег/);const afterCancelledDelete=await snapshot();delete afterCancelledDelete.savedAt;delete beforeCheckpointDelete.savedAt;assert.deepEqual(afterCancelledDelete,beforeCheckpointDelete,'cancel checkpoint loss preserves exact map');
-    acceptCheckpointLoss=true;await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
-  }else acceptCheckpointLoss=true; // No retained river/marker loss needs no dialog.
+  assert.equal(dialogMessages.length,priorDeleteDialogs,'ordinary river rollback never asks for confirmation');
+  assert.equal((await snapshot()).map.regions.length, count - 1);
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()),stable(beforeCheckpointDelete),'undo restores the map before deletion');
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
   assert.equal((await snapshot()).map.regions.length, count - 1);
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
@@ -392,6 +393,26 @@ try {
   assert.notDeepEqual(notedCoast.generation, coastAfter.generation, 'coastal reroll still works after a note edit');
   assert.equal(notedCoast.map.gmNotesByHexKey['0,0'], 'Новая заметка на старом берегу');
   await expectDirectCoastalRollback(notedCoast, 'replacing a previous note after reroll needs no confirmation');
+
+  // A subsequent land turn can reshape the coast without a marine checkpoint marker.
+  await importCoast(coastalFixture);
+  await onCoast('2,3').click();
+  const beforeCoastalLand = await snapshot();
+  await selectCoast('coast');
+  await onCoast('-1,8').click();
+  const afterCoastalLand = await snapshot();
+  assert.equal(afterCoastalLand.map.regions.length, beforeCoastalLand.map.regions.length + 1);
+  assert.notDeepEqual(afterCoastalLand.map.seas, beforeCoastalLand.map.seas);
+  const beforeCoastalLandDeleteDialogs = dialogMessages.length;
+  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  assert.equal(dialogMessages.length, beforeCoastalLandDeleteDialogs, 'deleting coastal land needs no confirmation');
+  const deletedCoastalLand = await snapshot();
+  assert.deepEqual(coastalDocument(deletedCoastalLand), coastalDocument(beforeCoastalLand));
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()), stable(afterCoastalLand));
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+  assert.deepEqual(stable(await snapshot()), stable(deletedCoastalLand));
+
   await importCoast(coastAfter);
   assert.deepEqual((await snapshot()).map, coastAfter.map);
   assert.equal(await onCoast('-1,8').getAttribute('data-growth-kind'), 'land');
@@ -475,11 +496,13 @@ try {
     await probe.goto(`http://127.0.0.1:4173/${query}`);
     await probe.locator('.gen-params select').nth(0).selectOption('locality');
     await probe.locator('.gen-params select').nth(3).selectOption('mainland');
+    const profileOutput = query.includes('profile') ? Promise.all([
+      probe.waitForEvent('console', { predicate: msg => msg.text().includes('[PROFILE]') }),
+      probe.waitForEvent('console', { predicate: msg => msg.type() === 'table' })
+    ]) : undefined;
     await probe.locator('polygon.hex.candidate').first().dispatchEvent('click');
-    if (query.includes('profile')) {
-      await probe.waitForTimeout(100);
-      assert.ok(logs.some(log => log.text.includes('[PROFILE]')));
-      assert.ok(logs.some(log => log.type === 'table'));
+    if (profileOutput) {
+      await profileOutput;
       assert.ok(!logs.some(log => log.text.includes('Biome selected')));
     } else {
       assert.ok(logs.some(log => log.type === 'log' && log.text.includes('Biome selected')));

@@ -89,15 +89,26 @@ for(const mode of ['classic','mythic'])test(`AC04 mixed manual content and gener
 for(const mode of ['classic','mythic'])for(const kind of ['programming','constraint'])
 test(`AC05 ${mode}/${kind} rollback with redo and next clean control`,()=>{
  const h=setup(mode);add(h);h.render().setSelectedHex(h.render().regions[0].centerHex);h.render().setSelectedHexBiomeOverride('open_hills');h.render().undoMap();
- const before=save(h),stacks=histories(h);let attempted;
+ const before=save(h),stacks=histories(h);let attempted,detached,acceptedDuringAttempt;
  const restore=kind==='programming'
-  ?h.injectFunction('assignWaterPoiLayer',()=>{
-   attempted=copy(h.render().generationRef.current);
+  ?h.injectFunction('prepareGeneratedRegionDocument',proposal=>{
+   attempted=copy(proposal.generation);
+   acceptedDuringAttempt=copy(h.render().generationRef.current);
+   detached=proposal.generation!==h.render().generationRef.current;
    throw Error('after both streams advanced');
   })
-  :h.injectFunction('getNewRiverLakeReentryViolation',()=>({riverId:1,lakeId:1,vertexKey:'injected'}));
+  :mode==='classic'
+   // Block the shared river-completion boundary in both the region and tract.
+   ?h.injectFunction('completeRegionRiverEnds',()=>({success:false,reason:'injected closed river end'}))
+   :h.injectFunction('getNewRiverLakeReentryViolation',()=>({riverId:1,lakeId:1,vertexKey:'injected'}));
  h.render().generateAt(h.render().candidateHexes[0]);finish(h);restore();
- if(kind==='programming'){assert.ok(attempted);assert.notEqual(attempted.streams.geography,before.generation.streams.geography);assert.notEqual(attempted.streams.poi,before.generation.streams.poi);}
+ if(kind==='programming'){
+  assert.ok(attempted);
+  assert.notEqual(attempted.streams.geography,before.generation.streams.geography);
+  assert.notEqual(attempted.streams.poi,before.generation.streams.poi);
+  assert.equal(detached,true,'proposed region uses detached RNG state');
+  if(mode==='classic') assert.deepEqual(acceptedDuringAttempt,before.generation,'Classic size and map trials must not advance accepted RNG before commit');
+ }
  assert.ok(h.render().generationError);assert.deepEqual(save(h),before);assert.deepEqual(histories(h),stacks);
  const control=setup(mode);add(control);control.render().setSelectedHex(control.render().regions[0].centerHex);control.render().setSelectedHexBiomeOverride('open_hills');control.render().undoMap();
  add(h);add(control);assert.deepEqual(save(h),save(control));
@@ -106,7 +117,13 @@ test(`AC05 ${mode}/${kind} rollback with redo and next clean control`,()=>{
 test('AC05 prepare-regenerate error and successful tract fallback preserve exact stream semantics',()=>{
  const h=setup();add(h);h.render().setSelectedHex(h.render().regions[0].centerHex);h.render().setSelectedHexBiomeOverride('open_hills');h.render().undoMap();
  const before=save(h),stacks=histories(h);
- const restore=h.injectFunction('rollRegionSizeInCategory',()=>{throw Error('prepare regenerate');});regenerate(h);restore();
+ let sizeRolls = 0;
+ const restore=h.injectFunction('rollRegionSizeInCategory',()=>{
+  sizeRolls++;
+  throw Error('prepare regenerate');
+ });
+ try { regenerate(h); } finally { restore(); }
+ assert.equal(sizeRolls,1,'regeneration reached the injected size roll');
  assert.deepEqual(save(h),before);assert.deepEqual(histories(h),stacks);
  const t=setup();const initial=save(t);t.injectFunction('exports.generateConnectedRegionFromAnchor',anchor=>[anchor]);
  t.render().generateAt({q:0,r:0});const event=events(t).at(-1);assert.equal(event.kind,'attempts-exhausted');assert.equal(event.result,'tract');

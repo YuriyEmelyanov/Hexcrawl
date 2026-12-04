@@ -1,10 +1,48 @@
+import {
+  getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
+  hexHasRoadSegment, SECONDARY_POI_KIND_ORDER, assignPoiKindsForRegion
+} from './regionPoi';
+import {
+  areHexesAdjacent, getRoadSegmentKeys, getRoadHexKeys, isLakeHex, isSeaHex,
+  getRoadEndpointHexKeysImpl, getSettledMainRoadLimit
+} from './regionRoadConnections';
+import { createRegionRoadGenerator, getRegionCenterHexKeys } from './regionRoadGeneration';
+import { getNonSolitarySeaHexKeys, mergeAdjacentLakeIds } from './regionWater';
+import {
+  candidateTouchesRoadEndpoint, getConnectedSeaComponent,
+  getRiverSeaHeightViolation, getSeaEdgeKeysFromSeaKeys, getSeaVertexKeysFromSeaKeys,
+  hexTouchesLake, seaHexTouchesRiverMouth
+} from './regionShoreline';
+import { chooseRegionCenter, getRegionSizeCategory, regionCenterCandidates } from './regionFootprint';
+export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
+import { createRegionTrialProgress } from './regionTrials';
+import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionConstructionProposal } from './regionConstruction';
+import { createClassicRegionRules } from './classicRegionRules';
+import { actualHexKeys, assignWaterPoiLayer, getRegionByHexKey, missingNoteHexKeys,
+  type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
+  type PoiKind, type WaterPoiKind,
+  type RegionHeightLevel, type AutomaticBiomeId, type BiomeId, type Region,
+  type RiverStartMode, type RiverSector, type River, type RoadKind, type RoadSegment,
+  type Road, type RiverCrossing, type RiverVertex,
+  type HexTerrainData, normalizeRoadSegmentKey, randomInt, randomFrom,
+  type MapSnapshot, getToponymEntities, getHexCornerPoints, getRiverEdgeKey,
+  getRiverSectorFullnessByEdge, getRiverFallbackFullness, getNextLakeIdFromTerrain, edgeKey,
+  getWaterPoiKindPool, getSharedHexEdgeVertexKeys, shuffleArray,
+  getRiverCrossingFullnessByEdge, getRiverCrossingKey, reconcileRiverCrossings, cloneRoads
+} from './regionDocument';
+import {
+  classicRegionAnchorRejection, getSeaHexKeys, getCandidateHexes as getCandidateHexesImpl, findFillableEnclosedEmptyAreas as scanRegionEnclosures,
+  getFrontierCandidateHexes as regionGrowthFrontier, getHexNeighbors, growConnectedRegion,
+  growFallbackTract, getGrowthCandidate, weightedPickCandidate, hexDistance, hexKey, isSameHex, NEIGHBOR_DIRECTIONS, parseHexKey, START_HEX, type AxialHex
+} from './regionGrowth';
+export { getGrowthCandidate, getHexNeighbors, weightedPickCandidate } from './regionGrowth';
 import { automaticCrowsEnvironment, CROWS_ENVIRONMENTS, CROWS_ENVIRONMENT_ORDER, validCrowsEnvironmentByHex, type CrowsEnvironment, type CrowsEnvironmentByHex } from './crowsEnvironment';
 import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSettlementKind, isCrowsStructureSite, rebindCrowsSettlements, rollCrowsPoint, starterCrowsSettlement, validCrowsSettlements, villageBeaconRadius, type CrowsSettlement, type CrowsSettlements } from './crowsSettlements';
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
-import {assignDiscovery, type DiscoveryMap} from './poiDiscovery';
+import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
 import {ends, roundedRoutes, svgPoints} from './routeBends';
@@ -37,7 +75,7 @@ import {prepareRegionGeometry,prepareRegionPoiIdentity,RegionEditError,type Regi
 import { nextRegionId, prepareRegionSplits, regionNumber, type SplitRegionNumber } from './regionSplit';
 import {prepareEditedRiverCrossings,validateEditedRiverDeltas,knownRiverEdgeFullness,manualDeltaMaximum} from './manualRiverDependencies';
 import {buildManualRiverNetwork,solveManualRiverPath, type RiverEditingGeometry} from './manualRiverGeometry';
-import {prepareRiverEdit,validateEditedRiverNetwork,rebuildRiverWaterSectors,rebuildRiverRegionSectors,validateRegionRiverHeights,resolveRiverFeatureEdits,type RiverEdit,type FeatureEdit,emptyRiverFeatures, migrateRiverEditing, validateRiverCounter, validateRiverFeatures, reserveGeneratedRiverIds, type RiverFeatures, type FeatureEligibility, type RiverEditContext, type EditableRiver} from './manualRivers';
+import {reserveGeneratedRiverIds,prepareRiverEdit,validateEditedRiverNetwork,rebuildRiverWaterSectors,rebuildRiverRegionSectors,validateRegionRiverHeights,resolveRiverFeatureEdits,type RiverEdit,type FeatureEdit,emptyRiverFeatures, migrateRiverEditing, validateRiverCounter, validateRiverFeatures, type RiverFeatures, type FeatureEligibility, type RiverEditContext, type EditableRiver} from './manualRivers';
 import {emptyTags,findTag,ownerKey,tagKey,rollTag,editTag,validateTags,TagCapacityError,type TagState,type TagOwner} from './tags/engine';
 import {mythicDefinitions,tagOwners,tagPolicy,reconcileTags,fillMythicTags} from './tags/mythic';
 import {localizedTagText} from './tags/tagPresentation';
@@ -62,13 +100,15 @@ import { MANUAL_BIOMES, manualBiome, type ManualBiomeId } from './rendering/manu
 import { WATER_PALETTE } from './rendering/terrainStyle';
 import { validateKingdomLayers } from './modes/persistence';
 import { findKingdomOrigin, kingdomHexes, kingdomKeys, connectionPath, distance, type Kingdom, type GenerationMode } from './modes/kingdoms';
-import { modeRegionSize } from './modes/regionSize';
-import { MYTHIC_POI, mythicPoiChoices, initialMythicPoints, allocateKingdomPoi, type MythicPoi } from './modes/pointsOfInterest';
+import { modeRegionSize, REGION_SIZE_CATEGORY_RANGES, rollRegionSizeInCategory } from './modes/regionSize';
+import { MYTHIC_POI, mythicPoiChoices, allocateKingdomPoi, type MythicPoi } from './modes/pointsOfInterest';
 import { createObstacles, pairKey, type Obstacle } from './modes/obstacles';
 import {prepareObstacleEdit,migrateLegacyObstacles,normalizeObstacleCounter,type ObstacleEdit,type EditableObstacle} from './manualObstacles';
 import { kingdomBoundary } from './modes/kingdomBoundaries';
-import { createGenerationLogger, MAX_REGION_ATTEMPTS, type GenerationEvent } from './generationDiagnostics';
-import { solveRiverNetwork, validateRiverNetwork, minimumLakeHexes, isFullness, type RiverNetwork as ModelNetwork, type RiverEdge as ModelEdge, type SolveResult as ModelSolveResult } from './riverModel/core';
+import { createGenerationLogger, type GenerationEvent } from './generationDiagnostics';
+import { solveRiverNetwork, validateRiverNetwork, minimumLakeHexes, isFullness } from './riverModel/core';
+import { buildRegionRiverNetwork } from './riverModel/generation';
+import { completeRegionRiverEnds } from './riverModel/regionCompletion';
 import { type ReactNode, type ChangeEvent, type CSSProperties, type KeyboardEvent, type MouseEvent, type WheelEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getOutgoingConnectorFullnessFromEndpoint,
@@ -106,6 +146,9 @@ function __profiled<T extends (...args: any[]) => any>(name: string, fn: T): T {
     }
   }) as T;
 }
+const regionRoadGenerator = createRegionRoadGenerator(generationLog, __profiled);
+const { generateRoadsForRegion, ensureRoadAdjacentTractPoiAndTrail } = regionRoadGenerator;
+
 function __profileHit(name: string) {
   if (!__PROFILE_ENABLED) return;
   const entry = __profileStats.get(name) ?? { calls: 0, totalMs: 0 };
@@ -149,122 +192,7 @@ function trackGoal(goal: string): void {
   }
 }
 
-type AxialHex = {
-  q: number;
-  r: number;
-};
-
-type RiverSlopeDirection = 'E' | 'NE' | 'NW' | 'W' | 'SW' | 'SE';
-
-type RiverSlopeInfo = {
-  radius: number;
-  edgeCount: number;
-  totalContribution: number;
-  vector: { x: number; y: number };
-  strength: number;
-  confidence: number;
-  direction: RiverSlopeDirection | 'none';
-  directionScores: Record<RiverSlopeDirection, number>;
-};
-
 type HexType = 'region' | 'candidate' | 'center';
-
-type BiomeLandType = 'settled' | 'wild';
-type CentralPoiKind = 'natural_place'|'structure'|'dungeon'|MythicPoi | 'capital' | 'city' | 'town' | 'village' | 'lair' | 'ruins' | 'cursed_place' | 'holy_place';
-type SettlementPoiKind = Extract<CentralPoiKind, 'capital' | 'city' | 'town' | 'village'>;
-type SecondaryPoiKind =
-  | 'natural_place'
-  | 'structure'
-  | 'dungeon'
-  | 'camp'
-  | 'castle'
-  | 'pasture'
-  | 'cave'
-  | 'graveyard'
-  | 'fort'
-  | 'hut'
-  | 'mine'
-  | 'obelisk'
-  | 'ruins'
-  | 'holy_place'
-  | 'cursed_place'
-  | 'lair'
-  | 'tavern'
-  | 'tower'
-  | 'portal'
-  | 'mill'
-  | 'monastery'
-  | 'farm'
-  | 'statue'
-  | 'stronghold'
-  | 'brewery'
-  | 'distillery'
-  | 'sawmill'
-  | 'stone_quarry'
-  | 'apiary'
-  | 'quarry';
-type PoiKind = MythicPoi | SettlementPoiKind | SecondaryPoiKind;
-type WaterPoiKind = 'whirlpool' | 'underwater_ruins' | 'lair' | 'rocks' | 'underwater_cave' | 'shipwreck';
-type RegionHeightLevel = 1 | 2 | 3;
-
-type AutomaticBiomeId =
-  | 'plain_deciduous_forest'
-  | 'plain_mixed_forest'
-  | 'plain_coniferous_forest'
-  | 'deciduous_forested_hills'
-  | 'mixed_forested_hills'
-  | 'coniferous_forested_hills'
-  | 'open_hills'
-  | 'coniferous_mountain_forest'
-  | 'mixed_mountain_forest'
-  | 'deciduous_mountain_forest'
-  | 'mountains'
-  | 'open_plains'
-  | 'swamp_forest'
-  | 'swamp'
-  | 'hilly_woodland'
-  | 'mountain_woodland'
-  | 'deciduous_woodland'
-  | 'mixed_woodland'
-  | 'coniferous_woodland'
-  | 'semi_desert'
-  | 'dead_forest'
-  | 'dead_woodland'
-  | 'dead_forested_hills'
-  | 'dead_mountain_forest';
-
-type BiomeId = AutomaticBiomeId | ManualBiomeId;
-
-type Region = {
-  generationMode?: GenerationMode;
-  kingdomId?: number;
-  woodlandStyle?: WoodlandStyle;
-  suppressCentralPoi?: boolean;
-  id: number;
-  splitNumber?: SplitRegionNumber;
-  hexes: AxialHex[];
-  centerHex: AxialHex;
-  anchorHex: AxialHex;
-  targetSize: number;
-  finalSize: number;
-  sizeCategory: 'tract' | 'locality' | 'small_region' | 'region' | 'large_region' | 'land' | 'vast_land';
-  sizeLabel: 'Урочище' | 'Местность' | 'Малый регион' | 'Регион' | 'Большой регион' | 'Край' | 'Обширный край';
-  biomeLandType: BiomeLandType;
-  heightLevel: RegionHeightLevel;
-  biomeId: BiomeId;
-  biomeLabel: string;
-  biomePrimaryEmoji: string;
-  biomeSecondaryEmojis: string[];
-  biomeEmojiLabel: string;
-  pointsOfInterest: AxialHex[];
-  pointOfInterestKinds?: Record<string, PoiKind>;
-  centralPoiKind?: CentralPoiKind;
-  riverSlope?: RiverSlopeInfo;
-  // Прибрежный ли регион. Необязательное поле — старые сохранения без него
-  // корректно читаются как "не прибрежный".
-  isCoastal?: boolean;
-  isTract?: boolean;
-};
 
 type HexMeta = {
   regionId: number;
@@ -279,37 +207,6 @@ type HexEdge = {
   edgeKey: string;
 };
 
-type RiverSectorReason = 'river_start' | 'river_confluence' | 'lake' | 'region_boundary' | 'split' | 'unknown';
-type RiverStartMode = 'existing river endpoint' | 'red vertex' | 'mountain source';
-
-type RiverSector = {
-  id: string;
-  riverId: number | string;
-  sectorIndex: number;
-  vertexPath: RiverVertex[];
-  edgeKeys: string[];
-  startVertexKey: string;
-  endVertexKey: string;
-  startReason: RiverSectorReason;
-  endReason: Exclude<RiverSectorReason, 'river_start'> | 'river_end';
-  fullness: RiverFullness;
-  assignedRegionId?: number;
-};
-
-type River = {
-  deltaParentRiverId?: number;
-  id: number;
-  regionId: number;
-  vertexPath: RiverVertex[];
-  sectors: RiverSector[];
-  controlPoints?: {
-    startVertex: RiverVertex;
-    middlePurpleVertex?: RiverVertex;
-    endVertex: RiverVertex;
-    startMode: RiverStartMode;
-  };
-};
-
 type RiverConfluence = {
   id: string;
   tributaryRiverId: number;
@@ -322,57 +219,6 @@ type RiverConnectorSplit = {
   upstreamFullness: RiverFullness;
   downstreamFullness: RiverFullness;
 };
-
-type RoadKind = 'road' | 'trail';
-type RoadSegment = { from: AxialHex; to: AxialHex; kind: RoadKind };
-type Road = { id: number; regionId: number; segments: RoadSegment[] };
-type RiverCrossing = {
-  key: string;
-  roadId: number;
-  roadSegmentKey: string;
-  riverId: number;
-  riverEdgeKey: string;
-  kind: RiverCrossingKind;
-};
-type RoadCandidatePath = {
-  basePath: AxialHex[];
-  extendedPath: AxialHex[];
-  targetHex: AxialHex;
-  targetIsPoi: boolean;
-  crossedRiverCount: number;
-  touchedPoiCount: number;
-  touchedPoiKeys: Set<string>;
-};
-
-type WildRoadCandidate = {
-  startRoadId: number;
-  targetRoadId?: number;
-  path: AxialHex[];
-  crossedRiverCount: number;
-  targetKind: 'candidate' | 'road';
-  targetDistanceFromStartRoadCenter: number;
-  startEndpointKey: string;
-  targetEndpointKey: string;
-};
-
-type WildIncomingRoadPairCandidate = {
-  startRoadId: number;
-  targetRoadId: number;
-  path: AxialHex[];
-  crossedRiverCount: number;
-};
-
-type WildCandidateRoadCandidate = {
-  path: AxialHex[];
-  crossedRiverCount: number;
-};
-
-type RiverVertex = {
-  x: number;
-  y: number;
-  key: string;
-};
-
 type LakeVertex = RiverVertex;
 
 type Lake = {
@@ -467,29 +313,17 @@ const WATER_POI_DETAILS: Record<WaterPoiKind, { emoji: string; label: Record<Lan
   underwater_cave: { emoji: '🕳️', label: { ru: 'Подводная пещера', en: 'Underwater cave' } },
   shipwreck: { emoji: '⛵', label: { ru: 'Кораблекрушение', en: 'Shipwreck' } }
 };
-const WATER_POI_KIND_ORDER: WaterPoiKind[] = ['whirlpool', 'underwater_ruins', 'lair', 'rocks', 'underwater_cave', 'shipwreck'];
-const WILD_LAKE_WATER_POI_KIND_ORDER: WaterPoiKind[] = ['whirlpool', 'underwater_ruins', 'lair', 'rocks', 'underwater_cave'];
-const SETTLED_WATER_POI_KIND_ORDER: WaterPoiKind[] = ['underwater_ruins', 'rocks', 'underwater_cave'];
 const POI_EMOJI = '◆';
 const WATER_COLOR = 'var(--water-color)';
 // Море (прибрежные воды) — заметно темнее озёр и рек (BR-006).
 const SEA_HEX_COLOR = '#2b6b9e';
 const SEA_EMOJI = '🌊';
-const SEA_HEIGHT_LEVEL = 0;
 const MOBILE_LAYOUT_QUERY = '(max-width: 900px)';
 const MIN_MAP_SCALE = 0.2;
 const MAX_MAP_SCALE = 6;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const TELEGRAM_URL = 'https://t.me/+npFQfQkVklo5Njky';
 const YOUTUBE_URL = 'https://www.youtube.com/@Hex_Crawl';
-
-
-type HexTerrainOverride = 'lake' | 'sea';
-
-type HexTerrainData = {
-  terrainOverride?: HexTerrainOverride;
-  lakeId?: number;
-};
 
 // Разреженный слой ручных переопределений: отсутствие записи означает,
 // что гекс отображает биом своего региона.
@@ -739,17 +573,8 @@ const BIOMES: Record<BiomeId, Biome> = {
 const FALLBACK_BIOME_ID: BiomeId = 'plain_deciduous_forest';
 const FALLBACK_SETTLED_BIOME_ID: BiomeId = 'open_plains';
 const FALLBACK_WILD_BIOME_ID: BiomeId = 'plain_deciduous_forest';
-const START_HEX: AxialHex = { q: 0, r: 0 };
 const START_PROMPT_HEX_SCALE = 1.45;
 const START_PROMPT_HEX_PADDING = HEX_SIZE * (START_PROMPT_HEX_SCALE - 1);
-const NEIGHBOR_DIRECTIONS: AxialHex[] = [
-  { q: 1, r: 0 },
-  { q: 1, r: -1 },
-  { q: 0, r: -1 },
-  { q: -1, r: 0 },
-  { q: -1, r: 1 },
-  { q: 0, r: 1 }
-];
 const HEX_EDGE_DIRECTIONS: AxialHex[] = [
   { q: 1, r: 0 },
   { q: 0, r: 1 },
@@ -774,47 +599,10 @@ const RIVER_SLOPE_DIRECTIONS = ([
   };
 });
 
-function hexKey(hex: AxialHex): string {
-  return `${hex.q},${hex.r}`;
-}
-
-function parseHexKey(key: string): AxialHex {
-  const [q, r] = key.split(',').map(Number);
-  return { q, r };
-}
-
 function normalizeEdgeKey(hexA: AxialHex, hexB: AxialHex): string {
   const a = hexKey(hexA);
   const b = hexKey(hexB);
   return a < b ? `${a}|${b}` : `${b}|${a}`;
-}
-function areHexesAdjacent(a: AxialHex, b: AxialHex): boolean {
-  return getHexNeighbors(a).some((n) => n.q === b.q && n.r === b.r);
-}
-function normalizeRoadSegmentKey(a: AxialHex, b: AxialHex): string {
-  const keyA = hexKey(a);
-  const keyB = hexKey(b);
-  return keyA < keyB ? `${keyA}|${keyB}` : `${keyB}|${keyA}`;
-}
-function getRoadSegmentKeys(roads: Road[]): Set<string> {
-  const keys = new Set<string>();
-  for (const road of roads) for (const s of road.segments) keys.add(normalizeRoadSegmentKey(s.from, s.to));
-  return keys;
-}
-function getRoadHexKeys(roads: Road[]): Set<string> {
-  const keys = new Set<string>();
-  for (const road of roads) for (const s of road.segments) { keys.add(hexKey(s.from)); keys.add(hexKey(s.to)); }
-  return keys;
-}
-function cloneRoads(roads: Road[]): Road[] {
-  return roads.map((road) => ({
-    ...road,
-    segments: road.segments.map((segment) => ({
-      from: { ...segment.from },
-      to: { ...segment.to },
-      kind: segment.kind
-    }))
-  }));
 }
 function pruneRoadsToRegionHexes(roads: Road[], regions: Region[]): Road[] {
   const regionHexKeys = new Set(regions.flatMap((region) => region.hexes.map(hexKey)));
@@ -825,48 +613,6 @@ function pruneRoadsToRegionHexes(roads: Road[], regions: Region[]): Road[] {
     }))
     .filter((road) => road.segments.length > 0);
 }
-function getRoadEndpoints(road: Road, segmentKind?: RoadKind): AxialHex[] {
-  const deg = new Map<string, { hex: AxialHex; d: number }>();
-  for (const s of road.segments) {
-    if (segmentKind && s.kind !== segmentKind) continue;
-    for (const h of [s.from, s.to]) {
-      const k = hexKey(h);
-      const prev = deg.get(k) ?? { hex: h, d: 0 };
-      prev.d += 1;
-      deg.set(k, prev);
-    }
-  }
-  return Array.from(deg.values()).filter((x) => x.d === 1).map((x) => x.hex);
-}
-function countRoadSegmentsTouchingHex(hex: AxialHex, roads: Road[]): number {
-  const k = hexKey(hex);
-  let count = 0;
-  for (const road of roads) for (const s of road.segments) if (hexKey(s.from) === k || hexKey(s.to) === k) count += 1;
-  return count;
-}
-function isLakeHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'lake';
-}
-function isSeaHex(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'sea';
-}
-// Все ключи гексов-моря из карты terrain-данных.
-function getSeaHexKeys(hexTerrainByKey: Map<string, HexTerrainData>): Set<string> {
-  const keys = new Set<string>();
-  for (const [key, terrain] of hexTerrainByKey) {
-    if (terrain.terrainOverride === 'sea') keys.add(key);
-  }
-  return keys;
-}
-function getSeaHexKeysWithout(
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  landHexes: AxialHex[] = []
-): Set<string> {
-  const seaKeys = getSeaHexKeys(hexTerrainByKey);
-  for (const hex of landHexes) seaKeys.delete(hexKey(hex));
-  return seaKeys;
-}
-
 function removeSeaOverridesForCandidateHexes(
   hexTerrainByKey: Map<string, HexTerrainData>,
   candidateHexes: AxialHex[]
@@ -881,75 +627,6 @@ function removeSeaOverridesForCandidateHexes(
   }
   return next ?? hexTerrainByKey;
 }
-// Морские гексы без единого морского соседа — одиночные артефакты. Реки об них спотыкаются
-// (non_mouth_vertex_sea), хотя по сути такого моря быть не должно. Для проверок реки-vs-море
-// их игнорируем, а на коммите лечим (удаляем). Так старые артефакты не блокируют генерацию.
-function getSolitarySeaHexKeys(seaKeys: Set<string>): Set<string> {
-  const solitary = new Set<string>();
-  for (const key of seaKeys) {
-    if (!getHexNeighbors(parseHexKey(key)).some((neighbor) => seaKeys.has(hexKey(neighbor)))) solitary.add(key);
-  }
-  return solitary;
-}
-function getNonSolitarySeaHexKeys(hexTerrainByKey: Map<string, HexTerrainData>): Set<string> {
-  const seaKeys = getSeaHexKeys(hexTerrainByKey);
-  const solitary = getSolitarySeaHexKeys(seaKeys);
-  if (solitary.size === 0) return seaKeys;
-  const result = new Set<string>();
-  for (const key of seaKeys) if (!solitary.has(key)) result.add(key);
-  return result;
-}
-
-function getSeaAdjacentHexKeys(seaKeys: Set<string>): Set<string> {
-  const result = new Set<string>();
-  for (const seaKey of seaKeys) {
-    for (const neighbor of getHexNeighbors(parseHexKey(seaKey))) result.add(hexKey(neighbor));
-  }
-  return result;
-}
-
-function convertLandlockedSeaComponentsToLakes(
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  regions: Region[],
-  firstLakeId: number
-): { terrainByKey: Map<string, HexTerrainData>; nextLakeId: number } {
-  const seaKeys = getSeaHexKeys(hexTerrainByKey);
-  if (seaKeys.size === 0) return { terrainByKey: hexTerrainByKey, nextLakeId: firstLakeId };
-
-  const landKeys = new Set<string>();
-  for (const region of regions) for (const hex of region.hexes) landKeys.add(hexKey(hex));
-
-  let next: Map<string, HexTerrainData> | null = null;
-  let lakeIdCursor = firstLakeId;
-  for (const component of getConnectedSeaComponents(seaKeys)) {
-    let isFullyEnclosedByLand = true;
-    for (const key of component) {
-      for (const neighbor of getHexNeighbors(parseHexKey(key))) {
-        const neighborKey = hexKey(neighbor);
-        if (component.has(neighborKey)) continue;
-        if (!landKeys.has(neighborKey)) {
-          isFullyEnclosedByLand = false;
-          break;
-        }
-      }
-      if (!isFullyEnclosedByLand) break;
-    }
-
-    if (!isFullyEnclosedByLand) continue;
-    if (!next) next = new Map(hexTerrainByKey);
-    const lakeId = lakeIdCursor;
-    lakeIdCursor += 1;
-    for (const key of component) next.set(key, { terrainOverride: 'lake', lakeId });
-  }
-
-  return { terrainByKey: next ?? hexTerrainByKey, nextLakeId: lakeIdCursor };
-}
-
-function getBoundaryHexes(region: Region): AxialHex[] {
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  return region.hexes.filter((h) => getHexNeighbors(h).some((n) => !regionKeys.has(hexKey(n))));
-}
-
 // Расстояние В ТАЙЛАХ (число гексов) от центра карты по гексовой метрике.
 function hexDistanceFromCenter(hex: AxialHex): number {
   return (Math.abs(hex.q) + Math.abs(hex.q + hex.r) + Math.abs(hex.r)) / 2;
@@ -2039,43 +1716,6 @@ function scopedGeometryBoundary(map:OneMileDocumentMap,state:Detail1State){
  // This outward envelope changes no road/rail width or physical calibration.
  return prepareGeometryRefinementBoundary({...refinementSourceInput(map,state,refinement.riverPlan),widths,lakeInputs:geometryLakeInputs(map,state.grid.origin),roadPaddingMiles:detailSourcePixelToWorld({x:14,y:0}).x},refinement);
 }
-function reconcilePoiMetadata(before: MapSnapshot, after: MapSnapshot, moves: ReadonlyMap<string,string|null> = new Map(), creationMode?: GenerationMode): MapSnapshot {
-  const previous = poiNameLocators(before);
-  const live = poiNameLocators(after);
-  const values: DiscoveryMap = {};
-  const sourceIds: Record<string,string> = {};
-  const moved = new Map([...moves].map(([from,to]) => [to, from]));
-  const regions = new Map(after.regions.map(region => [region.id, region]));
-  for (const owner of live) {
-    const source = moved.get(owner) ?? owner;
-    const identity = previous.has(source) ? before.vttPoiSourceIds?.[source] : undefined;
-    if (identity) sourceIds[owner] = identity;
-    else if (!previous.has(source) && creationMode !== undefined && typeof crypto.randomUUID === 'function') {
-      sourceIds[owner] = crypto.randomUUID();
-    }
-    const existing = source === owner ? after.poiDiscovery?.[owner] : before.poiDiscovery?.[source];
-    if (existing) values[owner] = existing;
-    else if (!previous.has(source)) {
-      const [prefix, id, cell] = owner.split(':');
-      const region = prefix === 'waterPoi' ? undefined : regions.get(Number(id));
-      // Manual edits follow the active profile even inside imported regions.
-      // Other transitions may reconcile places from several region profiles.
-      if (creationMode === 'mythic') continue;
-      if (creationMode === undefined) {
-        const origin = prefix === 'waterPoi' ? after.regions.find(r => r.hexes.some(h => hexKey(h) === id)) : region;
-        if (origin?.generationMode === 'mythic' || (!origin && after.regions.every(r => r.generationMode === 'mythic'))) continue;
-      }
-      const kind = prefix === 'waterPoi' ? 'water:' + after.waterPoiByKey.get(id)
-        : region && hasCentralPoi(region) && hexKey(region.centerHex) === cell ? region.centralPoiKind
-        : region?.pointOfInterestKinds?.[cell];
-      values[owner] = assignDiscovery(kind ?? 'none', after.generation.masterSeed, owner);
-    }
-  }
-  const discovery = after.poiDiscovery || Object.keys(values).length ? {poiDiscovery:values} : {};
-  const identities = after.vttPoiSourceIds || Object.keys(sourceIds).length ? {vttPoiSourceIds:sourceIds} : {};
-  return {...after, ...discovery, ...identities};
-}
-
 function crowsLandPoiKinds(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>) {
   const live = poiNameLocators({ regions: map.regions, waterPoiByKey: new Map() });
   const byId = new Map(map.regions.map(region => [String(region.id), region]));
@@ -2087,10 +1727,6 @@ function crowsLandPoiKinds(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>
     const kind = central ? region.centralPoiKind : region?.pointOfInterestKinds?.[key];
     return waterKindAt(map.hexTerrainByKey, key) === 'land' ? kind : undefined;
   };
-}
-
-function actualHexKeys(map: Pick<MapSnapshot, 'regions' | 'hexTerrainByKey'>) {
-  return new Set([...map.regions.flatMap(region => region.hexes.map(hexKey)),...map.hexTerrainByKey.keys()]);
 }
 
 function retainedCrowsEnvironment(map: MapSnapshot, layer = map.crowsEnvironmentByHex): CrowsEnvironmentByHex | undefined {
@@ -2826,21 +2462,6 @@ function readTextFile(file: File): Promise<string> {
   });
 }
 
-function randomInt(min: number, max: number, rng: RandomStreams = fallbackRandomStreams): number {
-  const lower = Math.ceil(min);
-  const upper = Math.floor(max);
-  return Math.floor(rng.geography() * (upper - lower + 1)) + lower;
-}
-
-function shuffleArray<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T[] {
-  const result = [...values];
-  for (let i = result.length - 1; i > 0; i -= 1) {
-    const j = randomInt(0, i, rng);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
 function getNewRiverFullnessForHeight(heightLevel: RegionHeightLevel): RiverFullness {
   if (heightLevel === 1) return 3;
   if (heightLevel === 2) return 2;
@@ -2932,18 +2553,6 @@ function rotateMapPoint(x: number, y: number, sourceHeight: number): { x: number
   return { x: sourceHeight - y, y: x };
 }
 
-function round3(value: number): number {
-  return Number(value.toFixed(3));
-}
-
-function vertexKey(x: number, y: number): string {
-  return `${round3(x)},${round3(y)}`;
-}
-
-function randomFrom<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T {
-  return values[Math.floor(rng.geography() * values.length)];
-}
-
 
 function assignCentralPoiKindForRegion(biomeLandType: BiomeLandType, sizeCategory: Region['sizeCategory'], rng: RandomStreams = fallbackRandomStreams): CentralPoiKind {
   if (biomeLandType === 'wild') return randomFrom(WILD_CENTRAL_POI_KINDS, poiRandomStreams(rng));
@@ -2959,38 +2568,6 @@ function getCentralPoiEmoji(region: Region): string {
 
 function getCentralPoiLabel(region: Region, language: Language): string {
   return region.centralPoiKind ? CENTRAL_POI_DETAILS[region.centralPoiKind]?.label[language] ?? UI_TEXT[language].centralPoi : UI_TEXT[language].centralPoi;
-}
-
-type CoastalPreference = 'coast' | 'mainland';
-
-// Параметры ручного управления генерацией региона. Любое поле, оставленное
-// пустым (undefined), означает "как раньше" — то есть случайный выбор.
-type GenerationOptions = {
-  mode?: GenerationMode;
-  kingdomId?: number;
-  kingdomArea?: Set<string>;
-  fixedCenter?: AxialHex;
-  forbiddenHexes?: Set<string>;
-  targetSize?: number;
-  landType?: BiomeLandType;
-  biomeId?: BiomeId;
-  coastalPreference?: CoastalPreference;
-  previousToponyms?: ToponymRegistry;
-};
-
-const REGION_SIZE_CATEGORY_RANGES: Record<Region['sizeCategory'], [number, number]> = {
-  tract: [5, 8],
-  locality: [6, 10],
-  small_region: [11, 20],
-  region: [21, 30],
-  large_region: [31, 40],
-  land: [41, 50],
-  vast_land: [51, 60]
-};
-
-function rollRegionSizeInCategory(category: Region['sizeCategory'], rng: RandomStreams = fallbackRandomStreams): number {
-  const [min, max] = REGION_SIZE_CATEGORY_RANGES[category];
-  return randomInt(min, max, rng);
 }
 
 function rollTractTargetSize(rng: RandomStreams = fallbackRandomStreams): number {
@@ -3814,45 +3391,6 @@ function prepareCoastalGrowth(
   return checkedRiverMap(prepareSourceTransition(before, map));
 }
 
-const TRACT_GROWTH_WEIGHT_EXPONENT = 1.5;
-
-// Полный снимок состояния карты до добавления очередного региона.
-// Используется для удаления/перегенерации последнего региона: вместо того
-// чтобы пытаться "откатить" все побочные эффекты генерации рек и дорог
-// (которые могут менять соседние регионы), мы просто восстанавливаем снимок.
-type MapSnapshot = {
-  poiDiscovery?: DiscoveryMap;
-  physicalGrid?:Detail1State;
-  world?: MapWorld;
-  crowsSettlements?: CrowsSettlements;
-  crowsEnvironmentByHex?: CrowsEnvironmentByHex;
-  knave?: KnaveLayer;
-  seas:SeaRecord[];
-  nextSeaId:number;
-  riverFeatures:RiverFeatures;
-  nextRiverId:number;
-  tags?: TagState;
-  editorNames: EditorNames;
-  gmNotesByHexKey: Record<string, string>;
-  vttPoiSourceIds?: Record<string, string>;
-  generation: GenerationState;
-  kingdoms?: Kingdom[];
-  obstacles?: EditableObstacle[];
-  regions: Region[];
-  candidateHexes: AxialHex[];
-  rivers: River[];
-  roads: Road[];
-  crossings: RiverCrossing[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  nextLakeId: number;
-  nextRoadId: number;
-  nextObstacleId: number;
-  waterPoiByKey: Map<string, WaterPoiKind>;
-  biomeOverrideByHexKey: Map<string, BiomeId>;
-  toponyms: ToponymRegistry;
-  toponymSeed: number;
-};
-
 // Kept only for the lifetime of a generation checkpoint, independently of the
 // bounded Undo stack. Manual actions may add history without changing lakes.
 type CoastalTurn = { anchor: AxialHex; result: MapSnapshot };
@@ -3890,32 +3428,6 @@ class NotesLossConflict extends Error {
     super(`Generation removes hexes with notes (${hexKeys.length}): ${hexKeys.join('; ')}. Move or clear the notes first.`);
     this.name = 'NotesLossConflict';
   }
-}
-
-
-function getToponymEntities(regions: Region[], rivers: River[], terrain: Map<string, HexTerrainData>): ToponymEntity[] {
-  const entities: ToponymEntity[] = [];
-  for (const region of regions) {
-    const kind: ToponymKind = region.biomeId === 'swamp' || region.biomeId === 'swamp_forest'
-      ? 'swamp'
-      : region.biomeId === 'mountains' || region.biomeId.includes('mountain') ? 'mountain'
-        : biomeHasForest(region.biomeId) ? 'forest' : 'region';
-    entities.push({ key: `region:${region.id}`, kind });
-    if (region.centralPoiKind && ['capital', 'city', 'town', 'village', 'throne', 'holding_city', 'holding_castle', 'holding_tower', 'holding_stronghold', 'dwelling'].includes(region.centralPoiKind)) {
-      entities.push({ key: `settlement:${region.id}:${hexKey(region.centerHex)}`, kind: 'settlement' });
-    }
-    for (const hex of region.pointsOfInterest) {
-      const key = hexKey(hex);
-      if (['capital', 'city', 'town', 'village'].includes(region.pointOfInterestKinds?.[key] ?? '')) {
-        entities.push({ key: `settlement:${region.id}:${key}`, kind: 'settlement' });
-      }
-    }
-  }
-  for (const river of rivers) entities.push({ key: `river:${river.id}`, kind: 'river' });
-  for (const lakeId of new Set(Array.from(terrain.values())
-    .filter((item) => item.terrainOverride === 'lake' && item.lakeId !== undefined)
-    .map((item) => item.lakeId!))) entities.push({ key: `lake:${lakeId}`, kind: 'lake' });
-  return entities;
 }
 
 function createToponymSeed(): number {
@@ -4161,31 +3673,6 @@ function getAdjacentRegionBiomesImpl(regionHexes: AxialHex[], regionByHexKey: Ma
   return Array.from(biomeIds);
 }
 
-// Кэш углов гекса: getHexCornerPoints — чистая функция от (q,r), но раньше
-// пересчитывалась тысячи раз для одних и тех же гексов (6× тригонометрии +
-// 12× round3/toFixed + строковые ключи), в т.ч. в сканерах vertexTouchesAnyHex /
-// getRegionHexesTouchingVertex на каждую проверку вершины. Кэшируем результат по
-// ключу гекса и возвращаем СВЕЖУЮ копию — семантика идентична исходной (каждый
-// вызов даёт новые объекты с уникальной идентичностью, мутации остаются
-// локальными), меняется только то, что углы/ключи считаются один раз на гекс.
-// Проверено на 200k случайных гексов: массивы (x,y,key) побайтно идентичны.
-const hexCornerPointsCache = new Map<string, RiverVertex[]>();
-function getHexCornerPoints(hex: AxialHex): RiverVertex[] {
-  const cacheKey = hexKey(hex);
-  let cached = hexCornerPointsCache.get(cacheKey);
-  if (cached === undefined) {
-    const { x, y } = toPixel(hex.q, hex.r);
-    cached = Array.from({ length: 6 }, (_, i) => {
-      const angle = (Math.PI / 180) * (60 * i - 30);
-      const vx = x + HEX_SIZE * Math.cos(angle);
-      const vy = y + HEX_SIZE * Math.sin(angle);
-      return { x: vx, y: vy, key: vertexKey(vx, vy) };
-    });
-    hexCornerPointsCache.set(cacheKey, cached);
-  }
-  return cached.map((v) => ({ x: v.x, y: v.y, key: v.key }));
-}
-
 function getHexEdgesAsVertexPairs(hex: AxialHex): HexEdge[] {
   const corners = getHexCornerPoints(hex);
   return HEX_EDGE_DIRECTIONS.map((direction, i) => ({
@@ -4406,10 +3893,6 @@ function getLakesForRegions(regions: Region[], hexTerrainByKey: Map<string, HexT
   return regions.flatMap((region) => getLakesForRegion(region, hexTerrainByKey));
 }
 
-function getRiverEdgeKey(a: RiverVertex, b: RiverVertex): string {
-  return edgeKey(a, b);
-}
-
 function getRiverEndpointReason(
   index: number,
   lastIndex: number,
@@ -4459,18 +3942,6 @@ function createInitialRiverSectors(
   }];
 }
 
-
-
-function getRiverSectorFullnessByEdge(river: River): Map<string, RiverFullness> {
-  const fullnessByEdge = new Map<string, RiverFullness>();
-  for (const sector of river.sectors ?? []) {
-    for (const edgeKey of sector.edgeKeys ?? []) {
-      fullnessByEdge.set(edgeKey, sector.fullness ?? 1);
-    }
-  }
-  return fullnessByEdge;
-}
-
 function getRiverSectorAssignedRegionByEdge(river: River): Map<string, number> {
   const assignedRegionByEdge = new Map<string, number>();
   for (const sector of river.sectors ?? []) {
@@ -4494,10 +3965,6 @@ function getRiverSectorAssignedRegion(
     if (assignedRegionId !== undefined) return assignedRegionId;
   }
   return fallbackRegionId;
-}
-
-function getRiverFallbackFullness(river: River): RiverFullness {
-  return river.sectors?.[0]?.fullness ?? 1;
 }
 
 function getRiverSectorFullness(edgeKeys: string[], fullnessByEdge: Map<string, RiverFullness>, fallback: RiverFullness): RiverFullness {
@@ -4846,330 +4313,6 @@ function assignRiverSectorsImpl(
 }
 const assignRiverSectors = __profiled('assignRiverSectors', assignRiverSectorsImpl);
 
-// Geometry adapter for RIV-001…018. Old edges are immutable boundary conditions;
-// legacy junctions outside the extension are not silently migrated.
-function buildRegionRiverNetwork(
-  rivers: River[], previous: River[], regions: Region[], candidates: AxialHex[],
-  terrain: Map<string, HexTerrainData>, complete = false, affectedVertices: Set<string> = new Set()
-) {
-  const previousEdges = new Map<string, { from: string; to: string; fullness: RiverFullness; regionId: number }>();
-  for (const river of previous.filter(r => r.deltaParentRiverId === undefined)) {
-    const values = getRiverSectorFullnessByEdge(river);
-    const owners = getRiverSectorAssignedRegionByEdge(river);
-    for (let i = 1; i < river.vertexPath.length; i++) {
-      const a = river.vertexPath[i - 1], b = river.vertexPath[i], key = edgeKey(a, b);
-      previousEdges.set(key, { from: a.key, to: b.key, fullness: values.get(key) ?? 1, regionId: owners.get(key) ?? river.regionId });
-    }
-  }
-  const heights = new Map(regions.map(r => [r.id, r.heightLevel]));
-  const lakeByVertex = new Map<string, string>();
-  const lakeHexes = new Map<string, Set<string>>();
-  for (const lake of getLakesForRegions(regions, terrain)) {
-    const id = `lake:${lake.lakeId}`, hexes = lakeHexes.get(id) ?? new Set<string>();
-    for (const hex of lake.hexes) hexes.add(hexKey(hex));
-    lakeHexes.set(id, hexes);
-    for (const v of lake.vertices) lakeByVertex.set(v.key, id);
-  }
-  const sea = getSeaVertexKeysFromSeaKeys(getSeaHexKeys(terrain));
-  const frontier = new Set(candidates.flatMap(h => getHexCornerPoints(h).map(v => v.key)));
-  const vertices = new Map<string, RiverVertex>();
-  const physical = new Map<string, { edge: ModelEdge; old: boolean; riverId: number }>();
-  const issues: string[] = [];
-  const internalLakeEdges = new Map<string, string>();
-  for (const river of rivers.filter(r => r.deltaParentRiverId === undefined)) {
-    const values = getRiverSectorFullnessByEdge(river), owners = getRiverSectorAssignedRegionByEdge(river);
-    for (let i = 1; i < river.vertexPath.length; i++) {
-      const a = river.vertexPath[i - 1], b = river.vertexPath[i], key = edgeKey(a, b), old = previousEdges.get(key);
-      vertices.set(a.key, a); vertices.set(b.key, b);
-      if (physical.has(key) || internalLakeEdges.has(key)) issues.push(`Duplicate river edge ${key}`);
-      if (old && (old.from !== a.key || old.to !== b.key)) issues.push(`Reversed old edge ${key}`);
-      const regionId = old?.regionId ?? owners.get(key) ?? river.regionId;
-      if (!heights.has(regionId)) issues.push(`Missing owner region ${regionId}`);
-      const from = lakeByVertex.get(a.key) ?? a.key, to = lakeByVertex.get(b.key) ?? b.key;
-      // The drawn path through a lake is not an extra inlet/outlet of that lake.
-      if (from === to) { internalLakeEdges.set(key, from); continue; }
-      physical.set(key, { old: !!old, riverId: river.id, edge: {
-        id: key, from, to, regionId, height: heights.get(regionId) ?? 1,
-        ...(old ? { fullness: old.fullness } : complete ? { fullness: values.get(key) } : {})
-      } });
-    }
-  }
-  for (const key of previousEdges.keys()) if (!physical.has(key) && !internalLakeEdges.has(key)) issues.push(`Missing old river edge ${key}`);
-  const active = new Set<string>();
-  for (const { edge, old } of physical.values()) if (!old || complete) { active.add(edge.from); active.add(edge.to); }
-  // Existing geometry can acquire a new source/mouth when its frontier closes.
-  // Activate affected old ends (and lake ports), not unrelated legacy defects.
-  const degree = new Map<string, number>();
-  for (const { edge } of physical.values()) for (const id of [edge.from, edge.to]) degree.set(id, (degree.get(id) ?? 0) + 1);
-  for (const key of affectedVertices) {
-    const id = lakeByVertex.get(key) ?? key;
-    if (degree.get(id) === 1 || lakeHexes.has(id)) active.add(id);
-  }
-  // A changed lake must account for all its ports, including fixed old rivers.
-  for (const [key, lake] of internalLakeEdges) if (!previousEdges.has(key)) active.add(lake);
-  const network: ModelNetwork = { nodes: [], edges: [] };
-  for (const { edge } of physical.values()) {
-    if (!active.has(edge.from) && !active.has(edge.to)) continue;
-    const from = active.has(edge.from) ? edge.from : `fixed:start:${edge.id}`;
-    const to = active.has(edge.to) ? edge.to : `fixed:end:${edge.id}`;
-    network.edges.push({ ...edge, from, to });
-    if (from !== edge.from) network.nodes.push({ id: from, kind: 'open' });
-    if (to !== edge.to) network.nodes.push({ id: to, kind: 'open' });
-  }
-  for (const id of active) {
-    const ins = network.edges.filter(e => e.to === id), outs = network.edges.filter(e => e.from === id);
-    if (!ins.length && !outs.length) continue;
-    if (lakeHexes.has(id)) network.nodes.push({ id, kind: 'lake', lakeHexCount: lakeHexes.get(id)!.size });
-    else if (sea.has(id)) {
-      if (outs.length) issues.push(`River flows out of sea at ${id}`);
-      network.nodes.push({ id, kind: 'sea' });
-    } else if (ins.length + outs.length === 1 && frontier.has(id)) network.nodes.push({ id, kind: 'open' });
-    else if (ins.length === 0 && outs.length === 1) network.nodes.push({ id, kind: 'source' });
-    else if (ins.length === 1 && outs.length === 0) {
-      // A closed inland mouth needs a real sink lake, never an invented open border.
-      network.nodes.push({ id, kind: 'lake', lakeHexCount: 0 });
-    } else network.nodes.push({ id, kind: ins.length === 2 && outs.length === 1 ? 'confluence' : 'continuation' });
-  }
-  return { network, issues, vertices, previousEdges, internalLakeEdges };
-}
-
-function solveRiverComponents(network: ModelNetwork): ModelSolveResult {
-  const remaining = new Set(network.nodes.map(n => n.id));
-  const fullness: Record<string, RiverFullness> = {};
-  let states = 0;
-  while (remaining.size) {
-    const ids = new Set<string>([remaining.values().next().value!]);
-    const queue = [...ids];
-    for (const id of queue) for (const e of network.edges) if (e.from === id || e.to === id) {
-      const other = e.from === id ? e.to : e.from;
-      if (!ids.has(other)) { ids.add(other); queue.push(other); }
-    }
-    for (const id of ids) remaining.delete(id);
-    const component = { nodes: network.nodes.filter(n => ids.has(n.id)), edges: network.edges.filter(e => ids.has(e.from)) };
-    const result = solveRiverNetwork(component, { maxStates: 5000 });
-    if (result.status !== 'solved') return result;
-    Object.assign(fullness, result.fullness); states += result.states;
-  }
-  return { status: 'solved', fullness, states, score: [] };
-}
-
-function reconcileRegionRiverModel(
-  rivers: River[], previous: River[], region: Region, regions: Region[],
-  candidates: AxialHex[], terrain: Map<string, HexTerrainData>, allowLakes = true,
-  affectedVertices = new Set(region.hexes.flatMap(h => getHexCornerPoints(h).map(v => v.key)))
-): { success: true; rivers: River[]; terrain: Map<string, HexTerrainData> } | { success: false; reason: string } {
-  let nextTerrain = new Map(terrain);
-  const sea = getSeaHexKeys(terrain);
-  // Build lakes only on new land, connected to the actual event, away from sea.
-  const available = region.hexes.filter(h => !getHexNeighbors(h).some(n => sea.has(hexKey(n))) && !sea.has(hexKey(h)));
-  for (let repair = 0; repair <= 8; repair++) {
-    const built = buildRegionRiverNetwork(rivers, previous, regions, candidates, nextTerrain, false, affectedVertices);
-    if (built.issues.length) return { success: false, reason: built.issues.join('; ') };
-    const result = solveRiverComponents(built.network);
-    if (result.status === 'solved') {
-      const checked = validateRiverNetwork({ ...built.network, edges: built.network.edges.map(e => ({ ...e, fullness: result.fullness[e.id] })) });
-      if (!checked.valid) return { success: false, reason: JSON.stringify(checked.issues) };
-      const values = new Map(Object.entries(result.fullness));
-      // Render lake-interior strokes consistently without counting them twice in lake balance.
-      for (const [key, lake] of built.internalLakeEdges) {
-        const outlet = built.network.edges.find(e => e.from === lake) ?? built.network.edges.find(e => e.to === lake);
-        values.set(key, built.previousEdges.get(key)?.fullness ?? (outlet ? result.fullness[outlet.id] : 1));
-      }
-      const changed = rivers.map(river => {
-        const oldValues = getRiverSectorFullnessByEdge(river), owners = getRiverSectorAssignedRegionByEdge(river);
-        if (river.deltaParentRiverId !== undefined) return river;
-        const lakeVertices = new Set(getLakesForRegions(regions, nextTerrain).flatMap(l => l.vertices.map(v => v.key)));
-        const eventReason = (key: string, start: boolean, endpoint: boolean): RiverSector['startReason'] | RiverSector['endReason'] => {
-          if (lakeVertices.has(key)) return 'lake';
-          const event = built.network.nodes.find(n => n.id === key);
-          if (event?.kind === 'confluence') return 'river_confluence';
-          if (endpoint) return start ? 'river_start' : 'river_end';
-          return 'region_boundary';
-        };
-        const sectors: RiverSector[] = [];
-        for (let i = 1; i < river.vertexPath.length; i++) {
-          const a = river.vertexPath[i - 1], b = river.vertexPath[i], key = edgeKey(a, b);
-          const f = built.previousEdges.get(key)?.fullness ?? values.get(key) ?? oldValues.get(key) ?? 1;
-          const owner = built.previousEdges.get(key)?.regionId ?? owners.get(key) ?? river.regionId;
-          const last = sectors[sectors.length - 1];
-          const event = built.network.nodes.find(n => n.id === a.key);
-          if (last && last.fullness === f && last.assignedRegionId === owner && (!event || event.kind === 'continuation') && !lakeVertices.has(a.key)) {
-            last.vertexPath.push(b); last.edgeKeys.push(key); last.endVertexKey = b.key; last.endReason = eventReason(b.key, false, i === river.vertexPath.length - 1) as RiverSector['endReason'];
-          } else sectors.push(...createInitialRiverSectors(river.id, [a, b], f, {
-            startReason: eventReason(a.key, true, i === 1) as RiverSector['startReason'],
-            endReason: eventReason(b.key, false, i === river.vertexPath.length - 1) as RiverSector['endReason']
-          }, owner));
-        }
-        for (let i = 0; i < sectors.length; i++) { sectors[i].id = `${river.id}:sector:${i + 1}`; sectors[i].sectorIndex = i + 1; }
-        const old = previous.find(r => r.id === river.id);
-        return old && JSON.stringify(old.vertexPath) === JSON.stringify(river.vertexPath) && river.sectors.every(s => s.edgeKeys.every(k => built.previousEdges.has(k))) && !river.vertexPath.slice(1, -1).some(v => built.network.nodes.some(n => n.id === v.key && n.kind === 'confluence'))
-          ? old : { ...river, sectors };
-      });
-      return { success: true, rivers: changed, terrain: nextTerrain };
-    }
-    if (!allowLakes || repair === 8 || result.status === 'limit') return { success: false, reason: JSON.stringify(result) };
-    // Ask the same solver how much lake area is required at the conflicting event.
-    const at = result.issues.find(i => i.nodeId)?.nodeId;
-    const node = built.network.nodes.find(n => n.id === at);
-    if (!node || node.kind === 'sea' || node.kind === 'open' || node.kind === 'confluence') return { success: false, reason: JSON.stringify(result) };
-    const virtual = { ...built.network, nodes: built.network.nodes.map(n => n.id === at ? { ...n, kind: 'lake' as const, lakeHexCount: 25 } : n) };
-    const relaxed = solveRiverComponents(virtual);
-    if (relaxed.status !== 'solved') return { success: false, reason: JSON.stringify(result) };
-    const minimum = minimumLakeHexes(virtual.edges.filter(e => e.to === at).map(e => relaxed.fullness[e.id]), virtual.edges.filter(e => e.from === at).map(e => relaxed.fullness[e.id]));
-    if (minimum === null) return { success: false, reason: 'Unsupported source lake outlets' };
-    const existingLakeId = at!.startsWith('lake:') ? Number(at!.slice(5)) : undefined;
-    const selected = new Set<string>();
-    if (existingLakeId !== undefined) for (const [key, t] of nextTerrain) if (t.lakeId === existingLakeId && t.terrainOverride === 'lake') selected.add(key);
-    const seed = available.find(h => getHexCornerPoints(h).some(v => v.key === at) && !nextTerrain.has(hexKey(h)));
-    if (!selected.size && seed) selected.add(hexKey(seed));
-    if (!selected.size) return { success: false, reason: 'No land for required lake' };
-    while (selected.size < minimum) {
-      const next = available.find(h => !selected.has(hexKey(h)) && !nextTerrain.has(hexKey(h)) && getHexNeighbors(h).some(n => selected.has(hexKey(n))));
-      if (!next) return { success: false, reason: 'Insufficient actual lake area' };
-      selected.add(hexKey(next));
-    }
-    const lakeId = existingLakeId ?? getNextLakeIdFromTerrain(nextTerrain);
-    for (const key of selected) nextTerrain.set(key, { terrainOverride: 'lake', lakeId });
-    mergeAdjacentLakeIds(nextTerrain);
-  }
-  return { success: false, reason: 'Lake repair budget exhausted' };
-}
-
-// Complete every closed end touched by the new land. All trials are detached;
-// old edges/directions/fullness remain fixed in the numerical model.
-function completeRegionRiverEnds(
-  rivers: River[], previous: River[], region: Region, regions: Region[],
-  candidates: AxialHex[], terrain: Map<string, HexTerrainData>, previousCandidates: AxialHex[] = [],
-  previousTerrain: Map<string, HexTerrainData> = terrain,
-  forcedClosedEnds: Set<string> = new Set()
-): ReturnType<typeof reconcileRegionRiverModel> {
-  const affected = new Set(region.hexes.flatMap(h => getHexCornerPoints(h).map(v => v.key)));
-  const graph = buildRiverGraphForRegion(region.hexes, regions.flatMap(r => r.hexes), candidates);
-  const frontier = new Set(candidates.flatMap(h => getHexCornerPoints(h).map(v => v.key)));
-  for (const hex of previousCandidates) for (const vertex of getHexCornerPoints(hex)) {
-    if (!frontier.has(vertex.key)) affected.add(vertex.key);
-  }
-  for (const key of forcedClosedEnds) { frontier.delete(key); affected.add(key); }
-  let budget = 128;
-  let lastReason = 'No compatible river termination';
-  const search = (current: River[], currentTerrain: Map<string, HexTerrainData>, depth: number): ReturnType<typeof reconcileRegionRiverModel> => {
-    if (--budget < 0 || depth > 24) return { success: false, reason: 'River endpoint search budget exhausted' };
-    const sea = getSeaVertexKeysFromSeaKeys(getSeaHexKeys(currentTerrain));
-    const lakes = new Set(getLakesForRegions(regions, currentTerrain).flatMap(l => l.vertices.map(v => v.key)));
-    const ins = new Map<string, number>(), outs = new Map<string, number>();
-    for (const river of current.filter(r => r.deltaParentRiverId === undefined)) {
-      for (let i = 1; i < river.vertexPath.length; i++) {
-        const a = river.vertexPath[i - 1].key, b = river.vertexPath[i].key;
-        outs.set(a, (outs.get(a) ?? 0) + 1); ins.set(b, (ins.get(b) ?? 0) + 1);
-      }
-    }
-    let end: { river: River; vertex: RiverVertex; source: boolean; fullness: RiverFullness } | undefined;
-    for (const river of current.filter(r => r.deltaParentRiverId === undefined)) {
-      const values = getRiverSectorFullnessByEdge(river);
-      for (const source of [false, true]) {
-        const path = river.vertexPath;
-        if (path.length < 2) continue;
-        const vertex = source ? path[0] : path[path.length - 1];
-        if (!affected.has(vertex.key) || frontier.has(vertex.key) || lakes.has(vertex.key)) continue;
-        const terminal = source ? !ins.has(vertex.key) && outs.get(vertex.key) === 1 : !outs.has(vertex.key) && ins.get(vertex.key) === 1;
-        if (!terminal) continue;
-        const fullness = values.get(source ? edgeKey(path[0], path[1]) : edgeKey(path[path.length - 2], vertex)) ?? 1;
-        if ((!source && sea.has(vertex.key)) || (source && fullness === 1 && !sea.has(vertex.key))) continue;
-        end = { river, vertex, source, fullness };
-        break;
-      }
-      if (end) break;
-    }
-    if (!end) {
-      const result = reconcileRegionRiverModel(current, previous, region, regions, candidates, currentTerrain, true, affected);
-      if (result.success) {
-        const violation = getNewRiverLakeReentryViolation(result.rivers, regions, result.terrain,
-          previous, regions.filter(r => r.id !== region.id), previousTerrain);
-        if (violation) {
-          lastReason = `river_lake_reentry: river ${violation.riverId}, lake ${violation.lakeId}, vertex ${violation.vertexKey}`;
-          return { success: false, reason: lastReason };
-        }
-      } else lastReason = result.reason;
-      return result;
-    }
-    const { river, vertex, source, fullness } = end;
-    const used = buildUsedRiverEdges(current);
-    const occupied = new Set(current.flatMap(r => r.vertexPath.map(v => v.key)));
-    const available = region.hexes.filter(h => !currentTerrain.has(hexKey(h)) &&
-      !getHexNeighbors(h).some(n => currentTerrain.get(hexKey(n))?.terrainOverride === 'sea'));
-    const lakeSites = new Set(available.flatMap(h => getHexCornerPoints(h).map(v => v.key)));
-    const targets = [...graph.nodes.values()].filter(v => v.key !== vertex.key && (
-      source ? !sea.has(v.key) && (lakes.has(v.key) || frontier.has(v.key) || lakeSites.has(v.key) || ins.get(v.key) === 1 && !outs.has(v.key))
-        : sea.has(v.key) || lakes.has(v.key) || frontier.has(v.key) || lakeSites.has(v.key) || occupied.has(v.key)
-    ));
-    // Keep flowing through compatible existing water or into unexplored land
-    // before consuming new land for a source/sink lake.
-    const preferOpenContinuation = region.generationMode === 'mythic';
-    const priority = (key: string) => !source && sea.has(key) ? 0 : lakes.has(key) || occupied.has(key) ? 1
-      : frontier.has(key) ? (preferOpenContinuation ? 2 : 3) : (preferOpenContinuation ? 3 : 2);
-    const paths = targets.flatMap(target => {
-      const blocked = new Set(used);
-      // Block forbidden vertices during search, not only after finding a shortest
-      // path: otherwise a valid detour could be missed.
-      for (const edge of graph.edges.values()) {
-        if ([edge.a.key, edge.b.key].some(k => k !== vertex.key && k !== target.key && (occupied.has(k) || sea.has(k) || lakes.has(k)))) blocked.add(edge.key);
-        if (source && (sea.has(edge.a.key) || sea.has(edge.b.key))) blocked.add(edge.key);
-      }
-      const start = graph.nodes.get(vertex.key);
-      const path = start ? findRiverPath(start, target, graph, blocked).map(v => ({ key: v.key, x: v.x, y: v.y })) : [];
-      return path.length >= 2 ? [{ path, rank: priority(target.key) }] : [];
-    });
-    // An adequate lake directly at the old end is also a candidate.
-    if (lakeSites.has(vertex.key) && !sea.has(vertex.key)) paths.push({ path: [vertex], rank: preferOpenContinuation ? 3 : 2 });
-    paths.sort((a, b) => a.rank - b.rank || a.path.length - b.path.length);
-    for (const { path } of paths) {
-      if (budget <= 0) break;
-      const terminal = path[path.length - 1];
-      const terrainTrials: Map<string, HexTerrainData>[] = [];
-      const needsLake = !sea.has(terminal.key) && !lakes.has(terminal.key) && !frontier.has(terminal.key) && (!occupied.has(terminal.key) || path.length === 1);
-      if (needsLake) {
-        const count = source ? Math.max(1, fullness - 1) : fullness;
-        // Try each seed component; don't confuse one disconnected pocket with
-        // absence of enough connected lake area elsewhere at this vertex.
-        const selections: AxialHex[][] = [];
-        for (const seed of available.filter(h => getHexCornerPoints(h).some(v => v.key === terminal.key))) {
-          const trial = [seed], keys = new Set([hexKey(seed)]);
-          for (let i = 0; i < trial.length && trial.length < count; i++) {
-            for (const next of available) {
-              if (trial.length >= count) break;
-              if (!keys.has(hexKey(next)) && getHexNeighbors(trial[i]).some(n => hexKey(n) === hexKey(next))) { trial.push(next); keys.add(hexKey(next)); }
-            }
-          }
-          if (trial.length >= count) selections.push(trial);
-        }
-        for (const selected of selections) {
-          const nextTerrain = new Map(currentTerrain);
-          const lakeId = getNextLakeIdFromTerrain(nextTerrain);
-          for (const hex of selected) nextTerrain.set(hexKey(hex), { terrainOverride: 'lake', lakeId });
-          mergeAdjacentLakeIds(nextTerrain);
-          terrainTrials.push(nextTerrain);
-        }
-      } else terrainTrials.push(new Map(currentTerrain));
-      const directed = source ? [...path].reverse() : path;
-      const extended = path.length === 1 ? current : current.map(r => r.id !== river.id ? r : {
-        ...r,
-        vertexPath: source ? [...directed.slice(0, -1), ...r.vertexPath] : [...r.vertexPath, ...directed.slice(1)],
-        sectors: source ? prependRiverPathSector(r, directed, fullness, region.id) : appendRiverPathSector(r, directed, fullness, region.id)
-      });
-      if (!validateRiverCycleSafety(extended).valid) continue;
-      for (const nextTerrain of terrainTrials) {
-        if (budget <= 0) break;
-        const result = search(extended, nextTerrain, depth + 1);
-        if (result.success) return result;
-        lastReason = result.reason;
-      }
-    }
-    if (budget <= 0) lastReason = 'River endpoint search budget exhausted';
-    return { success: false, reason: `Unresolved ${source ? 'source' : 'mouth'} of river ${river.id} at ${vertex.key}: ${lastReason}` };
-  };
-  return search(rivers, terrain, 0);
-}
-
 function getRiverSectorsForHex(hex: AxialHex, rivers: River[]): RiverSector[] {
   const hexEdges = getHexEdgeKeys(hex);
   const hexVertexKeys = new Set(getHexCornerPoints(hex).map((vertex) => vertex.key));
@@ -5415,18 +4558,6 @@ function getRiversForHex(hex: AxialHex, rivers: River[]): River[] {
     .sort((a, b) => a.id - b.id);
 }
 
-
-function getRiversOnHexEdges(hex: AxialHex, rivers: River[]): River[] {
-  const hexEdges = getHexEdgeKeys(hex);
-  return rivers
-    .filter((river) => {
-      for (let i = 1; i < river.vertexPath.length; i += 1) {
-        if (hexEdges.has(getRiverEdgeKey(river.vertexPath[i - 1], river.vertexPath[i]))) return true;
-      }
-      return false;
-    })
-    .sort((a, b) => a.id - b.id);
-}
 
 function vertexTouchesAnyHex(vertex: RiverVertex, hexes: AxialHex[]): boolean {
   return hexes.some((hex) => getHexCornerPoints(hex).some((corner) => corner.key === vertex.key));
@@ -6608,58 +5739,6 @@ function mergeRiversWithConnectorImpl(
 const mergeRiversWithConnector = __profiled('  ↳ mergeRiversWithConnector', mergeRiversWithConnectorImpl);
 
 
-function getNextLakeIdFromTerrain(terrainMap: Map<string, HexTerrainData>): number {
-  return Math.max(0, ...Array.from(terrainMap.values()).map((terrain) => terrain.lakeId ?? 0)) + 1;
-}
-
-
-function mergeAdjacentLakeIds(terrainMap: Map<string, HexTerrainData>): void {
-  const lakeKeys = Array.from(terrainMap.entries())
-    .filter(([, terrain]) => terrain.terrainOverride === 'lake' && terrain.lakeId !== undefined)
-    .map(([key]) => key);
-  if (lakeKeys.length < 2) return;
-
-  const parent = new Map<number, number>();
-  const find = (lakeId: number): number => {
-    const currentParent = parent.get(lakeId) ?? lakeId;
-    if (currentParent === lakeId) {
-      parent.set(lakeId, lakeId);
-      return lakeId;
-    }
-    const root = find(currentParent);
-    parent.set(lakeId, root);
-    return root;
-  };
-  const union = (leftLakeId: number, rightLakeId: number): void => {
-    const leftRoot = find(leftLakeId);
-    const rightRoot = find(rightLakeId);
-    if (leftRoot === rightRoot) return;
-    const mergedRoot = Math.min(leftRoot, rightRoot);
-    const mergedChild = Math.max(leftRoot, rightRoot);
-    parent.set(mergedChild, mergedRoot);
-    parent.set(mergedRoot, mergedRoot);
-  };
-
-  for (const key of lakeKeys) {
-    const terrain = terrainMap.get(key);
-    if (terrain?.terrainOverride !== 'lake' || terrain.lakeId === undefined) continue;
-    find(terrain.lakeId);
-
-    for (const neighbor of getHexNeighbors(parseHexKey(key))) {
-      const neighborTerrain = terrainMap.get(hexKey(neighbor));
-      if (neighborTerrain?.terrainOverride !== 'lake' || neighborTerrain.lakeId === undefined) continue;
-      union(terrain.lakeId, neighborTerrain.lakeId);
-    }
-  }
-
-  for (const key of lakeKeys) {
-    const terrain = terrainMap.get(key);
-    if (terrain?.terrainOverride !== 'lake' || terrain.lakeId === undefined) continue;
-    const mergedLakeId = find(terrain.lakeId);
-    if (terrain.lakeId !== mergedLakeId) terrainMap.set(key, { ...terrain, lakeId: mergedLakeId });
-  }
-}
-
 function getHexCenterDistanceToVertex(hex: AxialHex, vertex: RiverVertex): number {
   const center = toPixel(hex.q, hex.r);
   const dx = center.x - vertex.x;
@@ -7264,34 +6343,10 @@ export function rollRegionTargetSize(rng: RandomStreams = fallbackRandomStreams)
   return randomInt(51, 60, rng);
 }
 
-export function getRegionSizeCategory(size: number): Pick<Region, 'sizeCategory' | 'sizeLabel'> {
-  if (size >= 1 && size <= 5) return { sizeCategory: 'tract', sizeLabel: 'Урочище' };
-  if (size >= 6 && size <= 10) return { sizeCategory: 'locality', sizeLabel: 'Местность' };
-  if (size >= 11 && size <= 20) return { sizeCategory: 'small_region', sizeLabel: 'Малый регион' };
-  if (size >= 21 && size <= 30) return { sizeCategory: 'region', sizeLabel: 'Регион' };
-  if (size >= 31 && size <= 40) return { sizeCategory: 'large_region', sizeLabel: 'Большой регион' };
-  if (size >= 41 && size <= 50) return { sizeCategory: 'land', sizeLabel: 'Край' };
-  return { sizeCategory: 'vast_land', sizeLabel: 'Обширный край' };
-}
-
 export function getRegionSizeDisplay(region: Partial<Region> & { hexes?: AxialHex[] }, language: Language = 'ru'): string {
   const size = region.finalSize ?? region.hexes?.length ?? region.targetSize ?? 0;
   const { sizeCategory, sizeLabel } = getRegionSizeCategory(size);
   return `${language === 'en' ? SIZE_LABELS.en[sizeCategory] : sizeLabel} (${size})`;
-}
-
-export function getHexNeighbors(hex: AxialHex): AxialHex[] {
-  return NEIGHBOR_DIRECTIONS.map((direction) => ({ q: hex.q + direction.q, r: hex.r + direction.r }));
-}
-
-function hexDistance(a: AxialHex, b: AxialHex): number {
-  const x1 = a.q;
-  const z1 = a.r;
-  const y1 = -x1 - z1;
-  const x2 = b.q;
-  const z2 = b.r;
-  const y2 = -x2 - z2;
-  return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2), Math.abs(z1 - z2));
 }
 
 function createEmptyRiverSlopeDirectionScores(): Record<RiverSlopeDirection, number> {
@@ -7467,10 +6522,6 @@ type RiverEndpointIssue =
   | 'path_too_short'
   | 'segment_not_in_graph';
 
-function edgeKey(a: RiverVertex, b: RiverVertex): string {
-  return [a.key, b.key].sort().join('|');
-}
-
 function buildRiverGraphForRegionImpl(regionHexes: AxialHex[], allHexes: AxialHex[], candidateHexes: AxialHex[] = []): RiverGraph {
   const regionKeys = new Set(regionHexes.map(hexKey));
   const allHexSet = new Set(allHexes.map(hexKey));
@@ -7633,271 +6684,21 @@ function findBestFreeRiverPathToAnyTargetImpl(
 }
 const findBestFreeRiverPathToAnyTarget = __profiled('  ↳ findBestFreeRiverPathToAnyTarget', findBestFreeRiverPathToAnyTargetImpl);
 
-function buildBoundingBox(occupiedHexes: Set<string>, padding = 2): { minQ: number; maxQ: number; minR: number; maxR: number } {
-  // Один проход вместо четырёх Math.min/max(...spread) с промежуточными .map().
-  // Идентичный результат, без риска переполнения стека на очень больших множествах.
-  let minQ = Infinity;
-  let maxQ = -Infinity;
-  let minR = Infinity;
-  let maxR = -Infinity;
-  for (const key of occupiedHexes) {
-    const { q, r } = parseHexKey(key);
-    if (q < minQ) minQ = q;
-    if (q > maxQ) maxQ = q;
-    if (r < minR) minR = r;
-    if (r > maxR) maxR = r;
-  }
-  if (minQ === Infinity) {
-    return { minQ: -padding, maxQ: padding, minR: -padding, maxR: padding };
-  }
-  return {
-    minQ: minQ - padding,
-    maxQ: maxQ + padding,
-    minR: minR - padding,
-    maxR: maxR + padding
-  };
-}
-
-type EmptyAreaScanResult = {
-  areaKeys: Set<string>;
-  isOpen: boolean;
-};
-
-function scanEmptyArea(
-  startHex: AxialHex,
-  blockedHexes: Set<string>,
-  bbox: { minQ: number; maxQ: number; minR: number; maxR: number },
-  globalVisited?: Set<string>
-): EmptyAreaScanResult {
-  const startKey = hexKey(startHex);
-  const queue: AxialHex[] = [startHex];
-  const areaKeys = new Set<string>([startKey]);
-  let isOpen = false;
-  if (globalVisited) globalVisited.add(startKey);
-
-  for (let queueIndex = 0; queueIndex < queue.length; queueIndex += 1) {
-    const current = queue[queueIndex]!;
-    if (current.q < bbox.minQ || current.q > bbox.maxQ || current.r < bbox.minR || current.r > bbox.maxR) {
-      isOpen = true;
-      continue;
-    }
-    for (const neighbor of getHexNeighbors(current)) {
-      const neighborKey = hexKey(neighbor);
-      if (blockedHexes.has(neighborKey)) {
-        continue;
-      }
-      if (areaKeys.has(neighborKey)) continue;
-      areaKeys.add(neighborKey);
-      if (globalVisited) globalVisited.add(neighborKey);
-      queue.push(neighbor);
-    }
-  }
-
-  return { areaKeys, isOpen };
-}
-
-type GrowthCandidate = {
-  hex: AxialHex;
-  currentRegionNeighborCount: number;
-  existingRegionNeighborCount: number;
-  totalGrowthWeight: number;
-};
-
-export function getGrowthCandidate(
-  candidate: AxialHex,
-  currentRegionHexes: Set<string>,
-  occupiedHexes: Set<string>,
-  zeroWeightHexes: Set<string> = new Set(),
-  neutralOccupiedNeighborWeightHexes: Set<string> = new Set(),
-  growthWeightExponent = 1
-): GrowthCandidate | null {
-  let currentRegionNeighborCount = 0;
-  let existingRegionNeighborCount = 0;
-
-  for (const neighbor of getHexNeighbors(candidate)) {
-    const neighborKey = hexKey(neighbor);
-    if (currentRegionHexes.has(neighborKey)) {
-      currentRegionNeighborCount += 1;
-    } else if (occupiedHexes.has(neighborKey) && !neutralOccupiedNeighborWeightHexes.has(neighborKey)) {
-      existingRegionNeighborCount += 1;
-    }
-  }
-
-  if (currentRegionNeighborCount < 1) {
-    return null;
-  }
-
-  return {
-    hex: candidate,
-    currentRegionNeighborCount,
-    existingRegionNeighborCount,
-    totalGrowthWeight: zeroWeightHexes.has(hexKey(candidate))
-      ? 0
-      : Math.pow(currentRegionNeighborCount + existingRegionNeighborCount, growthWeightExponent)
-  };
-}
-
-export function weightedPickCandidate(candidates: GrowthCandidate[], rng: RandomStreams = fallbackRandomStreams): GrowthCandidate | null {
-  if (candidates.length === 0) {
-    return null;
-  }
-
-  const totalWeight = candidates.reduce((acc, candidate) => acc + candidate.totalGrowthWeight, 0);
-  if (totalWeight <= 0) {
-    return null;
-  }
-
-  let roll = rng.geography() * totalWeight;
-  for (const candidate of candidates) {
-    roll -= candidate.totalGrowthWeight;
-    if (roll <= 0) {
-      return candidate;
-    }
-  }
-
-  return candidates[candidates.length - 1];
-}
-
-function findFillableEnclosedEmptyAreasImpl(
-  currentRegionHexes: Set<string>,
-  occupiedHexes: Set<string>,
-  precomputedFrontier?: AxialHex[]
-): AxialHex[][] {
-  const blockedHexes = new Set([...occupiedHexes, ...currentRegionHexes]);
-  const bbox = buildBoundingBox(blockedHexes, 2);
-  const visitedEmpty = new Set<string>();
-  const enclosedAreas: AxialHex[][] = [];
-  const frontierCandidates = precomputedFrontier ?? getFrontierCandidateHexes(currentRegionHexes, occupiedHexes);
-
-  for (const start of frontierCandidates) {
-    const startKey = hexKey(start);
-    if (visitedEmpty.has(startKey) || blockedHexes.has(startKey)) continue;
-    const area = scanEmptyArea(start, blockedHexes, bbox, visitedEmpty);
-    if (!area.isOpen) enclosedAreas.push(Array.from(area.areaKeys).map(parseHexKey));
-  }
-
-  return enclosedAreas;
-}
-// Профилируется: зовётся на каждом шаге роста региона (см. ?profile).
-export const findFillableEnclosedEmptyAreas = __profiled('findFillableEnclosedEmptyAreas (замыкания, каждый шаг роста)', findFillableEnclosedEmptyAreasImpl);
-
-function getFrontierCandidateHexesImpl(currentRegionHexes: Set<string>, occupiedHexes: Set<string>): AxialHex[] {
-  const frontierMap = new Map<string, AxialHex>();
-  for (const regionHex of Array.from(currentRegionHexes).map(parseHexKey)) {
-    for (const neighbor of getHexNeighbors(regionHex)) {
-      const key = hexKey(neighbor);
-      if (!currentRegionHexes.has(key) && !occupiedHexes.has(key)) frontierMap.set(key, neighbor);
-    }
-  }
-  return Array.from(frontierMap.values());
-}
-// Профилируется: пересобирает фронтир из всех гексов региона каждый шаг роста (см. ?profile).
-export const getFrontierCandidateHexes = __profiled('getFrontierCandidateHexes (фронтир, каждый шаг роста)', getFrontierCandidateHexesImpl);
-
-// Инкрементальное обновление фронтира при добавлении гекса в регион. Множество фронтира =
-// «пустые не-занятые гексы, соседние с регионом» — то же, что возвращает getFrontierCandidateHexes.
-// Порядок вставки (Map) совпадает с порядком перечисления getFrontierCandidateHexes (гексы региона
-// в порядке добавления × соседи в фиксированном порядке, по первому обнаружению), поэтому список
-// Array.from(frontier.values()) идентичен по составу И порядку. Это важно: и findFillable, и
-// weightedPickCandidate зависят от порядка кандидатов.
-function addHexToRegionWithFrontier(
-  hex: AxialHex,
-  regionKeys: Set<string>,
-  occupiedHexes: Set<string>,
-  frontier: Map<string, AxialHex>
-): void {
-  frontier.delete(hexKey(hex));
-  regionKeys.add(hexKey(hex));
-  for (const neighbor of getHexNeighbors(hex)) {
-    const neighborKey = hexKey(neighbor);
-    if (!regionKeys.has(neighborKey) && !occupiedHexes.has(neighborKey) && !frontier.has(neighborKey)) {
-      frontier.set(neighborKey, neighbor);
-    }
-  }
-}
-
-export const generateConnectedRegionFromAnchor = __profiled('generateConnectedRegionFromAnchor', generateConnectedRegionFromAnchorImpl);
+export const findFillableEnclosedEmptyAreas = __profiled(
+  'findFillableEnclosedEmptyAreas (замыкания, каждый шаг роста)', scanRegionEnclosures);
+export const getFrontierCandidateHexes = __profiled(
+  'getFrontierCandidateHexes (фронтир, каждый шаг роста)', regionGrowthFrontier);
 function generateConnectedRegionFromAnchorImpl(
-  anchorHex: AxialHex,
-  size: number,
-  occupiedHexes: Set<string>,
-  zeroWeightHexes: Set<string> = new Set(),
-  neutralOccupiedNeighborWeightHexes: Set<string> = new Set(), rng: RandomStreams = fallbackRandomStreams
+  anchor: AxialHex, size: number, occupied: Set<string>, zeroWeight = new Set<string>(),
+  neutralWeight = new Set<string>(), rng: RandomStreams = fallbackRandomStreams
 ): AxialHex[] {
-  const targetSize = Math.max(1, size);
-  const regionKeys = new Set<string>([hexKey(anchorHex)]);
-  // Инкрементальный фронтир вместо пересборки getFrontierCandidateHexes(regionKeys) каждый шаг.
-  // Считается один раз за итерацию и переиспользуется findFillable-ом и шагом роста.
-  const frontier = new Map<string, AxialHex>();
-  addHexToRegionWithFrontier(anchorHex, regionKeys, occupiedHexes, frontier);
-  while (true) {
-    const frontierCandidates = Array.from(frontier.values());
-    const enclosedAreas = findFillableEnclosedEmptyAreas(regionKeys, occupiedHexes, frontierCandidates);
-    if (enclosedAreas.length > 0) {
-      let addedEnclosedHex = false;
-      for (const area of enclosedAreas) {
-        for (const hex of area) {
-          if (zeroWeightHexes.has(hexKey(hex))) continue;
-          addHexToRegionWithFrontier(hex, regionKeys, occupiedHexes, frontier);
-          addedEnclosedHex = true;
-        }
-      }
-      if (addedEnclosedHex) continue;
-    }
-
-    if (regionKeys.size >= targetSize) break;
-
-    const growthCandidates = frontierCandidates
-      .map((candidate) => getGrowthCandidate(candidate, regionKeys, occupiedHexes, zeroWeightHexes, neutralOccupiedNeighborWeightHexes))
-      .filter((candidate): candidate is GrowthCandidate => candidate !== null);
-    const picked = weightedPickCandidate(growthCandidates, rng);
-    if (!picked) break;
-    addHexToRegionWithFrontier(picked.hex, regionKeys, occupiedHexes, frontier);
-  }
-
-  return Array.from(regionKeys).map(parseHexKey);
+  return growConnectedRegion(anchor, size, occupied, zeroWeight, neutralWeight, rng, findFillableEnclosedEmptyAreas);
 }
-
-function generateFallbackTractFromAnchor(anchorHex: AxialHex, occupiedHexes: Set<string>, targetSize: number | undefined = undefined, rng: RandomStreams = fallbackRandomStreams): AxialHex[] {
-  targetSize ??= rollTractTargetSize(rng);
-  const regionKeys = new Set<string>([hexKey(anchorHex)]);
-  const frontier = new Map<string, AxialHex>();
-  addHexToRegionWithFrontier(anchorHex, regionKeys, occupiedHexes, frontier);
-
-  while (true) {
-    const frontierCandidates = Array.from(frontier.values());
-    const enclosedAreas = findFillableEnclosedEmptyAreas(regionKeys, occupiedHexes, frontierCandidates);
-    if (enclosedAreas.length > 0) {
-      let addedEnclosedHex = false;
-      for (const area of enclosedAreas) {
-        for (const hex of area) {
-          const key = hexKey(hex);
-          if (occupiedHexes.has(key) || regionKeys.has(key)) continue;
-          addHexToRegionWithFrontier(hex, regionKeys, occupiedHexes, frontier);
-          addedEnclosedHex = true;
-        }
-      }
-      if (addedEnclosedHex) continue;
-    }
-
-    if (regionKeys.size >= targetSize) break;
-
-    const growthCandidates = frontierCandidates
-      .map((candidate) => getGrowthCandidate(
-        candidate,
-        regionKeys,
-        occupiedHexes,
-        undefined,
-        undefined,
-        TRACT_GROWTH_WEIGHT_EXPONENT
-      ))
-      .filter((candidate): candidate is GrowthCandidate => candidate !== null);
-    const picked = weightedPickCandidate(growthCandidates, rng);
-    if (!picked) break;
-    addHexToRegionWithFrontier(picked.hex, regionKeys, occupiedHexes, frontier);
-  }
-
-  return Array.from(regionKeys).map(parseHexKey);
+export const generateConnectedRegionFromAnchor = __profiled('generateConnectedRegionFromAnchor', generateConnectedRegionFromAnchorImpl);
+function generateFallbackTractFromAnchor(
+  anchor: AxialHex, occupied: Set<string>, size?: number, rng: RandomStreams = fallbackRandomStreams
+): AxialHex[] {
+  return growFallbackTract(anchor, occupied, size ?? rollTractTargetSize(rng), rng, findFillableEnclosedEmptyAreas);
 }
 
 function getSeaComponentIds(seaKeys: Set<string>): Map<string, number> {
@@ -7969,50 +6770,12 @@ function getSeaKeysToFillForTractSeaTouch(
   return Array.from(eligibleKeys).filter((key) => connectedToTouchedSea.has(key));
 }
 
-function regionCenterCandidates(regionHexes: AxialHex[]): AxialHex[] {
-
-  const regionKeys = new Set(regionHexes.map(hexKey));
-  const byNeighborCount = regionHexes.map((hex) => ({
-    hex,
-    sameRegionNeighborCount: getHexNeighbors(hex).filter((neighbor) => regionKeys.has(hexKey(neighbor))).length
-  }));
-
-  const maxNeighborCount = Math.max(...byNeighborCount.map(({ sameRegionNeighborCount }) => sameRegionNeighborCount));
-  const bestCenterCandidates = byNeighborCount
-    .filter(({ sameRegionNeighborCount }) => sameRegionNeighborCount === maxNeighborCount)
-    .map(({ hex }) => hex);
-
-  return bestCenterCandidates;
-}
-
-export function chooseRegionCenter(regionHexes: AxialHex[], rng: RandomStreams = fallbackRandomStreams): AxialHex {
-  if (regionHexes.length === 1) return regionHexes[0];
-  return randomFrom(regionCenterCandidates(regionHexes), rng);
-}
-
 function getBiomeColor(biomeId: BiomeId | undefined): string {
   if (!biomeId) return BIOMES[FALLBACK_BIOME_ID].color;
   return BIOMES[biomeId]?.color ?? BIOMES[FALLBACK_BIOME_ID].color;
 }
 
 export const getCandidateHexes = __profiled('getCandidateHexes', getCandidateHexesImpl);
-function getCandidateHexesImpl(allRegionHexes: AxialHex[], excludeKeys?: Set<string>): AxialHex[] {
-  const occupied = new Set(allRegionHexes.map(hexKey));
-  const candidates = new Map<string, AxialHex>();
-
-  for (const hex of allRegionHexes) {
-    for (const neighbor of getHexNeighbors(hex)) {
-      const key = hexKey(neighbor);
-      if (occupied.has(key)) continue;
-      // Гексы-море нельзя занять сушей — они не предлагаются как точки роста.
-      if (excludeKeys?.has(key)) continue;
-      candidates.set(key, neighbor);
-    }
-  }
-
-  return Array.from(candidates.values());
-}
-
 // BR-002: вероятность побережья для нового региона по протяжённости карты.
 // Берётся максимальная протяжённость уже сгенерированной карты по трём осям
 // гекс-сетки, ограничивается 400, и делится на 400.
@@ -8316,17 +7079,6 @@ function seaKeysTouchExistingSea(seaKeys: Set<string>, existingSeaKeys: Set<stri
   return false;
 }
 
-function seaHexTouchesRiverMouth(seaHex: AxialHex, mouth: RiverVertex): boolean {
-  return getHexCornerPoints(seaHex).some((vertex) => vertex.key === mouth.key);
-}
-
-function seaHexTouchesAnyRiverMouth(seaHex: AxialHex, rivers: River[]): boolean {
-  return rivers.some((river) => {
-    const mouth = river.vertexPath?.[river.vertexPath.length - 1];
-    return Boolean(mouth && seaHexTouchesRiverMouth(seaHex, mouth));
-  });
-}
-
 function getSeaFlowingRiversForRegion(rivers: River[], regionId: number, existingRegions: Region[]): River[] {
   return rivers.filter((river) => {
     if (!river.vertexPath?.length) return false;
@@ -8364,105 +7116,6 @@ function chooseSeaCandidateKeyForRiverMouth(
   return touching[0]?.[0] ?? null;
 }
 
-function getConnectedSeaComponent(startKeys: Iterable<string>, seaKeys: Set<string>): Set<string> {
-  const connected = new Set<string>();
-  const queue: string[] = [];
-  for (const startKey of startKeys) {
-    if (!seaKeys.has(startKey) || connected.has(startKey)) continue;
-    connected.add(startKey);
-    queue.push(startKey);
-  }
-
-  for (let cursor = 0; cursor < queue.length; cursor += 1) {
-    const currentKey = queue[cursor];
-    for (const neighbor of getHexNeighbors(parseHexKey(currentKey))) {
-      const neighborKey = hexKey(neighbor);
-      if (!seaKeys.has(neighborKey) || connected.has(neighborKey)) continue;
-      connected.add(neighborKey);
-      queue.push(neighborKey);
-    }
-  }
-  return connected;
-}
-
-function getConnectedSeaComponents(seaKeys: Set<string>): Set<string>[] {
-  const remaining = new Set(seaKeys);
-  const components: Set<string>[] = [];
-
-  while (remaining.size > 0) {
-    const startKey = Array.from(remaining)[0];
-    const component = getConnectedSeaComponent([startKey], seaKeys);
-    components.push(component);
-    for (const key of component) remaining.delete(key);
-  }
-
-  return components;
-}
-
-function splitNewSeaKeysByMouthConnectedComponent(newSeaKeys: string[], existingSeaKeys: Iterable<string>, rivers: River[]): { connectedSeaKeys: string[]; disconnectedSeaKeys: string[] } {
-  const uniqueNewSeaKeys = Array.from(new Set(newSeaKeys));
-  const existingSeaSet = new Set(existingSeaKeys);
-  const combinedSeaKeys = new Set(existingSeaSet);
-  for (const key of uniqueNewSeaKeys) combinedSeaKeys.add(key);
-
-  const newSeaKeySet = new Set(uniqueNewSeaKeys);
-  const mouthSeaKeys = uniqueNewSeaKeys.filter((key) => seaHexTouchesAnyRiverMouth(parseHexKey(key), rivers));
-
-  let selectedComponent: Set<string> | null = null;
-  if (mouthSeaKeys.length > 0) {
-    // Если в прибрежном регионе есть устье, сохраняем старое поведение:
-    // оставляем только связанную область моря, достижимую от гекса устья.
-    // Новая логика выбора океанского/самого большого компонента нужна только
-    // для побережья без устья.
-    selectedComponent = getConnectedSeaComponent(mouthSeaKeys, combinedSeaKeys);
-  } else if (existingSeaSet.size > 0) {
-    selectedComponent = getConnectedSeaComponent(existingSeaSet, combinedSeaKeys);
-  } else {
-    const components = getConnectedSeaComponents(newSeaKeySet);
-    selectedComponent = components.sort((a, b) => b.size - a.size)[0] ?? null;
-  }
-
-  if (!selectedComponent) return { connectedSeaKeys: [], disconnectedSeaKeys: uniqueNewSeaKeys };
-  return {
-    connectedSeaKeys: uniqueNewSeaKeys.filter((key) => selectedComponent.has(key)),
-    disconnectedSeaKeys: uniqueNewSeaKeys.filter((key) => !selectedComponent.has(key))
-  };
-}
-
-
-function filterCreatedSeaKeysForRegionAdjacentExistingSea(
-  createdSeaKeys: string[],
-  regionHexes: AxialHex[],
-  existingSeaKeys: Set<string>,
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  rivers: River[]
-): string[] {
-  if (createdSeaKeys.length === 0 || existingSeaKeys.size === 0) return createdSeaKeys;
-
-  const regionKeys = new Set(regionHexes.map(hexKey));
-  const eligibleCreatedSeaKeys = new Set<string>();
-  for (const key of new Set(createdSeaKeys)) {
-    const hex = parseHexKey(key);
-    const touchesCreatedRegion = getHexNeighbors(hex).some((neighbor) => regionKeys.has(hexKey(neighbor)));
-    if (!touchesCreatedRegion) continue;
-    if (hexTouchesLake(hex, hexTerrainByKey)) continue;
-    if (getRiversForHex(hex, rivers).length > 0) continue;
-    eligibleCreatedSeaKeys.add(key);
-  }
-  if (eligibleCreatedSeaKeys.size === 0) return [];
-
-  const connectedToExistingSea = getConnectedSeaComponent(existingSeaKeys, new Set([...existingSeaKeys, ...eligibleCreatedSeaKeys]));
-  return Array.from(eligibleCreatedSeaKeys).filter((key) => connectedToExistingSea.has(key));
-}
-
-function addCandidateHexKeys(candidateHexes: AxialHex[], keysToAdd: Iterable<string>, blockedKeys: Set<string> = new Set()): AxialHex[] {
-  const nextByKey = new Map(candidateHexes.map((hex) => [hexKey(hex), hex]));
-  for (const key of keysToAdd) {
-    if (blockedKeys.has(key) || nextByKey.has(key)) continue;
-    nextByKey.set(key, parseHexKey(key));
-  }
-  return Array.from(nextByKey.values());
-}
 function seaKeysAreConnected(seaKeys: Set<string>): boolean {
   if (seaKeys.size <= 1) return true;
   const firstKey = Array.from(seaKeys)[0];
@@ -10554,306 +9207,7 @@ function assignLakesForRegionImpl(
 }
 
 const assignPointsOfInterestForRegion = __profiled('assignPointsOfInterestForRegion', assignPointsOfInterestForRegionImpl);
-function assignPointsOfInterestForRegionImpl(
-  regionHexes: AxialHex[],
-  centerHex: AxialHex,
-  lakesByHex: Map<string, HexTerrainData>, rng: RandomStreams = fallbackRandomStreams
-): AxialHex[] {
-  const centerKey = hexKey(centerHex);
-  const eligibleHexes = regionHexes.filter((hex) => {
-    const key = hexKey(hex);
-    if (key === centerKey) return false;
-    return lakesByHex.get(key)?.terrainOverride !== 'lake';
-  });
-  const lakeHexCount = regionHexes.length - 1 - eligibleHexes.length;
-  const eligibleCount = regionHexes.length - 1 - lakeHexCount;
-  if (eligibleCount <= 0) return [];
-
-  const maxPoiCount = Math.floor(eligibleCount / 4);
-  const minPoiCount = Math.floor(eligibleCount / 6);
-  if (maxPoiCount < minPoiCount) return [];
-
-  const poiCount = randomInt(minPoiCount, maxPoiCount, poiRandomStreams(rng));
-  if (poiCount <= 0) return [];
-
-  const shuffledEligibleHexes = shuffleArray(eligibleHexes, poiRandomStreams(rng));
-  return shuffledEligibleHexes.slice(0, Math.min(poiCount, shuffledEligibleHexes.length));
-}
-
-function assignPointsOfInterestForTract(regionHexes: AxialHex[], rng: RandomStreams = fallbackRandomStreams): AxialHex[] {
-  const eligibleCount = regionHexes.length;
-  if (eligibleCount <= 0) return [];
-
-  const maxPoiCount = Math.floor(eligibleCount / 4);
-  const minPoiCount = Math.floor(eligibleCount / 6);
-  if (maxPoiCount < minPoiCount) return [];
-
-  const poiCount = randomInt(minPoiCount, maxPoiCount, poiRandomStreams(rng));
-  if (poiCount <= 0) return [];
-
-  const shuffledEligibleHexes = shuffleArray(regionHexes, poiRandomStreams(rng));
-  return shuffledEligibleHexes.slice(0, Math.min(poiCount, shuffledEligibleHexes.length));
-}
-
-function getWaterPoiKindPool(context: 'sea' | BiomeLandType): WaterPoiKind[] {
-  if (context === 'settled') return SETTLED_WATER_POI_KIND_ORDER;
-  if (context === 'wild') return WILD_LAKE_WATER_POI_KIND_ORDER;
-  return WATER_POI_KIND_ORDER;
-}
-
-function getRegionByHexKey(regions: Region[]): Map<string, Region> {
-  const result = new Map<string, Region>();
-  for (const region of regions) {
-    for (const hex of region.hexes) result.set(hexKey(hex), region);
-  }
-  return result;
-}
-
-function excludeWaterFromGeneratedLandPoi(region: Region, terrain: Map<string, HexTerrainData>): Region {
-  return {
-    ...region,
-    pointsOfInterest: region.pointsOfInterest.filter(hex => !terrain.get(hexKey(hex))?.terrainOverride)
-  };
-}
-
-function assignWaterPoiLayer(
-  existingWaterPoiByKey: Map<string, WaterPoiKind>,
-  regions: Region[],
-  hexTerrainByKey: Map<string, HexTerrainData>,
-  newlyCheckedWaterHexKeys: Iterable<string>,
-  mode: GenerationMode | undefined,
-  rng: RandomStreams
-): Map<string, WaterPoiKind> {
-  const regionByHexKey = getRegionByHexKey(regions);
-  const waterHexKeySet = new Set(
-    Array.from(hexTerrainByKey.entries())
-      .filter(([, terrain]) => terrain.terrainOverride === 'lake' || terrain.terrainOverride === 'sea')
-      .map(([key]) => key)
-  );
-  const next = new Map<string, WaterPoiKind>();
-  const blockedKeys = new Set<string>();
-
-  const existingWaterPoiKeys = Array.from(existingWaterPoiByKey.keys()).sort();
-  for (const key of existingWaterPoiKeys) {
-    const wet = waterHexKeySet.has(key);
-    if (!wet && !regionByHexKey.has(key)) continue;
-    // Saved points are data, including authored exceptions to type or spacing.
-    next.set(key, existingWaterPoiByKey.get(key)!);
-    if (!wet) continue;
-    blockedKeys.add(key);
-    for (const neighbor of getHexNeighbors(parseHexKey(key))) blockedKeys.add(hexKey(neighbor));
-  }
-
-  const keysToCheckForNewPoi = Array.from(new Set(newlyCheckedWaterHexKeys)).filter(key => waterHexKeySet.has(key)).sort();
-
-  const landPoiKeys = new Set(regions.flatMap(region => (
-    hasCentralPoi(region) ? [region.centerHex, ...region.pointsOfInterest] : region.pointsOfInterest
-  ).map(hexKey)));
-  for (const key of keysToCheckForNewPoi) {
-    if (next.has(key) || blockedKeys.has(key)) continue;
-    const terrain = hexTerrainByKey.get(key);
-    if (!terrain || !waterHexKeySet.has(key)) continue;
-    const region = terrain.terrainOverride === 'lake' ? regionByHexKey.get(key) : undefined;
-    const context: 'sea' | BiomeLandType = terrain.terrainOverride === 'sea' ? 'sea' : region?.biomeLandType ?? 'wild';
-    const chance = context === 'wild' ? 4 : 6;
-    if (randomInt(1, chance, poiRandomStreams(rng)) !== 1) continue;
-    const kind = randomFrom(getWaterPoiKindPool(context), poiRandomStreams(rng));
-    // Keep the draw order for Mythic and for hexes with an authored land POI.
-    if (mode !== 'mythic' && !landPoiKeys.has(key)) next.set(key, kind);
-    blockedKeys.add(key);
-    for (const neighbor of getHexNeighbors(parseHexKey(key))) blockedKeys.add(hexKey(neighbor));
-  }
-
-  return next;
-}
-
-function hexTouchesLake(hex: AxialHex, hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return hexTerrainByKey.get(hexKey(hex))?.terrainOverride === 'lake'
-    || getHexNeighbors(hex).some((neighbor) => hexTerrainByKey.get(hexKey(neighbor))?.terrainOverride === 'lake');
-}
-
-function hexTouchesRiverOrLake(hex: AxialHex, rivers: River[], hexTerrainByKey: Map<string, HexTerrainData>): boolean {
-  return getRiversOnHexEdges(hex, rivers).length > 0 || hexTouchesLake(hex, hexTerrainByKey);
-}
-
-function hexHasRoadSegment(hex: AxialHex, roads: Road[]): boolean {
-  const key = hexKey(hex);
-  return roads.some((road) => road.segments.some((segment) => segment.kind === 'road' && (hexKey(segment.from) === key || hexKey(segment.to) === key)));
-}
-
-const SECONDARY_POI_KIND_ORDER: SecondaryPoiKind[] = [
-  'dungeon',
-  'camp',
-  'castle',
-  'pasture',
-  'cave',
-  'graveyard',
-  'fort',
-  'hut',
-  'mine',
-  'obelisk',
-  'ruins',
-  'holy_place',
-  'cursed_place',
-  'lair',
-  'tavern',
-  'tower',
-  'portal',
-  'mill',
-  'monastery',
-  'farm',
-  'statue',
-  'stronghold',
-  'brewery',
-  'distillery',
-  'sawmill',
-  'stone_quarry',
-  'apiary',
-  'quarry'
-];
 const EDITABLE_POI_KIND_ORDER: PoiKind[] = ['capital', 'city', 'town', 'village', ...SECONDARY_POI_KIND_ORDER];
-
-function biomeHasForest(biomeId: BiomeId): boolean {
-  const manual = manualBiome(biomeId);
-  return manual ? manual.terrain === 'forest' : biomeId.includes('forest') || biomeId.includes('woodland');
-}
-
-function secondaryPoiKindCanAppearInRegion(
-  kind: SecondaryPoiKind,
-  region: Region,
-  poi: AxialHex,
-  roads: Road[]
-): boolean {
-  switch (kind) {
-    case 'natural_place':
-    case 'structure':
-      return true; // Knave markers never enter the ordinary random pool.
-    case 'dungeon':
-    case 'camp':
-    case 'ruins':
-    case 'cursed_place':
-    case 'lair':
-    case 'portal':
-      return region.biomeLandType === 'wild';
-    case 'castle':
-    case 'pasture':
-    case 'fort':
-    case 'mill':
-    case 'farm':
-    case 'stronghold':
-    case 'brewery':
-    case 'distillery':
-      return region.biomeLandType === 'settled';
-    case 'cave':
-    case 'mine':
-      return region.heightLevel === 2 || region.heightLevel === 3;
-    case 'graveyard':
-    case 'hut':
-    case 'obelisk':
-    case 'holy_place':
-    case 'tower':
-    case 'monastery':
-    case 'statue':
-      return true;
-    case 'tavern':
-      return hexHasRoadSegment(poi, roads);
-    case 'sawmill':
-      return region.biomeLandType === 'settled' && biomeHasForest(region.biomeId);
-    case 'stone_quarry':
-      return region.biomeLandType === 'settled' && (region.heightLevel === 2 || region.heightLevel === 3);
-    case 'apiary':
-      return region.biomeLandType === 'settled' && (region.heightLevel === 1 || region.heightLevel === 2);
-    case 'quarry':
-      // Карьер трактуем как открытый промышленный карьер: чаще всего он
-      // появляется в освоенных равнинных или холмистых регионах, где удобнее
-      // вести добычу открытым способом.
-      return region.biomeLandType === 'settled' && (region.heightLevel === 1 || region.heightLevel === 2);
-  }
-}
-
-function assignSecondaryPoiKindsForRegion(region: Region, roads: Road[], assigned: Record<string, PoiKind>, rng: RandomStreams = fallbackRandomStreams): void {
-  for (const poi of shuffleArray(region.pointsOfInterest, poiRandomStreams(rng))) {
-    const poiKey = hexKey(poi);
-    if (assigned[poiKey] !== undefined) continue;
-
-    const candidates = SECONDARY_POI_KIND_ORDER.filter((kind) =>
-      !Object.values(assigned).includes(kind)
-      && secondaryPoiKindCanAppearInRegion(kind, region, poi, roads)
-    );
-
-    if (candidates.length === 0) continue;
-
-    assigned[poiKey] = randomFrom(candidates, poiRandomStreams(rng));
-  }
-}
-
-function assignPoiKindsForRegion(options: {
-  region: Region;
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}, rng: RandomStreams = fallbackRandomStreams): Record<string, PoiKind> | undefined {
-  const { region, roads, rivers, hexTerrainByKey } = options;
-  const assigned: Record<string, PoiKind> = { ...(region.pointOfInterestKinds ?? {}) };
-
-  if (region.biomeLandType === 'wild') {
-    // Дикий регион: после определения центральной точки интереса ищем
-    // неопределённую точку интереса на дороге рядом с рекой или озером.
-    // Если такая точка есть, она становится деревней.
-    const wildVillagePoi = region.pointsOfInterest.find((poi) =>
-      assigned[hexKey(poi)] === undefined
-      && hexHasRoadSegment(poi, roads)
-      && hexTouchesRiverOrLake(poi, rivers, hexTerrainByKey)
-    );
-    if (wildVillagePoi) assigned[hexKey(wildVillagePoi)] = 'village';
-    assignSecondaryPoiKindsForRegion(region, roads, assigned, poiRandomStreams(rng));
-    return Object.keys(assigned).length > 0 ? assigned : undefined;
-  }
-
-  if (region.biomeLandType !== 'settled') return Object.keys(assigned).length > 0 ? assigned : undefined;
-
-  const unassignedPoi = () => region.pointsOfInterest.filter((poi) => assigned[hexKey(poi)] === undefined);
-  const assignFirstMatching = (kind: SettlementPoiKind, predicate: (poi: AxialHex) => boolean): boolean => {
-    const candidates = unassignedPoi().filter(predicate);
-    if (candidates.length === 0) return false;
-    assigned[hexKey(candidates[0])] = kind;
-    return true;
-  };
-  const hasRoadAndWater = (poi: AxialHex) => hexHasRoadSegment(poi, roads) && hexTouchesRiverOrLake(poi, rivers, hexTerrainByKey);
-  const hasWater = (poi: AxialHex) => hexTouchesRiverOrLake(poi, rivers, hexTerrainByKey);
-
-  if (region.sizeCategory === 'small_region') {
-    // Освоенный малый регион: деревня появляется в неопределённой точке интереса
-    // на дорожном гексе у воды; если такой нет — в любой неопределённой точке
-    // интереса рядом с рекой или озером.
-    if (!assignFirstMatching('village', hasRoadAndWater)) {
-      assignFirstMatching('village', hasWater);
-    }
-  } else if (region.sizeCategory === 'region') {
-    assignFirstMatching('village', hasRoadAndWater);
-    assignFirstMatching('village', hasWater);
-  } else if (region.sizeCategory === 'land' || region.sizeCategory === 'large_region') {
-    assignFirstMatching('town', hasRoadAndWater);
-    assignFirstMatching('village', hasRoadAndWater);
-    assignFirstMatching('village', hasWater);
-
-    if (region.sizeCategory === 'land') {
-      const villageCount = Object.values(assigned).filter((kind) => kind === 'village').length;
-      if (villageCount === 1) {
-        assignFirstMatching('village', hasWater);
-      }
-    }
-  } else if (region.sizeCategory === 'vast_land') {
-    assignFirstMatching('city', hasRoadAndWater);
-    assignFirstMatching('town', hasRoadAndWater);
-    assignFirstMatching('village', hasWater);
-    assignFirstMatching('village', hasWater);
-  }
-
-  assignSecondaryPoiKindsForRegion(region, roads, assigned, poiRandomStreams(rng));
-
-  return Object.keys(assigned).length > 0 ? assigned : undefined;
-}
 
 function getPoiKindForHex(region: Region | undefined, hex: AxialHex): PoiKind | undefined {
   return region?.pointOfInterestKinds?.[hexKey(hex)];
@@ -10871,1688 +9225,6 @@ function getWaterPoiEmoji(kind: WaterPoiKind): string {
 function getWaterPoiLabel(kind: WaterPoiKind, language: Language): string {
   return WATER_POI_DETAILS[kind].label[language];
 }
-function findRoadPathWithinRegion(options: {
-  region: Region; from: AxialHex; targets: AxialHex[]; roads: Road[]; hexTerrainByKey: Map<string, HexTerrainData>;
-  allowRoadHexes?: AxialHex[];
-}): AxialHex[] | null {
-  const { region, from, targets, roads, hexTerrainByKey, allowRoadHexes = [] } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const targetKeys = new Set(targets.filter((t) => !isLakeHex(t, hexTerrainByKey) && !isSeaHex(t, hexTerrainByKey)).map(hexKey));
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const roadHexKeys = getRoadHexKeys(roads);
-  const startKey = hexKey(from);
-  if (isLakeHex(from, hexTerrainByKey) || isSeaHex(from, hexTerrainByKey) || targetKeys.size === 0) return null;
-  const allowedRoadHexKeys = new Set([startKey, ...allowRoadHexes.map(hexKey), ...Array.from(targetKeys)]);
-  // Parent-pointer BFS: очередь хранит только гексы, а не целые пути. Путь восстанавливается
-  // из cameFrom в конце. Порядок обхода и находимый путь идентичны прежней версии на целых
-  // путях (visited-once BFS даёт то же дерево), но per-run стоимость падает с O(V^2) до O(V).
-  const queue: AxialHex[] = [from];
-  const cameFrom = new Map<string, string>();
-  const hexByKey = new Map<string, AxialHex>([[startKey, from]]);
-  const visited = new Set<string>([startKey]);
-  for (let head = 0; head < queue.length; head += 1) {
-    const cur = queue[head]!;
-    const curKey = hexKey(cur);
-    if (curKey !== startKey && targetKeys.has(curKey)) {
-      const path: AxialHex[] = [];
-      let traceKey: string | undefined = curKey;
-      while (traceKey) {
-        const traceHex = hexByKey.get(traceKey);
-        if (!traceHex) break;
-        path.push(traceHex);
-        if (traceKey === startKey) break;
-        traceKey = cameFrom.get(traceKey);
-      }
-      return path.reverse();
-    }
-    for (const n of getHexNeighbors(cur)) {
-      const nk = hexKey(n);
-      if (visited.has(nk) || !regionKeys.has(nk)) continue;
-      if (isLakeHex(n, hexTerrainByKey) || isSeaHex(n, hexTerrainByKey)) continue;
-      if (roadSegKeys.has(normalizeRoadSegmentKey(cur, n))) continue;
-      const hasRoadHex = roadHexKeys.has(nk);
-      const allowedRoadHex = allowedRoadHexKeys.has(nk);
-      if (hasRoadHex && !allowedRoadHex) continue;
-      visited.add(nk);
-      cameFrom.set(nk, curKey);
-      hexByKey.set(nk, n);
-      queue.push(n);
-    }
-  }
-  return null;
-}
-function isSameHex(a: AxialHex, b: AxialHex): boolean {
-  return a.q === b.q && a.r === b.r;
-}
-
-function isPointOfInterestHex(hex: AxialHex, region: Region): boolean {
-  const key = hexKey(hex);
-  return region.pointsOfInterest.some((poi) => hexKey(poi) === key);
-}
-
-function getUnusedPoiTargets(
-  region: Region,
-  usedRoadPoiKeys: Set<string>,
-  hexTerrainByKey: Map<string, HexTerrainData>
-): AxialHex[] {
-  return region.pointsOfInterest.filter((poi) => {
-    const key = hexKey(poi);
-    if (usedRoadPoiKeys.has(key)) return false;
-    if (isLakeHex(poi, hexTerrainByKey) || isSeaHex(poi, hexTerrainByKey)) return false;
-    return true;
-  });
-}
-
-function markPoiOnPathAsUsed(
-  path: AxialHex[],
-  region: Region,
-  usedRoadPoiKeys: Set<string>
-): void {
-  const pathKeys = new Set(path.map(hexKey));
-  for (const poi of region.pointsOfInterest) {
-    const key = hexKey(poi);
-    if (pathKeys.has(key)) usedRoadPoiKeys.add(key);
-  }
-}
-
-function getSharedHexEdgeVertexKeys(a: AxialHex, b: AxialHex): [string, string] | null {
-  const aPoints = getHexCornerPoints(a);
-  const bPointKeys = new Set(getHexCornerPoints(b).map((point) => point.key));
-  const shared = aPoints.filter((point) => bPointKeys.has(point.key)).map((point) => point.key);
-  if (shared.length !== 2) return null;
-  return [shared[0], shared[1]];
-}
-
-function getRiverCrossingFullnessByEdge(rivers: River[]): Map<string, RiverFullness> {
-  const fullnessByEdge = new Map<string, RiverFullness>();
-  for (const river of rivers) {
-    const sectorFullnessByEdge = getRiverSectorFullnessByEdge(river);
-    const fallbackFullness = getRiverFallbackFullness(river);
-    for (let i = 1; i < river.vertexPath.length; i += 1) {
-      const riverEdgeKey = edgeKey(river.vertexPath[i - 1], river.vertexPath[i]);
-      const fullness = sectorFullnessByEdge.get(riverEdgeKey) ?? fallbackFullness;
-      const existingFullness = fullnessByEdge.get(riverEdgeKey);
-      if (!existingFullness || fullness > existingFullness) fullnessByEdge.set(riverEdgeKey, fullness);
-    }
-  }
-  return fullnessByEdge;
-}
-
-function countRoadPathRiverCrossings(path: AxialHex[], rivers: River[], minFullness: RiverFullness = 1): number {
-  if (path.length < 2) return 0;
-  const riverFullnessByEdge = getRiverCrossingFullnessByEdge(rivers);
-  let crossings = 0;
-  for (let i = 1; i < path.length; i += 1) {
-    const sharedEdge = getSharedHexEdgeVertexKeys(path[i - 1], path[i]);
-    if (!sharedEdge) continue;
-    const [v1, v2] = sharedEdge;
-    const roadEdgeKey = v1 < v2 ? `${v1}|${v2}` : `${v2}|${v1}`;
-    const fullness = riverFullnessByEdge.get(roadEdgeKey);
-    if (fullness && fullness >= minFullness) crossings += 1;
-  }
-  return crossings;
-}
-
-function roadPathCrossesRiver(path: AxialHex[], rivers: River[], minFullness: RiverFullness = 1): boolean {
-  return countRoadPathRiverCrossings(path, rivers, minFullness) > 0;
-}
-
-function getRiverCrossingKey(roadId: number, roadSegmentKey: string, riverId: number): string {
-  return `${roadId}:${roadSegmentKey}:${riverId}`;
-}
-
-// Пересечения создаются после построения геометрии рек и дорог. Уже существующий
-// тип сохраняется, поэтому добавление следующего региона не меняет старые мосты.
-function reconcileRiverCrossings(roads: Road[], rivers: River[], regions: Region[], existing: RiverCrossing[], rng: RandomStreams = fallbackRandomStreams, options: {uniqueKeys?: boolean} = {}): RiverCrossing[] {
-  const existingByKey = new Map(existing.map((crossing) => [crossing.key, crossing]));
-  const regionById = new Map(regions.map((region) => [region.id, region]));
-  const riverFullnessByEdge = getRiverCrossingFullnessByEdge(rivers);
-  const riverByEdge = new Map<string, River[]>();
-  for (const river of rivers) {
-    for (let index = 1; index < river.vertexPath.length; index += 1) {
-      const riverEdgeKey = getRiverEdgeKey(river.vertexPath[index - 1], river.vertexPath[index]);
-      const edgeRivers = riverByEdge.get(riverEdgeKey) ?? [];
-      edgeRivers.push(river);
-      riverByEdge.set(riverEdgeKey, edgeRivers);
-    }
-  }
-
-  const crossings: RiverCrossing[] = [];
-  // Accepted saves can repeat a road segment. For manual delta edits, roll
-  // only once per new crossing, before any random draws for that key.
-  const seen = options.uniqueKeys ? new Set<string>() : undefined;
-  for (const road of roads) {
-    const region = regionById.get(road.regionId);
-    for (const segment of road.segments) {
-      const sharedEdge = getSharedHexEdgeVertexKeys(segment.from, segment.to);
-      if (!sharedEdge) continue;
-      const riverEdgeKey = sharedEdge[0] < sharedEdge[1]
-        ? `${sharedEdge[0]}|${sharedEdge[1]}`
-        : `${sharedEdge[1]}|${sharedEdge[0]}`;
-      const crossedRivers = riverByEdge.get(riverEdgeKey) ?? [];
-      const roadSegmentKey = normalizeRoadSegmentKey(segment.from, segment.to);
-      for (const river of crossedRivers) {
-        const key = getRiverCrossingKey(road.id, roadSegmentKey, river.id);
-        if (seen?.has(key)) continue;
-        seen?.add(key);
-        crossings.push(existingByKey.get(key) ?? {
-          key,
-          roadId: road.id,
-          roadSegmentKey,
-          riverId: river.id,
-          riverEdgeKey,
-          kind: chooseRiverCrossingKind({
-            fullness: riverFullnessByEdge.get(riverEdgeKey) ?? getRiverFallbackFullness(river),
-            heightLevel: region?.heightLevel ?? 1,
-            biomeLandType: region?.biomeLandType ?? 'settled',
-            roadKind: segment.kind
-          }, rng.geography)
-        });
-      }
-    }
-  }
-  return crossings;
-}
-
-
-function getPoiKeysOnRoadPath(path: AxialHex[], region: Region): Set<string> {
-  const pathKeys = new Set(path.map(hexKey));
-  const centerKey = hexKey(region.centerHex);
-  const touchedPoiKeys = new Set<string>();
-  for (const poi of region.pointsOfInterest) {
-    const key = hexKey(poi);
-    if (key === centerKey) continue;
-    if (pathKeys.has(key)) touchedPoiKeys.add(key);
-  }
-  return touchedPoiKeys;
-}
-
-function chooseBestRoadCandidate(candidates: RoadCandidatePath[], rng: RandomStreams = fallbackRandomStreams): RoadCandidatePath | null {
-  if (candidates.length === 0) return null;
-  const minCrossings = Math.min(...candidates.map((candidate) => candidate.crossedRiverCount));
-  let bestCandidates = candidates.filter((candidate) => candidate.crossedRiverCount === minCrossings);
-  const minLength = Math.min(...bestCandidates.map((candidate) => candidate.extendedPath.length));
-  bestCandidates = bestCandidates.filter((candidate) => candidate.extendedPath.length === minLength);
-  const maxPoiCount = Math.max(...bestCandidates.map((candidate) => candidate.touchedPoiCount));
-  bestCandidates = bestCandidates.filter((candidate) => candidate.touchedPoiCount === maxPoiCount);
-  return randomFrom(bestCandidates, rng);
-}
-
-function hexHasRoad(hex: AxialHex, roads: Road[]): boolean {
-  const key = hexKey(hex);
-  return roads.some((road) => road.segments.some((segment) => hexKey(segment.from) === key || hexKey(segment.to) === key));
-}
-
-function hexHasRoadOrTrail(hex: AxialHex, roads: Road[]): boolean {
-  return hexHasRoad(hex, roads);
-}
-
-function findTrailPathWithinRegion(options: {
-  region: Region;
-  fromHex: AxialHex;
-  targetHex: AxialHex;
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): AxialHex[] | null {
-  const { region, fromHex, targetHex, roads, rivers, hexTerrainByKey } = options;
-  const path = findRoadPathWithinRegion({
-    region,
-    from: fromHex,
-    targets: [targetHex],
-    roads,
-    hexTerrainByKey,
-    allowRoadHexes: [fromHex, targetHex]
-  });
-  if (!path) return null;
-  if (roadPathCrossesRiver(path, rivers, 2)) return null;
-  return path;
-}
-
-function addTrailPathWithoutDuplicateSegments(options: {
-  path: AxialHex[];
-  roads: Road[];
-  regionId: number;
-  nextRoadId: number;
-}): { roads: Road[]; nextRoadId: number; added: boolean } {
-  const { path, roads, regionId, nextRoadId } = options;
-  if (path.length < 2) return { roads, nextRoadId, added: false };
-  const existingSegmentKeys = getRoadSegmentKeys(roads);
-  const segmentsToAdd: RoadSegment[] = [];
-  for (let i = 1; i < path.length; i += 1) {
-    const from = path[i - 1];
-    const to = path[i];
-    const segmentKey = normalizeRoadSegmentKey(from, to);
-    if (existingSegmentKeys.has(segmentKey)) continue;
-    segmentsToAdd.push({ from, to, kind: 'trail' });
-    existingSegmentKeys.add(segmentKey);
-  }
-  if (segmentsToAdd.length === 0) return { roads, nextRoadId, added: false };
-  return {
-    roads: [...roads, { id: nextRoadId, regionId, segments: segmentsToAdd }],
-    nextRoadId: nextRoadId + 1,
-    added: true
-  };
-}
-
-function connectRemainingPoiWithTrails(options: {
-  region: Region;
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  nextRoadId: number;
-}): { roads: Road[]; nextRoadId: number } {
-  const { region, roads, rivers, hexTerrainByKey, nextRoadId } = options;
-  let builtRoads = [...roads];
-  let nextRoadIdLocal = nextRoadId;
-  const skippedPoiKeys = new Set<string>();
-  let loopLimit = region.pointsOfInterest.length + 5;
-  const regionRoadHexes = (currentRoads: Road[]) => getRoadHexesInRegion(region, currentRoads);
-  while (loopLimit > 0) {
-    loopLimit -= 1;
-    const disconnectedPoi = region.pointsOfInterest
-      .filter((poi) => !hexHasRoadOrTrail(poi, builtRoads))
-      .filter((poi) => !isLakeHex(poi, hexTerrainByKey))
-      .filter((poi) => !skippedPoiKeys.has(hexKey(poi)));
-    if (disconnectedPoi.length === 0) break;
-    const roadHexCandidates = regionRoadHexes(builtRoads)
-      .filter((hex) => !isLakeHex(hex, hexTerrainByKey));
-    const selectedPoi = [...disconnectedPoi].sort((a, b) => {
-      const da = roadHexCandidates.length > 0 ? Math.min(...roadHexCandidates.map((roadHex) => hexDistance(a, roadHex))) : Number.MAX_SAFE_INTEGER;
-      const db = roadHexCandidates.length > 0 ? Math.min(...roadHexCandidates.map((roadHex) => hexDistance(b, roadHex))) : Number.MAX_SAFE_INTEGER;
-      return da - db;
-    })[0];
-    let connected = false;
-    const roadTargets = regionRoadHexes(builtRoads)
-      .filter((hex) => !isLakeHex(hex, hexTerrainByKey))
-      .filter((hex) => !isSameHex(hex, selectedPoi))
-      .sort((a, b) => hexDistance(selectedPoi, a) - hexDistance(selectedPoi, b));
-    for (const roadHex of roadTargets) {
-      const path = findTrailPathWithinRegion({ region, fromHex: selectedPoi, targetHex: roadHex, roads: builtRoads, rivers, hexTerrainByKey });
-      if (!path) continue;
-      const addResult = addTrailPathWithoutDuplicateSegments({ path, roads: builtRoads, regionId: region.id, nextRoadId: nextRoadIdLocal });
-      if (!addResult.added) continue;
-      builtRoads = addResult.roads;
-      nextRoadIdLocal = addResult.nextRoadId;
-      connected = true;
-      break;
-    }
-    if (!connected) {
-      const poiTargets = region.pointsOfInterest
-        .filter((poi) => !isSameHex(poi, selectedPoi))
-        .filter((poi) => !isLakeHex(poi, hexTerrainByKey))
-        .sort((a, b) => hexDistance(selectedPoi, a) - hexDistance(selectedPoi, b));
-      for (const targetPoi of poiTargets) {
-        const path = findTrailPathWithinRegion({ region, fromHex: selectedPoi, targetHex: targetPoi, roads: builtRoads, rivers, hexTerrainByKey });
-        if (!path) continue;
-        const addResult = addTrailPathWithoutDuplicateSegments({ path, roads: builtRoads, regionId: region.id, nextRoadId: nextRoadIdLocal });
-        if (!addResult.added) continue;
-        builtRoads = addResult.roads;
-        nextRoadIdLocal = addResult.nextRoadId;
-        connected = true;
-        break;
-      }
-    }
-    if (!connected) skippedPoiKeys.add(hexKey(selectedPoi));
-  }
-  generationLog.detail('Settled POI trails result', {
-    regionId: region.id,
-    totalPoi: region.pointsOfInterest.length,
-    connectedPoi: region.pointsOfInterest.filter((poi) => hexHasRoadOrTrail(poi, builtRoads)).length,
-    skippedPoi: skippedPoiKeys.size
-  });
-  return { roads: builtRoads, nextRoadId: nextRoadIdLocal };
-}
-
-function getRoadedPoiTargets(region: Region, roads: Road[]): AxialHex[] {
-  return region.pointsOfInterest.filter((poi) => hexHasRoad(poi, roads));
-}
-
-function getRegionBorderHexes(region: Region): AxialHex[] {
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  return region.hexes.filter((hex) => getHexNeighbors(hex).some((neighbor) => !regionKeys.has(hexKey(neighbor))));
-}
-
-function getCandidateFacingRegionBorderHexes(region: Region, candidateHexes: AxialHex[]): AxialHex[] {
-  const candidateKeys = new Set(candidateHexes.map(hexKey));
-  if (candidateKeys.size === 0) return [];
-  return getRegionBorderHexes(region).filter((hex) => getHexNeighbors(hex).some((neighbor) => candidateKeys.has(hexKey(neighbor))));
-}
-
-function isAdjacentToRoadHex(hex: AxialHex, roads: Road[]): boolean {
-  const roadHexKeys = getRoadHexKeys(roads);
-  return getHexNeighbors(hex).some((neighbor) => roadHexKeys.has(hexKey(neighbor)));
-}
-
-function getRoadHexesInRegion(region: Region, roads: Road[]): AxialHex[] {
-  return region.hexes.filter((hex) => hexHasRoad(hex, roads));
-}
-
-function getNonLakeRoadHexesInRegion(region: Region, roads: Road[], hexTerrainByKey: Map<string, HexTerrainData>): AxialHex[] {
-  return getRoadHexesInRegion(region, roads).filter((hex) => !isLakeHex(hex, hexTerrainByKey));
-}
-
-function getSettledMainRoadLimit(region: Region): number {
-  const largeRegionLabels = new Set<Region['sizeLabel']>(['Большой регион', 'Край', 'Обширный край']);
-  return largeRegionLabels.has(region.sizeLabel) ? 3 : 2;
-}
-
-function getRoadHexKeySet(road: Road, segmentKind?: RoadKind): Set<string> {
-  const keys = new Set<string>();
-  for (const segment of road.segments) {
-    if (segmentKind && segment.kind !== segmentKind) continue;
-    keys.add(hexKey(segment.from));
-    keys.add(hexKey(segment.to));
-  }
-  return keys;
-}
-
-function getUniqueIncomingRoadCount(incoming: IncomingRoadEndpoint[]): number {
-  return new Set(incoming.map((endpoint) => endpoint.roadId)).size;
-}
-
-function pathPassesNearSameRoad(options: {
-  path: AxialHex[];
-  road: Road;
-  allowedTouchHexes: AxialHex[];
-  allowedNearHexes?: AxialHex[];
-}): boolean {
-  const { path, road, allowedTouchHexes, allowedNearHexes = [] } = options;
-  const roadHexKeys = getRoadHexKeySet(road);
-  const allowedTouchHexKeys = new Set(allowedTouchHexes.map(hexKey));
-  const allowedNearHexKeys = new Set([...allowedTouchHexes, ...allowedNearHexes].map(hexKey));
-
-  for (const pathHex of path) {
-    const pathHexKey = hexKey(pathHex);
-    if (roadHexKeys.has(pathHexKey) && !allowedTouchHexKeys.has(pathHexKey)) return true;
-    if (allowedNearHexKeys.has(pathHexKey)) continue;
-    if (getHexNeighbors(pathHex).some((neighbor) => {
-      const neighborKey = hexKey(neighbor);
-      return roadHexKeys.has(neighborKey) && !allowedTouchHexKeys.has(neighborKey);
-    })) return true;
-  }
-
-  return false;
-}
-
-function pathPassesNearItself(path: AxialHex[]): boolean {
-  for (let i = 0; i < path.length; i += 1) {
-    const currentKey = hexKey(path[i]);
-    for (let j = i + 1; j < path.length; j += 1) {
-      if (j === i + 1) continue;
-      if (hexKey(path[j]) === currentKey) return true;
-      if (areHexesAdjacent(path[i], path[j])) return true;
-    }
-  }
-
-  return false;
-}
-
-type SupplementalSettledRoadCandidate = RoadCandidatePath & { startHex: AxialHex; anchorDistance: number };
-
-type SettledCandidateRoadCandidate = RoadCandidatePath & {
-  candidateHex: AxialHex;
-  entryHex: AxialHex;
-  candidateDistanceFromAnchor: number;
-};
-
-function chooseBestSettledCandidateRoadCandidate(candidates: SettledCandidateRoadCandidate[], rng: RandomStreams = fallbackRandomStreams): SettledCandidateRoadCandidate | null {
-  if (candidates.length === 0) return null;
-  const maxDistance = Math.max(...candidates.map((candidate) => candidate.candidateDistanceFromAnchor));
-  let bestCandidates = candidates.filter((candidate) => candidate.candidateDistanceFromAnchor === maxDistance);
-
-  const minCrossings = Math.min(...bestCandidates.map((candidate) => candidate.crossedRiverCount));
-  bestCandidates = bestCandidates.filter((candidate) => candidate.crossedRiverCount === minCrossings);
-
-  const minLength = Math.min(...bestCandidates.map((candidate) => candidate.extendedPath.length));
-  bestCandidates = bestCandidates.filter((candidate) => candidate.extendedPath.length === minLength);
-
-  const maxPoiCount = Math.max(...bestCandidates.map((candidate) => candidate.touchedPoiCount));
-  bestCandidates = bestCandidates.filter((candidate) => candidate.touchedPoiCount === maxPoiCount);
-
-  return randomFrom(bestCandidates, rng);
-}
-
-function chooseBestSupplementalSettledRoadCandidate(candidates: SupplementalSettledRoadCandidate[], rng: RandomStreams = fallbackRandomStreams): SupplementalSettledRoadCandidate | null {
-  if (candidates.length === 0) return null;
-  const maxPoiCount = Math.max(...candidates.map((c) => c.touchedPoiCount));
-  let best = candidates.filter((c) => c.touchedPoiCount === maxPoiCount);
-
-  const minRiverCrossings = Math.min(...best.map((c) => c.crossedRiverCount));
-  best = best.filter((c) => c.crossedRiverCount === minRiverCrossings);
-
-  const maxAnchorDistance = Math.max(...best.map((c) => c.anchorDistance));
-  best = best.filter((c) => c.anchorDistance === maxAnchorDistance);
-
-  const minLength = Math.min(...best.map((c) => c.extendedPath.length));
-  best = best.filter((c) => c.extendedPath.length === minLength);
-
-  return randomFrom(best, rng);
-}
-
-function chooseBestThirdRoadCandidate(candidates: RoadCandidatePath[], rng: RandomStreams = fallbackRandomStreams): RoadCandidatePath | null {
-  if (candidates.length === 0) return null;
-  const maxPoiCount = Math.max(...candidates.map((c) => c.touchedPoiCount));
-  let best = candidates.filter((c) => c.touchedPoiCount === maxPoiCount);
-
-  const minRiverCrossings = Math.min(...best.map((c) => c.crossedRiverCount));
-  best = best.filter((c) => c.crossedRiverCount === minRiverCrossings);
-
-  const minLength = Math.min(...best.map((c) => c.extendedPath.length));
-  best = best.filter((c) => c.extendedPath.length === minLength);
-
-  return randomFrom(best, rng);
-}
-
-function findAlternativeRoadPathsWithinRegionImpl(options: {
-  region: Region; from: AxialHex; target: AxialHex; roads: Road[]; hexTerrainByKey: Map<string, HexTerrainData>; maxAlternatives: number;
-}, rng: RandomStreams = fallbackRandomStreams): AxialHex[][] {
-  const { region, from, target, roads, hexTerrainByKey, maxAlternatives } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const startKey = hexKey(from);
-  const targetKey = hexKey(target);
-  if (isLakeHex(from, hexTerrainByKey) || isLakeHex(target, hexTerrainByKey) || isSeaHex(from, hexTerrainByKey) || isSeaHex(target, hexTerrainByKey)) return [];
-  if ((!regionKeys.has(startKey) && !getHexNeighbors(from).some(h => regionKeys.has(hexKey(h)))) || !regionKeys.has(targetKey) || startKey === targetKey) return [];
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const roadHexKeys = getRoadHexKeys(roads);
-  const paths: AxialHex[][] = [];
-  const pathKeys = new Set<string>();
-  const maxAttempts = 12;
-  for (let attempt = 0; attempt < maxAttempts && paths.length < maxAlternatives; attempt += 1) {
-    // Parent-pointer BFS вместо очереди целых путей. Порядок раскрытия соседей (включая
-    // per-attempt reverse/shuffle/sort для разнообразия) сохранён, поэтому найденный путь
-    // на каждой попытке идентичен прежней версии; убрано лишь копирование путей O(V) на шаг.
-    const queue: AxialHex[] = [from];
-    const cameFrom = new Map<string, string>();
-    const hexByKey = new Map<string, AxialHex>([[startKey, from]]);
-    const visited = new Set<string>([startKey]);
-    let found: AxialHex[] | null = null;
-    for (let head = 0; head < queue.length && !found; head += 1) {
-      const cur = queue[head]!;
-      const curKey = hexKey(cur);
-      if (curKey !== startKey && curKey === targetKey) {
-        const path: AxialHex[] = [];
-        let traceKey: string | undefined = curKey;
-        while (traceKey) {
-          const traceHex = hexByKey.get(traceKey);
-          if (!traceHex) break;
-          path.push(traceHex);
-          if (traceKey === startKey) break;
-          traceKey = cameFrom.get(traceKey);
-        }
-        found = path.reverse();
-        break;
-      }
-      let neighbors = getHexNeighbors(cur).filter((n) => {
-        const nk = hexKey(n);
-        if (visited.has(nk) || !regionKeys.has(nk)) return false;
-        if (isLakeHex(n, hexTerrainByKey)) return false;
-        if (roadSegKeys.has(normalizeRoadSegmentKey(cur, n))) return false;
-        if (roadHexKeys.has(nk) && nk !== targetKey) return false;
-        return true;
-      });
-      if (attempt % 5 === 1) neighbors = neighbors.reverse();
-      else if (attempt % 5 === 2) neighbors = shuffleArray(neighbors, rng);
-      else if (attempt % 5 === 3) neighbors = [...neighbors].sort((a, b) => hexDistance(a, target) - hexDistance(b, target));
-      else if (attempt % 5 === 4) neighbors = [...neighbors].sort((a, b) => hexDistance(b, target) - hexDistance(a, target));
-      for (const n of neighbors) {
-        const nk = hexKey(n);
-        visited.add(nk);
-        cameFrom.set(nk, curKey);
-        hexByKey.set(nk, n);
-        queue.push(n);
-      }
-    }
-    if (!found) continue;
-    const foundKey = found.map(hexKey).join('>');
-    if (pathKeys.has(foundKey)) continue;
-    pathKeys.add(foundKey);
-    paths.push(found);
-  }
-  return paths;
-}
-const findAlternativeRoadPathsWithinRegion = __profiled('findAlternativeRoadPathsWithinRegion', findAlternativeRoadPathsWithinRegionImpl);
-
-function collectAlternativeRoadPathsToTarget(options: {
-  region: Region; fromHex: AxialHex; targetHex: AxialHex; targetIsPoi: boolean; roads: Road[]; rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>; usedRoadPoiKeys: Set<string>; maxAlternatives: number;
-}, rng: RandomStreams = fallbackRandomStreams): RoadCandidatePath[] {
-  const { region, fromHex, targetHex, targetIsPoi, roads, rivers, hexTerrainByKey, usedRoadPoiKeys, maxAlternatives } = options;
-  const candidates: RoadCandidatePath[] = [];
-  const basePaths = findAlternativeRoadPathsWithinRegion({ region, from: fromHex, target: targetHex, roads, hexTerrainByKey, maxAlternatives }, rng);
-  for (const basePath of basePaths) {
-    const extendedPath = extendRoadPathInSameDirectionWithinRegion({ path: basePath, region, roads, hexTerrainByKey });
-    if (!canAddRoadPath({ path: extendedPath, roads, region, hexTerrainByKey, allowedRoadHexes: [fromHex, targetHex, extendedPath[extendedPath.length - 1]], allowedDuplicateHexKeys: new Set([hexKey(targetHex)]) })) continue;
-    const touchedPoiKeys = getPoiKeysOnRoadPath(extendedPath, region);
-    const touchedPoiCount = Array.from(touchedPoiKeys).filter((key) => !usedRoadPoiKeys.has(key)).length;
-    candidates.push({ basePath, extendedPath, targetHex, targetIsPoi, crossedRiverCount: countRoadPathRiverCrossings(extendedPath, rivers), touchedPoiCount, touchedPoiKeys });
-  }
-  return candidates;
-}
-
-function extendRoadPathInSameDirectionWithinRegion(options: {
-  path: AxialHex[];
-  region: Region;
-  roads: Road[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): AxialHex[] {
-  const { path, region, roads, hexTerrainByKey } = options;
-  if (path.length < 2) return path;
-  const extended = [...path];
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const roadHexKeys = getRoadHexKeys(roads);
-  let prev = extended[extended.length - 2];
-  let current = extended[extended.length - 1];
-  const direction = { q: current.q - prev.q, r: current.r - prev.r };
-  while (true) {
-    const next = { q: current.q + direction.q, r: current.r + direction.r };
-    const nextKey = hexKey(next);
-    if (!regionKeys.has(nextKey)) break;
-    if (isLakeHex(next, hexTerrainByKey)) break;
-    if (roadSegKeys.has(normalizeRoadSegmentKey(current, next))) break;
-    if (roadHexKeys.has(nextKey)) break;
-    extended.push(next);
-    prev = current;
-    current = next;
-  }
-  return extended;
-}
-
-function getAvailableRoadFallbackHexes(options: {
-  region: Region;
-  fromHex: AxialHex;
-  roads: Road[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  usedRoadPoiKeys: Set<string>;
-  excludeHexKeys?: Set<string>;
-}): AxialHex[] {
-  const { region, fromHex, roads, hexTerrainByKey, usedRoadPoiKeys, excludeHexKeys = new Set<string>() } = options;
-  void usedRoadPoiKeys;
-  const roadHexKeys = getRoadHexKeys(roads);
-  return region.hexes
-    .filter((hex) => {
-      const key = hexKey(hex);
-      if (excludeHexKeys.has(key)) return false;
-      if (isLakeHex(hex, hexTerrainByKey)) return false;
-      if (roadHexKeys.has(key)) return false;
-      return true;
-    })
-    .sort((a, b) => hexDistance(b, fromHex) - hexDistance(a, fromHex));
-}
-
-function canAddRoadPath(options: {
-  path: AxialHex[];
-  roads: Road[];
-  region: Region;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  allowedRoadHexes?: AxialHex[];
-  allowedDuplicateHexKeys?: Set<string>;
-  allowExistingRoadOverlap?: boolean;
-}): boolean {
-  const { path, roads, region, hexTerrainByKey, allowedRoadHexes = [], allowedDuplicateHexKeys = new Set<string>(), allowExistingRoadOverlap = false } = options;
-  if (path.length < 2) return false;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const roadHexKeys = getRoadHexKeys(roads);
-  const allowedRoadHexKeys = new Set(allowedRoadHexes.map(hexKey));
-  const seen = new Set<string>();
-  for (let i = 0; i < path.length; i += 1) {
-    const cur = path[i];
-    const ck = hexKey(cur);
-    if (isLakeHex(cur, hexTerrainByKey) || isSeaHex(cur, hexTerrainByKey)) return false;
-    if (i > 0 && i < path.length - 1 && !regionKeys.has(ck)) return false;
-    if (seen.has(ck) && !allowedDuplicateHexKeys.has(ck)) return false;
-    seen.add(ck);
-    if (!allowExistingRoadOverlap && roadHexKeys.has(ck) && !allowedRoadHexKeys.has(ck)) return false;
-    if (i === 0) continue;
-    const prev = path[i - 1];
-    const pk = hexKey(prev);
-    if (!areHexesAdjacent(prev, cur)) return false;
-    if (!allowExistingRoadOverlap && roadSegKeys.has(normalizeRoadSegmentKey(prev, cur))) return false;
-    if (i > 1 && !regionKeys.has(pk)) return false;
-  }
-  return true;
-}
-type IncomingRoadEndpoint = { roadId: number; endpointHex: AxialHex; touchKind: 'endpoint' | 'body' };
-type SettledIncomingRoadCandidate = RoadCandidatePath & { incoming: IncomingRoadEndpoint };
-
-function buildPathFromIncomingRoadEndpoint(endpointHex: AxialHex, innerPath: AxialHex[]): AxialHex[] {
-  if (innerPath.length > 0 && isSameHex(endpointHex, innerPath[0])) return innerPath;
-  return [endpointHex, ...innerPath];
-}
-
-function appendIncomingRoadEndpointToPath(path: AxialHex[], endpointHex: AxialHex): AxialHex[] {
-  if (path.length > 0 && isSameHex(path[path.length - 1], endpointHex)) return path;
-  return [...path, endpointHex];
-}
-
-function getRegionCenterHexKeys(regions: Region[]): Set<string> {
-  return new Set(regions.filter(region=>!region.suppressCentralPoi).map((region) => hexKey(region.centerHex)));
-}
-
-function findIncomingRoadEndpointsForRegion(
-  region: Region,
-  roads: Road[],
-  hexTerrainByKey?: Map<string, HexTerrainData>,
-  includeRoadBodyEntries = false,
-  blockedRoadTouchHexKeys = new Set<string>()
-): IncomingRoadEndpoint[] {
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const result = new Map<string, IncomingRoadEndpoint>();
-  const addIncoming = (roadId: number, endpointHex: AxialHex, touchKind: IncomingRoadEndpoint['touchKind']) => {
-    const key = hexKey(endpointHex);
-    if (blockedRoadTouchHexKeys.has(key)) return;
-    if (hexTerrainByKey && (isLakeHex(endpointHex, hexTerrainByKey) || isSeaHex(endpointHex, hexTerrainByKey))) return;
-    if (!regionKeys.has(key) && !getHexNeighbors(endpointHex).some(h => regionKeys.has(hexKey(h)))) return;
-    const id = `${roadId}:${key}`;
-    if (!result.has(id)) result.set(id, { roadId, endpointHex, touchKind });
-  };
-  for (const road of roads) {
-    for (const endpoint of getRoadEndpoints(road, 'road')) addIncoming(road.id, endpoint, 'endpoint');
-    if (includeRoadBodyEntries) for (const segment of road.segments) {
-      if (segment.kind !== 'road') continue;
-      addIncoming(road.id, segment.from, 'body');
-      addIncoming(road.id, segment.to, 'body');
-    }
-  }
-  return [...result.values()];
-}
-
-
-function chooseBestSettledIncomingRoadCandidate(candidates: SettledIncomingRoadCandidate[], rng: RandomStreams = fallbackRandomStreams): SettledIncomingRoadCandidate | null {
-  if (candidates.length === 0) return null;
-  const endpointCandidates = candidates.filter((candidate) => candidate.incoming.touchKind === 'endpoint');
-  const priorityCandidates = endpointCandidates.length > 0 ? endpointCandidates : candidates;
-  const maxPoiCount = Math.max(...priorityCandidates.map((candidate) => candidate.touchedPoiCount));
-  let bestCandidates = priorityCandidates.filter((candidate) => candidate.touchedPoiCount === maxPoiCount);
-  const minCrossings = Math.min(...bestCandidates.map((candidate) => candidate.crossedRiverCount));
-  bestCandidates = bestCandidates.filter((candidate) => candidate.crossedRiverCount === minCrossings);
-  const minLength = Math.min(...bestCandidates.map((candidate) => candidate.extendedPath.length));
-  bestCandidates = bestCandidates.filter((candidate) => candidate.extendedPath.length === minLength);
-  return randomFrom(bestCandidates, rng);
-}
-
-function collectSettledIncomingRoadPathsToTarget(options: {
-  region: Region;
-  incoming: IncomingRoadEndpoint;
-  targetHexes: AxialHex[];
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  usedRoadPoiKeys: Set<string>;
-  maxAlternatives: number;
-}, rng: RandomStreams = fallbackRandomStreams): SettledIncomingRoadCandidate[] {
-  const { region, incoming, targetHexes, roads, rivers, hexTerrainByKey, usedRoadPoiKeys, maxAlternatives } = options;
-  const candidates: SettledIncomingRoadCandidate[] = [];
-  const targetKeys = new Set(targetHexes.map(hexKey));
-  const uniqueTargets = targetHexes.filter((targetHex, index, allTargets) => allTargets.findIndex((other) => hexKey(other) === hexKey(targetHex)) === index);
-
-  for (const targetHex of uniqueTargets) {
-    const basePaths = isSameHex(incoming.endpointHex, targetHex) ? [[targetHex]] : findAlternativeRoadPathsWithinRegion({
-      region,
-      from: incoming.endpointHex,
-      target: targetHex,
-      roads,
-      hexTerrainByKey,
-      maxAlternatives
-    }, rng);
-
-    for (const basePath of basePaths) {
-      const extendedPath = buildPathFromIncomingRoadEndpoint(incoming.endpointHex, basePath);
-      const allowedRoadHexes = [incoming.endpointHex, targetHex];
-      if (!canAddRoadPath({ path: extendedPath, roads, region, hexTerrainByKey, allowedRoadHexes })) continue;
-      const touchedPoiKeys = getPoiKeysOnRoadPath(extendedPath, region);
-      const touchedPoiCount = Array.from(touchedPoiKeys).filter((key) => !usedRoadPoiKeys.has(key)).length;
-      candidates.push({
-        incoming,
-        basePath,
-        extendedPath,
-        targetHex,
-        targetIsPoi: targetKeys.has(hexKey(targetHex)) && isPointOfInterestHex(targetHex, region),
-        crossedRiverCount: countRoadPathRiverCrossings(extendedPath, rivers),
-        touchedPoiCount,
-        touchedPoiKeys
-      });
-    }
-  }
-
-  return candidates;
-}
-
-function getRoadBuildCountForSettledRegion(region: Region, roads: Road[]): number {
-  return roads.filter((road) => road.regionId === region.id && road.segments.some((segment) => segment.kind === 'road')).length;
-}
-
-
-function findWildIncomingRoadEndpointsForRegion(region: Region, roads: Road[]): IncomingRoadEndpoint[] {
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const result: IncomingRoadEndpoint[] = [];
-  for (const road of roads) {
-    for (const endpoint of getRoadEndpoints(road, 'road')) {
-      const endpointKey = hexKey(endpoint);
-      const touchesRegion = regionKeys.has(endpointKey) || getHexNeighbors(endpoint).some((neighbor) => regionKeys.has(hexKey(neighbor)));
-      if (!touchesRegion) continue;
-      result.push({ roadId: road.id, endpointHex: endpoint, touchKind: 'endpoint' });
-    }
-  }
-  return result;
-}
-
-// Бинарная мин-куча (приоритетная очередь). Заменяет паттерн "sort() на каждой
-// итерации while": извлечение минимума за O(log n) вместо O(n log n).
-// less(a, b) === true означает "a имеет более высокий приоритет (идёт раньше)".
-class MinHeap<T> {
-  private items: T[] = [];
-  constructor(private readonly less: (a: T, b: T) => boolean) {}
-  get size(): number { return this.items.length; }
-  push(item: T): void {
-    const items = this.items;
-    items.push(item);
-    let i = items.length - 1;
-    while (i > 0) {
-      const parent = (i - 1) >> 1;
-      if (!this.less(items[i], items[parent])) break;
-      const tmp = items[i]; items[i] = items[parent]; items[parent] = tmp;
-      i = parent;
-    }
-  }
-  pop(): T | undefined {
-    const items = this.items;
-    if (items.length === 0) return undefined;
-    const top = items[0];
-    const last = items.pop()!;
-    if (items.length > 0) {
-      items[0] = last;
-      let i = 0;
-      const n = items.length;
-      for (;;) {
-        const left = 2 * i + 1;
-        const right = 2 * i + 2;
-        let smallest = i;
-        if (left < n && this.less(items[left], items[smallest])) smallest = left;
-        if (right < n && this.less(items[right], items[smallest])) smallest = right;
-        if (smallest === i) break;
-        const tmp = items[i]; items[i] = items[smallest]; items[smallest] = tmp;
-        i = smallest;
-      }
-    }
-    return top;
-  }
-}
-
-function findLowestRiverCrossingPathWithinWildRegionImpl(options: {
-  region: Region;
-  from: AxialHex;
-  target: AxialHex;
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  freeFirstRiverCrossing?: boolean;
-}): AxialHex[] | null {
-  const { region, from, target, rivers, hexTerrainByKey, freeFirstRiverCrossing = false } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const centerKey = hexKey(region.centerHex);
-  const startKey = hexKey(from);
-  const targetKey = hexKey(target);
-  if (startKey === targetKey) return null;
-  if (startKey === centerKey || targetKey === centerKey) return null;
-  if (isLakeHex(from, hexTerrainByKey) || isLakeHex(target, hexTerrainByKey) || isSeaHex(from, hexTerrainByKey) || isSeaHex(target, hexTerrainByKey)) return null;
-
-  const canTouchRegion = (hex: AxialHex) => regionKeys.has(hexKey(hex)) || getHexNeighbors(hex).some((neighbor) => regionKeys.has(hexKey(neighbor)));
-  if (!canTouchRegion(from) || !canTouchRegion(target)) return null;
-
-  const riverFullnessByEdge = getRiverCrossingFullnessByEdge(rivers);
-  // seq — порядковый номер вставки. Как финальный ключ сравнения он воспроизводит
-  // FIFO-порядок стабильной сортировки при полном равенстве (cost, riverCrossings,
-  // path.length), поэтому куча извлекает элементы в том же порядке, что старый
-  // sort()+shift() → возвращается тот же путь → карта не меняется.
-  let seq = 0;
-  const queue = new MinHeap<{ path: AxialHex[]; cost: number; riverCrossings: number; seq: number }>(
-    (a, b) =>
-      a.cost !== b.cost
-        ? a.cost < b.cost
-        : a.riverCrossings !== b.riverCrossings
-          ? a.riverCrossings < b.riverCrossings
-          : a.path.length !== b.path.length
-            ? a.path.length < b.path.length
-            : a.seq < b.seq
-  );
-  queue.push({ path: [from], cost: 0, riverCrossings: 0, seq: seq++ });
-  const bestCostByState = new Map<string, number>([[`${startKey}|0`, 0]]);
-
-  while (queue.size > 0) {
-    const current = queue.pop()!;
-    const cur = current.path[current.path.length - 1];
-    const curKey = hexKey(cur);
-    if (curKey === targetKey) return current.path;
-    const currentStateKey = `${curKey}|${freeFirstRiverCrossing && current.riverCrossings === 0 ? 0 : 1}`;
-    if ((bestCostByState.get(currentStateKey) ?? Number.POSITIVE_INFINITY) < current.cost) continue;
-
-    for (const neighbor of getHexNeighbors(cur)) {
-      const neighborKey = hexKey(neighbor);
-      const neighborIsTarget = neighborKey === targetKey;
-      const neighborIsInsideRegion = regionKeys.has(neighborKey);
-      if (!neighborIsTarget && !neighborIsInsideRegion) continue;
-      if (!regionKeys.has(curKey) && !neighborIsInsideRegion) continue;
-      if (neighborIsInsideRegion && neighborKey === centerKey) continue;
-      if (current.path.some((hex) => hexKey(hex) === neighborKey)) continue;
-      if (isLakeHex(neighbor, hexTerrainByKey) || isSeaHex(neighbor, hexTerrainByKey)) continue;
-
-      const sharedEdge = getSharedHexEdgeVertexKeys(cur, neighbor);
-      const riverEdgeKey = sharedEdge ? (sharedEdge[0] < sharedEdge[1] ? `${sharedEdge[0]}|${sharedEdge[1]}` : `${sharedEdge[1]}|${sharedEdge[0]}`) : undefined;
-      const riverFullness = riverEdgeKey ? riverFullnessByEdge.get(riverEdgeKey) : undefined;
-      const nextRiverCrossings = current.riverCrossings + (riverFullness ? 1 : 0);
-      const riverPenalty = riverFullness && !(freeFirstRiverCrossing && current.riverCrossings === 0) ? 100 + riverFullness * 10 : 0;
-      const nextCost = current.cost + 1 + riverPenalty;
-      const nextStateKey = `${neighborKey}|${freeFirstRiverCrossing && nextRiverCrossings === 0 ? 0 : 1}`;
-      const previousBestCost = bestCostByState.get(nextStateKey);
-      if (previousBestCost !== undefined && previousBestCost <= nextCost) continue;
-      bestCostByState.set(nextStateKey, nextCost);
-      queue.push({ path: [...current.path, neighbor], cost: nextCost, riverCrossings: nextRiverCrossings, seq: seq++ });
-    }
-  }
-
-  return null;
-}
-const findLowestRiverCrossingPathWithinWildRegion = __profiled('findLowestRiverCrossingPathWithinWildRegion', findLowestRiverCrossingPathWithinWildRegionImpl);
-
-
-function getRoadRegionCenterHexes(road: Road, regions: Region[]): AxialHex[] {
-  const roadHexKeys = getRoadHexKeySet(road);
-  const roadCenterHexes = regions
-    .filter((region) => roadHexKeys.has(hexKey(region.centerHex)))
-    .map((region) => region.centerHex);
-  if (roadCenterHexes.length > 0) return roadCenterHexes;
-
-  const sourceRegion = regions.find((region) => region.id === road.regionId);
-  return sourceRegion ? [sourceRegion.centerHex] : [];
-}
-
-function getRoadRegionCenterKeys(road: Road, regions: Region[]): Set<string> {
-  const centerHexes = getRoadRegionCenterHexes(road, regions);
-  if (centerHexes.length > 0) return new Set(centerHexes.map(hexKey));
-  return new Set([`road-${road.id}`]);
-}
-
-function roadTouchesKnownRegionCenter(road: Road, regions: Region[]): boolean {
-  const roadHexKeys = getRoadHexKeySet(road);
-  return regions.some((region) => roadHexKeys.has(hexKey(region.centerHex)));
-}
-
-function roadsShareRegionCenter(a: Road, b: Road, regions: Region[]): boolean {
-  const aCenterKeys = getRoadRegionCenterKeys(a, regions);
-  const bCenterKeys = getRoadRegionCenterKeys(b, regions);
-  for (const key of aCenterKeys) if (bCenterKeys.has(key)) return true;
-  return false;
-}
-
-function shouldSkipWildIncomingRoadPairForSharedCenter(a: Road, b: Road, regions: Region[]): boolean {
-  if (!roadsShareRegionCenter(a, b, regions)) return false;
-  return roadTouchesKnownRegionCenter(a, regions) && roadTouchesKnownRegionCenter(b, regions);
-}
-
-function findAlternativeWildRoadPairPathsImpl(options: {
-  region: Region;
-  from: AxialHex;
-  target: AxialHex;
-  roads: Road[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  maxAlternatives: number;
-}, rng: RandomStreams = fallbackRandomStreams): AxialHex[][] {
-  const { region, from, target, roads, hexTerrainByKey, maxAlternatives } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const centerKey = hexKey(region.centerHex);
-  const startKey = hexKey(from);
-  const targetKey = hexKey(target);
-  if (![from, target].every(h => regionKeys.has(hexKey(h)) || getHexNeighbors(h).some(n => regionKeys.has(hexKey(n))))) return [];
-  if (startKey === centerKey || targetKey === centerKey) return [];
-  if (startKey === targetKey) return [];
-  if (isLakeHex(from, hexTerrainByKey) || isLakeHex(target, hexTerrainByKey) || isSeaHex(from, hexTerrainByKey) || isSeaHex(target, hexTerrainByKey)) return [];
-
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const paths: AxialHex[][] = [];
-  const pathKeys = new Set<string>();
-  const maxAttempts = 25;
-
-  for (let attempt = 0; attempt < maxAttempts && paths.length < maxAlternatives; attempt += 1) {
-    const queue: AxialHex[][] = [[from]];
-    const bestDepthByHex = new Map<string, number>([[startKey, 1]]);
-    let found: AxialHex[] | null = null;
-
-    for (let queueIndex = 0; queueIndex < queue.length && !found; queueIndex += 1) {
-      const path = queue[queueIndex]!;
-      const current = path[path.length - 1];
-      const currentKey = hexKey(current);
-      if (path.length > 1 && currentKey === targetKey) {
-        found = path;
-        break;
-      }
-
-      let neighbors = getHexNeighbors(current).filter((neighbor) => {
-        const neighborKey = hexKey(neighbor);
-        if (!regionKeys.has(neighborKey) && neighborKey !== targetKey) return false;
-        if (path.length === 1 && !regionKeys.has(currentKey) && !regionKeys.has(neighborKey)) return false;
-        if (neighborKey === centerKey) return false;
-        if (path.some((hex) => hexKey(hex) === neighborKey)) return false;
-        if (isLakeHex(neighbor, hexTerrainByKey) || isSeaHex(neighbor, hexTerrainByKey)) return false;
-        if (roadSegKeys.has(normalizeRoadSegmentKey(current, neighbor))) return false;
-        return true;
-      });
-
-      if (attempt % 5 === 1) neighbors = neighbors.reverse();
-      else if (attempt % 5 === 2) neighbors = shuffleArray(neighbors, rng);
-      else if (attempt % 5 === 3) neighbors = [...neighbors].sort((a, b) => hexDistance(a, target) - hexDistance(b, target));
-      else if (attempt % 5 === 4) neighbors = [...neighbors].sort((a, b) => hexDistance(b, target) - hexDistance(a, target));
-
-      for (const neighbor of neighbors) {
-        const neighborKey = hexKey(neighbor);
-        const nextDepth = path.length + 1;
-        const bestDepth = bestDepthByHex.get(neighborKey);
-        if (bestDepth !== undefined && bestDepth < nextDepth - 2) continue;
-        bestDepthByHex.set(neighborKey, Math.min(bestDepth ?? nextDepth, nextDepth));
-        queue.push([...path, neighbor]);
-      }
-    }
-
-    if (!found) continue;
-    const foundKey = found.map(hexKey).join('>');
-    if (pathKeys.has(foundKey)) continue;
-    pathKeys.add(foundKey);
-    paths.push(found);
-  }
-
-  return paths;
-}
-const findAlternativeWildRoadPairPaths = __profiled('findAlternativeWildRoadPairPaths', findAlternativeWildRoadPairPathsImpl);
-
-function canAddWildIncomingRoadPairPath(options: {
-  path: AxialHex[];
-  roads: Road[];
-  region: Region;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): boolean {
-  const { path, roads, region, hexTerrainByKey } = options;
-  if (path.length < 2) return false;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const centerKey = hexKey(region.centerHex);
-  const roadSegKeys = getRoadSegmentKeys(roads);
-  const seen = new Set<string>();
-
-  for (let i = 0; i < path.length; i += 1) {
-    const current = path[i];
-    const currentKey = hexKey(current);
-    if (isLakeHex(current, hexTerrainByKey) || isSeaHex(current, hexTerrainByKey)) return false;
-    if (currentKey === centerKey) return false;
-    if (seen.has(currentKey)) return false;
-    seen.add(currentKey);
-    if (i > 0 && i < path.length - 1 && !regionKeys.has(currentKey)) return false;
-    if (i === 0) continue;
-    const previous = path[i - 1];
-    if (!areHexesAdjacent(previous, current)) return false;
-    if (roadSegKeys.has(normalizeRoadSegmentKey(previous, current))) return false;
-    if (i > 1 && !regionKeys.has(hexKey(previous))) return false;
-  }
-
-  return true;
-}
-
-function getWildIncomingRoadPairCandidates(options: {
-  region: Region;
-  regions: Region[];
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}, rng: RandomStreams = fallbackRandomStreams): WildIncomingRoadPairCandidate[] {
-  const { region, regions, roads, rivers, hexTerrainByKey } = options;
-  const incoming = findIncomingRoadEndpointsForRegion(region, roads, hexTerrainByKey, false, getRegionCenterHexKeys(regions))
-    .filter((incomingEndpoint) => !isSameHex(incomingEndpoint.endpointHex, region.centerHex) && !isLakeHex(incomingEndpoint.endpointHex, hexTerrainByKey));
-  if (incoming.length < 2) return [];
-
-  const candidates: WildIncomingRoadPairCandidate[] = [];
-  for (let i = 0; i < incoming.length - 1; i += 1) {
-    for (let j = i + 1; j < incoming.length; j += 1) {
-      const start = incoming[i];
-      const target = incoming[j];
-      if (start.roadId === target.roadId) continue;
-      const startRoad = roads.find((road) => road.id === start.roadId);
-      const targetRoad = roads.find((road) => road.id === target.roadId);
-      if (!startRoad || !targetRoad) continue;
-      if (shouldSkipWildIncomingRoadPairForSharedCenter(startRoad, targetRoad, regions)) continue;
-
-      const innerPaths = findAlternativeWildRoadPairPaths({
-        region,
-        from: start.endpointHex,
-        target: target.endpointHex,
-        roads,
-        hexTerrainByKey,
-        maxAlternatives: 5
-      }, rng);
-
-      for (const innerPath of innerPaths) {
-        const fullPath = appendIncomingRoadEndpointToPath(buildPathFromIncomingRoadEndpoint(start.endpointHex, innerPath), target.endpointHex);
-        if (!canAddWildIncomingRoadPairPath({ path: fullPath, roads, region, hexTerrainByKey })) continue;
-        candidates.push({
-          startRoadId: start.roadId,
-          targetRoadId: target.roadId,
-          path: fullPath,
-          crossedRiverCount: countRoadPathRiverCrossings(innerPath, rivers)
-        });
-      }
-    }
-  }
-
-  return candidates;
-}
-
-function chooseBestWildIncomingRoadPairCandidate(candidates: WildIncomingRoadPairCandidate[], rng: RandomStreams = fallbackRandomStreams): WildIncomingRoadPairCandidate | null {
-  if (candidates.length === 0) return null;
-  const minRiverCrossings = Math.min(...candidates.map((candidate) => candidate.crossedRiverCount));
-  let best = candidates.filter((candidate) => candidate.crossedRiverCount === minRiverCrossings);
-  const minLength = Math.min(...best.map((candidate) => candidate.path.length));
-  best = best.filter((candidate) => candidate.path.length === minLength);
-  return randomFrom(best, rng);
-}
-
-function addWildIncomingRoadPairCandidate(options: {
-  candidate: WildIncomingRoadPairCandidate;
-  roads: Road[];
-  region: Region;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): boolean {
-  const { candidate, roads, region, hexTerrainByKey } = options;
-  if (!canAddWildIncomingRoadPairPath({ path: candidate.path, roads, region, hexTerrainByKey })) return false;
-  const startRoad = roads.find((road) => road.id === candidate.startRoadId);
-  if (!startRoad) return false;
-
-  for (let i = 1; i < candidate.path.length; i += 1) {
-    startRoad.segments.push({ from: candidate.path[i - 1], to: candidate.path[i], kind: 'road' });
-  }
-
-  const targetRoadIndex = roads.findIndex((road) => road.id === candidate.targetRoadId);
-  if (targetRoadIndex >= 0 && roads[targetRoadIndex].id !== startRoad.id) {
-    startRoad.segments.push(...roads[targetRoadIndex].segments);
-    roads.splice(targetRoadIndex, 1);
-  }
-
-  return true;
-}
-
-function getSameCenterWildRoadTargets(options: {
-  region: Region;
-  regions: Region[];
-  roads: Road[];
-  startRoad: Road;
-  startEndpointHex: AxialHex;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): Array<{ kind: 'road'; entryHex: AxialHex; outsideHex: AxialHex; roadId: number }> {
-  const { region, regions, roads, startRoad, startEndpointHex, hexTerrainByKey } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const startCenterKeys = getRoadRegionCenterKeys(startRoad, regions);
-  const targets = new Map<string, { kind: 'road'; entryHex: AxialHex; outsideHex: AxialHex; roadId: number }>();
-
-  for (const road of roads) {
-    if (road.id === startRoad.id) continue;
-
-    const roadCenterKeys = getRoadRegionCenterKeys(road, regions);
-    const sharesCenter = Array.from(startCenterKeys).some((centerKey) => roadCenterKeys.has(centerKey));
-    if (!sharesCenter) continue;
-
-    for (const segment of road.segments) {
-      for (const hex of [segment.from, segment.to]) {
-        const key = hexKey(hex);
-        if (!regionKeys.has(key)) continue;
-        if (isSameHex(hex, startEndpointHex)) continue;
-        if (isSameHex(hex, region.centerHex)) continue;
-        if (isLakeHex(hex, hexTerrainByKey) || isSeaHex(hex, hexTerrainByKey)) continue;
-        targets.set(`${road.id}:${key}`, { kind: 'road', entryHex: hex, outsideHex: hex, roadId: road.id });
-      }
-    }
-  }
-
-  return Array.from(targets.values()).sort((a, b) => hexDistance(a.entryHex, startEndpointHex) - hexDistance(b.entryHex, startEndpointHex));
-}
-
-function getWildRoadCandidates(options: {
-  region: Region;
-  regions: Region[];
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  candidateHexes: AxialHex[];
-  usedEndpointKeys?: Set<string>;
-}): WildRoadCandidate[] {
-  const { region, regions, roads, rivers, hexTerrainByKey, candidateHexes, usedEndpointKeys = new Set<string>() } = options;
-  const incoming = findIncomingRoadEndpointsForRegion(region, roads, hexTerrainByKey, false, getRegionCenterHexKeys(regions))
-    .filter((incomingEndpoint) => !usedEndpointKeys.has(hexKey(incomingEndpoint.endpointHex)))
-    .filter((incomingEndpoint) => !isSameHex(incomingEndpoint.endpointHex, region.centerHex) && !isLakeHex(incomingEndpoint.endpointHex, hexTerrainByKey));
-  if (incoming.length === 0) return [];
-
-  const candidateKeys = new Set(candidateHexes.map(hexKey));
-  const candidateTargets = getRegionBorderHexes(region)
-    .flatMap((borderHex) => getHexNeighbors(borderHex)
-      .filter((neighbor) => candidateKeys.has(hexKey(neighbor)))
-      .map((candidateHex) => ({ entryHex: borderHex, outsideHex: candidateHex })))
-    .filter((target, index, allTargets) => allTargets.findIndex((other) => hexKey(other.entryHex) === hexKey(target.entryHex) && hexKey(other.outsideHex) === hexKey(target.outsideHex)) === index)
-    .filter((target) => !isLakeHex(target.entryHex, hexTerrainByKey));
-
-  const result: WildRoadCandidate[] = [];
-  for (const start of incoming) {
-    const startRoad = roads.find((road) => road.id === start.roadId);
-    if (!startRoad) continue;
-    const sameCenterRoadTargets = getSameCenterWildRoadTargets({
-      region,
-      regions,
-      roads,
-      startRoad,
-      startEndpointHex: start.endpointHex,
-      hexTerrainByKey
-    });
-    const startRoadCenterHexes = getRoadRegionCenterHexes(startRoad, regions);
-    const targets: Array<{ kind: 'candidate' | 'road'; entryHex: AxialHex; outsideHex: AxialHex; roadId?: number }> = [];
-    const differentCenterIncomingTargets = incoming.filter((target) => {
-      if (target.roadId === start.roadId) return false;
-      if (isSameHex(target.endpointHex, start.endpointHex)) return false;
-      const targetRoad = roads.find((road) => road.id === target.roadId);
-      return !!targetRoad && !roadsShareRegionCenter(startRoad, targetRoad, regions);
-    });
-
-    if (sameCenterRoadTargets.length > 0) {
-      targets.push(...sameCenterRoadTargets);
-    } else if (differentCenterIncomingTargets.length > 0) {
-      for (const target of differentCenterIncomingTargets) {
-        targets.push({ kind: 'road', entryHex: target.endpointHex, outsideHex: target.endpointHex, roadId: target.roadId });
-      }
-    } else {
-      for (const target of candidateTargets) {
-        if (isSameHex(target.entryHex, start.endpointHex)) continue;
-        targets.push({ kind: 'candidate', entryHex: target.entryHex, outsideHex: target.outsideHex });
-      }
-    }
-
-    for (const target of targets) {
-      if (target.roadId === start.roadId) continue;
-      const fullPath = findLowestRiverCrossingPathWithinWildRegion({
-        region,
-        from: start.endpointHex,
-        target: target.kind === 'candidate' ? target.entryHex : target.outsideHex,
-        rivers,
-        hexTerrainByKey,
-        freeFirstRiverCrossing: target.kind === 'candidate'
-      });
-      if (!fullPath || fullPath.length < 2) continue;
-      const targetEndpointHex = target.kind === 'candidate' ? target.entryHex : target.outsideHex;
-      if (usedEndpointKeys.has(hexKey(targetEndpointHex))) continue;
-      const crossedRiverCount = countRoadPathRiverCrossings(fullPath, rivers);
-      const targetDistanceFromStartRoadCenter = target.kind === 'candidate' && startRoadCenterHexes.length > 0
-        ? Math.max(...startRoadCenterHexes.map((centerHex) => hexDistance(centerHex, target.outsideHex))) - hexDistance(start.endpointHex, target.entryHex)
-        : 0;
-      const candidate: WildRoadCandidate = {
-        startRoadId: start.roadId,
-        targetRoadId: target.roadId,
-        path: fullPath,
-        crossedRiverCount: target.kind === 'candidate' ? Math.max(0, crossedRiverCount - 1) : crossedRiverCount,
-        targetKind: target.kind,
-        targetDistanceFromStartRoadCenter,
-        startEndpointKey: hexKey(start.endpointHex),
-        targetEndpointKey: hexKey(targetEndpointHex)
-      };
-      if (!canAttachWildRoadCandidateToExistingRoad({ candidate, roads, region, hexTerrainByKey })) continue;
-      result.push(candidate);
-    }
-  }
-  return result;
-}
-
-function chooseBestWildRoadCandidate(candidates: WildRoadCandidate[], rng: RandomStreams = fallbackRandomStreams): WildRoadCandidate | null {
-  if (candidates.length === 0) return null;
-  const minRiverCrossings = Math.min(...candidates.map((candidate) => candidate.crossedRiverCount));
-  let best = candidates.filter((candidate) => candidate.crossedRiverCount === minRiverCrossings);
-  const maxTargetDistanceFromStartRoadCenter = Math.max(...best.map((candidate) => candidate.targetDistanceFromStartRoadCenter));
-  best = best.filter((candidate) => candidate.targetDistanceFromStartRoadCenter === maxTargetDistanceFromStartRoadCenter);
-  const minLength = Math.min(...best.map((candidate) => candidate.path.length));
-  best = best.filter((candidate) => candidate.path.length === minLength);
-  return randomFrom(best, rng);
-}
-
-function canAttachWildRoadCandidateToExistingRoad(options: {
-  candidate: WildRoadCandidate;
-  roads: Road[];
-  region: Region;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): boolean {
-  const { candidate, roads, region, hexTerrainByKey } = options;
-  const startTouchHex = candidate.path[0];
-  const targetTouchHex = candidate.path[candidate.path.length - 1];
-  const allowedRoadHexes = [startTouchHex, targetTouchHex];
-  if (!canAddRoadPath({ path: candidate.path, roads, region, hexTerrainByKey, allowedRoadHexes, allowExistingRoadOverlap: true })) return false;
-  if (candidate.targetRoadId === candidate.startRoadId) return false;
-  const startRoad = roads.find((road) => road.id === candidate.startRoadId);
-  if (!startRoad) return false;
-  const startNearHex = candidate.path.length > 1 ? candidate.path[1] : startTouchHex;
-  const targetNearHex = candidate.path.length > 1 ? candidate.path[candidate.path.length - 2] : targetTouchHex;
-  if (pathPassesNearSameRoad({
-    path: candidate.path,
-    road: startRoad,
-    allowedTouchHexes: [startTouchHex],
-    allowedNearHexes: [startNearHex]
-  })) return false;
-  if (candidate.targetRoadId !== undefined) {
-    const targetRoad = roads.find((road) => road.id === candidate.targetRoadId);
-    if (!targetRoad || pathPassesNearSameRoad({
-      path: candidate.path,
-      road: targetRoad,
-      allowedTouchHexes: [targetTouchHex],
-      allowedNearHexes: [targetNearHex]
-    })) return false;
-  }
-  return true;
-}
-
-function addWildRoadCandidateToExistingRoad(options: {
-  candidate: WildRoadCandidate;
-  roads: Road[];
-  region: Region;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): boolean {
-  const { candidate, roads, region, hexTerrainByKey } = options;
-  if (!canAttachWildRoadCandidateToExistingRoad({ candidate, roads, region, hexTerrainByKey })) return false;
-  const startRoad = roads.find((road) => road.id === candidate.startRoadId);
-  if (!startRoad) return false;
-  const segmentsToAdd: RoadSegment[] = [];
-  for (let i = 1; i < candidate.path.length; i += 1) {
-    segmentsToAdd.push({ from: candidate.path[i - 1], to: candidate.path[i], kind: 'road' });
-  }
-  startRoad.segments.push(...segmentsToAdd);
-
-  if (candidate.targetRoadId !== undefined && candidate.targetRoadId !== candidate.startRoadId) {
-    const targetRoadIndex = roads.findIndex((road) => road.id === candidate.targetRoadId);
-    if (targetRoadIndex >= 0) {
-      startRoad.segments.push(...roads[targetRoadIndex].segments);
-      roads.splice(targetRoadIndex, 1);
-    }
-  }
-  return true;
-}
-
-
-function getWildRoadCandidateBoundaryHexes(options: {
-  region: Region;
-  candidateHexes: AxialHex[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): AxialHex[] {
-  const { region, candidateHexes, hexTerrainByKey } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const candidatesByKey = new Map(candidateHexes.map((candidateHex) => [hexKey(candidateHex), candidateHex]));
-  const boundaryCandidates = new Map<string, AxialHex>();
-
-  for (const candidateHex of candidatesByKey.values()) {
-    const candidateKey = hexKey(candidateHex);
-    if (regionKeys.has(candidateKey)) continue;
-    if (isLakeHex(candidateHex, hexTerrainByKey)) continue;
-    if (!getHexNeighbors(candidateHex).some((neighbor) => regionKeys.has(hexKey(neighbor)))) continue;
-    boundaryCandidates.set(candidateKey, candidateHex);
-  }
-
-  return Array.from(boundaryCandidates.values());
-}
-
-function trimPathToRegionHexes(path: AxialHex[], region: Region): AxialHex[] {
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const firstRegionIndex = path.findIndex((hex) => regionKeys.has(hexKey(hex)));
-  if (firstRegionIndex < 0) return [];
-  let lastRegionIndex = -1;
-  for (let i = path.length - 1; i >= 0; i -= 1) {
-    if (regionKeys.has(hexKey(path[i]))) {
-      lastRegionIndex = i;
-      break;
-    }
-  }
-  if (lastRegionIndex < firstRegionIndex) return [];
-  return path.slice(firstRegionIndex, lastRegionIndex + 1);
-}
-
-function getWildCandidateRoadCandidates(options: {
-  region: Region;
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  candidateHexes: AxialHex[];
-}): WildCandidateRoadCandidate[] {
-  const { region, roads, rivers, hexTerrainByKey, candidateHexes } = options;
-  const boundaryCandidates = getWildRoadCandidateBoundaryHexes({ region, candidateHexes, hexTerrainByKey });
-  if (boundaryCandidates.length < 2) return [];
-
-  const candidates: WildCandidateRoadCandidate[] = [];
-  for (let i = 0; i < boundaryCandidates.length - 1; i += 1) {
-    for (let j = i + 1; j < boundaryCandidates.length; j += 1) {
-      const from = boundaryCandidates[i];
-      const target = boundaryCandidates[j];
-      const path = findLowestRiverCrossingPathWithinWildRegion({
-        region,
-        from,
-        target,
-        rivers,
-        hexTerrainByKey,
-        freeFirstRiverCrossing: true
-      });
-      if (!path || path.length < 3) continue;
-      const trimmedPath = trimPathToRegionHexes(path, region);
-      if (trimmedPath.length < 2) continue;
-      if (pathPassesNearItself(trimmedPath)) continue;
-      if (!canAddRoadPath({ path: trimmedPath, roads, region, hexTerrainByKey })) continue;
-      candidates.push({
-        path: trimmedPath,
-        crossedRiverCount: countRoadPathRiverCrossings(trimmedPath, rivers)
-      });
-    }
-  }
-  return candidates;
-}
-
-function chooseBestWildCandidateRoadCandidate(candidates: WildCandidateRoadCandidate[], rng: RandomStreams = fallbackRandomStreams): WildCandidateRoadCandidate | null {
-  if (candidates.length === 0) return null;
-  const minRiverCrossings = Math.min(...candidates.map((candidate) => candidate.crossedRiverCount));
-  const best = candidates.filter((candidate) => candidate.crossedRiverCount === minRiverCrossings);
-  return randomFrom(best, rng);
-}
-
-function addWildCandidateRoadCandidate(options: {
-  candidate: WildCandidateRoadCandidate;
-  roads: Road[];
-  region: Region;
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  nextRoadId: number;
-}): { roads: Road[]; nextRoadId: number; added: boolean } {
-  const { candidate, roads, region, hexTerrainByKey, nextRoadId } = options;
-  const allowedRoadHexes = [candidate.path[0], candidate.path[candidate.path.length - 1]];
-  if (pathPassesNearItself(candidate.path)) return { roads, nextRoadId, added: false };
-  if (!canAddRoadPath({ path: candidate.path, roads, region, hexTerrainByKey, allowedRoadHexes })) return { roads, nextRoadId, added: false };
-  const segments: RoadSegment[] = [];
-  for (let i = 1; i < candidate.path.length; i += 1) {
-    segments.push({ from: candidate.path[i - 1], to: candidate.path[i], kind: 'road' });
-  }
-  return {
-    roads: [...roads, { id: nextRoadId, regionId: region.id, segments }],
-    nextRoadId: nextRoadId + 1,
-    added: true
-  };
-}
-
-
-type WildTrailPoint = {
-  hex: AxialHex;
-  isInsideRegion: boolean;
-};
-
-function getRoadHexKeysByKind(roads: Road[], kind: RoadKind): Set<string> {
-  const keys = new Set<string>();
-  for (const road of roads) {
-    for (const segment of road.segments) {
-      if (segment.kind !== kind) continue;
-      keys.add(hexKey(segment.from));
-      keys.add(hexKey(segment.to));
-    }
-  }
-  return keys;
-}
-
-function getPoiLikeHexesForRegion(region: Region): AxialHex[] {
-  const points = new Map<string, AxialHex>();
-  if (!region.suppressCentralPoi && !(region.generationMode==='mythic' && region.isTract)) points.set(hexKey(region.centerHex), region.centerHex);
-  for (const poi of region.pointsOfInterest) points.set(hexKey(poi), poi);
-  return Array.from(points.values());
-}
-
-function getWildTrailPoints(options: {
-  region: Region;
-  regions: Region[];
-  roads: Road[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}): WildTrailPoint[] {
-  const { region, regions, roads, hexTerrainByKey } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const neighboringHexKeys = new Set<string>();
-  for (const hex of region.hexes) {
-    for (const neighbor of getHexNeighbors(hex)) {
-      const neighborKey = hexKey(neighbor);
-      if (!regionKeys.has(neighborKey)) neighboringHexKeys.add(neighborKey);
-    }
-  }
-
-  const roadHexKeys = getRoadHexKeysByKind(roads, 'road');
-  const pointsByKey = new Map<string, WildTrailPoint>();
-  const allRegions = [region, ...regions.filter((otherRegion) => otherRegion.id !== region.id)];
-
-  for (const sourceRegion of allRegions) {
-    for (const point of getPoiLikeHexesForRegion(sourceRegion)) {
-      const pointKey = hexKey(point);
-      const isInsideRegion = regionKeys.has(pointKey);
-      if (!isInsideRegion && !neighboringHexKeys.has(pointKey)) continue;
-      if (roadHexKeys.has(pointKey)) continue;
-      if (isLakeHex(point, hexTerrainByKey)) continue;
-      pointsByKey.set(pointKey, { hex: point, isInsideRegion });
-    }
-  }
-
-  return Array.from(pointsByKey.values());
-}
-
-function pathStepCrossesRiver(from: AxialHex, to: AxialHex, riverFullnessByEdge: Map<string, RiverFullness>): boolean {
-  const sharedEdge = getSharedHexEdgeVertexKeys(from, to);
-  if (!sharedEdge) return false;
-  const edge = sharedEdge[0] < sharedEdge[1] ? `${sharedEdge[0]}|${sharedEdge[1]}` : `${sharedEdge[1]}|${sharedEdge[0]}`;
-  return riverFullnessByEdge.has(edge);
-}
-
-function findWildTrailPath(options: {
-  region: Region;
-  from: AxialHex;
-  target: AxialHex;
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-}, rng: RandomStreams = fallbackRandomStreams): AxialHex[] | null {
-  const { region, from, target, rivers, hexTerrainByKey } = options;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const startKey = hexKey(from);
-  const targetKey = hexKey(target);
-  if (startKey === targetKey) return null;
-  if (isLakeHex(from, hexTerrainByKey) || isLakeHex(target, hexTerrainByKey) || isSeaHex(from, hexTerrainByKey) || isSeaHex(target, hexTerrainByKey)) return null;
-
-  const startInside = regionKeys.has(startKey);
-  const targetInside = regionKeys.has(targetKey);
-  if (!startInside && !targetInside) return null;
-
-  const riverFullnessByEdge = getRiverCrossingFullnessByEdge(rivers);
-  // Parent-pointer BFS: очередь хранит гексы, путь восстанавливается из cameFrom. Порядок
-  // раскрытия соседей (shuffleArray на каждом узле) и visited-once логика сохранены, поэтому
-  // находимый путь идентичен прежней версии на целых путях; убрано копирование пути O(V)/шаг.
-  const queue: AxialHex[] = [from];
-  const cameFrom = new Map<string, string>();
-  const hexByKey = new Map<string, AxialHex>([[startKey, from]]);
-  const visited = new Set<string>([startKey]);
-
-  for (let queueIndex = 0; queueIndex < queue.length; queueIndex += 1) {
-    const current = queue[queueIndex]!;
-    const currentKey = hexKey(current);
-    if (currentKey !== startKey && currentKey === targetKey) {
-      const path: AxialHex[] = [];
-      let traceKey: string | undefined = currentKey;
-      while (traceKey) {
-        const traceHex = hexByKey.get(traceKey);
-        if (!traceHex) break;
-        path.push(traceHex);
-        if (traceKey === startKey) break;
-        traceKey = cameFrom.get(traceKey);
-      }
-      return path.reverse();
-    }
-
-    for (const neighbor of shuffleArray(getHexNeighbors(current), rng)) {
-      const neighborKey = hexKey(neighbor);
-      if (visited.has(neighborKey)) continue;
-      const neighborIsTarget = neighborKey === targetKey;
-      const neighborInsideRegion = regionKeys.has(neighborKey);
-      if (!neighborIsTarget && !neighborInsideRegion) continue;
-      if (isLakeHex(neighbor, hexTerrainByKey) || isSeaHex(neighbor, hexTerrainByKey)) continue;
-      if (pathStepCrossesRiver(current, neighbor, riverFullnessByEdge)) continue;
-      visited.add(neighborKey);
-      cameFrom.set(neighborKey, currentKey);
-      hexByKey.set(neighborKey, neighbor);
-      queue.push(neighbor);
-    }
-  }
-
-  return null;
-}
-
-function canBuildStandaloneWildRegionRoad(region: Region): boolean {
-  return region.sizeCategory === 'large_region' || region.sizeCategory === 'land' || region.sizeCategory === 'vast_land';
-}
-
-function getWildRegionTrailBuildCount(region: Region): number {
-  return canBuildStandaloneWildRegionRoad(region) ? 2 : 1;
-}
-
-function findRoadOrTrailHexesTouchingRegion(region: Region, roads: Road[]): AxialHex[] {
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const touchingHexes = new Map<string, AxialHex>();
-
-  for (const road of roads) {
-    for (const segment of road.segments) {
-      for (const hex of [segment.from, segment.to]) {
-        const key = hexKey(hex);
-        if (regionKeys.has(key) || getHexNeighbors(hex).some((neighbor) => regionKeys.has(hexKey(neighbor)))) {
-          touchingHexes.set(key, hex);
-        }
-      }
-    }
-  }
-
-  return Array.from(touchingHexes.values());
-}
-
-function ensureRoadAdjacentTractPoiAndTrail(options: {
-  region: Region;
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  nextRoadId: number;
-}, rng: RandomStreams = fallbackRandomStreams): { region: Region; roads: Road[]; nextRoadId: number } {
-  const { region, roads, rivers, hexTerrainByKey } = options;
-  if (region.sizeCategory !== 'tract') return { region, roads, nextRoadId: options.nextRoadId };
-
-  const touchingRoadHexes = findRoadOrTrailHexesTouchingRegion(region, roads)
-    .filter((hex) => !isLakeHex(hex, hexTerrainByKey) && !isSeaHex(hex, hexTerrainByKey));
-  if (touchingRoadHexes.length === 0) return { region, roads, nextRoadId: options.nextRoadId };
-
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const eligiblePoiHexes = region.hexes.filter((hex) => !isLakeHex(hex, hexTerrainByKey) && !isSeaHex(hex, hexTerrainByKey));
-  if (eligiblePoiHexes.length === 0) return { region, roads, nextRoadId: options.nextRoadId };
-
-  const existingPoiKeys = new Set(region.pointsOfInterest.map(hexKey));
-  const roadHexKeys = getRoadHexKeys(roads);
-  const poiOnTouchingRoad = region.pointsOfInterest.find((poi) => roadHexKeys.has(hexKey(poi)));
-  const nearestDistanceToTouchingRoad = (hex: AxialHex) => Math.min(...touchingRoadHexes.map((roadHex) => hexDistance(hex, roadHex)));
-  const fallbackPoi = [...eligiblePoiHexes].sort((a, b) => nearestDistanceToTouchingRoad(a) - nearestDistanceToTouchingRoad(b))[0];
-  const targetPoi = poiOnTouchingRoad ?? region.pointsOfInterest[0] ?? fallbackPoi;
-  const targetPoiKey = hexKey(targetPoi);
-  const updatedRegion = existingPoiKeys.has(targetPoiKey)
-    ? region
-    : { ...region, pointsOfInterest: [targetPoi, ...region.pointsOfInterest] };
-
-  if (hexHasRoadOrTrail(targetPoi, roads)) {
-    return { region: updatedRegion, roads, nextRoadId: options.nextRoadId };
-  }
-
-  const candidateStarts = touchingRoadHexes
-    .filter((hex) => regionKeys.has(hexKey(hex)) || getHexNeighbors(hex).some((neighbor) => regionKeys.has(hexKey(neighbor))))
-    .sort((a, b) => hexDistance(a, targetPoi) - hexDistance(b, targetPoi));
-
-  for (const start of candidateStarts) {
-    const path = findWildTrailPath({ region: updatedRegion, from: start, target: targetPoi, rivers, hexTerrainByKey }, rng);
-    if (!path || roadPathCrossesRiver(path, rivers)) continue;
-    const addResult = addTrailPathWithoutDuplicateSegments({ path, roads, regionId: region.id, nextRoadId: options.nextRoadId });
-    if (addResult.added) return { region: updatedRegion, roads: addResult.roads, nextRoadId: addResult.nextRoadId };
-  }
-
-  return { region: updatedRegion, roads, nextRoadId: options.nextRoadId };
-}
-
-function buildWildRegionTrail(options: {
-  region: Region;
-  regions: Region[];
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  nextRoadId: number;
-}, rng: RandomStreams = fallbackRandomStreams): { roads: Road[]; nextRoadId: number } {
-  const { region, regions, roads, rivers, hexTerrainByKey, nextRoadId } = options;
-  const trailPoints = getWildTrailPoints({ region, regions, roads, hexTerrainByKey });
-  if (trailPoints.length < 2) {
-    generationLog.detail('Wild trail result', { regionId: region.id, built: false, reason: 'fewer than two eligible points', eligiblePointCount: trailPoints.length });
-    return { roads, nextRoadId };
-  }
-
-  const pairCandidates: Array<{ start: WildTrailPoint; target: WildTrailPoint }> = [];
-  for (let i = 0; i < trailPoints.length - 1; i += 1) {
-    for (let j = i + 1; j < trailPoints.length; j += 1) {
-      const start = trailPoints[i];
-      const target = trailPoints[j];
-      if (!start.isInsideRegion && !target.isInsideRegion) continue;
-      pairCandidates.push({ start, target });
-    }
-  }
-
-  for (const pair of shuffleArray(pairCandidates, rng)) {
-    const path = findWildTrailPath({ region, from: pair.start.hex, target: pair.target.hex, rivers, hexTerrainByKey }, rng);
-    if (!path || roadPathCrossesRiver(path, rivers)) continue;
-    const addResult = addTrailPathWithoutDuplicateSegments({ path, roads, regionId: region.id, nextRoadId });
-    generationLog.detail('Wild trail result', {
-      regionId: region.id,
-      built: addResult.added,
-      from: hexKey(pair.start.hex),
-      target: hexKey(pair.target.hex),
-      fromInsideRegion: pair.start.isInsideRegion,
-      targetInsideRegion: pair.target.isInsideRegion,
-      pathLength: path.length
-    });
-    if (addResult.added) return { roads: addResult.roads, nextRoadId: addResult.nextRoadId };
-  }
-
-  generationLog.detail('Wild trail result', { regionId: region.id, built: false, reason: 'no valid path', eligiblePointCount: trailPoints.length });
-  return { roads, nextRoadId };
-}
-
-const buildWildRegionTrails = __profiled('buildWildRegionTrails', buildWildRegionTrailsImpl);
-function buildWildRegionTrailsImpl(options: {
-  region: Region;
-  regions: Region[];
-  roads: Road[];
-  rivers: River[];
-  hexTerrainByKey: Map<string, HexTerrainData>;
-  nextRoadId: number;
-}, rng: RandomStreams = fallbackRandomStreams): { roads: Road[]; nextRoadId: number } {
-  const { region, regions, rivers, hexTerrainByKey } = options;
-  const trailBuildCount = getWildRegionTrailBuildCount(region);
-  let builtRoads = options.roads;
-  let nextRoadId = options.nextRoadId;
-
-  for (let trailIndex = 0; trailIndex < trailBuildCount; trailIndex += 1) {
-    const result = buildWildRegionTrail({
-      region,
-      regions,
-      roads: builtRoads,
-      rivers,
-      hexTerrainByKey,
-      nextRoadId
-    }, rng);
-    builtRoads = result.roads;
-    nextRoadId = result.nextRoadId;
-  }
-
-  return { roads: builtRoads, nextRoadId };
-}
-
 type RenderedRoadSegment = { key: string; roadId: number; segmentKey: string; x1: number; y1: number; x2: number; y2: number; kind: RoadKind };
 type RenderedRiverCrossing = RiverCrossing & { x: number; y: number; ux: number; uy: number; nx: number; ny: number };
 const TRAIL_DASH_LENGTH = 4.04145;
@@ -12739,82 +9411,6 @@ function getRiverStartingFromSea(rivers: River[], seaVertexKeys: Set<string>, se
   }) ?? null;
 }
 
-function getSeaVertexKeysFromSeaKeys(seaKeys: Iterable<string>): Set<string> {
-  const vertexKeys = new Set<string>();
-  for (const seaKey of seaKeys) {
-    for (const corner of getHexCornerPoints(parseHexKey(seaKey))) vertexKeys.add(corner.key);
-  }
-  return vertexKeys;
-}
-
-function getSeaEdgeKeysFromSeaKeys(seaKeys: Iterable<string>): Set<string> {
-  const edgeKeys = new Set<string>();
-  for (const seaKey of seaKeys) {
-    for (const edge of getHexEdgesAsVertexPairs(parseHexKey(seaKey))) edgeKeys.add(edge.edgeKey);
-  }
-  return edgeKeys;
-}
-
-
-type RiverSeaHeightViolationReason =
-  | 'source_vertex_sea'
-  | 'first_edge_sea'
-  | 'source_and_mouth_sea'
-  | 'non_mouth_vertex_sea'
-  | 'non_mouth_edge_sea';
-
-function getRiverSeaHeightViolation(
-  rivers: River[],
-  seaKeys: Iterable<string>
-): { river: River; reason: RiverSeaHeightViolationReason } | null {
-  const seaKeyList = Array.from(seaKeys);
-  if (seaKeyList.length === 0) return null;
-
-  const seaVertexKeys = getSeaVertexKeysFromSeaKeys(seaKeyList);
-  const seaEdgeKeys = getSeaEdgeKeysFromSeaKeys(seaKeyList);
-  if (seaVertexKeys.size === 0 && seaEdgeKeys.size === 0) return null;
-
-  for (const river of rivers) {
-    const path = river.vertexPath ?? [];
-    if (path.length < 2) continue;
-
-    const mouthIndex = path.length - 1;
-    const sourceHeight = seaVertexKeys.has(path[0].key) ? SEA_HEIGHT_LEVEL : null;
-    const mouthHeight = seaVertexKeys.has(path[mouthIndex].key) ? SEA_HEIGHT_LEVEL : null;
-
-    if (sourceHeight === SEA_HEIGHT_LEVEL && mouthHeight === SEA_HEIGHT_LEVEL) {
-      return { river, reason: 'source_and_mouth_sea' };
-    }
-    if (sourceHeight === SEA_HEIGHT_LEVEL) {
-      return { river, reason: 'source_vertex_sea' };
-    }
-    if (seaEdgeKeys.has(edgeKey(path[0], path[1]))) {
-      return { river, reason: 'first_edge_sea' };
-    }
-
-    for (let index = 1; index < path.length; index += 1) {
-      const currentEdgeKey = edgeKey(path[index - 1], path[index]);
-      const isLastEdgeToMouth = index === mouthIndex;
-      const isPenultimateVertexOnSeaMouthEdge = index === mouthIndex - 1 && seaEdgeKeys.has(edgeKey(path[index], path[mouthIndex]));
-
-      // A river that flows into an existing sea can share the final sea edge
-      // with the coastline: both endpoints of that last edge are corners of
-      // the sea hex. Treat the penultimate endpoint as part of the mouth, not
-      // as an inland "river touches sea away from mouth" violation.
-      if (index !== mouthIndex && !isPenultimateVertexOnSeaMouthEdge && seaVertexKeys.has(path[index].key)) {
-        return { river, reason: 'non_mouth_vertex_sea' };
-      }
-
-      if (!seaEdgeKeys.has(currentEdgeKey)) continue;
-      if (!isLastEdgeToMouth) {
-        return { river, reason: 'non_mouth_edge_sea' };
-      }
-    }
-  }
-
-  return null;
-}
-
 function getRiverMouthVertexKeys(rivers: River[]): Set<string> {
   const mouthKeys = new Set<string>();
   for (const river of rivers) {
@@ -12972,27 +9568,8 @@ function filterSeaCandidatesByRiverInteraction(
 // получает «красный крест»: морем стать не может. Поэтому фронт заполнения моря об такие
 // гексы упирается так же, как об реки, а отрезанные ими кандидаты остаются сушей
 // («красные минусы» — не могут быть смежными с морем, потому что кресты мешают).
-function getRoadEndpointHexKeysImpl(roads: Road[], centerHexKeys = new Set<string>()): Set<string> {
-  const neighbors = new Map<string, Set<string>>();
-  for (const road of roads) for (const segment of road.segments) {
-    if (segment.kind !== 'road') continue;
-    for (const [from, to] of [[segment.from, segment.to], [segment.to, segment.from]]) {
-      const key = hexKey(from);
-      if (!neighbors.has(key)) neighbors.set(key, new Set());
-      neighbors.get(key)!.add(hexKey(to));
-    }
-  }
-  // Only actual segments connect roads. Adjacent hexes do not close an exit.
-  return new Set(Array.from(neighbors).filter(([key, next]) => next.size === 1 && !centerHexKeys.has(key)).map(([key]) => key));
-}
 // Профилируется: вложенный roads.some() → ~O(дороги²·концы) (см. ?profile).
 const getRoadEndpointHexKeys = __profiled('getRoadEndpointHexKeys (концы дорог, O(дороги²))', getRoadEndpointHexKeysImpl);
-
-function candidateTouchesRoadEndpoint(hex: AxialHex, roadEndpointKeys: Set<string>): boolean {
-  if (roadEndpointKeys.size === 0) return false;
-  if (roadEndpointKeys.has(hexKey(hex))) return true;
-  return getHexNeighbors(hex).some((neighbor) => roadEndpointKeys.has(hexKey(neighbor)));
-}
 
 function filterSeaCandidatesByRoadEndpoints(
   candidates: Map<string, AxialHex>,
@@ -13238,644 +9815,36 @@ function drawLakeVerticesDebug(lakeVertices: LakeVertex[], offsetX: number, offs
     cy: vertex.y + offsetY
   }));
 }
-function generateRoadsForRegionImpl(options: {
-  region: Region; regions: Region[]; roads: Road[]; rivers: River[]; hexTerrainByKey: Map<string, HexTerrainData>; nextRoadId: number; candidateHexes: AxialHex[];
-}, rng: RandomStreams = fallbackRandomStreams): { roads: Road[]; nextRoadId: number } {
-  const { region, regions, roads, hexTerrainByKey, rivers, candidateHexes } = options;
-  const usedRoadPoiKeys = new Set<string>();
-  let nextRoadId = options.nextRoadId;
-  let built = cloneRoads(roads);
-  const settled = region.biomeLandType === 'settled';
-  if (!settled) {
-    let builtAnyWildRoad = false;
-    const incomingWildRoadEndpoints = findIncomingRoadEndpointsForRegion(region, built, hexTerrainByKey, false, getRegionCenterHexKeys(regions))
-      .filter((incomingEndpoint) => !isSameHex(incomingEndpoint.endpointHex, region.centerHex) && !isLakeHex(incomingEndpoint.endpointHex, hexTerrainByKey));
-    const incomingWildRoadCount = getUniqueIncomingRoadCount(incomingWildRoadEndpoints);
-    const usedWildRoadEndpointKeys = new Set<string>();
-    while (true) {
-      const wildCandidate = chooseBestWildRoadCandidate(getWildRoadCandidates({ region, regions, roads: built, rivers, hexTerrainByKey, candidateHexes, usedEndpointKeys: usedWildRoadEndpointKeys }), rng);
-      if (!wildCandidate) break;
-      const added = addWildRoadCandidateToExistingRoad({ candidate: wildCandidate, roads: built, region, hexTerrainByKey });
-      generationLog.detail('Wild road result', {
-        regionId: region.id,
-        built: added,
-        startRoadId: wildCandidate.startRoadId,
-        targetRoadId: wildCandidate.targetRoadId ?? null,
-        targetKind: wildCandidate.targetKind,
-        crossedRiverCount: wildCandidate.crossedRiverCount,
-        pathLength: wildCandidate.path.length
-      });
-      if (!added) break;
-      usedWildRoadEndpointKeys.add(wildCandidate.startEndpointKey);
-      usedWildRoadEndpointKeys.add(wildCandidate.targetEndpointKey);
-      builtAnyWildRoad = true;
-    }
-
-    if (!builtAnyWildRoad && incomingWildRoadCount === 0 && canBuildStandaloneWildRegionRoad(region)) {
-      const candidateRoad = chooseBestWildCandidateRoadCandidate(getWildCandidateRoadCandidates({ region, roads: built, rivers, hexTerrainByKey, candidateHexes }), rng);
-      if (candidateRoad) {
-        const addResult = addWildCandidateRoadCandidate({ candidate: candidateRoad, roads: built, region, hexTerrainByKey, nextRoadId });
-        built = addResult.roads;
-        nextRoadId = addResult.nextRoadId;
-        builtAnyWildRoad = addResult.added;
-        generationLog.detail('Wild candidate road result', {
-          regionId: region.id,
-          built: addResult.added,
-          crossedRiverCount: candidateRoad.crossedRiverCount,
-          pathLength: candidateRoad.path.length
-        });
-      }
-    }
-
-    if (!builtAnyWildRoad) {
-      generationLog.detail('Wild road result', {
-        regionId: region.id,
-        built: false,
-        reason: incomingWildRoadCount === 0
-          ? (canBuildStandaloneWildRegionRoad(region) ? 'fewer than two candidate road endpoints' : 'standalone wild roads are only built for large regions and lands')
-          : 'fewer than two incoming road endpoints or no valid cross-region road target'
-      });
-    }
-    return buildWildRegionTrails({
-      region,
-      regions,
-      roads: built,
-      rivers,
-      hexTerrainByKey,
-      nextRoadId
-    }, rng);
-  }
-
-  const boundaryHexes = getBoundaryHexes(region);
-  const incoming = findIncomingRoadEndpointsForRegion(region, roads, hexTerrainByKey, true, getRegionCenterHexKeys(regions));
-  const addRoadFromPath = (path: AxialHex[], kind: RoadKind, allowedRoadHexes: AxialHex[] = [], allowedDuplicateHexKeys = new Set<string>()) => {
-    if (kind === 'trail' && roadPathCrossesRiver(path, rivers)) return false;
-    if (!canAddRoadPath({ path, roads: built, region, hexTerrainByKey, allowedRoadHexes, allowedDuplicateHexKeys })) return false;
-    const segs: RoadSegment[] = [];
-    for (let i = 1; i < path.length; i += 1) segs.push({ from: path[i - 1], to: path[i], kind });
-    built.push({ id: nextRoadId, regionId: region.id, segments: segs });
-    nextRoadId += 1;
-    return true;
-  };
-  const usedIncomingRoadIds = new Set<number>();
-  let firstIncomingEndpointHex: AxialHex | null = null;
-  const buildBestIncomingRoadToTargets = (targetHexes: AxialHex[], logLabel: string): SettledIncomingRoadCandidate | null => {
-    const candidates = incoming
-      .filter((inc) => !usedIncomingRoadIds.has(inc.roadId))
-      .flatMap((inc) => collectSettledIncomingRoadPathsToTarget({
-        region,
-        incoming: inc,
-        targetHexes,
-        roads: built,
-        rivers,
-        hexTerrainByKey,
-        usedRoadPoiKeys,
-        maxAlternatives: 6
-      }, rng));
-    const best = chooseBestSettledIncomingRoadCandidate(candidates, rng);
-    if (!best) {
-      generationLog.detail(logLabel, { regionId: region.id, built: false, reason: 'no valid incoming road path' });
-      return null;
-    }
-
-    const added = addRoadFromPath(best.extendedPath, 'road', [best.incoming.endpointHex, best.targetHex]);
-    generationLog.detail(logLabel, {
-      regionId: region.id,
-      built: added,
-      incomingRoadId: best.incoming.roadId,
-      incomingRoadHex: hexKey(best.incoming.endpointHex),
-      entryHex: best.extendedPath[1] ? hexKey(best.extendedPath[1]) : null,
-      targetHex: hexKey(best.targetHex),
-      touchedPoiCount: best.touchedPoiCount,
-      crossedRiverCount: best.crossedRiverCount,
-      pathLength: best.extendedPath.length
-    });
-    if (!added) return null;
-
-    usedIncomingRoadIds.add(best.incoming.roadId);
-    if (!firstIncomingEndpointHex) firstIncomingEndpointHex = best.incoming.endpointHex;
-    markPoiOnPathAsUsed(best.extendedPath, region, usedRoadPoiKeys);
-    return best;
-  };
-
-  const getSupplementalRoadStartHexes = (anchorHex: AxialHex, excludeHexKeys = new Set<string>()) => {
-    const roadHexKeys = getRoadHexKeys(built);
-    const uniqueStarts = new Map<string, AxialHex>();
-    for (const hex of [...getUnusedPoiTargets(region, usedRoadPoiKeys, hexTerrainByKey), ...region.hexes]) {
-      const key = hexKey(hex);
-      if (uniqueStarts.has(key)) continue;
-      if (excludeHexKeys.has(key)) continue;
-      if (isSameHex(hex, region.centerHex)) continue;
-      if (isLakeHex(hex, hexTerrainByKey) || isSeaHex(hex, hexTerrainByKey)) continue;
-      if (roadHexKeys.has(key)) continue;
-      uniqueStarts.set(key, hex);
-    }
-    return Array.from(uniqueStarts.values()).sort((a, b) => hexDistance(b, anchorHex) - hexDistance(a, anchorHex));
-  };
-
-  const collectDirectSupplementalCandidates = (options: {
-    startHexes: AxialHex[];
-    targetHexes: AxialHex[];
-    anchorHex: AxialHex;
-    maxAlternatives: number;
-  }): SupplementalSettledRoadCandidate[] => {
-    const candidates: SupplementalSettledRoadCandidate[] = [];
-    const uniqueTargets = options.targetHexes.filter((targetHex, index, allTargets) => allTargets.findIndex((other) => hexKey(other) === hexKey(targetHex)) === index);
-    for (const startHex of options.startHexes) {
-      for (const targetHex of uniqueTargets) {
-        if (isSameHex(startHex, targetHex)) continue;
-        const basePaths = findAlternativeRoadPathsWithinRegion({
-          region,
-          from: startHex,
-          target: targetHex,
-          roads: built,
-          hexTerrainByKey,
-          maxAlternatives: options.maxAlternatives
-        }, rng);
-        for (const basePath of basePaths) {
-          if (!canAddRoadPath({ path: basePath, roads: built, region, hexTerrainByKey, allowedRoadHexes: [startHex, targetHex] })) continue;
-          const touchedPoiKeys = getPoiKeysOnRoadPath(basePath, region);
-          const touchedPoiCount = Array.from(touchedPoiKeys).filter((key) => !usedRoadPoiKeys.has(key)).length;
-          candidates.push({
-            startHex,
-            anchorDistance: hexDistance(startHex, options.anchorHex),
-            basePath,
-            extendedPath: basePath,
-            targetHex,
-            targetIsPoi: isPointOfInterestHex(targetHex, region),
-            crossedRiverCount: countRoadPathRiverCrossings(basePath, rivers),
-            touchedPoiCount,
-            touchedPoiKeys
-          });
-        }
-      }
-    }
-    return candidates;
-  };
-
-  const buildSupplementalRoadToCenter = (anchorHex: AxialHex, logLabel: string): boolean => {
-    const candidates = collectDirectSupplementalCandidates({
-      startHexes: getSupplementalRoadStartHexes(anchorHex, new Set([hexKey(region.centerHex)])),
-      targetHexes: [region.centerHex],
-      anchorHex,
-      maxAlternatives: 6
-    });
-    const best = chooseBestSupplementalSettledRoadCandidate(candidates, rng);
-    if (!best) {
-      generationLog.detail(logLabel, { regionId: region.id, built: false, reason: 'no valid supplemental center road path' });
-      return false;
-    }
-    const added = addRoadFromPath(best.extendedPath, 'road', [best.startHex, region.centerHex]);
-    generationLog.detail(logLabel, {
-      regionId: region.id,
-      built: added,
-      startHex: hexKey(best.startHex),
-      targetHex: hexKey(region.centerHex),
-      anchorDistance: best.anchorDistance,
-      touchedPoiCount: best.touchedPoiCount,
-      crossedRiverCount: best.crossedRiverCount,
-      pathLength: best.extendedPath.length
-    });
-    if (!added) return false;
-    markPoiOnPathAsUsed(best.extendedPath, region, usedRoadPoiKeys);
-    return true;
-  };
-
-  const getCandidateFacingSupplementalEndpoints = (anchorHex: AxialHex): AxialHex[] => {
-    const availableStartHexes = getSupplementalRoadStartHexes(anchorHex);
-    return getCandidateFacingRegionBorderHexes(region, candidateHexes)
-      .filter((hex) => availableStartHexes.some((startHex) => isSameHex(startHex, hex)))
-      .filter((hex) => !isAdjacentToRoadHex(hex, built));
-  };
-
-  const buildSupplementalRoadFromCenterToCandidateFacingEndpoint = (anchorHex: AxialHex, logLabel: string): boolean => {
-    const targetHexes = getCandidateFacingSupplementalEndpoints(anchorHex);
-    const candidates: SupplementalSettledRoadCandidate[] = [];
-    for (const targetHex of targetHexes) {
-      const basePaths = findAlternativeRoadPathsWithinRegion({
-        region,
-        from: region.centerHex,
-        target: targetHex,
-        roads: built,
-        hexTerrainByKey,
-        maxAlternatives: 6
-      }, rng);
-      for (const basePath of basePaths) {
-        if (!canAddRoadPath({ path: basePath, roads: built, region, hexTerrainByKey, allowedRoadHexes: [region.centerHex, targetHex] })) continue;
-        const touchedPoiKeys = getPoiKeysOnRoadPath(basePath, region);
-        const touchedPoiCount = Array.from(touchedPoiKeys).filter((key) => !usedRoadPoiKeys.has(key)).length;
-        candidates.push({
-          startHex: region.centerHex,
-          anchorDistance: hexDistance(targetHex, anchorHex),
-          basePath,
-          extendedPath: basePath,
-          targetHex,
-          targetIsPoi: isPointOfInterestHex(targetHex, region),
-          crossedRiverCount: countRoadPathRiverCrossings(basePath, rivers),
-          touchedPoiCount,
-          touchedPoiKeys
-        });
-      }
-    }
-    const best = chooseBestSupplementalSettledRoadCandidate(candidates, rng);
-    if (!best) {
-      generationLog.detail(logLabel, { regionId: region.id, built: false, reason: 'no valid supplemental center-to-candidate-facing path' });
-      return false;
-    }
-    const added = addRoadFromPath(best.extendedPath, 'road', [region.centerHex, best.targetHex]);
-    generationLog.detail(logLabel, {
-      regionId: region.id,
-      built: added,
-      startHex: hexKey(region.centerHex),
-      targetHex: hexKey(best.targetHex),
-      anchorDistance: best.anchorDistance,
-      touchedPoiCount: best.touchedPoiCount,
-      crossedRiverCount: best.crossedRiverCount,
-      pathLength: best.extendedPath.length
-    });
-    if (!added) return false;
-    markPoiOnPathAsUsed(best.extendedPath, region, usedRoadPoiKeys);
-    return true;
-  };
-
-  const buildSupplementalRoadToExistingRoad = (anchorHex: AxialHex, logLabel: string): boolean => {
-    const roadTargets = getNonLakeRoadHexesInRegion(region, built, hexTerrainByKey);
-    const startHexes = getCandidateFacingSupplementalEndpoints(anchorHex);
-    const candidates = collectDirectSupplementalCandidates({ startHexes, targetHexes: roadTargets, anchorHex, maxAlternatives: 6 });
-    const best = chooseBestSupplementalSettledRoadCandidate(candidates, rng);
-    if (!best) {
-      generationLog.detail(logLabel, { regionId: region.id, built: false, reason: 'no valid supplemental road-to-road path' });
-      return false;
-    }
-    const added = addRoadFromPath(best.extendedPath, 'road', [best.startHex, best.targetHex]);
-    generationLog.detail(logLabel, {
-      regionId: region.id,
-      built: added,
-      startHex: hexKey(best.startHex),
-      targetHex: hexKey(best.targetHex),
-      anchorDistance: best.anchorDistance,
-      touchedPoiCount: best.touchedPoiCount,
-      crossedRiverCount: best.crossedRiverCount,
-      pathLength: best.extendedPath.length
-    });
-    if (!added) return false;
-    markPoiOnPathAsUsed(best.extendedPath, region, usedRoadPoiKeys);
-    return true;
-  };
-
-  const enforceSettledRoadMinimum = (anchorHex: AxialHex, requireCandidateFacingSecondRoad = false) => {
-    const centerRoadMinimum = Math.min(2, getSettledMainRoadLimit(region));
-    while (getRoadBuildCountForSettledRegion(region, built) < centerRoadMinimum) {
-      const builtSupplementalRoad = requireCandidateFacingSecondRoad
-        ? buildSupplementalRoadFromCenterToCandidateFacingEndpoint(anchorHex, 'Supplemental settled candidate-facing road result')
-        : buildSupplementalRoadToCenter(anchorHex, 'Supplemental settled center road result');
-      if (!builtSupplementalRoad) break;
-    }
-    while (getRoadBuildCountForSettledRegion(region, built) < getSettledMainRoadLimit(region)) {
-      if (!buildSupplementalRoadToExistingRoad(anchorHex, 'Supplemental settled road-to-road result')) break;
-    }
-  };
-
-  if (incoming.length > 0) {
-    buildBestIncomingRoadToTargets([region.centerHex], 'First settled incoming road result');
-    buildBestIncomingRoadToTargets([region.centerHex], 'Second settled incoming road result');
-
-    while (true) {
-      const roadTargets = getNonLakeRoadHexesInRegion(region, built, hexTerrainByKey)
-        .filter((hex) => !isSameHex(hex, region.centerHex));
-      if (roadTargets.length === 0) break;
-      if (!buildBestIncomingRoadToTargets(roadTargets, 'Additional settled incoming road result')) break;
-    }
-
-    enforceSettledRoadMinimum(firstIncomingEndpointHex ?? region.centerHex, getUniqueIncomingRoadCount(incoming) === 1);
-    return connectRemainingPoiWithTrails({ region, roads: built, rivers, hexTerrainByKey, nextRoadId });
-  }
-  if (incoming.length === 0) {
-    const maxCandidates = 3;
-    const firstPoiTargets = getUnusedPoiTargets(region, usedRoadPoiKeys, hexTerrainByKey).sort((a, b) => hexDistance(b, region.centerHex) - hexDistance(a, region.centerHex));
-    const firstFallbackTargets = getAvailableRoadFallbackHexes({ region, fromHex: region.centerHex, roads: built, hexTerrainByKey, usedRoadPoiKeys, excludeHexKeys: new Set([hexKey(region.centerHex)]) });
-    let firstBest: RoadCandidatePath | null = null;
-    for (const targetPoi of firstPoiTargets) {
-      const candidates = collectAlternativeRoadPathsToTarget({ region, fromHex: region.centerHex, targetHex: targetPoi, targetIsPoi: true, roads: built, rivers, hexTerrainByKey, usedRoadPoiKeys, maxAlternatives: maxCandidates }, rng);
-      firstBest = chooseBestRoadCandidate(candidates, rng);
-      if (firstBest) break;
-    }
-    if (!firstBest) {
-      for (const fallbackHex of firstFallbackTargets) {
-        const candidates = collectAlternativeRoadPathsToTarget({ region, fromHex: region.centerHex, targetHex: fallbackHex, targetIsPoi: false, roads: built, rivers, hexTerrainByKey, usedRoadPoiKeys, maxAlternatives: maxCandidates }, rng);
-        firstBest = chooseBestRoadCandidate(candidates, rng);
-        if (firstBest) break;
-      }
-    }
-    if (!firstBest) {
-      enforceSettledRoadMinimum(region.centerHex);
-      return connectRemainingPoiWithTrails({ region, roads: built, rivers, hexTerrainByKey, nextRoadId });
-    }
-    if (addRoadFromPath(firstBest.extendedPath, 'road', [region.centerHex, firstBest.targetHex, firstBest.extendedPath[firstBest.extendedPath.length - 1]], new Set([hexKey(firstBest.targetHex)]))) {
-      markPoiOnPathAsUsed(firstBest.extendedPath, region, usedRoadPoiKeys);
-    } else {
-      enforceSettledRoadMinimum(region.centerHex);
-      return connectRemainingPoiWithTrails({ region, roads: built, rivers, hexTerrainByKey, nextRoadId });
-    }
-    const firstAnchorHex = firstBest.extendedPath[firstBest.extendedPath.length - 1];
-    const firstPathKeys = new Set(firstBest.extendedPath.map(hexKey).filter((key) => key !== hexKey(region.centerHex)));
-    const candidateKeys = new Set(candidateHexes.map(hexKey));
-    const candidateTargets = getRegionBorderHexes(region)
-      .flatMap((entryHex) => getHexNeighbors(entryHex)
-        .filter((candidateHex) => candidateKeys.has(hexKey(candidateHex)))
-        .map((candidateHex) => ({ entryHex, candidateHex })))
-      .filter((target, index, allTargets) => allTargets.findIndex((other) => hexKey(other.entryHex) === hexKey(target.entryHex) && hexKey(other.candidateHex) === hexKey(target.candidateHex)) === index)
-      .filter((target) => !isSameHex(target.entryHex, region.centerHex))
-      .filter((target) => !firstPathKeys.has(hexKey(target.entryHex)))
-      .filter((target) => !isLakeHex(target.entryHex, hexTerrainByKey) && !isLakeHex(target.candidateHex, hexTerrainByKey));
-    const secondCandidateRoads: SettledCandidateRoadCandidate[] = [];
-    for (const target of candidateTargets) {
-      const basePaths = findAlternativeRoadPathsWithinRegion({
-        region,
-        from: region.centerHex,
-        target: target.entryHex,
-        roads: built,
-        hexTerrainByKey,
-        maxAlternatives: maxCandidates
-      }, rng);
-      for (const basePath of basePaths) {
-        const extendedPath = [...basePath, target.candidateHex];
-        if (!canAddRoadPath({ path: extendedPath, roads: built, region, hexTerrainByKey, allowedRoadHexes: [region.centerHex], allowedDuplicateHexKeys: new Set([hexKey(target.entryHex)]) })) continue;
-        const touchedPoiKeys = getPoiKeysOnRoadPath(extendedPath, region);
-        const touchedPoiCount = Array.from(touchedPoiKeys).filter((key) => !usedRoadPoiKeys.has(key)).length;
-        secondCandidateRoads.push({
-          candidateHex: target.candidateHex,
-          entryHex: target.entryHex,
-          candidateDistanceFromAnchor: hexDistance(firstAnchorHex, target.candidateHex),
-          basePath,
-          extendedPath,
-          targetHex: target.candidateHex,
-          targetIsPoi: false,
-          crossedRiverCount: countRoadPathRiverCrossings(extendedPath, rivers),
-          touchedPoiCount,
-          touchedPoiKeys
-        });
-      }
-    }
-    const secondBest = chooseBestSettledCandidateRoadCandidate(secondCandidateRoads, rng);
-    const secondRoadPath = secondBest ? trimPathToRegionHexes(secondBest.extendedPath, region) : [];
-    if (secondBest && addRoadFromPath(secondRoadPath, 'road', [region.centerHex, secondBest.entryHex], new Set([hexKey(secondBest.entryHex)]))) {
-      generationLog.detail('Second settled candidate road result', {
-        regionId: region.id,
-        built: true,
-        candidateHex: hexKey(secondBest.candidateHex),
-        entryHex: hexKey(secondBest.entryHex),
-        distanceFromFirstRoadEnd: secondBest.candidateDistanceFromAnchor,
-        touchedPoiCount: secondBest.touchedPoiCount,
-        crossedRiverCount: secondBest.crossedRiverCount,
-        pathLength: secondRoadPath.length,
-        trimmedCandidateExitSegment: secondRoadPath.length < secondBest.extendedPath.length
-      });
-      markPoiOnPathAsUsed(secondRoadPath, region, usedRoadPoiKeys);
-    } else {
-      generationLog.detail('Second settled candidate road result', {
-        regionId: region.id,
-        built: false,
-        reason: 'no valid candidate road path'
-      });
-    }
-    const largeRegionLabels = new Set<Region['sizeLabel']>(['Большой регион', 'Край', 'Обширный край']);
-    if (largeRegionLabels.has(region.sizeLabel)) {
-      const existingRoadHexKeys = getRoadHexKeys(built);
-      const thirdCandidateTargets = getRegionBorderHexes(region)
-        .flatMap((entryHex) => getHexNeighbors(entryHex)
-          .filter((candidateHex) => candidateKeys.has(hexKey(candidateHex)))
-          .map((candidateHex) => ({ entryHex, candidateHex })))
-        .filter((target, index, allTargets) => allTargets.findIndex((other) => hexKey(other.entryHex) === hexKey(target.entryHex) && hexKey(other.candidateHex) === hexKey(target.candidateHex)) === index)
-        .filter((target) => {
-          const entryKey = hexKey(target.entryHex);
-          if (isSameHex(target.entryHex, region.centerHex)) return false;
-          if (isLakeHex(target.entryHex, hexTerrainByKey) || isLakeHex(target.candidateHex, hexTerrainByKey) || isSeaHex(target.entryHex, hexTerrainByKey)) return false;
-          if (existingRoadHexKeys.has(entryKey)) return false;
-          if (isAdjacentToRoadHex(target.entryHex, built)) return false;
-          return true;
-        })
-        .sort((a, b) => hexDistance(b.entryHex, region.centerHex) - hexDistance(a.entryHex, region.centerHex));
-      const roadHexCandidates = getRoadHexesInRegion(region, built)
-        .filter((hex) => !isLakeHex(hex, hexTerrainByKey));
-
-      const thirdCandidates: RoadCandidatePath[] = [];
-      for (const target of thirdCandidateTargets) {
-        const sortedRoadHexCandidates = [...roadHexCandidates].sort((a, b) => hexDistance(a, target.entryHex) - hexDistance(b, target.entryHex));
-        for (const roadHex of sortedRoadHexCandidates) {
-          if (thirdCandidates.length >= 10) break;
-          const basePath = findRoadPathWithinRegion({
-            region,
-            from: roadHex,
-            targets: [target.entryHex],
-            roads: built,
-            hexTerrainByKey,
-            allowRoadHexes: [roadHex]
-          });
-          if (!basePath) continue;
-          const extendedPath = [...basePath, target.candidateHex];
-          if (!canAddRoadPath({ path: extendedPath, roads: built, region, hexTerrainByKey, allowedRoadHexes: [roadHex, target.entryHex] })) continue;
-          const touchedPoiKeys = getPoiKeysOnRoadPath(extendedPath, region);
-          const touchedPoiCount = Array.from(touchedPoiKeys).filter((key) => !usedRoadPoiKeys.has(key)).length;
-          thirdCandidates.push({
-            basePath,
-            extendedPath,
-            targetHex: target.candidateHex,
-            targetIsPoi: false,
-            crossedRiverCount: countRoadPathRiverCrossings(extendedPath, rivers),
-            touchedPoiCount,
-            touchedPoiKeys
-          });
-        }
-        if (thirdCandidates.length >= 10) break;
-      }
-      const thirdBest = chooseBestThirdRoadCandidate(thirdCandidates, rng);
-      const thirdRoadPath = thirdBest ? trimPathToRegionHexes(thirdBest.extendedPath, region) : [];
-      if (thirdBest && thirdRoadPath.length >= 2) {
-        const roadHex = thirdRoadPath[0];
-        const entryHex = thirdRoadPath[thirdRoadPath.length - 1];
-        const candidateHex = thirdBest.targetHex;
-        const entryEndIsRegionBorder = getRegionBorderHexes(region).some((hex) => isSameHex(hex, entryHex));
-        const candidateEndIsCandidate = candidateKeys.has(hexKey(candidateHex));
-        const roadStartHasExistingRoad = hexHasRoad(roadHex, built);
-        const preBuildEntryAdjacentToRoad = isAdjacentToRoadHex(entryHex, built);
-        const pathHasLakeOrSea = thirdBest.extendedPath.some((hex) => isLakeHex(hex, hexTerrainByKey) || isSeaHex(hex, hexTerrainByKey));
-        const trimmedCandidateExitSegment = thirdRoadPath.length < thirdBest.extendedPath.length;
-        const isValid = entryEndIsRegionBorder
-          && candidateEndIsCandidate
-          && areHexesAdjacent(entryHex, candidateHex)
-          && !isLakeHex(entryHex, hexTerrainByKey)
-          && !isLakeHex(candidateHex, hexTerrainByKey)
-          && !isSeaHex(entryHex, hexTerrainByKey)
-          && !preBuildEntryAdjacentToRoad
-          && roadStartHasExistingRoad
-          && !pathHasLakeOrSea
-          && trimmedCandidateExitSegment;
-        if (isValid) {
-          const added = addRoadFromPath(thirdRoadPath, 'road', [roadHex, entryHex]);
-          generationLog.detail('Third settled road result', {
-            regionId: region.id,
-            built: added,
-            entryHex: hexKey(entryHex),
-            candidateHex: hexKey(candidateHex),
-            roadStart: hexKey(roadHex),
-            touchedPoiCount: thirdBest.touchedPoiCount,
-            crossedRiverCount: thirdBest.crossedRiverCount,
-            pathLength: thirdRoadPath.length,
-            entryEndIsRegionBorder,
-            candidateEndIsCandidate,
-            roadStartHasExistingRoad,
-            trimmedCandidateExitSegment
-          });
-          if (added) markPoiOnPathAsUsed(thirdRoadPath, region, usedRoadPoiKeys);
-        } else {
-          generationLog.warning('Third settled road validation failed', {
-            regionId: region.id,
-            entryHex: hexKey(entryHex),
-            candidateHex: hexKey(candidateHex),
-            roadStart: hexKey(roadHex),
-            entryEndIsRegionBorder,
-            candidateEndIsCandidate,
-            roadStartHasExistingRoad,
-            preBuildEntryAdjacentToRoad,
-            pathHasLakeOrSea,
-            trimmedCandidateExitSegment
-          });
-          generationLog.detail('Third settled road result', {
-            regionId: region.id,
-            built: false,
-            entryHex: hexKey(entryHex),
-            candidateHex: hexKey(candidateHex),
-            roadStart: hexKey(roadHex),
-            touchedPoiCount: thirdBest.touchedPoiCount,
-            crossedRiverCount: thirdBest.crossedRiverCount,
-            pathLength: thirdRoadPath.length,
-            entryEndIsRegionBorder,
-            candidateEndIsCandidate,
-            roadStartHasExistingRoad,
-            trimmedCandidateExitSegment
-          });
-        }
-      } else {
-        generationLog.detail('Third settled road result', {
-          regionId: region.id,
-          built: false,
-          entryHex: null,
-          candidateHex: thirdBest ? hexKey(thirdBest.targetHex) : null,
-          roadStart: null,
-          touchedPoiCount: thirdBest?.touchedPoiCount ?? 0,
-          crossedRiverCount: thirdBest?.crossedRiverCount ?? 0,
-          pathLength: thirdRoadPath.length,
-          entryEndIsRegionBorder: false,
-          candidateEndIsCandidate: thirdBest ? candidateKeys.has(hexKey(thirdBest.targetHex)) : false,
-          roadStartHasExistingRoad: false,
-          trimmedCandidateExitSegment: false
-        });
-      }
-    }
-    enforceSettledRoadMinimum(firstAnchorHex ?? region.centerHex);
-    return connectRemainingPoiWithTrails({ region, roads: built, rivers, hexTerrainByKey, nextRoadId });
-  }
-  let attempts = 0;
-  while (countRoadSegmentsTouchingHex(region.centerHex, built) < 2 && attempts < 10) {
-    attempts += 1;
-    const roadHexes = getRoadHexKeys(built);
-    const poiKeys = new Set(region.pointsOfInterest.map((poi) => hexKey(poi)));
-    const freePoiTargets = getUnusedPoiTargets(region, usedRoadPoiKeys, hexTerrainByKey)
-      .filter((h) => !isSameHex(h, region.centerHex));
-    const freeHexTargets = region.hexes
-      .filter((h) => !roadHexes.has(hexKey(h)) && !isSameHex(h, region.centerHex) && !poiKeys.has(hexKey(h)) && !isLakeHex(h, hexTerrainByKey));
-    const candidateTargets = [...freePoiTargets, ...freeHexTargets]
-      .filter((h, i, arr) => arr.findIndex((x) => hexKey(x) === hexKey(h)) === i)
-      .sort((a, b) => hexDistance(a, region.centerHex) - hexDistance(b, region.centerHex));
-    let added = false;
-    for (const mid of candidateTargets) {
-      const p1 = findRoadPathWithinRegion({ region, from: region.centerHex, targets: [mid], roads: built, hexTerrainByKey, allowRoadHexes: [region.centerHex, mid] });
-      if (!p1) continue;
-      const temporaryRoads = [...built, { id: -1, regionId: region.id, segments: p1.slice(1).map((h, i) => ({ from: p1[i], to: h, kind: 'road' as RoadKind })) }];
-      const p2 = findRoadPathWithinRegion({ region, from: mid, targets: boundaryHexes, roads: temporaryRoads, hexTerrainByKey, allowRoadHexes: [region.centerHex, mid] });
-      if (!p2) continue;
-      const combined = [...p1, ...p2.slice(1)];
-      if (addRoadFromPath(combined, 'road', [region.centerHex, mid, p2[p2.length - 1]], new Set([hexKey(mid)]))) {
-        if (isPointOfInterestHex(mid, region)) usedRoadPoiKeys.add(hexKey(mid));
-        added = true;
-        break;
-      }
-    }
-    if (!added) break;
-  }
-  return connectRemainingPoiWithTrails({ region, roads: built, rivers, hexTerrainByKey, nextRoadId });
-}
-// Complete physical connections after the existing route-selection procedure.
-// Every added segment has at least one end in the new region; old interiors stay fixed.
-function completeRegionRoadConnections(options: {
-  region: Region; regions: Region[]; roads: Road[]; hexTerrainByKey: Map<string, HexTerrainData>; nextRoadId: number;
-}): { roads: Road[]; nextRoadId: number } {
-  const { region, regions, hexTerrainByKey } = options;
-  const built = cloneRoads(options.roads);
-  let nextRoadId = options.nextRoadId;
-  const regionKeys = new Set(region.hexes.map(hexKey));
-  const allRegions = [...regions.filter(r => r.id !== region.id), region];
-  const occupied = new Set(allRegions.flatMap(r => r.hexes.map(hexKey)));
-  const destinations = new Set(allRegions.flatMap(r => [...(r.isTract || r.suppressCentralPoi ? [] : [r.centerHex]), ...r.pointsOfInterest].map(hexKey)));
-  const isDry = (hex: AxialHex) => !isLakeHex(hex, hexTerrainByKey) && !isSeaHex(hex, hexTerrainByKey);
-  const hasExit = (hex: AxialHex) => getHexNeighbors(hex).some(n => !occupied.has(hexKey(n)) && isDry(n));
-  const degree = (key: string) => new Set(built.flatMap(r => r.segments.flatMap(s =>
-    hexKey(s.from) === key ? [hexKey(s.to)] : hexKey(s.to) === key ? [hexKey(s.from)] : []))).size;
-  const endpoints = [...getRoadEndpointHexKeysImpl(built)].map(parseHexKey);
-  for (const endpoint of endpoints) {
-    const endpointKey = hexKey(endpoint);
-    if (destinations.has(endpointKey) || degree(endpointKey) !== 1) continue;
-    const inside = regionKeys.has(endpointKey);
-    if (inside && hasExit(endpoint)) continue;
-    if (!inside && !getHexNeighbors(endpoint).some(n => regionKeys.has(hexKey(n)))) continue;
-    const roadKeys = getRoadHexKeys(built);
-    // Prefer connection to an existing route/destination; otherwise keep an exit
-    // on the current frontier. No future direction is stored.
-    const targetGroups = [
-      region.hexes.filter(h => roadKeys.has(hexKey(h)) || destinations.has(hexKey(h))),
-      region.hexes.filter(hasExit)
-    ];
-    for (const targets of targetGroups) {
-      const usableTargets = targets.filter(h => hexKey(h) !== endpointKey && isDry(h));
-      const path = findRoadPathWithinRegion({ region, from: endpoint, targets: usableTargets, roads: built, hexTerrainByKey });
-      if (!path || !canAddRoadPath({ path, roads: built, region, hexTerrainByKey, allowedRoadHexes: [endpoint, path[path.length - 1]] })) continue;
-      const segments = path.slice(1).map((to, i): RoadSegment => ({ from: path[i], to, kind: 'road' }));
-      built.push({ id: nextRoadId++, regionId: region.id, segments });
-      break;
-    }
-  }
-  // Fill a shortfall with real routes between meaningful endpoints. Do not
-  // create isolated interior starts or split IDs merely to satisfy the count.
-  if (!region.isTract && region.biomeLandType === 'settled') {
-    while (getRoadBuildCountForSettledRegion(region, built) < getSettledMainRoadLimit(region)) {
-      const roadKeys = getRoadHexKeys(built);
-      const targets = region.hexes.filter(h => isDry(h) &&
-        (destinations.has(hexKey(h)) || hasExit(h)) && !roadKeys.has(hexKey(h)));
-      const starts = region.hexes.filter(h => isDry(h) &&
-        (roadKeys.has(hexKey(h)) || destinations.has(hexKey(h))));
-      let added = false;
-      for (const start of starts) {
-        const path = findRoadPathWithinRegion({ region, from: start, targets, roads: built, hexTerrainByKey });
-        if (!path || !canAddRoadPath({ path, roads: built, region, hexTerrainByKey, allowedRoadHexes: [start, path[path.length - 1]] })) continue;
-        built.push({ id: nextRoadId++, regionId: region.id,
-          segments: path.slice(1).map((to, i): RoadSegment => ({ from: path[i], to, kind: 'road' })) });
-        added = true;
-        break;
-      }
-      if (!added) break;
-    }
-  }
-  return { roads: built, nextRoadId };
-}
-const generateRoadsForRegion = __profiled('generateRoadsForRegion', (options: Parameters<typeof generateRoadsForRegionImpl>[0], rng: RandomStreams = fallbackRandomStreams) =>
-  completeRegionRoadConnections({ ...options, ...generateRoadsForRegionImpl(options, rng) }));
-
 declare const __HEXCRAWL_VTT_PREVIEW_URL__: string | null;
 // Some editor harnesses compile this module without the Vite preview definitions.
 const vttPreview = typeof __HEXCRAWL_VTT_PREVIEW_URL__ === 'string'
   ? {url: __HEXCRAWL_VTT_PREVIEW_URL__}
   : null;
+
+// The existing biome and river rules are wired here while their standalone
+// counterparts are being extracted. The command and its state are DOM-free.
+export function regionAttemptRules() {
+  return {
+    BIOMES, FALLBACK_BIOME_ID, START_REGION_AUTO_COAST_PROBABILITY, __profileHit, assignCentralPoiKindForRegion,
+    rollTractTargetSize, isBiomeAllowedByRiverHeightConstraint, chooseBiomeId, chooseBiomeIdAtHeightLevel,
+    getAdjacentRegionBiomes, getLakesForRegions, validateExistingRiverEdgeFullnessPreserved,
+    buildSeaMouthBoundary, assignRiverSectors, buildRegionRiverNetwork, completeRegionRiverEnds,
+    validateRiverCycleSafety, getRiversForHex, findRiverEndpointsTouchingRegion,
+    getRiverHeightConstraintForCandidateRegion, getConflictingOutgoingRiverIds,
+    trimConflictingOutgoingRiversAwayFromRegion, uniqueHexes, rollRegionTargetSize, calculateRiverSlopeInfo,
+    buildRiverGraphForRegion, generateConnectedRegionFromAnchor, generateFallbackTractFromAnchor,
+    getSeaKeysToFillForTractSeaTouch, getCandidateHexes, computeMapMaxSpanTiles, coastProbabilityFromSpan,
+    regionForcesCoastContinuation, regionHasOutgoingRiverToExistingRegion, chooseRiverMouthCenterHex,
+    extendSeaToCoastalCenterCandidate, getNewRiverLakeReentryViolation, computeSeaHexKeysForCoastalRegion,
+    chooseCoastalAwareLandType, generateRiverForRegion, restoreInvalidGeneratedRiversForRegion,
+    assignLakesForRegion, assignPointsOfInterestForRegion, getLandVertexKeys, buildDeltaArmsForRivers,
+    trimRiverSourcesOffExistingSea, getRiverMouthVertexKeys, getRoadEndpointHexKeys,
+    trimRiverCoastalBoundaryTail, riverChangedFromPrevious, sanitizeRiversForSea,
+    trimTractRiverSourcesAwayFromSea, generateRoadsForRegion, ensureRoadAdjacentTractPoiAndTrail
+  };
+}
+
+export type RegionAttemptRules = ReturnType<typeof regionAttemptRules>;
 
 export function App() {
   const [initialGeneration] = useState(() => createGenerationState(newWorldSeed()));
@@ -14160,21 +10129,11 @@ export function App() {
   const [generationError, setGenerationError] = useState<GenerationDiagnostic | null>(null);
   useEffect(()=>{if(obstacleDraftRef.current&&obstacleDraftRef.current.revision!==documentRevision.current)updateObstacleDraft(null);},[renderedDocumentRevision]);
   const captureGenerationInputs = () => ({ sizeCategory: genSizeCategory, landType: genLandType, biome: genBiome, coastal: genCoastal, mode: generationMode });
-  const generationProgress = {
-    attempt: 0, tractAttempt: 0, stage: 'region', lastRejection: null as string | null,
-    fallbackReason: null as string | null, constraintFailure: null as string | null, exhausted: false,
-    targetSize: null as number | null, action: 'add' as 'add' | 'regenerate',
-    seaRecoveryAttempt: 0, reclaimedSeaKeys: [] as string[],
-    rejectionCounts: {} as Record<string, number>
-  };
-  const rejectAttempt = (reason: string) => {
-    generationProgress.lastRejection = reason;
-    generationProgress.rejectionCounts[reason] = (generationProgress.rejectionCounts[reason] ?? 0) + 1;
-    generationLog.detail('[generation:attempt-rejected]', { attempt: generationProgress.attempt, reason });
-  };
+  const generationProgress = createRegionTrialProgress();
   const generationEvent = (anchorHex: AxialHex, options: GenerationOptions, kind: GenerationEvent['kind'], reason: string, result: GenerationEvent['result'], context?: GenerationActionContext): GenerationEvent => ({
     kind, reason, result, action: context?.action ?? generationProgress.action, anchorHex,
-    options: { mode: options.mode ?? 'classic', targetSize: options.targetSize ?? 'auto', landType: options.landType ?? 'auto',
+    options: { mode: options.mode ?? 'classic', targetSize: options.targetSize ?? 'auto',
+      ...(options.sizeCategory === undefined ? {} : { sizeCategory: options.sizeCategory }), landType: options.landType ?? 'auto',
       biomeId: options.biomeId ?? 'auto', coastalPreference: options.coastalPreference ?? 'auto' },
     attempt: generationProgress.attempt, tractAttempt: generationProgress.tractAttempt, stage: generationProgress.stage,
     seaRecoveryAttempt: generationProgress.seaRecoveryAttempt, reclaimedSeaKeys: generationProgress.reclaimedSeaKeys,
@@ -14380,1178 +10339,52 @@ export function App() {
     return map;
   }, [regions, candidateHexes]);
 
-  // Trial terrain is local to the synchronous generation call, never written on its own.
-  const originalGenerationTerrain = hexTerrainByKey;
-  const originalGenerationCandidates = candidateHexes;
-  const recoveryClosedEnds = (anchor: AxialHex) => generationProgress.seaRecoveryAttempt
-    ? new Set(getHexCornerPoints(anchor).map(v => v.key)) : new Set<string>();
-  const seaRecoveryPlans = function* (anchor: AxialHex): Generator<string[]> {
-    const land = new Set(allRegionHexes.map(hexKey));
-    const mouths = new Set(rivers.flatMap(r => r.vertexPath.length ? [r.vertexPath[r.vertexPath.length - 1].key] : []));
-    const eligible = new Set([...hexTerrainByKey].filter(([key, terrain]) => {
-      if (terrain.terrainOverride !== 'sea' || land.has(key)) return false;
-      const [q, r] = key.split(',').map(Number);
-      if (Math.max(Math.abs(q - anchor.q), Math.abs(r - anchor.r), Math.abs(q + r - anchor.q - anchor.r)) > 3) return false;
-      return !getHexCornerPoints({ q, r }).some(v => mouths.has(v.key));
-    }).map(([key]) => key));
-    // Breadth first: fewer removed cells first. A bounded local search, not a
-    // claim of a global minimum or a guarantee for arbitrary coastlines.
-    const queue: string[][] = [[]];
-    const seen = new Set<string>();
-    let tried = 0;
-    for (let index = 0; index < queue.length && tried < 30; index++) {
-      const keys = queue[index];
-      if (keys.length) { tried++; yield keys; }
-      if (keys.length >= 6) continue;
-      const frontier = [anchor, ...keys.map(key => { const [q, r] = key.split(',').map(Number); return { q, r }; })];
-      for (const hex of frontier) for (const neighbor of getHexNeighbors(hex)) {
-        const key = hexKey(neighbor);
-        if (!eligible.has(key) || keys.includes(key)) continue;
-        const next = [...keys, key].sort();
-        const signature = next.join(';');
-        if (!seen.has(signature)) { seen.add(signature); queue.push(next); }
-      }
-    }
-  };
-
-  const addFallbackTractToMap = (anchorHex: AxialHex, forceCoastalSea = false, options: GenerationOptions = {}, reason = 'direct_fallback', tractAttempt = 1, hexTerrainByKey = originalGenerationTerrain, candidateHexes = originalGenerationCandidates): void => {
-    generationProgress.tractAttempt = tractAttempt;
-    generationProgress.stage = 'tract';
-    generationProgress.fallbackReason = reason;
-    generationLog.detail('Generation constraint fallback', { reason, anchorHex, attempt: generationProgress.attempt });
-    const regionId = nextRegionId(regions);
-    const existingSeaKeys = getSeaHexKeysWithout(hexTerrainByKey, [anchorHex]);
-    // Если якорь урочища всё ещё числится морем в служебных данных,
-    // считаем его будущей сушей уже до расчёта занятых гексов.
-    const occupiedHexes = new Set(allRegionHexes.map(hexKey));
-    for (const seaKey of existingSeaKeys) occupiedHexes.add(seaKey);
-
-    for (const blocked of options.forbiddenHexes ?? []) occupiedHexes.add(blocked);
-    const targetSize = options.mode === 'mythic' ? Math.min(5, options.targetSize ?? modeRegionSize('mythic', rollTractTargetSize, undefined, rng.geography)) : rollTractTargetSize(rng);
-    const regionHexes = generateFallbackTractFromAnchor(anchorHex, occupiedHexes, targetSize, rng);
-    const regionKeySet = new Set(regionHexes.map(hexKey));
-    for (const regionKey of regionKeySet) existingSeaKeys.delete(regionKey);
-    const finalSize = regionHexes.length;
-    const adjacentBiomeIds = getAdjacentRegionBiomes(regionHexes, new Map(regions.flatMap((region) => region.hexes.map((hex) => [hexKey(hex), region] as const))));
-    const tractCandidateRegionForRiverCheck: Region = {
-      id: regionId,
-      hexes: regionHexes,
-      centerHex: anchorHex,
-      anchorHex,
-      targetSize,
-      finalSize,
-      sizeCategory: 'tract',
-      sizeLabel: 'Урочище',
-      biomeLandType: 'wild',
-      heightLevel: 1,
-      biomeId: FALLBACK_BIOME_ID,
-      biomeLabel: BIOMES[FALLBACK_BIOME_ID].label,
-      biomePrimaryEmoji: BIOMES[FALLBACK_BIOME_ID].primaryEmoji,
-      biomeSecondaryEmojis: [...BIOMES[FALLBACK_BIOME_ID].secondaryEmojis],
-      biomeEmojiLabel: BIOMES[FALLBACK_BIOME_ID].primaryEmoji + BIOMES[FALLBACK_BIOME_ID].secondaryEmojis.join(''),
-      pointsOfInterest: [],
-      isTract: true
-    };
-    const tractCandidateHexesForRiverCheck = getCandidateHexes([...allRegionHexes, ...regionHexes], existingSeaKeys);
-    const tractRiverHeightConstraint = getRiverHeightConstraintForCandidateRegion(
-      tractCandidateRegionForRiverCheck,
-      regions,
-      rivers,
-      tractCandidateHexesForRiverCheck
-    );
-    const isFirstRegionWithAutomaticBiome = regions.length === 0 && !options.biomeId;
-    const biomeLandType = options.mode === 'mythic' ? 'wild' : options.landType ?? (regions.length === 0 ? 'settled' : 'wild');
-    let biomeChoice: ChooseBiomeResult;
-    if (isFirstRegionWithAutomaticBiome) {
-      biomeChoice = chooseBiomeIdAtHeightLevel(biomeLandType, adjacentBiomeIds, regionId, 1, tractRiverHeightConstraint, rng);
-    } else if (options.biomeId) {
-      biomeChoice = isBiomeAllowedByRiverHeightConstraint(options.biomeId, tractRiverHeightConstraint)
-        ? { biomeId: options.biomeId }
-        : { biomeId: null, reason: 'river_height_constraint_failed' };
-    } else {
-      biomeChoice = tractRiverHeightConstraint.preferredHeight === undefined
-        ? { biomeId: null, reason: 'river_height_constraint_failed' }
-        : chooseBiomeIdAtHeightLevel(
-          biomeLandType,
-          adjacentBiomeIds,
-          regionId,
-          tractRiverHeightConstraint.preferredHeight,
-          tractRiverHeightConstraint, rng
-        );
-      // The exact max-neighbour + 1 height is a preference. If biome weights or
-      // compatibility make it unavailable, retain the normal river minimum.
-      if (!biomeChoice.biomeId) {
-        biomeChoice = chooseBiomeId(biomeLandType, adjacentBiomeIds, regionId, tractRiverHeightConstraint, rng);
-      }
-    }
-    const biomeId = biomeChoice.biomeId ?? (tractRiverHeightConstraint.minHeight !== undefined ? 'mountains' : FALLBACK_BIOME_ID);
-    const biome = BIOMES[biomeId] ?? BIOMES[FALLBACK_BIOME_ID];
-    const tractRegion: Region = {
-      generationMode: options.mode, kingdomId: options.kingdomId,
-      id: regionId,
-      hexes: regionHexes,
-      // У урочища нет центрального гекса; anchorHex хранится здесь только для
-      // совместимости с общей моделью сохранения и не помечается как центр.
-      centerHex: anchorHex,
-      anchorHex,
-      targetSize,
-      finalSize,
-      // Даже если урочище доросло за счёт замкнутой области и стало больше
-      // пяти гексов, оно остаётся урочищем по типу региона.
-      sizeCategory: 'tract',
-      sizeLabel: 'Урочище',
-      biomeLandType,
-      heightLevel: biome.heightLevel,
-      biomeId,
-      biomeLabel: biome.label,
-      biomePrimaryEmoji: biome.primaryEmoji,
-      biomeSecondaryEmojis: [...biome.secondaryEmojis],
-      biomeEmojiLabel: biome.primaryEmoji + biome.secondaryEmojis.join(''),
-      pointsOfInterest: options.mode === 'mythic' ? initialMythicPoints(regionHexes, null, () => true, rng.poi) : assignPointsOfInterestForTract(regionHexes, rng),
-      isCoastal: false,
-      isTract: true
-    };
-    let tractTerrain = new Map(hexTerrainByKey);
-    for (const key of regionKeySet) tractTerrain.delete(key);
-    const candidateHexesForTractRiverGeneration = getCandidateHexes([...allRegionHexes, ...regionHexes], existingSeaKeys);
-    const tentative = generateRiverForRegion(tractRegion, [...regions, tractRegion], rivers,
-      candidateHexesForTractRiverGeneration, tractTerrain, rng);
-    let riversAfterTractGeneration = tentative.success ? tentative.rivers : rivers;
-    let tractRoadResult = ensureRoadAdjacentTractPoiAndTrail({
-      region: tractRegion,
-      roads,
-      rivers: riversAfterTractGeneration,
-      hexTerrainByKey: tractTerrain,
-      nextRoadId
-    }, rng);
-    const tractRegionWithPoiKinds: Region = {
-      ...tractRoadResult.region,
-      pointOfInterestKinds: assignPoiKindsForRegion({
-        region: tractRoadResult.region,
-        roads: tractRoadResult.roads,
-        rivers: riversAfterTractGeneration,
-        hexTerrainByKey: tractTerrain
-      }, rng)
-    };
-    const finalRegions = [...regions, tractRegionWithPoiKinds];
-    const candidateHexesBeforeSeaBridge = getCandidateHexes(finalRegions.flatMap((region) => region.hexes), existingSeaKeys);
-    const tractTouchesExistingSea = regionHexes.some((hex) => getHexNeighbors(hex).some((neighbor) => existingSeaKeys.has(hexKey(neighbor))));
-    const seededSeaKeys = new Set(existingSeaKeys);
-    // Если прибрежная генерация была заменена урочищем, но урочище не
-    // касается моря, создаём новый морской seed на случайном гексе-кандидате
-    // границы урочища. Seed, как и дальнейшее заполнение моря, не должен
-    // касаться озёр или рек.
-    if (forceCoastalSea && !tractTouchesExistingSea) {
-      const tractKeys = new Set(regionHexes.map(hexKey));
-      const seedCandidates = candidateHexesBeforeSeaBridge.filter((candidate) => {
-        const key = hexKey(candidate);
-        if (!getHexNeighbors(candidate).some((neighbor) => tractKeys.has(hexKey(neighbor)))) return false;
-        if (tractTerrain.get(key)?.terrainOverride === 'lake') return false;
-        if (hexTouchesLake(candidate, tractTerrain)) return false;
-        if (getRiversForHex(candidate, riversAfterTractGeneration).length > 0) return false;
-        return true;
-      });
-      const seedSeaHex = randomFrom(seedCandidates, rng);
-      if (seedSeaHex) seededSeaKeys.add(hexKey(seedSeaHex));
-    }
-    const seaKeysToFill = getSeaKeysToFillForTractSeaTouch(regionHexes, seededSeaKeys, candidateHexesBeforeSeaBridge, tractTerrain, riversAfterTractGeneration);
-    const finalSeaKeys = new Set([...seededSeaKeys, ...seaKeysToFill]);
-    for (const regionKey of regionKeySet) finalSeaKeys.delete(regionKey);
-    const roadTerrain = new Map(tractTerrain);
-    for (const key of finalSeaKeys) roadTerrain.set(key, { terrainOverride: 'sea' });
-    tractRoadResult = { ...tractRoadResult, ...completeRegionRoadConnections({
-      region: tractRegionWithPoiKinds, regions, roads: tractRoadResult.roads,
-      hexTerrainByKey: roadTerrain, nextRoadId: tractRoadResult.nextRoadId
-    }) };
-    // The fallback sea fill must respect the same real road exits as ordinary
-    // generation. Keep unexplored land available; never change existing water.
-    const occupiedForRoads = new Set(finalRegions.flatMap(r => r.hexes.map(hexKey)));
-    const destinationKeys = new Set(finalRegions.flatMap(r => [...(r.isTract || r.suppressCentralPoi ? [] : [r.centerHex]), ...r.pointsOfInterest].map(hexKey)));
-    for (const endpointKey of getRoadEndpointHexKeysImpl(tractRoadResult.roads, destinationKeys)) {
-      for (const neighbor of getHexNeighbors(parseHexKey(endpointKey))) {
-        const key = hexKey(neighbor);
-        if (!existingSeaKeys.has(key) && !occupiedForRoads.has(key)) finalSeaKeys.delete(key);
-      }
-    }
-    const finalSeaKeysToWrite = new Set(
-      Array.from(finalSeaKeys).filter((key) => !existingSeaKeys.has(key))
-    );
-    const finalCandidateHexes = getCandidateHexes(finalRegions.flatMap((region) => region.hexes), finalSeaKeys);
-    const nextLakeIdAfterLandlockedSea = (() => {
-      const terrainForLandlockedSeaCheck = new Map(tractTerrain);
-      for (const regionKey of regionKeySet) terrainForLandlockedSeaCheck.delete(regionKey);
-      for (const key of finalSeaKeys) terrainForLandlockedSeaCheck.set(key, { terrainOverride: 'sea' });
-      return convertLandlockedSeaComponentsToLakes(
-        terrainForLandlockedSeaCheck,
-        finalRegions,
-        getNextLakeIdFromTerrain(terrainForLandlockedSeaCheck)
-      ).nextLakeId;
-    })();
-
-    const snapshot: MapSnapshot = {
-      physicalGrid:physicalGridRef.current,
-      ...seaIdentityRef.current,
-        poiDiscovery:{...discoveries.current},vttPoiSourceIds:{...vttPoiSourceIds.current},world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:structuredClone(knaveRef.current),editorNames:structuredClone(editorNamesRef.current),tags:structuredClone(tagsRef.current),
-      gmNotesByHexKey: {...notesMapRef.current},
-        generation: cloneGenerationState(activeGenerationBefore.current ?? generationRef.current),
-        kingdoms, obstacles, nextObstacleId, riverFeatures:riverFeatureOverrides,nextRiverId,
-      regions,
-      candidateHexes: originalGenerationCandidates,
-      rivers,
-      roads: cloneRoads(roads),
-      crossings,
-      hexTerrainByKey: originalGenerationTerrain,
-      waterPoiByKey,
-      biomeOverrideByHexKey,
-      toponyms,
-      toponymSeed,
-      nextLakeId,
-      nextRoadId
-    };
-    const finalHexTerrainByKey = (() => {
-      let next = new Map(tractTerrain);
-      // Новый fallback-регион всегда становится сушей: очищаем старые terrain override
-      // у всех его гексов перед записью актуального моря.
-      for (const regionKey of regionKeySet) if (next.get(regionKey)?.terrainOverride !== 'lake') next.delete(regionKey);
-      for (const key of finalSeaKeys) next.set(key, { terrainOverride: 'sea' });
-      next = convertLandlockedSeaComponentsToLakes(
-        next,
-        finalRegions,
-        getNextLakeIdFromTerrain(next)
-      ).terrainByKey;
-      return next;
-    })();
-    generationProgress.stage = 'tract_river_endpoints';
-    let completed = completeRegionRiverEnds(riversAfterTractGeneration, rivers, tractRegion,
-      finalRegions, finalCandidateHexes, finalHexTerrainByKey, candidateHexes, originalGenerationTerrain, recoveryClosedEnds(anchorHex));
-    if (!completed.success && riversAfterTractGeneration !== rivers) {
-      completed = completeRegionRiverEnds(rivers, rivers, tractRegion, finalRegions, finalCandidateHexes, finalHexTerrainByKey, candidateHexes, originalGenerationTerrain, recoveryClosedEnds(anchorHex));
-    }
-    if (!completed.success) {
-      generationLog.warning('Tract river endpoints rejected', { tractAttempt, reason: completed.reason });
-      if (tractAttempt < MAX_REGION_ATTEMPTS) {
-        addFallbackTractToMap(anchorHex, forceCoastalSea, options, reason, tractAttempt + 1, hexTerrainByKey, candidateHexes);
-        return;
-      }
-      generationProgress.constraintFailure = completed.reason;
-      return;
-    }
-    if (options.mode === 'mythic') {
-      const full = buildRegionRiverNetwork(completed.rivers, [], finalRegions, finalCandidateHexes, completed.terrain, true);
-      if (full.issues.length || !validateRiverNetwork(full.network).valid) {
-        if (tractAttempt < MAX_REGION_ATTEMPTS) {
-          addFallbackTractToMap(anchorHex, forceCoastalSea, options, reason, tractAttempt + 1, hexTerrainByKey, candidateHexes);
-        } else generationProgress.constraintFailure = 'mythic_full_river_network';
-        return;
-      }
-    }
-    let allocatedTractRivers = reserveGeneratedRiverIds(rivers, completed.rivers, nextRiverId);
-    if (options.mode !== 'mythic') {
-      allocatedTractRivers = connectGreatLakesAlongBank({regions:finalRegions, hexTerrainByKey:completed.terrain,
-        roads, crossings, obstacles, riverFeatures:riverFeatureOverrides, ...allocatedTractRivers}, tractRegion);
-    }
-    riversAfterTractGeneration = allocatedTractRivers.rivers;
-    finalHexTerrainByKey.clear();
-    for (const [key, value] of completed.terrain) finalHexTerrainByKey.set(key, value);
-    // Route tract roads against the actual water and final river geometry.
-    tractRoadResult = ensureRoadAdjacentTractPoiAndTrail({
-      region: excludeWaterFromGeneratedLandPoi(tractRegion, finalHexTerrainByKey),
-      roads, rivers: riversAfterTractGeneration,
-      hexTerrainByKey: finalHexTerrainByKey, nextRoadId
-    }, rng);
-    tractRoadResult = { ...tractRoadResult, ...completeRegionRoadConnections({
-      region: tractRoadResult.region, regions, roads: tractRoadResult.roads,
-      hexTerrainByKey: finalHexTerrainByKey, nextRoadId: tractRoadResult.nextRoadId
-    }) };
-    finalRegions[finalRegions.length - 1] = {
-      ...tractRoadResult.region,
-      pointOfInterestKinds: assignPoiKindsForRegion({ region: tractRoadResult.region,
-        roads: tractRoadResult.roads, rivers: riversAfterTractGeneration, hexTerrainByKey: finalHexTerrainByKey }, rng)
-    };
-    finalRegions[finalRegions.length - 1] = assignWoodlandStyle(finalRegions[finalRegions.length - 1], regions, biomeOverrideByHexKey);
-    const newlyCheckedWaterHexKeys = new Set([...regionKeySet, ...finalSeaKeysToWrite]);
-    generationProgress.stage = 'prepare_commit';
-    const finalToponyms = synchronizeToponyms({ ...toponyms, ...options.previousToponyms }, getToponymEntities(finalRegions, riversAfterTractGeneration, finalHexTerrainByKey), toponymSeed);
-    const finalWaterPoi = assignWaterPoiLayer(waterPoiByKey, finalRegions, finalHexTerrainByKey, newlyCheckedWaterHexKeys, options.mode, rng);
-    const finalCrossings = reconcileRiverCrossings(tractRoadResult.roads, riversAfterTractGeneration, finalRegions, crossings, rng);
-    const finalNextLakeId = Math.max(nextLakeIdAfterLandlockedSea, getNextLakeIdFromTerrain(finalHexTerrainByKey));
-    const finalRoadPairs = new Set(tractRoadResult.roads.flatMap(r=>r.segments.map(s=>pairKey(s.from,s.to))));
-    if (obstacles.some(o => finalRoadPairs.has(pairKey(o.hex,o.neighborHex)))) throw new Error('Дорога пересекает препятствие.');
-    const committedMap=recordGenerated(snapshot, { ...captureMap(), regions: finalRegions, candidateHexes: finalCandidateHexes,
-      rivers: riversAfterTractGeneration, roads: tractRoadResult.roads, crossings: finalCrossings,
-      hexTerrainByKey: finalHexTerrainByKey, waterPoiByKey: finalWaterPoi, toponyms: finalToponyms,
-      nextLakeId: finalNextLakeId, nextRoadId: tractRoadResult.nextRoadId, nextRiverId:allocatedTractRivers.nextRiverId }, anchorHex, pendingRegen?.backup);
-    setRegions(committedMap.regions);
-    setCandidateHexes(finalCandidateHexes);
-    setNextRiverId(allocatedTractRivers.nextRiverId);
-    setRivers(riversAfterTractGeneration);
-    setToponyms(committedMap.toponyms);
-    setHexTerrainByKey(finalHexTerrainByKey);
-    setWaterPoiByKey(finalWaterPoi);
-    setNextLakeId(finalNextLakeId);
-    setRoads(tractRoadResult.roads);
-    setCrossings(finalCrossings);
-    setNextRoadId(tractRoadResult.nextRoadId);
-    setSelectedHex(anchorHex);
-    generationLog.finish(generationEvent(anchorHex, options,
-      generationProgress.exhausted ? 'attempts-exhausted' : 'tract-created', reason, 'tract'));
-  };
-
-  const addRegionToMap = (anchorHex: AxialHex, options: GenerationOptions = {}, hexTerrainByKey = originalGenerationTerrain, candidateHexes = originalGenerationCandidates) => {
-    if (options.mode === 'mythic' && (options.targetSize ?? 12) <= 5) {
-      addFallbackTractToMap(anchorHex, false, options, 'mythic_d12_tract', 1, hexTerrainByKey, candidateHexes);
-      return;
-    }
-    const maxRegionAttempts = MAX_REGION_ATTEMPTS;
-    const autoCoastRoll = rng.geography();
-    setCoastNotice(null);
-    const anchorKey = hexKey(anchorHex);
-    const existingSeaKeysForGrowth = getSeaHexKeys(hexTerrainByKey);
-    // Кликнутый кандидат может визуально быть сушей/серым гексом, но оставаться
-    // морем в hexTerrainByKey. Для роста региона якорь всегда считаем сушей.
-    existingSeaKeysForGrowth.delete(anchorKey);
-    const mainlandZeroWeightHexes = options.coastalPreference === 'mainland'
-      ? getSeaAdjacentHexKeys(existingSeaKeysForGrowth)
-      : new Set<string>();
-    const coastalNeutralNeighborWeightHexes = options.coastalPreference === 'coast'
-      ? existingSeaKeysForGrowth
-      : new Set<string>();
-    for (let attempt = 0; attempt < maxRegionAttempts; attempt += 1) {
-      generationProgress.attempt = attempt + 1;
-      generationProgress.stage = 'region';
-      __profileHit('region_attempt (попытки регенерации)');
-      const isLastRegionAttempt = attempt === maxRegionAttempts - 1;
-      let targetSize = options.targetSize ?? rollRegionTargetSize(rng);
-      generationProgress.targetSize = targetSize;
-      const occupiedHexes = new Set(allRegionHexes.map(hexKey));
-      // Море — не суша: рост региона не должен захватывать гексы моря.
-      for (const seaKey of existingSeaKeysForGrowth) occupiedHexes.add(seaKey);
-      const regionId = nextRegionId(regions);
-      for (const blocked of options.forbiddenHexes ?? []) occupiedHexes.add(blocked);
-      occupiedHexes.delete(anchorKey);
-      const regionHexes = generateConnectedRegionFromAnchor(
-        anchorHex,
-        targetSize,
-        occupiedHexes,
-        mainlandZeroWeightHexes,
-        coastalNeutralNeighborWeightHexes, rng
-      );
-      const finalSize = regionHexes.length;
-      if (finalSize < 6) {
-        rejectAttempt('region_too_small');
-        generationLog.warning('Candidate region is smaller than locality; retrying regular generation before fallback tract', {
-          attempt,
-          regionId,
-          finalSize,
-          acceptedAsFallbackTract: isLastRegionAttempt
-        });
-        if (isLastRegionAttempt) {
-          generationProgress.exhausted = true;
-          addFallbackTractToMap(anchorHex, false, options, 'region_too_small', 1, hexTerrainByKey, candidateHexes);
-          return;
-        }
-        continue;
-      }
-      const { sizeCategory, sizeLabel } = getRegionSizeCategory(finalSize);
-      const centerCandidates = options.kingdomArea ? regionHexes.filter(h => options.kingdomArea!.has(hexKey(h))) : regionHexes;
-      const centerHex = options.fixedCenter ?? chooseRegionCenter(centerCandidates.length ? centerCandidates : regionHexes, rng);
-      const regionByHexKey = new Map<string, Region>();
-      for (const region of regions) {
-        for (const hex of region.hexes) regionByHexKey.set(hexKey(hex), region);
-      }
-      const adjacentBiomeIds = getAdjacentRegionBiomes(regionHexes, regionByHexKey);
-      const nextAllHexesPreview = [...allRegionHexes, ...regionHexes];
-      const regionKeySet = new Set(regionHexes.map(hexKey));
-      const existingSeaForRivers = getSeaHexKeysWithout(hexTerrainByKey, regionHexes);
-      // На время топологических/речных проверок строящийся регион вычищается
-      // из моря, а candidate-фронт строится без существующего моря.
-      const nextCandidateHexesPreview = getCandidateHexes(nextAllHexesPreview, existingSeaForRivers);
-      const candidateRegionForTopologyCheck: Region = {
-        id: regionId,
-        hexes: regionHexes,
-        centerHex,
-        anchorHex,
-        targetSize,
-        finalSize,
-        sizeCategory,
-        sizeLabel,
-        biomeLandType: 'wild',
-        heightLevel: 1,
-        biomeId: FALLBACK_BIOME_ID,
-        biomeLabel: BIOMES[FALLBACK_BIOME_ID].label,
-        biomePrimaryEmoji: BIOMES[FALLBACK_BIOME_ID].primaryEmoji,
-        biomeSecondaryEmojis: [...BIOMES[FALLBACK_BIOME_ID].secondaryEmojis],
-        biomeEmojiLabel: BIOMES[FALLBACK_BIOME_ID].primaryEmoji + BIOMES[FALLBACK_BIOME_ID].secondaryEmojis.join(''),
-        pointsOfInterest: []
-      };
-      const candidateRiverGraph = buildRiverGraphForRegion(
-        candidateRegionForTopologyCheck.hexes,
-        candidateRegionForTopologyCheck.hexes,
-        nextCandidateHexesPreview
-      );
-      const touchingEndpoints = findRiverEndpointsTouchingRegion(
-        candidateRegionForTopologyCheck,
-        rivers,
-        candidateRiverGraph
-      );
-      const existingSeaKeys = getSeaHexKeysWithout(hexTerrainByKey, regionHexes);
-      const forcedCoastContinuation = regionForcesCoastContinuation(regionHexes, existingSeaKeys);
-      const hasOutgoingRiverToExistingRegion = regionHasOutgoingRiverToExistingRegion(touchingEndpoints);
-      const isCoastalRegion = options.coastalPreference === 'coast' ? true
-        : options.coastalPreference === 'mainland' ? false
-        : forcedCoastContinuation ? true
-        : hasOutgoingRiverToExistingRegion ? false
-        : regions.length === 0 ? autoCoastRoll < START_REGION_AUTO_COAST_PROBABILITY
-        : autoCoastRoll < coastProbabilityFromSpan(computeMapMaxSpanTiles(allRegionHexes));
-      const incomingRiverEndpointCount = touchingEndpoints.filter((endpoint) => endpoint.endpointType === 'end').length;
-      const outgoingRiverEndpointCount = touchingEndpoints.filter((endpoint) => endpoint.endpointType === 'start').length;
-      const isFirstRegion = regions.length === 0;
-      if (isCoastalRegion && ((incomingRiverEndpointCount === 0 && !isFirstRegion) || outgoingRiverEndpointCount > 0)) {
-        rejectAttempt('coastal_river_endpoints_incompatible');
-        generationLog.warning('Coastal region attempt has invalid river endpoints; retrying before fallback tract', {
-          attempt,
-          regionId,
-          incomingRiverEndpointCount,
-          outgoingRiverEndpointCount,
-          isFirstRegion
-        });
-        if (!isLastRegionAttempt) continue;
-        generationProgress.exhausted = true;
-        addFallbackTractToMap(anchorHex, true, options, 'coastal_river_endpoints_incompatible', 1, hexTerrainByKey, candidateHexes);
-        return;
-      }
-      generationProgress.stage = 'biome';
-      const biomeLandType = options.landType ?? (regions.length === 0 ? 'settled' : chooseCoastalAwareLandType(isCoastalRegion, rng));
-      // Выбор биома: либо принудительно заданный пользователем, либо обычный
-      // взвешенный выбор. Принудительный биом всё равно проверяется на
-      // совместимость с ограничением высоты от рек.
-      const pickBiome = (constraint: RiverHeightConstraint): ChooseBiomeResult => {
-        if (isFirstRegion && !options.biomeId) {
-          return chooseBiomeIdAtHeightLevel(biomeLandType, adjacentBiomeIds, regionId, 1, constraint, rng);
-        }
-        if (options.biomeId) {
-          return isBiomeAllowedByRiverHeightConstraint(options.biomeId, constraint)
-            ? { biomeId: options.biomeId }
-            : { biomeId: null, reason: 'river_height_constraint_failed' };
-        }
-        if (constraint.preferredHeight !== undefined) {
-          const preferredChoice = chooseBiomeIdAtHeightLevel(
-            biomeLandType,
-            adjacentBiomeIds,
-            regionId,
-            constraint.preferredHeight,
-            constraint, rng
-          );
-          if (preferredChoice.biomeId) return preferredChoice;
-        }
-        return chooseBiomeId(biomeLandType, adjacentBiomeIds, regionId, constraint, rng);
-      };
-      const candidateRegionForRiverCheck: Region = {
-        ...candidateRegionForTopologyCheck,
-        biomeLandType
-      };
-      const riverHeightConstraint = getRiverHeightConstraintForCandidateRegion(
-        candidateRegionForRiverCheck,
-        regions,
-        rivers,
-        nextCandidateHexesPreview
-      );
-      generationLog.detail('River height constraint for candidate region', {
-        regionId,
-        minHeight: riverHeightConstraint.minHeight,
-        maxHeight: riverHeightConstraint.maxHeight,
-        preferredHeight: riverHeightConstraint.preferredHeight,
-        reasons: riverHeightConstraint.reasons
-      });
-      let riversForGeneration = rivers;
-      let effectiveRiverHeightConstraint = riverHeightConstraint;
-      let biomeChoice = pickBiome(effectiveRiverHeightConstraint);
-
-      if (!biomeChoice.biomeId && biomeChoice.reason === 'river_height_constraint_failed') {
-        const outgoingEndpointRiverIds = new Set(
-          touchingEndpoints
-            .filter((endpoint) => endpoint.endpointType === 'start')
-            .map((endpoint) => endpoint.riverId)
-        );
-        const conflictingOutgoingRiverIds = getConflictingOutgoingRiverIds(
-          touchingEndpoints,
-          regions,
-          riverHeightConstraint
-        );
-        // Only trim rivers whose current start endpoint is treated as outgoing
-        // from the candidate region. Incoming river ends must keep constraining
-        // the candidate height instead of being shortened here.
-        const outgoingRiverIdsToTrim = conflictingOutgoingRiverIds.length > 0
-          ? conflictingOutgoingRiverIds.filter((riverId) => outgoingEndpointRiverIds.has(riverId))
-          : Array.from(outgoingEndpointRiverIds);
-
-        if (outgoingRiverIdsToTrim.length > 0) {
-          riversForGeneration = trimConflictingOutgoingRiversAwayFromRegion(
-            riversForGeneration,
-            outgoingRiverIdsToTrim,
-            regionHexes,
-            regionId
-          );
-          effectiveRiverHeightConstraint = getRiverHeightConstraintForCandidateRegion(
-            candidateRegionForRiverCheck,
-            regions,
-            riversForGeneration,
-            nextCandidateHexesPreview
-          );
-          biomeChoice = pickBiome(effectiveRiverHeightConstraint);
-        }
-
-        if (!biomeChoice.biomeId && biomeChoice.reason === 'river_height_constraint_failed') {
-          generationLog.warning('Region attempt has no biome satisfying river height constraints', {
-            regionId,
-            attempt,
-            riverHeightConstraint,
-            effectiveRiverHeightConstraint,
-            trimmedOutgoingRiverIds: outgoingRiverIdsToTrim,
-            adjacentBiomeIds,
-            biomeLandType,
-            acceptedWithStandardWeights: isLastRegionAttempt
-          });
-          if (!isLastRegionAttempt) { rejectAttempt('river_height_constraint_failed'); continue; }
-          biomeChoice = pickBiome({ reasons: [] });
-          effectiveRiverHeightConstraint = { reasons: [] };
-          riversForGeneration = rivers;
-
-        }
-      }
-      if (!biomeChoice.biomeId) {
-        generationLog.warning('No biome available for candidate region; using standard biome weights on final attempt', {
-          regionId,
-          attempt,
-          riverHeightConstraint,
-          effectiveRiverHeightConstraint,
-          adjacentBiomeIds,
-          biomeLandType,
-          acceptedWithStandardWeights: isLastRegionAttempt
-        });
-        if (!isLastRegionAttempt) { rejectAttempt('no_compatible_biome'); continue; }
-        biomeChoice = pickBiome({ reasons: [] });
-      }
-      const biomeId = biomeChoice.biomeId;
-      // A failed biome choice must take the same safe tract path as an
-      // exhausted geometry attempt, never commit a region with a null biome.
-      if (!biomeId) {
-        rejectAttempt(biomeChoice.reason ?? 'no_compatible_biome');
-        generationProgress.exhausted = true;
-        addFallbackTractToMap(anchorHex, isCoastalRegion, options, biomeChoice.reason ?? 'no_compatible_biome', 1, hexTerrainByKey, candidateHexes);
-        return;
-      }
-      const biome = BIOMES[biomeId] ?? BIOMES[FALLBACK_BIOME_ID];
-      const heightLevel = BIOMES[biomeId]?.heightLevel ?? 1;
-      const riverSlope = calculateRiverSlopeInfo(centerHex, allRegionHexes, riversForGeneration, undefined, rng);
-      const { lakesByHex, nextLakeId: computedNextLakeId } = assignLakesForRegion(regionHexes, centerHex, nextLakeId, biomeId, rng);
-      const centralPoiKind = assignCentralPoiKindForRegion(biomeLandType, sizeCategory, rng);
-      const regionBase: Omit<Region, 'pointsOfInterest'> = {
-        generationMode: options.mode, kingdomId: options.kingdomId,
-        id: regionId,
-        hexes: regionHexes,
-        centerHex,
-        anchorHex,
-        targetSize,
-        finalSize,
-        sizeCategory,
-        sizeLabel,
-        biomeLandType,
-        heightLevel,
-        biomeId,
-        biomeLabel: biome.label,
-        biomePrimaryEmoji: biome.primaryEmoji,
-        biomeSecondaryEmojis: [...biome.secondaryEmojis],
-        biomeEmojiLabel: biome.primaryEmoji + biome.secondaryEmojis.join(''),
-        centralPoiKind,
-        riverSlope,
-        isCoastal: isCoastalRegion
-      };
-      const regionForRiverGeneration: Region = {
-        ...regionBase,
-        pointsOfInterest: []
-      };
-      generationLog.detail('Region size generated', { regionId, targetSize, finalSize, sizeLabel });
-      generationLog.detail('Biome selected', {
-        regionId,
-        regionCount: regions.length,
-        biomeLandType,
-        adjacentBiomeIds,
-        selectedBiomeId: biomeId,
-        selectedBiomeLabel: BIOMES[biomeId]?.label
-      });
-      if (finalSize > targetSize) {
-        generationLog.detail('Region size exceeded target because enclosed areas were filled', {
-          regionId,
-          targetSize,
-          finalSize,
-          exceededBy: finalSize - targetSize
-        });
-      }
-      const nextRegionsForRiverGeneration = [...regions, regionForRiverGeneration];
-      const nextHexTerrainByKeyPreview = new Map(hexTerrainByKey);
-      for (const regionKey of regionKeySet) nextHexTerrainByKeyPreview.delete(regionKey);
-      for (const [key, terrain] of lakesByHex) nextHexTerrainByKeyPreview.set(key, terrain);
-      mergeAdjacentLakeIds(nextHexTerrainByKeyPreview);
-      const nextAllHexes = nextRegionsForRiverGeneration.flatMap((r) => r.hexes);
-      // Речной candidate-фронт не включает существующее море: береговые/речные
-      // проверки должны видеть только реальные кандидаты суши, даже если
-      // визуально серый гекс ещё оставался sea в служебных данных.
-      const nextCandidateHexes = uniqueHexes([
-        ...getCandidateHexes(nextAllHexes, existingSeaForRivers)
-      ]);
-      // Урочища не создают самостоятельные новые реки: если есть примыкающая
-      // исходящая река, generateRiverForRegion только добавит ей один исток.
-      generationProgress.stage = 'rivers';
-      const generatedRiverResult = generateRiverForRegion(
-          regionForRiverGeneration,
-          nextRegionsForRiverGeneration,
-          riversForGeneration,
-          nextCandidateHexes,
-          nextHexTerrainByKeyPreview, rng
-        );
-      if (!generatedRiverResult.success) {
-        rejectAttempt(generatedRiverResult.reason);
-        generationLog.warning('Candidate river geometry rejected', { attempt, reason: generatedRiverResult.reason });
-        continue;
-      }
-      const riverResult = generatedRiverResult;
-      mergeAdjacentLakeIds(nextHexTerrainByKeyPreview);
-
-      // Вариант 2 (спасти сушу): если подключение коннектора посадило исток реки на
-      // существующее море, подтягиваем исток назад до первой сухопутной вершины (устье
-      // не трогаем). Так зажатый морем карман может стать сушей без реки, текущей из моря.
-      const existingSeaVertexKeysForTrim = getSeaVertexKeysFromSeaKeys(existingSeaForRivers);
-      const connectedRivers = trimRiverSourcesOffExistingSea(riverResult.rivers, riversForGeneration, existingSeaVertexKeysForTrim);
-
-      if (!validateExistingRiverEdgeFullnessPreserved(rivers, connectedRivers)) {
-        generationLog.warning('Candidate region changed old river edge fullness after sea-source trim', { attempt, acceptedOnFinalAttempt: isLastRegionAttempt });
-        if (!isLastRegionAttempt) { rejectAttempt('old_fullness_after_sea_trim'); continue; }
-      }
-      let finalizedRivers = assignRiverSectors(
-        connectedRivers,
-        getLakesForRegions(nextRegionsForRiverGeneration, nextHexTerrainByKeyPreview),
-        nextRegionsForRiverGeneration,
-        nextCandidateHexes,
-        [],
-        { recalculatedRegionId: regionId }
-      );
-      finalizedRivers = restoreInvalidGeneratedRiversForRegion(regionForRiverGeneration, riversForGeneration, finalizedRivers, nextCandidateHexes);
-
-      // Юрий: для ПОБЕРЕЖЬЯ режем низовой хвост реки по сегментам, чьё ребро делит открытый
-      // гекс (суша региона) и неоткрытый (кантидатный/серый) — ДО проверок реки-vs-море и до
-      // построения моря. Река просто укорачивается. Сегмент суша|море (устье) не трогаем.
-      if (isCoastalRegion) {
-        const openHexKeys = new Set<string>(nextAllHexes.map(hexKey));
-        const candidateHexKeys = new Set<string>(nextCandidateHexes.map(hexKey));
-        const hexesByCornerKey = new Map<string, Set<string>>();
-        for (const hex of [...nextAllHexes, ...nextCandidateHexes]) {
-          const ownerKey = hexKey(hex);
-          for (const corner of getHexCornerPoints(hex)) {
-            const owners = hexesByCornerKey.get(corner.key) ?? new Set<string>();
-            owners.add(ownerKey);
-            hexesByCornerKey.set(corner.key, owners);
-          }
-        }
-        const previousRiverById = new Map(riversForGeneration.map((river) => [river.id, river]));
-        let trimmedAnyRiver = false;
-        const trimmedRivers = finalizedRivers.map((river) => {
-          if (!riverChangedFromPrevious(previousRiverById.get(river.id), river)) return river;
-          const trimmed = trimRiverCoastalBoundaryTail(river, openHexKeys, candidateHexKeys, hexesByCornerKey);
-          if (trimmed !== river) {
-            trimmedAnyRiver = true;
-            return trimmed;
-          }
-          return river;
-        });
-        if (trimmedAnyRiver) {
-          finalizedRivers = assignRiverSectors(
-            trimmedRivers,
-            getLakesForRegions(nextRegionsForRiverGeneration, nextHexTerrainByKeyPreview),
-            nextRegionsForRiverGeneration,
-            nextCandidateHexes,
-            [],
-            { recalculatedRegionId: regionId }
-          );
-        }
-      }
-      if (!validateExistingRiverEdgeFullnessPreserved(rivers, finalizedRivers)) {
-        generationLog.warning('Candidate region final river sector assignment changed old edge fullness', { attempt, acceptedOnFinalAttempt: isLastRegionAttempt });
-        if (!isLastRegionAttempt) { rejectAttempt('old_fullness_after_sectors'); continue; }
-      }
-      const initialRiverCycleValidation = validateRiverCycleSafety(finalizedRivers);
-      if (!initialRiverCycleValidation.valid) {
-        generationLog.warning('Candidate region river cycle was detected before sea finalization', { attempt, regionId, acceptedOnFinalAttempt: isLastRegionAttempt, ...initialRiverCycleValidation });
-        if (!isLastRegionAttempt) { rejectAttempt('river_cycle_before_sea'); continue; }
-      }
-
-      const regionTerrainByHex = new Map<string, HexTerrainData>();
-      for (const hex of regionHexes) {
-        const terrain = nextHexTerrainByKeyPreview.get(hexKey(hex));
-        if (terrain) regionTerrainByHex.set(hexKey(hex), terrain);
-      }
-
-      // В прибрежном освоенном регионе переносим центральный гекс к устью
-      // сразу после построения рек, чтобы POI и дороги уже строились от
-      // прибрежного центра. Дикий прибрежный регион сохраняет обычный центр.
-      const coastalRiverMouthCenterHex = isCoastalRegion && biomeLandType === 'settled' && !hasOutgoingRiverToExistingRegion
-        ? chooseRiverMouthCenterHex(regionHexes, finalizedRivers, rng)
-        : null;
-      if (isCoastalRegion && biomeLandType === 'settled' && !hasOutgoingRiverToExistingRegion && !coastalRiverMouthCenterHex) {
-        generationLog.warning('Settled coastal candidate region has no center hex touching a boundary river mouth', { attempt, regionId, acceptedOnFinalAttempt: isLastRegionAttempt });
-        if (!isLastRegionAttempt) { rejectAttempt('coastal_center_without_mouth'); continue; }
-      }
-      const preliminaryCenterHex = coastalRiverMouthCenterHex ?? centerHex;
-
-      const preliminaryPointsOfInterest = options.mode === 'mythic' ? initialMythicPoints(regionHexes, preliminaryCenterHex, h => !isLakeHex(h, regionTerrainByHex), rng.poi) : assignPointsOfInterestForRegion(regionHexes, preliminaryCenterHex, regionTerrainByHex, rng);
-      const preliminaryRegion: Region = {
-        ...regionForRiverGeneration,
-        centerHex: preliminaryCenterHex,
-        pointsOfInterest: preliminaryPointsOfInterest,
-        isCoastal: false
-      };
-
-      // Море прибрежного региона строится до дорог. Ограничения моря при этом
-      // остаются прежними и учитывают уже существующие концы дорог; новые дороги
-      // позже будут строиться с учётом получившейся береговой линии.
-      const roadEndpointKeysBeforeRoads = getRoadEndpointHexKeys(roads);
-      const occupiedRegionKeysForSea = new Set(allRegionHexes.map(hexKey));
-      const allowedSeaMouthVertexKeys = getRiverMouthVertexKeys(finalizedRivers);
-      let seaHexKeys = isCoastalRegion
-        ? extendSeaToCoastalCenterCandidate(
-          regionHexes,
-          preliminaryCenterHex,
-          regions,
-          computeSeaHexKeysForCoastalRegion(regionHexes, preliminaryCenterHex, nextHexTerrainByKeyPreview, occupiedRegionKeysForSea, regions, finalizedRivers, regionId, roads),
-          nextHexTerrainByKeyPreview,
-          occupiedRegionKeysForSea,
-          finalizedRivers,
-          allowedSeaMouthVertexKeys,
-          roads, rng
-        )
-        : [];
-      // Прибрежный режим больше не отбраковывает попытку из-за того,
-      // удалось или не удалось сгенерировать валидное море: регион может
-      // сохраниться даже без морских гексов или с морем, которое последующие
-      // шаги демотируют/исправят.
-      let effectiveIsCoastalRegion = isCoastalRegion;
-      const finalCenterHex = preliminaryCenterHex;
-      const finalRegion: Region = {
-        ...preliminaryRegion,
-        centerHex: finalCenterHex,
-        // Регион считается прибрежным, только если у него реально появилось море.
-        isCoastal: effectiveIsCoastalRegion && seaHexKeys.length > 0
-      };
-      const nextRegions = [...regions, finalRegion];
-
-      const existingSeaKeysBeforeRegion = getSeaHexKeysWithout(hexTerrainByKey, regionHexes);
-      const allSeaKeys = new Set(existingSeaKeysBeforeRegion);
-      for (const key of seaHexKeys) allSeaKeys.add(key);
-      const allNewSeaKeys = [...seaHexKeys];
-      const nextCandidateHexesExclSea = getCandidateHexes(nextAllHexes, allSeaKeys);
-
-      // Обрезаем у всех рек концевые вершины, торчащие в море, чтобы они
-      // заканчивались у берега, а не шли «из моря в море» (учитываем и новое море).
-      const landVertexKeys = getLandVertexKeys(nextAllHexes);
-      const seaVertexKeys = new Set<string>();
-      for (const seaKey of allSeaKeys) {
-        for (const corner of getHexCornerPoints(parseHexKey(seaKey))) seaVertexKeys.add(corner.key);
-      }
-      finalizedRivers = sanitizeRiversForSea(
-        riversForGeneration,
-        finalizedRivers,
-        landVertexKeys,
-        seaVertexKeys,
-        allNewSeaKeys,
-        regionHexes
-      );
-      if (sizeCategory === 'tract' && allNewSeaKeys.length > 0) {
-        finalizedRivers = trimTractRiverSourcesAwayFromSea(finalizedRivers, regionHexes, allSeaKeys);
-      }
-      // sanitizeRiversForSea can trim endpoint vertices and change which region,
-      // lake, sea, or boundary each river edge belongs to, so derived sector
-      // metadata must be rebuilt before delta generation and validation.
-      finalizedRivers = assignRiverSectors(
-        finalizedRivers,
-        getLakesForRegions(nextRegions, nextHexTerrainByKeyPreview),
-        nextRegions,
-        nextCandidateHexesExclSea,
-        allSeaKeys,
-        { recalculatedRegionId: regionId }
-      );
-
-      let riversWithDeltas = finalizedRivers;
-
-      riversWithDeltas = restoreInvalidGeneratedRiversForRegion(regionForRiverGeneration, riversForGeneration, riversWithDeltas, nextCandidateHexesExclSea);
-      riversWithDeltas = sanitizeRiversForSea(
-        riversForGeneration,
-        riversWithDeltas,
-        landVertexKeys,
-        seaVertexKeys,
-        allNewSeaKeys,
-        regionHexes
-      );
-      if (sizeCategory === 'tract' && allNewSeaKeys.length > 0) {
-        riversWithDeltas = trimTractRiverSourcesAwayFromSea(riversWithDeltas, regionHexes, allSeaKeys);
-      }
-      // Deltas, restoreInvalidGeneratedRiversForRegion, and sea sanitizing can
-      // all change river paths; rebuild sectors one final
-      // time so validation and saved debug data use the final geometry.
-      riversWithDeltas = assignRiverSectors(
-        riversWithDeltas,
-        getLakesForRegions(nextRegions, nextHexTerrainByKeyPreview),
-        nextRegions,
-        nextCandidateHexesExclSea,
-        allSeaKeys,
-        { recalculatedRegionId: regionId }
-      );
-
-      const finalRiverSeaHeightViolation = getRiverSeaHeightViolation(riversWithDeltas, allSeaKeys);
-      if (finalRiverSeaHeightViolation) {
-        generationLog.warning('Candidate region has a river violating final sea height', {
-          attempt,
-          regionId,
-          riverId: finalRiverSeaHeightViolation.river.id,
-          reason: finalRiverSeaHeightViolation.reason,
-          acceptedOnFinalAttempt: isLastRegionAttempt
-        });
-        if (!isLastRegionAttempt) { rejectAttempt('river_sea_height_violation'); continue; }
-      }
-      const finalRiverCycleValidation = validateRiverCycleSafety(riversWithDeltas);
-      if (!finalRiverCycleValidation.valid) {
-        generationLog.warning('Candidate region final river cycle was detected', { attempt, regionId, acceptedOnFinalAttempt: isLastRegionAttempt, ...finalRiverCycleValidation });
-        if (!isLastRegionAttempt) { rejectAttempt('river_cycle_final'); continue; }
-      }
-      if (!validateExistingRiverEdgeFullnessPreserved(rivers, riversWithDeltas)) {
-        generationLog.warning('Candidate region final river edge fullness changed old rivers', { attempt, regionId, acceptedOnFinalAttempt: isLastRegionAttempt });
-        if (!isLastRegionAttempt) { rejectAttempt('old_fullness_final'); continue; }
-      }
-      // Запертые кандидатные карманы больше не поглощаются морем: после
-      // построения береговой линии они присоединяются к биому строящегося
-      // региона ниже, чтобы серые/невидимые гексы между морем и сушей стали
-      // сушей, а не заливом.
-      const enclosedPocketKeys: string[] = [];
-      const pocketKeySet = new Set(enclosedPocketKeys);
-      // «Дырки» в море: пустой гекс (не регион, не озеро, не море), у которого >=5 из 6
-      // соседей — море, заливается морем. Порог 5 закрывает и двойные дырки (пара пустых
-      // гексов в кольце моря): первый добирается по 5 соседям, после чего у второго их 6.
-      // Гоняем до фикспоинта. Перед заливкой каждый гекс проверяется по рекам
-      // (getRiverSeaHeightViolation): из моря не вытекает река и река не касается моря вне
-      // устья — такой гекс не заливаем.
-      const seaHoleKeys: string[] = [];
-      {
-        const seaSoFar = new Set<string>([...allSeaKeys, ...enclosedPocketKeys]);
-        const landKeys = new Set<string>(allRegionHexes.map(hexKey));
-        let holeFillChanged = true;
-        while (holeFillChanged) {
-          holeFillChanged = false;
-          const checkKeys = new Set<string>();
-          for (const seaKey of seaSoFar) {
-            for (const neighbor of getHexNeighbors(parseHexKey(seaKey))) {
-              const neighborKey = hexKey(neighbor);
-              if (!seaSoFar.has(neighborKey)) checkKeys.add(neighborKey);
-            }
-          }
-          for (const key of checkKeys) {
-            if (landKeys.has(key)) continue;
-            const terrainOverride = nextHexTerrainByKeyPreview.get(key)?.terrainOverride;
-            if (terrainOverride === 'lake' || terrainOverride === 'sea') continue;
-            if (candidateTouchesRoadEndpoint(parseHexKey(key), roadEndpointKeysBeforeRoads)) continue;
-            const seaNeighborCount = getHexNeighbors(parseHexKey(key)).filter((neighbor) => seaSoFar.has(hexKey(neighbor))).length;
-            if (seaNeighborCount < 5) continue;
-            if (getRiverSeaHeightViolation(riversWithDeltas, [key])) continue;
-            seaSoFar.add(key);
-            seaHoleKeys.push(key);
-            pocketKeySet.add(key);
-            holeFillChanged = true;
-          }
-        }
-      }
-      const initialCreatedSeaKeys = [...allNewSeaKeys, ...enclosedPocketKeys, ...seaHoleKeys];
-      let createdSeaKeys = initialCreatedSeaKeys;
-      const finalRegionTouchesExistingSea = finalRegion.hexes.some((hex) => getHexNeighbors(hex).some((neighbor) => existingSeaKeysBeforeRegion.has(hexKey(neighbor))));
-      if (finalRegion.sizeCategory === 'tract' && finalRegionTouchesExistingSea) {
-        createdSeaKeys = filterCreatedSeaKeysForRegionAdjacentExistingSea(
-          createdSeaKeys,
-          finalRegion.hexes,
-          existingSeaKeysBeforeRegion,
-          nextHexTerrainByKeyPreview,
-          riversWithDeltas
-        );
-      }
-      const { connectedSeaKeys: finalSeaKeysToWrite, disconnectedSeaKeys: seaKeysDemotedToCandidates } = splitNewSeaKeysByMouthConnectedComponent(createdSeaKeys, existingSeaKeysBeforeRegion, riversWithDeltas);
-      const finalSeaKeySetToWrite = new Set(finalSeaKeysToWrite);
-      const demotedSeaKeySet = new Set(seaKeysDemotedToCandidates);
-      for (const key of initialCreatedSeaKeys) {
-        if (!finalSeaKeySetToWrite.has(key)) demotedSeaKeySet.add(key);
-      }
-      for (const demotedKey of demotedSeaKeySet) pocketKeySet.delete(demotedKey);
-
-      // После окончательного выбора морских гексов проверяем, не заперло ли море
-      // между собой и сушей область из кандидатных или ещё невидимых гексов. Такие
-      // карманы становятся частью строящегося региона, чтобы на карте не оставалось
-      // недоступных серых островков между биомом региона и береговой линией.
-      const occupiedForLandPockets = new Set<string>(finalSeaKeySetToWrite);
-      for (const key of existingSeaKeysBeforeRegion) occupiedForLandPockets.add(key);
-      for (const region of regions) for (const hex of region.hexes) occupiedForLandPockets.add(hexKey(hex));
-      const enclosedLandPocketKeys = new Set<string>();
-      for (const area of findFillableEnclosedEmptyAreas(new Set(finalRegion.hexes.map(hexKey)), occupiedForLandPockets)) {
-        for (const hex of area) if (!options.forbiddenHexes?.has(hexKey(hex))) enclosedLandPocketKeys.add(hexKey(hex));
-      }
-      for (const key of enclosedLandPocketKeys) pocketKeySet.add(key);
-      const enclosedLandPocketHexes = Array.from(enclosedLandPocketKeys).map(parseHexKey);
-      const finalRegionAfterLandPockets = enclosedLandPocketHexes.length > 0
-        ? (() => {
-          const mergedHexes = [...finalRegion.hexes, ...enclosedLandPocketHexes];
-          const updatedSize = mergedHexes.length;
-          const updatedSizeCategory = getRegionSizeCategory(updatedSize);
-          return {
-            ...finalRegion,
-            hexes: mergedHexes,
-            finalSize: updatedSize,
-            sizeCategory: updatedSizeCategory.sizeCategory,
-            sizeLabel: updatedSizeCategory.sizeLabel
-          };
-        })()
-        : finalRegion;
-      const finalLandHexesForCandidates = [...nextAllHexes, ...enclosedLandPocketHexes];
-
-      let finalCandidateHexes = pocketKeySet.size > 0
-        ? nextCandidateHexesExclSea.filter((hex) => !pocketKeySet.has(hexKey(hex)))
-        : nextCandidateHexesExclSea;
-      if (enclosedLandPocketHexes.length > 0) {
-        finalCandidateHexes = getCandidateHexes(finalLandHexesForCandidates, new Set([...existingSeaKeysBeforeRegion, ...finalSeaKeySetToWrite]));
-      }
-      if (demotedSeaKeySet.size > 0) {
-        const blockedCandidateKeys = new Set<string>(finalLandHexesForCandidates.map(hexKey));
-        for (const key of existingSeaKeysBeforeRegion) blockedCandidateKeys.add(key);
-        for (const key of finalSeaKeySetToWrite) blockedCandidateKeys.add(key);
-        finalCandidateHexes = addCandidateHexKeys(finalCandidateHexes, demotedSeaKeySet, blockedCandidateKeys);
-      }
-      if (sizeCategory === 'tract') {
-        const finalSeaKeysForRiverTrim = new Set<string>(existingSeaKeysBeforeRegion);
-        for (const key of finalSeaKeySetToWrite) finalSeaKeysForRiverTrim.add(key);
-        const trimmedRivers = trimTractRiverSourcesAwayFromSea(riversWithDeltas, regionHexes, finalSeaKeysForRiverTrim);
-        if (trimmedRivers !== riversWithDeltas) {
-          riversWithDeltas = assignRiverSectors(
-            trimmedRivers,
-            getLakesForRegions([...regions, finalRegionAfterLandPockets], nextHexTerrainByKeyPreview),
-            [...regions, finalRegionAfterLandPockets],
-            finalCandidateHexes,
-            finalSeaKeysForRiverTrim,
-            { recalculatedRegionId: regionId }
-          );
-        }
-      }
-      // Reject lake re-entry; the final numerical model also rejects directed cycles.
-      const riverLakeReentryViolation = getNewRiverLakeReentryViolation(
-        riversWithDeltas, nextRegions, nextHexTerrainByKeyPreview, rivers, regions, hexTerrainByKey);
-      if (riverLakeReentryViolation) {
-        rejectAttempt('river_lake_reentry');
-        generationLog.warning('Candidate region has a river re-entering a lake it already left', {
-          attempt,
-          regionId,
-          acceptedOnFinalAttempt: isLastRegionAttempt,
-          ...riverLakeReentryViolation
-        });
-        continue;
-      }
-
-      const modelTerrain = (() => {
-        let next = new Map(nextHexTerrainByKeyPreview);
-        // Перед финальной записью состояния новый регион всегда удаляется из
-        // старого моря/override-данных, затем записывается только актуальное море.
-        const finalRegionKeySet = new Set(finalRegionAfterLandPockets.hexes.map(hexKey));
-        for (const regionKey of finalRegionKeySet) {
-          const terrain = next.get(regionKey);
-          if (terrain?.terrainOverride === 'lake') continue;
-          next.delete(regionKey);
-        }
-        for (const key of finalSeaKeysToWrite) {
-          if (!finalRegionKeySet.has(key)) next.set(key, { terrainOverride: 'sea' });
-        }
-        const landlockedSeaResult = convertLandlockedSeaComponentsToLakes(
-          next,
-          [...regions, finalRegionAfterLandPockets],
-          Math.max(computedNextLakeId, getNextLakeIdFromTerrain(next))
-        );
-        next = landlockedSeaResult.terrainByKey;
-        // BR-004: озеро, соседствующее с морем, удаляется (гекс возвращается к биому региона).
-        // Запускаем при наличии ЛЮБОГО моря (включая существующее), а не только когда регион
-        // добавил новое море — иначе озеро в кармане у старого моря оставалось у берега.
-        const seaSet = getSeaHexKeys(next);
-        if (seaSet.size > 0) {
-          for (const [key, terrain] of next) {
-            if (terrain.terrainOverride !== 'lake') continue;
-            const touchesSea = getHexNeighbors(parseHexKey(key)).some((n) => seaSet.has(hexKey(n)));
-            if (touchesSea) next.delete(key);
-          }
-        }
-        // Лечение одиночного моря: морской гекс без морских соседей обычно артефакт,
-        // но одиночный гекс у устья — валидный однотайловый прибрежный выход реки.
-        for (const key of getSolitarySeaHexKeys(getSeaHexKeys(next))) {
-          if (seaHexTouchesAnyRiverMouth(parseHexKey(key), riversWithDeltas)) continue;
-          next.delete(key);
-        }
-        mergeAdjacentLakeIds(next);
-        return next;
-      })();
-      generationProgress.stage = 'river_model';
-      if (options.mode !== 'mythic') {
-        riversWithDeltas = stopNewRiversAtGreatLakes(riversWithDeltas, rivers, [...regions, finalRegionAfterLandPockets], modelTerrain);
-      }
-      const modelResult = completeRegionRiverEnds(
-        riversWithDeltas, rivers, finalRegionAfterLandPockets,
-        [...regions, finalRegionAfterLandPockets], finalCandidateHexes, modelTerrain, candidateHexes, originalGenerationTerrain, recoveryClosedEnds(anchorHex)
-      );
-      if (!modelResult.success) {
-        rejectAttempt(modelResult.reason);
-        generationLog.warning('River model rejected region attempt', { attempt, reason: modelResult.reason });
-        continue;
-      }
-      const finalHexTerrainByKey = modelResult.terrain;
-      if (hasCentralPoi(finalRegionAfterLandPockets) && finalHexTerrainByKey.get(hexKey(finalCenterHex))?.terrainOverride) {
-        rejectAttempt('central_poi_on_final_water');
-        continue;
-      }
-      const finalRegionForRoads = excludeWaterFromGeneratedLandPoi(finalRegionAfterLandPockets, finalHexTerrainByKey);
-      riversWithDeltas = modelResult.rivers;
-      // BR-009 is a coastal rendering/distributary rule, separate from RIV confluences.
-      if (allNewSeaKeys.length > 0) {
-        const finalSea = getSeaHexKeys(modelResult.terrain);
-        const seaBoundary = buildSeaMouthBoundary(finalSea);
-        const graph = buildRiverGraphForRegion(finalRegionAfterLandPockets.hexes, finalLandHexesForCandidates, finalCandidateHexes);
-        const arms = buildDeltaArmsForRivers(riversWithDeltas, regionId, graph, seaBoundary.vertexKeys, seaBoundary.edgeKeys, Math.max(0, ...riversWithDeltas.map(r => r.id)) + 1, rng);
-        riversWithDeltas = [...riversWithDeltas, ...arms];
-      }
-
-      let allocatedRegionRivers=reserveGeneratedRiverIds(rivers,riversWithDeltas,nextRiverId);
-      if (options.mode !== 'mythic') {
-        const finalRegions = [...regions, finalRegionAfterLandPockets];
-        allocatedRegionRivers = connectGreatLakesAlongBank({regions:finalRegions, hexTerrainByKey:finalHexTerrainByKey,
-          roads, crossings, obstacles, riverFeatures:riverFeatureOverrides, ...allocatedRegionRivers}, finalRegionAfterLandPockets);
-      }
-      riversWithDeltas=allocatedRegionRivers.rivers;
-      nextHexTerrainByKeyPreview.clear();
-      for (const [key, value] of modelResult.terrain) nextHexTerrainByKeyPreview.set(key, value);
-      const hexTerrainByKeyForRoads = new Map(nextHexTerrainByKeyPreview);
-      for (const key of finalSeaKeysToWrite) hexTerrainByKeyForRoads.set(key, { terrainOverride: 'sea' });
-      const roadResult = generateRoadsForRegion({
-        region: finalRegionForRoads,
-        regions,
-        roads,
-        rivers: riversWithDeltas,
-        hexTerrainByKey: hexTerrainByKeyForRoads,
-        nextRoadId,
-        candidateHexes: finalCandidateHexes
-      }, rng);
-
-      if (finalRegionAfterLandPockets.biomeLandType === 'settled' && !finalRegionAfterLandPockets.isTract &&
-        roadResult.roads.filter(road => road.regionId === regionId && road.segments.some(segment => segment.kind === 'road')).length < getSettledMainRoadLimit(finalRegionAfterLandPockets)) {
-        rejectAttempt('road_minimum_after_river_completion');
-        continue;
-      }
-
-      const finalRegionWithPoiKinds: Region = {
-        ...finalRegionForRoads,
-        pointOfInterestKinds: assignPoiKindsForRegion({
-          region: finalRegionForRoads,
-          roads: roadResult.roads,
-          rivers: riversWithDeltas,
-          hexTerrainByKey: hexTerrainByKeyForRoads
-        }, rng)
-      };
-      const finalRegions = [...regions, assignWoodlandStyle(finalRegionWithPoiKinds, regions, biomeOverrideByHexKey)];
-      const nextLakeIdAfterLandlockedSea = (() => {
-        const terrainForLandlockedSeaCheck = new Map(nextHexTerrainByKeyPreview);
-        const finalRegionKeySet = new Set(finalRegionWithPoiKinds.hexes.map(hexKey));
-        for (const regionKey of finalRegionKeySet) {
-          const terrain = terrainForLandlockedSeaCheck.get(regionKey);
-          if (terrain?.terrainOverride === 'lake') continue;
-          terrainForLandlockedSeaCheck.delete(regionKey);
-        }
-        for (const key of finalSeaKeysToWrite) {
-          if (!finalRegionKeySet.has(key)) terrainForLandlockedSeaCheck.set(key, { terrainOverride: 'sea' });
-        }
-        return convertLandlockedSeaComponentsToLakes(
-          terrainForLandlockedSeaCheck,
-          finalRegions,
-          Math.max(computedNextLakeId, getNextLakeIdFromTerrain(terrainForLandlockedSeaCheck))
-        ).nextLakeId;
-      })();
-
-      const snapshot: MapSnapshot = {
-        physicalGrid:physicalGridRef.current,
-      ...seaIdentityRef.current,
-        poiDiscovery:{...discoveries.current},vttPoiSourceIds:{...vttPoiSourceIds.current},world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:structuredClone(knaveRef.current),editorNames:structuredClone(editorNamesRef.current),tags:structuredClone(tagsRef.current),
-      gmNotesByHexKey: {...notesMapRef.current},
-        generation: cloneGenerationState(activeGenerationBefore.current ?? generationRef.current),
-        kingdoms, obstacles, nextObstacleId, riverFeatures:riverFeatureOverrides,nextRiverId,
-        regions,
-        candidateHexes: originalGenerationCandidates,
-        rivers,
-        roads: cloneRoads(roads),
-        crossings,
-        hexTerrainByKey: originalGenerationTerrain,
-        waterPoiByKey,
-        biomeOverrideByHexKey,
-        toponyms,
-        toponymSeed,
-        nextLakeId,
-        nextRoadId
-      };
-      if (options.mode === 'mythic') {
-        const full = buildRegionRiverNetwork(riversWithDeltas, [], finalRegions, finalCandidateHexes, finalHexTerrainByKey, true);
-        if (full.issues.length || !validateRiverNetwork(full.network).valid) { rejectAttempt('mythic_full_river_network'); continue; }
-      }
-
-      const finalRegionKeySet = new Set(finalRegionWithPoiKinds.hexes.map(hexKey));
-      const newlyCheckedWaterHexKeys = new Set([...finalRegionKeySet, ...finalSeaKeysToWrite]);
-      generationProgress.stage = 'prepare_commit';
-      const finalToponyms = synchronizeToponyms({ ...toponyms, ...options.previousToponyms }, getToponymEntities(finalRegions, riversWithDeltas, finalHexTerrainByKey), toponymSeed);
-      const finalWaterPoi = assignWaterPoiLayer(waterPoiByKey, finalRegions, finalHexTerrainByKey, newlyCheckedWaterHexKeys, options.mode, rng);
-      const finalCrossings = reconcileRiverCrossings(roadResult.roads, riversWithDeltas, finalRegions, crossings, rng);
-      const finalNextLakeId = Math.max(nextLakeIdAfterLandlockedSea, getNextLakeIdFromTerrain(finalHexTerrainByKey));
-      let committedMap: MapSnapshot;
+  const createEditorRegionCommand = (classicClick = false) => createRegionCommand(
+    classicClick ? createClassicRegionRules(generationLog, __profiled, __profileHit) : regionAttemptRules(),
+    generationProgress, generationLog,
+    (proposal, region) => {
+      const reroll = pendingRegen?.options.mode === 'classic' ? pendingRegen.backup : undefined;
+      if (!reroll?.fineRetainedPoiOwners?.length) return undefined;
       try {
-        committedMap = recordGenerated(snapshot, { ...captureMap(), regions: finalRegions, candidateHexes: finalCandidateHexes,
-          rivers: riversWithDeltas, roads: roadResult.roads, crossings: finalCrossings,
-          hexTerrainByKey: finalHexTerrainByKey, waterPoiByKey: finalWaterPoi, toponyms: finalToponyms,
-          nextLakeId: finalNextLakeId, nextRoadId: roadResult.nextRoadId, nextRiverId:allocatedRegionRivers.nextRiverId }, finalCenterHex, pendingRegen?.backup,history,[finalRegionWithPoiKinds]);
+        return { success: true, prepared: prepareGeneratedDocument(proposal.checkpoint, proposal.map, reroll, [region]) };
       } catch (error) {
-        if (!(error instanceof DetailRouteOutsideFootprint) || pendingRegen?.options.mode !== 'classic' ||
-            !pendingRegen.backup.fineRetainedPoiOwners?.includes(error.owner)) throw error;
-        // This variant introduces a new route that cannot reach an existing
-        // protected site. Try another variant before changing any map data.
-        rejectAttempt('reroll_external_site_access_conflict');
-        continue;
+        if (!(error instanceof DetailRouteOutsideFootprint) || !reroll.fineRetainedPoiOwners.includes(error.owner)) throw error;
+        return { success: false, reason: 'reroll_external_site_access_conflict' };
       }
-      setRegions(committedMap.regions);
-      setCandidateHexes(finalCandidateHexes);
-      setHexTerrainByKey(finalHexTerrainByKey);
-      setWaterPoiByKey(finalWaterPoi);
-      setNextLakeId(finalNextLakeId);
+    }, { stopAtLakes: stopNewRiversAtGreatLakes, connectBank: connectGreatLakesAlongBank });
 
-      setNextRiverId(allocatedRegionRivers.nextRiverId);
-      setRivers(riversWithDeltas);
-      setToponyms(committedMap.toponyms);
-      setRoads(roadResult.roads);
-      setCrossings(finalCrossings);
-      setNextRoadId(roadResult.nextRoadId);
-      setSelectedHex(finalCenterHex);
-      generationLog.finish(generationEvent(anchorHex, options, 'generated', 'region_created', 'region'));
-      return;
-    }
+  type EditorRegionProposal = RegionConstructionProposal<ReturnType<typeof prepareGeneratedDocument>>;
 
-    generationProgress.exhausted = true;
-    generationLog.detail('Could not create region after max attempts', {
-      anchorHex,
-      maxRegionAttempts,
-      fallback: 'tract'
-    });
-    addFallbackTractToMap(anchorHex, false, options, generationProgress.lastRejection ?? 'attempts_exhausted', 1, hexTerrainByKey, candidateHexes);
+  const applyRegionProposal = (proposal: EditorRegionProposal, anchor: AxialHex, options: GenerationOptions) => {
+    const { checkpoint, map, selection } = proposal;
+    generationRef.current = map.generation;
+    const generated = proposal.kind === 'region' ? [proposal.builtRegion] : undefined;
+    const committed = recordGenerated(checkpoint, map, selection, pendingRegen?.backup, history, generated, proposal.prepared);
+    setRegions(committed.regions);
+    setCandidateHexes(map.candidateHexes);
+    setHexTerrainByKey(map.hexTerrainByKey);
+    setWaterPoiByKey(committed.waterPoiByKey);
+    setNextLakeId(committed.nextLakeId);
+    setNextRiverId(map.nextRiverId);
+    setRivers(map.rivers);
+    setToponyms(committed.toponyms);
+    setRoads(map.roads);
+    setCrossings(committed.crossings);
+    setNextRoadId(map.nextRoadId);
+    setSelectedHex(selection);
+    generationLog.finish(proposal.kind === 'region'
+      ? generationEvent(anchor, options, 'generated', 'region_created', 'region')
+      : generationEvent(anchor, options, generationProgress.exhausted ? 'attempts-exhausted' : 'tract-created', proposal.reason, 'tract'));
   };
 
+  const addFallbackTractToMap = (anchor: AxialHex, forceCoastalSea = false, options: GenerationOptions = {}) => {
+    const accepted = captureMap();
+    const proposal = createEditorRegionCommand().buildTract({
+      accepted, checkpointGeneration: activeGenerationBefore.current ?? accepted.generation,
+      anchorHex: anchor, forceCoastalSea, options
+    });
+    if (proposal) applyRegionProposal(proposal, anchor, options);
+  };
 
   const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
@@ -16056,8 +10889,8 @@ export function App() {
       updateWaterDraft({...draft,preview:true});setEditError(lakeSourceError(error)??waterCommandError(error));return false;
     }
   };
-  const recordGenerated = (checkpoint: MapSnapshot, map: MapSnapshot, selection: AxialHex,
-    backup?: GenerationBackup, checkpoints = history, lakeRegions:readonly Region[] = []) => {
+  const prepareGeneratedDocument = (checkpoint: MapSnapshot, map: MapSnapshot,
+    backup?: GenerationBackup, lakeRegions:readonly Region[] = []) => {
     const starter = lakeRegions[0];
     if (crowsActive && !kingdomJob && starter &&
         !map.crowsSettlements?.starterGranted && hasCentralPoi(starter) &&
@@ -16143,13 +10976,21 @@ export function App() {
     if(map.physicalGrid&&fineTarget&&projectOneMile(oneMileSources(map),map.physicalGrid.grid.origin).some(row=>isSameHex(row.cell,fineTarget.cell)))map={...map,physicalGrid:{...map.physicalGrid,selectedCell:fineTarget.cell,selectedWorldPoint:fineTarget.point}};
     checkedRiverMap(map);
     assertGeneratedIds(map);
+    return {map,backup,preparedScene,fineLost};
+  };
+
+  const recordGenerated = (checkpoint: MapSnapshot, proposed: MapSnapshot, selection: AxialHex,
+    backup?: GenerationBackup, checkpoints = history, lakeRegions:readonly Region[] = [],
+    prepared = prepareGeneratedDocument(checkpoint, proposed, backup, lakeRegions)) => {
+    const {map,preparedScene,fineLost} = prepared;
+    backup = prepared.backup;
     if (kingdomJob && !backup) {
       setHistory(current => [...current, structuredClone(checkpoint)]);
       updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);return map;
     } // Internal kingdom steps form one transaction at finish.
     const before = backup?.document ?? { ...captureDocument(), map: { ...captureMap(), generation: cloneGenerationState(checkpoint.generation) } };
     const notes = before.map.gmNotesByHexKey ?? gmNotesByHexKey;
-    const keys = actualHexKeys(map), missing = Object.keys(notes).filter(key => !keys.has(key));
+    const missing = missingNoteHexKeys(map, notes);
     if (missing.length) throw new NotesLossConflict(missing);
     map.tags=reconcileTags(map.tags??emptyTags(),map,checkpoint,generationRef.current.masterSeed,generationMode==='mythic'||!!kingdomJob);
     map.gmNotesByHexKey = {...notes};
@@ -16316,51 +11157,33 @@ export function App() {
     return { success: false as const, diagnostic };
   };
 
-  const safelyAddRegionToMap = (anchorHex: AxialHex, options: GenerationOptions = {}, rollback?: GenerationBackup) => {
+  const safelyAddRegionToMap = (anchorHex: AxialHex, options: GenerationOptions = {}, rollback?: GenerationBackup, clickGeneration?: GenerationState) => {
     if (importInFlight.current) return { success: false as const, diagnostic: generationError! };
     const backup = rollback ?? captureGenerationBackup();
     activeGenerationBefore.current = cloneGenerationState(backup.map.generation);
     activeGenerationBackup.current = backup;
     setGenerationError(null);
     generationLog.begin();
-    generationProgress.action = pendingRegen ? 'regenerate' : 'add';
-    generationProgress.exhausted = false;
-    generationProgress.targetSize = null;
-    generationProgress.rejectionCounts = {};
-    generationProgress.seaRecoveryAttempt = 0;
-    generationProgress.reclaimedSeaKeys = [];
-    generationProgress.attempt = 0;
-    generationProgress.tractAttempt = 0;
-    generationProgress.stage = 'region';
-    generationProgress.lastRejection = null;
-    generationProgress.fallbackReason = null;
-    generationProgress.constraintFailure = null;
     try {
       __profileBeginClick();
-      addRegionToMap(anchorHex, options);
-      if (generationProgress.constraintFailure) {
-        for (const keys of (kingdomJob ? [] : seaRecoveryPlans(anchorHex))) {
-          generationLog.warning('Retrying generation with local sea reclamation', { keys, reason: generationProgress.constraintFailure });
-          generationProgress.seaRecoveryAttempt++;
-          generationProgress.reclaimedSeaKeys = keys;
-          generationProgress.tractAttempt = 0;
-          generationProgress.constraintFailure = null;
-          generationProgress.exhausted = false;
-          const trialTerrain = new Map(hexTerrainByKey);
-          for (const key of keys) trialTerrain.delete(key);
-          const trialCandidates = getCandidateHexes(allRegionHexes, getSeaHexKeys(trialTerrain));
-          addRegionToMap(anchorHex, options, trialTerrain, trialCandidates);
-          if (!generationProgress.constraintFailure) break;
-        }
-      }
-      if (generationProgress.constraintFailure) {
+      const accepted = captureMap();
+      if (options.mode !== 'mythic' || (options.targetSize ?? 12) > 5) setCoastNotice(null);
+      // The ordinary Classic click and the Node entry use the same rule set.
+      // Rerolls and intermediate Mythic actions retain their existing rules.
+      const outcome = createEditorRegionCommand(clickGeneration !== undefined).buildRegion({
+        accepted, checkpointGeneration: backup.map.generation, startingGeneration: clickGeneration,
+        anchorHex, options, recoverSea: !kingdomJob, action: pendingRegen ? 'regenerate' : 'add',
+        requireClassicCandidate: clickGeneration !== undefined
+      });
+      if (!outcome.success) {
         restoreGenerationBackup(backup);
         const diagnostic = generationLog.finish(generationEvent(anchorHex, options,
-          'constraint-rejection', generationProgress.constraintFailure, 'rolled-back'));
+          'constraint-rejection', outcome.reason, 'rolled-back'));
         setGenerationError(diagnostic);
         return { success: false as const, diagnostic };
       }
-      return { success: true as const, fallbackReason: generationProgress.fallbackReason };
+      applyRegionProposal(outcome.proposal, anchorHex, options);
+      return { success: true as const, fallbackReason: outcome.fallbackReason };
     } catch (error) {
       return reportGenerationFailure(error, anchorHex, options, backup);
     }
@@ -16579,7 +11402,8 @@ export function App() {
     return true;
   };
   const generateAt = (anchor: AxialHex) => {
-    if (mutationBlocked()) return;
+    if (mutationBlocked(false)) return;
+    finishNotesGroup();
     if (greatLakeMode) {
       const seed = hasResettableMap ? generationRef.current.masterSeed
         : /^\d+$/.test(seedInput) ? Number(seedInput) : NaN;
@@ -16622,12 +11446,22 @@ export function App() {
       setIsSidePanelCollapsed(false);
       return;
     }
+    if (generationMode === 'classic') {
+      const reason = classicRegionAnchorRejection(anchor, regions, candidateHexes);
+      if (reason) {
+        setEditError(language === 'ru' ? 'Выберите доступный гекс-кандидат.' : 'Choose an available candidate hex.');
+        return { success: false as const, reason };
+      }
+    }
     if (!applyWorldSeed()) return;
     documentRevision.current++;
     if (generationMode === 'mythic') { startKingdom(anchor); return; }
     const backup = captureGenerationBackup();
-    try { const options = buildGenerationOptions(); safelyAddRegionToMap(anchor, options, backup); }
-    catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
+    try {
+      const workGeneration = cloneGenerationState(backup.map.generation);
+      const options = buildGenerationOptions();
+      safelyAddRegionToMap(anchor, options, backup, workGeneration);
+    } catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
   };
 
   const coastalResultSignature = (document: DocumentSnapshot, map: MapSnapshot) => {
@@ -16690,11 +11524,9 @@ export function App() {
     commitCoastalTurn(turn.anchor, before, checkpoint);
   };
 
-  // Текущие параметры генерации, собранные из выпадающих списков.
-  // Размер перебрасывается в момент вызова, чтобы каждая генерация в рамках
-  // выбранной категории давала новое случайное значение из её диапазона.
+  // Pass the category and untouched RNG to the same command used outside the editor.
   const buildGenerationOptions = (): GenerationOptions => ({
-    targetSize: genSizeCategory === 'auto' ? undefined : rollRegionSizeInCategory(genSizeCategory, rng),
+    sizeCategory: genSizeCategory === 'auto' ? undefined : genSizeCategory,
     landType: genLandType === 'auto' ? undefined : genLandType,
     biomeId: genBiome === 'auto' || genBiome === 'great_lake' ? undefined : genBiome,
     coastalPreference: genCoastal === 'coast' || genCoastal === 'mainland' ? genCoastal : undefined
@@ -16784,16 +11616,21 @@ export function App() {
     setNextRoadId(snapshot.nextRoadId); setNextObstacleId(snapshot.nextObstacleId ?? 1);
   };
 
+  const checkpointSeaLayoutChanged = (checkpoint: MapSnapshot) => {
+    const previous = withLegacySeas(checkpoint);
+    return JSON.stringify(seaIdentityRef.current) !== JSON.stringify({seas:previous.seas,nextSeaId:previous.nextSeaId});
+  };
   const checkpointWaterChanged=(checkpoint:MapSnapshot)=>{
     const retainedIds=new Set(checkpoint.regions.map(r=>r.id));
     const keys=new Set([...checkpoint.regions.flatMap(r=>r.hexes.map(hexKey)),...checkpoint.hexTerrainByKey.keys(),...regions.filter(r=>retainedIds.has(r.id)).flatMap(r=>r.hexes.map(hexKey))]);
-    const previous=withLegacySeas(checkpoint),current=seaIdentityRef.current;
     const seaNames=(names:EditorNames)=>Object.fromEntries(Object.entries(names).filter(([key])=>key.startsWith('sea:')));
-    return JSON.stringify(current)!==JSON.stringify({seas:previous.seas,nextSeaId:previous.nextSeaId})
+    return checkpointSeaLayoutChanged(checkpoint)
       ||JSON.stringify(seaNames(editorNamesRef.current))!==JSON.stringify(seaNames(checkpoint.editorNames??{}))
       ||[...keys].some(key=>JSON.stringify(hexTerrainByKey.get(key))!==JSON.stringify(checkpoint.hexTerrainByKey.get(key)));
   };
   const riverCheckpointWarning=(checkpoint:MapSnapshot)=>{
+    const featuresChanged=JSON.stringify(riverFeatureOverrides)!==JSON.stringify(checkpoint.riverFeatures??emptyRiverFeatures());
+    const waterChanged=checkpointWaterChanged(checkpoint);
     const retained=new Set(checkpoint.regions.map(r=>r.id));
     const currentById=new Map(rivers.map(r=>[r.id,r]));
     const checkpointById=new Map(checkpoint.rivers.map(r=>[r.id,r]));
@@ -16810,9 +11647,10 @@ export function App() {
         ||river.sectors.some(sector=>retained.has(sector.assignedRegionId??river.regionId))));
       return affectsRetained&&JSON.stringify(current)!==JSON.stringify(previous);
     });
-    const featuresChanged=JSON.stringify(riverFeatureOverrides)!==JSON.stringify(checkpoint.riverFeatures??emptyRiverFeatures());
-    const waterChanged=checkpointWaterChanged(checkpoint);
-    if(!changed.length&&!featuresChanged&&!waterChanged)return null;
+    // A surviving river keeps its name and tags even when its route rolls back.
+    // Removing an entire river from retained land can discard that authored data.
+    const removesRetainedRiver = changed.some(river => !checkpointById.has(river.id));
+    if(!featuresChanged&&!waterChanged&&!removesRetainedRiver)return null;
     if(waterChanged)return language==='ru'?`Будет восстановлена вода и берег из контрольной точки. Также будут восстановлены её POI, названия, теги, заметки и счётчики. Изменённые реки: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Undo вернёт текущую карту точно.`:`The checkpoint water and shore will be restored together with its POI, names, tags, notes and counters. Changed rivers: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Undo restores this current map exactly.`;
     return language==='ru'?`Будет восстановлено исходное состояние рек. Изменённые русла: ${changed.map(r=>riverLabel(r.id)).join(', ')||'нет'}. Ручные отметки: ${featuresChanged?'будут заменены':'сохранятся'}. Отмена вернёт карту точно.`:`Original river state will be restored. Changed routes: ${changed.map(r=>riverLabel(r.id)).join(', ')||'none'}. Manual markers: ${featuresChanged?'will be replaced':'retained'}. Undo restores this map exactly.`;
   };
@@ -16836,7 +11674,10 @@ export function App() {
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
     const before = captureDocument();
-    const isCoastalTurn = !!checkpoint.coastalTurn;
+    // An ordinary Classic land turn can also reshape the coast.
+    const isMarineTurn = !!checkpoint.coastalTurn;
+    const restoresCoast = isMarineTurn
+      || (generationMode === 'classic' && checkpointSeaLayoutChanged(checkpoint));
     const warnings:string[]=[];
     let exactLakeRollback=false;
     try{
@@ -16844,7 +11685,7 @@ export function App() {
       const accepted=state?projectOneMile(oneMileSources(checkpoint),state.grid.origin):[];
       const support=new Set(accepted.map(row=>hexKey(row.cell)));
       const losses=Object.keys(state?.fineCellEdits??{}).filter(key=>!support.has(key));
-      if(!isCoastalTurn&&losses.length)warnings.push(language==='ru'
+      if(!restoresCoast&&losses.length)warnings.push(language==='ru'
         ?`Будут удалены локальные правки одномильных гексов (${losses.length}): ${losses.join('; ')}.`
         :`Local one-mile edits will be removed (${losses.length}): ${losses.join('; ')}.`);
       const smallLakes=state?.smallLakes?prepareSmallLakeSupport(state.smallLakes,accepted):undefined;
@@ -16857,10 +11698,10 @@ export function App() {
       checkpoint=retainFineCheckpoint(checkpoint,losses.length>0,smallLakes?{layer:exactLakeRollback?priorLayer:smallLakes.layer}:undefined);
     }catch(error){setEditError(error instanceof Error?error.message:'Local edits cannot be retained');return;}
     try{
-      // A marine turn restores its own checkpoint. Undo retains all later edits.
-      const exactWater = isCoastalTurn || checkpointWaterChanged(checkpoint);
+      // A coastal rollback restores the checkpoint. Undo retains all later edits.
+      const exactWater = restoresCoast || checkpointWaterChanged(checkpoint);
       const retainedNotes = exactWater ? checkpoint.gmNotesByHexKey : notesForSurvivingHexes(checkpoint);
-      if (!isCoastalTurn) {
+      if (!isMarineTurn) {
         const restoredLayers = checkpointWarnings(checkpoint);
         if (!restoredLayers) return;
         warnings.push(...restoredLayers);
@@ -16875,9 +11716,12 @@ export function App() {
       } else {
         const entities = getToponymEntities(checkpoint.regions, checkpoint.rivers, checkpoint.hexTerrainByKey);
         const retainedNames: ToponymRegistry = { ...(checkpoint.toponyms ?? {}) };
-        for (const {key} of entities) if (toponyms[key]) retainedNames[key] = toponyms[key];
+        const surviving = entities.filter(({key}) => toponyms[key]);
+        const restored = entities.filter(({key}) => !toponyms[key]);
+        for (const {key} of surviving) retainedNames[key] = toponyms[key];
+        // Current names take precedence if a restored object would claim the same name.
         map = { ...checkpoint,editorNames:retainPoiNames(checkpoint,editorNamesRef.current), tags:reconcileTags(tagsRef.current,checkpoint,before.map,generationRef.current.masterSeed,false), gmNotesByHexKey:retainedNotes, toponymSeed:checkpoint.toponymSeed ?? toponymSeed,
-          toponyms:synchronizeToponyms(retainedNames,entities,checkpoint.toponymSeed ?? toponymSeed),
+          toponyms:synchronizeToponyms(retainedNames,[...surviving,...restored],checkpoint.toponymSeed ?? toponymSeed),
           roads:pruneRoadsToRegionHexes(cloneRoads(checkpoint.roads),checkpoint.regions) };
       }
       map.poiDiscovery=retainedDiscoveryCheckpoint(map);
@@ -16887,7 +11731,7 @@ export function App() {
       map.crowsEnvironmentByHex=retainedCrowsEnvironment(map,crowsEnvironmentRef.current??{});
       // Check the roads and sites restored by the checkpoint as well as dry support.
       const prepared=map.physicalGrid?.smallLakes?.lakes.length?prepareGeneratedSmallLakes(exactLakeRollback?map:before.map,map,[]):null;
-      if(!isCoastalTurn&&warnings.length){
+      if(!restoresCoast&&warnings.length){
         warnings.push(language==='ru'?'Удалить регион? Отмена действия восстановит карту.':'Delete the region? Undo restores the map.');
         if(!window.confirm(warnings.join('\n\n')))return;
       }
@@ -16942,9 +11786,14 @@ export function App() {
       activeGenerationBefore.current = cloneGenerationState(backup.map.generation);
       // Mythic owns its size/biome controls. Hidden classic controls must not
       // consume RNG before startKingdom captures its regeneration checkpoint.
-      options = lastKingdom
-        ? { mode: 'mythic', previousToponyms: toponyms }
-        : { ...buildGenerationOptions(), mode: 'classic', previousToponyms: toponyms };
+      if (lastKingdom) {
+        options = { mode: 'mythic', previousToponyms: toponyms };
+      } else {
+        // Keep the existing reroll draw on the live stream before restoring the checkpoint.
+        const { sizeCategory, ...settings } = buildGenerationOptions();
+        const targetSize = sizeCategory === undefined ? undefined : rollRegionSizeInCategory(sizeCategory, rng);
+        options = { ...settings, targetSize, mode: 'classic', previousToponyms: toponyms };
+      }
       backup.fineRegeneration=backup.map.physicalGrid?structuredClone(backup.map.physicalGrid):undefined;
       backup.fineRetainedPoiOwners=[...poiNameLocators(snapshot,true)];
       let biomeOverrides = snapshot.biomeOverrideByHexKey;
@@ -21046,6 +15895,8 @@ export function App() {
                   ? (language === 'ru'
                     ? `Генерация не применена: исчезли бы гексы с заметками (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Сначала перенесите или очистите заметки. Прежняя карта сохранена.`
                     : `Generation was not applied: hexes with notes would disappear (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Move or clear the notes first. Your previous map is intact.`)
+                  : generationError.reason.startsWith('invalid_generated_ids:')
+                  ? (language === 'ru' ? 'Не удалось присвоить идентификаторы новым объектам. Прежняя карта сохранена.' : 'Could not assign IDs to the new objects. Your previous map is intact.')
                   : generationError.kind === 'constraint-rejection'
                   ? (language === 'ru' ? 'Не удалось разместить корректные истоки и устья рек. Прежняя карта сохранена. Попробуйте другой размер или соседний гекс.' : 'Could not place valid river sources and mouths. Your previous map is intact. Try another size or neighboring hex.')
                   : language === 'ru'
