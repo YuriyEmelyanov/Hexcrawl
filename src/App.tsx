@@ -13306,18 +13306,40 @@ export function App() {
     try { entities = getToponymEntities(regions, rivers, hexTerrainByKey); }
     catch { return {targets:[], unavailable:true}; }
     const livePoiNames=poiNameLocators({regions,waterPoiByKey});
+    // A restored document may have Classic selected for future generation
+    // while it still displays owners belonging to an existing kingdom.
+    const kingdomRegions = new Set(kingdoms.flatMap(kingdom => kingdom.regionIds));
+    const classicRegions = new Set(regions.filter(region =>
+      region.generationMode !== 'mythic' && region.kingdomId === undefined && !kingdomRegions.has(region.id)
+    ).map(region => region.id));
+    const classicRivers = new Set(rivers.filter(river => classicRegions.has(river.regionId)).map(river => river.id));
+    const classicLakes = new Set<number>();
+    const kingdomLakes = new Set<number>();
+    for (const region of regions) {
+      const owners = classicRegions.has(region.id) ? classicLakes : kingdomLakes;
+      for (const hex of region.hexes) {
+        const water = hexTerrainByKey.get(hexKey(hex));
+        if (water?.terrainOverride === 'lake' && water.lakeId !== undefined) owners.add(water.lakeId);
+      }
+    }
+
     const settlementGenerators = new Map<string, ToponymEntity>();
     for (const entity of entities) {
+      const [type, id] = entity.key.split(':');
+      const number = Number(id);
+      const classicOwner = type === 'river' ? classicRivers.has(number)
+        : type === 'lake' ? classicLakes.has(number) && !kingdomLakes.has(number) : classicRegions.has(number);
+      const generator = classicOwner ? entity : undefined;
       const poiLocator=entity.key.startsWith('settlement:')?'poi:'+entity.key.slice(11):undefined;
       if (poiLocator) {
         if (!livePoiNames.has(poiLocator)) continue;
-        settlementGenerators.set(poiLocator,entity);
+        if (generator) settlementGenerators.set(poiLocator,generator);
         if (editorNames[poiLocator]) continue;
       }
-      const name = toponyms[entity.key] ?? { ru:'', en:'' };
-      const [type, id, hex] = entity.key.split(':');
+      const name = toponyms[entity.key] ?? (generator && {ru:'', en:''});
+      if (!name) continue;
       const location=coord(nameTargetHex(entity.key)??undefined);
-      targets.push({key:entity.key, type:type as NameTarget['type'], ru:name.ru, en:name.en, location,poiLocator,editorLocator:poiLocator,generator:entity});
+      targets.push({key:entity.key, type:type as NameTarget['type'], ru:name.ru, en:name.en, location,poiLocator,editorLocator:poiLocator,generator});
     }
     for(const key of livePoiNames){
       if(targets.some(t=>t.poiLocator===key))continue;
@@ -13462,7 +13484,7 @@ export function App() {
     const target = nameTargets.find(t => t.key === key);
     if (!target) return null;
     const active = nameDraft?.target.key === key && nameDraft.surface === surface;
-    return active ? <span className="direct-name-field" data-inline-name>
+    if (active) return <span className="direct-name-field" data-inline-name>
       {target.editorLocator&&<small>{nameDraft.language==='ru'?'Русский':'English'}</small>}
       <input ref={nameFocusRef} aria-label={language === 'ru' ? 'Название' : 'Name'} value={nameDraft.value}
         aria-invalid={!!nameErrors.general} aria-describedby={nameErrors.general ? 'direct-name-error' : undefined}
@@ -13474,14 +13496,27 @@ export function App() {
         onBlur={e => { if (!(e.relatedTarget as Element|null)?.closest('[data-inline-name]')&&nameDraftRef.current === nameDraft) saveNameDraft(nameDraft,false); }} />
       {target.editorLocator&&nameDraft.language==='ru'&&<label className="poi-name-other">English<input aria-label="Название (English)" value={nameDraft.otherValue??''} maxLength={80} onChange={e=>changeOtherNameDraft(e.target.value,nameDraft)} onCompositionStart={()=>{nameComposingRef.current=true;}} onCompositionEnd={()=>{nameComposingRef.current=false;}} onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();cancelNameDraft();}else if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!nameComposingRef.current){e.preventDefault();saveNameDraft(nameDraftRef.current);}}} onBlur={e=>{if(!(e.relatedTarget as Element|null)?.closest('[data-inline-name]')&&nameDraftRef.current===nameDraft)saveNameDraft(nameDraft,false);}} /></label>}
       {nameErrors.general && <span id="direct-name-error" role="alert" className="direct-error">{nameErrors.general}</span>}
-    </span> : editMode ? <>{(!target.generator || target.ru || target.en) && <button type="button" className="direct-value" data-name-key={key}
+    </span>;
+
+    const canReroll = !!target.generator && canRerollMapNames;
+    const name = editMode ? (!target.generator || target.ru || target.en) && <button type="button" className="direct-value" data-name-key={key}
       aria-label={`${language === 'ru' ? 'Название' : 'Name'}: ${target[language]||target.fallback?.[language]||''}`}
-      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{target[language]||(language==='ru'?'Назвать объект':'Name object')}</strong></button>}
-      {target.generator && canRerollMapNames && <> <button type="button" className="direct-value" data-name-reroll={key}
-        onClick={() => rerollMapName(key,surface)}>{language === 'ru' ? 'Перебросить имя' : 'Reroll name'}</button>
-        {failedNameRoll?.key === key && failedNameRoll.surface === surface && <span role="status" className="direct-error">
-          {language === 'ru' ? 'Не удалось подобрать другое имя.' : 'Could not find another name.'}</span>}</>}
-    </> : target[language]?<strong>{target[language]}</strong>:null;
+      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{target[language]||(language==='ru'?'Назвать объект':'Name object')}</strong></button>
+      : target[language] ? <strong>{target[language]}</strong> : null;
+    if (!canReroll || (!editMode && !name)) return name;
+
+    const rerollLabel = language === 'ru' ? 'Перебросить имя' : 'Reroll name';
+    return <>
+      <span className="direct-name-actions">
+        {name || <span/>}
+        {editMode && <button type="button" className="direct-name-reroll" data-name-reroll={key}
+          title={rerollLabel} aria-label={rerollLabel} onClick={() => rerollMapName(key,surface)}>
+          <span aria-hidden="true">↻</span>
+        </button>}
+      </span>
+      {editMode && failedNameRoll?.key === key && failedNameRoll.surface === surface && <span role="status" className="direct-error">
+        {language === 'ru' ? 'Не удалось подобрать другое имя.' : 'Could not find another name.'}</span>}
+    </>;
   };
   const renderToponym = (key: string, surface = 'info') => renderName(key.startsWith('settlement:')?(nameTargets.find(t=>t.poiLocator==='poi:'+key.slice(11))?.key??key):key, surface);
   const editableValue = (label: string, value: string, open: () => void) => editMode
