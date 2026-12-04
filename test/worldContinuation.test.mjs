@@ -122,8 +122,15 @@ test('seed validation, repeated renders, pre-options exception and duplicate pen
  h.render().setSeedInput('4294967295');assert.equal(h.render().applyWorldSeed(),true);assert.equal(stable(h.render()).generation.masterSeed,4294967295);h.render().undoMap();assert.deepEqual(stable(h.render()),before);
  for(let i=0;i<20;i++)assert.deepEqual(stable(h.render()),before,'render does not consume RNG');
  h.render().setGenSizeCategory('locality');const history=serial([h.render().undoHistory,h.render().redoHistory]);
- const restore=h.injectFunction('rollRegionSizeInCategory',()=>{h.render().generationRef.current.streams.geography=55;throw Error('prepare options');});
- h.render().generateAt({q:0,r:0});restore();assert.deepEqual(stable(h.render()),before);assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),history);
+ let sizeRolls = 0;
+ const restore=h.injectFunction('rollRegionSizeInCategory',()=>{
+  sizeRolls++;
+  h.render().generationRef.current.streams.geography=55;
+  throw Error('prepare options');
+ });
+ try { h.render().generateAt({q:0,r:0}); } finally { restore(); }
+ assert.equal(sizeRolls,1,'generation reached the injected size roll');
+ assert.deepEqual(stable(h.render()),before);assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),history);
  unit(h,'classic');h.render().regenerateLastRegion();const pending=h.render();pending.finishPendingRegeneration();const after=stable(h.render());pending.finishPendingRegeneration();assert.deepEqual(stable(h.render()),after);
 });
 test('Mythic regenerate and delete checkpoints restore exact RNG',()=>{
