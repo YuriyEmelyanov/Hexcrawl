@@ -2,7 +2,7 @@ import type { GenerationMode } from './kingdoms.ts';
 import type { Region } from '../regionDocument.ts';
 import { fallbackRandomStreams, randomInt, type RandomStreams } from '../worldRandom.ts';
 
-const REGION_SIZE_CATEGORY_RANGES: Record<Region['sizeCategory'], [number, number]> = {
+export const REGION_SIZE_CATEGORY_RANGES: Record<Region['sizeCategory'], [number, number]> = {
   tract: [5, 8],
   locality: [6, 10],
   small_region: [11, 20],

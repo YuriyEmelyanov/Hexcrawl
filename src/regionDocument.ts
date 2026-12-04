@@ -380,7 +380,7 @@ export function getRegionByHexKey(regions: Region[]): Map<string, Region> {
   return result;
 }
 
-function assignWaterPoiLayer(
+export function assignWaterPoiLayer(
   existingWaterPoiByKey: Map<string, WaterPoiKind>,
   regions: Region[],
   hexTerrainByKey: Map<string, HexTerrainData>,
