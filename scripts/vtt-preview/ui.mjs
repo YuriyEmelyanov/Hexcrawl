@@ -20,6 +20,10 @@ const progress = get('progress');
 const confirm = get('confirm');
 const cancel = get('cancel');
 const movement = get('movement');
+const relocate = get('relocate');
+const relocationPanel = get('relocation');
+const confirmRelocation = get('confirm-relocation');
+let relocation;
 const join = get('join');
 const rotateLink = get('rotate-link');
 const closeAccess = get('close-access');
@@ -379,6 +383,13 @@ function draw(next) {
     if (accessOpen) join.href = next.playerUrl ?? next.playerPath;
     else join.removeAttribute('href');
     confirm.disabled = cancel.disabled = !connected || next.proposal === null;
+    relocate.disabled = !connected;
+    relocate.setAttribute('aria-pressed', String(relocation !== undefined));
+    relocationPanel.hidden = relocation === undefined;
+    confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision;
+    get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
+      : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
+      : 'Комната изменилась. Выберите гекс заново.';
   }
   setMoveEnabled(connected);
   if (resetCamera) camera = master ? wholeMapFrame() : undefined;
@@ -388,6 +399,11 @@ function draw(next) {
     interactivePois: !master,
     masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(next)} : undefined
   });
+  if (master && relocation) {
+    const {x, y} = toPixel(relocation.position.q, relocation.position.r);
+    layer.append(shape('polygon', {points:hexPoints(x, y, HEX_SIZE - 2), fill:'none',
+      stroke:'#7dd3fc', 'stroke-width':'3', 'pointer-events':'none', 'data-relocation-target':key(relocation.position)}));
+  }
   map.replaceChildren(defs, layer);
 }
 
@@ -513,6 +529,7 @@ async function action(kind, details = {}) {
       const {view: updated} = await response.json();
       if (updated) await applyRoomView(updated);
       else await refresh();
+      return true;
     } else {
       commandError = response.status === 503 ? 'Не удалось сохранить состояние комнаты' : 'Действие не применено';
       await refresh();
@@ -526,7 +543,25 @@ async function action(kind, details = {}) {
   }
 }
 
+relocate.addEventListener('click', () => {
+  relocation = relocation === undefined ? null : undefined;
+  movement.setAttribute('aria-pressed', 'false');
+  if (view) draw(view);
+});
+get('cancel-relocation').addEventListener('click', () => {
+  relocation = undefined;
+  if (view) draw(view);
+});
+confirmRelocation.addEventListener('click', async () => {
+  if (!pendingActions && relocation && relocation.revision === view?.revision &&
+      await action('relocate-party', relocation)) {
+    relocation = undefined;
+    if (view) draw(view);
+  }
+});
+
 movement.addEventListener('click', () => {
+  relocation = undefined;
   movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
   if (view) draw(view);
 });
@@ -540,6 +575,21 @@ map.addEventListener('keydown', event => {
 });
 map.addEventListener('click', event => {
   if (!view || !connected || pendingActions) return;
+  if (master && relocation !== undefined) {
+    const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const target = view.cells.find(({q,r}) => {
+      const {x,y} = toPixel(q,r);
+      const dx = Math.abs(point.x-x), dy = Math.abs(point.y-y);
+      return dx <= getHexWidth(HEX_SIZE)/2 && dy <= HEX_SIZE-dx/Math.sqrt(3);
+    });
+    if (target) {
+      relocation = {position:{q:target.q,r:target.r}, revision:view.revision};
+      draw(view);
+    }
+    return;
+  }
   if (movement.getAttribute('aria-pressed') !== 'true') {
     const id = !master && event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
     if (id) openPersonalNote(id);

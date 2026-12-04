@@ -1,3 +1,4 @@
+import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
@@ -169,7 +170,7 @@ try {
   const game = page => page.locator('.vtt-game-controls');
   const openRoom = async (page, trigger = gameEntry(page)) => {
     const url = page.url();
-    await trigger.click();
+    await clickVttEntry(page, trigger);
     await invite(page).waitFor();
     assert.equal(page.url(), url, 'the game opens in the current editor tab');
     return page;
@@ -778,7 +779,7 @@ try {
     } else await route.continue();
   });
   await editor.bringToFront();
-  await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
+  await clickVttEntry(editor, editor.getByRole('button', {name: /^(Новая игра|New game)$/}));
   await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
   await editor.unroute('**/open');
   restoredMaster = await reopen(editor);
@@ -996,7 +997,7 @@ try {
 
           await tools(second).click();
           await second.locator('button.rotate-map-button').click();
-          await gameEntry(second).click();
+          await clickVttEntry(second, gameEntry(second));
           const staleAlert = second.getByRole('alert').filter({hasText: /Карта комнаты уже изменилась|The room map changed/});
           await staleAlert.or(invite(second)).first().waitFor();
           assert.ok(await staleAlert.isVisible(), 'editing from the stale map must be rejected');
@@ -1026,7 +1027,7 @@ try {
             await route.abort();
           });
           const lost = second.waitForEvent('requestfailed', {predicate:isEdit});
-          await gameEntry(second).click();
+          await clickVttEntry(second, gameEntry(second));
           await lost;
           assert.equal(committed, 200);
           await assertProjection(guests, link, revision + 2, icon, null);
@@ -1056,7 +1057,7 @@ try {
             }
             return route.continue();
           });
-          await gameEntry(roomEditor).click();
+          await clickVttEntry(roomEditor, gameEntry(roomEditor));
           const failure = roomEditor.getByRole('alert').filter({hasText: fault === 'rejected-edit'
             ? /Сервис отклонил правку карты|The service rejected the map edit/
             : /Не удалось подтвердить изменение|Could not confirm the change/});
@@ -1099,7 +1100,7 @@ try {
         const submitted = roomEditor.waitForRequest(isEdit);
         void editResult.catch(() => {});
         void submitted.catch(() => {});
-        await gameEntry(roomEditor).click();
+        await clickVttEntry(roomEditor, gameEntry(roomEditor));
         const request = await submitted;
         assert.equal(request.postDataJSON().editRevision, revision);
         if (fault === 'stale-revision') {
@@ -1137,7 +1138,7 @@ try {
         if (fault === 'lost-reply') {
           await roomEditor.reload();
           await roomEditor.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
-          await gameEntry(roomEditor).click();
+          await clickVttEntry(roomEditor, gameEntry(roomEditor));
           await roomEditor.getByText(/Показано последнее сохранённое положение|Showing the last saved position/).waitFor();
           await waitPosition(roomEditor, start);
           assert.equal(await invite(roomEditor).count(), 0);
@@ -1271,7 +1272,7 @@ try {
     };
     const retry = recoveringEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
     await recoveringEditor.route('**/open', failRecovery);
-    await retry.click();
+    await clickVttEntry(recoveringEditor, retry);
     await recoveringEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     await recoveringEditor.unroute('**/open', failRecovery);
     await recoveringEditor.route('**/open', failConfirmation);
@@ -1301,7 +1302,7 @@ try {
       await initial.locator('input[type=file]').setInputFiles({name: 'unlinked-map.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(ordinaryFile))});
       await context.route('**/activate', route => route.fulfill({status: 503}));
-      const [reservation] = await Promise.all([startResponse(initial), start(initial).click()]);
+      const [reservation] = await Promise.all([startResponse(initial), clickVttEntry(initial, start(initial))]);
       await initial.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
       const expiredRoom = (await reservation.json()).masterPath;
       assert.ok(expiredRoom);
@@ -1367,7 +1368,7 @@ try {
   await editor.bringToFront();
   const cancellation = editor.waitForResponse(response =>
     new URL(response.url()).pathname === '/open' && response.request().method() === 'DELETE');
-  await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
+  await clickVttEntry(editor, editor.getByRole('button', {name: /^(Новая игра|New game)$/}));
   try {
     const reply = await serverReply;
     assert.equal(reply.status, 200, reply.error?.message);

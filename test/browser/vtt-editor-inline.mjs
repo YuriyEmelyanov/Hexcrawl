@@ -1,3 +1,4 @@
+import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
@@ -30,6 +31,9 @@ try {
   const originalUrl = editor.url();
   await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
   await launch.click();
+  await editor.locator('[data-vtt-start-confirm]').waitFor();
+  assert.equal(await editor.locator('[data-vtt-party]').count(), 0, 'the room waits for start confirmation');
+  await editor.locator('[data-vtt-start-confirm]').click();
   await editor.locator('[data-vtt-party="-1,1"]').waitFor({state:'attached'});
   assert.equal(editor.url(),originalUrl);
   assert.ok(await editor.evaluate(()=>window.heldMap === document.querySelector('.map-viewport .map-stage > svg')));
@@ -54,7 +58,7 @@ try {
   await editor.getByRole('combobox', {name: /Выберите точку интереса|Choose a point/, exact: true}).selectOption({index: 1});
   await editor.locator('[data-poi-done]').click();
   if (evidence) await editor.screenshot({path: join(evidence, 'edit.jpg'), quality: 80});
-  await launch.click();
+  await clickVttEntry(editor, launch);
   await invite.waitFor();
   assert.equal(await invite.getAttribute('href'),link);
   const after=await state();
@@ -70,7 +74,7 @@ try {
   await editor.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
   const committedCount = await editor.locator('.hex[data-hex-key]:not(.candidate)').count();
   await editor.reload();
-  await launch.click();
+  await clickVttEntry(editor, launch);
   await editor.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
   assert.equal(await invite.getAttribute('href'), link);
   assert.equal(await editor.locator('.hex[data-hex-key]:not(.candidate)').count(), committedCount);
@@ -89,5 +93,29 @@ try {
   assert.equal(restored.url(), originalUrl);
   assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
   assert.deepEqual(faults, []);
-  console.log('Classic: same map, added region and point, two guests, shared move, cache and private JSON restoration.');
+
+  // Use the original room and invite after editor and master-JSON recovery.
+  const target = restored.locator('polygon.hex[data-hex-key="4,-2"]').first();
+  const chooseDestination = async () => {
+    await restored.locator('[data-vtt-relocate]').click();
+    await target.click();
+    await restored.locator('[data-vtt-relocation-target="4,-2"]').waitFor({state:'attached'});
+  };
+  await chooseDestination();
+  await restored.locator('[data-vtt-relocate-cancel]').click();
+  assert.deepEqual((await state()).position, {q:0,r:1});
+  await chooseDestination();
+  await restored.locator('[data-vtt-relocate-confirm]').click();
+  await restored.locator('[data-vtt-party="4,-2"]').waitFor({state:'attached'});
+  for (const guest of guests) await guest.waitForFunction(() => document.querySelector('#position')?.value === '4,-2');
+  assert.equal((await state()).cells.some(cell => cell.q === 0 && cell.r === 1), false);
+  await restored.locator('[data-vtt-view-mode="remembered"]').click();
+  await guests[0].locator('[data-visibility-mode="remembered"]').waitFor();
+  assert.equal((await state()).cells.some(cell => cell.q === 0 && cell.r === 1), true);
+  assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
+  await restored.reload();
+  await clickVttEntry(restored, restored.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}));
+  await restored.locator('[data-vtt-party="4,-2"]').waitFor({state:'attached'});
+  if (evidence) await restored.screenshot({path: join(evidence, 'relocation.jpg'), quality: 82});
+  console.log('Classic mobile: explicit start, two guests, move, cache and private JSON restoration, distant master relocation and both visibility modes.');
 } finally {await browser.close();await preview?.close();}

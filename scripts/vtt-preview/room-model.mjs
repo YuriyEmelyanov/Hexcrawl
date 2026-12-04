@@ -559,8 +559,9 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
   }
   const state = applyAction(room.cells, room.state, action, master);
   if (!state) return null;
-  if (action.kind !== 'confirm') return {...room, state};
-  const positions = routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal]);
+  if (action.kind !== 'confirm' && action.kind !== 'relocate-party') return {...room, state};
+  const positions = action.kind === 'relocate-party' ? [state.position]
+    : routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal]);
   const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
   return positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
 }

@@ -17188,6 +17188,8 @@ export function App() {
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
+  const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
+  const [vttStartRequest, setVttStartRequest] = useState<'first' | 'new'>();
   const [vttSelectionMode, setVttSelectionMode] = useState(false);
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const clearVttSelection = () => setVttSelection([]);
@@ -17230,6 +17232,7 @@ export function App() {
       setVttProjection(undefined);
       setVttProjectionError(false);
       setVttRouteMode(false);
+      setVttRelocation(undefined);
       setVttSelectionMode(false);
       clearVttSelection();
       setVttView(undefined);
@@ -18282,6 +18285,8 @@ export function App() {
       setVttKey(undefined);
       setVttView(undefined);
       setVttOffline(undefined);
+      setVttRelocation(undefined);
+      setVttStartRequest(undefined);
       setVttImportIsOlder(false);
       setVttBackupChoice(undefined);
       setVttRestorePolicy(undefined);
@@ -19994,6 +19999,7 @@ export function App() {
     setVttProjection(undefined);
     setVttProjectionError(false);
     setVttRouteMode(false);
+    setVttRelocation(undefined);
     setVttSelectionMode(false);
     clearVttSelection();
   };
@@ -20049,6 +20055,21 @@ export function App() {
       hex.key === hexKey({q: vttRouteEnd.q + dq, r: vttRouteEnd.r + dr})))
     : [];
   const vttPartyHasPoi = Boolean(vttPartyHex && vttView?.pois?.some(point => hexKey(point) === vttPartyHex.key));
+  const relocationHex = vttRelocation && positionedHexes.hexes.find(hex =>
+    hex.kind !== 'candidate' && hex.key === hexKey(vttRelocation.position));
+  const pickExistingVttHex = (event: MouseEvent<HTMLDivElement>): AxialHex | undefined => {
+    if (riverDraftGesture.current?.moved) return;
+    const hits = document.elementsFromPoint(event.clientX, event.clientY);
+    const polygon = hits.find(element => element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
+    const target = polygon?.getAttribute('data-hex-key');
+    const hex = positionedHexes.hexes.find(cell => cell.kind !== 'candidate' && cell.key === target);
+    return hex && {q: hex.q, r: hex.r};
+  };
+  const selectVttRelocation = (event: MouseEvent<HTMLDivElement>) => {
+    if (!vttView || !vttReady || vttCommandBusy) return;
+    const position = pickExistingVttHex(event);
+    if (position) setVttRelocation({position, revision: vttView.revision});
+  };
   const extendVttRoute = (event: MouseEvent<HTMLDivElement>) => {
     if (!vttRouteMode || !vttReady || !vttRouteEnd || riverDraftGesture.current?.moved) return;
     const polygon = (event.target as Element).closest('polygon.hex[data-hex-key]') ??
@@ -20218,12 +20239,37 @@ export function App() {
       <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || vttAsPlayer}
         onClick={() => {
           setVttRouteMode(active => !active);
+          setVttRelocation(undefined);
           setVttSelectionMode(false);
           clearVttSelection();
         }}>{language === 'ru' ? 'Перемещение' : 'Movement'}</button>
+      <button type="button" className="secondary" data-vtt-relocate aria-pressed={vttRelocation !== undefined}
+        disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
+          setVttRelocation(vttRelocation === undefined ? null : undefined);
+          setVttRouteMode(false);
+          setVttSelectionMode(false);
+          clearVttSelection();
+        }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button>
+      {vttRelocation !== undefined && <div className="control-block" data-vtt-relocation>
+        <p role="status">{vttRelocation
+          ? vttRelocation.revision === vttView?.revision
+            ? (language === 'ru' ? 'Цель: ' : 'Destination: ') + hexKey(vttRelocation.position)
+            : (language === 'ru' ? 'Комната изменилась. Выберите гекс заново.' : 'The room changed. Select the hex again.')
+          : (language === 'ru' ? 'Выберите гекс на карте.' : 'Select a hex on the map.')}</p>
+        <div className="controls">
+          <button type="button" data-vtt-relocate-confirm
+            disabled={!vttReady || !relocationHex || !vttRelocation || vttRelocation.revision !== vttView?.revision || vttCommandBusy}
+            onClick={async () => {
+              if (vttRelocation && await sendVttAction('relocate-party', vttRelocation)) setVttRelocation(undefined);
+            }}>{language === 'ru' ? 'Перенести сюда' : 'Relocate here'}</button>
+          <button type="button" className="secondary" data-vtt-relocate-cancel disabled={vttCommandBusy}
+            onClick={() => setVttRelocation(undefined)}>{language === 'ru' ? 'Отмена' : 'Cancel'}</button>
+        </div>
+      </div>}
       <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
         disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
           setVttSelectionMode(active => !active);
+          setVttRelocation(undefined);
           setVttRouteMode(false);
           clearVttSelection();
         }}>{language === 'ru' ? 'Выделить объекты' : 'Select objects'}</button>
@@ -20892,11 +20938,17 @@ export function App() {
             tabIndex={0}
             aria-label={t.mapAria}
             onClickCapture={event => {
-              if (!vttPlay) return;
+              if (!vttPlay && !vttStartRequest) return;
               event.preventDefault();
               event.stopPropagation();
+              if (vttStartRequest && !vttPlay) {
+                const start = pickExistingVttHex(event);
+                if (start) setSelectedHex(start);
+                return;
+              }
               if (vttAsPlayer) return;
-              if (vttSelectionMode) pickVttFeature(event);
+              if (vttRelocation !== undefined) selectVttRelocation(event);
+              else if (vttSelectionMode) pickVttFeature(event);
               else extendVttRoute(event);
             }}
             onKeyDownCapture={event => {
@@ -21034,6 +21086,9 @@ export function App() {
                       cx={x + riverOffset.x} cy={y + riverOffset.y} r={14} fill="none" stroke="#ffdc85" strokeWidth={3}/>;
                   })}
                 </>}
+                {vttPlay && relocationHex && <polygon data-vtt-relocation-target={relocationHex.key}
+                  points={hexPoints(relocationHex.x, relocationHex.y, HEX_SIZE - 2)}
+                  fill="none" stroke="#7dd3fc" strokeWidth={3} vectorEffect="non-scaling-stroke"/>}
                 {vttNextHexes.map(hex => <polygon key={hex.key} data-vtt-next-hex={hex.key}
                   points={hexPoints(hex.x, hex.y, HEX_SIZE - 2)} fill="none" stroke="#f7dc6f"
                   strokeWidth={2} vectorEffect="non-scaling-stroke" strokeDasharray="4 3"/>)}
@@ -21088,16 +21143,40 @@ export function App() {
           </div>}
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
-              {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => setVttPlay(false)}>
+              {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
+                setVttRelocation(undefined);
+                setVttPlay(false);
+              }}>
                 {language === 'ru' ? 'Создание карты' : 'Map tools'}
-              </button> : <button type="button" disabled={(!vttKey && !vttStartHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
-                title={!vttStartHex ? (language === 'ru' ? 'Выберите стартовый гекс' : 'Select a starting hex') : undefined}
-                onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
-                {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
-              </button>}
-              {vttCachedRoom.current && <button type="button" className="secondary" disabled={vttCommandBusy || !vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
-                onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
+              </button> : !vttStartRequest && <button type="button" disabled={(!vttKey && !positionedHexes.hexes.some(hex => hex.kind !== 'candidate')) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+                onClick={() => {
+                  if (vttKey) void returnToVtt();
+                  else if (vttStartHex && (vttCachedRoom.current || vttStagedRoom.current || vttRecoveryTarget.current)) void openVttPreview();
+                  else setVttStartRequest('first');
+                }}>{language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}</button>}
+              {!vttStartRequest && vttCachedRoom.current && <button type="button" className="secondary"
+                disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+                onClick={() => {
+                  setVttRelocation(undefined);
+                  setVttPlay(false);
+                  setVttStartRequest('new');
+                }}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
             </div>
+            {vttStartRequest && <div className="control-block" data-vtt-start>
+              <p role="status">{vttStartHex
+                ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
+                : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</p>
+              <div className="controls">
+                <button type="button" data-vtt-start-confirm
+                  disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+                  onClick={() => {
+                    void openVttPreview(vttStartRequest === 'new');
+                    setVttStartRequest(undefined);
+                  }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
+                <button type="button" className="secondary" data-vtt-start-cancel onClick={() => setVttStartRequest(undefined)}>
+                  {language === 'ru' ? 'Отмена' : 'Cancel'}</button>
+              </div>
+            </div>}
             {vttCacheStatus === 'restored' && <p role="status">{language === 'ru'
               ? 'Карта игры восстановлена.' : 'Game map restored.'}</p>}
             {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'

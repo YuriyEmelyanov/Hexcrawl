@@ -89,6 +89,12 @@ export function viewOf(cells, state, master) {
 export function applyAction(cells, state, action, master) {
   const {kind, direction, revision} = action;
   const {proposedRoute, ...stateWithoutRoute} = state;
+  if (kind === 'relocate-party') {
+    const {q, r} = action.position ?? {};
+    if (!master || revision !== state.revision ||
+        !Number.isSafeInteger(q) || !Number.isSafeInteger(r) || !cells.has(key({q, r}))) return null;
+    return {...stateWithoutRoute, position: {q, r}, revision: state.revision + 1, proposal: null};
+  }
   if (kind === 'propose' && isDirection(direction)) {
     return {...stateWithoutRoute, revision: state.revision + 1, proposal: direction};
   }
