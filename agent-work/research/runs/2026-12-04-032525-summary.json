@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-032525-summary",
+  "task_id": "HX-RSR-001",
+  "status": "completed_available_reddit_stages_annual_work_open",
+  "stage": "Final result and projection verification",
+  "base_sha": "19b049782e5b734798a0ca5d219f189d43f1b56a",
+  "started_at": "2026-12-04T03:25:25.494473Z",
+  "completed_at": "2026-12-04T04:14:01.018Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-04-032525-worldbuilding-december-comments-second-week-started.json",
+  "last_successful_step": "Immutable stage, monthly and annual ranking, archived cursor, and exact registry/segmentation readback.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm uncapped matched traversals",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10000 milliseconds with 68737 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Connection timed out after 10003 milliseconds"
+  ],
+  "evidence_locator_corrections": [],
+  "runtime_recoveries": [
+    {
+      "operation": "observe scheduled execution record",
+      "stage": "r/worldbuilding — третья неделя декабрьских комментариев",
+      "observed_completed_at": "2026-12-04T03:55:29.739062Z",
+      "observed_error": "recorded_status=failed",
+      "cause_status": "unknown",
+      "last_successful_step": "Archive gap recovery checkpoint on GitHub; next-stage ownership and collector still available.",
+      "needs_owner_action": false
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "До 22 декабря перечислены доступные архивные страницы. Остатки открыты после HTTP 422, таймаутов или неполного совпадения ID. После сохранения и освобождения своей работы осталось меньше договорного порога в 20 минут для нового исследовательского этапа.",
+  "coverage": {
+    "start_utc": "2026-12-04T03:25:25.494473Z",
+    "finish_utc": "2026-12-04T04:14:01.018Z",
+    "checked_before": 796,
+    "checked_after": 796,
+    "total": 888,
+    "open": 92,
+    "annual_communities": 29,
+    "annual_open_communities": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "DnD"
+    ],
+    "november_communities": 36,
+    "archive_new_ids": 25537,
+    "closed_cells": [],
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-032525-worldbuilding-december-comments-third-week.json"
+  },
+  "crowdfunding_checkpoint": {
+    "platform": "Gamefound",
+    "year": 2020,
+    "step": "Проверить 17–31 декабря 2020 и прямую карту/правила релевантных оригинальных кампаний. Затем CrowdRepublic × 2021. Открытая проверка The Legacy of Cthulhu сохранена для 2023."
+  },
+  "pilot_audit": {
+    "exact_canonical_rows": [
+      {
+        "source_id": "1pd7biv",
+        "tool_id": "perilous-shores",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      },
+      {
+        "source_id": "1pd7biv",
+        "tool_id": "owlbear-rodeo",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      },
+      {
+        "source_id": "ns4k6n2",
+        "tool_id": "owlbear-rodeo",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      }
+    ],
+    "annual_small_communities": [
+      {
+        "subreddit": "OwlbearRodeo",
+        "complete": true
+      },
+      {
+        "subreddit": "FantasyGrounds",
+        "complete": true
+      }
+    ]
+  },
+  "rank": {
+    "annual_pairs": 233,
+    "annual_before": 232,
+    "annual_delta": 1,
+    "annual_tools": 68,
+    "november_pairs": 19,
+    "monthly_rows": 175,
+    "search_values_preserved": [
+      "search_year_volume_or_index",
+      "search_rank",
+      "search_source",
+      "search_status",
+      "search_period_start",
+      "search_period_end",
+      "search_geo",
+      "search_channel",
+      "search_query_applied",
+      "search_batch",
+      "search_batch_interest",
+      "search_scale_factor"
+    ],
+    "comparable_rows": 38,
+    "annual_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-032525-worldbuilding-december-comments-third-week-annual.csv",
+    "monthly_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-032525-worldbuilding-december-comments-third-week-monthly.csv",
+    "owner_product": {
+      "tool_id": "hexcrawl-ru",
+      "tool": "HexCrawl.ru",
+      "unique_author_tool_pairs": "1",
+      "rank_min": "32",
+      "rank_max": "68",
+      "coverage_status": "confirmed_minimum",
+      "brand_search_queries": "hexcrawl.ru | app.hexcrawl.ru | HexCrawl ru",
+      "search_year_volume_or_index": "",
+      "search_rank": "",
+      "reddit_rank_comparable": "",
+      "mean_reddit_search_rank": "",
+      "search_source": "Google Trends via Supermetrics",
+      "search_status": "insufficient_trends_data",
+      "search_period_start": "2025-12-01",
+      "search_period_end": "2026-11-30",
+      "search_geo": "worldwide",
+      "search_channel": "google_web",
+      "search_query_applied": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+      "search_batch": "",
+      "search_batch_interest": "",
+      "search_scale_factor": ""
+    },
+    "changes": [
+      {
+        "tool_id": "worldographer",
+        "before": [
+          36,
+          1,
+          1
+        ],
+        "after": [
+          37,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "competitors": {
+    "registry": 313,
+    "segmented": 313,
+    "delta": 1,
+    "delta_ref": "agent-work/research/competitors/2026-12-04-032525-map-scribe-registry-segmentation.json"
+  },
+  "observed_first_clock_at_utc": "2026-12-04T03:27:07Z",
+  "automation_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "c5fc4f9d-70f8-8331-8e81-e4532366622d",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T03:30:00Z",
+        "started_at": "2026-12-04T03:25:25.494473Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "abb19c0b-b240-8320-9beb-4e9c8725fb80",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-04T03:00:00Z",
+        "started_at": "2026-12-04T02:55:51.887730Z",
+        "completed_at": "2026-12-04T02:58:45.152223Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b11e70f-6dcc-83ed-978c-9bfd9fb42265"
+        }
+      }
+    }
+  ],
+  "automations_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "c5fc4f9d-70f8-8331-8e81-e4532366622d",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T03:30:00Z",
+        "started_at": "2026-12-04T03:57:55.341022Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "last_run": {
+        "id": "399a415f-4560-832b-a236-2c323012fd42",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-12-04T04:00:00Z",
+        "started_at": "2026-12-04T04:04:25.985492Z",
+        "completed_at": "2026-12-04T04:07:12.512362Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b11e70f-6dcc-83ed-978c-9bfd9fb42265"
+        }
+      }
+    }
+  ],
+  "stage_refs": [
+    "agent-work/research/runs/2026-12-04-032525-worldbuilding-december-comments-second-week.json",
+    "agent-work/research/runs/2026-12-04-032525-worldbuilding-july-quarter-hour-posts.json",
+    "agent-work/research/runs/2026-12-04-032525-map-scribe-registry.json",
+    "agent-work/research/runs/2026-12-04-032525-worldbuilding-december-gap-recovery.json",
+    "agent-work/research/runs/2026-12-04-032525-worldbuilding-december-comments-third-week.json"
+  ],
+  "stages": [
+    {
+      "run_id": "2026-12-04-032525-worldbuilding-december-comments-second-week",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 796,
+      "changes": [
+        {
+          "community": "worldbuilding",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 12634,
+          "open_intervals": 123,
+          "untraversed_utc_tail": {
+            "from_epoch": 1765756800,
+            "to_epoch_exclusive": 1767225600
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-04-032525-worldbuilding-july-quarter-hour-posts",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 796,
+      "changes": [
+        {
+          "community": "worldbuilding",
+          "month_utc": "2026-07",
+          "kind": "posts",
+          "after": "partially_enumerated",
+          "new_ids": 0,
+          "open_intervals": 5
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-04-032525-map-scribe-registry",
+      "status": "completed_registry_and_segmentation",
+      "changes": []
+    },
+    {
+      "run_id": "2026-12-04-032525-worldbuilding-december-gap-recovery",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 796,
+      "changes": [
+        {
+          "community": "worldbuilding",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 157,
+          "open_intervals": 31,
+          "untraversed_utc_tail": {
+            "from_epoch": 1765756800,
+            "to_epoch_exclusive": 1767225600
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-04-032525-worldbuilding-december-comments-third-week",
+      "status": "checkpoint_exact_archive_remainder",
+      "coverage": 796,
+      "changes": [
+        {
+          "community": "worldbuilding",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "after": "partially_enumerated",
+          "new_ids": 12746,
+          "open_intervals": 90,
+          "untraversed_utc_tail": {
+            "from_epoch": 1766361600,
+            "to_epoch_exclusive": 1767225600
+          }
+        }
+      ]
+    }
+  ],
+  "saved_results": [
+    "agent-work/research/runs/2026-12-04-032525-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-032525-worldbuilding-december-comments-third-week.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-032525-worldbuilding-december-comments-third-week-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-032525-worldbuilding-december-comments-third-week-monthly.csv"
+  ],
+  "r_dnd_cursor_preserved": true,
+  "next": "Продолжить декабрьские комментарии r/worldbuilding с 22.12.2025 00:00 UTC. Сохранено 90 получасовых пропусков 1–21 декабря и пять пятнадцатиминутных пропусков июльских постов. Затем — следующие доступные пробелы вне r/DnD по матрице.",
+  "needs_owner_action": false
+}
