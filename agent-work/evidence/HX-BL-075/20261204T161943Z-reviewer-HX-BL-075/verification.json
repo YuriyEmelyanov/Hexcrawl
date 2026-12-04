@@ -10,7 +10,17 @@
   "independent_observation": {
     "node_checks": "6/6",
     "source_match": "src/regionDocument.ts lines 313–315",
-    "runtime_result": "rerollMapName('lake:55','info') returned false after successful import"
+    "runtime_result": "rerollMapName('lake:55','info') returned false after successful import",
+    "details": {
+      "validated_canonical_terrain_conversion": true,
+      "ordinary_settlement_reroll": true,
+      "named_delta_arm_reroll": true,
+      "collision_separate_ru_en": true,
+      "max_revision_keeps_map_and_histories": true,
+      "missing_entry_can_be_created": true,
+      "legacy_empty_json_import": true
+    },
+    "enclosed_lake_fixture_ref": "agent-work/evidence/HX-BL-075/20261204T161943Z-reviewer-HX-BL-075/enclosed-lake-generated-terrain.json"
   },
   "local_browser": {
     "viewportMobile": [
@@ -114,16 +124,16 @@
   "test_change_summary": {
     "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
     "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
-    "added": 2,
+    "added": 1,
     "removed": 0,
-    "modified": 1,
+    "modified": 2,
     "suites": [
       {
         "suite": "Node toponyms.test.mjs",
-        "added": 2,
-        "changed": 0,
+        "added": 1,
+        "changed": 1,
         "passed": 6,
-        "risk": "Не менять RNG и не брать повтор имени на обоих языках, сохранять авторскую правку в истории."
+        "risk": "Проверяет коллизии на обоих языках, изменение одного имени с сохранением RNG и историю авторского имени."
       },
       {
         "suite": "Browser save-history.smoke.mjs",
