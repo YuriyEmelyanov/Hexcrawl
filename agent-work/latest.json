@@ -23380,7 +23380,7 @@
   },
   "last_dispatch_sequence": {
     "started_at": "2026-12-04T06:29:01Z",
-    "updated_at": "2026-12-04T06:37:49Z",
+    "updated_at": "2026-12-04T06:59:20Z",
     "stages": [
       {
         "task_id": "HX-BL-081",
@@ -23395,13 +23395,20 @@
         "status": "changes_requested",
         "result_ref": "agent-work/results/20261204T063327Z-reviewer-HX081-PR533.json",
         "result_commit": "c9d31a016eea0eec2650c7bd1405d65f46e17e58"
+      },
+      {
+        "task_id": "HX-BL-081",
+        "role": "programmer",
+        "status": "review_ready",
+        "result_ref": "agent-work/results/20261204T063827Z-programmer-HX081-independent-fixes.json",
+        "result_commit": "20c8750825935c2576f15cac96e456dd87aa491f"
       }
     ],
     "next": {
       "task_id": "HX-BL-081",
-      "role": "programmer",
-      "step": "Исправить HX081-REV-01–03 на отдельном коммите PR №533. Повторить быстрый переключатель видимости, покадровый туман мастера и явный выбор старта после генерации новой карты. Затем передать новый SHA на независимую проверку.",
-      "handoff_ref": "agent-work/handoffs/20261204T063327Z-reviewer-HX081-PR533-programmer.json"
+      "role": "reviewer",
+      "step": "Независимая повторная проверка PR №533 на ff82235: явный старт, видимость на каждом шаге, быстрый переход между режимами, перенос и регрессии восстановления комнаты. Организационное согласование и личная приёмка идут по отдельной передаче после технического результата.",
+      "handoff_ref": "agent-work/handoffs/20261204T063827Z-programmer-HX081-independent-fixes-reviewer.json"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -24284,58 +24291,40 @@
     "result_commit": "80a98fef730c9f528941b89dcb26387e7f5ae0e0"
   },
   "vtt_party_placement": {
+    "status": "review_ready",
+    "head_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+    "pr": 533,
+    "branch": "agent/hx081-vtt-party-placement",
+    "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+    "spec_version": "F1",
+    "evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/verification.json",
+    "result": "Все три замечания исправлены. На реальной карте проверены явный старт, перенос, пошаговое движение в двух режимах видимости и восстановление комнаты.",
+    "addressed_findings": [
+      "HX081-REV-01",
+      "HX081-REV-02",
+      "HX081-REV-03"
+    ],
+    "checks": {
+      "node_targeted": 23,
+      "https_browser": "passed",
+      "vtt_modes": "passed",
+      "full_ci": "in_progress",
+      "ci_run": 47285093292,
+      "broad_local": "Initial parallel run had a test/mapTransactions subprocess failure, and the bounded duplicate was stopped after 467 passing checks in favor of exact-SHA GitHub Actions. Both local processes exited. Full CI remains outstanding."
+    },
+    "next_role": "reviewer",
+    "next_step": "Независимая повторная проверка PR №533 на ff82235: явный старт, видимость на каждом шаге, быстрый переход между режимами, перенос и регрессии восстановления комнаты. Организационное согласование и личная приёмка идут по отдельной передаче после технического результата.",
+    "next_handoff_ref": "agent-work/handoffs/20261204T063827Z-programmer-HX081-independent-fixes-reviewer.json",
+    "publication_authorized": false,
     "schema_version": 1,
     "task_id": "HX-BL-081",
-    "role": "reviewer",
-    "run_id": "20261204T063327Z-reviewer-HX081-PR533",
-    "stage_id": "VTT-PARTY-PLACEMENT-REVIEW",
-    "started_at": "2026-12-04T06:33:27Z",
-    "completed_at": "2026-12-04T06:37:49Z",
-    "reviewed_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029",
-    "status": "changes_requested",
-    "confirmed_result": "Независимый браузерный проход подтвердил обычные шаги и правильный гостевой кадр. Воспроизведены три нарушения по быстрому обновлению, туману мастера и выбору стартового гекса.",
-    "findings": [
-      {
-        "id": "HX081-REV-01",
-        "criteria": [
-          "POS-R04",
-          "POS-AC04"
-        ],
-        "observed": "If an ordinary two-or-three-step route is confirmed and the room visibility mode is changed immediately afterward, the standalone master and both connected guests see only origin and destination.",
-        "expected": "The accepted route still plays each step in order when visibility mode updates. Any displayed information uses the currently permitted mode.",
-        "reproduction": "Classic seed42; origin 0,1, offer directions [0,2,2], confirm once and immediately POST set-visibility-mode on the next revision. Observe master and two authenticated guests."
-      },
-      {
-        "id": "HX081-REV-02",
-        "criteria": [
-          "POS-R04",
-          "POS-AC04"
-        ],
-        "observed": "On an ordinary route the master's fog marks the arrival hex current while the marker is still at the origin/intermediate hexes. The editor also renders settled visibility during playback.",
-        "expected": "Master fog uses the observation state of the currently displayed step. The final overlay becomes current on arrival.",
-        "reproduction": "Confirm a route on Classic where the landmark at (1,-1) is only visible at the last step; observe the marker and fog classification at the same time."
-      },
-      {
-        "id": "HX081-REV-03",
-        "criteria": [
-          "POS-R01",
-          "POS-AC01"
-        ],
-        "observed": "A new-room dialog enables its confirmation from the existing editor selection, including selection automatically assigned by map generation.",
-        "expected": "In a new room the master actively chooses a mapped hex in the VTT start interaction. Resuming a known room still uses its stored position.",
-        "reproduction": "Generate a new map; open Hexcrawl without a map click in its start mode. The selected region center already enables Start here."
-      }
-    ],
-    "review_evidence_ref": "agent-work/evidence/HX-BL-081/8f2b246/independent/verification.json",
-    "next_role": "programmer",
-    "next_step": "Исправить HX081-REV-01–03 на отдельном коммите PR №533. Повторить быстрый переключатель видимости, покадровый туман мастера и явный выбор старта после генерации новой карты. Затем передать новый SHA на независимую проверку.",
-    "next_handoff_ref": "agent-work/handoffs/20261204T063327Z-reviewer-HX081-PR533-programmer.json",
-    "commits": {
-      "log": "e08f8f4d7213576923ae507cc2556d2666d662a5",
-      "evidence": "25ff552138617a01470e8c81ec6d2e22dec6db2a",
-      "handoff": "20257c19dea0cfda9544dc41f879e2465393eb6e",
-      "backlog": "a1199435ad9de22eb6d9ebc8b025b26d60aab153"
-    },
+    "role": "programmer",
+    "stage_id": "VTT-PARTY-PLACEMENT-REVIEW-FIXES",
+    "run_id": "20261204T063827Z-programmer-HX081-independent-fixes",
+    "launch_started_at": "2026-12-04T06:29:01Z",
+    "started_at": "2026-12-04T06:38:27Z",
+    "completed_at": "2026-12-04T06:59:20Z",
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
@@ -24344,20 +24333,20 @@
         "error": null
       },
       "stage_start": {
-        "checked_at": "2026-12-04T06:33:27Z",
+        "checked_at": "2026-12-04T06:38:27Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-04T06:37:58Z",
+        "checked_at": "2026-12-04T06:59:16Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
     },
-    "result_ref": "agent-work/results/20261204T063327Z-reviewer-HX081-PR533.json",
-    "result_commit": "c9d31a016eea0eec2650c7bd1405d65f46e17e58"
+    "result_ref": "agent-work/results/20261204T063827Z-programmer-HX081-independent-fixes.json",
+    "result_commit": "20c8750825935c2576f15cac96e456dd87aa491f"
   },
   "last_manual_vtt_analysis": {
     "started_at": "2026-12-04T05:31:07Z",
