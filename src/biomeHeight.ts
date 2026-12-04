@@ -29,3 +29,33 @@ export function getOnlyOutgoingRiversPreferredHeight(
 
   return Math.min(3, Math.max(...knownHeights) + 1) as RegionHeightLevel;
 }
+
+export type RiverHeightConstraint = {
+  minHeight?: RegionHeightLevel;
+  maxHeight?: RegionHeightLevel;
+  preferredHeight?: RegionHeightLevel;
+  reasons: string[];
+};
+
+/** Translate accepted river contacts into the elevation limits for a candidate. */
+export function getRiverBiomeHeightConstraint(
+  touches: (RiverTouchHeight & {riverId: number})[]
+): RiverHeightConstraint {
+  let minHeight: RegionHeightLevel | undefined;
+  let maxHeight: RegionHeightLevel | undefined;
+  const reasons: string[] = [];
+  for (const { endpointType, touchingHeight, riverId } of touches) {
+    if (!touchingHeight) continue;
+    if (endpointType === 'end') {
+      maxHeight = Math.min(maxHeight ?? touchingHeight, touchingHeight) as RegionHeightLevel;
+      reasons.push(`incoming river ${riverId}: new height <= ${touchingHeight}`);
+    }
+    if (endpointType === 'start') {
+      minHeight = Math.max(minHeight ?? touchingHeight, touchingHeight) as RegionHeightLevel;
+      reasons.push(`outgoing river ${riverId}: new height >= ${touchingHeight}`);
+    }
+  }
+  const preferredHeight = getOnlyOutgoingRiversPreferredHeight(touches);
+  if (preferredHeight !== undefined) reasons.push(`only outgoing rivers: prefer height ${preferredHeight}`);
+  return { minHeight, maxHeight, preferredHeight, reasons };
+}

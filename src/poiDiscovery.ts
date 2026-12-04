@@ -1,4 +1,8 @@
 import type {Discovery} from './knaveClassic.ts';
+import type {GenerationMode} from './modes/kingdoms.ts';
+import {hasCentralPoi, poiNameLocators} from './manualPois.ts';
+import type {MapSnapshot} from './regionDocument.ts';
+import {hexKey} from './regionGrowth.ts';
 
 export type DiscoveryMap = Record<string, Discovery>;
 
@@ -58,4 +62,41 @@ export function assignDiscovery(kind: string, seed: number, owner: string): Disc
   let hash = seed ^ 2166136261;
   for (const character of owner) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
   return discoveryForRoll(kind, (hash >>> 0) % 100);
+}
+
+export function reconcilePoiMetadata(before: MapSnapshot, after: MapSnapshot, moves: ReadonlyMap<string,string|null> = new Map(), creationMode?: GenerationMode): MapSnapshot {
+  const previous = poiNameLocators(before);
+  const live = poiNameLocators(after);
+  const values: DiscoveryMap = {};
+  const sourceIds: Record<string,string> = {};
+  const moved = new Map([...moves].map(([from,to]) => [to, from]));
+  const regions = new Map(after.regions.map(region => [region.id, region]));
+  for (const owner of live) {
+    const source = moved.get(owner) ?? owner;
+    const identity = previous.has(source) ? before.vttPoiSourceIds?.[source] : undefined;
+    if (identity) sourceIds[owner] = identity;
+    else if (!previous.has(source) && creationMode !== undefined && typeof crypto.randomUUID === 'function') {
+      sourceIds[owner] = crypto.randomUUID();
+    }
+    const existing = source === owner ? after.poiDiscovery?.[owner] : before.poiDiscovery?.[source];
+    if (existing) values[owner] = existing;
+    else if (!previous.has(source)) {
+      const [prefix, id, cell] = owner.split(':');
+      const region = prefix === 'waterPoi' ? undefined : regions.get(Number(id));
+      // Manual edits follow the active profile even inside imported regions.
+      // Other transitions may reconcile places from several region profiles.
+      if (creationMode === 'mythic') continue;
+      if (creationMode === undefined) {
+        const origin = prefix === 'waterPoi' ? after.regions.find(r => r.hexes.some(h => hexKey(h) === id)) : region;
+        if (origin?.generationMode === 'mythic' || (!origin && after.regions.every(r => r.generationMode === 'mythic'))) continue;
+      }
+      const kind = prefix === 'waterPoi' ? 'water:' + after.waterPoiByKey.get(id)
+        : region && hasCentralPoi(region) && hexKey(region.centerHex) === cell ? region.centralPoiKind
+        : region?.pointOfInterestKinds?.[cell];
+      values[owner] = assignDiscovery(kind ?? 'none', after.generation.masterSeed, owner);
+    }
+  }
+  const discovery = after.poiDiscovery || Object.keys(values).length ? {poiDiscovery:values} : {};
+  const identities = after.vttPoiSourceIds || Object.keys(sourceIds).length ? {vttPoiSourceIds:sourceIds} : {};
+  return {...after, ...discovery, ...identities};
 }

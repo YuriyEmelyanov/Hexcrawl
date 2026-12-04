@@ -174,3 +174,41 @@ test('closing several mouths handles every river, not just the lowest ID', () =>
   assert.equal(g.reconcileRegionRiverModel(result.rivers,previous,added,regions,[],result.terrain,false).success,true);
   for(const [key,f] of Object.entries(oldEdges(previous))) assert.equal(oldEdges(result.rivers)[key],f);
 });
+
+test('RIV-016 refuses a new cycle through two lakes and unchanged river reaches', () => {
+  const h = createGenerationHarness(), g = h.geometry;
+  const closedFrontier = { q: 4, r: 0 };
+  const oldHexes = Array.from({ length: 7 }, (_, q) =>
+    Array.from({ length: 5 }, (_, r) => ({ q: q - 1, r: r - 2 }))).flat()
+    .filter(hex => g.hexKey(hex) !== g.hexKey(closedFrontier));
+  const vertices = new Map(oldHexes.flatMap(hex => g.getHexCornerPoints(hex).map(vertex => [vertex.key, vertex])));
+  // The old rivers have disjoint geometric paths. A new lake connects their
+  // remaining open ends, which closes a loop through the existing upstream lake.
+  const paths = [
+    ['24.249,-14', '48.497,-28', '48.497,-56', '72.746,-70', '96.995,-56', '121.244,-70',
+      '145.492,-56', '169.741,-70', '193.99,-56', '218.238,-70', '242.487,-56', '242.487,-28', '218.238,-14'],
+    ['218.238,14', '242.487,28', '242.487,56', '218.238,70', '193.99,56', '169.741,70',
+      '145.492,56', '145.492,28', '121.244,14', '96.995,28', '72.746,14', '48.497,28', '24.249,14']
+  ];
+  const acceptedRivers = paths.map((keys, index) => {
+    const id = index + 1;
+    const vertexPath = keys.map(key => vertices.get(key));
+    assert.ok(vertexPath.every(Boolean));
+    return { id, vertexPath, regionId: 1, sectors: g.createInitialRiverSectors(id, vertexPath, 1, {}, 1) };
+  });
+  const oldRegion = { id: 1, hexes: oldHexes, heightLevel: 1 };
+  const added = { id: 2, hexes: [closedFrontier], heightLevel: 1 };
+  const oldWater = new Map([['0,0', { terrainOverride: 'lake', lakeId: 1 }]]);
+  const trialWater = new Map([...oldWater, ['4,0', { terrainOverride: 'lake', lakeId: 2 }]]);
+  const before = JSON.stringify([acceptedRivers, [...oldWater], [...trialWater]]);
+  const result = g.completeRegionRiverEnds(acceptedRivers, acceptedRivers, added, [oldRegion, added],
+    [], trialWater, [closedFrontier], oldWater);
+  assert.equal(result.success, false);
+  assert.equal(result.reason, 'RIV-016: new directed river cycle');
+  assert.equal(JSON.stringify([acceptedRivers, [...oldWater], [...trialWater]]), before);
+
+  const independent = { id: 3, hexes: [{ q: 12, r: 0 }], heightLevel: 1 };
+  const inherited = g.completeRegionRiverEnds(acceptedRivers, acceptedRivers, independent,
+    [oldRegion, added, independent], [], trialWater, [], trialWater);
+  assert.equal(inherited.success, true, inherited.reason);
+});

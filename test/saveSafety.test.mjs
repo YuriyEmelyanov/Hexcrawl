@@ -284,8 +284,15 @@ test('E8 v8 authored POI names use real import,exact export and UndoRedo without
   const invalid=structuredClone(knave);mutate(invalid);await g.render().handleImportJson({target:{files:[{text:JSON.stringify(invalid)}],value:''}});
   assert.equal(alerts.length,1);alerts.pop();assert.deepEqual(structuredClone(g.render().captureDocument()),accepted);assert.deepEqual(structuredClone([g.render().undoHistory,g.render().redoHistory]),history);
  }
- const restore=g.injectFunction('randomInt',()=>{throw Error('KNC injected generation failure');});
- g.render().generateAt(g.render().candidateHexes[0]);restore();
+ let trialGeneration;
+ const restore=g.injectFunction('prepareGeneratedRegionDocument',proposal=>{
+  trialGeneration=structuredClone(proposal.generation);
+  throw Error('KNC injected generation failure');
+ });
+ try{g.render().generateAt(g.render().candidateHexes[0]);}finally{restore();}
+ assert.ok(trialGeneration,'failure must reach shared Classic document preparation');
+ assert.notDeepEqual(trialGeneration.streams,accepted.map.generation.streams);
+ assert.match(g.render().generationError.message,/KNC injected generation failure/);
  assert.deepEqual(structuredClone(g.render().captureDocument()),accepted,'actual generation backup restores Knave data');
  assert.deepEqual(structuredClone([g.render().undoHistory,g.render().redoHistory]),history);
  const empty=createGenerationHarness(42);empty.render();const blank=empty.render().createSaveData();blank.map.knave=newKnaveLayer();

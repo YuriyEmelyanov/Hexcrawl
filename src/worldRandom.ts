@@ -38,3 +38,22 @@ export function generationValidationPath(value: unknown): string | null {
   for (const name of ['geography','poi']) if (!isUint32(value.streams[name])) return 'generation.streams.' + name;
   return null;
 }
+
+export function randomInt(min: number, max: number, rng: RandomStreams = fallbackRandomStreams): number {
+  const lower = Math.ceil(min);
+  const upper = Math.floor(max);
+  return Math.floor(rng.geography() * (upper - lower + 1)) + lower;
+}
+
+export function shuffleArray<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T[] {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = randomInt(0, i, rng);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+export function randomFrom<T>(values: T[], rng: RandomStreams = fallbackRandomStreams): T {
+  return values[Math.floor(rng.geography() * values.length)];
+}
