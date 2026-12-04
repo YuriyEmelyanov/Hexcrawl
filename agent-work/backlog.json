@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T13:36:37.452Z",
+  "updated_at": "2026-12-04T13:38:49.927Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7146,15 +7146,15 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T09:30:06Z",
+      "updated_at": "2026-12-04T13:38:49.927Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
       "next_role": "owner",
-      "next_step": "Определить приватный адрес для личной приёмки точной сборки ece29a0. После назначения адреса программист выкладывает эту сборку на приватный стенд и подтверждает SHA и сценарий. Публичный выпуск остаётся отдельным решением владельца.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T090058Z-reviewer-HX081-green-ci-owner.json",
+      "next_step": "Владелец проверяет PR №533 на общем приватном стенде: задать старт, проверить пошаговый маршрут и перенос отряда. Для публичного выпуска потребуется отдельное решение по этому пакету.",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-04-HX081-pr533-private-stand-owner.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
@@ -7173,8 +7173,21 @@
       "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/ece29a0/verification.json",
       "review_findings": [],
       "review_result_ref": "agent-work/results/20261204T090058Z-reviewer-HX081-green-ci.json",
-      "execution_state": "awaiting_private_stand_destination",
-      "accepted_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c"
+      "execution_state": "awaiting_owner_private_acceptance",
+      "accepted_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+      "owner_private_acceptance": "awaiting_owner",
+      "private_acceptance_site": {
+        "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_7eb5a929aa20819188df3bb50e023185",
+        "version_number": 5,
+        "deployment_id": "appgdep_6b12c22d917081918b8aa7c6b480a76d",
+        "site_source_commit": "90dd519a590e8eec0843fa670d753e0da962bdd6",
+        "status": "succeeded",
+        "access": "owner-only"
+      },
+      "private_acceptance_evidence_ref": "agent-work/evidence/HX-BL-081/pr533-private-stand-ece29a0.json",
+      "private_stand_owner_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json"
     },
     {
       "task_id": "HX-BL-082",
