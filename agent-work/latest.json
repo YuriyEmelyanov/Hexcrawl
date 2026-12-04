@@ -23379,29 +23379,22 @@
     }
   },
   "last_dispatch_sequence": {
-    "started_at": "2026-12-04T05:56:04Z",
-    "updated_at": "2026-12-04T06:12:39Z",
+    "started_at": "2026-12-04T06:29:01Z",
+    "updated_at": "2026-12-04T06:32:57Z",
     "stages": [
-      {
-        "task_id": "HX-BL-079",
-        "role": "programmer",
-        "status": "blocked_volatile_transport_unavailable",
-        "result_ref": "agent-work/results/20261204T055719Z-programmer-HX079-chat-transport-probe.json",
-        "result_commit": "80a98fef730c9f528941b89dcb26387e7f5ae0e0"
-      },
       {
         "task_id": "HX-BL-081",
         "role": "programmer",
-        "status": "verified_start_and_relocation_checkpoint",
-        "result_ref": "agent-work/results/20261204T060008Z-programmer-HX081-placement-route.json",
-        "result_commit": "de06c26864a61e8b270499c906d20b239a1b9807"
+        "status": "review_ready",
+        "result_ref": "agent-work/results/20261204T061333Z-programmer-HX081-confirmed-route.json",
+        "result_commit": "cdc6162efdb93c54ba8be9a361fc34e16d7db494"
       }
     ],
     "next": {
       "task_id": "HX-BL-081",
-      "role": "programmer",
-      "step": "Продолжить PR №533 с e466ec2. Реализовать последовательную анимацию принятого обычного маршрута для мастера и гостей, отображать разрешённое состояние соответствующего шага, проверить переподключение и повторный опрос. Затем прогнать весь связный пакет.",
-      "handoff_ref": "agent-work/handoffs/20261204T060008Z-programmer-HX081-placement-route-continuation.json"
+      "role": "reviewer",
+      "step": "Независимо проверить точный SHA 8f2b246 по F1. Повторить маршрут и перенос в двух гостевых профилях, проверить момент раскрытия карты, пересоединение, запуск новой игры поверх действующей комнаты и результат обязательного CI. После техприёмки подготовить приватный показ, публикация требует отдельного решения.",
+      "handoff_ref": "agent-work/handoffs/20261204T061333Z-programmer-HX081-confirmed-route-reviewer.json"
     }
   },
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -24284,51 +24277,54 @@
     "result_commit": "80a98fef730c9f528941b89dcb26387e7f5ae0e0"
   },
   "vtt_party_placement": {
-    "status": "verified_start_and_relocation_checkpoint",
-    "confirmed_result": "PR №533: явный старт и перенос проверены на карте Classic у мастера на 390 px и двух гостей. Подтверждены режимы видимости, туман промежуточной области, переход на воду, отмена и сохранение позиции после перезагрузки.",
+    "status": "review_ready",
+    "resumed_at": "2026-12-04T06:29:01Z",
+    "prior_launch_started_at": "2026-12-04T05:56:04Z",
+    "confirmed_result": "На точном PR №533 подтверждены шаговая анимация мастера и двух игроков, перенос с сохранением тумана и запуск новой комнаты без прерывания действующей. Прогон VTT по HTTPS и 23 предметных проверки прошли.",
+    "head_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029",
     "base_sha": "33200307dc420073663916f02db59dd684916fb8",
-    "head_sha": "e466ec28118555473b83accddbdc6cbcb4f4695e",
     "pr": 533,
     "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/533",
-    "evidence_ref": "agent-work/evidence/HX-BL-081/e466ec2/verification.json",
-    "preview_ref": "agent-work/evidence/HX-BL-081/e466ec2",
-    "next_role": "programmer",
-    "next_step": "Продолжить PR №533 с e466ec2. Реализовать последовательную анимацию принятого обычного маршрута для мастера и гостей, отображать разрешённое состояние соответствующего шага, проверить переподключение и повторный опрос. Затем прогнать весь связный пакет.",
-    "next_handoff_ref": "agent-work/handoffs/20261204T060008Z-programmer-HX081-placement-route-continuation.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-081/8f2b246/verification.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47281731667",
+    "full_ci_status": "in_progress",
+    "next_role": "reviewer",
+    "next_step": "Независимо проверить точный SHA 8f2b246 по F1. Повторить маршрут и перенос в двух гостевых профилях, проверить момент раскрытия карты, пересоединение, запуск новой игры поверх действующей комнаты и результат обязательного CI. После техприёмки подготовить приватный показ, публикация требует отдельного решения.",
+    "next_handoff_ref": "agent-work/handoffs/20261204T061333Z-programmer-HX081-confirmed-route-reviewer.json",
     "commits": {
-      "evidence": "0a9f727a6f663ca59bab5338a50b43f1e62116f2",
-      "handoff": "124178980344c6eedb07de188405ffd42605bbee",
-      "backlog": "e6db477a1cfeed077eedde98ebf90e60b836e1ca"
+      "evidence": "7aeaea5b2a56e37b7d9d7053584f730d9ff97f7f",
+      "handoff": "de51b27a17ccfc1a1868dc93d992adce1ef27d92",
+      "backlog": "518cf4104f6bf93efca78cd1522322d46b7633e6"
     },
     "schema_version": 1,
     "task_id": "HX-BL-081",
     "role": "programmer",
-    "stage_id": "VTT-PARTY-PLACEMENT",
-    "run_id": "20261204T060008Z-programmer-HX081-placement-route",
-    "started_at": "2026-12-04T06:00:08Z",
-    "completed_at": "2026-12-04T06:12:39Z",
+    "stage_id": "VTT-CONFIRMED-ROUTE",
+    "run_id": "20261204T061333Z-programmer-HX081-confirmed-route",
+    "started_at": "2026-12-04T06:13:33Z",
+    "completed_at": "2026-12-04T06:32:57Z",
     "automation_health": {
       "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-04T05:56:14Z",
+        "checked_at": "2026-12-04T06:29:08Z",
         "is_enabled": true,
         "error": null
       },
       "stage_start": {
-        "checked_at": "2026-12-04T06:00:08Z",
+        "checked_at": "2026-12-04T06:13:33Z",
         "is_enabled": true,
         "error": null
       },
       "end": {
-        "checked_at": "2026-12-04T06:12:36Z",
+        "checked_at": "2026-12-04T06:32:55Z",
         "is_enabled": true,
         "error": null
       },
       "restoration_performed": false,
       "errors": []
     },
-    "result_ref": "agent-work/results/20261204T060008Z-programmer-HX081-placement-route.json",
-    "result_commit": "de06c26864a61e8b270499c906d20b239a1b9807"
+    "result_ref": "agent-work/results/20261204T061333Z-programmer-HX081-confirmed-route.json",
+    "result_commit": "cdc6162efdb93c54ba8be9a361fc34e16d7db494"
   },
   "last_manual_vtt_analysis": {
     "started_at": "2026-12-04T05:31:07Z",
