@@ -1,0 +1,35 @@
+{
+  "task_id": "HX-BL-080",
+  "method": "Exact main source read. Future Crows gameplay assertions were not run.",
+  "source_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "files": [
+    {
+      "path": "scripts/vtt-preview/room-model.mjs",
+      "git_blob_sha": "3bc42853cc6f3761569ddc8218f6ca04551c5c2d",
+      "lines": [
+        33,
+        44,
+        83,
+        309,
+        469,
+        636
+      ]
+    },
+    {
+      "path": "scripts/vtt-preview/ui.mjs",
+      "git_blob_sha": "82591eb47397d7c84b125672269905dfb11e9fff",
+      "lines": [
+        13,
+        371
+      ]
+    }
+  ],
+  "criteria": [
+    "CROWS-DAY-RSV-AC04",
+    "CROWS-DAY-RSV-AC05",
+    "CROWS-DAY-RSV-AC06"
+  ],
+  "owner_scope": "Crows rules only in Crows",
+  "execution_gate": "HX-BL-079 completion and owner start approval",
+  "score": "unknown"
+}
