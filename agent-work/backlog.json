@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T14:47:50Z",
+  "updated_at": "2026-12-04T15:00:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3223,7 +3223,7 @@
       "task_id": "HX-BL-068",
       "title": "Генерация региона «Великое озеро» с островами",
       "proposal_fixture_evidence_ref": "agent-work/evidence/HX-BL-068/proposal-fixture-controls-3858b05.json",
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S01-C03.md"
@@ -3245,10 +3245,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-04T14:25:49Z",
+      "updated_at": "2026-12-04T15:00:50Z",
       "execution_state": "checkpoint_awaiting_ci",
-      "next_role": "programmer",
-      "next_step": "После полного Check c730ebf продолжить F3: связать пригодный берег с чашей, подтвердить отдельные приток и сток на реальной карте и перепроверить закрытый водосбор.",
+      "next_role": "reviewer",
+      "next_step": "После Check независимо проверить приток без стока у внутренней чаши, раздельные русла на готовом берегу, слияние, JSON/PNG и Undo/Redo по F3.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3355,7 +3355,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T142041Z-programmer-HX068-browser-recheck-hydrology.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T144820Z-programmer-HX068-F3-river-connections-reviewer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3374,9 +3374,9 @@
       "interview_status": "interview_completed",
       "ui_preview_responsible": "programmer",
       "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
-      "head_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
+      "head_sha": "d0349418bffe646490cfdc60fe418a144028ce5c",
       "reviewed_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "last_result_ref": "agent-work/results/20261204T142041Z-programmer-HX068-browser-recheck.json",
+      "last_result_ref": "agent-work/results/20261204T144820Z-programmer-HX068-F3-river-connections.json",
       "review_result_ref": "agent-work/results/2026-12-03T160306Z-reviewer-HX068-F2.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5234646-160306/score-assessment.json",
       "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
@@ -3389,7 +3389,7 @@
       "accepted_sha": "52346462e21decc798f937b9b6efa231371c6782",
       "review_status": "technically_accepted",
       "owner_private_acceptance": "revision_requested",
-      "implementation_completed": false,
+      "implementation_completed": true,
       "review_ready": false,
       "private_acceptance_site": {
         "project_id": "appgprj_6b119afb7e78819186d7ed9ac67b6b5f",
@@ -3409,9 +3409,9 @@
       "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
       "spec_version": "F3",
       "checkpoint_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
-      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/verification.json",
-      "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47353675615",
-      "checkpoint_ci_run_id": 47353675615,
+      "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-068/d034941/verification.json",
+      "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47359798913",
+      "checkpoint_ci_run_id": 47359798913,
       "private_stand_live_sha": null,
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/desktop.jpg",
