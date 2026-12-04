@@ -554,14 +554,15 @@ try {
     await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).fill('8');
     await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).press('Tab');
     await lakePage.locator('.gen-params select').first().selectOption('locality');
-    assert.equal(await lakePage.getByText('Click Me!', { exact: true }).count(), 0);
+    const clickHint = lakePage.getByText('Click Me!', { exact: true });
+    assert.equal(await clickHint.getAttribute('data-hex-key'), '0,0');
     await lakePage.locator('polygon.hex.candidate[data-hex-key="0,0"]').dispatchEvent('click');
     await lakePage.waitForFunction(() => document.querySelectorAll('polygon.hex.region[data-hex-key], polygon.hex.center[data-hex-key]').length === 6);
     assert.match(await lakePage.locator('#side-panel-info').textContent(), /Great Lake/);
     assert.doesNotMatch(await lakePage.locator('#side-panel-info').textContent(), /Lowland mixed forest/);
     await lakePage.setViewportSize({ width:390, height:844 });
     assert.equal(await biome.inputValue(), 'great_lake');
-    assert.equal(await lakePage.locator('.click-prompt-label, .hex.candidate.click-prompt').count(), 0);
+    assert.notEqual(await clickHint.getAttribute('data-hex-key'), '0,0');
     const originalLake = await snapshot(lakePage);
     await biome.selectOption('auto');
     await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
@@ -589,7 +590,6 @@ try {
     await coast.selectOption('mainland');
     await lakePage.locator('polygon.hex.candidate').first().dispatchEvent('click');
     await lakePage.waitForFunction(() => document.querySelectorAll('polygon.hex.region[data-hex-key], polygon.hex.center[data-hex-key]').length > 6);
-    assert.equal(await lakePage.locator('.click-prompt-label, .hex.candidate.click-prompt').count(), 0);
   } finally {
     await lakePage.close();
   }

@@ -453,6 +453,7 @@ const SVG_EXPORT_STYLES = `
   .hex { stroke:#617187; stroke-width:1; }
   .hex.center { stroke:#707f96; }
   .hex.candidate { fill:#4f5f72; stroke:#7f8ea3; cursor:pointer; stroke-dasharray:2 2; }
+  .click-prompt-label { fill:#fff7bf; stroke:#0c1423; stroke-width:3px; paint-order:stroke; font-size:12px; font-weight:800; pointer-events:none; }
   .hex.start-candidate { stroke:#f7dc6f; stroke-width:2; }
   .hex-label { fill:#f4f8ff; font-size:11px; pointer-events:none; }
   .hex-coordinate-label { fill:#253247; font-size:7px; font-weight:700; letter-spacing:.02em; pointer-events:none; user-select:none; }
@@ -573,6 +574,7 @@ const BIOMES: Record<BiomeId, Biome> = {
 const FALLBACK_BIOME_ID: BiomeId = 'plain_deciduous_forest';
 const FALLBACK_SETTLED_BIOME_ID: BiomeId = 'open_plains';
 const FALLBACK_WILD_BIOME_ID: BiomeId = 'plain_deciduous_forest';
+const CLICK_PROMPT_INTERVAL_MS = 5000;
 const START_PROMPT_HEX_SCALE = 1.45;
 const START_PROMPT_HEX_PADDING = HEX_SIZE * (START_PROMPT_HEX_SCALE - 1);
 const HEX_EDGE_DIRECTIONS: AxialHex[] = [
@@ -2850,7 +2852,9 @@ function stopNewRiversAtGreatLakes(rivers: River[], previous: River[], regions: 
     // verified downstream receiver and is proposed from the dry bank.
     const path = river.vertexPath.slice(0, firstContact + 1);
     const sectors = createInitialRiverSectors(river.id, path, getRiverDownstreamFullness(river), {endReason:'lake'}, river.regionId);
-    return [{...river, vertexPath:path, sectors}];
+    // Original control points may refer to the discarded segment beyond the lake.
+    const { controlPoints: discarded, ...retained } = river;
+    return [{...retained, vertexPath:path, sectors}];
   });
 }
 
@@ -3055,14 +3059,19 @@ function prepareGreatLakeAttempt(
     basin.set(hexKey(next), next);
   }
 
+  // Edge cells can become islands if their missing shoreline can be built.
   const eligible = [...basin.keys()].filter(key => key !== anchorKey &&
-    getHexNeighbors(parseHexKey(key)).every(hex => basin.has(hexKey(hex))));
+    getHexNeighbors(parseHexKey(key)).every(hex => basin.has(hexKey(hex)) || canBuild(hex)));
   const islandShapes: AxialHex[][] = [];
-  let waterKeys = fitLakeWaterBudget(basin.keys(), [], anchorKey, target);
+  let lakeFootprint = new Set(basin.keys());
+  let waterKeys = fitLakeWaterBudget(lakeFootprint, [], anchorKey, target);
   for (const group of rollIslandGroups(eligible, rng)) {
     const shape = group.map(parseHexKey);
-    const fitted = fitLakeWaterBudget(basin.keys(), [...islandShapes.flat(), ...shape], anchorKey, target);
+    const proposedFootprint = new Set(lakeFootprint);
+    for (const hex of shape) for (const neighbor of getHexNeighbors(hex)) proposedFootprint.add(hexKey(neighbor));
+    const fitted = fitLakeWaterBudget(proposedFootprint, [...islandShapes.flat(), ...shape], anchorKey, target);
     if (!fitted) continue;
+    lakeFootprint = proposedFootprint;
     islandShapes.push(shape);
     waterKeys = fitted;
   }
@@ -10222,6 +10231,25 @@ export function App() {
     };
   }, [allRegionHexes, candidateHexes, metadataMap, hexTerrainByKey, visibleLandCandidates, seaFrontier.marine]);
 
+  // Depend on the candidate coordinates, not on the transient array identity.
+  const clickPromptCandidates = regions.length >= 1 && regions.length <= 2
+    ? visibleLandCandidates.map(hexKey).join(';')
+    : '';
+  const [clickPromptCandidateKey, setClickPromptCandidateKey] = useState<string>();
+  useEffect(() => {
+    const keys = clickPromptCandidates ? clickPromptCandidates.split(';') : [];
+    setClickPromptCandidateKey(keys[0]);
+    if (keys.length < 2) return;
+    let index = 0;
+    const interval = window.setInterval(() => {
+      index = (index + 1) % keys.length;
+      setClickPromptCandidateKey(keys[index]);
+    }, CLICK_PROMPT_INTERVAL_MS);
+    return () => window.clearInterval(interval);
+  }, [clickPromptCandidates]);
+  const clickPromptHex = positionedHexes.hexes.find(hex => hex.kind === 'candidate' &&
+    hex.key === (regions.length === 0 ? hexKey(START_HEX) : clickPromptCandidateKey));
+
   const lakeVertices = useMemo(() => getLakeVertices(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
   const lakeEdgeKeys = useMemo(() => getLakeEdgeKeys(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
   // Сегменты рек скрываются и над озёрами, и над морем (река заканчивается у берега).
@@ -14990,6 +15018,9 @@ export function App() {
     </div>:<button type="button" className="secondary" disabled={!smallLakeCanStart||documentBusy()} onClick={startSmallLake}>{language==='ru'?'Добавить малое озеро':'Add small lake'}</button>)}
   </OneMilePanel>;
   const mapMotionCanvasRef = useRef<HTMLCanvasElement>(null);
+  const clickPromptPosition = useMemo(() => clickPromptHex && (isMapRotated
+    ? rotateMapPoint(clickPromptHex.x, clickPromptHex.y, positionedHexes.height)
+    : clickPromptHex), [clickPromptHex, isMapRotated, positionedHexes.height]);
   const mapArtwork = useMemo(() => (<>
             <defs>
               <filter id="poi-white-outline" x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
@@ -15201,6 +15232,9 @@ export function App() {
             ) : null}
             <g className="emoji-layer">
               {renderDetails && <>
+              {!vttPlay && clickPromptPosition && <text x={clickPromptPosition.x} y={clickPromptPosition.y}
+                textAnchor="middle" dominantBaseline="central" className="click-prompt-label"
+                data-hex-key={clickPromptHex?.key} data-editor-only="candidate">Click Me!</text>}
               {positionedHexes.hexes.map((hex) => {
                 const meta = metadataMap.get(hex.key);
                 const id = coarseTerrain.get(hex.key);
@@ -15281,7 +15315,7 @@ export function App() {
             ) : null}
             <g className="top-hex-grid" transform={mapRotationTransform}><ColorHexGrid cells={positionedHexes.hexes.filter(hex => hex.kind !== 'candidate')} radius={HEX_SIZE} /></g>
   </>), [
-    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPreview, waterPoiByKey
+    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptHex, clickPromptPosition, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPlay, vttPreview, waterPoiByKey
   ]);
 
   useEffect(() => {

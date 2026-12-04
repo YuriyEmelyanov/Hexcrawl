@@ -182,8 +182,8 @@ test('failed regeneration restores replaced region, selection and full undo hist
 });
 
 test('Classic Great Lake owns six water cells at the starting hex and preserves one enclosed island on redo', () => {
-  const h = createGenerationHarness(281);
-  h.render().setSeedInput('281');
+  const h = createGenerationHarness(207);
+  h.render().setSeedInput('207');
   h.render().setGenCoastal('coast');
   h.render().setGenSizeCategory('locality');
   h.render().setGenBiome('great_lake');
@@ -223,6 +223,23 @@ test('Classic Great Lake owns six water cells at the starting hex and preserves 
 });
 
 
+test('Classic Great Lake can wrap an island at the edge of its initial basin', () => {
+  const h = createGenerationHarness(4);
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenBiome('great_lake');
+  h.render().generateAt({q:0,r:0});
+  const save = JSON.parse(JSON.stringify(h.render().createSaveData()));
+  const lake = save.map.terrainByHexKey['0,0'];
+  const island = {q:-2,r:0};
+  assert.ok(save.map.regions.some(region => region.hexes.some(hex => h.geometry.hexKey(hex) === '-2,0')));
+  assert.equal(save.map.terrainByHexKey['-2,0'], undefined);
+  assert.equal(Object.values(save.map.terrainByHexKey).filter(hex => hex.lakeId === lake.lakeId).length, 10);
+  for (const neighbor of h.geometry.getHexNeighbors(island)) {
+    assert.equal(save.map.terrainByHexKey[h.geometry.hexKey(neighbor)]?.lakeId, lake.lakeId);
+  }
+  h.geometry.assertHexcrawlSaveData(save);
+});
+
 test('Classic Great Lake can start with six water hexes and no land', () => {
   const h = createGenerationHarness(8);
   h.render().setSeedInput('8');
@@ -247,8 +264,8 @@ function basinVertices(h, map, terrainKind, lakeId) {
 }
 
 test('a new dry shore can feed the Great Lake without an outlet into unexplored land', () => {
-  const h = createGenerationHarness(36);
-  h.render().setSeedInput('36');
+  const h = createGenerationHarness(1);
+  h.render().setSeedInput('1');
   h.render().setGenSizeCategory('locality');
   h.render().setGenBiome('great_lake');
   h.render().generateAt({q:0,r:0});
@@ -338,12 +355,12 @@ test('Great Lake finds an outlet to a lower inland receiver with no pre-existing
 });
 
 test('Great Lake joins the sea when the next ordinary coast click builds a suitable tract', () => {
-  const h = createGenerationHarness(51);
+  const h = createGenerationHarness(65);
   const save = () => {
     const {savedAt, ...data} = h.render().createSaveData();
     return JSON.parse(JSON.stringify(data));
   };
-  h.render().setSeedInput('51');
+  h.render().setSeedInput('65');
   h.render().setGenSizeCategory('locality');
   h.render().setGenBiome('great_lake');
   h.render().generateAt({q:0,r:0});
@@ -369,8 +386,8 @@ test('Great Lake joins the sea when the next ordinary coast click builds a suita
 });
 
 test('Classic Great Lake can generate two separate islands within an upper-size water budget', () => {
-  const h = createGenerationHarness(7);
-  h.render().setSeedInput('7');
+  const h = createGenerationHarness(183);
+  h.render().setSeedInput('183');
   h.render().setGenSizeCategory('vast_land');
   h.render().setGenBiome('great_lake');
   h.render().generateAt({ q: 0, r: 0 });
