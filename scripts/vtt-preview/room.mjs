@@ -86,20 +86,43 @@ export function viewOf(cells, state, master) {
   };
 }
 
+export function confirmedTravelFor(state) {
+  const travel = state.confirmedTravel;
+  return travel && (travel.throughRevision ?? travel.revision) === state.revision ? travel : undefined;
+}
+
+export function nextPlaybackRevision(state, change) {
+  const {confirmedTravel: _previousTravel, ...settled} = state;
+  const travel = confirmedTravelFor(state);
+  const revision = state.revision + 1;
+  return {...settled, ...change, revision,
+    ...(travel && {confirmedTravel:{...travel, throughRevision:revision}})};
+}
+
 export function applyAction(cells, state, action, master) {
   const {kind, direction, revision} = action;
-  const {proposedRoute, ...stateWithoutRoute} = state;
+  const {proposedRoute, confirmedTravel: _previousTravel, ...stateWithoutRoute} = state;
+  if (kind === 'relocate-party') {
+    const {q, r} = action.position ?? {};
+    if (!master || revision !== state.revision ||
+        !Number.isSafeInteger(q) || !Number.isSafeInteger(r) || !cells.has(key({q, r}))) return null;
+    return {...stateWithoutRoute, position: {q, r}, revision: state.revision + 1, proposal: null};
+  }
   if (kind === 'propose' && isDirection(direction)) {
-    return {...stateWithoutRoute, revision: state.revision + 1, proposal: direction};
+    return nextPlaybackRevision(state, {proposal:direction, proposedRoute:undefined});
   }
   if (kind === 'propose-route' && revision === state.revision && isProposedRoute(action.route)) {
-    return {...state, revision: state.revision + 1, proposal: action.route[0], proposedRoute: [...action.route]};
+    return nextPlaybackRevision(state, {proposal:action.route[0], proposedRoute:[...action.route]});
   }
   if (!master || !['confirm', 'cancel'].includes(kind) || revision !== state.revision || state.proposal === null) {
     return null;
   }
-  if (kind === 'cancel') return {...stateWithoutRoute, revision: state.revision + 1, proposal: null};
-  const positions = routePositions(state.position, proposedRoute ?? [state.proposal]);
+  if (kind === 'cancel') return nextPlaybackRevision(state, {proposal:null, proposedRoute:undefined});
+  const steps = proposedRoute ?? [state.proposal];
+  const positions = routePositions(state.position, steps);
   if (!positions.every(position => cells.has(key(position)))) return null;
-  return {...stateWithoutRoute, position: positions.at(-1), revision: state.revision + 1, proposal: null};
+  const revisionAfter = state.revision + 1;
+  const confirmedTravel = steps.length > 1 ? {from:state.position, steps, revision:revisionAfter, throughRevision:revisionAfter} : undefined;
+  return {...stateWithoutRoute, position: positions.at(-1), revision: revisionAfter, proposal: null,
+    ...(confirmedTravel && {confirmedTravel})};
 }

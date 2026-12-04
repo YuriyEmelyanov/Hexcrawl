@@ -20,6 +20,10 @@ const progress = get('progress');
 const confirm = get('confirm');
 const cancel = get('cancel');
 const movement = get('movement');
+const relocate = get('relocate');
+const relocationPanel = get('relocation');
+const confirmRelocation = get('confirm-relocation');
+let relocation;
 const join = get('join');
 const rotateLink = get('rotate-link');
 const closeAccess = get('close-access');
@@ -357,6 +361,14 @@ function shape(name, attrs) {
   return element;
 }
 
+let masterTravelFrame;
+let confirmAvailableAt = 0;
+let confirmAvailabilityTimer;
+
+function previousTravelPlaying() {
+  return Boolean(masterTravelFrame) || performance.now() < confirmAvailableAt;
+}
+
 function draw(next) {
   const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
@@ -378,16 +390,37 @@ function draw(next) {
     rotateLink.textContent = accessOpen ? 'Сменить ссылку' : 'Создать новую ссылку';
     if (accessOpen) join.href = next.playerUrl ?? next.playerPath;
     else join.removeAttribute('href');
-    confirm.disabled = cancel.disabled = !connected || next.proposal === null;
+    cancel.disabled = !connected || next.proposal === null;
+    confirm.disabled = cancel.disabled || previousTravelPlaying();
+    relocate.disabled = !connected;
+    relocate.setAttribute('aria-pressed', String(relocation !== undefined));
+    relocationPanel.hidden = relocation === undefined;
+    confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision;
+    get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
+      : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
+      : 'Комната изменилась. Выберите гекс заново.';
   }
   setMoveEnabled(connected);
   if (resetCamera) camera = master ? wholeMapFrame() : undefined;
   drawCamera();
-  const {defs, layer} = drawRoomMap(next, {
+  const projected = master && connected && masterTravelFrame?.revision === next.confirmedTravel?.revision ? masterTravelFrame : undefined;
+  const frameFog = projected?.visibilityFrames?.[projected.step];
+  const visibility = frameFog ? {...next.visibility, ...frameFog} : undefined;
+  const fogView = visibility ? {...next,
+    currentKeys:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'current').map(k => k.slice(4)),
+    history:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'earlier').map(k => k.slice(4))
+  } : next;
+  const {defs, layer} = drawRoomMap(projected ? {...next, position:projected.position, proposal:null, proposedRoute:undefined} : next, {
     moving: movement.getAttribute('aria-pressed') === 'true',
     interactivePois: !master,
-    masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(next)} : undefined
+    masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(fogView)} : undefined
   });
+  if (projected) layer.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(projected.position));
+  if (master && relocation) {
+    const {x, y} = toPixel(relocation.position.q, relocation.position.r);
+    layer.append(shape('polygon', {points:hexPoints(x, y, HEX_SIZE - 2), fill:'none',
+      stroke:'#7dd3fc', 'stroke-width':'3', 'pointer-events':'none', 'data-relocation-target':key(relocation.position)}));
+  }
   map.replaceChildren(defs, layer);
 }
 
@@ -430,9 +463,67 @@ async function isRevoked(response) {
   return body?.revoked === true;
 }
 
+let guestPlayingTravel = false;
+
+async function playGuestTravel(response) {
+  if (guestPlayingTravel || !view || !connected) return false;
+  guestPlayingTravel = true;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = '';
+  let step = 0;
+  let revision;
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) return false;
+      pending += decoder.decode(value, {stream:true});
+      const lines = pending.split('\n');
+      pending = lines.pop();
+      for (const line of lines) {
+        const frame = JSON.parse(line);
+        if (frame.step !== step || !frame.view || revoked) return false;
+        if (!step) {
+          if (frame.view.revision <= view.revision || key(frame.view.position) !== key(view.position)) return false;
+          revision = frame.view.revision;
+        } else {
+          if (frame.view.revision < revision) return false;
+          revision = frame.view.revision;
+          const marker = map.querySelector('[data-party]');
+          if (marker) {
+            const {x, y} = toPixel(frame.view.position.q, frame.view.position.r);
+            marker.setAttribute('data-vtt-party-moving', '');
+            marker.setAttribute('cx', x);
+            marker.setAttribute('cy', y);
+            await new Promise(resolve => setTimeout(resolve, 270));
+          }
+        }
+        if (revoked || !connected) return false;
+        draw(frame.view);
+        map.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(frame.view.position));
+        if (frame.final) return true;
+        step++;
+      }
+    }
+  } finally {
+    guestPlayingTravel = false;
+    await reader.cancel().catch(() => {});
+  }
+}
+
 async function refresh() {
-  if (revoked) return;
-  let response = await fetch('/state', {headers});
+  if (revoked || guestPlayingTravel) return;
+  const pollingHeaders = !master && connected && view ? {...headers, 'x-vtt-travel-after':String(view.revision)} : headers;
+  let response = await fetch('/state', {headers:pollingHeaders});
+  if (!master && response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+    if (await playGuestTravel(response)) return;
+    response = await fetch('/state', {headers});
+    if (await isRevoked(response)) return showRevoked();
+    if (!response.ok) throw new Error('Travel interrupted');
+    const settled = await response.json();
+    if (settled.revision >= lastAppliedRevision && !revoked) draw(settled);
+    return;
+  }
   if (master && masterKey && !masterActivated && response.status === 404) {
     const activation = await fetch('/activate', {method: 'POST', headers});
     if (!activation.ok) throw new Error('Room unavailable');
@@ -445,13 +536,61 @@ async function refresh() {
   await applyRoomView(await response.json());
 }
 
+function playMasterTravel(previous, next) {
+  const travel = next.confirmedTravel;
+  if (previous && masterTravelFrame && travel?.revision === masterTravelFrame.revision) return;
+  masterTravelFrame = undefined;
+  if (!previous || !travel || previous.revision >= travel.revision ||
+      key(previous.position) !== key(travel.from) || travel.steps.length < 2) return;
+  const places = [travel.from, ...routePositions({position:travel.from, proposedRoute:travel.steps})];
+  const playback = {revision:travel.revision, step:0, position:places[0], visibilityFrames:travel.visibilityFrames};
+  masterTravelFrame = playback;
+  const active = () => connected && masterTravelFrame === playback && view?.confirmedTravel?.revision === playback.revision;
+  const advance = () => {
+    if (!active()) return;
+    const destination = places[playback.step + 1];
+    if (!destination) {
+      masterTravelFrame = undefined;
+      draw(view);
+      return;
+    }
+    const marker = map.querySelector('[data-party]');
+    if (marker) {
+      const {x, y} = toPixel(destination.q, destination.r);
+      marker.setAttribute('data-vtt-party-moving', '');
+      marker.setAttribute('cx', x);
+      marker.setAttribute('cy', y);
+    }
+    setTimeout(() => {
+      if (!active()) return;
+      playback.step++;
+      playback.position = destination;
+      draw(view);
+      setTimeout(advance, 40);
+    }, 270);
+  };
+  setTimeout(advance, 40);
+}
+
 async function applyRoomView(next) {
   if (revoked || next.revision < lastAppliedRevision) return;
   if (!connected || !view || next.revision > view.revision || (next.revision === view.revision && progress.dataset.error)) {
+    const previous = connected ? view : undefined;
     if (!master && !connected) commandError = '';
     connected = true;
     if (announceLiveResume) get('resume-notice').hidden = false;
     delete progress.dataset.error;
+    if (master) {
+      playMasterTravel(previous, next);
+      clearTimeout(confirmAvailabilityTimer);
+      const delay = next.confirmWaitMs ?? 0;
+      confirmAvailableAt = performance.now() + delay;
+      if (delay) {
+        confirmAvailabilityTimer = setTimeout(() => {
+          if (connected && view?.revision === next.revision) draw(view);
+        }, delay + 1);
+      }
+    }
     draw(next);
     if (master) {
       const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
@@ -495,12 +634,14 @@ function showRevoked() {
 }
 
 function updateProgress() {
-  progress.textContent = commandError || (pendingActions ? 'Отправка…' :
-    view?.proposal == null ? 'Ход не предложен' : 'Ход предложен');
+  const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
+  const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
+  progress.textContent = commandError || (pendingActions ? 'Отправка…'
+    : waitingForTravel ? 'Дождитесь завершения перемещения' : turnStatus);
 }
 
 async function action(kind, details = {}) {
-  if (revoked || !connected) return;
+  if (revoked || !connected || guestPlayingTravel) return;
   commandError = '';
   pendingActions++;
   updateProgress();
@@ -513,6 +654,7 @@ async function action(kind, details = {}) {
       const {view: updated} = await response.json();
       if (updated) await applyRoomView(updated);
       else await refresh();
+      return true;
     } else {
       commandError = response.status === 503 ? 'Не удалось сохранить состояние комнаты' : 'Действие не применено';
       await refresh();
@@ -526,7 +668,25 @@ async function action(kind, details = {}) {
   }
 }
 
+relocate.addEventListener('click', () => {
+  relocation = relocation === undefined ? null : undefined;
+  movement.setAttribute('aria-pressed', 'false');
+  if (view) draw(view);
+});
+get('cancel-relocation').addEventListener('click', () => {
+  relocation = undefined;
+  if (view) draw(view);
+});
+confirmRelocation.addEventListener('click', async () => {
+  if (!pendingActions && relocation && relocation.revision === view?.revision &&
+      await action('relocate-party', relocation)) {
+    relocation = undefined;
+    if (view) draw(view);
+  }
+});
+
 movement.addEventListener('click', () => {
+  relocation = undefined;
   movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
   if (view) draw(view);
 });
@@ -539,7 +699,22 @@ map.addEventListener('keydown', event => {
   }
 });
 map.addEventListener('click', event => {
-  if (!view || !connected || pendingActions) return;
+  if (!view || !connected || pendingActions || guestPlayingTravel) return;
+  if (master && relocation !== undefined) {
+    const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const target = view.cells.find(({q,r}) => {
+      const {x,y} = toPixel(q,r);
+      const dx = Math.abs(point.x-x), dy = Math.abs(point.y-y);
+      return dx <= getHexWidth(HEX_SIZE)/2 && dy <= HEX_SIZE-dx/Math.sqrt(3);
+    });
+    if (target) {
+      relocation = {position:{q:target.q,r:target.r}, revision:view.revision};
+      draw(view);
+    }
+    return;
+  }
   if (movement.getAttribute('aria-pressed') !== 'true') {
     const id = !master && event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
     if (id) openPersonalNote(id);
