@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T14:31:00Z",
+  "updated_at": "2026-12-04T14:32:53Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7224,7 +7224,7 @@
     {
       "task_id": "HX-BL-082",
       "title": "VTT · Игровая дата и время при старте",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX082-vtt-start-date-time.json"
@@ -7247,25 +7247,25 @@
         "Предложение для спецификации: сохранённые значения и выбранный режим восстанавливаются без повторной генерации. Для старых комнат без этих данных поля не заполняются автоматически."
       ],
       "approved_at": "2026-12-04T08:00:18.034Z",
-      "updated_at": "2026-12-04T13:29:08.422Z",
+      "updated_at": "2026-12-04T14:32:53Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
-      "ready_for_development": false,
-      "next_role": "business_analyst",
-      "next_step": "Подготовить чистовую спецификацию даты и времени VTT по TIME-START-Q01–Q04, все A.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-04-owner-answers-HX-BL-082-analyst.json",
+      "ready_for_development": true,
+      "next_role": "programmer",
+      "next_step": "В изолированной ветке согласовать код стартовой позиции PR №533 с актуальным main, повторить его сценарии, затем реализовать TIME-F1.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T143123Z-analyst-HX082-date-F1-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-082/TIME-START/round-001.json",
       "ui_preview_ref": "agent-work/previews/HX-BL-082-start-calendar-D1/index.html",
       "ui_preview_version": "D1",
-      "ui_preview_pending": false,
+      "ui_preview_pending": true,
       "ui_preview_owner": "business-analyst",
       "ui_preview_presented_at": "2026-12-04T09:19:50Z",
-      "execution_state": "owner_answers_received",
-      "last_result_ref": "agent-work/results/20261204T093257Z-analyst-reserve-HX082-activation-recovery.json",
+      "execution_state": "ready_for_integration_preparation",
+      "last_result_ref": "agent-work/results/20261204T143123Z-analyst-HX082-date-F1.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-082-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261204T120850Z-analyst-reserve-HX082-room-context.json",
       "latest_analyst_reserve": {
@@ -7276,7 +7276,10 @@
         "next_step": "После TIME-START-Q01–Q04 аналитик включит пригодный текст R3 в чистовую спецификацию; для HX-BL-083 отдельно ожидаются WX-Q01–Q02."
       },
       "open_question_ids": [],
-      "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json"
+      "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "final_spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-F1.md",
+      "spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-F1.md",
+      "spec_version": "F1"
     },
     {
       "task_id": "HX-BL-083",
