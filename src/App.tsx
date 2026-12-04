@@ -3285,9 +3285,21 @@ function connectGreatLakeShore(map: LakeShoreMap, bank: Region, lakeId: number):
   const physical = buildManualRiverGeometryContext(map);
   const {geometry} = physical;
   const lake = `lake:${lakeId}`;
-  const lakeHeight = Math.min(bank.heightLevel, ...map.regions.filter(region =>
-    region.hexes.some(hex => terrain.get(hexKey(hex))?.lakeId === lakeId)
-  ).map(region => region.heightLevel));
+  const lakeHeights = new Map<string, number>();
+  for (const region of map.regions) {
+    for (const hex of region.hexes) {
+      const cell = terrain.get(hexKey(hex));
+      if (cell?.terrainOverride !== 'lake' || cell.lakeId === undefined) continue;
+      const id = `lake:${cell.lakeId}`;
+      lakeHeights.set(id, Math.min(region.heightLevel, lakeHeights.get(id) ?? region.heightLevel));
+    }
+  }
+  const lakeHeight = lakeHeights.get(lake) ?? bank.heightLevel;
+  const isDownstreamWater = (key: string) => {
+    if (geometry.seaVertices.has(key)) return true;
+    const receiver = geometry.lakeByVertex.get(key);
+    return receiver !== undefined && receiver !== lake && (lakeHeights.get(receiver) ?? bank.heightLevel) < bank.heightLevel;
+  };
   const graph = buildRiverGraphForRegion(dry, dry);
   const shore = [...graph.nodes.values()].filter(vertex => geometry.lakeByVertex.get(vertex.key) === lake);
   if (!shore.length) return untouched;
@@ -3358,14 +3370,7 @@ function connectGreatLakeShore(map: LakeShoreMap, bank: Region, lakeId: number):
       const endpoint = river.vertexPath[incoming ? river.vertexPath.length - 1 : 0];
       const node = graph.nodes.get(endpoint.key);
       if (!node || inWater(node.key) || !geometry.openVertices.has(node.key)) continue;
-      if (!incoming) {
-        const downstream = river.vertexPath[river.vertexPath.length - 1];
-        const lowerSea = geometry.seaVertices.has(downstream.key);
-        const downstreamOwner = river.sectors[river.sectors.length - 1]?.assignedRegionId ?? river.regionId;
-        const lowerLake = geometry.lakeByVertex.has(downstream.key) &&
-          (geometry.heights.get(downstreamOwner) ?? bank.heightLevel) < bank.heightLevel;
-        if (!lowerSea && !lowerLake) continue;
-      }
+      if (!incoming && !isDownstreamWater(river.vertexPath[river.vertexPath.length - 1].key)) continue;
       for (const port of freeShore) {
         if (!incoming && !upstream(port, node)) continue;
         const segment = incoming ? pathBetween(node, port, occupied) : pathBetween(port, node, occupied);
@@ -3377,7 +3382,7 @@ function connectGreatLakeShore(map: LakeShoreMap, bank: Region, lakeId: number):
 
     const alternatives = [...graph.nodes.values()].filter(vertex => incoming
       ? !occupied.has(vertex.key) && !inWater(vertex.key)
-      : geometry.seaVertices.has(vertex.key) && !occupied.has(vertex.key));
+      : isDownstreamWater(vertex.key) && !occupied.has(vertex.key));
     const ordered = alternatives.sort((a, b) => {
       const x = getRiverSlopeProjection(a, bank.riverSlope) ?? 0;
       const y = getRiverSlopeProjection(b, bank.riverSlope) ?? 0;
@@ -3393,8 +3398,20 @@ function connectGreatLakeShore(map: LakeShoreMap, bank: Region, lakeId: number):
     }
   };
 
-  connect(true);
+  // A usable downstream receiver is narrower than the choice of feeder.
+  // Reserve its route first, then reconsider it if a new inlet supplies it.
   connect(false);
+  const withOutlet = connected;
+  connect(true);
+  if (connected !== withOutlet && !hasPort(false)) connect(false);
+  return connected;
+}
+
+function connectGreatLakesAlongBank(map: LakeShoreMap, bank: Region) {
+  let connected = {rivers:map.rivers, nextRiverId:map.nextRiverId};
+  for (const lakeId of greatLakeIds(map.regions, map.hexTerrainByKey)) {
+    connected = connectGreatLakeShore({...map, ...connected}, bank, lakeId);
+  }
   return connected;
 }
 
@@ -14628,7 +14645,11 @@ export function App() {
         return;
       }
     }
-    const allocatedTractRivers=reserveGeneratedRiverIds(rivers,completed.rivers,nextRiverId);
+    let allocatedTractRivers = reserveGeneratedRiverIds(rivers, completed.rivers, nextRiverId);
+    if (options.mode !== 'mythic') {
+      allocatedTractRivers = connectGreatLakesAlongBank({regions:finalRegions, hexTerrainByKey:completed.terrain,
+        roads, crossings, obstacles, riverFeatures:riverFeatureOverrides, ...allocatedTractRivers}, tractRegion);
+    }
     riversAfterTractGeneration = allocatedTractRivers.rivers;
     finalHexTerrainByKey.clear();
     for (const [key, value] of completed.terrain) finalHexTerrainByKey.set(key, value);
@@ -15407,10 +15428,8 @@ export function App() {
       let allocatedRegionRivers=reserveGeneratedRiverIds(rivers,riversWithDeltas,nextRiverId);
       if (options.mode !== 'mythic') {
         const finalRegions = [...regions, finalRegionAfterLandPockets];
-        for (const lakeId of greatLakeIds(regions, finalHexTerrainByKey)) {
-          allocatedRegionRivers = connectGreatLakeShore({regions:finalRegions, hexTerrainByKey:finalHexTerrainByKey,
-            roads, crossings, obstacles, riverFeatures:riverFeatureOverrides, ...allocatedRegionRivers}, finalRegionAfterLandPockets, lakeId);
-        }
+        allocatedRegionRivers = connectGreatLakesAlongBank({regions:finalRegions, hexTerrainByKey:finalHexTerrainByKey,
+          roads, crossings, obstacles, riverFeatures:riverFeatureOverrides, ...allocatedRegionRivers}, finalRegionAfterLandPockets);
       }
       riversWithDeltas=allocatedRegionRivers.rivers;
       nextHexTerrainByKeyPreview.clear();

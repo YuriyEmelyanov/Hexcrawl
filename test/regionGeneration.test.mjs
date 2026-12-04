@@ -308,6 +308,66 @@ test('a Great Lake on an existing bank can receive a tributary and drain separat
   assert.deepEqual(snapshot(), accepted);
 });
 
+test('Great Lake finds an outlet to a lower inland receiver with no pre-existing river', () => {
+  const h = createGenerationHarness(36);
+  h.render().addFallbackTractToMap({q:2,r:0});
+  const before = h.render().captureDocument().map;
+  const bankHexes = [1,2,3].flatMap(q => [-1,0,1].map(r => ({q,r})));
+  const receiverHexes = [-2,-1,0,1].map(r => ({q:4,r}));
+  const bank = {...before.regions[0], hexes:bankHexes, targetSize:9, finalSize:9,
+    heightLevel:2, generationMode:'classic', pointsOfInterest:[], pointOfInterestKinds:{}, riverSlope:undefined};
+  const receiver = {...bank, id:2, hexes:receiverHexes, targetSize:4, finalSize:4,
+    heightLevel:1, anchorHex:receiverHexes[1], centerHex:receiverHexes[1], suppressCentralPoi:true};
+  const terrain = new Map(receiverHexes.map(hex => [h.geometry.hexKey(hex), {terrainOverride:'lake', lakeId:1}]));
+  h.render().restoreSnapshot({...before, regions:[bank,receiver], nextLakeId:2, hexTerrainByKey:terrain,
+    candidateHexes:h.geometry.getCandidateHexes([...bankHexes,...receiverHexes])});
+  h.geometry.assertHexcrawlSaveData(JSON.parse(JSON.stringify(h.render().createSaveData())));
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenBiome('great_lake');
+  h.render().generateAt({q:0,r:0});
+
+  const save = JSON.parse(JSON.stringify(h.render().createSaveData()));
+  const upper = basinVertices(h, save.map, 'lake', 2);
+  const lower = basinVertices(h, save.map, 'lake', 1);
+  const outlets = save.map.rivers.filter(river => upper.has(river.vertexPath[0].key));
+  assert.equal(outlets.length, 1);
+  assert.ok(lower.has(outlets[0].vertexPath.at(-1).key));
+  assert.ok(outlets[0].vertexPath.slice(1).every(vertex => !upper.has(vertex.key)));
+  assert.ok(save.map.rivers.some(river => !upper.has(river.vertexPath[0].key) && upper.has(river.vertexPath.at(-1).key)));
+  h.geometry.assertHexcrawlSaveData(save);
+});
+
+test('Great Lake joins the sea when the next ordinary coast click builds a suitable tract', () => {
+  const h = createGenerationHarness(51);
+  const save = () => {
+    const {savedAt, ...data} = h.render().createSaveData();
+    return JSON.parse(JSON.stringify(data));
+  };
+  h.render().setSeedInput('51');
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenBiome('great_lake');
+  h.render().generateAt({q:0,r:0});
+  h.render().setGenBiome('auto');
+  h.render().setGenCoastal('coast');
+  h.render().setGenSizeCategory('small_region');
+  const before = save();
+  h.render().generateAt({q:0,r:1});
+  const accepted = save();
+  assert.equal(accepted.map.regions.length, 2);
+  assert.equal(accepted.map.regions[1].isTract, true);
+  const lake = basinVertices(h, accepted.map, 'lake', 1);
+  const sea = basinVertices(h, accepted.map, 'sea');
+  const outlets = accepted.map.rivers.filter(river => lake.has(river.vertexPath[0].key));
+  assert.equal(outlets.length, 1);
+  assert.ok(sea.has(outlets[0].vertexPath.at(-1).key));
+  assert.ok(accepted.map.rivers.some(river => !lake.has(river.vertexPath[0].key) && lake.has(river.vertexPath.at(-1).key)));
+  h.geometry.assertHexcrawlSaveData(accepted);
+  h.render().undoMap();
+  assert.deepEqual(save(), before);
+  h.render().redoMap();
+  assert.deepEqual(save(), accepted);
+});
+
 test('Classic Great Lake can generate two separate islands within an upper-size water budget', () => {
   const h = createGenerationHarness(7);
   h.render().setSeedInput('7');
