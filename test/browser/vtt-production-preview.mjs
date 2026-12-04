@@ -1408,7 +1408,8 @@ try {
   await editor.bringToFront();
   const cancellation = editor.waitForResponse(response =>
     new URL(response.url()).pathname === '/open' && response.request().method() === 'DELETE');
-  await clickVttEntry(editor, editor.getByRole('button', {name: /^(Новая игра|New game)$/}));
+  // Keep the launch in flight until the import supersedes it.
+  await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
   try {
     const reply = await serverReply;
     assert.equal(reply.status, 200, reply.error?.message);
