@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "verified_at": {},
+  "reviewer_run_id": "20261204T115620Z-reviewer-HX070-HX071-score-9542f87",
+  "independent_reviewer": "review_public_529",
+  "status": "verified",
+  "pr": 529,
+  "covered_pr": 530,
+  "covered_pr_status": "closed_after_content_ship_through_529",
+  "main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "main_parents": [
+    "33200307dc420073663916f02db59dd684916fb8",
+    "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52"
+  ],
+  "accepted_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+  "accepted_tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
+  "main_tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
+  "sites_source_sha": "6d143ef8df9febd8a32dded9ee6e42ad61cda98e",
+  "sites_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_0b8aa7f7ab608191a1692d0954f0b2b8",
+  "sites_version_number": 9,
+  "deployment_id": "appgdep_6b12a9ec89c481919cd4f32da7638ef1",
+  "production": "https://app.hexcrawl.ru",
+  "live_checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "accepted_assets_referenced": true
+    },
+    {
+      "path": "/assets/index-zyP_HJmt.js",
+      "status": 200,
+      "sha256": "fb5d628c1de11ae8da3fe05caff35e26bc3722393820e5ea2df34e13c2cde798",
+      "matches_accepted": true
+    },
+    {
+      "path": "/assets/index-BQhMCFwm.css",
+      "status": 200,
+      "sha256": "43d7209269687d7f34b759d5ea5e058ca90b82dc2cdee62c0f2293a97cb145cf",
+      "matches_accepted": true
+    },
+    {
+      "path": "/master",
+      "status": 200
+    },
+    {
+      "path": "/state",
+      "status": 404,
+      "without_room": true
+    }
+  ],
+  "sites_source_tree_difference": [
+    ".openai/hosting.json"
+  ],
+  "deployment_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511",
+  "limitations": [
+    "Cloudflare добавляет служебный скрипт в HTML. Проверены ссылки и полные хеши выдаваемых JS/CSS.",
+    "Проверка сайта выполнена в режиме чтения без записи в игровые комнаты."
+  ],
+  "history_pre_update": {
+    "blob_sha": "a9987279c93bf1179e819b351108055c1a9006c8",
+    "prior_record_count": 164,
+    "duplicate_count": 0,
+    "idempotency_keys": [
+      "HX-BL-070|9542f87b347a7d042b201cb949ce980a4bb8be9d|1.3-rc8|S02-C04",
+      "HX-BL-071|9542f87b347a7d042b201cb949ce980a4bb8be9d|1.3-rc8|S02-C04"
+    ]
+  }
+}
