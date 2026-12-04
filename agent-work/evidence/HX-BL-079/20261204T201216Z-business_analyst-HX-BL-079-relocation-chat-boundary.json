@@ -1,0 +1,22 @@
+{
+  "task_id": "HX-BL-079",
+  "revision": "R9",
+  "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "accepted_movement_release": "agent-work/evidence/HX-BL-081/20261204T193457Z-reviewer-HX-BL-081/release-verification.json",
+  "source_map": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/test/fixtures/classic-six-regions-seed42.json",
+  "source_test": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/test/vttPartyPlacement.test.mjs#L45-L68",
+  "source_action": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/scripts/vtt-preview/room.mjs#L101-L112",
+  "known_map": {
+    "start": "0,1",
+    "destination": "4,-2",
+    "skipped_lake": "2,-1",
+    "next_adjacent_west": "3,-2"
+  },
+  "actual_map_behaviour": "Reviewed PR533 relocation has no ordinary route replay. In both modes the skipped lake remains hidden. Direct relocation clears a pending offer.",
+  "future_chat_checks": [
+    "CHAT-AC06C",
+    "CHAT-AC06D"
+  ],
+  "independent_of_unresolved_transport": "Acceptance design only; no runtime chat verification",
+  "release_score_status": "unchanged"
+}
