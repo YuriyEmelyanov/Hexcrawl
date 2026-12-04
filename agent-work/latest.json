@@ -29,7 +29,7 @@
   "run_id": "20261204T210610Z-business_analyst-HX-BL-063",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "in_progress",
+  "status": "reserve_draft_updated",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "business_analyst",
-  "next_role": "owner",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-063",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Личная приёмка PR №532 на общем приватном стенде. Затем программист подготовит для стенда PR №534.",
+  "next_step": "Проверить перегенерацию Великого озера в PR №532 на 215c66c после Check: озеро остаётся озером, повторный бросок работает, Undo/Redo восстанавливают оба состояния. После независимой проверки обновить общий приватный стенд.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -156,19 +156,21 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "awaiting_private_stand_destination",
+  "last_completed_stage": "Резерв R2: соответствие легенды режиму отображения биомов и водных точек",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "33200307dc420073663916f02db59dd684916fb8",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T20:13:42Z",
       "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "checked_at": "2026-12-04 21:03:52 UTC",
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T20:14:26Z",
+      "checked_at": "2026-12-04 21:06:59 UTC",
       "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
       "status": "checked"
     },
     "restored": false,
@@ -769,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-04T21:06:10Z",
+  "updated_at": "2026-12-04T21:06:59Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -2061,7 +2063,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-070",
+  "last_completed_stage_task_id": "HX-BL-063",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -5936,7 +5938,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
+  "result_ref": "agent-work/results/20261204T210610Z-business_analyst-HX-BL-063.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -6740,7 +6742,7 @@
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
   "role": "reviewer",
-  "latest_result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX080-crows-stages.json",
+  "latest_result_ref": "agent-work/results/20261204T210610Z-business_analyst-HX-BL-063.json",
   "checks": {
     "exact_ci": {
       "run_id": 46821901906,
@@ -7322,7 +7324,7 @@
   "current_role_result": "Правильная запись в Рег.ру подтверждена по скриншоту. Новый CNAME виден в публичном DNS одновременно со старым. Sites ожидает TLS, браузер пока загрузил прежнюю сборку GitHub Pages.",
   "current_stage_score_assessment_status": "preliminary_unpublished",
   "ui_actual_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg",
-  "execution_running": true,
+  "execution_running": false,
   "latest_PR495_release": {
     "run_id": "2026-11-09T0539-programmer-release-PR495",
     "status": "published_verified_score_completed",
@@ -7780,7 +7782,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T200821Z-programmer-HX-BL-068-owner.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-04-PR532-great-lake-regeneration-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -8452,7 +8454,7 @@
   },
   "current_role_completed": true,
   "previous_approved_local_head_sha": "3e00851a9247d35e535b4439e35f64b30f5b1dc8",
-  "last_completed_run_id": "20261203T190148Z-analyst-reserve-HX080-crows-stages",
+  "last_completed_run_id": "20261204T210610Z-business_analyst-HX-BL-063",
   "storage_verification": {
     "materials_commit_sha": "c87d02f7fd7fe7c5ed3117bb790cbf40ecd91ae0",
     "result_readback": true,
@@ -13616,10 +13618,10 @@
   },
   "next_ready_work": {
     "task_id": "HX-BL-068",
-    "role": "owner",
+    "role": "reviewer",
     "pr": 532,
-    "handoff_ref": "agent-work/handoffs/20261204T200821Z-programmer-HX-BL-068-owner.json",
-    "step": "Личная приёмка PR №532 на общем приватном стенде. Затем программист подготовит для стенда PR №534."
+    "handoff_ref": "agent-work/handoffs/2026-12-04-PR532-great-lake-regeneration-reviewer.json",
+    "step": "Проверить перегенерацию Великого озера в PR №532 на 215c66c после Check: озеро остаётся озером, повторный бросок работает, Undo/Redo восстанавливают оба состояния. После независимой проверки обновить общий приватный стенд."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16440,7 +16442,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T210610Z-business_analyst-HX-BL-063",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19381,24 +19383,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-063",
-    "role": "business_analyst",
-    "stage": "Резерв R2: соответствие легенды режиму отображения биомов и водных точек",
-    "scope": "Резерв R2: соответствие легенды режиму отображения биомов и водных точек",
-    "run_id": "20261204T210610Z-business_analyst-HX-BL-063",
-    "claim_ref": "agent-work/claims/20261204T210610Z-business_analyst-HX-BL-063.json",
-    "branch": "agent-operations",
-    "base_sha": "c4e938bee089955d3b3dcfbbcf57a15f8ad8a9a2",
-    "acquired_at": "2026-12-04T21:06:10Z",
-    "heartbeat_at": "2026-12-04T21:06:10Z",
-    "launch_started_at": "2026-12-04T21:03:42Z",
-    "generation": 3081,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "source_main_sha": "e11740559e1e635791d579fe38bce22ec0636553"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -23675,7 +23660,11 @@
     "verification_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json",
     "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780"
   },
-  "last_reserve_result": "agent-work/results/20261204T130406Z-analyst-reserve-HX065-delta-route.json",
+  "last_reserve_result": {
+    "task_id": "HX-BL-063",
+    "spec_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
+    "revision": "R2"
+  },
   "latest_PR525_publication": {
     "pr": 525,
     "accepted_sha": "5187c1a14c4710eb25af413bc5ccb0624f9b5aa7",
