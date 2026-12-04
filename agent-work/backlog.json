@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T17:30:10Z",
+  "updated_at": "2026-12-04T17:40:07Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7200,19 +7200,19 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T17:30:10Z",
+      "updated_at": "2026-12-04T17:40:07Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "programmer",
-      "next_step": "Обновить существующий общий приватный стенд PR №533 до c38c65d. Проверить доступ только владельцу, совпадение пакета, запуск карты без отряда, старт на суше, перенос на воду и движение 0,1 → 1,1 → 1,0 у двух гостей. Передать владельцу ссылку и короткий сценарий личной приёмки.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T172649Z-reviewer-HX-BL-081-programmer.json",
+      "next_role": "owner",
+      "next_step": "Ждём личную приёмку PR №533 на общем приватном стенде, версия 6, c38c65d: открыть гекскроул до постановки, выбрать старт, проверить перенос и маршрут из двух шагов.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T173409Z-programmer-HX-BL-081-owner.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T172649Z-reviewer-HX-BL-081.json",
+      "last_result_ref": "agent-work/results/20261204T173409Z-programmer-HX-BL-081.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json",
         "agent-work/decisions/owner-2026-12-04-HX081-start-inside-hexcrawl.json"
@@ -7228,20 +7228,20 @@
       "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
       "review_findings": [],
       "review_result_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
-      "execution_state": "private_stand_update_pending",
+      "execution_state": "awaiting_owner_private_acceptance",
       "accepted_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
-      "owner_private_acceptance": "updated_head_pending_stand",
+      "owner_private_acceptance": "awaiting_owner_test",
       "private_acceptance_site": {
         "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
         "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_7eb5a929aa20819188df3bb50e023185",
-        "version_number": 5,
-        "deployment_id": "appgdep_6b12c22d917081918b8aa7c6b480a76d",
-        "site_source_commit": "90dd519a590e8eec0843fa670d753e0da962bdd6",
+        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_608a09bbd9448191b9fd08f740599cf3",
+        "version_number": 6,
+        "deployment_id": "appgdep_6b12fa52a184819185c0c05dd2adf62d",
+        "site_source_commit": "7b6569792e82f700f3e4470aeb64e10e19e779cd",
         "status": "succeeded",
         "access": "owner-only"
       },
-      "private_acceptance_evidence_ref": "agent-work/evidence/HX-BL-081/pr533-private-stand-ece29a0.json",
+      "private_acceptance_evidence_ref": "agent-work/evidence/HX-BL-081/pr533-private-stand-c38c65d.json",
       "private_stand_owner_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json",
       "review_ready": false,
       "implementation_completed": true,
@@ -7252,7 +7252,8 @@
       "checkpoint_ci_run_id": 47384224420,
       "checkpoint_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
       "checkpoint_evidence_ref": "agent-work/evidence/HX-BL-081/c38c65d/playback.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/score-assessment.json"
+      "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/score-assessment.json",
+      "private_acceptance_head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474"
     },
     {
       "task_id": "HX-BL-082",
