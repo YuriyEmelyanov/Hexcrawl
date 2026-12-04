@@ -29,7 +29,7 @@
   "run_id": "20261204T181012Z-reviewer-HX-BL-083",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "reserve_draft_updated",
+  "status": "accepted_exact_sha",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "owner",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-083",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261204T180848Z-business_analyst-HX-BL-079.json",
+  "result_path": "agent-work/results/20261204T181012Z-reviewer-HX-BL-083.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Продолжить проверку чата после подтверждения поддерживаемого на Sites комнатного координатора с хранением только в памяти и отдельной приватной среды для прогона. При наличии варианта проверить три клиента и догрузку; до этого независимый этап HX-BL-081.",
+  "next_step": "Показать PR №535, SHA 8bcc520, на общем приватном стенде после PR №533 и ранее поставленных в очередь PR №532 и №534. На Classic seed 42 выбрать дождь, проверить вид игрока, бросить другой исход и выключить погоду.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-04T18:08:47Z",
+      "checked_at": "2026-12-04T18:10:11Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-04T18:09:38Z",
+      "checked_at": "2026-12-04T18:13:05Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -2406,23 +2406,23 @@
   "review_ready": false,
   "current_stage_ui_status": "actual_map_and_png_shown",
   "completed_claim": {
-    "task_id": "HX-BL-079",
-    "role": "business_analyst",
-    "scope": "Reserve: preserve one chat movement entry when a confirmed route is replayed across later room updates",
+    "task_id": "HX-BL-083",
+    "role": "reviewer",
+    "scope": "Independently recheck exact corrected package after successful Check",
     "branch": "agent-operations",
-    "base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
-    "run_id": "20261204T180848Z-business_analyst-HX-BL-079",
-    "claim_ref": "agent-work/claims/20261204T180848Z-business_analyst-HX-BL-079.json",
-    "generation": 3003,
+    "base_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
+    "run_id": "20261204T181012Z-reviewer-HX-BL-083",
+    "claim_ref": "agent-work/claims/20261204T181012Z-reviewer-HX-BL-083.json",
+    "generation": 3005,
     "status": "completed_released",
     "execution_running": false,
     "programmer_slot": false,
     "launch_started_at": "2026-12-04T17:31:48Z",
-    "acquired_at": "2026-12-04T18:08:48Z",
-    "heartbeat_at": "2026-12-04T18:08:48Z",
-    "result_ref": "agent-work/results/20261204T180848Z-business_analyst-HX-BL-079.json",
-    "result_commit": "88a62b5c8a133be53eb58dee5eeb62df526d41ea",
-    "released_at": "2026-12-04T18:09:41Z",
+    "acquired_at": "2026-12-04T18:10:12Z",
+    "heartbeat_at": "2026-12-04T18:10:12Z",
+    "result_ref": "agent-work/results/20261204T181012Z-reviewer-HX-BL-083.json",
+    "result_commit": "2cd8500f06db6a8dc43984803a76920b10b3760e",
+    "released_at": "2026-12-04T18:13:07Z",
     "no_writing_processes_running": true
   },
   "evidence_commit_sha": "7d4403ff4da7b5c7201ba572f96b8469a3893562",
@@ -5263,7 +5263,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Independently recheck exact corrected package after successful Check",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5930,7 +5930,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261204T180848Z-business_analyst-HX-BL-079.json",
+  "result_ref": "agent-work/results/20261204T181012Z-reviewer-HX-BL-083.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7774,7 +7774,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261204T055719Z-programmer-HX079-chat-transport-probe-blocked.json",
+  "next_handoff_ref": "agent-work/handoffs/20261204T181012Z-reviewer-HX-BL-083-shared-stand.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13460,7 +13460,7 @@
     "score_update_status": "completed",
     "score_update_result_ref": "agent-work/results/2026-11-16T0004-strategist-score-PR503.json"
   },
-  "result_commit": "88a62b5c8a133be53eb58dee5eeb62df526d41ea",
+  "result_commit": "2cd8500f06db6a8dc43984803a76920b10b3760e",
   "score_update_pending": false,
   "latest_automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -13609,12 +13609,18 @@
     "handoff_ref": "agent-work/handoffs/2026-11-16-manual-interviewer-biomes-Q02-closure-1794807826291-analyst.json"
   },
   "next_ready_work": {
-    "task_id": "HX-BL-083",
+    "task_id": "HX-BL-082",
     "role": "reviewer",
-    "head_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
-    "stage": "recheck_after_successful_check",
-    "check_status": "completed",
-    "handoff_ref": "agent-work/handoffs/20261204T175343Z-programmer-HX-BL-083-reviewer.json"
+    "pr": 536,
+    "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+    "stage": "recheck_after_full_ci",
+    "check_run_id": 47392929736,
+    "check_status": "in_progress",
+    "reason": "reviewer_minimum_remaining_time_not_met",
+    "checked_at": "2026-12-04T18:13:04Z",
+    "available_remaining_seconds": 1124,
+    "required_remaining_seconds_exclusive": 1200,
+    "handoff_ref": "agent-work/handoffs/20261204T175702Z-programmer-HX-BL-082-reviewer.json"
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16435,7 +16441,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261204T181012Z-reviewer-HX-BL-083",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19376,22 +19382,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-083",
-    "role": "reviewer",
-    "scope": "Independently recheck exact corrected package after successful Check",
-    "branch": "agent-operations",
-    "base_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
-    "run_id": "20261204T181012Z-reviewer-HX-BL-083",
-    "claim_ref": "agent-work/claims/20261204T181012Z-reviewer-HX-BL-083.json",
-    "generation": 3005,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "launch_started_at": "2026-12-04T17:31:48Z",
-    "acquired_at": "2026-12-04T18:10:12Z",
-    "heartbeat_at": "2026-12-04T18:10:12Z"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -20961,7 +20952,7 @@
     "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-signin-6fbec19/hx04-setup.jpg"
   },
   "claim_generation": 2814,
-  "claim_status": "active",
+  "claim_status": "completed",
   "execution_registry_revision": 1337,
   "sites_review_status": {
     "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
