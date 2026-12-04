@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-002613-foundry-august-comments",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — комментарии августа 2026",
+  "base_sha": "cbf8815e3c46734786e3cff1c05ace2274d1d1ab",
+  "launch_started_at": "2026-12-04T00:26:13.146895Z",
+  "recorded_at": "2026-12-04T01:05:02Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 530 (invalid JSON response)",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-002613-foundry-august-comments-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-002613-foundry-august-comments.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 4402,
+      "new_ids": 4402,
+      "open_epochs": [
+        {
+          "from_epoch": 1785585600,
+          "to_epoch_exclusive": 1785596400
+        },
+        {
+          "from_epoch": 1785596400,
+          "to_epoch_exclusive": 1785607200
+        },
+        {
+          "from_epoch": 1785607200,
+          "to_epoch_exclusive": 1785618000
+        },
+        {
+          "from_epoch": 1785618000,
+          "to_epoch_exclusive": 1785628800
+        },
+        {
+          "from_epoch": 1785877200,
+          "to_epoch_exclusive": 1785882600
+        },
+        {
+          "from_epoch": 1785882600,
+          "to_epoch_exclusive": 1785888000
+        },
+        {
+          "from_epoch": 1785942000,
+          "to_epoch_exclusive": 1785947400
+        },
+        {
+          "from_epoch": 1785947400,
+          "to_epoch_exclusive": 1785952800
+        },
+        {
+          "from_epoch": 1785996000,
+          "to_epoch_exclusive": 1786001400
+        },
+        {
+          "from_epoch": 1786001400,
+          "to_epoch_exclusive": 1786006800
+        },
+        {
+          "from_epoch": 1787151600,
+          "to_epoch_exclusive": 1787157000
+        },
+        {
+          "from_epoch": 1787157000,
+          "to_epoch_exclusive": 1787162400
+        },
+        {
+          "from_epoch": 1787443200,
+          "to_epoch_exclusive": 1787454000
+        },
+        {
+          "from_epoch": 1787464800,
+          "to_epoch_exclusive": 1787475600
+        },
+        {
+          "from_epoch": 1787572800,
+          "to_epoch_exclusive": 1787583600
+        },
+        {
+          "from_epoch": 1787594400,
+          "to_epoch_exclusive": 1787605200
+        },
+        {
+          "from_epoch": 1787875200,
+          "to_epoch_exclusive": 1787886000
+        },
+        {
+          "from_epoch": 1787886000,
+          "to_epoch_exclusive": 1787896800
+        },
+        {
+          "from_epoch": 1787896800,
+          "to_epoch_exclusive": 1787907600
+        },
+        {
+          "from_epoch": 1787961600,
+          "to_epoch_exclusive": 1787972400
+        },
+        {
+          "from_epoch": 1787983200,
+          "to_epoch_exclusive": 1787994000
+        },
+        {
+          "from_epoch": 1788112800,
+          "to_epoch_exclusive": 1788123600
+        },
+        {
+          "from_epoch": 1788123600,
+          "to_epoch_exclusive": 1788134400
+        },
+        {
+          "from_epoch": 1788156000,
+          "to_epoch_exclusive": 1788166800
+        },
+        {
+          "from_epoch": 1788166800,
+          "to_epoch_exclusive": 1788177600
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 232,
+    "annual_confirmed": 232,
+    "annual_delta": 0,
+    "annual_tools": 68,
+    "annual_conditional": 240,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 311,
+    "rows_added": 1,
+    "tool_changes": []
+  },
+  "covered": 792,
+  "total": 888,
+  "next": "August FoundryVTT comments: confirmed the monthly tail; retry only the exact UTC gaps. First take the short January r/DungeonMasters comment gaps while the archive responds, ahead of the much larger new September r/FoundryVTT comment pass.",
+  "needs_owner_action": false
+}
