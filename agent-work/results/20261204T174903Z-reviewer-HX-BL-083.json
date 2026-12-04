@@ -1,0 +1,46 @@
+{
+  "status": "revision_required",
+  "summary": "Hosted Check and core weather behavior passed. Independent review found loss of confirmed weather in both browser snapshots used when reopening during a pending room map edit.",
+  "pr": 535,
+  "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "issue": {
+    "id": "WX-R03-CACHE",
+    "severity": "blocking",
+    "paths": [
+      "src/App.tsx:12408-12409",
+      "src/App.tsx:12554-12561",
+      "src/App.tsx:13070-13071"
+    ],
+    "expected": "Both cached baseline and recovered authoritative room snapshot retain the last confirmed weather. Offline mode disables commands and shows the retained weather.",
+    "actual": "The pending map edit baseline and the recovery callback rebuild the snapshot without weather. The confirmed-cache revision gate then skips a normal same-revision refresh. Offline reopen can look as if weather was never set even though the service still holds it.",
+    "reproduction": "Choose rain. Rotate the editor map in a running room. Interrupt the edit before the client sees its response, then interrupt connectivity during recovery or reopen offline after recovering the applied edit. Inspect the read-only weather controls.",
+    "technical_evidence": "Independent source inspection and server/worker checks passed. The identified client-side omission is in both reconstruction paths."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-083/20261204T174903Z-reviewer-HX-BL-083/score-assessment.json",
+  "handoff_ref": "agent-work/handoffs/20261204T174903Z-reviewer-HX-BL-083-shared-stand.json",
+  "task_id": "HX-BL-083",
+  "role": "reviewer",
+  "run_id": "20261204T174903Z-reviewer-HX-BL-083",
+  "claim_ref": "agent-work/claims/20261204T174903Z-reviewer-HX-BL-083.json",
+  "claim_generation": 2985,
+  "launch_started_at": "2026-12-04T17:31:48Z",
+  "started_at": "2026-12-04T17:49:03Z",
+  "completed_at": "2026-12-04T17:53:08Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:49:02Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T17:53:05Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
