@@ -11,10 +11,43 @@
   "source_owner_decision_refs": [
     "agent-work/decisions/owner-2026-12-04-HX082-vtt-start-date-time.json"
   ],
-  "status": "prepared_for_owner",
+  "status": "answered",
   "presented_in_chat_at": null,
   "presented_in_chat_ref": null,
-  "owner_answers": [],
+  "owner_answers": [
+    {
+      "question_id": "TIME-START-Q01",
+      "owner_quote": "a",
+      "option_id": "A",
+      "interpretation": "Обычная длина месяцев и високосные годы, год 0 допустим.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    },
+    {
+      "question_id": "TIME-START-Q02",
+      "owner_quote": "a",
+      "option_id": "A",
+      "interpretation": "Ручной выбор с точностью до минуты, случайное время выпадает целым часом.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    },
+    {
+      "question_id": "TIME-START-Q03",
+      "owner_quote": "a",
+      "option_id": "A",
+      "interpretation": "Начальные дата и время видны мастеру и игрокам.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    },
+    {
+      "question_id": "TIME-START-Q04",
+      "owner_quote": "a",
+      "option_id": "A",
+      "interpretation": "Режим и значения сохраняются в комнате и мастерском VTT JSON. При открытии старого файла без значений поля остаются пустыми.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    }
+  ],
   "questions": [
     {
       "question_id": "TIME-START-Q01",
@@ -37,7 +70,18 @@
       "recommended_option_id": "A",
       "recommendation_reason": "Знакомые игрокам даты и удобная ручная проверка. Календарь Crows остаётся отдельным профилем.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "question_id": "TIME-START-Q01",
+        "owner_quote": "a",
+        "option_id": "A",
+        "interpretation": "Обычная длина месяцев и високосные годы, год 0 допустим.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Обычная длина месяцев и високосные годы, год 0 допустим.",
+      "status": "answered"
     },
     {
       "question_id": "TIME-START-Q02",
@@ -61,7 +105,18 @@
       "recommended_option_id": "A",
       "recommendation_reason": "Случайное время остаётся простым, мастер может привязать старт к событию с точной минутой.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "question_id": "TIME-START-Q02",
+        "owner_quote": "a",
+        "option_id": "A",
+        "interpretation": "Ручной выбор с точностью до минуты, случайное время выпадает целым часом.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Ручной выбор с точностью до минуты, случайное время выпадает целым часом.",
+      "status": "answered"
     },
     {
       "question_id": "TIME-START-Q03",
@@ -84,7 +139,18 @@
       "recommended_option_id": "A",
       "recommendation_reason": "Стартовое время становится общей точкой отсчёта для группы без отдельного обмена сообщениями.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "question_id": "TIME-START-Q03",
+        "owner_quote": "a",
+        "option_id": "A",
+        "interpretation": "Начальные дата и время видны мастеру и игрокам.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Начальные дата и время видны мастеру и игрокам.",
+      "status": "answered"
     },
     {
       "question_id": "TIME-START-Q04",
@@ -107,21 +173,28 @@
       "recommended_option_id": "A",
       "recommendation_reason": "Восстановление партии из файла сохраняет игровое состояние.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "question_id": "TIME-START-Q04",
+        "owner_quote": "a",
+        "option_id": "A",
+        "interpretation": "Режим и значения сохраняются в комнате и мастерском VTT JSON. При открытии старого файла без значений поля остаются пустыми.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Режим и значения сохраняются в комнате и мастерском VTT JSON. При открытии старого файла без значений поля остаются пустыми.",
+      "status": "answered"
     }
   ],
-  "open_question_ids": [
-    "TIME-START-Q01",
-    "TIME-START-Q02",
-    "TIME-START-Q03",
-    "TIME-START-Q04"
-  ],
+  "open_question_ids": [],
   "new_question_ids": [
     "TIME-START-Q01",
     "TIME-START-Q02",
     "TIME-START-Q03",
     "TIME-START-Q04"
   ],
-  "next_role": "owner",
-  "next_step": "Решения по календарю, точности ручного времени, видимости игрокам и восстановлению через мастерский VTT JSON."
+  "next_role": "business_analyst",
+  "next_step": "Подготовить чистовую спецификацию даты и времени VTT по TIME-START-Q01–Q04, все A.",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json"
 }

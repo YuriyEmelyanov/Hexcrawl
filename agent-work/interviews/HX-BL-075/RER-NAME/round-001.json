@@ -32,11 +32,19 @@
       "recommendation": "A",
       "recommendation_basis": "Ручное имя видно до замены, для обычных сгенерированных названий остаётся быстрый переброс.",
       "always_allow_free_text": true,
-      "owner_answer": null,
-      "answer_ref": null,
-      "answered_at": null,
-      "interpretation": null,
-      "dependent_questions": []
+      "owner_answer": {
+        "question_id": "RER-NAME-Q01",
+        "owner_quote": "B",
+        "option_id": "B",
+        "interpretation": "Любое имеющееся имя заменять сразу одним отменяемым действием.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Любое имеющееся имя заменять сразу одним отменяемым действием.",
+      "dependent_questions": [],
+      "status": "answered"
     },
     {
       "question_id": "RER-NAME-Q02",
@@ -60,11 +68,19 @@
       "recommendation": "A",
       "recommendation_basis": "Успешный переброс даёт отличимое имя, сохраняется проверка обеих форм с учётом регистра и пробелов.",
       "always_allow_free_text": true,
-      "owner_answer": null,
-      "answer_ref": null,
-      "answered_at": null,
-      "interpretation": null,
-      "dependent_questions": []
+      "owner_answer": {
+        "question_id": "RER-NAME-Q02",
+        "owner_quote": "любое, кроме текущего",
+        "option_id": null,
+        "interpretation": "Результат переброса — любое имя, кроме текущего. Дословный ответ определяет требование к новому имени; сверить реализацию с действующей валидацией имён.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Результат переброса — любое имя, кроме текущего. Дословный ответ определяет требование к новому имени; сверить реализацию с действующей валидацией имён.",
+      "dependent_questions": [],
+      "status": "answered"
     },
     {
       "question_id": "RER-NAME-Q03",
@@ -87,11 +103,19 @@
       "recommendation": "A",
       "recommendation_basis": "В оба сценария первого выпуска входит действующий механизм и текущее двуязычное хранение.",
       "always_allow_free_text": true,
-      "owner_answer": null,
-      "answer_ref": null,
-      "answered_at": null,
-      "interpretation": null,
-      "dependent_questions": []
+      "owner_answer": {
+        "question_id": "RER-NAME-Q03",
+        "owner_quote": "A",
+        "option_id": "A",
+        "interpretation": "Переиспользовать действующий генератор Classic и подходящие шаблоны для типов объектов.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Переиспользовать действующий генератор Classic и подходящие шаблоны для типов объектов.",
+      "dependent_questions": [],
+      "status": "answered"
     },
     {
       "question_id": "RER-NAME-Q04",
@@ -115,34 +139,70 @@
       "recommendation": "A",
       "recommendation_basis": "Первый выпуск покрывает независимый переброс двух видов существующих имён.",
       "always_allow_free_text": true,
-      "owner_answer": null,
-      "answer_ref": null,
-      "answered_at": null,
-      "interpretation": null,
-      "dependent_questions": []
+      "owner_answer": {
+        "question_id": "RER-NAME-Q04",
+        "owner_quote": "для имен, где используется генератор присваиваем новое имя.",
+        "option_id": null,
+        "interpretation": "Если у объекта ещё нет имени и для имени объекта используется генератор, присвоить новое сгенерированное имя.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Если у объекта ещё нет имени и для имени объекта используется генератор, присвоить новое сгенерированное имя.",
+      "dependent_questions": [],
+      "status": "answered"
     }
   ],
   "presented_in_chat_at": "2026-12-03T01:37:48.866Z",
   "presented_in_chat_ref": null,
   "presentation_ref_limitation": "В текущем чате показаны макеты и представлены четыре развилки; постоянный адрес сообщения недоступен.",
   "presented_preview_ref": "agent-work/previews/HX-BL-075-point-name-D1/README.md",
-  "owner_answers": [],
-  "interpretation": null,
-  "open_question_ids": [
-    "RER-NAME-Q01",
-    "RER-NAME-Q02",
-    "RER-NAME-Q03",
-    "RER-NAME-Q04"
+  "owner_answers": [
+    {
+      "question_id": "RER-NAME-Q01",
+      "owner_quote": "B",
+      "option_id": "B",
+      "interpretation": "Любое имеющееся имя заменять сразу одним отменяемым действием.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    },
+    {
+      "question_id": "RER-NAME-Q02",
+      "owner_quote": "любое, кроме текущего",
+      "option_id": null,
+      "interpretation": "Результат переброса — любое имя, кроме текущего. Дословный ответ определяет требование к новому имени; сверить реализацию с действующей валидацией имён.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    },
+    {
+      "question_id": "RER-NAME-Q03",
+      "owner_quote": "A",
+      "option_id": "A",
+      "interpretation": "Переиспользовать действующий генератор Classic и подходящие шаблоны для типов объектов.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    },
+    {
+      "question_id": "RER-NAME-Q04",
+      "owner_quote": "для имен, где используется генератор присваиваем новое имя.",
+      "option_id": null,
+      "interpretation": "Если у объекта ещё нет имени и для имени объекта используется генератор, присвоить новое сгенерированное имя.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    }
   ],
+  "interpretation": null,
+  "open_question_ids": [],
   "new_question_ids": [
     "RER-NAME-Q01",
     "RER-NAME-Q02",
     "RER-NAME-Q03",
     "RER-NAME-Q04"
   ],
-  "status": "presented",
-  "next_role": "owner",
-  "next_step": "Согласовать RER-NAME-Q01–04 и границы первого выпуска RER-01–02; затем аналитик делает чистовую спецификацию.",
+  "status": "answered",
+  "next_role": "business_analyst",
+  "next_step": "Подготовить чистовую спецификацию переброса всех генерируемых имён. Сверить полный перечень с действующими генераторами и учесть RER-NAME-Q01–04.",
   "automation_health": {
     "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -157,5 +217,10 @@
     },
     "restoration_performed": false,
     "errors": []
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+  "release_scope_decision": {
+    "owner_quote": "все имена, которые генерируются.",
+    "interpretation": "Первый выпуск охватывает все имена, которые генерируются, включая перечисленные в RER-01–05 типы там, где их имена генерируются. В спецификации зафиксировать полный перечень по действующим генераторам."
   }
 }

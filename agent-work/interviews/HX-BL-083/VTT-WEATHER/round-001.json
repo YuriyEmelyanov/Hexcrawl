@@ -11,10 +11,28 @@
   "source_owner_decision_refs": [
     "agent-work/decisions/owner-2026-12-04-HX083-vtt-weather.json"
   ],
-  "status": "prepared",
+  "status": "answered",
   "presented_in_chat_at": null,
   "presented_in_chat_ref": null,
-  "owner_answers": {},
+  "owner_answers": {
+    "WX-Q01": {
+      "question_id": "WX-Q01",
+      "owner_quote": "b но не настаивает",
+      "option_id": "B",
+      "interpretation": "Предпочтение владельца — в новой комнате блок погоды включён без значения и ждёт выбора или броска. Выбор гибкий, аналитик может обосновать другой вариант.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "binding": "preference_delegated_to_analyst"
+    },
+    "WX-Q02": {
+      "question_id": "WX-Q02",
+      "owner_quote": "a",
+      "option_id": "A",
+      "interpretation": "Включённую погоду видят все в комнате. Меняет её мастер.",
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z"
+    }
+  },
   "questions": [
     {
       "question_id": "WX-Q01",
@@ -38,7 +56,19 @@
       "recommended_option_id": "A",
       "recommendation_reason": "Запуск остаётся коротким для игр без учёта погоды; при необходимости доступен один переключатель.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "question_id": "WX-Q01",
+        "owner_quote": "b но не настаивает",
+        "option_id": "B",
+        "interpretation": "Предпочтение владельца — в новой комнате блок погоды включён без значения и ждёт выбора или броска. Выбор гибкий, аналитик может обосновать другой вариант.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z",
+        "binding": "preference_delegated_to_analyst"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Предпочтение владельца — в новой комнате блок погоды включён без значения и ждёт выбора или броска. Выбор гибкий, аналитик может обосновать другой вариант.",
+      "status": "answered"
     },
     {
       "question_id": "WX-Q02",
@@ -62,19 +92,27 @@
       "recommended_option_id": "A",
       "recommendation_reason": "Игроки видят те условия, под которыми играют, без управляющих кнопок.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "question_id": "WX-Q02",
+        "owner_quote": "a",
+        "option_id": "A",
+        "interpretation": "Включённую погоду видят все в комнате. Меняет её мастер.",
+        "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+        "answered_at": "2026-12-04T13:29:08.422Z"
+      },
+      "answer_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json",
+      "answered_at": "2026-12-04T13:29:08.422Z",
+      "interpretation": "Включённую погоду видят все в комнате. Меняет её мастер.",
+      "status": "answered"
     }
   ],
-  "open_question_ids": [
-    "WX-Q01",
-    "WX-Q02"
-  ],
+  "open_question_ids": [],
   "new_question_ids": [
     "WX-Q01",
     "WX-Q02"
   ],
-  "next_role": "owner",
-  "next_step": "Получить решения WX-Q01–Q02 о начальном режиме и видимости погоды; затем аналитик завершит спецификацию.",
+  "next_role": "business_analyst",
+  "next_step": "Подготовить чистовую спецификацию погоды VTT. По WX-Q01 учесть гибкое предпочтение B, по WX-Q02 применить A.",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -89,5 +127,6 @@
     },
     "restored": false,
     "errors": []
-  }
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX065-HX075-HX082-HX083-interview-answers.json"
 }
