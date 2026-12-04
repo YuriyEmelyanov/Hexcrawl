@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-013000-foundry-winter-short-windows",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — точные остатки комментариев января и февраля",
+  "base_sha": "b186d97b43387a0156f618d963ce62fc9f0a973d",
+  "launch_started_at": "2026-12-04T01:30:00.188996Z",
+  "recorded_at": "2026-12-04T01:59:51Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-013000-foundry-winter-short-windows-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-013000-foundry-winter-short-windows.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 4859,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1769634000,
+          "to_epoch_exclusive": 1769635800
+        },
+        {
+          "from_epoch": 1769806800,
+          "to_epoch_exclusive": 1769808600
+        }
+      ]
+    },
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 4103,
+      "new_ids": 0,
+      "open_epochs": []
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 232,
+    "annual_delta": 0,
+    "annual_tools": 68
+  },
+  "covered": 794,
+  "total": 888,
+  "next": "Закрыт февраль r/FoundryVTT. Январь: остались 28 и 30 января 21:00–21:30 UTC. Перейти к единственному открытому месяцу постов r/worldbuilding: июль, 63 часа. Проверить предыдущие незакрытые границы внутри окружающих шестичасовых интервалов.",
+  "needs_owner_action": false
+}
