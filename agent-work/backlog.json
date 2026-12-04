@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-04T16:44:55Z",
+  "updated_at": "2026-12-04T17:01:58Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3223,7 +3223,7 @@
       "task_id": "HX-BL-068",
       "title": "Генерация региона «Великое озеро» с островами",
       "proposal_fixture_evidence_ref": "agent-work/evidence/HX-BL-068/proposal-fixture-controls-3858b05.json",
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S01-C03.md"
@@ -3245,10 +3245,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-04T16:39:05Z",
-      "execution_state": "verified_functional_pending_ci",
-      "next_role": "reviewer",
-      "next_step": "Дождаться итоговой зелёной отметки повторного browser job, сверить 130cf8d и передать этот пакет в очередь общего приватного стенда после PR №533.",
+      "updated_at": "2026-12-04T17:01:58Z",
+      "execution_state": "awaiting_shared_private_stand_slot",
+      "next_role": "programmer",
+      "next_step": "Показать 130cf8d на общем приватном стенде после личной приёмки PR №533. Проверить выбор биома, два острова на seed 7 и приток со стоком к морю на seed 51.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3355,7 +3355,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T163537Z-reviewer-HX-BL-068-ci-recheck.json",
+      "next_handoff_ref": "agent-work/handoffs/20261204T170128Z-reviewer-HX-BL-068-shared-stand.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3376,8 +3376,8 @@
       "latest_result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX068-private-stand.json",
       "head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
       "reviewed_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
-      "last_result_ref": "agent-work/results/20261204T163537Z-reviewer-HX-BL-068.json",
-      "review_result_ref": "agent-work/evidence/HX-BL-068/20261204T163537Z-reviewer-HX-BL-068/verification.json",
+      "last_result_ref": "agent-work/results/20261204T170128Z-reviewer-HX-BL-068.json",
+      "review_result_ref": "agent-work/evidence/HX-BL-068/20261204T170128Z-reviewer-HX-BL-068-final-ci.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261204T163537Z-reviewer-HX-BL-068/score-assessment.json",
       "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
       "island_generation_owner_ref": "agent-work/decisions/owner-2026-12-03-islands-like-inland-lakes.json",
@@ -3386,9 +3386,9 @@
         "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657"
       },
       "implementation_evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-F2-5234646/verification.json",
-      "accepted_sha": "52346462e21decc798f937b9b6efa231371c6782",
-      "review_status": "functional_pass_awaiting_ci",
-      "owner_private_acceptance": "revision_requested",
+      "accepted_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+      "review_status": "accepted_exact_sha",
+      "owner_private_acceptance": "queued",
       "implementation_completed": true,
       "review_ready": false,
       "private_acceptance_site": {
@@ -3419,7 +3419,8 @@
       ],
       "review_issue_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-outlet.json",
       "technical_acceptance_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
-      "private_stand_order_after_pr": 533
+      "private_stand_order_after_pr": 533,
+      "acceptance_status": "accepted_exact_sha"
     },
     {
       "task_id": "HX-BL-069",
