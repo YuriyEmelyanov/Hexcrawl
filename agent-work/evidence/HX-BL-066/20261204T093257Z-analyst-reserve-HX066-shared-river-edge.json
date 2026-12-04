@@ -1,0 +1,54 @@
+{
+  "task_id": "HX-BL-066",
+  "product_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "fixture": "test/fixtures/lake-reentry-map.json",
+  "fixture_blob": "805c51d992bad9d1513ea5a9146c3e9d342d9fac",
+  "river": 3,
+  "edges": [
+    {
+      "from": "533.472,196",
+      "to": "509.223,182",
+      "sector": 4,
+      "assigned_region": 11,
+      "fullness": 2
+    },
+    {
+      "from": "509.223,182",
+      "to": "484.974,196",
+      "sector": 5,
+      "assigned_region": 10,
+      "fullness": 2
+    }
+  ],
+  "banks": [
+    [
+      {
+        "id": 10,
+        "height": 2,
+        "q": 8,
+        "r": 5
+      },
+      {
+        "id": 11,
+        "height": 3,
+        "q": 9,
+        "r": 4
+      }
+    ],
+    [
+      {
+        "id": 10,
+        "height": 2,
+        "q": 8,
+        "r": 4
+      },
+      {
+        "id": 10,
+        "height": 2,
+        "q": 8,
+        "r": 5
+      }
+    ]
+  ],
+  "method": "Read exact JSON and match each shared side to hex corners. No elevation measurements or runtime change asserted."
+}
