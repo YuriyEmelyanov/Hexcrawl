@@ -108,7 +108,8 @@ export function applyAction(cells, state, action, master) {
   const steps = proposedRoute ?? [state.proposal];
   const positions = routePositions(state.position, steps);
   if (!positions.every(position => cells.has(key(position)))) return null;
-  const confirmedTravel = steps.length > 1 ? {from:state.position, steps, revision:state.revision + 1} : undefined;
-  return {...stateWithoutRoute, position: positions.at(-1), revision: state.revision + 1, proposal: null,
+  const revisionAfter = state.revision + 1;
+  const confirmedTravel = steps.length > 1 ? {from:state.position, steps, revision:revisionAfter, throughRevision:revisionAfter} : undefined;
+  return {...stateWithoutRoute, position: positions.at(-1), revision: revisionAfter, proposal: null,
     ...(confirmedTravel && {confirmedTravel})};
 }

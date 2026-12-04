@@ -440,10 +440,16 @@ try {
         observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:[attribute]});
       }, index === 0 ? 'data-vtt-party' : 'data-vtt-playback-position');
     }
+    const remembered = master.locator('[data-vtt-view-mode="remembered"]');
+    const originalMode = await remembered.getAttribute('aria-pressed') === 'true' ? 'remembered' : 'current';
+    const nextMode = originalMode === 'remembered' ? 'current' : 'remembered';
     await master.locator('[data-vtt-confirm]').click();
+    await master.locator(`[data-vtt-view-mode="${nextMode}"]`).click();
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
     await Promise.all(watching.map(page => page.locator('body[data-vtt-route-observed="true"]').waitFor()));
     await Promise.all(watching.map(page => waitPosition(page, '0,0')));
+    await master.locator(`[data-vtt-view-mode="${originalMode}"]`).click();
+    await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${originalMode}"]`).waitFor()));
     await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();
     const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
     assert.ok(target);

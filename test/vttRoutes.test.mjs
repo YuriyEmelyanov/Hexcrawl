@@ -93,7 +93,11 @@ test('a confirmed route observes every stop and rejects stale or invalid routes 
   assert.ok(confirmed.history.includes('1,1'), 'an intermediate-only observation is retained');
   assert.equal(confirmed.state.proposal, null);
   assert.equal(confirmed.state.proposedRoute, undefined);
-  assert.deepEqual(roomView(confirmed, true).confirmedTravel, {from:{q:0,r:0}, steps:[0,0,0], revision:3});
+  const {visibilityFrames, ...receipt} = roomView(confirmed, true).confirmedTravel;
+  assert.deepEqual(receipt, {from:{q:0,r:0}, steps:[0,0,0], revision:3});
+  assert.equal(visibilityFrames.length, 4);
+  assert.equal(visibilityFrames[0]['hex:3,0'], 'unseen');
+  assert.equal(visibilityFrames[0]['hex:0,0'], 'current');
   assert.equal(roomView(confirmed, false).confirmedTravel, undefined, 'no undisclosed playback receipt in guest projection');
   assert.equal(confirmedRoomSnapshot(confirmed).confirmedTravel, undefined, 'exports keep only the settled position');
   const relocated = await nextRoom(confirmed, {kind:'relocate-party', position:{q:0,r:0}, revision:3}, true, {});

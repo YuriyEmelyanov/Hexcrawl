@@ -77,8 +77,15 @@ test('a guest replay projects each step through both fog modes without disclosin
   assert.equal(guestTravelFrames(room, '2'), null);
   assert.equal(guestTravelFrames(room, '1', room.travelMemory.startedAt + 10_001), null);
   const changed = await nextRoom(room, {kind:'set-visibility-mode', mode:'remembered', revision:2}, true, service);
-  assert.equal(guestTravelFrames(changed, '1'), null);
-  assert.equal(serialiseRoom(changed).travelMemory, undefined);
+  const resumed = restoreRoom(serialiseRoom(changed), new Set([icon]));
+  assert.deepEqual([...guestTravelFrames(resumed, '1')].map(frame => key(frame.room.state.position)), path);
+  const master = roomView(resumed, true);
+  assert.equal(master.confirmedTravel.revision, 2);
+  assert.equal(master.visibility['poi:4:1,-1'], 'current');
+  assert.equal(master.confirmedTravel.visibilityFrames[0]['poi:4:1,-1'], 'unseen');
+  const secured = await nextRoom(resumed, {kind:'close-player-access', expectedPlayerPath:resumed.playerPath}, true, service);
+  assert.equal(guestTravelFrames(secured, '1'), null);
+  assert.equal(serialiseRoom(secured).travelMemory, undefined);
 });
 
 test('the guest stream stops before sending the next frame when room access changes', async () => {

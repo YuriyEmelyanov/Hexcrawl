@@ -1,4 +1,4 @@
-import {clickVttEntry} from './vtt-start.mjs';
+import {chooseVttStart, clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
@@ -33,7 +33,8 @@ try {
   await launch.click();
   await editor.locator('[data-vtt-start-confirm]').waitFor();
   assert.equal(await editor.locator('[data-vtt-party]').count(), 0, 'the room waits for start confirmation');
-  await editor.locator('[data-vtt-start-confirm]').click();
+  assert.ok(await editor.locator('[data-vtt-start-confirm]').isDisabled(), 'prior editor selection cannot choose the VTT start');
+  await chooseVttStart(editor);
   await editor.locator('[data-vtt-party="-1,1"]').waitFor({state:'attached'});
   assert.equal(editor.url(),originalUrl);
   assert.ok(await editor.evaluate(()=>window.heldMap === document.querySelector('.map-viewport .map-stage > svg')));

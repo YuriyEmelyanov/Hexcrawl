@@ -248,10 +248,25 @@ async function roomState(request, db, origin) {
       const after = request.headers.get('x-vtt-travel-after');
       const frames = !current.master && guestTravelFrames(current.room, after);
       if (frames) {
-        const revision = current.room.state.revision;
-        const allowed = async () => (await db.prepare('SELECT revision FROM vtt_rooms WHERE player_path = ?')
-          .bind(current.room.playerPath).first())?.revision === revision;
-        return travelResponse(frames, room => guestView(db, room, origin), allowed);
+        const routeId = current.room.state.confirmedTravel.revision;
+        const latest = async () => {
+          const row = await db.prepare("SELECT revision, json_extract(snapshot, '$.visibilityMode') AS mode, " +
+            "json_extract(snapshot, '$.state.confirmedTravel.revision') AS routeId, " +
+            "json_extract(snapshot, '$.state.confirmedTravel.throughRevision') AS throughRevision " +
+            'FROM vtt_rooms WHERE player_path = ?').bind(current.room.playerPath).first();
+          return row?.routeId === routeId && (row.throughRevision ?? row.routeId) === row.revision ? row : null;
+        };
+        const project = async frame => {
+          for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+            const access = await latest();
+            if (!access) return null;
+            const result = await guestView(db, {...frame, visibilityMode:access.mode,
+              state:{...frame.state, revision:access.revision}}, origin);
+            if ((await latest())?.revision === access.revision) return result;
+          }
+          return null;
+        };
+        return travelResponse(frames, project, latest);
       }
       const view = current.master && !playerView ? roomView(current.room, true, origin)
         : await guestView(db, current.room, origin);

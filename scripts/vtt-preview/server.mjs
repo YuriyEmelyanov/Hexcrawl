@@ -4,7 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelFrames, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelFrames, hasStartingHex, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
 
@@ -302,8 +302,17 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (req.method === 'GET') {
       const frames = role === 'player' && guestTravelFrames(room, req.headers['x-vtt-travel-after']);
       if (frames) {
-        const allowed = () => roomAccess(rooms, req.headers, playerOnly)?.room.state.revision === room.state.revision;
-        const response = travelResponse(frames, frame => roomView(frame, false, linkOrigin), allowed);
+        const routeId = room.state.confirmedTravel.revision;
+        const latest = () => {
+          const active = roomAccess(rooms, req.headers, playerOnly)?.room;
+          return active && activeTravel(active)?.revision === routeId ? active : null;
+        };
+        const project = frame => {
+          const active = latest();
+          return active && roomView({...frame, visibilityMode:active.visibilityMode,
+            state:{...frame.state, revision:active.state.revision}}, false, linkOrigin);
+        };
+        const response = travelResponse(frames, project, latest);
         res.writeHead(response.status, Object.fromEntries(response.headers));
         const body = Readable.fromWeb(response.body);
         res.once('close', () => body.destroy());

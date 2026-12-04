@@ -361,6 +361,8 @@ function shape(name, attrs) {
   return element;
 }
 
+let masterTravelFrame;
+
 function draw(next) {
   const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
@@ -394,11 +396,19 @@ function draw(next) {
   setMoveEnabled(connected);
   if (resetCamera) camera = master ? wholeMapFrame() : undefined;
   drawCamera();
-  const {defs, layer} = drawRoomMap(next, {
+  const projected = master && connected && masterTravelFrame?.revision === next.confirmedTravel?.revision ? masterTravelFrame : undefined;
+  const frameFog = projected && next.confirmedTravel.visibilityFrames?.[projected.step];
+  const visibility = frameFog ? {...next.visibility, ...frameFog} : undefined;
+  const fogView = visibility ? {...next,
+    currentKeys:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'current').map(k => k.slice(4)),
+    history:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'earlier').map(k => k.slice(4))
+  } : next;
+  const {defs, layer} = drawRoomMap(projected ? {...next, position:projected.position} : next, {
     moving: movement.getAttribute('aria-pressed') === 'true',
     interactivePois: !master,
-    masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(next)} : undefined
+    masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(fogView)} : undefined
   });
+  if (projected) layer.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(projected.position));
   if (master && relocation) {
     const {x, y} = toPixel(relocation.position.q, relocation.position.r);
     layer.append(shape('polygon', {points:hexPoints(x, y, HEX_SIZE - 2), fill:'none',
@@ -470,7 +480,8 @@ async function playGuestTravel(response) {
           if (frame.view.revision <= view.revision || key(frame.view.position) !== key(view.position)) return false;
           revision = frame.view.revision;
         } else {
-          if (frame.view.revision !== revision) return false;
+          if (frame.view.revision < revision) return false;
+          revision = frame.view.revision;
           const marker = map.querySelector('[data-party]');
           if (marker) {
             const {x, y} = toPixel(frame.view.position.q, frame.view.position.r);
@@ -520,34 +531,36 @@ async function refresh() {
 
 function playMasterTravel(previous, next) {
   const travel = next.confirmedTravel;
-  if (!previous || !travel || travel.revision !== next.revision || previous.revision >= next.revision ||
+  if (previous && masterTravelFrame && travel?.revision === masterTravelFrame.revision) return;
+  masterTravelFrame = undefined;
+  if (!previous || !travel || previous.revision >= travel.revision ||
       key(previous.position) !== key(travel.from) || travel.steps.length < 2) return;
-  const marker = map.querySelector('[data-party]');
-  if (!marker) return;
   const places = [travel.from, ...routePositions({position:travel.from, proposedRoute:travel.steps})];
-  const moveTo = (location, moving) => {
-    const {x, y} = toPixel(location.q, location.r);
-    const atPoint = (next.pois ?? []).some(point => key(point) === key(location));
-    marker.toggleAttribute('data-vtt-party-moving', moving);
-    marker.setAttribute('data-vtt-playback-position', key(location));
-    marker.setAttribute('cx', x);
-    marker.setAttribute('cy', y);
-    marker.setAttribute('r', atPoint ? HEX_SIZE * .65 : 9);
-    marker.setAttribute('fill', atPoint ? 'none' : '#ffdc85');
-    marker.setAttribute('stroke', atPoint ? '#ffdc85' : '#654918');
-    marker.setAttribute('stroke-width', atPoint ? '2.5' : '1');
-  };
-  moveTo(places[0], false);
-  let step = 0;
+  const playback = {revision:travel.revision, step:0, position:places[0]};
+  masterTravelFrame = playback;
+  const active = () => connected && masterTravelFrame === playback && view?.confirmedTravel?.revision === playback.revision;
   const advance = () => {
-    if (!connected || !marker.isConnected) return;
-    const destination = places[++step];
+    if (!active()) return;
+    const destination = places[playback.step + 1];
     if (!destination) {
-      marker.removeAttribute('data-vtt-party-moving');
+      masterTravelFrame = undefined;
+      draw(view);
       return;
     }
-    moveTo(destination, true);
-    setTimeout(advance, 310);
+    const marker = map.querySelector('[data-party]');
+    if (marker) {
+      const {x, y} = toPixel(destination.q, destination.r);
+      marker.setAttribute('data-vtt-party-moving', '');
+      marker.setAttribute('cx', x);
+      marker.setAttribute('cy', y);
+    }
+    setTimeout(() => {
+      if (!active()) return;
+      playback.step++;
+      playback.position = destination;
+      draw(view);
+      setTimeout(advance, 40);
+    }, 270);
   };
   setTimeout(advance, 40);
 }
@@ -560,9 +573,9 @@ async function applyRoomView(next) {
     connected = true;
     if (announceLiveResume) get('resume-notice').hidden = false;
     delete progress.dataset.error;
+    if (master) playMasterTravel(previous, next);
     draw(next);
     if (master) {
-      playMasterTravel(previous, next);
       const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
       const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode};
       const cache = await masterCache;

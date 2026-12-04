@@ -17175,7 +17175,8 @@ export function App() {
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
     position: AxialHex; revision: number; proposal: number | null; proposedRoute?: number[];
-    confirmedTravel?: {from: AxialHex; steps: number[]; revision: number};
+    confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
+      visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
@@ -17191,11 +17192,19 @@ export function App() {
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
   const [vttStartRequest, setVttStartRequest] = useState<'first' | 'new'>();
+  const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
   const [vttSelectionMode, setVttSelectionMode] = useState(false);
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
-  const vttObjectVisibility = vttPlay ? vttView?.visibility : undefined;
+  const settledVttVisibility = vttPlay ? vttView?.visibility : undefined;
+  const [vttPlayback, setVttPlayback] = useState<{position: AxialHex; revision: number; step: number}>();
+  const travel = vttView?.confirmedTravel;
+  const travelId = travel?.revision;
+  const playingFrame = vttPlayback?.revision === travelId ? vttPlayback : undefined;
+  const playbackFog = playingFrame && travel?.visibilityFrames?.[playingFrame.step];
+  const vttObjectVisibility = useMemo(() => playbackFog ? {...settledVttVisibility, ...playbackFog}
+    : settledVttVisibility, [settledVttVisibility, playbackFog]);
   const [vttConnected, setVttConnected] = useState(false);
   const [vttOffline, setVttOffline] = useState<VttRoomSnapshot>();
   const [vttImportIsOlder, setVttImportIsOlder] = useState(false);
@@ -17294,8 +17303,9 @@ export function App() {
     return digest + ':' + Number(isMapRotated === true);
   };
   const vttAvailable = vttPreview && !fineActive && !automaticFinePreparing && (!editMode || !!vttKey);
-  const vttStartHex = vttAvailable && selectedHex && positionedHexes.hexes.some(h => h.key === hexKey(selectedHex) && h.kind !== 'candidate')
-    ? selectedHex : null;
+  const firstVttHex = vttAvailable && positionedHexes.hexes.find(hex => hex.kind !== 'candidate');
+  const vttStartHex = vttStartChoice && positionedHexes.hexes.some(hex =>
+    hex.kind !== 'candidate' && hex.key === hexKey(vttStartChoice)) ? vttStartChoice : undefined;
 
   const vttRouteStrokes = () => mapSvgRef.current?.querySelectorAll<SVGPolylineElement | SVGLineElement>(
     '.rivers-layer > polyline.river-polyline, .rivers-layer > .river-direction-arrow, .rivers-layer > .river-rapid-mark, .roads-layer .road-line, .roads-layer .trail-line, .roads-layer .bridge-rail, .roads-layer .trail-ferry-mark'
@@ -17586,8 +17596,8 @@ export function App() {
     }
   };
 
-  const openVttPreview = async (newGame=false) => {
-    if (!vttPreview || !vttAvailable || !vttStartHex || !renderDetails || documentBusy() || vttRoomLaunch.current || vttLaunchStatus === 'pending') return;
+  const openVttPreview = async (newGame=false, selectedStart?: AxialHex) => {
+    if (!vttPreview || !vttAvailable || !firstVttHex || !renderDetails || documentBusy() || vttRoomLaunch.current || vttLaunchStatus === 'pending') return;
     const launch = Symbol();
     const revision = documentRevision.current;
     vttRoomLaunch.current = launch;
@@ -17601,7 +17611,9 @@ export function App() {
     setVttLaunchStatus('pending');
     try {
       let save = vttNativeSave(createSaveData());
-      let position = vttStartHex;
+      // A used room restores its saved position. The candidate supplied to
+      // the recovery API is only a fallback for artwork validation.
+      let position = selectedStart ?? {q:firstVttHex.q, r:firstVttHex.r};
       let replacement: ReturnType<typeof prepareSavedDocument> | undefined;
       const identity = vttMapIdentity(save);
       const cached = vttCachedRoom.current;
@@ -17651,7 +17663,7 @@ export function App() {
           if (vttMapIdentity(restoredSave) !== identity) {
             save = vttNativeSave(restoredSave);
             replacement = prepareSavedDocument(save);
-            position = replacement.prepared.selectedHex ?? vttStartHex;
+            position = replacement.prepared.selectedHex ?? position;
           }
         } else {
           vttStagedRoom.current = undefined;
@@ -17677,6 +17689,12 @@ export function App() {
           masterKey = staged.masterKey;
           if (status === 'reserved') pendingUntil = staged.expiresAt;
         }
+      }
+      if (!masterKey && !selectedStart) {
+        setVttLaunchStatus('idle');
+        setVttStartChoice(undefined);
+        setVttStartRequest(newGame ? 'new' : 'first');
+        return;
       }
       if (!masterKey && !cached && !vttStagedRoom.current) {
         // Stage an unlinked map while its first room opens. An existing
@@ -18288,6 +18306,7 @@ export function App() {
       setVttOffline(undefined);
       setVttRelocation(undefined);
       setVttStartRequest(undefined);
+      setVttStartChoice(undefined);
       setVttImportIsOlder(false);
       setVttBackupChoice(undefined);
       setVttRestorePolicy(undefined);
@@ -20009,45 +20028,50 @@ export function App() {
   const vttPartyHex = !fineActive && confirmedVtt && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(confirmedVtt.position));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
-  const [vttPlayback, setVttPlayback] = useState<{position: AxialHex; revision: number}>();
   const observedParty = useRef<{key: string; position: AxialHex; revision: number}>();
-  const travel = vttView?.confirmedTravel;
-  const confirmedPosition = vttView?.position;
-  const confirmedRevision = vttView?.revision;
+  const confirmedPosition = vttView?.position && hexKey(vttView.position);
+  const latestTravel = useRef({travel, confirmedRevision:vttView?.revision});
+  latestTravel.current = {travel, confirmedRevision:vttView?.revision};
   useLayoutEffect(() => {
+    const {travel, confirmedRevision} = latestTravel.current;
     if (!vttPlay || !vttReady || vttAsPlayer || !vttKey || !confirmedPosition || confirmedRevision === undefined) {
       observedParty.current = undefined;
       setVttPlayback(undefined);
       return;
     }
     const previous = observedParty.current;
-    observedParty.current = {key:vttKey, position:confirmedPosition, revision:confirmedRevision};
-    if (!previous || previous.key !== vttKey || !travel || travel.revision !== confirmedRevision ||
-        previous.revision >= confirmedRevision || hexKey(previous.position) !== hexKey(travel.from) ||
+    const [q, r] = confirmedPosition.split(',').map(Number);
+    observedParty.current = {key:vttKey, position:{q,r}, revision:confirmedRevision};
+    if (!previous || previous.key !== vttKey || !travel ||
+        previous.revision >= travel.revision || hexKey(previous.position) !== hexKey(travel.from) ||
         travel.steps.length < 2 || !travel.steps.every(direction => vttDirections[direction])) {
       setVttPlayback(undefined);
       return;
     }
+    const {revision, steps} = travel;
     let position = travel.from;
-    let index = 0;
+    let step = 0;
     let timer: ReturnType<typeof setTimeout>;
-    setVttPlayback({position, revision:confirmedRevision});
+    setVttPlayback({position, revision, step});
     const advance = () => {
-      const direction = travel.steps[index++];
+      const direction = steps[step];
       if (direction === undefined) {
         setVttPlayback(undefined);
         return;
       }
       const [dq, dr] = vttDirections[direction];
       position = {q:position.q + dq, r:position.r + dr};
-      setVttPlayback({position, revision:confirmedRevision});
-      timer = setTimeout(advance, 310);
+      setVttPlayback({position, revision, step});
+      timer = setTimeout(() => {
+        setVttPlayback({position, revision, step:++step});
+        timer = setTimeout(advance, 40);
+      }, 270);
     };
     timer = setTimeout(advance, 40);
     return () => clearTimeout(timer);
-  }, [vttPlay, vttReady, vttAsPlayer, vttKey, confirmedRevision, confirmedPosition, travel]);
-  const playbackHex = vttPlayback?.revision === confirmedRevision && vttPlayback
-    ? positionedHexes.hexes.find(hex => hex.kind !== 'candidate' && hex.key === hexKey(vttPlayback.position))
+  }, [vttPlay, vttReady, vttAsPlayer, vttKey, confirmedPosition, travelId]);
+  const playbackHex = playingFrame
+    ? positionedHexes.hexes.find(hex => hex.kind !== 'candidate' && hex.key === hexKey(playingFrame.position))
     : undefined;
   const displayedPartyHex = playbackHex || vttPartyHex;
   const vttRoute = vttView?.proposedRoute ?? (vttView?.proposal != null ? [vttView.proposal] : []);
@@ -20985,7 +21009,10 @@ export function App() {
               event.stopPropagation();
               if (vttStartRequest) {
                 const start = pickExistingVttHex(event);
-                if (start) setSelectedHex(start);
+                if (start) {
+                  setVttStartChoice(start);
+                  setSelectedHex(start);
+                }
                 return;
               }
               if (vttAsPlayer) return;
@@ -21189,15 +21216,14 @@ export function App() {
               {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
                 setVttRelocation(undefined);
                 setVttStartRequest(undefined);
+                setVttStartChoice(undefined);
                 setVttPlay(false);
               }}>
                 {language === 'ru' ? 'Создание карты' : 'Map tools'}
-              </button> : !vttStartRequest && <button type="button" disabled={(!vttKey && !positionedHexes.hexes.some(hex => hex.kind !== 'candidate')) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
-                onClick={() => {
-                  if (vttKey) void returnToVtt();
-                  else if (vttStartHex && (vttCachedRoom.current || vttStagedRoom.current || vttRecoveryTarget.current)) void openVttPreview();
-                  else setVttStartRequest('first');
-                }}>{language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}</button>}
+              </button> : !vttStartRequest && <button type="button" disabled={(!vttKey && !firstVttHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+                onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
+                {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
+              </button>}
               {!vttStartRequest && vttCachedRoom.current && <button type="button" className="secondary"
                 disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
                 onClick={() => {
@@ -21206,6 +21232,7 @@ export function App() {
                   setVttRouteMode(false);
                   setVttSelectionMode(false);
                   clearVttSelection();
+                  setVttStartChoice(undefined);
                   setVttStartRequest('new');
                 }}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
             </div>
@@ -21217,10 +21244,14 @@ export function App() {
                 <button type="button" data-vtt-start-confirm
                   disabled={!vttStartHex || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
                   onClick={() => {
-                    void openVttPreview(vttStartRequest === 'new');
+                    void openVttPreview(vttStartRequest === 'new', vttStartHex);
                     setVttStartRequest(undefined);
+                    setVttStartChoice(undefined);
                   }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
-                <button type="button" className="secondary" data-vtt-start-cancel onClick={() => setVttStartRequest(undefined)}>
+                <button type="button" className="secondary" data-vtt-start-cancel onClick={() => {
+                  setVttStartChoice(undefined);
+                  setVttStartRequest(undefined);
+                }}>
                   {language === 'ru' ? 'Отмена' : 'Cancel'}</button>
               </div>
             </div>}
