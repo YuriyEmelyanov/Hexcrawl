@@ -1,0 +1,169 @@
+{
+  "status": "saved_bounded_results_and_checkpoints",
+  "run_id": "2026-12-04-182944-summary",
+  "stage": "verify_saved_results_and_exact_next",
+  "launch_started_at": "2026-12-04T18:29:44.477535Z",
+  "first_utc_clock_observation": "2026-12-04 18:30:16 UTC",
+  "start": {
+    "researcher": {
+      "enabled": true,
+      "last": {
+        "id": "b0cac41b-f868-832d-82f4-7d3779ae3e84",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T18:30:00Z",
+        "started_at": "2026-12-04T18:29:44.477535Z",
+        "completed_at": null,
+        "chat_ref": null
+      },
+      "result": "8478a111-913c-832d-ae46-53a226ccac21"
+    },
+    "team": {
+      "enabled": true,
+      "last": {
+        "id": "0930b8bd-0040-8330-9b4b-aa140bda7fae",
+        "recorded_status": "failed",
+        "scheduled_for": "2026-12-04T17:00:00Z",
+        "started_at": "2026-12-04T17:31:39.049911Z",
+        "completed_at": "2026-12-04T18:01:43.093005Z",
+        "chat_ref": null
+      },
+      "result": "0930b8bd-0040-8330-9b4b-aa140bda7fae"
+    }
+  },
+  "end": {
+    "checked_at": "2026-12-04T19:17:09Z",
+    "researcher": {
+      "enabled": true,
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "schedule": "hourly at :30 Europe/Moscow",
+      "schedule_status": "active",
+      "last": {
+        "id": "b0cac41b-f868-832d-82f4-7d3779ae3e84",
+        "recorded_status": "failed",
+        "scheduled_for": "2026-12-04T18:30:00Z",
+        "started_at": "2026-12-04T18:29:44.477535Z",
+        "completed_at": "2026-12-04T18:59:48.778601Z",
+        "chat_ref": null
+      }
+    },
+    "team": {
+      "enabled": true,
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "schedule": "hourly at :00 Europe/Moscow",
+      "schedule_status": "active",
+      "last": {
+        "id": "e6f48edc-5830-8332-ba39-accddb836bd5",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T19:00:00Z",
+        "started_at": "2026-12-04T19:01:35.554718Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    "recorded_researcher_failure": {
+      "run_status": "failed",
+      "latest_result_run_id": "8478a111-913c-832d-ae46-53a226ccac21",
+      "latest_result_is_for_current_run": false,
+      "observed_error": "The automation endpoint returned recorded_status=failed for the current run and no failure message for that run.",
+      "cause_status": "unknown",
+      "verified_research_stage_result_count": 7,
+      "delivery_status": "unknown"
+    }
+  },
+  "base_sha": "66cee1954d0817558e501245de008690e3f5bc90",
+  "baseline": {
+    "reddit": {
+      "closed": 655,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 50,
+      "total": 153
+    }
+  },
+  "ending": {
+    "reddit": {
+      "closed": 655,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 50,
+      "total": 153
+    }
+  },
+  "stage_gate": {
+    "launch_budget_minutes": 60,
+    "threshold_minutes": 20,
+    "remaining_seconds": 755.477535,
+    "next_stage_eligible": false
+  },
+  "last_successful_step": "Recounted verified platform-year and community-month-kind cells at the pinned starting and ending GitHub commits. Checked result links and stage release records.",
+  "failed_operation": [
+    {
+      "tool": "Arctic Shift",
+      "action": "Bidirectional archive listing",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+    },
+    {
+      "tool": "Web retrieval",
+      "action": "Read native historical Planeta campaign",
+      "locator": "https://planeta.ru/campaigns/game74"
+    }
+  ],
+  "observed_errors": {
+    "reddit": {
+      "HTTP 422: Timeout. Maybe slow down a bit": 425,
+      "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received": 1,
+      "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received": 2
+    },
+    "crowdfunding": "URL https://planeta.ru/campaigns/game74 is not accessible via this tool."
+  },
+  "cause_status": "unknown",
+  "completed_work_refs": [
+    "agent-work/research/runs/2026-12-04-182944-planeta-2017.json",
+    "agent-work/research/runs/2026-12-04-182944-planeta-2018.json",
+    "agent-work/research/runs/2026-12-04-182944-planeta-2019.json",
+    "agent-work/research/runs/2026-12-04-182944-reddit-archive-2.json",
+    "agent-work/research/runs/2026-12-04-182944-reddit-archive-3.json",
+    "agent-work/research/runs/2026-12-04-182944-reddit-archive-4.json",
+    "agent-work/research/runs/2026-12-04-182944-reddit-archive.json"
+  ],
+  "owner_findings": [
+    "Сверка по сохранившимся публикациям охватила 44 кампании Planeta.ru за 2017–2019 годы. «Чернолесье» и «Экспедиция „Чернолесье“» — два сбора одного автора. Связь редакций и правила регионального гекскроула остаются неподтверждёнными.",
+    "Dungeon Universalis привлекла 2 478 спонсоров на Kickstarter. Готовая карта Arasca использует территории неправильной формы и переходы между ними, поэтому этот сбор характеризует спрос на коробочную игру и не добавляет позиции в список игр с региональными гексами.",
+    "Доступные комментарии r/worldbuilding проверены до 08.09, 00:00 UTC. Открытые интервалы и комментарии без исходного текста сохранены в контрольной точке.",
+    "В проверенных комментариях новых подтверждённых пар «автор — инструмент» нет. Годовой и помесячный Reddit-рейтинги ожидают полного охвата."
+  ],
+  "observed_reddit_archive_entries": 20367,
+  "observed_unavailable_reddit_texts": 146,
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-09",
+      "kind": "comments",
+      "from_inclusive_epoch": 1788825600,
+      "to_exclusive_epoch": 1789430400
+    },
+    "crowdfunding": {
+      "platform": "Planeta.ru",
+      "year": 2016,
+      "step": "Check the early archive and resolve MarsKhimProm date against a campaign launch source. Retain exact author/ID for unresolved 2017 games and do not infer launch year from closing dates."
+    },
+    "dnd": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    }
+  },
+  "stop_reason": "Less than or exactly 20 minutes remained before the original run budget at the next-stage decision.",
+  "needs_owner_action": false
+}
