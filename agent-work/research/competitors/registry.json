@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-03T23:43:59Z",
+  "as_of": "2026-12-04T00:08:24Z",
   "target": 200,
-  "confirmed": 309,
+  "confirmed": 310,
   "remaining": 0,
   "direct": 186,
-  "partial": 123,
+  "partial": 124,
   "also_L2": 115,
   "with_popularity_observation": 198,
   "criteria": "Цифровые средства создания и наполнения региональных гексагональных карт НРИ. Для универсального редактора требуется первичный пример использования.",
@@ -12110,6 +12110,50 @@
       },
       "evidence_limits": "Модуль наполняет существующую гекс-карту точками и связями. Генерация геометрии и биомов выполняется другими инструментами, включая Hexlands. Совместная игра использует Foundry. Отдельный сервер сессий или экспорт в другую VTT в прочитанном источнике не установлены.",
       "dedup_basis": "Отдельный пакет Foundry augur-nexus и собственная страница издателя. Ссылки на него из карточки Augur: Fantasy описывают зависимость. Hexlands, Fantasy и Sci-Fi — отдельные пакеты с отдельными операциями."
+    },
+    {
+      "id": "foundry-political-map-overlay",
+      "name": "Political Map Overlay (Foundry VTT)",
+      "aliases": [
+        "Polmap",
+        "Political Map Overlay"
+      ],
+      "project_dedup_key": "foundry:polmap",
+      "publisher": "cirrahn",
+      "url": "https://foundryvtt.com/packages/polmap",
+      "sources": [
+        "https://foundryvtt.com/packages/polmap",
+        "https://www.reddit.com/r/FoundryVTT/comments/1u0f21g/",
+        "https://github.com/cirrahn/foundry-polmap"
+      ],
+      "fit": "partial",
+      "disposition": "keep_L1",
+      "layers": [
+        "L1"
+      ],
+      "l1_action": "Выбрать цвет фракции и кистью отметить принадлежащие ей гексы на региональной карте. Правой кнопкой стереть цвет выбранной ячейки.",
+      "l2_action": null,
+      "l2_status": "unconfirmed",
+      "checked_on": "2026-12-04",
+      "popularity": null,
+      "hex_scope": "confirmed_from_documented_workflow",
+      "product_types": [
+        "functional_module",
+        "editor"
+      ],
+      "platforms": [
+        "Foundry VTT"
+      ],
+      "access_level": "public_primary_description_and_version_context",
+      "digital_review": {
+        "date": "2026-12-04",
+        "source": "https://foundryvtt.com/packages/polmap",
+        "locator": "Usage; Available Versions; Video demonstration",
+        "decision": "keep_L1",
+        "basis": "Издатель описывает инструмент для назначения владельца территории через окрашивание и стирание цвета отдельного гекса. Видеодемонстрация сопровождает описание. Обсуждение 2026 года фиксирует поиск совместимой замены."
+      },
+      "evidence_limits": "Документировано окрашивание принадлежности гексов, геометрия и рельеф не генерируются. В каталоге подтверждена Foundry V11 для 2.1.0. Автор темы сообщает о несовместимости после перехода на V12. Текущий выпуск Foundry не проверялся. Сетевая сессия зависит от Foundry, а собственная сессия модуля не подтверждена.",
+      "dedup_basis": "Пакет polmap и репозиторий cirrahn/foundry-polmap. Simple Fog используется совместно и выполняет отдельную операцию."
     }
   ],
   "pending_verification": [],
