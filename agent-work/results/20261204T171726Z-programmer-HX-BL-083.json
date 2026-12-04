@@ -1,0 +1,56 @@
+{
+  "status": "implementation_complete_awaiting_ci",
+  "summary": "Master can choose, roll, or disable weather. A chosen active value appears on guest maps and survives room reload. Confirmed browser parity with the compiled Sites Worker.",
+  "pr": 535,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/535",
+  "spec_ref": "agent-work/specs/HX-BL-083-vtt-weather-F1.md",
+  "branch": "agent/hx083-vtt-weather-f1",
+  "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "evidence_ref": "agent-work/evidence/HX-BL-083/2089fda/weather-F1.json",
+  "handoff_ref": "agent-work/handoffs/20261204T171726Z-programmer-HX-BL-083-reviewer.json",
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "2089fda7226fee6aeb0843324c2c266b0e1bf0b6",
+    "added": 3,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node VTT",
+    "scenario": "master-only control with guest projection and persisted disabled result, restore under both backup policies, eight equal random intervals",
+    "reuse_or_new_reason": "Distinct weather field and projection contract, existing master backup fixtures are reused.",
+    "count_source": "Added file test/vttWeather.test.mjs at exact PR head contains 3 logical tests",
+    "executed": 28,
+    "passed": 28,
+    "skipped": 0
+  },
+  "check_run": {
+    "id": 47386677831,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "authorization": "implementation_authorized; release not authorized",
+  "score_effect": "score-neutral provisionally under 1.3-rc8 (separate reviewer acceptance pending)",
+  "task_id": "HX-BL-083",
+  "role": "programmer",
+  "run_id": "20261204T171726Z-programmer-HX-BL-083",
+  "claim_ref": "agent-work/claims/20261204T171726Z-programmer-HX-BL-083.json",
+  "claim_generation": 2972,
+  "launch_started_at": "2026-12-04T16:59:18Z",
+  "started_at": "2026-12-04T17:17:26Z",
+  "completed_at": "2026-12-04T17:25:41Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:17:25Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T17:25:39Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
