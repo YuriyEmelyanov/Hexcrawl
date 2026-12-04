@@ -7155,7 +7155,7 @@
     {
       "task_id": "HX-BL-081",
       "title": "VTT · Выбор стартового гекса и перенос отряда мастером",
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json"
@@ -7166,48 +7166,55 @@
         "HX-BL-079"
       ],
       "requirements": [
-        "При запуске новой VTT-комнаты мастер явно выбирает, с какого гекса начнёт отряд.",
+        "Гекскроул открывается сразу. В новой комнате мастер получает неблокирующее предложение выбрать созданный стартовый гекс уже внутри гекскроула.",
+        "До подтверждения стартового гекса отряд отсутствует на карте. Все штатные возможности комнаты доступны по действующим правам. Недоступны только действия перемещения отряда, включая маршруты и перенос.",
+        "Мастер подтверждает выбранный стартовый гекс суши или воды. В этой же комнате появляется маркер отряда и включаются действия перемещения.",
+        "Существующая комната и восстановление мастерского JSON открываются в сохранённом состоянии, с подтверждённой позицией или без выбранной позиции.",
         "Мастер может перенести отряд напрямую на любой существующий гекс карты, в том числе несоседний.",
         "Перенос сохраняет туман между позициями и применяет текущий режим видимости на месте прибытия.",
         "При обычном подтверждённом движении по нескольким гексам маркер последовательно проходит каждый шаг маршрута."
       ],
       "acceptance_outline": [
-        "Новая комната требует явного выбора стартового гекса. Существующая открывается на сохранённой позиции.",
+        "Создать новую VTT-комнату из редактора без выбора стартового гекса. На карте гекскроула видна компактная подсказка, а маркер отряда отсутствует.",
+        "До выбора старта проверить навигацию по карте, просмотр объектов, настройки видимости и ручной показ, доступ к приглашению и подключение игрока, сохранение и возвращение в комнату. Игрок видит только данные, разрешённые его роли. Маршрут, подтверждение хода и перенос недоступны мастеру и игрокам до появления отряда.",
+        "В этой же комнате подтвердить созданный гекс суши, а в отдельном проходе гекс воды. Маркер появляется у мастера и подключённого игрока. Приглашение, настройки и записи сохраняются. Обычное движение и перенос становятся доступны по действующим правам.",
+        "Повторно открыть комнату до старта и после старта. До старта позиция остаётся пустой, после старта сохраняется. Клик по кандидату или запрос гостя старта не меняет состояние.",
         "Мастер переносит отряд на несоседний созданный гекс суши или воды. У гостей меняется положение, карта и прошлые открытия сохраняются.",
         "Игрок не может перенести отряд. Отмена, отсутствующий гекс и устаревший запрос не меняют игру.",
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T13:38:49.927Z",
+      "updated_at": "2026-12-04T14:32:51.923Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "owner",
-      "next_step": "Владелец проверяет PR №533 на общем приватном стенде: задать старт, проверить пошаговый маршрут и перенос отряда. Для публичного выпуска потребуется отдельное решение по этому пакету.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-04-HX081-pr533-private-stand-owner.json",
+      "next_role": "programmer",
+      "next_step": "Исправить PR №533 по F2: открывать гекскроул с работающей картой до выбора старта, разрешить обычные функции и отключить действия перемещения до подтверждения первого гекса. Проверить новую и сохранённую игру, передать точный SHA на независимую проверку и показать на общем приватном стенде.",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-04-owner-HX081-pr533-start-inside-hexcrawl-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
       "last_result_ref": "agent-work/results/20261204T090058Z-reviewer-HX081-green-ci.json",
       "scope_decision_refs": [
-        "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json"
+        "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json",
+        "agent-work/decisions/owner-2026-12-04-HX081-start-inside-hexcrawl.json"
       ],
-      "final_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
-      "final_spec_version": "F1",
+      "final_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+      "final_spec_version": "F2",
       "draft_pr": 533,
       "branch": "agent/hx081-vtt-party-placement",
       "head_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
       "review_ready_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
-      "independent_review_status": "accepted",
+      "independent_review_status": "revision_required",
       "reviewed_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
       "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/ece29a0/verification.json",
       "review_findings": [],
       "review_result_ref": "agent-work/results/20261204T090058Z-reviewer-HX081-green-ci.json",
-      "execution_state": "awaiting_owner_private_acceptance",
+      "execution_state": "ready_for_revision",
       "accepted_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
-      "owner_private_acceptance": "awaiting_owner",
+      "owner_private_acceptance": "revision_requested",
       "private_acceptance_site": {
         "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
         "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
@@ -7219,7 +7226,9 @@
         "access": "owner-only"
       },
       "private_acceptance_evidence_ref": "agent-work/evidence/HX-BL-081/pr533-private-stand-ece29a0.json",
-      "private_stand_owner_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json"
+      "private_stand_owner_decision_ref": "agent-work/decisions/owner-2026-12-04-shared-private-pr-stand.json",
+      "review_ready": false,
+      "implementation_completed": false
     },
     {
       "task_id": "HX-BL-082",
