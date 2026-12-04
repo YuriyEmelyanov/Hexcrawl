@@ -7031,7 +7031,7 @@
     {
       "task_id": "HX-BL-081",
       "title": "VTT · Выбор стартового гекса и перенос отряда мастером",
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json"
@@ -7054,19 +7054,19 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T06:59:20Z",
+      "updated_at": "2026-12-04T07:05:39Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "reviewer",
-      "next_step": "Независимая повторная проверка PR №533 на ff82235: явный старт, видимость на каждом шаге, быстрый переход между режимами, перенос и регрессии восстановления комнаты. Организационное согласование и личная приёмка идут по отдельной передаче после технического результата.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T063827Z-programmer-HX081-independent-fixes-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Устранить HX081-REV-04 и HX081-REV-05 в PR №533: сохранять туман отображаемого шага при смене режима после 10 секунд и закончить показ уже подтверждённого маршрута при новом неподтверждённом предложении. Проверить оба сценария у мастера и гостей, затем передать точный новый SHA на независимую проверку.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T065955Z-reviewer-HX081-PR533-recheck-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T063827Z-programmer-HX081-independent-fixes.json",
+      "last_result_ref": "agent-work/results/20261204T065955Z-reviewer-HX081-PR533-recheck.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json"
       ],
@@ -7076,9 +7076,14 @@
       "branch": "agent/hx081-vtt-party-placement",
       "head_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
       "review_ready_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
-      "independent_review_status": "pending_recheck",
-      "reviewed_sha": "8f2b246c607e6698d76cf372c5a0a9790a40b029",
-      "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/verification.json"
+      "independent_review_status": "changes_requested",
+      "reviewed_sha": "ff8223548471c7d802a5dbd1bbe668e03f2bb8e4",
+      "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/ff82235/verification.json",
+      "review_findings": [
+        "HX081-REV-04",
+        "HX081-REV-05"
+      ],
+      "review_result_ref": "agent-work/evidence/HX-BL-081/ff82235/independent/verification.json"
     }
   ],
   "retired_pr_packages": {
