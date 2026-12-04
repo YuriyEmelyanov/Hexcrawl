@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-03",
+  "updated_on": "2026-12-04",
   "purpose": "Единый реестр замечаний и багов после доработок; связан с backlog, не дублирует reviewer findings на конкретном SHA.",
   "records": [
     {
@@ -1554,7 +1554,24 @@
       "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
       "publication_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
       "score_result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json"
+    },
+    {
+      "id": "HX-FB-030",
+      "type": "remark",
+      "related_task_id": "HX-BL-068",
+      "pr": 532,
+      "reported_on": "2026-12-04",
+      "reported_by": "owner",
+      "source": "Прямое сообщение владельца после проверки приватного стенда",
+      "observed_head_sha": "52346462e21decc798f937b9b6efa231371c6782",
+      "title": "Замечания владельца к PR №532",
+      "description": "Убрать мерцающую подсказку Click Me!, «Великое озеро» выбирать как биом. На карте у озера обычно отсутствуют входящие и выходящие реки.",
+      "expected": "Убрать подсказку, перенести озеро в выбор биома и подготовить исправление речной связи с чашей.",
+      "status": "open",
+      "approval_ref": "agent-work/decisions/owner-2026-12-04-HX068-pr532-private-review.json",
+      "next_step": "Актуализировать спецификацию PR №532 по D3: убрать Click Me!, перенести «Великое озеро» в выбор биома и закрепить правила связи чаши с реками при строительстве берега. Передать программисту новую версию с приёмкой и повторным показом.",
+      "handoff_ref": "agent-work/handoffs/2026-12-04-owner-HX068-PR532-revision-analyst.json"
     }
   ],
-  "updated_at": "2026-12-04T12:00:37Z"
+  "updated_at": "2026-12-04T13:36:37.452Z"
 }
