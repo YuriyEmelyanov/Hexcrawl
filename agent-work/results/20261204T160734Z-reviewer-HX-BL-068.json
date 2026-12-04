@@ -1,0 +1,86 @@
+{
+  "status": "revision_required",
+  "pr": 532,
+  "head_sha": "d0349418bffe646490cfdc60fe418a144028ce5c",
+  "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47359798913",
+  "method": "Exact checkout, Chromium production build, seven targeted tests, and independent source/validator verification.",
+  "passed": [
+    "Both separate channels to known sea are drawn and persist through JSON and PNG.",
+    "Existing covered lake and island tests pass.",
+    "Closed basin remains without forced outlet."
+  ],
+  "finding": {
+    "id": "GL-F3-AC02-inland-outlet",
+    "fixture": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-fixture.json",
+    "steps": [
+      "Import the supplied validated Classic save, seed 36.",
+      "Select Great Lake in Biome, Locality, generate at 0,0.",
+      "Inspect outlets via river paths or export. The auto output has an inlet into lake:2 but no outlet.",
+      "Run the production manual river geometry validator over the recorded outlet path from lake:2 to existing lake:1. The same map accepts it."
+    ],
+    "expected": "One separate outlet to known lower receiving lake when the existing validator accepts the route.",
+    "observed": "Automatic new-outlet alternatives enumerate sea vertices only. A suitable lower inland lake without an existing pre-routed stream is omitted.",
+    "validator_accepted_path": [
+      {
+        "key": "48.497,28",
+        "x": 48.49742261192856,
+        "y": 28
+      },
+      {
+        "key": "72.746,14",
+        "x": 72.74613391789285,
+        "y": 13.999999999999998
+      },
+      {
+        "key": "72.746,-14",
+        "x": 72.74613391789285,
+        "y": -13.999999999999998
+      },
+      {
+        "key": "96.995,-28",
+        "x": 96.99484522385714,
+        "y": -28
+      },
+      {
+        "key": "96.995,-56",
+        "x": 96.99484522385714,
+        "y": -56
+      },
+      {
+        "key": "121.244,-70",
+        "x": 121.2435565298214,
+        "y": -70
+      }
+    ],
+    "bank_height": 2,
+    "receiving_region_height": 1
+  },
+  "release_authorized": false,
+  "outcome": "Confirmed the marine outlet and save/export, and reproduced a missing automatic outlet to a lower inland lake even though the production river validator accepts the route.",
+  "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-outlet.json",
+  "task_id": "HX-BL-068",
+  "role": "reviewer",
+  "run_id": "20261204T160734Z-reviewer-HX-BL-068",
+  "claim_ref": "agent-work/claims/20261204T160734Z-reviewer-HX-BL-068.json",
+  "claim_generation": 2913,
+  "launch_started_at": "2026-12-04T16:03:14Z",
+  "started_at": "2026-12-04T16:07:34Z",
+  "completed_at": "2026-12-04T16:09:43Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T16:07:32Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T16:09:41Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
