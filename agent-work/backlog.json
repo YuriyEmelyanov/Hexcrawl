@@ -7031,7 +7031,7 @@
     {
       "task_id": "HX-BL-081",
       "title": "VTT · Выбор стартового гекса и перенос отряда мастером",
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json"
@@ -7054,19 +7054,19 @@
         "У гостя и мастера маркер проходит маршрут по соседним гексам последовательно. Перенос не открывает промежуточную область, оба режима видимости сохраняют заданное поведение."
       ],
       "approved_at": "2026-12-04T05:38:08Z",
-      "updated_at": "2026-12-04T08:36:14.449Z",
+      "updated_at": "2026-12-04T08:40:30.296Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "reviewer",
-      "next_step": "Проверить точный коммит e183505 в PR №533. Два обычных подтверждения должны показать все 11+2 шага у мастера и двух гостей. Перенос отряда и отмена предложения остаются отдельными действиями. Сверить результат полного Check.",
-      "next_handoff_ref": "agent-work/handoffs/20261204T082907Z-programmer-HX081-vtt-consecutive-confirms-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Устранить оставшийся HX081-REV-06 на e183505: при одном задержанном на 900 мс запросе /state подключённый гость должен завершить показ первого уже подтверждённого маршрута, затем увидеть шаги второго. Проверить все 11+2 шага, свежий вход, режимы видимости и отзыв доступа, затем передать точный SHA.",
+      "next_handoff_ref": "agent-work/handoffs/20261204T083641Z-reviewer-HX081-sequential-confirm-recheck-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-081/VTT-PARTY-PLACEMENT/round-001.json",
-      "last_result_ref": "agent-work/results/20261204T082907Z-programmer-HX081-vtt-consecutive-confirms.json",
+      "last_result_ref": "agent-work/results/20261204T083641Z-reviewer-HX081-sequential-confirm-recheck.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX081-relocation-visibility-route-animation.json"
       ],
@@ -7076,13 +7076,13 @@
       "branch": "agent/hx081-vtt-party-placement",
       "head_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
       "review_ready_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
-      "independent_review_status": "pending_recheck",
-      "reviewed_sha": "6489c1bc6de356338e647c6865caf606d9b41b81",
+      "independent_review_status": "changes_requested",
+      "reviewed_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
       "review_ready_evidence_ref": "agent-work/evidence/HX-BL-081/e183505/verification.json",
       "review_findings": [
         "HX081-REV-06"
       ],
-      "review_result_ref": "agent-work/evidence/HX-BL-081/6489c1b/independent/verification.json"
+      "review_result_ref": "agent-work/evidence/HX-BL-081/e183505/independent/verification.json"
     },
     {
       "task_id": "HX-BL-082",
