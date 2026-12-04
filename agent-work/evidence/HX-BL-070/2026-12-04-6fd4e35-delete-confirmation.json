@@ -1,0 +1,50 @@
+{
+  "task_id": "HX-BL-070",
+  "linked_task_id": "HX-BL-071",
+  "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+  "tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
+  "observed_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "reviewed_intermediate_sha": "487bbbaa657d7569c83c588a1d24c7589ddee351",
+  "pr": 529,
+  "covered_pr": 530,
+  "feedback_id": "HX-FB-029",
+  "recorded_at": "2026-12-04T11:25:22Z",
+  "disposition": "include",
+  "root_cause": "The old checkpoint warning included any geometry change, even on a surviving river with all authored data retained.",
+  "fix": "Delete last region without interruption when only surviving routes roll back. Prioritize current surviving names when a restored entity conflicts. Retain confirmation for a losing river identity affecting retained regions, changes to manual hydraulics markers, and all prior non-river author guards.",
+  "checks": {
+    "targeted": {
+      "passed": 4,
+      "failed": 0,
+      "includes": "new exact undo/redo regression for current-name precedence"
+    },
+    "browser": {
+      "production_build": "passed",
+      "generation_smoke": "passed",
+      "clicks": 18,
+      "page_errors": 0
+    },
+    "independent_exact": {
+      "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+      "passed": [
+        "conflicting restored name keeps the live name without prompt",
+        "protection of a disappearing river name",
+        "author tag consent and exact Undo/Redo",
+        "manual rapid guard",
+        "explicit new name and history in existing transaction tests"
+      ]
+    },
+    "ci": {
+      "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+      "name": "Check",
+      "run_id": 47324873511,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511",
+      "status": "in_progress"
+    }
+  },
+  "prior_evidence": "agent-work/evidence/HX-BL-070/2026-12-04-487bbba-delete-confirmation.json",
+  "blocking_review_ref": "agent-work/results/20261204T112138Z-reviewer-HX070-delete-confirm.json",
+  "stand_live_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "private_deployed": false,
+  "public_publication_authorized": false
+}
