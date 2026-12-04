@@ -182,8 +182,8 @@ test('failed regeneration restores replaced region, selection and full undo hist
 });
 
 test('Classic Great Lake owns six water cells at the starting hex and preserves one enclosed island on redo', () => {
-  const h = createGenerationHarness(207);
-  h.render().setSeedInput('207');
+  const h = createGenerationHarness(272);
+  h.render().setSeedInput('272');
   h.render().setGenCoastal('coast');
   h.render().setGenSizeCategory('locality');
   h.render().setGenBiome('great_lake');
@@ -223,7 +223,7 @@ test('Classic Great Lake owns six water cells at the starting hex and preserves 
 });
 
 
-test('Classic Great Lake can wrap an island at the edge of its initial basin', () => {
+test('Classic Great Lake can leave dry land at the edge without adding a water ring', () => {
   const h = createGenerationHarness(4);
   h.render().setGenSizeCategory('locality');
   h.render().setGenBiome('great_lake');
@@ -234,10 +234,22 @@ test('Classic Great Lake can wrap an island at the edge of its initial basin', (
   assert.ok(save.map.regions.some(region => region.hexes.some(hex => h.geometry.hexKey(hex) === '-2,0')));
   assert.equal(save.map.terrainByHexKey['-2,0'], undefined);
   assert.equal(Object.values(save.map.terrainByHexKey).filter(hex => hex.lakeId === lake.lakeId).length, 10);
-  for (const neighbor of h.geometry.getHexNeighbors(island)) {
-    assert.equal(save.map.terrainByHexKey[h.geometry.hexKey(neighbor)]?.lakeId, lake.lakeId);
-  }
+  const neighbors = h.geometry.getHexNeighbors(island).map(h.geometry.hexKey);
+  assert.ok(neighbors.some(key => save.map.terrainByHexKey[key]?.lakeId === lake.lakeId));
+  assert.ok(neighbors.some(key => !save.map.terrainByHexKey[key]));
   h.geometry.assertHexcrawlSaveData(save);
+  h.render().setGenSizeCategory('small_region');
+  h.render().generateAt({q:-2,r:-1});
+  const expanded = JSON.parse(JSON.stringify(h.render().createSaveData()));
+  assert.equal(expanded.map.terrainByHexKey['-2,0'], undefined);
+  assert.ok(expanded.map.regions.some(region => region.hexes.some(hex => h.geometry.hexKey(hex) === '-2,0')));
+  assert.equal(expanded.map.regions.at(-1).hexes.length, 19);
+  assert.ok(neighbors.every(key => expanded.map.terrainByHexKey[key]?.lakeId === lake.lakeId));
+  h.geometry.assertHexcrawlSaveData(expanded);
+  h.render().undoMap();
+  const {savedAt:beforeTimestamp, ...before} = save;
+  const {savedAt:afterTimestamp, ...undone} = JSON.parse(JSON.stringify(h.render().createSaveData()));
+  assert.deepEqual(undone,before);
 });
 
 test('Classic Great Lake can start with six water hexes and no land', () => {
@@ -385,7 +397,7 @@ test('Great Lake joins the sea when the next ordinary coast click builds a suita
   assert.deepEqual(save(), accepted);
 });
 
-test('Classic Great Lake can generate two separate islands within an upper-size water budget', () => {
+test('Classic Great Lake can generate two separate dry groups within an upper-size water budget', () => {
   const h = createGenerationHarness(183);
   h.render().setSeedInput('183');
   h.render().setGenSizeCategory('vast_land');
@@ -397,10 +409,10 @@ test('Classic Great Lake can generate two separate islands within an upper-size 
   assert.equal(lake?.terrainOverride, 'lake');
   const water = Object.values(map.terrainByHexKey).filter(cell => cell.lakeId === lake.lakeId);
   assert.equal(water.length, 51);
-  const islands = map.regions.filter(region => region.hexes.some(hex => !map.terrainByHexKey[h.geometry.hexKey(hex)]));
-  assert.deepEqual(islands.map(region => region.hexes.length), [2, 1]);
-  const firstIsland = new Set(islands[0].hexes.map(h.geometry.hexKey));
-  assert.ok(islands[1].hexes.every(hex => h.geometry.getHexNeighbors(hex).every(neighbor => !firstIsland.has(h.geometry.hexKey(neighbor)))));
+  const groups = map.regions.filter(region => region.hexes.some(hex => !map.terrainByHexKey[h.geometry.hexKey(hex)]));
+  assert.deepEqual(groups.map(region => region.hexes.length), [2, 1]);
+  const firstIsland = new Set(groups[0].hexes.map(h.geometry.hexKey));
+  assert.ok(groups[1].hexes.every(hex => h.geometry.getHexNeighbors(hex).every(neighbor => !firstIsland.has(h.geometry.hexKey(neighbor)))));
   const land = new Set(map.regions.flatMap(region => region.hexes).map(h.geometry.hexKey)
     .filter(key => !map.terrainByHexKey[key]));
   assert.equal(land.size, 3);
@@ -408,7 +420,7 @@ test('Classic Great Lake can generate two separate islands within an upper-size 
     const [q, r] = key.split(',').map(Number);
     for (const neighbor of h.geometry.getHexNeighbors({ q, r })) {
       const other = h.geometry.hexKey(neighbor);
-      if (!land.has(other)) assert.equal(map.terrainByHexKey[other]?.lakeId, lake.lakeId);
+      if (!land.has(other) && map.terrainByHexKey[other]) assert.equal(map.terrainByHexKey[other].lakeId, lake.lakeId);
     }
   }
   h.geometry.assertHexcrawlSaveData(accepted);

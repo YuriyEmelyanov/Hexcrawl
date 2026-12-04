@@ -2680,8 +2680,7 @@ function fitLakeWaterBudget(
   const dry = new Set(island.map(hexKey));
   const water = new Set([...basin].filter(key => !dry.has(key)));
   if (water.size < target || getConnectedSeaComponent([anchorKey], water).size !== water.size) return null;
-  const shore = new Set(island.flatMap(hex => getHexNeighbors(hex).map(hexKey)).filter(key => !dry.has(key)));
-  if ([...shore].some(key => !water.has(key))) return null;
+  const shore = new Set(island.flatMap(hex => getHexNeighbors(hex).map(hexKey)).filter(key => water.has(key)));
   const candidates = [...water].reverse();
   while (water.size > target) {
     let removed = false;
@@ -3059,19 +3058,14 @@ function prepareGreatLakeAttempt(
     basin.set(hexKey(next), next);
   }
 
-  // Edge cells can become islands if their missing shoreline can be built.
-  const eligible = [...basin.keys()].filter(key => key !== anchorKey &&
-    getHexNeighbors(parseHexKey(key)).every(hex => basin.has(hexKey(hex)) || canBuild(hex)));
+  // The roll can leave dry land at the lake edge without extending the basin.
+  const eligible = [...basin.keys()].filter(key => key !== anchorKey);
   const islandShapes: AxialHex[][] = [];
-  let lakeFootprint = new Set(basin.keys());
-  let waterKeys = fitLakeWaterBudget(lakeFootprint, [], anchorKey, target);
+  let waterKeys = fitLakeWaterBudget(basin.keys(), [], anchorKey, target);
   for (const group of rollIslandGroups(eligible, rng)) {
     const shape = group.map(parseHexKey);
-    const proposedFootprint = new Set(lakeFootprint);
-    for (const hex of shape) for (const neighbor of getHexNeighbors(hex)) proposedFootprint.add(hexKey(neighbor));
-    const fitted = fitLakeWaterBudget(proposedFootprint, [...islandShapes.flat(), ...shape], anchorKey, target);
+    const fitted = fitLakeWaterBudget(basin.keys(), [...islandShapes.flat(), ...shape], anchorKey, target);
     if (!fitted) continue;
-    lakeFootprint = proposedFootprint;
     islandShapes.push(shape);
     waterKeys = fitted;
   }
