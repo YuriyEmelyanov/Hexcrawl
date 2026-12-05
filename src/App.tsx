@@ -11863,7 +11863,6 @@ export function App() {
       const fine = original.physicalGrid;
       const support = fine ? projectOneMile(oneMileSources(map),fine.grid.origin) : undefined;
       const smallLakes = fine?.smallLakes && support ? prepareSmallLakeSupport(fine.smallLakes,support) : undefined;
-      const fineLosses = fine && support ? prepareFineCellLoss(fine.fineCellEdits??{},support,!regenerate).losses.length : 0;
       if (regenerate && smallLakes?.losses.some(lake=>lake.origin==='manual')) {
         throw Error(language==='ru'?'Перегенерация затронет озеро, добавленное вручную.':'Regeneration would remove a manually added lake.');
       }
@@ -11874,9 +11873,6 @@ export function App() {
       if (regenerate) map.editorNames = retainPoiNames(map, original.editorNames);
       const after = {...before,map,selectedHex:selection,generationHistory:[]};
       assertHexcrawlSaveData(createSaveData(after));
-      if (!regenerate && !window.confirm(language==='ru'
-        ? `Удалить регион №${regionNumber(region)}? Это действие можно отменить.${fineLosses || smallLakes?.losses.length ? ` Будут удалены связанные одномильные правки (${fineLosses}) и малые озёра (${smallLakes?.losses.length ?? 0}).` : ''}`
-        : `Delete region #${regionNumber(region)}? This action can be undone.${fineLosses || smallLakes?.losses.length ? ` Related one-mile edits (${fineLosses}) and small lakes (${smallLakes?.losses.length ?? 0}) will be removed.` : ''}`)) return;
       recordTransaction(before,after);
       applyDocument(after);
     } catch (error) {

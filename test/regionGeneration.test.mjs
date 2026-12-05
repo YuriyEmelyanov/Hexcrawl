@@ -658,7 +658,7 @@ test('after import, deleting the last region exposes the previous one for regene
 
   const h = createGenerationHarness(1);
   h.render();
-  h.setWindow({alert:message=>assert.fail(message),confirm:()=>true,matchMedia:()=>({matches:false})});
+  h.setWindow({alert:message=>assert.fail(message),confirm:message=>assert.fail(message),matchMedia:()=>({matches:false})});
   h.injectFunction('readTextFile', async file=>file.text);
   await h.render().handleImportJson({target:{files:[{text:JSON.stringify(save)}],value:'fixture'}});
   assert.equal(h.render().history.length, 0);
