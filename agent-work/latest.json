@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261205T141048Z-reviewer-HX-BL-068",
+  "run_id": "20261205T141647Z-programmer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "changes_requested",
@@ -40,13 +40,13 @@
   "unverified_weight": null,
   "last_completed_task": "HX-BL-056",
   "operational_state_write": {
-    "at": "2026-12-05T14:16:19Z",
+    "at": "2026-12-05T14:19:11Z",
     "backlog_updated": true,
     "claim_completed": true,
     "execution_lock_released": true,
-    "result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T141048Z-reviewer-HX-BL-068/verification.json",
-    "handoff_ref": "agent-work/handoffs/20261205T141048Z-reviewer-HX-BL-068-programmer.json",
+    "result_ref": "agent-work/results/20261205T141647Z-programmer-HX-BL-068.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T141647Z-programmer-HX-BL-068/pending-private-slot.json",
+    "handoff_ref": "agent-work/handoffs/20261205T141647Z-programmer-HX-BL-068-programmer.json",
     "latest_written_last": true
   },
   "budget_status": "owner_waived_usage_gate",
@@ -55,14 +55,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
+  "current_role": "programmer",
   "next_role": "programmer",
   "current_task_id": "HX-BL-068",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Развернуть точный PR №532 9660a8d на общем приватном стенде вместо альтернативной сборки v19 того же PR. Сверить точные байты и ограничение доступа. После успешного полного Check передать владельцу ход −4/3 для личной приёмки.",
+  "next_step": "После освобождения общего приватного стенда сверить текущую версию, Check и точный SHA PR №532 9660a8d. Развернуть эту сборку и передать владельцу сценарий −4/3. На стенде v20 есть пакет переброса имён PR №534; текущую выкладку сохранить.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -153,18 +153,18 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "independent_jarnvatn_acceptance",
+  "last_completed_stage": "deploy_private_owner_acceptance",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "33200307dc420073663916f02db59dd684916fb8",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-05T14:10:47Z",
+      "checked_at": "2026-12-05T14:16:46Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-05T14:16:19Z",
+      "checked_at": "2026-12-05T14:19:11Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -24810,11 +24810,11 @@
   "last_review_result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
   "current_roster_stage": {
     "task_id": "HX-BL-068",
-    "role": "reviewer",
+    "role": "programmer",
     "head_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
-    "result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
-    "handoff_ref": "agent-work/handoffs/20261205T141048Z-reviewer-HX-BL-068-programmer.json",
-    "next_step": "Развернуть точный PR №532 9660a8d на общем приватном стенде вместо альтернативной сборки v19 того же PR. Сверить точные байты и ограничение доступа. После успешного полного Check передать владельцу ход −4/3 для личной приёмки."
+    "result_ref": "agent-work/results/20261205T141647Z-programmer-HX-BL-068.json",
+    "handoff_ref": "agent-work/handoffs/20261205T141647Z-programmer-HX-BL-068-programmer.json",
+    "next_step": "После освобождения общего приватного стенда сверить текущую версию, Check и точный SHA PR №532 9660a8d. Развернуть эту сборку и передать владельцу сценарий −4/3. На стенде v20 есть пакет переброса имён PR №534; текущую выкладку сохранить."
   },
   "last_analyst_reserve": {
     "task_id": "HX-BL-079",
@@ -24822,5 +24822,14 @@
     "evidence_ref": "agent-work/evidence/HX-BL-079/20261205T132722Z-business_analyst-HX-BL-079/same-invite-three-requests.json",
     "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
     "at": "2026-12-05T13:28:56Z"
+  },
+  "shared_private_stand_last_observation": {
+    "version_number": 20,
+    "source_sha": "122069e6753af961cae4769d4d1b58a88ba91242",
+    "source_contains_prs": [
+      534
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T141647Z-programmer-HX-BL-068/pending-private-slot.json",
+    "status": "occupied_by_distinct_package"
   }
 }
