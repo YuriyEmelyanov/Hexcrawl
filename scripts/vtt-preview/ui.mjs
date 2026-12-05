@@ -1,4 +1,4 @@
-import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS} from '/vtt-calendar.mjs';
+import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
@@ -30,6 +30,9 @@ const startCalendar = get('start-calendar');
 const calendarSummary = get('calendar-summary');
 const calendarError = get('calendar-error');
 const calendarFields = [...startCalendar.querySelectorAll('[data-vtt-calendar-field]')];
+calendarFields.find(field => field.dataset.vttCalendarField === 'time').replaceChildren(
+  ...VTT_HOURS.map(hour => new Option(hour.label, hour.value)));
+
 const calendarModes = [...startCalendar.querySelectorAll('input[type=radio]')];
 const calendarLabels = VTT_CALENDAR_LABELS.ru;
 const join = get('join');

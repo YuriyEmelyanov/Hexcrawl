@@ -517,3 +517,44 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-calendar-wheel { display: grid; justify-items: stretch; text-align: center; }
 .vtt-calendar-wheel button { min-width: 2rem; padding: .12rem .25rem; }
 .vtt-calendar-wheel__value { padding: .25rem; font-variant-numeric: tabular-nums; touch-action: none; user-select: none; cursor: ns-resize; }
+
+.map-card > .vtt-calendar-control,
+.map-card > .vtt-calendar-widget {
+  position: absolute;
+  top: 7.3rem;
+  right: 1rem;
+  z-index: 11;
+}
+.vtt-calendar-control .vtt-calendar-widget { position: relative; gap: .1rem; }
+.vtt-calendar-widget > button {
+  background: transparent;
+  border: 0;
+  padding: .18rem .3rem;
+  color: inherit;
+  white-space: nowrap;
+}
+.vtt-calendar-widget > button:hover,
+.vtt-calendar-widget > button[aria-expanded="true"] { background: rgb(255 255 255 / .15); }
+.vtt-calendar-widget > button:nth-child(2) { font-size: 1.15rem; font-weight: 700; }
+.vtt-calendar-widget > .vtt-calendar-dismiss {
+  position: absolute;
+  top: -.35rem;
+  right: -.35rem;
+  min-width: 1.3rem;
+  min-height: 1.3rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(29 30 27 / .9);
+}
+.vtt-calendar-restore { min-width: 2.4rem; min-height: 2.4rem; padding: 0; }
+.vtt-calendar-control .vtt-calendar-editor {
+  position: absolute;
+  right: 0;
+  min-width: max-content;
+  padding: .45rem;
+  border: 1px solid rgb(226 209 171 / .35);
+  border-radius: .65rem;
+  background: rgb(29 30 27 / .96);
+}
+.vtt-calendar-control .vtt-calendar-editor__actions { justify-content: flex-end; }
+.vtt-calendar-control .vtt-calendar-editor__actions button { padding: .3rem .5rem; }

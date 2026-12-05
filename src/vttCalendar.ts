@@ -81,7 +81,7 @@ export function compactVttCalendar(calendar: VttCalendar, language: 'ru' | 'en')
   stamp.setUTCFullYear(year, month - 1, day);
   return {
     date: new Intl.DateTimeFormat(language, {day:'numeric', month:'short', timeZone:'UTC'}).format(stamp),
-    time: calendar.mode === 'date-time' ? calendar.time : undefined
+    time: calendar.mode === 'date-time' ? formatVttHour(Number(calendar.time.slice(0, 2))) : undefined
   };
 }
 
@@ -98,7 +98,7 @@ export function stepVttCalendarDraft(draft: VttCalendarDraft, field: 'day' | 'mo
     const [hour, minute] = draft.time.split(':').map(Number);
     const wrap = (value: number, size: number) => ((value % size) + size) % size;
     return {...draft, time:twoDigits(field === 'hour' ? wrap(hour + increment, 24) : hour) + ':' +
-      twoDigits(field === 'minute' ? wrap(minute + increment, 60) : minute)};
+      twoDigits(field === 'minute' ? wrap(minute + increment, 60) : 0)};
   }
   const stamp = new Date(0);
   stamp.setUTCFullYear(year, month - 1, field === 'day' ? day + increment : 1);
@@ -109,3 +109,11 @@ export function stepVttCalendarDraft(draft: VttCalendarDraft, field: 'day' | 'mo
   return {...draft, year:String(nextYear), month:twoDigits(nextMonth),
     day:twoDigits(field === 'day' ? stamp.getUTCDate() : Math.min(day, monthLength(nextYear, nextMonth)))};
 }
+
+export function formatVttHour(hour: number) {
+  return `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`;
+}
+
+export const VTT_HOURS = Array.from({length:24}, (_, hour) => ({
+  value:twoDigits(hour) + ':00', label:formatVttHour(hour)
+}));

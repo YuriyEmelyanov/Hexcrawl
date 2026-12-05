@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, stepVttCalendarDraft, vttCalendarDraft} from '../src/vttCalendar.ts';
+import {calendarFromDraft, compactVttCalendar, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, stepVttCalendarDraft, vttCalendarDraft} from '../src/vttCalendar.ts';
 import {makePlayerArchive} from '../src/vttPlayerArchive.ts';
 import {
   applyMasterBackup, candidateRoom, confirmedMasterBackup, confirmedRoomSnapshot, currentMasterDocument,
@@ -92,8 +92,9 @@ test('calendar wheels clamp month ends and wrap hours and minutes', () => {
   const draft = vttCalendarDraft({...clock, date:{year:2024, month:1, day:31}, time:'23:59'});
   assert.equal(stepVttCalendarDraft(draft, 'month', 1).day, '29');
   assert.equal(stepVttCalendarDraft(draft, 'day', 1).month, '02');
-  assert.equal(stepVttCalendarDraft(draft, 'hour', 1).time, '00:59');
+  assert.equal(stepVttCalendarDraft(draft, 'hour', 1).time, '00:00');
   assert.equal(stepVttCalendarDraft(draft, 'minute', 1).time, '23:00');
+  assert.equal(compactVttCalendar({...clock, time:'21:35'}, 'ru').time, '9 pm');
 });
 
 test('only the master can change or hide a running calendar, and it can be restored after reload', async () => {
