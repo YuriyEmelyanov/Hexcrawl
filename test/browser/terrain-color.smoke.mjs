@@ -102,7 +102,10 @@ try {
   sample.ui={...sample.ui,generationMode:'classic',isMapRotated:false,selectedHex:null,mapScale:1};
   await importMap(sample);
   const variants=new Set(Object.values(await overlays()));
-  for(const b of [...biomes,'lake'])assert.ok(variants.has(`/terrain/engravings/${b}.png`),`${b} rendered`);
+  for (const id of biomes) {
+    assert.equal(variants.has(`/terrain/engravings/${id}.png`), !['open_plains', 'semi_desert'].includes(id), id);
+  }
+  assert.equal(variants.has('/terrain/engravings/lake.png'), false);
   const atlas=await download('PNG');
   await fs.writeFile(new URL('../../reports/terrain-v2-atlas.png',import.meta.url),atlas);
   // Sample clear water inside the broad lake and beside its island, avoiding grid strokes.
@@ -268,8 +271,10 @@ try {
       if (orientation === 'rotated') await page.locator('.rotate-map-button').click();
       await page.waitForFunction(() => document.querySelector('svg[data-render-phase="ready"] image.terrain-engraving'));
       const {biomeIds, layers: scene} = await svg.evaluate(readScene, {exported:false, sourceLakeKeys});
-      assert.ok(biomeIds.includes('lake'), `${miles} mi ${orientation}: lake engraving rendered`);
-      for (const biome of Object.keys(MANUAL_BIOMES)) {
+      for (const id of ['open_plains', 'snow_plains', 'desert', 'semi_desert', 'lake', 'sea']) {
+        assert.ok(!biomeIds.includes(id), `${miles} mi ${orientation}: ${id} uses fill only`);
+      }
+      for (const biome of Object.keys(MANUAL_BIOMES).filter(id => !['desert', 'snow_plains'].includes(id))) {
         assert.ok(biomeIds.filter(id => id === biome).length >= 2, `${miles} mi ${orientation}: repeat ${biome}`);
       }
       for (const layer of ['lake', 'rivers', 'roads', 'crossings', 'points']) {
@@ -296,6 +301,53 @@ try {
   assert.deepEqual(roundTrip.map, mixedStart.map);
   assert.deepEqual(roundTrip.generation, mixedStart.generation);
   assert.deepEqual(await history(), originalHistory);
+
+  const coast = JSON.parse(await fs.readFile(new URL('../fixtures/classic-coastal-seed42.json', import.meta.url), 'utf8'));
+  Object.assign(coast.map.biomeOverrideByHexKey, {
+    '-3,-2': 'desert', '-2,-2': 'semi_desert', '-3,-1': 'snow_plains', '-2,-1': 'dunes',
+  });
+  coast.ui.selectedHex = null;
+  coast.ui.mapScale = 1;
+  await importMap(coast);
+  const fills = {
+    '-2,0': '#B2B76B', '-3,-1': '#E3E9E2', '-3,-2': '#D5B980', '-2,-2': '#C6B17D',
+    '-3,2': '#5D919C', '0,2': '#426E85', '3,3': '#29485B',
+  };
+  for (const [key, hex] of Object.entries(fills)) {
+    const cell = svg.locator(`polygon[data-hex-key="${key}"]`);
+    const rgb = Array.from(hex.slice(1).matchAll(/../g), ([channel]) => Number.parseInt(channel, 16));
+    assert.equal(await cell.evaluate(node => getComputedStyle(node).fill), `rgb(${rgb.join(', ')})`, key);
+    assert.equal(await cell.locator('..').locator('image.terrain-engraving').count(), 0, key);
+  }
+  assert.equal(await svg.locator('[data-sea-depth="deep"][data-hex-key="3,3"]').count(), 1);
+  assert.equal(await svg.locator('[data-hex-key="-2,-1"] ~ image[data-engraving="dunes"]').count(), 1);
+  assert.ok(await svg.locator('[data-engraved-poi] image').count());
+  const shown = JSON.parse(await download('JSON'));
+  assert.deepEqual(shown.map.biomeOverrideByHexKey, coast.map.biomeOverrideByHexKey);
+  await page.locator('.map-viewport').scrollIntoViewIfNeeded();
+  await page.screenshot({path: fileURLToPath(evidence('HX084-desktop.png'))});
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.map-viewport').scrollIntoViewIfNeeded();
+  await page.screenshot({path: fileURLToPath(evidence('HX084-mobile.png'))});
+  await page.setViewportSize({width:1440,height:1000});
+
+  await page.evaluate(() => { window.terrainPngSource = undefined; });
+  const coastPng = await download('PNG');
+  await page.waitForFunction(() => !!window.terrainPngSource);
+  const exportedCoast = await page.evaluate(keys => {
+    const root = new DOMParser().parseFromString(window.terrainPngSource, 'image/svg+xml');
+    return keys.map(key => {
+      const polygon = root.querySelector(`polygon[data-hex-key="${key}"]`);
+      return [polygon.style.fill, polygon.parentElement.querySelectorAll('use[href^="#export-engraving-"]').length];
+    });
+  }, Object.keys(fills));
+  assert.deepEqual(exportedCoast, Object.values(fills).map(hex => [
+    `rgb(${Array.from(hex.slice(1).matchAll(/../g), ([channel]) => Number.parseInt(channel, 16)).join(', ')})`, 0,
+  ]));
+  await fs.writeFile(evidence('HX084-export.png'), coastPng);
+  await importMap(shown);
+  assert.deepEqual(JSON.parse(await download('JSON')).map, shown.map);
   assert.deepEqual(errors,[]);
+  console.log('HX-BL-084: seven fills, coastal/deep distinction, remaining engravings and POIs, desktop/mobile, PNG layers and JSON passed.');
   console.log('Terrain v2: engraved catalogue, stable artwork, old/Mythic saves, water colours, lake/island pixels, rotation, map expansion, PNG exports passed.');
 } finally {if(browser)await browser.close();server.kill();}
