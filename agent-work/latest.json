@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261205T100044Z-reviewer-HX-BL-068",
+  "run_id": "20261205T100231Z-programmer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "awaiting_owner_private_acceptance",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "business_analyst",
-  "next_role": "programmer",
+  "next_role": "owner",
   "current_task_id": "HX-BL-072",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Обновить существующий приватный стенд проверенным PR №532 bc74fb1. Проверить выдаваемые файлы и доступ только владельцу. Передать сценарий с сухим гексом (3,-5).",
+  "next_step": "Личная приёмка PR №532 bc74fb1 на приватном стенде. Проверить сухой гекс (3,-5), проложенное рядом озеро и сохранность рек. После решения владельца оформить отдельный выпуск. Следующий пакет стенда — PR №534.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-05T10:00:44Z",
+      "checked_at": "2026-12-05T10:02:31Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-05T10:02:15Z",
+      "checked_at": "2026-12-05T10:05:12Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -5269,7 +5269,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Обновление согласованного приватного стенда PR №532",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5936,7 +5936,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261205T100044Z-reviewer-HX-BL-068.json",
+  "result_ref": "agent-work/results/20261205T100231Z-programmer-HX-BL-068.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7780,7 +7780,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261205T100044Z-reviewer-HX-BL-068-programmer-private-stand.json",
+  "next_handoff_ref": "agent-work/handoffs/20261205T100231Z-programmer-HX-BL-068-owner.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13616,11 +13616,11 @@
   },
   "next_ready_work": {
     "task_id": "HX-BL-068",
-    "role": "programmer",
+    "role": "owner",
     "pr": 532,
     "head_sha": "bc74fb127136faf92a515c45128251ff71c1bcc8",
-    "handoff_ref": "agent-work/handoffs/20261205T100044Z-reviewer-HX-BL-068-programmer-private-stand.json",
-    "step": "Обновить существующий приватный стенд проверенным PR №532 bc74fb1. Проверить выдаваемые файлы и доступ только владельцу. Передать сценарий с сухим гексом (3,-5)."
+    "handoff_ref": "agent-work/handoffs/20261205T100231Z-programmer-HX-BL-068-owner.json",
+    "step": "Личная приёмка PR №532 bc74fb1 на приватном стенде. Проверить сухой гекс (3,-5), проложенное рядом озеро и сохранность рек. После решения владельца оформить отдельный выпуск. Следующий пакет стенда — PR №534."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16441,7 +16441,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261205T100231Z-programmer-HX-BL-068",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19382,24 +19382,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-068",
-    "role": "programmer",
-    "stage": "Обновление согласованного приватного стенда PR №532",
-    "scope": "Обновление согласованного приватного стенда PR №532",
-    "run_id": "20261205T100231Z-programmer-HX-BL-068",
-    "claim_ref": "agent-work/claims/20261205T100231Z-programmer-HX-BL-068.json",
-    "branch": "agent/hx068-great-lake-f1",
-    "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
-    "head_sha": "bc74fb127136faf92a515c45128251ff71c1bcc8",
-    "launch_started_at": "2026-12-05T09:57:20Z",
-    "acquired_at": "2026-12-05T10:02:31Z",
-    "heartbeat_at": "2026-12-05T10:02:31Z",
-    "generation": 3161,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -24687,31 +24670,23 @@
   "reserve_spec_path": "agent-work/specs/HX-BL-065-reserve-draft.md",
   "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-04-use-vtt-pilot-522-for-pr529-530.json",
   "private_stand_target": {
-    "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-    "slug": "hexcrawl-vtt-pilot-522",
-    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "visibility": "custom",
-    "owner_only_verified": true,
-    "latest_version_number": 10,
-    "deployed_version": 10,
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_224b07aa2d8081919b5c6aa93943052f",
-    "deployment_id": "appgdep_6b13ccce26c481918520922f283b539b",
-    "status": "succeeded",
-    "live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "source_commit_sha": "c48e961e143bcff386ed45536a0e63aa87fd4cb8",
-    "version": 3,
-    "privateOnly": true,
     "task_id": "HX-BL-068",
     "pr": 532,
-    "head_sha": "6ba0ae018091452907b486be6ee7def177ad19af",
-    "head_tree_sha": "dd241451871180a695ec2bea3f91695373ed354e",
+    "head_sha": "bc74fb127136faf92a515c45128251ff71c1bcc8",
+    "head_tree_sha": "1feaedf9ab909a49c51f7974f74c5f61824de289",
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "succeeded",
     "access": "owner-only",
-    "version_number": 10,
-    "site_source_commit": "0a8c1afd0c5d07baf5faf8284b733757247d142e",
-    "verified_existing_deployment": true
+    "version_number": 11,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_10406ac679148191b4454390854ca52f",
+    "deployment_id": "appgdep_6b13e18e810481919df70115c55d859b",
+    "site_source_commit": "1f86b6b1e98b5833ccacea9fb14e436bcb64e37c",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T100231Z-programmer-HX-BL-068/private-stand.json",
+    "deployed_version": 11,
+    "latest_version_number": 11
   },
-  "private_stand_live_sha": "6ba0ae018091452907b486be6ee7def177ad19af",
+  "private_stand_live_sha": "bc74fb127136faf92a515c45128251ff71c1bcc8",
   "release_approval_ref": "agent-work/decisions/owner-2026-12-04-publish-pr529-530-6fd4e35.json",
   "latest_PR529_530_score": {
     "result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
