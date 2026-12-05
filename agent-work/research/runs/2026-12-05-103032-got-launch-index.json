@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-103032-got-launch-index",
+  "status": "checkpoint_got_2019_original_launch_corrections",
+  "stage": "got_original_launch_catalog_audit",
+  "started_at": "2026-12-05T10:30:32.658144Z",
+  "base_sha": "59e2dab90218c01be614cdf7f09402597a18bbd7",
+  "last_successful_step": "Восстановил исходные даты из независимого архивного указателя и новостей издателей. Установил, что тематический указатель находит 4 записи вне текущего годового окна",
+  "failed_operation": {
+    "tool": "Public French publisher catalogue",
+    "action": "Resolve the historical Rotting Christ campaign to a live project card",
+    "locator": "https://www.gameontabletop.com/cf258/rotting-christ-le-jeu-metal-musical.html"
+  },
+  "observed_error": "HTTP 200 after redirect to https://www.gameontabletop.com/crowdfunding.php; destination is the general project list",
+  "cause_status": "confirmed",
+  "stop_reason": "У датированного публичного каталога есть как минимум 4 проекта 2019 вне окна отображаемых фаз 2019. Один из них перенесён в 2023, страница другого перенаправляет в общий каталог. Независимый указатель из 37 выпусков создан для проектов, которые автор успел обнаружить, и не даёт контрольного числа всех первичных запусков.",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-103032-got-launch-index.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-093333-gameontabletop-2018-matrix.json",
+    "closed": 53,
+    "total": 153,
+    "closed_before": 53,
+    "closed_after": 53,
+    "delta": 0,
+    "new_games": 0,
+    "blocker": "У датированного публичного каталога есть как минимум 4 проекта 2019 вне окна отображаемых фаз 2019. Один из них перенесён в 2023, страница другого перенаправляет в общий каталог. Независимый указатель из 37 выпусков создан для проектов, которые автор успел обнаружить, и не даёт контрольного числа всех первичных запусков."
+  },
+  "next": "Проверить открывающий год CrowdRepublic по найденной инфографике самой площадки и первичным анонсам кампаний. По Game On Tabletop × 2019 вернуться при наличии подтверждённого списка первоначальных запусков или архива проекта по ID с полной историей. Тематический указатель уже сохранён.",
+  "needs_owner_action": false
+}
