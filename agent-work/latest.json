@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261205T153009Z-programmer-HX-BL-084",
+  "run_id": "20261205T153237Z-reviewer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "changes_requested",
@@ -40,9 +40,9 @@
   "unverified_weight": null,
   "last_completed_task": "HX-BL-056",
   "operational_state_write": {
-    "at": "2026-12-05T15:32:11Z",
-    "result_ref": "agent-work/results/20261205T153009Z-programmer-HX-BL-084.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-084/20261205T153009Z-programmer-HX-BL-084/vtt-check.json",
+    "at": "2026-12-05T15:37:36Z",
+    "result_ref": "agent-work/results/20261205T153237Z-reviewer-HX-BL-068.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T153237Z-reviewer-HX-BL-068/independent-verification.json",
     "backlog_updated": true,
     "claim_completed": true,
     "execution_lock_released": true,
@@ -54,14 +54,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
+  "current_role": "reviewer",
   "next_role": "reviewer",
-  "current_task_id": "HX-BL-084",
+  "current_task_id": "HX-BL-068",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Сверить полный Check PR №538 e2452fc и подтвердить эквивалентность рабочего кода предыдущей независимой приёмке. Затем поставить принятую сборку в очередь общего приватного стенда после PR №532 и ранее согласованных пакетов.",
+  "next_step": "После завершения точного Check PR №532 e6205ee сверить итог browser и передать сборку программисту для общего приватного стенда, когда текущая версия освободится.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,12 +158,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-05T15:30:09Z",
+      "checked_at": "2026-12-05T15:32:37Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-05T15:32:11Z",
+      "checked_at": "2026-12-05T15:37:36Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -24758,10 +24758,10 @@
   "current_task_head_sha": "a0f6d7cb43562c78bc3251dc42348515cdd5924e",
   "next_stage_time_gate": null,
   "team_last_stage": {
-    "task_id": "HX-BL-084",
-    "run_id": "20261205T153009Z-programmer-HX-BL-084",
-    "result_ref": "agent-work/results/20261205T153009Z-programmer-HX-BL-084.json",
-    "completed_at": "2026-12-05T15:32:11Z"
+    "task_id": "HX-BL-068",
+    "run_id": "20261205T153237Z-reviewer-HX-BL-068",
+    "result_ref": "agent-work/results/20261205T153237Z-reviewer-HX-BL-068.json",
+    "completed_at": "2026-12-05T15:37:36Z"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -24826,15 +24826,34 @@
   },
   "shared_private_stand_last_observation": {
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-    "version_number": 21,
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_3aa21c423ba08191bdc9f37636ae370e",
-    "source_commit": "d16708d2c6f387b58d94517e5f07a620c8708200",
-    "deployment_id": "appgdep_6b141eb0ed448191a521a8e5e48c3ce5",
-    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version_number": 22,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_9934bb29ec1c81918deade53433a4dca",
+    "deployment_id": "appgdep_6b142aedfd648191881d9213e7ed56b7",
+    "source_commit": "ebb5c48b55579b1aa89198484b99899619ec4103",
+    "source_tree_sha": "81b5d6179744b93b5be0091f92624b79d07cd933",
     "status": "succeeded",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "checked_at": "2026-12-05T15:33:07.820Z",
+    "access_mode": "custom",
+    "checked_pr": 532,
+    "checked_pr_head_sha": "e6205eeb7465863061bea5db5009d503560037ab",
+    "checked_pr_tree_sha": "cde754be6eb7ae5c5112b5ff2387c0c3f2861f6c",
     "matched_exact_pr_tree": false,
     "includes_other_product_changes": true,
-    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T142630Z-reviewer-HX-BL-068/exact-check-and-stand.json"
+    "non_hosting_file_differences": [
+      "docs/river-model-integration.md",
+      "docs/river-model.md",
+      "src/App.tsx",
+      "src/riverModel/core.ts",
+      "test/regionGeneration.test.mjs",
+      "test/riverModel.test.mjs"
+    ],
+    "examples": [
+      "App.tsx includes detaching a VTT room when replacing the editor map",
+      "Great Lake source-intersection/shore and river core sources differ"
+    ],
+    "routing": "Keep the current shared deployment while it serves a different acceptance. The version cannot serve as the acceptance package for exact PR 532.",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T153237Z-reviewer-HX-BL-068/private-stand-source.json"
   },
   "last_crows_analyst_reserve": {
     "task_id": "HX-BL-080",
