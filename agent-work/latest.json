@@ -29,7 +29,7 @@
   "run_id": "20261205T100231Z-programmer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "ready_for_review",
+  "status": "ready_for_private_deploy",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -40,13 +40,14 @@
   "unverified_weight": null,
   "last_completed_task": "HX-BL-056",
   "operational_state_write": {
-    "at": "2026-12-05T13:15:11Z",
+    "at": "2026-12-05T13:22:09Z",
     "backlog_updated": true,
     "claim_completed": true,
     "execution_lock_released": true,
-    "result_ref": "agent-work/results/20261205T125725Z-programmer-HX-BL-068.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T125725Z-programmer-HX-BL-068/owner-minus4-3-fix.json",
-    "handoff_ref": "agent-work/handoffs/20261205T125725Z-programmer-HX-BL-068-reviewer.json",
+    "result_ref": "agent-work/results/20261205T131528Z-reviewer-HX-BL-068.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T131528Z-reviewer-HX-BL-068/verification.json",
+    "handoff_ref": "agent-work/handoffs/20261205T131528Z-reviewer-HX-BL-068-programmer.json",
+    "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T131528Z-reviewer-HX-BL-068/score-assessment.json",
     "latest_written_last": true
   },
   "budget_status": "owner_waived_usage_gate",
@@ -159,13 +160,13 @@
   "automation_health": {
     "start": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-05T12:57:24Z",
+      "checked_at": "2026-12-05T13:15:27Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-05T13:15:11Z",
+      "checked_at": "2026-12-05T13:22:09Z",
       "is_enabled": true,
       "status": "checked"
     }
@@ -24797,12 +24798,12 @@
     "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
     "next_step": "При штатной подготовке первого дорожного этапа Crows перенести проверки AC13–14 в приёмку. Старт после HX-BL-079 и согласования первого этапа."
   },
-  "last_review_result_ref": "agent-work/results/20261205T123731Z-reviewer-HX-BL-068.json",
+  "last_review_result_ref": "agent-work/results/20261205T131528Z-reviewer-HX-BL-068.json",
   "current_roster_stage": {
     "task_id": "HX-BL-068",
-    "role": "programmer",
-    "result_ref": "agent-work/results/20261205T125725Z-programmer-HX-BL-068.json",
-    "handoff_ref": "agent-work/handoffs/20261205T125725Z-programmer-HX-BL-068-reviewer.json",
-    "next_step": "Независимо проверить PR №532 a69f8db на обеих картах владельца, включая −4/3 и 2/−1, защиту старых русел и переправ, отмену, повтор и импорт. Дождаться полного Check перед личной приёмкой. Затем поставить принятый SHA на общий приватный стенд."
+    "role": "reviewer",
+    "result_ref": "agent-work/results/20261205T131528Z-reviewer-HX-BL-068.json",
+    "handoff_ref": "agent-work/handoffs/20261205T131528Z-reviewer-HX-BL-068-programmer.json",
+    "next_step": "Развернуть точную независимо проверенную сборку PR №532 a69f8db на общем приватном стенде вместо v16. После полного зелёного Check передать владельцу сценарий −4/3 для личной приёмки. Публичный выпуск согласуется отдельно."
   }
 }
