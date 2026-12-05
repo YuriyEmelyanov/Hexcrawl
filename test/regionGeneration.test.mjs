@@ -644,13 +644,18 @@ test('Great Lake merges all touching lakes under the lowest number and preserves
   assert.deepEqual(read(), deleted);
 });
 
-test('Great Lake can be regenerated and deleted by region number after import', async () => {
+test('after import, deleting the last region exposes the previous one for regeneration and deletion', async () => {
   const source = createGenerationHarness(8);
   source.render().setGenBiome('great_lake');
   source.render().setGenSizeCategory('locality');
   source.render().generateAt({q:0,r:0});
+  const first = source.render().regions[0];
+  const nextAnchor = source.render().candidateHexes[0];
+  source.render().generateAt(nextAnchor);
   const save = source.render().createSaveData();
-  const id = save.map.regions.at(-1).id;
+  const ids = Array.from(save.map.regions,region=>region.id);
+  assert.ok(ids.length > 1);
+
   const h = createGenerationHarness(1);
   h.render();
   h.setWindow({alert:message=>assert.fail(message),confirm:()=>true,matchMedia:()=>({matches:false})});
@@ -658,17 +663,25 @@ test('Great Lake can be regenerated and deleted by region number after import', 
   await h.render().handleImportJson({target:{files:[{text:JSON.stringify(save)}],value:'fixture'}});
   assert.equal(h.render().history.length, 0);
   const loaded = savedState(h.render());
-  h.render().setRegionNumberToEdit(id);
+
+  for (let remaining = ids.length-1; remaining > 0; remaining--) {
+    h.render().deleteLastRegion();
+    assert.equal(h.render().editError, null);
+    assert.deepEqual(Array.from(h.render().regions, region=>region.id), ids.slice(0,remaining));
+  }
+
+  const beforeRegeneration = savedState(h.render());
   h.render().regenerateLastRegion();
   assert.equal(h.render().editError, null);
-  assert.ok(h.render().regions.some(region=>region.id===id));
-  assert.notEqual(savedState(h.render()), loaded);
+  const regenerated = h.render().regions.find(region=>region.id===first.id);
+  assert.equal(h.geometry.hexKey(regenerated.anchorHex), h.geometry.hexKey(first.anchorHex));
+  assert.notEqual(savedState(h.render()), beforeRegeneration);
   h.render().undoMap();
-  assert.equal(savedState(h.render()), loaded);
-  h.render().setRegionNumberToEdit(id);
+  assert.equal(savedState(h.render()), beforeRegeneration);
+
   h.render().deleteLastRegion();
   assert.equal(h.render().editError, null);
-  assert.ok(!h.render().regions.some(region=>region.id===id));
-  h.render().undoMap();
+  assert.equal(h.render().regions.length, 0);
+  for (const id of ids) h.render().undoMap();
   assert.equal(savedState(h.render()), loaded);
 });

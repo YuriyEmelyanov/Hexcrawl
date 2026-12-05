@@ -11776,12 +11776,9 @@ export function App() {
     if(riverWarning)warnings.push(riverWarning);
     return warnings;
   };
-  const [regionNumberToEdit, setRegionNumberToEdit] = useState<number>();
-  const numberedRegion = regions.find(region => region.id === regionNumberToEdit)
-    ?? (!history.length ? regions.reduce<Region | undefined>((latest, region) =>
-      !latest || region.id > latest.id ? region : latest, undefined) : undefined);
+  const lastRegionWithoutCheckpoint = !history.length ? regions[regions.length - 1] : undefined;
 
-  const editNumberedRegion = (region: Region, regenerate: boolean) => {
+  const editLastRegionWithoutCheckpoint = (region: Region, regenerate: boolean) => {
     if (mutationBlocked()) return;
     const before = captureDocument();
     const original = before.map;
@@ -11863,17 +11860,24 @@ export function App() {
       if (regenerate && lost.length) throw new NotesLossConflict(lost.map(([key])=>key));
       map.knave = retainedKnaveCheckpoint(map);
       map.tags = reconcileTags(original.tags??emptyTags(),map,original,generation.masterSeed,false);
+      const fine = original.physicalGrid;
+      const support = fine ? projectOneMile(oneMileSources(map),fine.grid.origin) : undefined;
+      const smallLakes = fine?.smallLakes && support ? prepareSmallLakeSupport(fine.smallLakes,support) : undefined;
+      const fineLosses = fine && support ? prepareFineCellLoss(fine.fineCellEdits??{},support,!regenerate).losses.length : 0;
+      if (regenerate && smallLakes?.losses.some(lake=>lake.origin==='manual')) {
+        throw Error(language==='ru'?'Перегенерация затронет озеро, добавленное вручную.':'Regeneration would remove a manually added lake.');
+      }
+      map = retainFineCheckpoint(map,!regenerate,smallLakes);
       map = checkedRiverMap(prepareSourceTransition(original,map,new Map(),{
         riverIds:new Set(original.rivers.filter(river=>!map.rivers.some(item=>item.id===river.id)).map(river=>river.id))}));
       validateEditedRiverNetwork(original.rivers,map.rivers,buildManualRiverGeometryContext(map),buildManualRiverGeometryContext(original));
       const after = {...before,map,selectedHex:selection,generationHistory:[]};
       assertHexcrawlSaveData(createSaveData(after));
       if (!regenerate && !window.confirm(language==='ru'
-        ? `Удалить регион №${regionNumber(region)}? Это действие можно отменить.`
-        : `Delete region #${regionNumber(region)}? This action can be undone.`)) return;
+        ? `Удалить регион №${regionNumber(region)}? Это действие можно отменить.${fineLosses || smallLakes?.losses.length ? ` Будут удалены связанные одномильные правки (${fineLosses}) и малые озёра (${smallLakes?.losses.length ?? 0}).` : ''}`
+        : `Delete region #${regionNumber(region)}? This action can be undone.${fineLosses || smallLakes?.losses.length ? ` Related one-mile edits (${fineLosses}) and small lakes (${smallLakes?.losses.length ?? 0}) will be removed.` : ''}`)) return;
       recordTransaction(before,after);
       applyDocument(after);
-      setRegionNumberToEdit(undefined);
     } catch (error) {
       setEditError(error instanceof Error ? error.message : String(error));
       setIsSidePanelCollapsed(false);
@@ -11881,7 +11885,7 @@ export function App() {
   };
 
   const deleteLastRegion = () => {
-    if (numberedRegion) { editNumberedRegion(numberedRegion, false); return; }
+    if (lastRegionWithoutCheckpoint) { editLastRegionWithoutCheckpoint(lastRegionWithoutCheckpoint, false); return; }
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
     const before = captureDocument();
@@ -11955,7 +11959,7 @@ export function App() {
   };
 
   const regenerateLastRegion = () => {
-    if (numberedRegion) { editNumberedRegion(numberedRegion, true); return; }
+    if (lastRegionWithoutCheckpoint) { editLastRegionWithoutCheckpoint(lastRegionWithoutCheckpoint, true); return; }
     if (mutationBlocked()) return;
     const oldSnapshot = history[history.length - 1];
     if (!oldSnapshot) return;
@@ -13736,7 +13740,6 @@ export function App() {
     }
     if(scene)preparedAutomaticSceneRef.current={map:prepared.map,state:scene};
     applyPreparedDocument(prepared);
-    setRegionNumberToEdit(undefined);
     setEditMode(false);
     setLegacyNotice(legacy);
     setGenerationError(null);
@@ -16018,18 +16021,11 @@ export function App() {
               <div className="control-block controls controls--region-management">
                 <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={resetMap} className="secondary">{t.reset}</button>
                 {hasRegions && <>
-                  <label>{language==='ru'?'Номер региона':'Region number'}
-                    <select aria-label={language==='ru'?'Номер региона':'Region number'} value={numberedRegion?.id ?? ''}
-                      onChange={event=>setRegionNumberToEdit(event.target.value ? Number(event.target.value) : undefined)}>
-                      {!!history.length && <option value="">{language==='ru'?'Последний ход':'Last turn'}</option>}
-                      {[...regions].sort((a,b)=>a.id-b.id).map(region=><option key={region.id} value={region.id}>{regionNumber(region)}</option>)}
-                    </select>
-                  </label>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || (!history.length && !numberedRegion)} onClick={regenerateLastRegion} className="secondary">
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={regenerateLastRegion} className="secondary">
                     {t.regenerateRegion}
                   </button>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || (!history.length && !numberedRegion)} onClick={deleteLastRegion} className="secondary">
-                    {numberedRegion ? (language==='ru'?'Удалить регион':'Delete region') : t.deleteLastRegion}
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={deleteLastRegion} className="secondary">
+                    {t.deleteLastRegion}
                   </button>
                 </>}
               </div>
