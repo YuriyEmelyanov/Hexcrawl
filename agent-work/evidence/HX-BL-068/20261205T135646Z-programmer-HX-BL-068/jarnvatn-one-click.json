@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "run_id": "20261205T135646Z-programmer-HX-BL-068",
+  "task_id": "HX-BL-068",
+  "role": "programmer",
+  "stage": "implement_jarnvatn_merged_lake",
+  "pr": 532,
+  "branch": "agent/hx068-great-lake-f1",
+  "head_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
+  "tree_sha": "8e4ccb174b2bef310543fcf631d02f0353b3b375",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "previous_head_sha": "a69f8db3a98b657a3f5c37e00c979480207e1092",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "spec_version": "F3",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-05-HX068-jarnvatn-shore-and-merge.json",
+  "input_handoff_ref": "agent-work/handoffs/20261205T132933Z-business_analyst-HX-BL-068-programmer.json",
+  "release_authorized": false,
+  "checked_at": "2026-12-05T14:10:26Z",
+  "observations": {
+    "fixture": {
+      "name": "hexcrawl-map-2026-12-05T12-30-05-946Z.json",
+      "sha256": "7e32831090708b6abfd8c616736a2a175bab80039e2f444f97977f44179b435f",
+      "seed": 3656657338,
+      "anchor": "-4,3",
+      "mode": "Classic / Great Lake / Auto"
+    },
+    "candidate_remains_dry": true,
+    "dry_keys": [
+      "-4,3",
+      "-4,2",
+      "-5,3"
+    ],
+    "one_map_transaction": true,
+    "jarnvatn": {
+      "id": 6,
+      "water_before": 8,
+      "water_added": 36,
+      "water_after": 44,
+      "added_water_contiguous": true
+    },
+    "brindleburn": {
+      "id": 1,
+      "inlet_fullness": 2,
+      "outlet_fullness": 2
+    },
+    "askbekk": {
+      "id": 4,
+      "outlet_fullness": 2
+    },
+    "retained": {
+      "old_rivers": 11,
+      "old_roads": 18,
+      "old_crossings": 6,
+      "old_directed_edges_section_ownership_and_fullness": true
+    },
+    "new_crossings": 1,
+    "undo_redo_json": "exact",
+    "dialogs": 0,
+    "page_errors": 0,
+    "manual_sizes": [
+      {
+        "mode": "locality",
+        "area": 16
+      },
+      {
+        "mode": "small_region",
+        "area": 24
+      },
+      {
+        "mode": "region",
+        "area": 34
+      }
+    ],
+    "focused_final": {
+      "tests": [
+        "GL-F3-AC10",
+        "GL-F3-AC12",
+        "Great Lake merges touching lakes"
+      ],
+      "passes": 3
+    },
+    "integration_control": {
+      "main": "e11740559e1e635791d579fe38bce22ec0636553",
+      "candidate": "2,-1",
+      "new_water": 8,
+      "old_paths_preserved": true,
+      "undo_redo_and_json": true,
+      "scope": "First product commit; repeat on the final head independently."
+    },
+    "browser_basis": "Physical click and history on first product commit; Auto path unchanged by final manual-size adjustment. Final-head browser repetition underway.",
+    "full_browser_local": "One-mile smoke target crashed in constrained Chromium after initial controls; full exact hosted run in progress."
+  },
+  "hosted_checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47528930478",
+    "status": "in_progress"
+  },
+  "review_scope": [
+    "GL-F3-AC12",
+    "GL-F3-AC10",
+    "normal Great Lake generation and previous freshwater joins",
+    "present main integration"
+  ],
+  "private_fixture_copied_to_github": false,
+  "test_change_summary": {
+    "added": 1,
+    "changed": 1,
+    "removed": 0,
+    "reason": "Real new merge/river topology needs a regression. Existing dry-bank fallback keeps full assertions with a seed that exercises the still-valid fallback."
+  }
+}
