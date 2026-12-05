@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-122546-crowdfundr-2022",
+  "stage": "crowdfundr_2022_original_launch_catalog",
+  "status": "checkpoint_catalog_omits_public_campaigns",
+  "base_sha": "e6b8dd7cf8652dfca3e39d2545b8e1149e3f13a6",
+  "started_at": "2026-12-05T12:25:46.804972Z",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-122546-crowdfundr-2022.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+    "result_ref": null,
+    "closed": 65,
+    "total": 153,
+    "blocker": "Нативные списки All и Ended пропускают известные публикации. Snail Mail Press 2022 и The Colony 2024 находятся нативным именным поиском и отсутствуют в обоих полных проходах выдачи."
+  },
+  "closed_before": 65,
+  "closed_after": 65,
+  "delta": 0,
+  "new_games": 0,
+  "last_successful_step": "Пройдены обе нативные выдачи до конца. Сверены точные даты контрольных карточек и доказан пропуск двух публичных проектов.",
+  "failed_operation": {
+    "tool": "Crowdfundr Find",
+    "action": "reconcile full enumerations to known public launches",
+    "safe_locator": "https://crowdfundr.com/find?category=All&type=finished&page=29"
+  },
+  "observed_error": "Технической ошибки в проходе нет. После последней страницы публичные записи 321pUa и d2KkA0 отсутствуют в обоих списках.",
+  "stop_reason": "Нативные списки All и Ended пропускают известные публикации. Snail Mail Press 2022 и The Colony 2024 находятся нативным именным поиском и отсутствуют в обоих полных проходах выдачи.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/crowdfunding/2026-12-05-122546-crowdfundr-2022.json",
+    "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json"
+  ],
+  "next": "Перейти к полному каталогу другой площадки. Для Crowdfundr возобновить закрытие при наличии экспорта кампаний вне публичной выдачи All/Ended. Для Wicked Dungeons проверить Travel and Exploration окончательной редакции. Сопоставить даты старых фаз Game On Tabletop с датированными реестстрами издателей и современными запускам недельными сводками.",
+  "needs_owner_action": false
+}
