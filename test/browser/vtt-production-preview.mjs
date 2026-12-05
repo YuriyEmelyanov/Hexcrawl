@@ -241,7 +241,7 @@ try {
   await master.locator('[data-vtt-visibility-show]').click();
   await guestMonastery(player).waitFor();
   await pickMonastery();
-  assert.equal(await master.locator('[data-vtt-point-fields]').getByText('Под плитой в ризнице — ключ', {exact:false}).count(), 1);
+  await master.locator('[data-vtt-point-fields]').getByText('Под плитой в ризнице — ключ', {exact:false}).waitFor();
   const closedPoint = await assertPrivate(player);
   assert.ok(!JSON.stringify(closedPoint).includes('Monastery under the arch'));
   const [fieldReply] = await Promise.all([
