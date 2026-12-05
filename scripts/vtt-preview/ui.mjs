@@ -289,18 +289,6 @@ function zoomCamera(factor, clientX, clientY) {
   drawCamera();
 }
 
-get('fit-map').addEventListener('click', () => {
-  if (!view) return;
-  camera = wholeMapFrame();
-  drawCamera();
-});
-get('focus-party').addEventListener('click', () => {
-  if (!view) return;
-  camera = null;
-  drawCamera();
-});
-get('zoom-in').addEventListener('click', () => zoomCamera(.8));
-get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
 map.addEventListener('keydown', event => {
   const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
   const direction = directions[event.key];
@@ -392,7 +380,6 @@ function draw(next) {
     refreshPersonalNotes();
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
-  get('focus-party').disabled = !next.position;
   position.value = next.position ? key(next.position) : '—';
   const calendar = readVttCalendar(next.calendar);
   const compactCalendar = calendar && compactVttCalendar(calendar, 'ru');

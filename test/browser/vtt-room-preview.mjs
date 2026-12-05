@@ -156,7 +156,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const allCells = await master.locator('[data-cell]').count();
     assert.ok(firstCells > 0 && firstCells < allCells, 'player sees only local cells');
     assert.equal(await second.locator('[data-cell]').count(), firstCells);
-    for (const guest of [first, second]) assert.equal(await guest.locator('#fit-map').isVisible(), true);
+    for (const guest of [first, second]) assert.equal(await guest.locator('.vtt-camera-tools').count(), 0);
     const snapshotPlayer = () => first.evaluate(async () => {
       const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
       return response.json();

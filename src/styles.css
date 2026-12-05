@@ -72,9 +72,6 @@ button.secondary { background:rgba(12,20,35,.6); }
 .map-viewport { grid-column:2; grid-row:1; min-width:0; min-height:0; width:100%; height:100%; overflow:auto; scrollbar-width:none; -ms-overflow-style:none; padding:1rem; overscroll-behavior:contain; touch-action:pan-x pan-y; display:grid; place-items:center; cursor:grab; }
 .map-card.is-panel-collapsed .map-viewport { grid-column:1 / -1; }
 .vtt-preview-entry { position:absolute; right:1rem; bottom:1rem; z-index:10; display:flex; flex-direction:column; align-items:flex-end; gap:.4rem; }
-.vtt-camera-tools { position:absolute; z-index:10; top:4.1rem; right:1rem; display:flex; gap:.4rem; }
-.vtt-camera-tools button { min-width:2.5rem; min-height:2.5rem; padding:.3rem; font-size:1.2rem; }
-.vtt-camera-tools .vtt-camera-frame { padding-inline:.55rem; font-size:.8rem; white-space:nowrap; }
 .vtt-preview-entry__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.4rem; }
 .vtt-preview-entry p { max-width:17rem; margin:0; padding:.5rem; background:#182639; border-radius:.4rem; }
 .vtt-preview-entry a { color:#8fb4ef; }
@@ -149,8 +146,6 @@ svg { display:block; border:0; background:#0c1423; border-radius:0; transform-or
   .side-panel { order:2; flex:0 0 auto; overflow:visible; }
   .map-card.is-panel-collapsed .side-panel { display:none; }
   .map-toolbar { order:2; flex:0 0 auto; padding:.75rem; align-items:stretch; max-width:none; border-top:1px solid rgba(55,83,134,.82); border-right:0; transform:translateY(0); }
-  .vtt-camera-tools { top:calc(max(22rem, 66.666dvh) - 3.15rem); right:max(.75rem, env(safe-area-inset-right)); }
-  .map-card.is-panel-collapsed .vtt-camera-tools { top:calc(100dvh - 3.15rem); }
   .vtt-preview-entry { position:fixed; top:max(.75rem, env(safe-area-inset-top)); right:max(.75rem, env(safe-area-inset-right)); bottom:auto; z-index:21; max-width:calc(100% - 8.5rem); }
   .map-card:has(.vtt-preview-entry) .header-links { left:max(.75rem, env(safe-area-inset-left)); right:auto; align-items:flex-start; }
   .map-viewport { order:1; flex:0 0 66.666dvh; min-height:22rem; height:66.666dvh; padding:.75rem; transition:flex-basis .28s ease, height .28s ease; }
@@ -521,10 +516,11 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .map-card > .vtt-calendar-control,
 .map-card > .vtt-calendar-widget {
   position: absolute;
-  top: 7.3rem;
-  right: 1rem;
+  top: max(4.1rem, calc(env(safe-area-inset-top) + 3.35rem));
+  right: max(1rem, env(safe-area-inset-right));
   z-index: 11;
 }
+.vtt-room-card > .vtt-calendar-widget { top: max(1rem, env(safe-area-inset-top)); }
 .vtt-calendar-control .vtt-calendar-widget { position: relative; gap: .1rem; }
 .vtt-calendar-widget > button {
   background: transparent;
