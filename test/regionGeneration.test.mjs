@@ -506,7 +506,7 @@ test('Classic Great Lake rejects a river cycle when expanding a single existing 
   assert.equal(savedState(h.render()), accepted);
 });
 
-test('Great Lake reroll keeps the original rollback after merging two lakes', () => {
+test('Great Lake merges all touching lakes under the lowest number and preserves the reroll rollback', () => {
   const anchor = { q: 0, r: 0 };
   const template = createGenerationHarness(8);
   template.render().setGenBiome('great_lake');
@@ -519,23 +519,13 @@ test('Great Lake reroll keeps the original rollback after merging two lakes', ()
     const { savedAt, ...saved } = h.render().createSaveData();
     return JSON.parse(JSON.stringify(saved));
   };
-  const finishMerge = () => {
-    let app = h.render();
-    const choice = app.waterDraft.greatLake.choice;
-    app.changeWaterDraft(app.waterDraft, { edit: { ...app.waterDraft.edit, mergeKeep: { [choice.key]: 2 } } });
-    app = h.render();
-    const acceptedLosses = app.waterPreview.plan.losses.map(loss => loss.id);
-    app.changeWaterDraft(app.waterDraft, { options: { ...app.waterDraft.options, acceptedLosses } });
-    app = h.render();
-    assert.equal(app.finishWaterDraft(app.waterDraft, true), true);
-  };
-
-  h.setWindow({ confirm: () => true, alert: message => assert.fail(message) });
-  const shores = [{ q: -1, r: 0 }, { q: 1, r: 0 }];
+  h.setWindow({ confirm: message => assert.fail(message), alert: message => assert.fail(message) });
+  const shores = [{ q: -1, r: 0 }, { q: 1, r: -1 }, { q: 0, r: 1 }];
+  const lakeIds = [10, 2, 5];
   const regions = shores.map((hex, i) => ({
     ...waterRegion, id: i + 1, hexes: [hex], centerHex: hex, anchorHex: hex, targetSize: 1, finalSize: 1,
   }));
-  const terrain = new Map(shores.map((hex, i) => [h.geometry.hexKey(hex), { terrainOverride: 'lake', lakeId: i + 1 }]));
+  const terrain = new Map(shores.map((hex, i) => [h.geometry.hexKey(hex), { terrainOverride: 'lake', lakeId: lakeIds[i] }]));
   const candidates = new Map();
   for (const hex of shores.flatMap(h.geometry.getHexNeighbors)) {
     const key = h.geometry.hexKey(hex);
@@ -544,24 +534,38 @@ test('Great Lake reroll keeps the original rollback after merging two lakes', ()
   const empty = h.render().captureDocument().map;
   h.render().restoreSnapshot({
     ...empty, regions, candidateHexes: [...candidates.values()], hexTerrainByKey: terrain,
-    gmNotesByHexKey: { '-1,0': 'Original shore note' }, nextLakeId: 3,
+    gmNotesByHexKey: { '-1,0': 'Original shore note' }, nextLakeId: 11,
+    toponyms: Object.fromEntries(lakeIds.map(id => [`lake:${id}`, {
+      en: `Lake ${id}`, ru: `Озеро ${id}`, kind: 'lake', model: 'germanic', revision: 0,
+    }])),
   });
   h.render().setGenBiome('great_lake');
   h.render().setGenSizeCategory('locality');
   const initial = read();
   h.render().generateAt(anchor);
-  finishMerge();
+  assert.equal(h.render().waterDraft, null);
+  const merged = read();
+  for (const shore of shores) assert.equal(merged.map.terrainByHexKey[h.geometry.hexKey(shore)].lakeId, 2);
+  assert.deepEqual(merged.map.toponyms.names['lake:2'], initial.map.toponyms.names['lake:2']);
+  assert.equal(merged.map.toponyms.names['lake:10'], undefined);
+  assert.equal(merged.map.toponyms.names['lake:5'], undefined);
+  h.geometry.assertHexcrawlSaveData(merged);
+  h.render().undoMap();
+  assert.deepEqual(read(), initial);
+  h.render().redoMap();
+  assert.deepEqual(read(), merged);
   h.render().changeNotesText('0,0', 'Basin note');
   h.render().finishNotesGroup();
   h.render().setGenBiome('auto');
   const beforeReroll = read();
   h.render().regenerateLastRegion();
-  finishMerge();
+  assert.equal(h.render().waterDraft, null);
   const rerolled = read();
   assert.equal(rerolled.map.terrainByHexKey['0,0'].lakeId, 2);
   assert.equal(rerolled.map.gmNotesByHexKey['0,0'], 'Basin note');
   assert.notDeepEqual(rerolled.generation, beforeReroll.generation);
 
+  h.setWindow({ confirm: () => true, alert: message => assert.fail(message) });
   h.render().deleteLastRegion();
   const deleted = read();
   h.geometry.assertHexcrawlSaveData(deleted);

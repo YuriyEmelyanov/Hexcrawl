@@ -70,7 +70,7 @@ import {emptyKnaveContent,fillKnaveContent,rerollKnaveContent,validateKnaveCatal
 import {knaveLossValue,dropKnaveLoss,newKnaveLayer,setKnaveDifficulty,type Difficulty,type Discovery,validateKnaveLayer,remapKnavePois,knaveLosses,type KnaveLayer,type KnaveContext} from './knaveClassic';
 import {detachCapital,hasCentralPoi,preparePoiMove,poiLocatorKey,type PoiLocator,assertPoiEditorNames,poiNameLocators,renamePoiEditorName,PoiMoveError,type EditorNames} from './manualPois';
 import {migrateSeas,prepareSeaIdentity,withLegacySeas,type SeaRecord,type SeaChoices} from './seaIdentity';
-import {parseWaterHex,prepareWaterGeometry,connectedWaterBody,waterKindAt,WaterEditError,compareWaterHexes,prepareLakeMerge,type LakeMergeChoice,type WaterEdit,type WaterKind} from './manualWater';
+import {parseWaterHex,prepareWaterGeometry,connectedWaterBody,waterKindAt,WaterEditError,compareWaterHexes,type WaterEdit,type WaterKind} from './manualWater';
 import {prepareRegionGeometry,prepareRegionPoiIdentity,RegionEditError,type RegionEdit} from './manualRegions';
 import { nextRegionId, prepareRegionSplits, regionNumber, type SplitRegionNumber } from './regionSplit';
 import {prepareEditedRiverCrossings,validateEditedRiverDeltas,knownRiverEdgeFullness,manualDeltaMaximum} from './manualRiverDependencies';
@@ -2996,24 +2996,23 @@ function connectGreatLakesAlongBank(map: LakeShoreMap, bank: Region) {
 }
 
 type GreatLakeSize = 'auto' | Exclude<Region['sizeCategory'], 'tract'>;
-type GreatLakeMerge = { choice: LakeMergeChoice; waterKeys: string[]; losses: WaterLoss[]; map: MapSnapshot | null };
 
 function prepareGreatLake(
-  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize, mergeKeep?: number
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize
 ) {
-  const proposal = prepareGreatLakeAttempt(before,anchor,seed,category,mergeKeep);
-  if (proposal !== 'river_conflict' || mergeKeep !== undefined) return proposal;
+  const proposal = prepareGreatLakeAttempt(before,anchor,seed,category);
+  if (proposal !== 'river_conflict') return proposal;
   // A single bounded retry can preserve a compatible neighbouring lake
-  // without changing its accepted channel or the pending merge identity.
+  // without changing its accepted channel.
   const protectedVertices = new Set(before.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
-  const retry = prepareGreatLakeAttempt(before,anchor,seed,category,undefined,protectedVertices);
-  return retry && typeof retry !== 'string' && !('choice' in retry) ? retry : proposal;
+  const retry = prepareGreatLakeAttempt(before,anchor,seed,category,protectedVertices);
+  return retry && typeof retry !== 'string' ? retry : proposal;
 }
 
 function prepareGreatLakeAttempt(
-  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize, mergeKeep?: number,
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
   protectedVertices: ReadonlySet<string> = new Set()
-): MapSnapshot | GreatLakeMerge | 'sea_contact' | 'river_conflict' | null {
+): MapSnapshot | 'sea_contact' | 'river_conflict' | null {
   const occupied = actualHexKeys(before);
   const anchorKey = hexKey(anchor);
   if (occupied.has(anchorKey) || (!occupied.size && anchorKey !== hexKey(START_HEX))) return null;
@@ -3089,9 +3088,7 @@ function prepareGreatLakeAttempt(
       throw new WaterEditError('legacy_disconnected_lake', String(id));
     }
   }
-  const merge = existingIds.length > 1 ? prepareLakeMerge(anchorKey, existingIds, mergeKeep) : null;
-  if (merge && merge.value === undefined) return {choice:merge,waterKeys,losses:[],map:null};
-  const existingLakeId = merge?.value ?? existingIds[0];
+  const existingLakeId = existingIds[0];
   const lakeId = existingLakeId ?? before.nextLakeId;
   const water = new Map(before.hexTerrainByKey);
   const removedLakeIds = existingIds.filter(id=>id!==lakeId);
@@ -3142,7 +3139,7 @@ function prepareGreatLakeAttempt(
   const regions = [...islandMap.regions, waterRegion];
   const rivers = islandMap.rivers;
   const candidateHexes = getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()));
-  const identity = merge && prepareWaterIdentityLosses(before, removedLakeIds);
+  const identity = removedLakeIds.length ? prepareWaterIdentityLosses(before, removedLakeIds) : undefined;
   let map:MapSnapshot = { ...islandMap, regions, rivers, hexTerrainByKey, candidateHexes, generation: finalGeneration,
     ...(identity ? {tags:identity.tags} : {}),
     waterPoiByKey: assignWaterPoiLayer(before.waterPoiByKey, regions, hexTerrainByKey, waterKeys, 'classic', streamsFor(finalGeneration)),
@@ -3192,9 +3189,7 @@ function prepareGreatLakeAttempt(
   const checkedNetwork = {...network.network, edges:network.network.edges.map(edge =>
     ({...edge, fullness:edge.fullness ?? solvedEdges.get(edge.id)}))};
   if (network.issues.length || !validateRiverNetwork(checkedNetwork).valid) return null;
-  const accepted = checkedRiverMap(prepareSourceTransition(before, map, undefined, undefined, 'classic'));
-  if (merge && identity) return {choice:merge,waterKeys,losses:identity.losses,map:accepted};
-  return accepted;
+  return checkedRiverMap(prepareSourceTransition(before, map, undefined, undefined, 'classic'));
 }
 
 type CoastalRoadExit = { roadId: number; regionId: number; endpoint: AxialHex; segmentIndex: number; atStart: boolean };
@@ -10060,8 +10055,7 @@ export function App() {
   const [riverFeatureTarget,setRiverFeatureTarget]=useState<RiverFeatureTarget|null>(null);
   const riverFeatureTargetRef=useRef<RiverFeatureTarget|null>(null);
   riverFeatureTargetRef.current=riverFeatureTarget;
-  type WaterDraft={id:number;revision:number;originKey:string;edit:WaterEdit;options:WaterEditOptions;preview:boolean;
-    greatLake?:{seed:number;category:GreatLakeSize;choice:LakeMergeChoice;checkpoint?:GenerationCheckpoint}};
+  type WaterDraft={id:number;revision:number;originKey:string;edit:WaterEdit;options:WaterEditOptions;preview:boolean};
   const [waterDraft,setWaterDraft]=useState<WaterDraft|null>(null);
   const waterDraftRef=useRef<WaterDraft|null>(null),waterDraftSerial=useRef(0);
   const waterDraftOverlayRef=useRef<SVGSVGElement|null>(null);
@@ -10866,7 +10860,7 @@ export function App() {
     updateWaterDraft({...expected,...patch});setEditError(null);return true;
   };
   const toggleWaterHex=(key:string,expected:WaterDraft|null=waterDraftRef.current)=>{
-    if(!expected||expected.greatLake||waterDraftRef.current!==expected||expected.revision!==documentRevision.current||documentBusy()||!actualHexKeys(captureMap()).has(key))return false;
+    if(!expected||waterDraftRef.current!==expected||expected.revision!==documentRevision.current||documentBusy()||!actualHexKeys(captureMap()).has(key))return false;
     const keys=expected.edit.hexKeys.includes(key)?expected.edit.hexKeys.filter(k=>k!==key):[...expected.edit.hexKeys,key];
     return changeWaterDraft(expected,{edit:{target:expected.edit.target,hexKeys:keys},options:{},preview:false});
   };
@@ -10895,33 +10889,20 @@ export function App() {
     return { ...before, map, selectedHex: anchor, generationHistory: [...history, checkpoint] };
   };
 
-  const prepareWaterDraftPlan=(original:MapSnapshot,draft:WaterDraft)=>{
-    if(!draft.greatLake)return prepareWaterMapEdit(original,draft.edit,draft.options);
-    const {seed,category,choice,checkpoint}=draft.greatLake;
-    const selected=draft.edit.mergeKeep?.[choice.key];
-    const result=prepareGreatLake(greatLakeGenerationSource(original, checkpoint),parseHexKey(draft.originKey),seed,category,selected);
-    if(!result||typeof result==='string'||!('choice' in result))throw new WaterEditError('lake_generation');
-    const geometry={choices:[result.choice],unresolved:selected===undefined?[result.choice]:[]};
-    return {map:result.map??original,geometry,sea:{choices:[],unresolved:[]},losses:result.losses,
-      smallLakeLosses:[],unresolvedLosses:result.losses.filter(loss=>!draft.options.acceptedLosses?.includes(loss.id)),
-      unresolvedFeatures:[],unresolvedCrossings:[],newCrossings:[],invalidFeatures:[],confirmationRequired:true};
-  };
   const finishWaterDraft=(expected:WaterDraft|null=waterDraft,confirmed=false):boolean=>{
     const draft=waterDraftRef.current;if(!draft)return !expected;
     if(draft!==expected)return false;
     if(draft.revision!==documentRevision.current){updateWaterDraft(null);setEditError(language==='ru'?'Карта изменилась. Выберите клетки заново.':'The map changed. Select cells again.');return false;}
     if(documentBusy()||notesComposingRef.current||dirtyNameDraft())return false;
     try{
-      const original=captureMap(),plan=prepareWaterDraftPlan(original,draft);
-      if(!draft.greatLake&&plan.map===original){updateWaterDraft(null);setEditError(null);return true;}
+      const original=captureMap(),plan=prepareWaterMapEdit(original,draft.edit,draft.options);
+      if(plan.map===original){updateWaterDraft(null);setEditError(null);return true;}
       if(plan.sea.unresolved.length||plan.geometry.unresolved.length||plan.unresolvedLosses.length||plan.unresolvedFeatures.length||plan.unresolvedCrossings.length||plan.confirmationRequired&&!confirmed){
         updateWaterDraft({...draft,preview:true});setEditError(null);setIsSidePanelCollapsed(false);return false;
       }
       // Both full snapshots, validation and all allocation are ready before any setter.
       const before=copyDocument(captureDocument());
-      const after=copyDocument(draft.greatLake
-        ? greatLakeDocument(before, plan.map, parseHexKey(draft.originKey), draft.greatLake.checkpoint)
-        : {...before,map:plan.map});
+      const after=copyDocument({...before,map:plan.map});
       const scene=validateAcceptedLakeShores(after.map);
       recordTransaction(before,after,scene?{preparedScene:scene}:undefined);applyPreparedDocument(after);return true;
     }catch(error){
@@ -11451,11 +11432,6 @@ export function App() {
         setEditError(map === 'sea_contact'
           ? language === 'ru' ? 'Пресное озеро не может соединяться с морем.' : 'A freshwater lake cannot join the sea.'
           : language === 'ru' ? 'Озеро нарушит течение существующих рек. Карта сохранена.' : 'The lake would disrupt the existing rivers. The map was preserved.');
-      } else if (map && 'choice' in map) {
-        updateWaterDraft({id:++waterDraftSerial.current,revision:documentRevision.current,originKey:hexKey(anchor),
-          edit:{target:'lake',hexKeys:map.waterKeys},options:{},preview:true,
-          greatLake:{seed,category:genSizeCategory,choice:map.choice,checkpoint}});
-        setEditError(null);
       } else if (map) {
         const after = greatLakeDocument(before, map, anchor, checkpoint);
         recordTransaction(before, after);
@@ -14064,14 +14040,11 @@ export function App() {
     const original=captureMap();
     let geometry:Pick<ReturnType<typeof prepareWaterGeometry<Region>>,'choices'>|null=null;
     try{
-      geometry=waterDraft.greatLake?{choices:[waterDraft.greatLake.choice]}:prepareWaterGeometry(original,waterDraft.edit);
-      const plan=prepareWaterDraftPlan(original,waterDraft);
+      geometry=prepareWaterGeometry(original,waterDraft.edit);
+      const plan=prepareWaterMapEdit(original,waterDraft.edit,waterDraft.options);
       return {geometry:plan.geometry,plan,error:null};
     }catch(error){
-      const message=waterDraft.greatLake
-        ? language==='ru'?'Эти озёра нельзя объединить с сохранением существующей карты.':'These lakes cannot be joined while preserving the existing map.'
-        :waterCommandError(error);
-      return {geometry,plan:null,error:message};
+      return {geometry,plan:null,error:waterCommandError(error)};
     }
   })();
   const changeWaterChoice=(draft:WaterDraft,type:'componentKinds'|'regionAssignments'|'splitKeep'|'mergeKeep',key:string,value:string)=>{
@@ -14190,8 +14163,8 @@ export function App() {
       {(regionPreview?.error||editError)&&<p className="direct-error" data-region-error role="alert">{editError||regionPreview?.error}</p>}
     </div>}
   </div>:null;
-  const waterPanel=waterDraft?.greatLake||selectedHexKey&&!isSelectedCandidate&&(selectedRegion||isSelectedLake||isSelectedSea)?<div data-water-panel className="water-editor">
-    {!waterDraft?.greatLake&&selectedHexKey&&<div className="direct-line">{language==='ru'?'Поверхность: ':'Surface: '}{editMode?<select className="water-kind-value" aria-label={language==='ru'?'Поверхность':'Surface'} disabled={!!poiDraft || !!regionDraft || !!waterDraft}
+  const waterPanel=selectedHexKey&&!isSelectedCandidate&&(selectedRegion||isSelectedLake||isSelectedSea)?<div data-water-panel className="water-editor">
+    {selectedHexKey&&<div className="direct-line">{language==='ru'?'Поверхность: ':'Surface: '}{editMode?<select className="water-kind-value" aria-label={language==='ru'?'Поверхность':'Surface'} disabled={!!poiDraft || !!regionDraft || !!waterDraft}
       value={waterKindAt(hexTerrainByKey,selectedHexKey)} onChange={e=>startWaterDraft(e.target.value as WaterKind)}>
       {(['land','lake','sea'] as const).map(kind=><option value={kind} key={kind}>{waterKindLabel(kind)}</option>)}
     </select>:<span>{waterKindLabel(waterKindAt(hexTerrainByKey,selectedHexKey))}</span>}
@@ -14200,7 +14173,6 @@ export function App() {
     {editMode&&!poiDraft&&!regionDraft&&!waterDraft&&(isSelectedLake||isSelectedSea)&&<>{' '}<button type="button" className="direct-value" data-water-shore onClick={()=>startWaterDraft(waterKindAt(hexTerrainByKey,selectedHexKey))}>{language==='ru'?'Изменить берег':'Change shore'}</button></>}
     </div>}
     {waterDraft&&<div data-water-draft>
-      {waterDraft.greatLake?<p>{language==='ru'?'Великое озеро объединит существующие озёра.':'The Great Lake will join existing lakes.'} · {language==='ru'?'Новых водных гексов':'New water cells'}: {waterDraft.edit.hexKeys.length}</p>:<>
       <p><label>{language==='ru'?'Изменить на':'Change to'} <select aria-label={language==='ru'?'Вода в черновике':'Draft water'} aria-describedby={waterPreview?.error||editError?'water-edit-error':undefined} aria-invalid={!!(waterPreview?.error||editError)} value={waterDraft.edit.target} onChange={e=>changeWaterDraft(waterDraft,{edit:{target:e.target.value as WaterKind,hexKeys:waterDraft.edit.hexKeys},options:{},preview:false})}>
         {(['land','lake','sea'] as const).map(kind=><option value={kind} key={kind}>{waterKindLabel(kind)}</option>)}
       </select></label> · {language==='ru'?'Клеток':'Cells'}: {waterDraft.edit.hexKeys.length}</p>
@@ -14212,7 +14184,6 @@ export function App() {
       <div className="water-cell-list">{waterDraft.edit.hexKeys.slice().sort(compareWaterHexes).slice(0,12).map(key=><button className="direct-value" key={key} aria-label={`${language==='ru'?'Убрать гекс':'Remove hex'} ${key}`} onClick={()=>toggleWaterHex(key,waterDraft)}>{key} ×</button>)}</div>
       {waterDraft.edit.hexKeys.length>12&&<details className="water-more-cells"><summary>{language==='ru'?'Остальные клетки':'More cells'} · {waterDraft.edit.hexKeys.length-12}</summary><div className="water-cell-list">{waterDraft.edit.hexKeys.slice().sort(compareWaterHexes).slice(12).map(key=><button type="button" className="direct-value" key={key} aria-label={`${language==='ru'?'Убрать гекс':'Remove hex'} ${key}`} onClick={()=>toggleWaterHex(key,waterDraft)}>{key} ×</button>)}</div></details>}
       {waterKindAt(hexTerrainByKey,waterDraft.originKey)!=='land'&&<button type="button" className="direct-value" data-water-whole onClick={()=>selectWholeWaterBody(waterDraft)}>{language==='ru'?'Весь водоём':'Whole body'}</button>}
-      </>}
       {waterPreview?.geometry?.choices.map(choice=><div className="direct-line" key={`${choice.type}:${choice.key}`}>
         {choice.type==='kind'?<label>{choice.reason==='enclosed'?(language==='ru'?'Получится замкнутое озеро':'This will be an enclosed lake'):(language==='ru'?'Соединяется весь водоём':'The whole body joins')} · {choice.hexKeys.length} <select aria-label={`${language==='ru'?'Вид водоёма':'Body type'} ${choice.key}`} value={waterDraft.edit.componentKinds?.[choice.key]??''} onChange={e=>changeWaterChoice(waterDraft,'componentKinds',choice.key,e.target.value)}><option value="">{language==='ru'?'Выберите вид':'Choose type'}</option>{choice.allowed.map(kind=><option value={kind} key={kind}>{waterKindLabel(kind)}</option>)}</select></label>
         :choice.type==='region'?<label>{language==='ru'?'Регион возвращаемых клеток':'Region of reclaimed cells'} · {choice.hexKeys.join('; ')} <select aria-label={`${language==='ru'?'Регион возвращаемой воды':'Region of reclaimed water'} ${choice.key}`} value={waterDraft.edit.regionAssignments?.[choice.key]??''} onChange={e=>changeWaterChoice(waterDraft,'regionAssignments',choice.key,e.target.value)}><option value="">{language==='ru'?'Выберите регион':'Choose region'}</option>{choice.allowed.map(id=><option key={id} value={id}>{waterName(`region:${id}`)}</option>)}</select></label>
@@ -14235,7 +14206,7 @@ export function App() {
       {waterPreview?.plan?.invalidFeatures.map((feature,i)=><label className="direct-line" key={i}>{waterFeatureText(feature)} <select data-water-feature={i} aria-label={waterFeatureText(feature)} value={waterDraft.options.featureEdits?.find(e=>e.type===feature.type&&(e.type==='rapid'&&feature.type==='rapid'?e.riverId===feature.riverId&&e.edgeKey===feature.edgeKey:e.type==='waterfall'&&feature.type==='waterfall'&&e.vertexKey===feature.vertexKey))?.state??''} onChange={e=>e.target.value&&waterFeatureChoice(waterDraft,feature,e.target.value as 'auto'|'off')}><option value="">{language==='ru'?'Снять ручное включение':'Resolve manual On'}</option><option value="off">{language==='ru'?'Нет':'Off'}</option><option value="auto">{language==='ru'?'Авто':'Auto'}</option></select></label>)}
       {waterDraft.preview&&<p>{language==='ru'?'Заметки гексов сохранятся. Названия и теги, не перечисленные выше, останутся прежними.':'Hex notes will be retained. Names and tags not listed above will stay unchanged.'}</p>}
       {(waterPreview?.error||editError)&&<p role="alert" id="water-edit-error" className="direct-error" data-water-error>{waterPreview?.error||editError}</p>}
-      <div className="water-actions">{!waterDraft.greatLake&&<button type="button" className="secondary" data-water-finish onClick={()=>finishWaterDraft(waterDraft)}>{language==='ru'?'Завершить выделение':'Finish selection'}</button>}
+      <div className="water-actions"><button type="button" className="secondary" data-water-finish onClick={()=>finishWaterDraft(waterDraft)}>{language==='ru'?'Завершить выделение':'Finish selection'}</button>
       {waterDraft.preview&&<button type="button" data-water-confirm disabled={!waterPreview?.plan||!!waterPreview.plan.sea.unresolved.length||!!waterPreview.plan.geometry.unresolved.length||!!waterPreview.plan.unresolvedLosses.length||!!waterPreview.plan.unresolvedFeatures.length||!!waterPreview.plan.unresolvedCrossings.length} onClick={()=>finishWaterDraft(waterDraft,true)}>{language==='ru'?'Подтвердить изменение':'Confirm change'}</button>}
       <button type="button" className="secondary" data-water-reset onClick={()=>resetWaterDraft(waterDraft)}>{language==='ru'?'Сбросить':'Reset draft'}</button></div>
     </div>}
@@ -16453,7 +16424,7 @@ export function App() {
             </svg>}
             {!vttAsPlayer&&poiDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="poi-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}><g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&(h.key===poiDraft.source.hexKey||h.key===`${poiDraft.q},${poiDraft.r}`)).map(h=><polygon key={h.key} data-poi-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill="none" stroke={h.key===poiDraft.source.hexKey?'#7dd3fc':'#facc15'} strokeWidth={3/mapScaleRef.current} strokeDasharray={h.key===poiDraft.source.hexKey?'5 4':undefined}/>)}</g></svg>}
             {!vttAsPlayer&&waterDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="water-draft" aria-hidden="true" viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
-              <g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>(waterDraft.greatLake||h.kind!=='candidate')&&waterDraft.edit.hexKeys.includes(h.key)).map(h=><polygon key={h.key} data-water-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill={waterDraft.edit.target==='land'?'#f7dc6f':'#159dac'} fillOpacity={0.45} stroke="#a5f3fc" strokeWidth={2/mapScaleRef.current}/>)}</g>
+              <g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&waterDraft.edit.hexKeys.includes(h.key)).map(h=><polygon key={h.key} data-water-draft-cell={h.key} points={hexPoints(h.x,h.y,HEX_SIZE)} fill={waterDraft.edit.target==='land'?'#f7dc6f':'#159dac'} fillOpacity={0.45} stroke="#a5f3fc" strokeWidth={2/mapScaleRef.current}/>)}</g>
             </svg>}
             {!vttAsPlayer&&regionDraft&&<svg ref={waterDraftOverlayRef} className="selected-hex-overlay" data-editor-only="region-draft" role="group" aria-label={language==='ru'?'Черновик региона на карте':'Region draft on map'} viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`} style={{width:`${displayMapWidth}px`,height:`${displayMapHeight}px`,transform:`translateZ(0) scale(${mapScaleRef.current})`}}>
               <g transform={mapRotationTransform}>{positionedHexes.hexes.filter(h=>h.kind!=='candidate'&&(regionDraft.edit.type==='region_height'
