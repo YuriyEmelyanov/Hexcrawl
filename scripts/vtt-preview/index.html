@@ -11,29 +11,39 @@
   <aside class="side-panel" aria-label="Управление картой">
     <div class="map-toolbar">
     <div class="control-block vtt-game-controls">
-    <h1>Гекскроул</h1>
-    <p id="role">5–6 миль</p>
-    <p>Позиция <output id="position">—</output></p>
-    <p id="weather" data-vtt-weather role="status" hidden></p>
-    <fieldset id="weather-controls" class="control-block vtt-weather-controls" hidden>
-      <legend>Погода</legend>
-      <label><input id="weather-enabled" type="checkbox" disabled> Учитывать погоду</label>
-      <div id="weather-actions" class="vtt-weather-actions" hidden>
-        <select id="weather-value" aria-label="Выбрать погоду" disabled><option value="" disabled>Выбрать погоду</option></select>
-        <button id="weather-roll" type="button" class="secondary" disabled>Бросить</button>
-      </div>
-    </fieldset>
+    <p id="role" hidden>5–6 миль</p>
+    <output id="position" hidden>—</output>
     <p id="progress" role="status">Подключение…</p>
     <p id="resume-notice" role="status" hidden>Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.</p>
     <p id="save-warning" role="status" hidden>Не удалось сохранить положение в браузере.</p>
-    <div id="share-controls" hidden>
-      <a id="join" hidden>Ссылка игроков</a>
-      <p id="access-closed" hidden>Доступ игроков закрыт</p>
-      <div>
-        <button id="rotate-link" type="button">Сменить ссылку</button>
-        <button id="close-access" type="button">Закрыть доступ</button>
+    <section class="vtt-panel-section"><h3>Перемещение</h3>
+    <button id="movement" type="button" aria-pressed="false" disabled>Перемещение</button>
+    <div id="master-controls" hidden>
+      <button id="confirm" disabled>Подтвердить ход</button>
+      <button id="cancel" disabled>Отменить</button>
+      <button id="relocate" class="secondary" type="button" aria-pressed="false" disabled>Перенести отряд</button>
+      <div id="relocation" hidden>
+        <p id="relocation-destination" role="status">Выберите гекс на карте.</p>
+        <fieldset id="start-calendar" class="vtt-calendar" data-vtt-calendar-draft hidden>
+          <legend>Дата и время</legend>
+          <div class="vtt-calendar__modes">
+            <label><input type="radio" name="start-calendar-mode" value="date-time" checked>Дата и время</label>
+            <label><input type="radio" name="start-calendar-mode" value="date">Только дата</label>
+            <label><input type="radio" name="start-calendar-mode" value="off">Без даты и времени</label>
+          </div>
+          <div id="calendar-date" class="vtt-calendar__date">
+            <label>День<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="day"></label>
+            <label>Месяц<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="month"></label>
+            <label>Год<input type="text" inputmode="numeric" maxlength="5" data-vtt-calendar-field="year"></label>
+          </div>
+          <label id="calendar-time" class="vtt-calendar__time">Время<select data-vtt-calendar-field="time"></select></label>
+          <p id="calendar-error" role="status" hidden></p>
+        </fieldset>
+        <button id="confirm-relocation" type="button" disabled>Перенести сюда</button>
+        <button id="cancel-relocation" class="secondary" type="button">Отмена</button>
       </div>
     </div>
+    </section>
     <section id="point-card" aria-label="Карточка точки" hidden>
       <strong id="point-title"></strong>
       <p id="point-description" hidden></p>
@@ -53,22 +63,45 @@
       <input id="import-player-archive" type="file" accept="application/json,.json">
       <p id="player-archive-message" role="status" hidden></p>
     </details>
-    <button id="movement" type="button" aria-pressed="false" disabled>Перемещение</button>
-    <div id="master-controls" hidden>
-      <button id="confirm" disabled>Подтвердить ход</button>
-      <button id="cancel" disabled>Отменить</button>
-    </div>
+    <details open id="widget-settings" class="vtt-panel-section" hidden>
+      <summary>Виджеты</summary>
+      <fieldset class="vtt-calendar-settings vtt-widget-settings-row">
+        <legend>Дата и время</legend>
+        <label><input type="checkbox" data-calendar-part="date"> Дата</label>
+        <label><input type="checkbox" data-calendar-part="year"> Год</label>
+        <label><input type="checkbox" data-calendar-part="time"> Время</label>
+      </fieldset>
+    <fieldset id="weather-controls" class="vtt-weather-controls vtt-widget-settings-row" hidden>
+      <legend>Погода</legend>
+      <label><input type="checkbox" data-vtt-weather-part="icon" disabled> Иконка</label>
+      <label><input type="checkbox" data-vtt-weather-part="text" disabled> Текст</label>
+    </fieldset>
+    </details>
+    <details open id="share-controls" class="vtt-panel-section" hidden>
+      <summary>Доступ игроков</summary>
+      <a id="join" hidden>Ссылка игроков</a>
+      <p id="access-closed" hidden>Доступ игроков закрыт</p>
+      <div class="controls">
+        <button id="rotate-link" type="button">Сменить ссылку</button>
+        <button id="close-access" type="button">Закрыть доступ</button>
+      </div>
+    </details>
     </div>
     </div>
   </aside>
   <div class="map-viewport">
     <svg id="map" tabindex="0" role="img" aria-label="Карта гекскроула"></svg>
   </div>
-  <div class="vtt-camera-tools" role="group" aria-label="Управление картой">
-    <button id="fit-map" class="secondary vtt-camera-frame" type="button">Вся карта</button>
-    <button id="focus-party" class="secondary vtt-camera-frame" type="button">К отряду</button>
-    <button id="zoom-in" class="secondary" type="button" aria-label="Приблизить карту">+</button>
-    <button id="zoom-out" class="secondary" type="button" aria-label="Отдалить карту">−</button>
+  <div class="vtt-map-widgets">
+    <div id="calendar-summary" class="vtt-calendar-widget" data-vtt-calendar role="status" hidden><span></span><span data-calendar-year></span><strong></strong></div>
+    <div class="vtt-weather-widget" id="weather" data-vtt-weather role="status" hidden></div>
+    <details class="vtt-weather-control" id="weather-editor" hidden>
+      <summary class="vtt-weather-widget" id="weather-summary"></summary>
+      <div id="weather-actions" class="vtt-weather-actions vtt-widget-popover">
+        <select id="weather-value" aria-label="Выбрать погоду" disabled><option value="" disabled>Выбрать погоду</option></select>
+        <button id="weather-roll" type="button" class="secondary" disabled>Бросить</button>
+      </div>
+    </details>
   </div>
   </section>
 </main>

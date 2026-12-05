@@ -1,9 +1,10 @@
+import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
 import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff} from '/vtt-map-cache.mjs';
-import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES} from '/vtt-weather.mjs';
+import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart} from '/vtt-weather.mjs';
 
 const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
 
@@ -19,8 +20,9 @@ const map = get('map');
 const position = get('position');
 const weather = get('weather');
 const weatherControls = get('weather-controls');
-const weatherEnabled = get('weather-enabled');
-const weatherActions = get('weather-actions');
+const weatherParts = [...weatherControls.querySelectorAll('[data-vtt-weather-part]')];
+const weatherEditor = get('weather-editor');
+const weatherSummary = get('weather-summary');
 const weatherValue = get('weather-value');
 const weatherRoll = get('weather-roll');
 for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id].ru, id));
@@ -28,6 +30,25 @@ const progress = get('progress');
 const confirm = get('confirm');
 const cancel = get('cancel');
 const movement = get('movement');
+const relocate = get('relocate');
+const relocationPanel = get('relocation');
+const confirmRelocation = get('confirm-relocation');
+let relocation;
+let calendarDraft;
+const startCalendar = get('start-calendar');
+const calendarSummary = get('calendar-summary');
+const widgetSettings = get('widget-settings');
+const calendarParts = [...widgetSettings.querySelectorAll('[data-calendar-part]')];
+for (const input of calendarParts) input.addEventListener('change', () => {
+  void action('set-calendar', {calendar:toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart)});
+});
+const calendarError = get('calendar-error');
+const calendarFields = [...startCalendar.querySelectorAll('[data-vtt-calendar-field]')];
+calendarFields.find(field => field.dataset.vttCalendarField === 'time').replaceChildren(
+  ...VTT_HOURS.map(hour => new Option(hour.label, hour.value)));
+
+const calendarModes = [...startCalendar.querySelectorAll('input[type=radio]')];
+const calendarLabels = VTT_CALENDAR_LABELS.ru;
 const join = get('join');
 const rotateLink = get('rotate-link');
 const closeAccess = get('close-access');
@@ -236,6 +257,7 @@ function displayPoint(point) {
 }
 
 function partyFrame() {
+  if (!view?.position) return view ? wholeMapFrame() : [-360, -260, 720, 520];
   const [x, y] = displayPoint(view.position);
   return [x - 360, y - 260, 720, 520];
 }
@@ -248,11 +270,12 @@ function wholeMapFrame() {
     top = Math.min(top, y);
     bottom = Math.max(bottom, y);
   };
-  for (const cell of [view.position, ...view.cells, ...(view.pois ?? [])]) include(...displayPoint(cell));
+  for (const cell of [view.position, ...view.cells, ...(view.pois ?? [])]) if (cell) include(...displayPoint(cell));
   for (const {points} of view.routes ?? []) {
     for (const [x, y] of points) include(...(view.rotated ? [-y, x] : [x, y]));
   }
   for (const {x, y} of view.marks ?? []) include(...(view.rotated ? [-y, x] : [x, y]));
+  if (!Number.isFinite(left)) return [-360, -260, 720, 520];
   const padding = HEX_SIZE + 12;
   return [left - padding, top - padding, right - left + 2 * padding, bottom - top + 2 * padding];
 }
@@ -280,18 +303,6 @@ function zoomCamera(factor, clientX, clientY) {
   drawCamera();
 }
 
-get('fit-map').addEventListener('click', () => {
-  if (!view) return;
-  camera = wholeMapFrame();
-  drawCamera();
-});
-get('focus-party').addEventListener('click', () => {
-  if (!view) return;
-  camera = null;
-  drawCamera();
-});
-get('zoom-in').addEventListener('click', () => zoomCamera(.8));
-get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
 map.addEventListener('keydown', event => {
   const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
   const direction = directions[event.key];
@@ -365,6 +376,14 @@ function shape(name, attrs) {
   return element;
 }
 
+let masterTravelFrame;
+let confirmAvailableAt = 0;
+let confirmAvailabilityTimer;
+
+function previousTravelPlaying() {
+  return Boolean(masterTravelFrame) || performance.now() < confirmAvailableAt;
+}
+
 function draw(next) {
   const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
@@ -375,14 +394,37 @@ function draw(next) {
     refreshPersonalNotes();
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
-  position.value = key(next.position);
-  weather.hidden = master || !isVttWeatherId(next.weather);
-  weather.textContent = weather.hidden ? '' : 'Погода · ' + VTT_WEATHER[next.weather].ru;
+  position.value = next.position ? key(next.position) : '—';
+  const calendar = readVttCalendar(next.calendar);
+  const compactCalendar = calendar && compactVttCalendar(calendar, 'ru');
+  calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
+  calendarSummary.children[1].textContent = compactCalendar?.year ?? '';
+  calendarSummary.children[2].textContent = compactCalendar?.time ?? '';
+  calendarSummary.hidden = !compactCalendar;
+  widgetSettings.hidden = !master || !next.position;
+  const visibleParts = visibleVttCalendarParts(calendar);
+  for (const input of calendarParts) input.checked = visibleParts.includes(input.dataset.calendarPart);
+  const weatherId = master ? next.weather?.current : next.weather;
+  const format = (master ? next.weather?.format : next.weatherFormat) ?? 'both';
+  const display = master ? weatherSummary : weather;
+  const condition = isVttWeatherId(weatherId) ? VTT_WEATHER[weatherId] : undefined;
+  display.replaceChildren();
+  if (condition && format !== 'text') {
+    const icon = document.createElement('span');
+    icon.className = 'vtt-weather-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = condition.icon;
+    display.append(icon);
+  }
+  if (!condition || format !== 'icon') display.append(condition?.ru ?? 'Погода');
+  display.setAttribute('aria-label', condition?.ru ?? 'Погода');
+  weather.hidden = master || !condition;
+  weatherEditor.hidden = !master || !next.weather?.enabled;
   weatherControls.hidden = !master;
   if (master) {
-    weatherEnabled.checked = next.weather?.enabled ?? false;
+    const visibleWeather = visibleVttWeatherParts(next.weather);
+    for (const input of weatherParts) input.checked = visibleWeather.includes(input.dataset.vttWeatherPart);
     weatherValue.value = next.weather?.current ?? '';
-    weatherActions.hidden = !weatherEnabled.checked;
   }
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
@@ -394,16 +436,41 @@ function draw(next) {
     rotateLink.textContent = accessOpen ? 'Сменить ссылку' : 'Создать новую ссылку';
     if (accessOpen) join.href = next.playerUrl ?? next.playerPath;
     else join.removeAttribute('href');
-    confirm.disabled = cancel.disabled = !connected || next.proposal === null;
+    cancel.disabled = !connected || next.proposal === null;
+    confirm.disabled = cancel.disabled || previousTravelPlaying();
+    cancel.hidden = confirm.hidden = next.proposal == null;
+    relocate.disabled = !connected;
+    relocate.textContent = next.position ? 'Перенести отряд' : 'Выбрать стартовый гекс';
+    confirmRelocation.textContent = next.position ? 'Перенести сюда' : 'Начать здесь';
+    relocate.setAttribute('aria-pressed', String(relocation !== undefined));
+    relocationPanel.hidden = relocation === undefined;
+    drawCalendarDraft(next);
+    get('cancel-relocation').textContent = next.position ? 'Отмена' : calendarLabels.defer;
+    get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
+      : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
+      : 'Комната изменилась. Выберите гекс заново.';
   }
-  setMoveEnabled(connected);
+  setMoveEnabled(connected && Boolean(next.position));
   if (resetCamera) camera = master ? wholeMapFrame() : undefined;
   drawCamera();
-  const {defs, layer} = drawRoomMap(next, {
+  const projected = master && connected && masterTravelFrame?.revision === next.confirmedTravel?.revision ? masterTravelFrame : undefined;
+  const frameFog = projected?.visibilityFrames?.[projected.step];
+  const visibility = frameFog ? {...next.visibility, ...frameFog} : undefined;
+  const fogView = visibility ? {...next,
+    currentKeys:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'current').map(k => k.slice(4)),
+    history:Object.keys(visibility).filter(k => k.startsWith('hex:') && visibility[k] === 'earlier').map(k => k.slice(4))
+  } : next;
+  const {defs, layer} = drawRoomMap(projected ? {...next, position:projected.position, proposal:null, proposedRoute:undefined} : next, {
     moving: movement.getAttribute('aria-pressed') === 'true',
     interactivePois: !master,
-    masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(next)} : undefined
+    masterLayers: master ? {underMarks: drawMasterLines(next.masterLines ?? []), aboveGrid: drawMasterFog(fogView)} : undefined
   });
+  if (projected) layer.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(projected.position));
+  if (master && relocation) {
+    const {x, y} = toPixel(relocation.position.q, relocation.position.r);
+    layer.append(shape('polygon', {points:hexPoints(x, y, HEX_SIZE - 2), fill:'none',
+      stroke:'#7dd3fc', 'stroke-width':'3', 'pointer-events':'none', 'data-relocation-target':key(relocation.position)}));
+  }
   map.replaceChildren(defs, layer);
 }
 
@@ -446,9 +513,67 @@ async function isRevoked(response) {
   return body?.revoked === true;
 }
 
+let guestPlayingTravel = false;
+
+async function playGuestTravel(response) {
+  if (guestPlayingTravel || !view || !connected) return false;
+  guestPlayingTravel = true;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = '';
+  let step = 0;
+  let revision;
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) return false;
+      pending += decoder.decode(value, {stream:true});
+      const lines = pending.split('\n');
+      pending = lines.pop();
+      for (const line of lines) {
+        const frame = JSON.parse(line);
+        if (frame.step !== step || !frame.view || revoked) return false;
+        if (!step) {
+          if (frame.view.revision <= view.revision || !view.position || !frame.view.position || key(frame.view.position) !== key(view.position)) return false;
+          revision = frame.view.revision;
+        } else {
+          if (frame.view.revision < revision) return false;
+          revision = frame.view.revision;
+          const marker = map.querySelector('[data-party]');
+          if (marker) {
+            const {x, y} = toPixel(frame.view.position.q, frame.view.position.r);
+            marker.setAttribute('data-vtt-party-moving', '');
+            marker.setAttribute('cx', x);
+            marker.setAttribute('cy', y);
+            await new Promise(resolve => setTimeout(resolve, 270));
+          }
+        }
+        if (revoked || !connected) return false;
+        draw(frame.view);
+        map.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(frame.view.position));
+        if (frame.final) return true;
+        step++;
+      }
+    }
+  } finally {
+    guestPlayingTravel = false;
+    await reader.cancel().catch(() => {});
+  }
+}
+
 async function refresh() {
-  if (revoked) return;
-  let response = await fetch('/state', {headers});
+  if (revoked || guestPlayingTravel) return;
+  const pollingHeaders = !master && connected && view ? {...headers, 'x-vtt-travel-after':String(view.revision)} : headers;
+  let response = await fetch('/state', {headers:pollingHeaders});
+  if (!master && response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+    if (await playGuestTravel(response)) return;
+    response = await fetch('/state', {headers});
+    if (await isRevoked(response)) return showRevoked();
+    if (!response.ok) throw new Error('Travel interrupted');
+    const settled = await response.json();
+    if (settled.revision >= lastAppliedRevision && !revoked) draw(settled);
+    return;
+  }
   if (master && masterKey && !masterActivated && response.status === 404) {
     const activation = await fetch('/activate', {method: 'POST', headers});
     if (!activation.ok) throw new Error('Room unavailable');
@@ -461,17 +586,66 @@ async function refresh() {
   await applyRoomView(await response.json());
 }
 
+function playMasterTravel(previous, next) {
+  const travel = next.confirmedTravel;
+  if (previous && masterTravelFrame && travel?.revision === masterTravelFrame.revision) return;
+  masterTravelFrame = undefined;
+  if (!previous || !travel || previous.revision >= travel.revision ||
+      (!previous.position || key(previous.position) !== key(travel.from)) || travel.steps.length < 2) return;
+  const places = [travel.from, ...routePositions({position:travel.from, proposedRoute:travel.steps})];
+  const playback = {revision:travel.revision, step:0, position:places[0], visibilityFrames:travel.visibilityFrames};
+  masterTravelFrame = playback;
+  const active = () => connected && masterTravelFrame === playback && view?.confirmedTravel?.revision === playback.revision;
+  const advance = () => {
+    if (!active()) return;
+    const destination = places[playback.step + 1];
+    if (!destination) {
+      masterTravelFrame = undefined;
+      draw(view);
+      return;
+    }
+    const marker = map.querySelector('[data-party]');
+    if (marker) {
+      const {x, y} = toPixel(destination.q, destination.r);
+      marker.setAttribute('data-vtt-party-moving', '');
+      marker.setAttribute('cx', x);
+      marker.setAttribute('cy', y);
+    }
+    setTimeout(() => {
+      if (!active()) return;
+      playback.step++;
+      playback.position = destination;
+      draw(view);
+      setTimeout(advance, 40);
+    }, 270);
+  };
+  setTimeout(advance, 40);
+}
+
 async function applyRoomView(next) {
   if (revoked || next.revision < lastAppliedRevision) return;
   if (!connected || !view || next.revision > view.revision || (next.revision === view.revision && progress.dataset.error)) {
+    const previous = connected ? view : undefined;
     if (!master && !connected) commandError = '';
     connected = true;
     if (announceLiveResume) get('resume-notice').hidden = false;
     delete progress.dataset.error;
+    if (master) {
+      playMasterTravel(previous, next);
+      clearTimeout(confirmAvailabilityTimer);
+      const delay = next.confirmWaitMs ?? 0;
+      confirmAvailableAt = performance.now() + delay;
+      if (delay) {
+        confirmAvailabilityTimer = setTimeout(() => {
+          if (connected && view?.revision === next.revision) draw(view);
+        }, delay + 1);
+      }
+    }
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, weather} = next;
-      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, weather};
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, weather} = next;
+      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode,
+        ...(calendar && {calendar}), ...(weather && {weather})};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;
@@ -499,8 +673,10 @@ function hidePlayerView(message) {
   exportArchive.disabled = true;
   refreshPersonalNotes();
   position.value = '—';
+  calendarSummary.hidden = true;
+  widgetSettings.hidden = true;
   weather.hidden = true;
-  weather.textContent = '';
+  weatherEditor.hidden = true;
   get('role').textContent = role;
   progress.textContent = message;
   map.replaceChildren();
@@ -513,14 +689,17 @@ function showRevoked() {
 }
 
 function updateProgress() {
-  weatherEnabled.disabled = !master || !connected || Boolean(pendingActions);
-  weatherRoll.disabled = weatherValue.disabled = weatherEnabled.disabled || !view?.weather?.enabled;
-  progress.textContent = commandError || (pendingActions ? 'Отправка…' :
-    view?.proposal == null ? 'Ход не предложен' : 'Ход предложен');
+  const widgetSettingsDisabled = !master || !connected || Boolean(pendingActions);
+  for (const input of [...calendarParts, ...weatherParts]) input.disabled = widgetSettingsDisabled;
+  weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
+  const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
+  const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
+  progress.textContent = commandError || (pendingActions ? 'Отправка…'
+    : waitingForTravel ? 'Дождитесь завершения перемещения' : turnStatus);
 }
 
 async function action(kind, details = {}) {
-  if (revoked || !connected) return;
+  if (revoked || !connected || guestPlayingTravel) return;
   commandError = '';
   pendingActions++;
   updateProgress();
@@ -533,6 +712,7 @@ async function action(kind, details = {}) {
       const {view: updated} = await response.json();
       if (updated) await applyRoomView(updated);
       else await refresh();
+      return true;
     } else {
       commandError = response.status === 503 ? 'Не удалось сохранить состояние комнаты' : 'Действие не применено';
       await refresh();
@@ -546,14 +726,62 @@ async function action(kind, details = {}) {
   }
 }
 
+function drawCalendarDraft(next) {
+  startCalendar.hidden = next.position !== null || relocation === undefined || !calendarDraft;
+  const pending = startCalendar.hidden ? undefined : calendarFromDraft(calendarDraft);
+  confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision ||
+    (!startCalendar.hidden && !pending?.calendar);
+  if (startCalendar.hidden) return;
+  get('calendar-date').hidden = calendarDraft.mode === 'off';
+  get('calendar-time').hidden = calendarDraft.mode !== 'date-time';
+  for (const field of calendarFields) {
+    const invalid = pending.error === (field.type === 'time' ? 'invalidTime' : 'invalidDate');
+    field.setAttribute('aria-invalid', String(invalid));
+    if (invalid) field.setAttribute('aria-describedby', calendarError.id);
+    else field.removeAttribute('aria-describedby');
+  }
+  calendarError.textContent = pending.error ? calendarLabels[pending.error] : '';
+  calendarError.hidden = !pending.error;
+}
+
+startCalendar.addEventListener('input', () => {
+  if (!view || !calendarDraft) return;
+  calendarDraft = {mode:calendarModes.find(control => control.checked)?.value ?? 'date-time',
+    ...Object.fromEntries(calendarFields.map(field => [field.dataset.vttCalendarField, field.value]))};
+  drawCalendarDraft(view);
+});
+
+relocate.addEventListener('click', () => {
+  if (view?.position === null && !calendarDraft) {
+    calendarDraft = randomVttCalendarDraft();
+    for (const field of calendarFields) field.value = calendarDraft[field.dataset.vttCalendarField];
+  }
+  relocation = relocation === undefined ? null : undefined;
+  movement.setAttribute('aria-pressed', 'false');
+  if (view) draw(view);
+});
+get('cancel-relocation').addEventListener('click', () => {
+  relocation = undefined;
+  if (view) draw(view);
+});
+confirmRelocation.addEventListener('click', async () => {
+  const calendar = view?.position === null && calendarDraft ? calendarFromDraft(calendarDraft).calendar : undefined;
+  if (!pendingActions && relocation && relocation.revision === view?.revision && (view.position || calendar) &&
+      await action(view.position ? 'relocate-party' : 'place-party', {...relocation, ...(calendar && {calendar})})) {
+    relocation = undefined;
+    if (view) draw(view);
+  }
+});
+
 movement.addEventListener('click', () => {
+  relocation = undefined;
   movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
   if (view) draw(view);
 });
-weatherEnabled.addEventListener('change', () => {
-  const enabled = weatherEnabled.checked;
-  weatherEnabled.checked = view?.weather?.enabled ?? false;
-  void action('set-weather', {operation:'enable', enabled});
+for (const input of weatherParts) input.addEventListener('change', () => {
+  const format = toggleVttWeatherPart(view?.weather, input.dataset.vttWeatherPart);
+  input.checked = visibleVttWeatherParts(view?.weather).includes(input.dataset.vttWeatherPart);
+  void action('set-weather', {operation:'format', format});
 });
 weatherValue.addEventListener('change', () => {
   const chosen = weatherValue.value;
@@ -570,7 +798,22 @@ map.addEventListener('keydown', event => {
   }
 });
 map.addEventListener('click', event => {
-  if (!view || !connected || pendingActions) return;
+  if (!view || !connected || pendingActions || guestPlayingTravel) return;
+  if (master && relocation !== undefined) {
+    const matrix = map.querySelector('[data-room-layer]')?.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const target = view.cells.find(({q,r}) => {
+      const {x,y} = toPixel(q,r);
+      const dx = Math.abs(point.x-x), dy = Math.abs(point.y-y);
+      return dx <= getHexWidth(HEX_SIZE)/2 && dy <= HEX_SIZE-dx/Math.sqrt(3);
+    });
+    if (target) {
+      relocation = {position:{q:target.q,r:target.r}, revision:view.revision};
+      draw(view);
+    }
+    return;
+  }
   if (movement.getAttribute('aria-pressed') !== 'true') {
     const id = !master && event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;
     if (id) openPersonalNote(id);
@@ -580,6 +823,7 @@ map.addEventListener('click', event => {
   if (!matrix) return;
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   const last = routePositions(view).at(-1) ?? view.position;
+  if (!last) return;
   const direction = vectors.findIndex(([dq, dr]) => {
     const {x, y} = toPixel(last.q + dq, last.r + dr);
     const dx = Math.abs(point.x - x), dy = Math.abs(point.y - y);

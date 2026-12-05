@@ -1,3 +1,4 @@
+import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
@@ -156,6 +157,7 @@ try {
   await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q: 0, r: 1};
+  fixture.map.biomeOverrideByHexKey['0,0'] = 'desert';
   fixture.map.editorNames['poi:1:0,1'] = {ru: 'Монастырь под аркой', en: 'Monastery under the arch'};
   fixture.map.gmNotesByHexKey['0,1'] = 'Под плитой в ризнице — ключ';
   await editor.locator('input[type=file]').setInputFiles({name: 'classic-map.json',
@@ -169,7 +171,7 @@ try {
   const game = page => page.locator('.vtt-game-controls');
   const openRoom = async (page, trigger = gameEntry(page)) => {
     const url = page.url();
-    await trigger.click();
+    await clickVttEntry(page, trigger);
     await invite(page).waitFor();
     assert.equal(page.url(), url, 'the game opens in the current editor tab');
     return page;
@@ -178,6 +180,8 @@ try {
     request.method() === 'POST');
   const master = await openRoom(editor, launch);
   const initialArtwork = (await initialMap).postDataJSON();
+  // The legacy and backup scenarios start after the master has placed the party.
+  const placedArtwork = {...initialArtwork, position: fixture.ui.selectedHex, deferActivation:false};
   assert.equal(new URL(master.url()).origin, editorOrigin);
   const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
@@ -186,6 +190,10 @@ try {
     (document.querySelector('[data-vtt-position]')?.textContent ??
       document.querySelector('#position')?.value) === position, expected);
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
+  const desert = player.locator('polygon[data-cell="0,0"]');
+  assert.equal(await desert.getAttribute('fill'), '#D5B980');
+  assert.equal(await desert.locator('..').locator('image[data-engraving]').count(), 0);
+
   // F22-R02: the painted river and road overlap in hex 0,0 at this point.
   // The river is closer to the pointer even though the road is painted above it.
   const chooseObjects = master.locator('[data-vtt-visibility-select]');
@@ -230,10 +238,18 @@ try {
   const guestMonastery = page => page.locator('[data-poi="0,1"][data-vtt-note-id]');
   await chooseObjects.click();
   await pickMonastery();
-  await master.locator('[data-vtt-visibility-show]').click();
+  const [showReply] = await Promise.all([
+    master.waitForResponse(reply =>
+      new URL(reply.url()).pathname === '/state' &&
+      reply.request().method() === 'POST' &&
+      reply.request().postDataJSON()?.kind === 'set-object-visibility'),
+    master.locator('[data-vtt-visibility-show]').click(),
+  ]);
+  assert.equal(showReply.status(), 200, await showReply.text());
+  await master.locator('[data-vtt-point-fields]').waitFor({state: 'detached'});
   await guestMonastery(player).waitFor();
   await pickMonastery();
-  assert.equal(await master.locator('[data-vtt-point-fields]').getByText('Под плитой в ризнице — ключ', {exact:false}).count(), 1);
+  await master.locator('[data-vtt-point-fields]').getByText('Под плитой в ризнице — ключ', {exact:false}).waitFor();
   const closedPoint = await assertPrivate(player);
   assert.ok(!JSON.stringify(closedPoint).includes('Monastery under the arch'));
   const [fieldReply] = await Promise.all([
@@ -269,9 +285,7 @@ try {
     assert.equal(await player.locator('#point-title').textContent(), 'Monastery under the arch');
     assert.equal(await player.locator('#point-description').textContent(), '');
     await player.setViewportSize({width:390,height:844});
-    assert.ok(await player.locator('.vtt-camera-tools').evaluate(toolbar =>
-      toolbar.getBoundingClientRect().bottom <= document.querySelector('.side-panel').getBoundingClientRect().top
-    ), 'mobile camera controls stay over the map and outside the notes panel');
+    assert.equal(await player.locator('.vtt-camera-tools').count(), 0);
     await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
     await player.setViewportSize({width:420,height:700});
     // The same known-map JSON must open on both surfaces without writing a live turn.
@@ -347,11 +361,11 @@ try {
   await player.setViewportSize({width: 390, height: 844});
   const viewedWidth = () => player.locator('#map').evaluate(element => element.viewBox.baseVal.width);
   const referenceWidth = await viewedWidth();
-  await player.getByRole('button', {name: 'Приблизить карту', exact: true}).click();
-  assert.ok(await viewedWidth() < referenceWidth, 'guest can zoom in at the narrow breakpoint');
-  await player.getByRole('button', {name: 'Отдалить карту', exact: true}).click();
-  assert.ok(Math.abs(await viewedWidth() - referenceWidth) < .01);
-  await player.locator('#focus-party').click();
+  await player.locator('#map').hover();
+  await player.mouse.wheel(0, -100);
+  await player.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width, referenceWidth);
+  await player.mouse.wheel(0, 100);
+  await player.waitForFunction(width => Math.abs(document.querySelector('#map').viewBox.baseVal.width - width) < .01, referenceWidth);
   await player.setViewportSize(playerViewport);
   const beforeCells = await player.locator('[data-cell]').count();
   assert.ok(beforeCells > 0 && beforeCells < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count());
@@ -400,7 +414,7 @@ try {
     const routeGuest = await routeGuestContext.newPage();
     await routeGuest.goto(playerLink);
     await waitPosition(routeGuest, '0,0');
-    await master.getByRole('button', {name: /^(Перемещение|Movement)$/}).click();
+    await master.getByRole('button', {name: /^(Маршрут|Route)$/}).click();
     assert.equal(await master.locator('[data-vtt-direction]').count(), 0);
     assert.ok(await master.locator('[data-vtt-next-hex="0,1"]').count());
     const playerRoutes = [player, routeGuest].map(page => page.locator('polyline[data-proposal]'));
@@ -423,9 +437,46 @@ try {
       master.screenshot({path: join(evidenceDir, 'route-master.jpg'), quality: 76}),
       player.screenshot({path: join(evidenceDir, 'route-player.jpg'), quality: 76})
     ]);
+    const watching = [master, player, routeGuest];
+    for (const [index, page] of watching.entries()) {
+      await page.evaluate(attribute => {
+        const sequence = [];
+        const observer = new MutationObserver(() => {
+          const marker = document.querySelector('[' + attribute + ']');
+          const position = marker?.getAttribute(attribute);
+          if (position && sequence.at(-1) !== position) sequence.push(position);
+          if (sequence.slice(-4).join(' ') === '0,0 0,1 1,0 0,0') {
+            document.body.dataset.vttRouteObserved = 'true';
+            observer.disconnect();
+          }
+        });
+        observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:[attribute]});
+      }, index === 0 ? 'data-vtt-party' : 'data-vtt-playback-position');
+    }
+    const remembered = master.locator('[data-vtt-view-mode="remembered"]');
+    const originalMode = await remembered.getAttribute('aria-pressed') === 'true' ? 'remembered' : 'current';
+    const nextMode = originalMode === 'remembered' ? 'current' : 'remembered';
     await master.locator('[data-vtt-confirm]').click();
+    await Promise.all([
+      master.waitForResponse(response => isState(response) && response.request().method() === 'POST' &&
+        response.request().postDataJSON()?.kind === 'set-visibility-mode' && response.ok()),
+      master.locator(`[data-vtt-view-mode="${nextMode}"]`).click()
+    ]);
+    // Offer the next step while the previous, accepted loop is still playing.
+    const offeredAfterConfirm = await routeGuest.evaluate(async () => {
+      const headers = {'x-preview-room':location.pathname, 'content-type':'application/json'};
+      const state = await fetch('/state', {headers}).then(response => response.json());
+      return (await fetch('/state', {method:'POST', headers,
+        body:JSON.stringify({kind:'propose-route', route:[5], revision:state.revision})})).status;
+    });
+    assert.equal(offeredAfterConfirm, 200);
+    await Promise.all(watching.map(page => page.locator('body[data-vtt-route-observed="true"]').waitFor()));
+    await Promise.all(watching.map(page => waitPosition(page, '0,0')));
+    await Promise.all(playerRoutes.map(line => line.waitFor({state: 'attached'})));
+    await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
-    await Promise.all([master, player, routeGuest].map(page => waitPosition(page, '0,0')));
+    await master.locator(`[data-vtt-view-mode="${originalMode}"]`).click();
+    await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${originalMode}"]`).waitFor()));
     await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();
     const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
     assert.ok(target);
@@ -583,20 +634,11 @@ try {
       const map = guest.locator('#map');
       const frame = () => map.getAttribute('viewBox');
       const initial = await frame();
-      await guest.locator('#fit-map').click();
-      const fit = await frame();
-      assert.notEqual(fit, initial);
-      const pointOnScreen = await guest.locator(`[data-poi="${rememberedKey}"] image`).first().evaluate(icon => {
-        const view = icon.ownerSVGElement.getBoundingClientRect();
-        const point = icon.getBoundingClientRect();
-        return point.left >= view.left && point.right <= view.right &&
-          point.top >= view.top && point.bottom <= view.bottom;
-      });
-      assert.equal(pointOnScreen, true, 'fitting includes art the player previously saw');
-      await guest.screenshot({path:join(evidenceDir, `remembered-map-${size}.jpg`), quality:79});
-      await guest.locator('#zoom-out').click();
+      await map.hover();
+      await guest.mouse.wheel(0, 100);
+      await guest.waitForFunction(frame => document.querySelector('#map').getAttribute('viewBox') !== frame, initial);
       const zoomed = await frame();
-      assert.notEqual(zoomed, fit);
+      await guest.screenshot({path:join(evidenceDir, `remembered-map-${size}.jpg`), quality:79});
       await map.press('ArrowRight');
       const panned = await frame();
       assert.notEqual(panned, zoomed);
@@ -639,8 +681,6 @@ try {
         }
         assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'pinching cannot send a move');
       }
-      await guest.locator('#focus-party').click();
-      assert.equal(await frame(), initial);
     }
     await master.locator(`[data-vtt-object^="poi:"][data-vtt-object*=":${rememberedKey}:"][data-vtt-object-visibility="earlier"]`).first().waitFor({state:'attached'});
     assert.ok(await master.locator('[data-vtt-object^="hex:"][data-vtt-object-visibility="current"]').count());
@@ -698,25 +738,16 @@ try {
     await master.locator('[data-vtt-player-projection="ready"]').waitFor();
     for (const [size, viewport] of [['wide', originalViewport], ['narrow', {width: 390, height: 844}]]) {
       await master.setViewportSize(viewport);
-      await master.locator('[data-vtt-map-fit]').click();
-      const insideMap = async locator => locator.evaluate(element => {
-        const viewport = element.closest('.map-viewport').getBoundingClientRect();
-        const item = element.getBoundingClientRect();
-        return item.left >= viewport.left && item.right <= viewport.right &&
-          item.top >= viewport.top && item.bottom <= viewport.bottom;
-      });
-      const remotePoi = master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"] image`).first();
-      assert.equal(await insideMap(remotePoi), true, `master fit includes previously seen POI on ${size} screen`);
-      const fitted = await camera();
-      await master.locator('[data-vtt-map-focus]').click();
-      assert.notDeepEqual(await camera(), fitted, `master focus changes the fitted camera on ${size} screen`);
-      assert.equal(await insideMap(master.locator('[data-vtt-player-projection] [data-party]')), true);
+      const previous = await camera();
+      await master.locator('.map-viewport').hover();
+      await master.mouse.wheel(0, -100);
+      await master.waitForFunction(transform =>
+        document.querySelector('.map-stage > svg').style.transform !== transform, previous[2]);
+      assert.equal(await master.locator('.vtt-camera-tools').count(), 0);
       await master.screenshot({path:join(evidenceDir, `master-camera-controls-${size}.jpg`), quality:79});
     }
     await master.setViewportSize(originalViewport);
     await viewButton.click();
-    await master.locator('[data-vtt-map-fit]').click();
-    await master.locator('[data-vtt-map-focus]').click();
     assert.equal((await guestState(player)).revision, beforeCameraActions.revision, 'master camera commands cannot change room state');
   } finally {
     await routeGuestContext.close();
@@ -778,7 +809,7 @@ try {
     } else await route.continue();
   });
   await editor.bringToFront();
-  await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
+  await clickVttEntry(editor, editor.getByRole('button', {name: /^(Новая игра|New game)$/}));
   await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
   await editor.unroute('**/open');
   restoredMaster = await reopen(editor);
@@ -851,7 +882,7 @@ try {
     const withoutKeys = items => items.map(({visibilityKey, ...item}) => item);
     const headers = {origin:editorOrigin};
     const open = roomOrigin + '/open';
-    const oldRoom = await legacyContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false,
+    const oldRoom = await legacyContext.request.post(open, {headers, data:{...placedArtwork,
       crossingArtworkVersion:4, routes:withoutKeys(initialArtwork.routes), marks:withoutKeys(initialArtwork.marks),
       pois:withoutKeys(initialArtwork.pois)}});
     assert.equal(oldRoom.status(), 200);
@@ -996,7 +1027,7 @@ try {
 
           await tools(second).click();
           await second.locator('button.rotate-map-button').click();
-          await gameEntry(second).click();
+          await clickVttEntry(second, gameEntry(second));
           const staleAlert = second.getByRole('alert').filter({hasText: /Карта комнаты уже изменилась|The room map changed/});
           await staleAlert.or(invite(second)).first().waitFor();
           assert.ok(await staleAlert.isVisible(), 'editing from the stale map must be rejected');
@@ -1026,7 +1057,7 @@ try {
             await route.abort();
           });
           const lost = second.waitForEvent('requestfailed', {predicate:isEdit});
-          await gameEntry(second).click();
+          await clickVttEntry(second, gameEntry(second));
           await lost;
           assert.equal(committed, 200);
           await assertProjection(guests, link, revision + 2, icon, null);
@@ -1056,7 +1087,7 @@ try {
             }
             return route.continue();
           });
-          await gameEntry(roomEditor).click();
+          await clickVttEntry(roomEditor, gameEntry(roomEditor));
           const failure = roomEditor.getByRole('alert').filter({hasText: fault === 'rejected-edit'
             ? /Сервис отклонил правку карты|The service rejected the map edit/
             : /Не удалось подтвердить изменение|Could not confirm the change/});
@@ -1099,6 +1130,7 @@ try {
         const submitted = roomEditor.waitForRequest(isEdit);
         void editResult.catch(() => {});
         void submitted.catch(() => {});
+        // The test releases the deliberately held edit after observing this request.
         await gameEntry(roomEditor).click();
         const request = await submitted;
         assert.equal(request.postDataJSON().editRevision, revision);
@@ -1137,7 +1169,7 @@ try {
         if (fault === 'lost-reply') {
           await roomEditor.reload();
           await roomEditor.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
-          await gameEntry(roomEditor).click();
+          await clickVttEntry(roomEditor, gameEntry(roomEditor));
           await roomEditor.getByText(/Показано последнее сохранённое положение|Showing the last saved position/).waitFor();
           await waitPosition(roomEditor, start);
           assert.equal(await invite(roomEditor).count(), 0);
@@ -1247,7 +1279,7 @@ try {
     const [reserved] = await Promise.all([
       resumedEditor.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
         response.request().method() === 'POST' && response.ok()),
-      resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}).click()
+      clickVttEntry(resumedEditor, resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}))
     ]);
     await resumedEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     const abandonedKey = (await reserved.json()).masterPath.split('#')[1];
@@ -1271,7 +1303,7 @@ try {
     };
     const retry = recoveringEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
     await recoveringEditor.route('**/open', failRecovery);
-    await retry.click();
+    await clickVttEntry(recoveringEditor, retry);
     await recoveringEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     await recoveringEditor.unroute('**/open', failRecovery);
     await recoveringEditor.route('**/open', failConfirmation);
@@ -1301,7 +1333,7 @@ try {
       await initial.locator('input[type=file]').setInputFiles({name: 'unlinked-map.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(ordinaryFile))});
       await context.route('**/activate', route => route.fulfill({status: 503}));
-      const [reservation] = await Promise.all([startResponse(initial), start(initial).click()]);
+      const [reservation] = await Promise.all([startResponse(initial), clickVttEntry(initial, start(initial))]);
       await initial.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
       const expiredRoom = (await reservation.json()).masterPath;
       assert.ok(expiredRoom);
@@ -1367,6 +1399,7 @@ try {
   await editor.bringToFront();
   const cancellation = editor.waitForResponse(response =>
     new URL(response.url()).pathname === '/open' && response.request().method() === 'DELETE');
+  // Keep the launch in flight until the import supersedes it.
   await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).click();
   try {
     const reply = await serverReply;
@@ -1397,7 +1430,7 @@ try {
     try {
       const open = roomOrigin + '/open';
       const headers = {origin:editorOrigin};
-      const created = await restoreContext.request.post(open, {headers, data:{...initialArtwork, deferActivation:false}});
+      const created = await restoreContext.request.post(open, {headers, data:placedArtwork});
       assert.equal(created.status(), 200);
       const {masterPath} = await created.json();
       const masterKey = masterPath.slice('/master#'.length);
@@ -1408,7 +1441,7 @@ try {
       const updatedMap = structuredClone(initialArtwork.save);
       updatedMap.map.gmNotesByHexKey['0,1'] = 'Запись сделана после снимка';
       updatedMap.map.gmNotesByHexKey['0,0'] = 'Новая запись на соседнем гексе';
-      const edit = await restoreContext.request.post(open, {headers:auth, data:{...initialArtwork, save:updatedMap,
+      const edit = await restoreContext.request.post(open, {headers:auth, data:{...placedArtwork, save:updatedMap,
         resume:true, editRevision:before.revision, editBase:before.mapVersion, editId:'a'.repeat(36)}});
       assert.equal(edit.status(), 200);
       const changeTurn = async (kind, revision) => {

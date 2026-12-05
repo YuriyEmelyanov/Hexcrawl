@@ -134,7 +134,9 @@ try {
   colorMap.map.regions[0].pointOfInterestKinds = {};
   colorMap.map.biomeOverrideByHexKey = Object.fromEntries(hexes.filter(hex => hex.q >= 4).map(hex => [key(hex), 'semi_desert']));
   await page.locator('input[type=file]').setInputFiles({ name: 'color-map.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(colorMap)) });
-  await page.locator('image[data-engraving="open_plains"]').first().waitFor({state:'attached'});
+  await page.waitForFunction(() =>
+    document.querySelector('polygon[data-hex-key="1,2"]')?.style.fill === 'rgb(178, 183, 107)');
+  assert.equal(await page.locator('image[data-engraving="open_plains"]').count(), 0);
   const samples = await page.locator('.map-viewport .map-stage > svg[data-render-phase]').evaluate(svg => {
     const center = key => {
       const box = svg.querySelector(`[data-hex-key="${key}"]`).getBBox();

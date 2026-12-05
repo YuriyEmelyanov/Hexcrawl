@@ -1,5 +1,5 @@
 export type RoomArtwork = {
-  position: {q: number; r: number};
+  position: {q: number; r: number} | null;
   rotated: boolean;
   proposal: number | null;
   proposedRoute?: number[];
@@ -55,7 +55,7 @@ function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix:
 export function createRoomArtwork(
   {HEX_SIZE, toPixel, hexPoints, hexGridPath, getHexWidth, engravingLayout}: typeof import('./baseHexArtwork'),
   terrainTextures: typeof import('./terrainBlend').terrainTextures,
-  engravingFor: (id: string) => {color: string; size: readonly number[]; bounds: readonly number[]} | undefined
+  engravingFor: (id: string) => {color: string; size: readonly number[]; bounds: readonly number[]; showEngraving?: boolean} | undefined
 ) {
   const defaultId = 'plain_deciduous_forest';
   const defaultEngraving = engravingFor(defaultId);
@@ -91,7 +91,7 @@ export function createRoomArtwork(
         group.append(shape('image', {href: texture, 'clip-path': `url(#${id})`, x: x - width / 2,
           y: y - HEX_SIZE, width, height: HEX_SIZE * 2, preserveAspectRatio: 'none', 'data-terrain-blend': k}));
       }
-      if (!occupied.has(k)) {
+      if (!occupied.has(k) && cell.engraving.showEngraving !== false) {
         const {size, bounds} = cell.engraving;
         group.append(shape('image', {href: `/terrain/engravings/${cell.id}.png`,
           'data-engraving': cell.id, ...engravingLayout(size, bounds, x, y, HEX_SIZE, next.rotated)}));
@@ -159,7 +159,6 @@ export function createRoomArtwork(
     transform?: string;
     masterLayers?: {underMarks: SVGElement[]; aboveGrid: SVGElement};
   } = {}) {
-    const {x, y} = toPixel(next.position.q, next.position.r);
     const {defs, terrain} = drawTerrain(next, prefix);
     const rotation = transform ?? (next.rotated ? 'rotate(90)' : '');
     const layer = shape('g', {'data-room-layer': '', ...(rotation && {transform: rotation})});
@@ -171,6 +170,9 @@ export function createRoomArtwork(
       fill: 'none', stroke: '#575242', 'stroke-opacity': .22, 'stroke-width': .55,
       'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none'}));
     if (masterLayers) layer.append(masterLayers.aboveGrid);
+    const party = next.position;
+    if (!party) return {defs, layer};
+    const {x, y} = toPixel(party.q, party.r);
     if (next.proposal !== null) {
       const marker = shape('marker', {id: prefix + 'route-tip', viewBox: '0 0 10 10', refX: 10, refY: 5,
         markerWidth: 4, markerHeight: 4, orient: 'auto'});
@@ -178,7 +180,7 @@ export function createRoomArtwork(
       const routeDefs = shape('defs', {});
       routeDefs.append(marker);
       layer.append(routeDefs, shape('polyline', {
-        points: [next.position, ...routePositions(next)].map(({q, r}) => {
+        points: [party, ...routePositions(next)].map(({q, r}) => {
           const {x, y} = toPixel(q, r);
           return `${x},${y}`;
         }).join(' '),
@@ -187,7 +189,7 @@ export function createRoomArtwork(
     }
     if (moving) {
       const route = routePositions(next);
-      const last = route[route.length - 1] ?? next.position;
+      const last = route[route.length - 1] ?? party;
       const visibleCells = new Set(next.cells.map(key));
       for (const [dq, dr] of vectors) {
         const q = last.q + dq, r = last.r + dr;
@@ -198,7 +200,7 @@ export function createRoomArtwork(
           'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none', 'data-vtt-next-hex': key({q, r})}));
       }
     }
-    const hasPoi = next.pois.some(point => key(point) === key(next.position));
+    const hasPoi = next.pois.some(point => key(point) === key(party));
     layer.append(shape('circle', {cx: x, cy: y, r: hasPoi ? HEX_SIZE * .65 : 9,
       fill: hasPoi ? 'none' : '#ffdc85', stroke: hasPoi ? '#ffdc85' : '#654918',
       'stroke-width': hasPoi ? 2.5 : 1, 'data-party': ''}));
@@ -210,6 +212,7 @@ export function createRoomArtwork(
 export const roomRoute = (state: RoomArtwork) => state.proposedRoute ?? (state.proposal === null ? [] : [state.proposal]);
 
 export function routePositions(state: RoomArtwork) {
+  if (!state.position) return [];
   let position = state.position;
   return roomRoute(state).map(direction => {
     const [dq, dr] = vectors[direction];

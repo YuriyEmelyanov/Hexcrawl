@@ -1,3 +1,5 @@
+import {compactVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
+import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
 import assert from 'node:assert/strict';
@@ -86,7 +88,7 @@ async function openArtworkComparison(editor, roomOrigin, launch = gameEntry(edit
   const initialUrl = editor.url();
   const state = editor.waitForResponse(reply => reply.url() === roomOrigin + '/state' &&
     reply.request().method() === 'GET' && reply.ok());
-  const [response] = await Promise.all([state, launch.click()]);
+  const [response] = await Promise.all([state, clickVttEntry(editor, launch)]);
   await invite(editor).waitFor();
   assert.equal(editor.url(), initialUrl, 'room entry keeps the editor URL');
   const authorization = (await response.request().allHeaders()).authorization;
@@ -154,7 +156,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const allCells = await master.locator('[data-cell]').count();
     assert.ok(firstCells > 0 && firstCells < allCells, 'player sees only local cells');
     assert.equal(await second.locator('[data-cell]').count(), firstCells);
-    for (const guest of [first, second]) assert.equal(await guest.locator('#fit-map').isVisible(), true);
+    for (const guest of [first, second]) assert.equal(await guest.locator('.vtt-camera-tools').count(), 0);
     const snapshotPlayer = () => first.evaluate(async () => {
       const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
       return response.json();
@@ -213,7 +215,17 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.deepEqual(Object.keys(before).sort(), ['calendar', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    const calendar = readVttCalendar(before.calendar);
+    assert.equal(calendar?.mode, 'date-time');
+    assert.match(calendar.time, /:00$/);
+    assert.deepEqual((await snapshotMaster()).calendar, calendar);
+    for (const page of pages) {
+      const widget = page.locator('[data-vtt-calendar]');
+      const compact = compactVttCalendar(calendar, await page.locator('html').getAttribute('lang') === 'en' ? 'en' : 'ru');
+      assert.equal(await widget.locator('span').first().textContent(), compact.date);
+      assert.equal(await widget.locator('strong').textContent(), compact.time);
+    }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
     assert.equal(before.mapMode, mode);
@@ -562,7 +574,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         assert.equal(activated.status(), 204);
         await route.fulfill({status: 503, headers: {'access-control-allow-origin': editorUrl}});
       });
-      await launch.click();
+      await clickVttEntry(editor, launch);
       await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
       await editor.unroute('**/activate');
       const stored = JSON.parse(await readFile(storagePath, 'utf8'));
@@ -649,7 +661,7 @@ async function verifyEditorRestore(browser) {
     await screenshot(editor, 'editor-before');
     const openRoom = async (live = true) => {
       const location = editor.url();
-      await launch.click();
+      await clickVttEntry(editor, launch);
       await editor.locator('.vtt-game-controls').waitFor();
       if (live) await invite(editor).waitFor();
       assert.equal(editor.url(), location);
@@ -662,7 +674,7 @@ async function verifyEditorRestore(browser) {
     await masterContext.route(activate, interruptedActivation);
     const [firstOpen] = await Promise.all([
       editor.waitForRequest(request => request.url() === preview.roomUrl + '/open' && request.method() === 'POST'),
-      launch.click()
+      clickVttEntry(editor, launch)
     ]);
     await editor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     assert.equal(await editor.locator('.vtt-game-controls').count(), 0);
