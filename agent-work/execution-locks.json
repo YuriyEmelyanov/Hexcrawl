@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3191,
+  "revision": 3192,
   "state": "active",
   "owners": [
     {
@@ -19,67 +19,9 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "task_id": "HX-BL-068",
-      "role": "programmer",
-      "run_id": "20261205T110714Z-programmer-HX-BL-068",
-      "stage": "keep_connected_shore_pockets_dry",
-      "claim_ref": "agent-work/claims/20261205T110714Z-programmer-HX-BL-068.json",
-      "branch": "agent/hx068-great-lake-f1",
-      "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
-      "head_sha": "3b8d5be29f6c51ea86b0f5da8c4b516e2ec48dc4",
-      "launch_started_at": "2026-12-05T11:00:12Z",
-      "acquired_at": "2026-12-05T11:07:14Z",
-      "heartbeat_at": "2026-12-05T11:07:14Z",
-      "generation": 3189,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true
     }
   ],
   "history": [
-    {
-      "task_id": "HX-BL-068",
-      "role": "reviewer",
-      "scope": "Close Great Lake exact SHA acceptance after completed browser job rerun",
-      "branch": "agent-operations",
-      "base_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
-      "run_id": "20261204T170128Z-reviewer-HX-BL-068",
-      "claim_ref": "agent-work/claims/20261204T170128Z-reviewer-HX-BL-068.json",
-      "generation": 2953,
-      "status": "completed_released",
-      "execution_running": false,
-      "programmer_slot": false,
-      "launch_started_at": "2026-12-04T16:59:18Z",
-      "acquired_at": "2026-12-04T17:01:28Z",
-      "heartbeat_at": "2026-12-04T17:01:28Z",
-      "result_ref": "agent-work/results/20261204T170128Z-reviewer-HX-BL-068.json",
-      "result_commit": "f9cc5d864d3ed884de286cba083a423810f28065",
-      "released_at": "2026-12-04T17:01:58Z",
-      "no_writing_processes_running": true
-    },
-    {
-      "task_id": "HX-RSR-001",
-      "role": "research_agent",
-      "run_id": "2026-12-04-163243-reddit-parquet",
-      "stage": "archivefile",
-      "scope": "Validate the newly located bulk Reddit Parquet archive against small scoped missing dates and evidence IDs.",
-      "claim_ref": "agent-work/claims/2026-12-04-163243-reddit-parquet.json",
-      "branch": "agent-operations",
-      "base_sha": "a700c34a53c82a4829fb774b949b3f911a1bffac",
-      "launch_started_at": "2026-12-04T16:32:43.546777Z",
-      "acquired_at": "2026-12-04T17:00:03.875Z",
-      "heartbeat_at": "2026-12-04T17:00:03.875Z",
-      "generation": 2952,
-      "status": "checkpoint_saved",
-      "execution_running": false,
-      "programmer_slot": false,
-      "released_at": "2026-12-04T17:05:21.424Z",
-      "result_ref": "agent-work/research/runs/2026-12-04-163243-reddit-parquet.json",
-      "result_commit": "e1fcf2cad329ab8ac5c10dbc7867bc707b3469e7",
-      "no_writing_processes_running": true
-    },
     {
       "task_id": "HX-RSR-001",
       "role": "research_agent",
@@ -2181,6 +2123,25 @@
       "pending_batches": 0,
       "released_at": "2026-12-05T11:13:40.398Z",
       "no_writing_processes_running": true
+    },
+    {
+      "task_id": "HX-BL-068",
+      "role": "programmer",
+      "run_id": "20261205T110714Z-programmer-HX-BL-068",
+      "stage": "keep_connected_shore_pockets_dry",
+      "claim_ref": "agent-work/claims/20261205T110714Z-programmer-HX-BL-068.json",
+      "branch": "agent/hx068-great-lake-f1",
+      "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+      "head_sha": "3b8d5be29f6c51ea86b0f5da8c4b516e2ec48dc4",
+      "launch_started_at": "2026-12-05T11:00:12Z",
+      "acquired_at": "2026-12-05T11:07:14Z",
+      "heartbeat_at": "2026-12-05T11:07:14Z",
+      "generation": 3189,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "released_at": "2026-12-05T11:16:44Z",
+      "result_ref": "agent-work/results/20261205T110714Z-programmer-HX-BL-068.json"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -2202,7 +2163,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-05T11:13:40.398Z",
+  "updated_at": "2026-12-05T11:16:44Z",
   "programmer_slot": null,
   "active_owners": [
     "2026-12-04-065355-crowdrepublic-2020"
