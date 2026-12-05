@@ -1,0 +1,177 @@
+{
+  "status": "completed_exact_release_island_roundtrip",
+  "run_id": "2026-12-04-203102-islands",
+  "stage": "top20_l1_si_classic_islands",
+  "product_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "checked_at": "2026-12-04T20:59:29.203340+00:00",
+  "base_sha": "39f6c3cdc0a84f75f63df50dbbf75eeabac9bb92",
+  "game_id": "SI",
+  "operation": "SI-obs-02",
+  "previous_research_ref": "agent-work/research/top20-l1/coverage/2026-12-03-123441-si-l1-evidence.json",
+  "publication_ref": "agent-work/evidence/release-PR533-e117405/publication.json",
+  "source": {
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, PDF MUH051V200, обновление июнь 2024, EN",
+    "locator": "с. 102, шаг 3; с. 142, Island Landscape (Size, Terrain, Vitality); с. 147, Island Name; с. 142, Size / Terrain / Vitality",
+    "source_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+    "recorded_facts": "Размер, преобладающие рельеф и жизненность выбирают или определяют таблицами. Крупному острову можно задать неоднородный ландшафт. Размер описан временем обхода береговой линии, сама береговая линия рисуется приблизительно.",
+    "access_level": "public_primary_text_third_party_host_selected_sections",
+    "verification": "guidebook_june2024_rechecked",
+    "primary_url": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+    "author_project_key": "shawn-tomkin:sundered-isles:guidebook-2024-06",
+    "publisher_url": "https://shawn-tomkin.itch.io/sundered-isles-expansion-for-ironsworn-starforged/devlog/747441/sundered-isles-updates-061124",
+    "collation_notes": [
+      "Size измеряется оценкой времени обхода: часы, дни или недели. Рельеф и жизненность — доминирующие признаки, локальные исключения на больших островах допустимы."
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles (с. 102, шаг 3; с. 142, Island Landscape (Size, Terrain, Vitality); с. 147, Island Name)",
+    "normative_kind": "optional_chart_preparation_with_authored_hex_projection",
+    "applicability": "Мастер выбрал региональную морскую гекс-карту как формат собственной кампании. В книге используется схематическая навигационная карта (с. 34, 100), её сетка и масштаб не заданы.",
+    "layer": "L1",
+    "trigger_or_user_action": "Указать контур и имя острова, перенести на него выбранные результаты Island Landscape.",
+    "inputs_and_units": {
+      "island": "отдельный объект; q/r адреса гексов, контур или соответствующий набор клеток",
+      "name": "строка",
+      "size": "категория; интерпретация исходного оракула во времени обхода, без перевода в мили",
+      "terrain": "категория преобладающего рельефа",
+      "vitality": "категория растительности/жизненности из оракула"
+    },
+    "product_operation": "Сохранить контур, имя и три исходных результата как однозначно относящиеся к одному острову.",
+    "expected_output": "На прежнем месте отображается тот же контур; имя, размер, terrain и vitality доступны при выборе острова.",
+    "constraints_and_exceptions": [
+      "Выбор или бросок может производиться вне приложения; полный движок таблиц не требуется.",
+      "Категория размера не задаёт число гексов; один локально изменённый биом не переписывает описание всего острова."
+    ],
+    "acceptance_cases": [
+      {
+        "given": "Остров I с контуром из трёх выбранных гексов; для примера книги выбраны Medium / Elevated / Lush; рядом остров J.",
+        "when": "Назвать I «Маячный» и сохранить его характеристики, закрыть и открыть карту.",
+        "expected": "У I прежние три гекса и все три исходных значения. J и море между островами сохранились."
+      },
+      {
+        "given": "I с доминирующим Elevated и одним локальным прибрежным гексом иного биома.",
+        "when": "Изменить местность этого гекса и открыть сохранение.",
+        "expected": "Правка остаётся локальной; имя, размер, доминирующий рельеф и Vitality I совпадают с сохранёнными."
+      },
+      {
+        "given": "Myriads; Size=35, Terrain=35, Vitality=60. Выбраны контур и имя острова.",
+        "when": "Заполнить карточку острова и открыть сохранение.",
+        "expected": "Medium, Elevated, Lush сохраняются у того же контура. Из таких выходов не вычисляются мили или количество гексов."
+      }
+    ],
+    "source_vs_product_interpretation": "Книга описывает атрибуты и эскиз. Модельная проверка связывает выбранные атрибуты с объектом острова и сохраняет геометрию независимо.",
+    "canonical_rule_refs": [
+      "agent-work/rules/common-rules.json#map.land_water_shapes",
+      "agent-work/rules/common-rules.json#map.terrain_zones"
+    ],
+    "unresolved_parameters": []
+  },
+  "binding_and_criteria": {
+    "binding_status": "no_exact_game_binding_at_baseline",
+    "common_rule_ids": [
+      "map.land_water_shapes",
+      "map.terrain_zones"
+    ],
+    "criterion_ids": [
+      "S01-C03",
+      "S01-C05"
+    ]
+  },
+  "live_evidence": {
+    "url": "https://app.hexcrawl.ru/",
+    "main_ref_observed": "e11740559e1e635791d579fe38bce22ec0636553",
+    "asset_url": "https://app.hexcrawl.ru/assets/index-BMjKFVPB.js",
+    "sha256": "7313c22d375f07b6e6cf679c74cfede2e4c75ae915dedf16a56336b79e589928",
+    "runtime_scope": "Live bytes pinned separately. Local source-runtime harness executed on byte-matched release SHA; no DOM interaction asserted."
+  },
+  "runtime": {
+    "node": "24.22.3",
+    "harness": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/test/helpers/generation-harness.mjs",
+    "instrumentation": "Test-only copy exposed existing growCoastalSea and seaFrontier at App return. No product logic changed.",
+    "fixture": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/test/fixtures/sea-pocket-map.json",
+    "recipe": [
+      "Import the fixture through handleImportJson.",
+      "Confirm both recorded input cells are classified as marine candidates; call growCoastalSea on each in order.",
+      "Check one new coastal region per turn, with no land-side contact to any other region.",
+      "Give region 16 a new name in RU and EN through normal per-locale rename. Preserve region 17 untouched.",
+      "Create save data, validate, import into a new harness, and verify both IDs, footprints, normal biome and area category, and the two name pairs."
+    ],
+    "observed": {
+      "fixture": "sea-pocket-map.json",
+      "anchor": [
+        {
+          "q": -15,
+          "r": 0
+        },
+        {
+          "q": -6,
+          "r": -7
+        }
+      ],
+      "regionA": {
+        "id": 16,
+        "hexes": [
+          {
+            "q": -16,
+            "r": 3
+          },
+          {
+            "q": -17,
+            "r": 3
+          }
+        ],
+        "biomeId": "open_plains",
+        "sizeCategory": "tract",
+        "finalSize": 2
+      },
+      "regionB": {
+        "id": 17,
+        "hexes": [
+          {
+            "q": -2,
+            "r": -12
+          }
+        ],
+        "biomeId": "plain_mixed_forest",
+        "sizeCategory": "tract",
+        "finalSize": 1
+      },
+      "renameSucceeded": true,
+      "firstName": {
+        "en": "Beacon Island",
+        "ru": "Маячный",
+        "kind": "region",
+        "model": "germanic",
+        "revision": 0
+      },
+      "secondName": {
+        "en": "Schaarhout",
+        "ru": "Схархаут",
+        "kind": "forest",
+        "model": "germanic",
+        "revision": 0
+      },
+      "saveVersion": 10,
+      "checks": {
+        "independentRegionId": true,
+        "standardNamePersists": true,
+        "geometryAndRegionAttributesPersist": true,
+        "independentIslandLandscapeFieldsAbsent": true
+      }
+    },
+    "existing_tests": {
+      "command": "node --test test/coastalRetries.test.mjs",
+      "pass": 2,
+      "fail": 0
+    }
+  },
+  "static_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/src/App.tsx#L2667",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/src/App.tsx#L11025",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/src/App.tsx#L11973",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/src/App.tsx#L13372",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/e11740559e1e635791d579fe38bce22ec0636553/src/regionDocument.ts#L109"
+  ],
+  "decision": "На опубликованном SHA e117405 сгенерированные острова Classic сохраняют отдельный ID региона, границы, обычный биом и отредактированное имя после повторного открытия. Для Sundered Isles ещё отсутствуют отдельные поля размера по времени обхода, преобладающего рельефа и vitality. SI-obs-02 остаётся частично реализованной.",
+  "next": "Reuse generated Classic island identity and name evidence for this single operation. Repeat all oracle-property cases only after dedicated fields land. Do not turn the PO's Great Lake regeneration task into ownership by this research stage."
+}
