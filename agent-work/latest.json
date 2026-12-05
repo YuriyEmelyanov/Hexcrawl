@@ -161,12 +161,12 @@
   "base_sha": "33200307dc420073663916f02db59dd684916fb8",
   "automation_health": {
     "start": {
-      "checked_at": "2026-12-05T12:16:54Z",
+      "checked_at": "2026-12-05T12:19:45Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-05T12:19:15Z",
+      "checked_at": "2026-12-05T12:23:10Z",
       "is_enabled": true,
       "status": "checked"
     }
@@ -13613,10 +13613,10 @@
   },
   "next_ready_work": {
     "task_id": "HX-BL-068",
-    "role": "programmer",
+    "role": "owner",
     "head_sha": "a7e874d5b4a594f791d5bb0c35320768d8a503d3",
-    "handoff_ref": "agent-work/handoffs/20261205T121654Z-reviewer-HX-BL-068-programmer-private.json",
-    "next_step": "Обновить общий приватный стенд PR №532 до a7e874d и сверить выданную сборку. Приёмка включает загруженный JSON, порядок последнего региона, поиск совместимой формы и защиту авторского имени."
+    "handoff_ref": "agent-work/handoffs/20261205T121945Z-programmer-HX-BL-068-owner.json",
+    "next_step": "Личная приёмка PR №532 a7e874d на приватном стенде v16. Открыть исходный JSON и проверить последний регион №13 и следующий №12 после удаления. Для новой формы выбрать «Великое озеро», «Местность», клик (2,−1). Публичный выпуск требует прохождения полного Check и отдельного разрешения."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -24720,30 +24720,27 @@
   "shared_private_stand": {
     "task_id": "HX-BL-068",
     "pr": 532,
-    "head_sha": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
-    "head_tree_sha": "e42172eadf9d3fbb31ad8066a70ad1664b0e7a1f",
-    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "head_sha": "a7e874d5b4a594f791d5bb0c35320768d8a503d3",
+    "head_tree_sha": "e9d32b0be61e508fbbdcc84e69ddfda4ba8b3a02",
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-    "version_number": 14,
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_c1285ab30a208191aefee2a748abb85a",
-    "deployment_id": "appgdep_6b13f4258fa08191a9c541d8d82713aa",
-    "site_source_commit": "585919a76d0fa9b6cd53a422c806a483e20b98d2",
-    "archive_hash": "sha256:573a29ff7a44c25c5e484a0399640fdff3e879bcf4ce77be0a7a374182f4c80a",
+    "site_source_commit": "f9ad6d63076735111614f1309f31cad5712acc10",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version_number": 16,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_80e2aa6eda008191a09f426624b8c1ab",
+    "deployment_id": "appgdep_6b1401d55ee88191a20ef4e6646d6190",
+    "archive_hash": "sha256:e6831b0c2653d93e17e2adeae2f69b0093d8d0a04721425bf0243af97d106ae6",
     "status": "succeeded",
     "access": "owner-only",
-    "verification": "Sites version and deployment are verified. Local checkout of the same Site commit matches GitHub src, public, scripts, drizzle, package files and Vite config exactly.",
     "asset_https_verification": {
       "anonymous_http": 401,
       "private_http": 200,
       "asset_http": 200,
-      "entry": "/assets/index-DmDlY_-e.js",
-      "asset_sha256": "03d4d4b2de2fa5b90ce115414bc12804db80920a75d7419b88769c7ac8c73be2",
-      "same_bytes": true,
-      "head": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
-      "checked_at": "2026-12-05T11:34:58Z"
+      "entry": "/assets/index-Bg-VuRu7.js",
+      "asset_sha256": "64c59ebe7c1843f52c05d7b5b252804d59d1ee7dd69e7133a572ed66387c38da",
+      "same_bytes": true
     },
-    "owner_map_replay_ref": "agent-work/evidence/HX-BL-068/20261205T113300Z-reviewer-HX-BL-068/owner-map-3-6.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T112351Z-reviewer-HX-BL-068/private-stand.json",
+    "source_comparison": "All top-level Git entries match reviewed PR except .openai, which contains the existing Site deployment configuration.",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T121945Z-programmer-HX-BL-068/private-stand.json",
     "condition": "awaiting_owner_private_acceptance"
   },
   "current_head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
@@ -24751,37 +24748,34 @@
   "next_stage_time_gate": null,
   "team_last_stage": {
     "task_id": "HX-BL-068",
-    "run_id": "20261205T121654Z-reviewer-HX-BL-068",
-    "result_ref": "agent-work/results/20261205T121654Z-reviewer-HX-BL-068.json",
-    "completed_at": "2026-12-05T12:19:15Z"
+    "run_id": "20261205T121945Z-programmer-HX-BL-068",
+    "result_ref": "agent-work/results/20261205T121945Z-programmer-HX-BL-068.json",
+    "completed_at": "2026-12-05T12:23:10Z"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
     "pr": 532,
-    "head_sha": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
-    "head_tree_sha": "e42172eadf9d3fbb31ad8066a70ad1664b0e7a1f",
-    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "head_sha": "a7e874d5b4a594f791d5bb0c35320768d8a503d3",
+    "head_tree_sha": "e9d32b0be61e508fbbdcc84e69ddfda4ba8b3a02",
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-    "version_number": 14,
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_c1285ab30a208191aefee2a748abb85a",
-    "deployment_id": "appgdep_6b13f4258fa08191a9c541d8d82713aa",
-    "site_source_commit": "585919a76d0fa9b6cd53a422c806a483e20b98d2",
-    "archive_hash": "sha256:573a29ff7a44c25c5e484a0399640fdff3e879bcf4ce77be0a7a374182f4c80a",
+    "site_source_commit": "f9ad6d63076735111614f1309f31cad5712acc10",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version_number": 16,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_80e2aa6eda008191a09f426624b8c1ab",
+    "deployment_id": "appgdep_6b1401d55ee88191a20ef4e6646d6190",
+    "archive_hash": "sha256:e6831b0c2653d93e17e2adeae2f69b0093d8d0a04721425bf0243af97d106ae6",
     "status": "succeeded",
     "access": "owner-only",
-    "verification": "Sites version and deployment are verified. Local checkout of the same Site commit matches GitHub src, public, scripts, drizzle, package files and Vite config exactly.",
     "asset_https_verification": {
       "anonymous_http": 401,
       "private_http": 200,
       "asset_http": 200,
-      "entry": "/assets/index-DmDlY_-e.js",
-      "asset_sha256": "03d4d4b2de2fa5b90ce115414bc12804db80920a75d7419b88769c7ac8c73be2",
-      "same_bytes": true,
-      "head": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
-      "checked_at": "2026-12-05T11:34:58Z"
+      "entry": "/assets/index-Bg-VuRu7.js",
+      "asset_sha256": "64c59ebe7c1843f52c05d7b5b252804d59d1ee7dd69e7133a572ed66387c38da",
+      "same_bytes": true
     },
-    "owner_map_replay_ref": "agent-work/evidence/HX-BL-068/20261205T113300Z-reviewer-HX-BL-068/owner-map-3-6.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T112351Z-reviewer-HX-BL-068/private-stand.json"
+    "source_comparison": "All top-level Git entries match reviewed PR except .openai, which contains the existing Site deployment configuration.",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T121945Z-programmer-HX-BL-068/private-stand.json"
   },
   "marine_identity_followup": {
     "task_id": "HX-BL-064",
