@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "6ba0ae018091452907b486be6ee7def177ad19af",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "prior_head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+  "head_tree_sha": "dd241451871180a695ec2bea3f91695373ed354e",
+  "ci": {
+    "id": 47498676061,
+    "conclusion": "success",
+    "jobs": [
+      "check",
+      "browser",
+      "world-random"
+    ],
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47498676061"
+  },
+  "independent_review": {
+    "test_command": "node --test --test-name-pattern='Great Lake|manual|merg|shore' test/regionGeneration.test.mjs test/manualWater.test.mjs",
+    "passed": 13,
+    "final_contact_scan": {
+      "accepted": 450,
+      "geometry_sets": 6,
+      "start_seed": 1,
+      "end_seed": 75,
+      "conflicts": 0
+    },
+    "scope_note": "Code and tests independently reviewed from exact Git archive. The older manual-confirmation path included an additional physical-grid small-lake shoreline check. Static difference recorded; no failing playable fixture found."
+  },
+  "reviewer_fixture": {
+    "fixture_ref": "agent-work/evidence/HX-BL-068/20261205T090320Z-reviewer-HX-BL-068/seed8-named-lakes.json",
+    "handler": "ordinary import, generateAt and regenerateLastRegion; Node harness",
+    "openedLakes": [
+      10,
+      2,
+      5,
+      13
+    ],
+    "winner": 2,
+    "name": "Зеркальная заводь",
+    "unchangedLake": 13,
+    "undoRedo": true,
+    "reroll": true,
+    "reimport": true,
+    "dialogCount": 0
+  },
+  "private_stand": {
+    "task_id": "HX-BL-068",
+    "pr": 532,
+    "head_sha": "6ba0ae018091452907b486be6ee7def177ad19af",
+    "head_tree_sha": "dd241451871180a695ec2bea3f91695373ed354e",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "access": "owner-only",
+    "status": "succeeded",
+    "version_number": 10,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_224b07aa2d8081919b5c6aa93943052f",
+    "deployment_id": "appgdep_6b13ccce26c481918520922f283b539b",
+    "site_source_commit": "0a8c1afd0c5d07baf5faf8284b733757247d142e",
+    "verified_existing_deployment": true,
+    "site_source_deviation": ".openai/hosting.json only; verified all tracked file paths and blob SHA pairs",
+    "live_http": {
+      "anonymous_http": 401,
+      "credential_http": 200,
+      "assets": {
+        "/assets/index-DMy1JRZb.css": {
+          "authorized_http": 200,
+          "anonymous_http": 401,
+          "sha256": "10b2203107e327607378a1739d28ad416f633db1b2a281c3c6685f6466ea962f",
+          "html_references_asset": true,
+          "matches_built_bytes": true
+        },
+        "/assets/index-DOqnN04x.js": {
+          "authorized_http": 200,
+          "anonymous_http": 401,
+          "sha256": "f9fee82c947d181a3d9820b462e59b4f25c7e768fc170b575efc2703ced94db7",
+          "html_references_asset": true,
+          "matches_built_bytes": true
+        }
+      },
+      "verified": true
+    }
+  },
+  "public_release_authorized": false
+}
