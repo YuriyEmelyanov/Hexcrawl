@@ -3150,6 +3150,14 @@ function prepareGreatLakeAttempt(
     ...(identity ? {tags:identity.tags} : {}),
     waterPoiByKey: assignWaterPoiLayer(before.waterPoiByKey, regions, hexTerrainByKey, waterKeys, 'classic', streamsFor(finalGeneration)),
     toponyms: synchronizeToponyms(identity ? identity.retainedNames : before.toponyms, getToponymEntities(regions, rivers, hexTerrainByKey), base.toponymSeed) };
+  if (riverLandKey) {
+    // The dry hex can close a river end that previously faced unexplored land.
+    const dryRegion = regions.find(region => hexKey(region.anchorHex) === riverLandKey)!;
+    const finished = completeRegionRiverEnds(map.rivers, before.rivers, dryRegion, regions, candidateHexes,
+      hexTerrainByKey, before.candidateHexes, before.hexTerrainByKey);
+    if (!finished.success || finished.terrain.has(riverLandKey)) return 'river_conflict';
+    map = {...map, rivers:finished.rivers};
+  }
   if (before.rivers.length || map.rivers.length) {
     // Adding water can change a river's lake contacts even when the basin
     // retains its only existing identity. Check every proposed transition.
