@@ -685,3 +685,40 @@ test('after import, deleting the last region exposes the previous one for regene
   for (const id of ids) h.render().undoMap();
   assert.equal(savedState(h.render()), loaded);
 });
+
+test('imported Great Lake reroll preserves a surviving authored water name and refuses to lose one', async () => {
+  for (const {seed, key, disappears} of [
+    {seed: 4, key: '-1,-1', disappears: false},
+    {seed: 8, key: '0,-1', disappears: true}
+  ]) {
+    const source = createGenerationHarness(seed);
+    source.render().setSeedInput(String(seed));
+    source.render().setGenBiome('great_lake');
+    source.render().setGenSizeCategory('locality');
+    source.render().generateAt({q:0,r:0});
+    const save = JSON.parse(JSON.stringify(source.render().createSaveData()));
+    assert.ok(save.map.waterPoiByHexKey[key]);
+    const nameKey = 'waterPoi:' + key;
+    const authoredName = {ru:'Тихая заводь',en:'Quiet Cove'};
+    save.map.editorNames[nameKey] = authoredName;
+
+    const h = createGenerationHarness(1);
+    h.render();
+    h.setWindow({alert:message=>assert.fail(message),confirm:()=>assert.fail('no extra confirmation')});
+    h.injectFunction('readTextFile', async file=>file.text);
+    await h.render().handleImportJson({target:{files:[{text:JSON.stringify(save)}],value:'fixture'}});
+    const before = savedState(h.render());
+    const history = h.render().undoHistory.length;
+    h.render().regenerateLastRegion();
+    if (disappears) {
+      assert.match(h.render().editError, /Тихая заводь/);
+      assert.equal(savedState(h.render()), before);
+      assert.equal(h.render().undoHistory.length, history);
+    } else {
+      assert.equal(h.render().editError, null);
+      assert.notEqual(savedState(h.render()), before);
+      const accepted = h.render().createSaveData();
+      assert.deepEqual(accepted.map.editorNames[nameKey], authoredName);
+    }
+  }
+});

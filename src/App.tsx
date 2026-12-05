@@ -11871,6 +11871,7 @@ export function App() {
       map = checkedRiverMap(prepareSourceTransition(original,map,new Map(),{
         riverIds:new Set(original.rivers.filter(river=>!map.rivers.some(item=>item.id===river.id)).map(river=>river.id))}));
       validateEditedRiverNetwork(original.rivers,map.rivers,buildManualRiverGeometryContext(map),buildManualRiverGeometryContext(original));
+      if (regenerate) map.editorNames = retainPoiNames(map, original.editorNames);
       const after = {...before,map,selectedHex:selection,generationHistory:[]};
       assertHexcrawlSaveData(createSaveData(after));
       if (!regenerate && !window.confirm(language==='ru'
@@ -11879,7 +11880,7 @@ export function App() {
       recordTransaction(before,after);
       applyDocument(after);
     } catch (error) {
-      setEditError(error instanceof Error ? error.message : String(error));
+      setEditError(authoredNameError(error,language) ?? (error instanceof Error ? error.message : String(error)));
       setIsSidePanelCollapsed(false);
     }
   };
