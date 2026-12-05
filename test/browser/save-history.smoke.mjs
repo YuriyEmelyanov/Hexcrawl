@@ -400,7 +400,11 @@ try {
    await button('Отменить').click();assert.deepEqual(await snapshot(),before,family+' exact undo');
  }
  await page.locator('.gen-params select').nth(0).selectOption('auto');
- await load(fixture);assert.equal(await button('Удалить последний регион').isDisabled(),true);
+ await load(fixture);
+ // Imported regions support the same last-region actions alongside ordinary history.
+ assert.equal(await button('Удалить последний регион').isEnabled(),true);
+ assert.equal(await button('Перегенерировать регион').isEnabled(),true);
+ assert.equal(await page.getByRole('combobox',{name:'Номер региона',exact:true}).count(),0);
  await select('1,0');await transaction(()=>biome('open_hills'));await transaction(()=>biome(''));
  await transaction(()=>poi('ruins'));await transaction(()=>poi('lair'));await transaction(()=>poi(''));
  await select('0,0');await transaction(()=>poi('city'));
