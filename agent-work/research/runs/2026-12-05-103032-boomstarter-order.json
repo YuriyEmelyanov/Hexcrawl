@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-103032-boomstarter-order",
+  "stage": "boomstarter_2012_sitemap_order",
+  "status": "checkpoint_catalog_bounds_unreconciled",
+  "base_sha": "a760b5e2de8ab0ce9512ae44f5fb7c70b23f215f",
+  "started_at": "2026-12-05T10:30:32.658144Z",
+  "last_successful_step": "В 33 нативных страницах восстановлены нативные ID и даты окончания, привязаны граница открытия и свидетельство ежедневных запусков от CEO.",
+  "failed_operation": {
+    "tool": "HTTPS GET",
+    "action": "derive exact annual launch cohort from native sitemap and project cards",
+    "locator": "https://boomstarter.ru/sitemap.xml"
+  },
+  "observed_error": "Карточки возвращают даты завершения и не показывают исходную дату запуска в поле li.timer.",
+  "cause_status": "confirmed",
+  "stop_reason": "Полученная выборка не определяет точный состав годовых запусков.",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-103032-boomstarter-order.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-103032-crowdrepublic-2015-matrix.json",
+    "result_ref": null,
+    "closed": 54,
+    "total": 153,
+    "blocker": "Сохраняются неполные каталоги исходных запусков. Boomstarter не сортирует нативный sitemap по датам завершения, карточки /posts не раскрывают дату старта в основной сводке."
+  },
+  "launch_rollup": {
+    "coverage_before": 53,
+    "coverage_after": 54,
+    "delta": 1,
+    "total": 153,
+    "percent": 35.294117647058826,
+    "new_independent_games": 1,
+    "closed_cells": [
+      {
+        "platform": "CrowdRepublic",
+        "year": 2015,
+        "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-103032-crowdrepublic-2015.json"
+      }
+    ],
+    "proposals": [
+      {
+        "game": "FLAIL 1e",
+        "finding": "Новый кандидат для создания и наполнения. 19 гексов, 12 мест, 7 свободных. 1632 спонсора, активная аудитория ведущих неизвестна.",
+        "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-flail-support-v0.1.md"
+      },
+      {
+        "game": "Shadowdark",
+        "finding": "Места для наполнения собственной карты и готовый регион. 1057 спонсоров отдельного модуля.",
+        "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-shadowdark-labyrinth-v0.1.md"
+      },
+      {
+        "game": "Old-School Essentials",
+        "finding": "Готовый морской регион с гексами и ключами. 917 спонсоров.",
+        "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-ose-black-crag-v0.1.md"
+      },
+      {
+        "game": "Tales of Argosa",
+        "finding": "Готовая карта 6 миль на гекс. 1282 спонсора на 5 декабря в активной кампании.",
+        "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-argosa-box-argosa-v0.1.md"
+      },
+      {
+        "game": "Dungeon World 1e",
+        "finding": "Необязательная гекс-карта и подготовка мест. 635 спонсоров дополнения.",
+        "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-perilous-wilds-dworld-v0.1.md"
+      }
+    ],
+    "source_checks": [
+      "agent-work/research/crowdfunding/2026-12-05-103032-got-launch-index.json",
+      "agent-work/research/crowdfunding/2026-12-05-103032-backerkit-beta.json",
+      "agent-work/research/crowdfunding/2026-12-05-103032-boomstarter-order.json"
+    ],
+    "preexisting_material_refs": [
+      "agent-work/research/crowdfunding/2026-12-05-093333-crowdfunding-recovery-demidirge.json",
+      "agent-work/research/top20-l1/coverage/2026-12-05-093333-crowdfunding-recovery-sundered-isles.json",
+      "agent-work/research/proposals/2026-12-04-193335-oltree-support-v1.md"
+    ]
+  },
+  "next": "Выбирать открытый год при наличии полного перечня исходных запусков. Для CrowdRepublic × 2016 искать годовой контроль и подтверждение промежутков в историческом каталоге. Для Game On Tabletop × 2019 нужна история первичных фаз. Boomstarter возобновить при доступной выгрузке с датами старта.",
+  "needs_owner_action": false
+}
