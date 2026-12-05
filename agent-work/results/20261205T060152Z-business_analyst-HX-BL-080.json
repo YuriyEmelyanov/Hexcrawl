@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+  "result_ref": "agent-work/results/20261205T060152Z-business_analyst-HX-BL-080.json",
+  "revision": "R8",
+  "status": "reserve_draft_updated",
+  "updated_at": "2026-12-05T06:03:11Z",
+  "next_step": "После HX-BL-079 согласовать первый дорожный этап и Q01–Q02, затем включить AC11–AC12 в штатную спецификацию. Проверить счётчики на карте Crows с двумя игроками.",
+  "task_id": "HX-BL-080",
+  "role": "business_analyst",
+  "run_id": "20261205T060152Z-business_analyst-HX-BL-080",
+  "claim_ref": "agent-work/claims/20261205T060152Z-business_analyst-HX-BL-080.json",
+  "stage": "Резерв: учёт дорожного дня Crows после установки, переноса и обычного хода",
+  "launch_started_at": "2026-12-05T05:56:53Z",
+  "completed_at": "2026-12-05T06:03:11Z",
+  "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "draft_blob_sha": "ce306a2c940c481f5fca5be2d0fb4d26d3736fb3",
+  "acceptance_ids": [
+    "CROWS-DAY-RSV-AC11",
+    "CROWS-DAY-RSV-AC12"
+  ],
+  "outcome": "Контракт различает размещение, перенос и обычный соседний ход для счётчиков дорожного дня Crows. Проверено, что у одиночного подтверждения отсутствуют многогексовые кадры, а перенос сбрасывает предложенный ход.",
+  "observations": {
+    "method": "Node probe of the published matching scripts tree using the baseline Classic map; Crows counters and browser scenarios not implemented or run.",
+    "scripts_tree": "ceebd77a778694b11c8884226f7ff0648b197a94",
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "records": [
+      {
+        "kind": "place-party",
+        "before": null,
+        "after": {
+          "q": 0,
+          "r": -1
+        },
+        "revision": 1,
+        "proposal": null,
+        "confirmedTravel": null,
+        "clientReplay": false
+      },
+      {
+        "kind": "propose",
+        "before": {
+          "q": 0,
+          "r": -1
+        },
+        "after": {
+          "q": 0,
+          "r": -1
+        },
+        "revision": 2,
+        "proposal": 2,
+        "confirmedTravel": null,
+        "clientReplay": false
+      },
+      {
+        "kind": "confirm",
+        "before": {
+          "q": 0,
+          "r": -1
+        },
+        "after": {
+          "q": 0,
+          "r": -2
+        },
+        "revision": 3,
+        "proposal": null,
+        "confirmedTravel": null,
+        "clientReplay": false
+      },
+      {
+        "kind": "propose",
+        "before": {
+          "q": 0,
+          "r": -2
+        },
+        "after": {
+          "q": 0,
+          "r": -2
+        },
+        "revision": 4,
+        "proposal": 2,
+        "confirmedTravel": null,
+        "clientReplay": false
+      },
+      {
+        "kind": "relocate-party",
+        "before": {
+          "q": 0,
+          "r": -2
+        },
+        "after": {
+          "q": 0,
+          "r": -4
+        },
+        "revision": 5,
+        "proposal": null,
+        "confirmedTravel": null,
+        "clientReplay": false
+      },
+      {
+        "kind": "propose",
+        "before": {
+          "q": 0,
+          "r": -4
+        },
+        "after": {
+          "q": 0,
+          "r": -4
+        },
+        "revision": 6,
+        "proposal": 5,
+        "confirmedTravel": null,
+        "clientReplay": false
+      },
+      {
+        "kind": "confirm",
+        "before": {
+          "q": 0,
+          "r": -4
+        },
+        "after": {
+          "q": 0,
+          "r": -3
+        },
+        "revision": 7,
+        "proposal": null,
+        "confirmedTravel": null,
+        "clientReplay": false
+      }
+    ],
+    "staleConfirmRejected": true,
+    "guestRelocationRejected": true,
+    "invitationPreserved": true,
+    "saveRestoreKeepsRelocatedPosition": true
+  },
+  "related_decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-vtt-party-placement.json",
+  "score_model_version": "1.3-rc8",
+  "score": {
+    "L2": "unknown",
+    "L3": "unknown"
+  },
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-05T06:01:22Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-05T06:03:11Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
