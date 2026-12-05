@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261205T095900Z-business_analyst-HX-BL-068",
+  "run_id": "20261205T100044Z-reviewer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "awaiting_owner_private_acceptance",
@@ -59,13 +59,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "business_analyst",
-  "next_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-072",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо проверить PR №532 bc74fb1 по GL-F3-AC07, подтверждённому Check и предыдущим проверкам озера. При приёмке передать точный пакет на обновление приватного стенда.",
+  "next_step": "Обновить существующий приватный стенд проверенным PR №532 bc74fb1. Проверить выдаваемые файлы и доступ только владельцу. Передать сценарий с сухим гексом (3,-5).",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -162,12 +162,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-05T09:57:36Z",
+      "checked_at": "2026-12-05T10:00:44Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-05T09:59:59Z",
+      "checked_at": "2026-12-05T10:02:15Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -669,7 +669,7 @@
   },
   "review_request": null,
   "reviewed_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
-  "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T090320Z-reviewer-HX-BL-068/score-assessment.json",
+  "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T100044Z-reviewer-HX-BL-068/score-assessment.json",
   "automatic_measurement_rerun_allowed": false,
   "repeat_review_requires": "Final full combined DETAIL1 exact SHA after import/activation/UI and required before/after presentation; no acceptance inherited from separate CLASSIFY1 review.",
   "blocked_task_handoffs": {
@@ -5269,7 +5269,7 @@
     }
   ],
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-  "active_claim_scope": "Независимая приёмка сухого гекса и Великого озера при речном конфликте",
+  "active_claim_scope": null,
   "other_active_claims": [
     {
       "claim_ref": "agent-work/claims/2026-11-03-developer-HX-BL-041-presentation.json",
@@ -5936,7 +5936,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261205T095900Z-business_analyst-HX-BL-068.json",
+  "result_ref": "agent-work/results/20261205T100044Z-reviewer-HX-BL-068.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7780,7 +7780,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261205T095900Z-business_analyst-HX-BL-068-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261205T100044Z-reviewer-HX-BL-068-programmer-private-stand.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -13616,11 +13616,11 @@
   },
   "next_ready_work": {
     "task_id": "HX-BL-068",
-    "role": "reviewer",
+    "role": "programmer",
     "pr": 532,
     "head_sha": "bc74fb127136faf92a515c45128251ff71c1bcc8",
-    "handoff_ref": "agent-work/handoffs/20261205T095900Z-business_analyst-HX-BL-068-reviewer.json",
-    "step": "Независимо проверить PR №532 bc74fb1 по GL-F3-AC07, подтверждённому Check и предыдущим проверкам озера. При приёмке передать точный пакет на обновление приватного стенда."
+    "handoff_ref": "agent-work/handoffs/20261205T100044Z-reviewer-HX-BL-068-programmer-private-stand.json",
+    "step": "Обновить существующий приватный стенд проверенным PR №532 bc74fb1. Проверить выдаваемые файлы и доступ только владельцу. Передать сценарий с сухим гексом (3,-5)."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -16441,7 +16441,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261205T100044Z-reviewer-HX-BL-068",
+  "active_claim_run_id": null,
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
@@ -19382,24 +19382,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-068",
-    "role": "reviewer",
-    "stage": "Независимая приёмка сухого гекса и Великого озера при речном конфликте",
-    "scope": "Независимая приёмка сухого гекса и Великого озера при речном конфликте",
-    "run_id": "20261205T100044Z-reviewer-HX-BL-068",
-    "claim_ref": "agent-work/claims/20261205T100044Z-reviewer-HX-BL-068.json",
-    "branch": "agent/hx068-great-lake-f1",
-    "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
-    "head_sha": "bc74fb127136faf92a515c45128251ff71c1bcc8",
-    "launch_started_at": "2026-12-05T09:57:20Z",
-    "acquired_at": "2026-12-05T10:00:44Z",
-    "heartbeat_at": "2026-12-05T10:00:44Z",
-    "generation": 3158,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
