@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T12:07:39Z",
+  "updated_at": "2026-12-05T12:12:34Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3274,10 +3274,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-05T12:07:39Z",
-      "execution_state": "ready_for_review",
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить PR №532 по GL-F3-AC10/11: поиск формы и сохранность русел, действия только с последним регионом после импорта, точный Undo/Redo и зависимости.",
+      "updated_at": "2026-12-05T12:12:34Z",
+      "execution_state": "changes_requested",
+      "next_role": "programmer",
+      "next_step": "Устранить потерю авторского имени водной точки при перегенерации последнего импортированного региона; переиспользовать штатную защиту имён, проверить неизменность карты при невозможности сохранить имя.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3384,7 +3384,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261205T120659Z-business_analyst-HX-BL-068-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261205T120803Z-reviewer-HX-BL-068-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3404,7 +3404,7 @@
       "ui_preview_responsible": "programmer",
       "latest_result_ref": "agent-work/results/20261204T233641Z-programmer-HX-BL-068.json",
       "head_sha": "1c5ef3c4a71658938cef75bdc93ff0dcc9825d42",
-      "reviewed_sha": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
+      "reviewed_sha": "1c5ef3c4a71658938cef75bdc93ff0dcc9825d42",
       "last_result_ref": "agent-work/results/20261205T100231Z-programmer-HX-BL-068.json",
       "review_result_ref": "agent-work/evidence/HX-BL-068/20261204T232953Z-reviewer-HX-BL-068/verification.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T112351Z-reviewer-HX-BL-068/score-assessment.json",
@@ -3488,9 +3488,11 @@
       },
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-05-HX068-last-imported-region-only.json",
       "release_ready_for_owner_decision": false,
-      "open_findings": [],
-      "latest_review_result_ref": "agent-work/results/20261205T112351Z-reviewer-HX-BL-068.json",
-      "review_verdict": "accepted_technical",
+      "open_findings": [
+        "GL-F3-AC11-NAME"
+      ],
+      "latest_review_result_ref": "agent-work/results/20261205T120803Z-reviewer-HX-BL-068.json",
+      "review_verdict": "changes_requested",
       "latest_programmer_result_ref": "agent-work/results/20261205T111953Z-programmer-HX-BL-068.json",
       "private_acceptance_status": "awaiting_owner_private_acceptance",
       "private_acceptance": {
