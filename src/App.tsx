@@ -1,3 +1,4 @@
+import {VttCalendarWidget} from './VttCalendarWidget';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
   hexHasRoadSegment, SECONDARY_POI_KIND_ORDER, assignPoiKindsForRegion
@@ -41,7 +42,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, type VttCalendar, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
+import {calendarFromDraft, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, type VttCalendar, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -15163,9 +15164,9 @@ export function App() {
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       <strong>Hexcrawl</strong>
       {confirmedVtt && <p role="status">{language === 'ru' ? 'Отряд: ' : 'Party: '}<output data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output></p>}
-      {shownVttCalendar && shownVttCalendar.mode !== 'off' && <p role="status" data-vtt-calendar>
-        {formatVttCalendar(shownVttCalendar)}
-      </p>}
+      {confirmedVtt?.position && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar} language={language}
+        disabled={!vttConnected || vttCommandBusy}
+        save={vttAsPlayer ? undefined : calendar => sendVttAction('set-calendar', {calendar})}/>}
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
         : (language === 'ru' ? 'Подключение к комнате…' : 'Connecting to room…')}</p>}

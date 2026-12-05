@@ -494,3 +494,26 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
     transition: cx 260ms linear, cy 260ms linear;
   }
 }
+
+.vtt-calendar-widget {
+  display: grid;
+  place-content: center;
+  gap: .3rem;
+  inline-size: 4.65rem;
+  min-block-size: 4.4rem;
+  padding: .35rem;
+  box-sizing: border-box;
+  text-align: center;
+  color: #f3eadb;
+  background: rgb(29 30 27 / .69);
+  border: 1px solid rgb(226 209 171 / .35);
+  border-radius: .65rem;
+  font-variant-numeric: tabular-nums;
+}
+.vtt-calendar-widget[hidden], .vtt-calendar-widget strong:empty { display: none; }
+.vtt-calendar-widget strong { font-size: 1.15rem; }
+.vtt-calendar-editor { display: grid; gap: .45rem; margin-block-start: .45rem; }
+.vtt-calendar-wheels, .vtt-calendar-editor__actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.vtt-calendar-wheel { display: grid; justify-items: stretch; text-align: center; }
+.vtt-calendar-wheel button { min-width: 2rem; padding: .12rem .25rem; }
+.vtt-calendar-wheel__value { padding: .25rem; font-variant-numeric: tabular-nums; touch-action: none; user-select: none; cursor: ns-resize; }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar} from '../src/vttCalendar.ts';
+import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, stepVttCalendarDraft, vttCalendarDraft} from '../src/vttCalendar.ts';
 import {makePlayerArchive} from '../src/vttPlayerArchive.ts';
 import {
   applyMasterBackup, candidateRoom, confirmedMasterBackup, confirmedRoomSnapshot, currentMasterDocument,
@@ -86,4 +86,28 @@ test('private calendar metadata survives map changes and restores only from a va
     assert.deepEqual(await restore({...backup, calendar:{...clock, time:'12:60'}}), {status:400, code:'invalid-backup'});
   }
   assert.equal(restoreRoom(serialiseRoom(original), poiPaths).calendar, undefined);
+});
+
+test('calendar wheels clamp month ends and wrap hours and minutes', () => {
+  const draft = vttCalendarDraft({...clock, date:{year:2024, month:1, day:31}, time:'23:59'});
+  assert.equal(stepVttCalendarDraft(draft, 'month', 1).day, '29');
+  assert.equal(stepVttCalendarDraft(draft, 'day', 1).month, '02');
+  assert.equal(stepVttCalendarDraft(draft, 'hour', 1).time, '00:59');
+  assert.equal(stepVttCalendarDraft(draft, 'minute', 1).time, '23:00');
+});
+
+test('only the master can change or hide a running calendar, and it can be restored after reload', async () => {
+  const original = makeRoom();
+  assert.equal(await action(original, {kind:'set-calendar', calendar:clock}), null);
+  const started = await action(original, {kind:'place-party', position, calendar:clock});
+  const replacement = {...clock, time:'21:00', hidden:true};
+  const hide = {kind:'set-calendar', calendar:replacement};
+  assert.equal(await action(started, hide, false), null);
+  assert.equal(await action(started, {...hide, revision:0}), null);
+  const hidden = await action(started, hide);
+  assert.equal(roomView(hidden, false).calendar, undefined);
+  const loaded = restoreRoom(serialiseRoom(hidden), poiPaths);
+  assert.deepEqual(roomView(loaded, true).calendar, replacement);
+  const shown = await action(loaded, {kind:'set-calendar', calendar:{...clock, time:'21:00'}});
+  assert.equal(roomView(shown, false).calendar.time, '21:00');
 });

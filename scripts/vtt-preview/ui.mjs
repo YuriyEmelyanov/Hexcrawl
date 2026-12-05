@@ -1,4 +1,4 @@
-import {calendarFromDraft, formatVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS} from '/vtt-calendar.mjs';
+import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
@@ -392,8 +392,10 @@ function draw(next) {
   get('focus-party').disabled = !next.position;
   position.value = next.position ? key(next.position) : '—';
   const calendar = readVttCalendar(next.calendar);
-  calendarSummary.textContent = calendar ? formatVttCalendar(calendar) : '';
-  calendarSummary.hidden = !calendarSummary.textContent;
+  const compactCalendar = calendar && compactVttCalendar(calendar, 'ru');
+  calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
+  calendarSummary.children[1].textContent = compactCalendar?.time ?? '';
+  calendarSummary.hidden = !compactCalendar;
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
   if (master) {
@@ -641,7 +643,6 @@ function hidePlayerView(message) {
   refreshPersonalNotes();
   position.value = '—';
   calendarSummary.hidden = true;
-  calendarSummary.textContent = '';
   get('role').textContent = role;
   progress.textContent = message;
   map.replaceChildren();

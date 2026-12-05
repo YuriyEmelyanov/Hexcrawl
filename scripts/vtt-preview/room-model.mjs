@@ -277,7 +277,7 @@ export function roomView(room, master, linkOrigin) {
   const {state, cells, pois, history, playerPath} = room;
   const visibilityMode = room.visibilityMode ?? 'current';
   const view = {...viewOf(cells, state, master), visibilityMode,
-    ...(room.calendar && (master || room.calendar.mode !== 'off') && {calendar:room.calendar})};
+    ...(room.calendar && (master || (room.calendar.mode !== 'off' && !room.calendar.hidden)) && {calendar:room.calendar})};
   if (master) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
     const travel = activeTravel(room);
@@ -619,6 +619,12 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     const playerPath = action.kind === 'rotate-player-link' ? newPlayerPath() : null;
     const retiredPlayerKeys = room.playerPath === null ? room.retiredPlayerKeys : [...room.retiredPlayerKeys, await digestMap(room.playerPath)];
     return {...room, playerPath, retiredPlayerKeys, state: {...room.state, revision: room.state.revision + 1}};
+  }
+  if (action.kind === 'set-calendar') {
+    if (!master || !room.state.position || action.revision !== room.state.revision) return null;
+    const calendar = readVttCalendar(action.calendar);
+    if (!calendar) return null;
+    return {...room, calendar, state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-visibility-mode') {
     if (!master || action.revision !== room.state.revision ||

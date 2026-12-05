@@ -1,4 +1,4 @@
-import {formatVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
+import {compactVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
@@ -221,7 +221,10 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     assert.match(calendar.time, /:00$/);
     assert.deepEqual((await snapshotMaster()).calendar, calendar);
     for (const page of pages) {
-      assert.equal((await page.locator('[data-vtt-calendar]').textContent()).trim(), formatVttCalendar(calendar));
+      const widget = page.locator('[data-vtt-calendar]');
+      const compact = compactVttCalendar(calendar, await page.locator('html').getAttribute('lang') === 'en' ? 'en' : 'ru');
+      assert.equal(await widget.locator('span').textContent(), compact.date);
+      assert.equal(await widget.locator('strong').textContent(), compact.time);
     }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
