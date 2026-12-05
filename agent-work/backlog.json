@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T14:27:12Z",
+  "updated_at": "2026-12-05T14:33:18Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7581,7 +7581,7 @@
     {
       "task_id": "HX-BL-084",
       "title": "Отображать семь биомов без гравюр и обновить палитру пустыни",
-      "status": "Согласована",
+      "status": "спецификация",
       "requirements": [
         "Отображать равнину, снежную равнину, пустыню, полупустыню, озеро, море и глубокое море цветной заливкой без гравюры биома.",
         "Использовать согласованную палитру: равнина #B2B76B, снежная равнина #E3E9E2, пустыня #D5B980, полупустыня #C6B17D, озеро #5D919C, море #426E85. Для глубокого моря использовать его текущий цвет."
@@ -7601,10 +7601,18 @@
         "HX-BL-060"
       ],
       "start_authorized": true,
-      "ready_for_development": false,
+      "ready_for_development": true,
       "release_authorized": false,
-      "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию отрисовки семи биомов и проверки согласованной палитры."
+      "next_role": "programmer",
+      "next_step": "Реализовать HX-BL-084 F1: убрать гравюры семи поверхностей, применить согласованную заливку пустыни, проверить прибрежную карту, обе сетки, PNG и VTT по FILL-AC01–04.",
+      "spec_ref": "agent-work/specs/HX-BL-084-biome-fill-F1.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-084-biome-fill-F1.md",
+      "final_spec_version": "F1",
+      "ui_preview_ref": "agent-work/previews/HX-BL-084/mobile.webp",
+      "ui_preview_pending": false,
+      "next_handoff_ref": "agent-work/handoffs/20261205T142755Z-business_analyst-HX-BL-084-programmer.json",
+      "latest_result_ref": "agent-work/results/20261205T142755Z-business_analyst-HX-BL-084.json",
+      "score_forecast": "score-neutral"
     }
   ],
   "retired_pr_packages": {
