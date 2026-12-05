@@ -11599,6 +11599,7 @@ export function App() {
       toponyms: {}, toponymSeed: toponymSeedFor(newGeneration.masterSeed), nextLakeId: 1, nextRoadId: 1, nextObstacleId: 1 },
       requiresFineAdaptation:false,generationHistory: [], selectedHex: START_HEX, isMapRotated: false, generationMode:nextMode??before.generationMode,knaveEnabled:false,crowsEnabled:false,oneMileView:false };
     recordTransaction(before,after,{replaceMap:true}); applyDocument(after); setEditMode(false); setGenerationError(null);
+    void detachVttEditorRoom();
   };
 
   const resetMap = () => resetMapToMode();
@@ -13995,6 +13996,34 @@ export function App() {
     return () => { cancelled = true; };
   }, []);
 
+  // Replacing the editor map leaves the previous room and player link intact.
+  const detachVttEditorRoom = async () => {
+    vttRoomLaunch.current = undefined;
+    activeVttKey.current = undefined;
+    setVttKey(undefined);
+    setVttView(undefined);
+    setVttOffline(undefined);
+    setVttRelocation(undefined);
+    clearVttStart();
+    setVttImportIsOlder(false);
+    setVttBackupChoice(undefined);
+    setVttRestorePolicy(undefined);
+    setVttRestoreMessage(undefined);
+    setVttConnected(false);
+    setVttPlay(false);
+    vttCachedRoom.current = undefined;
+    vttStagedRoom.current = undefined;
+    vttRecoveryTarget.current = undefined;
+    vttPendingImport.current = undefined;
+    setVttImportUpgrade(undefined);
+    setVttLaunchStatus('idle');
+    setVttExportFailed(false);
+    setVttCacheStatus('idle');
+    if (!vttPreview) return;
+    forgetVttMap(vttPreview.url);
+    await clearVttMapDraft(vttPreview.url).catch(() => setVttCacheStatus('write-error'));
+  };
+
   const handleImportJson = async (event: ChangeEvent<HTMLInputElement>) => {
     const file=event.target.files?.[0]; event.target.value='';
     if(!file || mutationBlocked()) return;
@@ -14012,30 +14041,9 @@ export function App() {
       stage='preparation';
       const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
       applySavedDocument(prepareSavedDocument(save), true);
-      vttRoomLaunch.current = undefined;
-      activeVttKey.current = undefined;
-      setVttKey(undefined);
-      setVttView(undefined);
-      setVttOffline(undefined);
-      setVttRelocation(undefined);
-      clearVttStart();
-      setVttImportIsOlder(false);
-      setVttBackupChoice(undefined);
-      setVttRestorePolicy(undefined);
-      setVttRestoreMessage(undefined);
-      setVttConnected(false);
-      setVttPlay(false);
-      vttCachedRoom.current = undefined;
-      vttStagedRoom.current = undefined;
-      vttRecoveryTarget.current = undefined;
-      vttPendingImport.current = undefined;
-      setVttImportUpgrade(undefined);
-      setVttLaunchStatus('idle');
-      setVttExportFailed(false);
+      await detachVttEditorRoom();
       trackGoal('import_json');
       if (vttPreview) {
-        forgetVttMap(vttPreview.url);
-        await clearVttMapDraft(vttPreview.url).catch(() => setVttCacheStatus('write-error'));
         if (vttMaster !== undefined) {
           if (!isVttMasterSave(vttMaster)) {
             setVttLaunchStatus('invalid-save');
