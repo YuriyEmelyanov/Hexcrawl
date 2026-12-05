@@ -3,6 +3,9 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {createGenerationLogger} from '../src/generationDiagnostics.ts';
 import {emptyRiverFeatures} from '../src/manualRivers.ts';
+import {createClassicRegionRules} from '../src/classicRegionRules.ts';
+import {edgeKey} from '../src/regionDocument.ts';
+import {getSeaEdgeKeysFromSeaKeys, getSeaVertexKeysFromSeaKeys} from '../src/regionShoreline.ts';
 import {createClassicRegionCommand} from '../src/classicRegionCommand.ts';
 import {createRegionTrialProgress} from '../src/regionTrials.ts';
 import {createGenerationState, toponymSeedFor} from '../src/worldRandom.ts';
@@ -184,6 +187,97 @@ test('Classic coast construction includes the same sea registry and counters as 
   assert.ok(coast.proposal.map.seas.length > 0);
   editor.render().generateAt(anchorHex);
   assert.deepEqual(comparableMap(coast.proposal.map), comparableMap(editor.render().captureDocument().map));
+});
+
+test('ordinary Classic coast clicks keep separate delta mouths through save, undo and redo', async () => {
+  for (const [seed, expectedEdges] of [[1, 1], [2, 2], [109, 3]]) {
+    const editor = createGenerationHarness(seed);
+    editor.render().setGenCoastal('coast');
+    editor.render().setGenSizeCategory('large_region');
+    const accepted = comparableMap(editor.render().captureDocument().map);
+    const command = createClassicRegionCommand(createRegionTrialProgress(), log);
+    const direct = command.buildRegion({
+      accepted: editor.render().captureDocument().map, anchorHex,
+      options: {coastalPreference: 'coast', sizeCategory: 'large_region'},
+    });
+
+    editor.render().generateAt(anchorHex);
+    assert.ok(direct.success);
+    const generated = editor.render().captureDocument().map;
+    const canonical = comparableMap(generated);
+    assert.deepEqual(canonical, comparableMap(direct.proposal.map));
+    const arms = canonical.rivers.filter(river => river.deltaParentRiverId !== undefined);
+    assert.equal(arms.length, 1, `seed ${seed} has an F4 parent`);
+    const [arm] = arms;
+    const parent = canonical.rivers.find(river => river.id === arm.deltaParentRiverId);
+    const fork = arm.vertexPath[0];
+    const mouth = arm.vertexPath.at(-1);
+    const mainMouth = parent.vertexPath.at(-1);
+    const sea = canonical.hexTerrainByKey.filter(([, data]) => data.terrainOverride === 'sea').map(([key]) => key);
+    const seaVertices = getSeaVertexKeysFromSeaKeys(sea);
+    const seaEdges = getSeaEdgeKeysFromSeaKeys(sea);
+    const keys = arm.vertexPath.slice(1).map((vertex, index) => edgeKey(arm.vertexPath[index], vertex));
+    assert.equal(keys.length, expectedEdges);
+    assert.ok(parent.vertexPath.slice(-3, -1).some(vertex => vertex.key === fork.key));
+    assert.ok(seaVertices.has(mouth.key) && seaVertices.has(mainMouth.key) && mouth.key !== mainMouth.key);
+    assert.ok(arm.vertexPath.slice(0, -1).every(vertex => !seaVertices.has(vertex.key)));
+    assert.ok(keys.every(key => !seaEdges.has(key)));
+    assert.deepEqual(arm.sectors.flatMap(sector => sector.edgeKeys), keys);
+    assert.equal(arm.sectors[0].sectorIndex, 1);
+
+    const reload = createGenerationHarness(seed);
+    reload.injectFunction('readTextFile', async file => file.text);
+    reload.setWindow({alert: message => assert.fail(message)});
+    const save = JSON.stringify(editor.render().createSaveData());
+    await reload.render().handleImportJson({target: {files: [{text: save}], value: 'delta-map'}});
+    assert.deepEqual(comparableMap(reload.render().captureDocument().map), canonical);
+    if (expectedEdges === 1) {
+      const legacy = JSON.parse(save);
+      legacy.map.rivers.find(river => river.id === arm.id).sectors[0].sectorIndex = 0;
+      await reload.render().handleImportJson({
+        target: {files: [{text: JSON.stringify(legacy)}], value: 'legacy-delta-map'},
+      });
+      const restored = reload.render().captureDocument().map.rivers.find(river => river.id === arm.id);
+      assert.equal(restored.sectors[0].sectorIndex, 0);
+      assert.equal(restored.deltaParentRiverId, arm.deltaParentRiverId);
+    }
+
+    editor.render().undoMap();
+    assert.deepEqual(comparableMap(editor.render().captureDocument().map), accepted);
+    editor.render().redoMap();
+    assert.deepEqual(comparableMap(editor.render().captureDocument().map), canonical);
+  }
+});
+
+test('automatic delta search stops at three edges and avoids blocked contacts', () => {
+  const {buildDeltaArmsForRivers} = createClassicRegionRules(log);
+  // A small route graph isolates the search limit and continuity. Actual
+  // Classic tiles, mouths and persistence are exercised through the editor above.
+  const nodes = new Map('sfxabcdm'.split('').map((key, x) => [key, {key, x, y: 0, incidentEdgeKeys: []}]));
+  const edges = new Map();
+  for (const pair of ['fa', 'ab', 'bc', 'cd', 'fx', 'xb']) {
+    const [a, b] = [...pair].map(key => nodes.get(key));
+    const key = edgeKey(a, b);
+    edges.set(key, {a, b, touchesRegion: true});
+    a.incidentEdgeKeys.push(key);
+    b.incidentEdgeKeys.push(key);
+  }
+  const parent = {id: 1, regionId: 1, vertexPath: ['s', 'f', 'm'].map(key => nodes.get(key)),
+    sectors: [{fullness: 4, endVertexKey: 'm'}]};
+  const occupied = {id: 2, regionId: 2, vertexPath: [nodes.get('x')], sectors: []};
+  const blocked = {id: 3, regionId: 2, vertexPath: [nodes.get('b')], sectors: []};
+  const arms = ({mouth, rivers = [parent, occupied], lakeVertices = [], seaEdges = [], addedMouth = mouth}) =>
+    buildDeltaArmsForRivers(rivers, 1, {nodes, edges}, new Set(['m', mouth]), new Set(seaEdges), 4,
+      {geography: () => 0}, {mouths: new Set(['m', addedMouth]), lakeVertices: new Set(lakeVertices)});
+  const three = arms({mouth: 'c'});
+  assert.deepEqual(three.map(arm => arm.vertexPath.map(vertex => vertex.key)), [['f', 'a', 'b', 'c']]);
+  assert.deepEqual(arms({mouth: 'd'}), [], 'an otherwise free four-edge route is too long');
+  assert.deepEqual(arms({mouth: 'c', rivers: [parent, occupied, blocked]}), [], 'no crossing an older river');
+  assert.deepEqual(arms({mouth: 'c', lakeVertices: ['a']}), [], 'no routing through a lake');
+  assert.deepEqual(arms({mouth: 'c', seaEdges: [edgeKey(nodes.get('b'), nodes.get('c'))]}), [], 'no route over a marine edge');
+  assert.deepEqual(arms({mouth: 'c', addedMouth: 'd'}), [], 'fallback ends on the new shore');
+  const tied = arms({mouth: 'c', rivers: [parent]});
+  assert.deepEqual(tied.map(arm => arm.vertexPath.map(vertex => vertex.key)), [['f', 'a', 'b', 'c']]);
 });
 
 test('sea recovery preserves a note-bearing hex or rejects the same turn in both Classic entries', async () => {

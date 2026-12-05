@@ -11,8 +11,10 @@ export const EngravingLoading = createContext<{
 export function Engraving({ id, x, y, radius, rotated }: {
   id: TerrainKind; x: number; y: number; radius: number; rotated: boolean;
 }) {
-  const { size, bounds } = catalog[id];
+  const artwork = catalog[id];
   const {attempts,failed} = useContext(EngravingLoading);
+  if ('showEngraving' in artwork && artwork.showEngraving === false) return null;
+  const { size, bounds } = artwork;
   const href = engravingUrl(id, attempts.get(id));
   return <image key={href} className="terrain-engraving" data-engraving={id}
     href={href}

@@ -34,7 +34,10 @@ try{
  save.map.terrainByHexKey={'-1,0':{terrainOverride:'lake',lakeId:900}};
  await load();
  const before=await signatures();
- assert.deepEqual(before,{...initial,'-1,0':'lake'});
+ const {'-1,0': originalForest, ...untouchedEngravings} = initial;
+ assert.equal(originalForest, 'plain_coniferous_forest');
+ assert.deepEqual(before, untouchedEngravings);
+ assert.equal(await page.locator('polygon[data-hex-key="-1,0"]').evaluate(node => getComputedStyle(node).fill), 'rgb(93, 145, 156)');
  await page.locator('.rotate-map-button').click();
  assert.deepEqual(await signatures(),before);
  assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001));
@@ -49,5 +52,5 @@ try{
  const grown=await signatures();
  assert.equal(grown['3,0'],'deciduous_woodland');
  for(const [k,v]of Object.entries(before))assert.equal(grown[k],v);
- assert.deepEqual(errors,[]);console.log('Forest display: matching forest and water engravings, stable growth, rotation, top grid and real PNG export passed.');
+ assert.deepEqual(errors,[]);console.log('Forest display: forest engravings and fill-only water, stable growth, rotation, top grid and real PNG export passed.');
 }finally{if(browser)await browser.close();server.kill();}

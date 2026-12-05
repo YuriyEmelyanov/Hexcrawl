@@ -1,6 +1,7 @@
 // Type-only bridge to the legacy biome and river rule wiring. Node never
 // loads the editor when it imports the construction command.
 import type { RegionAttemptRules } from './App.tsx';
+import type { createClassicRegionRules } from './classicRegionRules.ts';
 import type { createGenerationLogger } from './generationDiagnostics.ts';
 import { MAX_REGION_ATTEMPTS } from './generationDiagnostics.ts';
 import { assignPointsOfInterestForTract, excludeWaterFromGeneratedLandPoi, assignPoiKindsForRegion } from './regionPoi.ts';
@@ -9,7 +10,7 @@ import { prepareTractRegionWater, mergeAdjacentLakeIds, prepareRegularRegionWate
 import { getSeaVertexKeysFromSeaKeys, getRiverSeaHeightViolation, hexTouchesLake, resolveRegionShoreline } from './regionShoreline.ts';
 import { beginRegularRegionGrowth, getSeaHexKeysWithout, prepareRegularRegionGeometry } from './regionFootprint.ts';
 import { prepareRegionProposal, runRegionTrials, type RegionAttemptContext, type RegionProposal, type RegionTrialProgress } from './regionTrials.ts';
-import { getHexCornerPoints, randomFrom, type BiomeId, type BiomeLandType, type HexTerrainData, type MapSnapshot, type Region } from './regionDocument.ts';
+import { getHexCornerPoints, randomFrom, type BiomeId, type BiomeLandType, type HexTerrainData, type MapSnapshot, type Region, type River } from './regionDocument.ts';
 import { classicRegionAnchorRejection, getHexNeighbors, getSeaHexKeys, hexKey, parseHexKey, type AxialHex } from './regionGrowth.ts';
 import { hasCentralPoi } from './manualPois.ts';
 import { nextRegionId } from './regionSplit.ts';
@@ -30,6 +31,7 @@ export type CoastalPreference = 'coast' | 'mainland';
 // пустым (undefined), означает "как раньше" — то есть случайный выбор.
 export type GenerationOptions = {
   mode?: GenerationMode;
+  regionId?: number;
   kingdomId?: number;
   kingdomArea?: Set<string>;
   fixedCenter?: AxialHex;
@@ -43,6 +45,8 @@ export type GenerationOptions = {
 };
 
 export type RegionConstructionProposal<Prepared> = RegionProposal & { prepared?: Prepared };
+type ConstructionRules = Omit<RegionAttemptRules, 'buildDeltaArmsForRivers'> &
+  Pick<ReturnType<typeof createClassicRegionRules>, 'buildDeltaArmsForRivers'>;
 type ChooseBiomeResult = ReturnType<RegionAttemptRules['chooseBiomeId']>;
 type RiverHeightConstraint = ReturnType<RegionAttemptRules['getRiverHeightConstraintForCandidateRegion']>;
 
@@ -58,11 +62,18 @@ type RegionCommandInput = {
 type ProposalValidation<Prepared> = (proposal: RegionProposal, region: Region) =>
   { success: true; prepared: Prepared } | { success: false; reason: string } | undefined;
 
+type LakeShoreMap = Pick<MapSnapshot, 'regions' | 'hexTerrainByKey' | 'roads' | 'crossings' | 'obstacles' | 'rivers' | 'riverFeatures' | 'nextRiverId'>;
+type LakeShoreRules = {
+  stopAtLakes: (rivers: River[], previous: River[], regions: Region[], terrain: Map<string, HexTerrainData>) => River[];
+  connectBank: (map: LakeShoreMap, bank: Region) => Pick<MapSnapshot, 'rivers' | 'nextRiverId'>;
+};
+
 export function createRegionCommand<Prepared = never>(
-  rules: RegionAttemptRules,
+  rules: ConstructionRules,
   generationProgress: RegionTrialProgress,
   generationLog: RegionConstructionLog,
-  validateRegularProposal?: ProposalValidation<Prepared>
+  validateRegularProposal?: ProposalValidation<Prepared>,
+  lakeShore?: LakeShoreRules
 ) {
   const {
     BIOMES, FALLBACK_BIOME_ID, START_REGION_AUTO_COAST_PROBABILITY, __profileHit, assignCentralPoiKindForRegion,
@@ -101,7 +112,7 @@ export function createRegionCommand<Prepared = never>(
     generationProgress.stage = 'tract';
     generationProgress.fallbackReason = reason;
     generationLog.detail('Generation constraint fallback', { reason, anchorHex, attempt: generationProgress.attempt });
-    const regionId = nextRegionId(regions);
+    const regionId = options.regionId ?? nextRegionId(regions);
     const existingSeaKeys = getSeaHexKeysWithout(hexTerrainByKey, [anchorHex]);
     // Если якорь урочища всё ещё числится морем в служебных данных,
     // считаем его будущей сушей уже до расчёта занятых гексов.
@@ -284,7 +295,12 @@ export function createRegionCommand<Prepared = never>(
         return;
       }
     }
-    const allocatedTractRivers=reserveGeneratedRiverIds(rivers,completed.rivers,nextRiverId);
+    let allocatedTractRivers = reserveGeneratedRiverIds(rivers, completed.rivers, nextRiverId);
+    if (lakeShore && options.mode !== 'mythic') {
+      allocatedTractRivers = lakeShore.connectBank({
+        ...accepted, ...allocatedTractRivers, regions: finalRegions, hexTerrainByKey: completed.terrain
+      }, tractRegion);
+    }
     riversAfterTractGeneration = allocatedTractRivers.rivers;
     finalHexTerrainByKey.clear();
     for (const [key, value] of completed.terrain) finalHexTerrainByKey.set(key, value);
@@ -334,7 +350,7 @@ export function createRegionCommand<Prepared = never>(
       const isLastRegionAttempt = attempt === maxRegionAttempts - 1;
       let targetSize = options.targetSize ?? rollRegionTargetSize(rng);
       generationProgress.targetSize = targetSize;
-      const regionId = nextRegionId(regions);
+      const regionId = options.regionId ?? nextRegionId(regions);
       const geometry = prepareRegularRegionGeometry(growth, targetSize, rng, generateConnectedRegionFromAnchor);
       const { regionHexes, finalSize } = geometry;
       if (geometry.kind === 'too_small') {
@@ -852,9 +868,13 @@ export function createRegionCommand<Prepared = never>(
         [...regions, finalRegionAfterLandPockets], computedNextLakeId, riversWithDeltas
       );
       generationProgress.stage = 'river_model';
+      const regionWithBank = [...regions, finalRegionAfterLandPockets];
+      if (lakeShore && options.mode !== 'mythic') {
+        riversWithDeltas = lakeShore.stopAtLakes(riversWithDeltas, rivers, regionWithBank, modelTerrain);
+      }
       const modelResult = completeRegionRiverEnds(
         riversWithDeltas, rivers, finalRegionAfterLandPockets,
-        [...regions, finalRegionAfterLandPockets], finalCandidateHexes, modelTerrain, candidateHexes, accepted.hexTerrainByKey, recoveryClosedEnds(anchorHex)
+        regionWithBank, finalCandidateHexes, modelTerrain, candidateHexes, accepted.hexTerrainByKey, recoveryClosedEnds(anchorHex)
       );
       if (!modelResult.success) {
         rejectAttempt(modelResult.reason);
@@ -873,11 +893,24 @@ export function createRegionCommand<Prepared = never>(
         const finalSea = getSeaHexKeys(modelResult.terrain);
         const seaBoundary = buildSeaMouthBoundary(finalSea);
         const graph = buildRiverGraphForRegion(finalRegionAfterLandPockets.hexes, finalLandHexesForCandidates, finalCandidateHexes);
-        const arms = buildDeltaArmsForRivers(riversWithDeltas, regionId, graph, seaBoundary.vertexKeys, seaBoundary.edgeKeys, Math.max(0, ...riversWithDeltas.map(r => r.id)) + 1, rng);
+        const extension = options.mode !== 'mythic' ? {
+          mouths: getSeaVertexKeysFromSeaKeys([...finalSea].filter(key => !existingSeaKeysBeforeRegion.has(key))),
+          lakeVertices: new Set([...modelResult.terrain].flatMap(([key, terrain]) =>
+            terrain.terrainOverride === 'lake' ? getHexCornerPoints(parseHexKey(key)).map(vertex => vertex.key) : [])),
+        } : undefined;
+        const arms = buildDeltaArmsForRivers(
+          riversWithDeltas, regionId, graph, seaBoundary.vertexKeys, seaBoundary.edgeKeys,
+          Math.max(0, ...riversWithDeltas.map(r => r.id)) + 1, rng, extension
+        );
         riversWithDeltas = [...riversWithDeltas, ...arms];
       }
 
-      const allocatedRegionRivers=reserveGeneratedRiverIds(rivers,riversWithDeltas,nextRiverId);
+      let allocatedRegionRivers = reserveGeneratedRiverIds(rivers, riversWithDeltas, nextRiverId);
+      if (lakeShore && options.mode !== 'mythic') {
+        allocatedRegionRivers = lakeShore.connectBank({
+          ...accepted, ...allocatedRegionRivers, regions: regionWithBank, hexTerrainByKey: finalHexTerrainByKey
+        }, finalRegionAfterLandPockets);
+      }
       riversWithDeltas=allocatedRegionRivers.rivers;
       nextHexTerrainByKeyPreview.clear();
       for (const [key, value] of modelResult.terrain) nextHexTerrainByKeyPreview.set(key, value);

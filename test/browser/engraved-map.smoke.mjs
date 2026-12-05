@@ -114,20 +114,24 @@ try {
   const edit = button('Редактировать');
   if (await edit.count()) await edit.click();
   await button('Изменить биом гекса').click();
-  const next = selected.biome === 'open_plains' ? 'semi_desert' : 'open_plains';
+  const next = 'open_plains';
+  const assertPlainFill = async () => {
+    assert.equal(await cellArt.count(), 0);
+    assert.equal(await cell.evaluate(node => getComputedStyle(node).fill), 'rgb(178, 183, 107)');
+  };
   await page.getByRole('combobox',{ name:'Изменить биом гекса', exact:true }).selectOption(next);
-  assert.equal(await cellArt.getAttribute('data-engraving'), next);
+  await assertPlainFill();
   await button('Отменить').click();
   assert.equal(await cellArt.getAttribute('data-engraving'), selected.biome);
   await button('Повторить').click();
-  assert.equal(await cellArt.getAttribute('data-engraving'), next);
+  await assertPlainFill();
   const saved = JSON.parse(await download('JSON'));
   assert.equal(saved.map.biomeOverrideByHexKey[selected.key], next);
   for (const layer of ['regions','rivers','roads','crossings','terrainByHexKey']) {
     assert.deepEqual(saved.map[layer], fixture.map[layer], layer);
   }
   await load(saved);
-  assert.equal(await cellArt.getAttribute('data-engraving'), next);
+  await assertPlainFill();
   for (const width of [1280, 320, 390]) {
     await page.setViewportSize({ width, height:844 });
     await assertSizeField();
@@ -162,7 +166,8 @@ try {
   await fine.waitFor();
   const n=await fine.locator('[data-fine-key]').count();
   assert.ok(n>93);
-  assert.ok(await fine.locator('image[data-engraving="lake"]').count());
+  assert.ok(await fine.locator('[data-fine-terrain="lake"] > polygon').count());
+  assert.equal(await fine.locator('image[data-engraving="lake"]').count(), 0);
   assert.ok(await fine.locator('[data-fine-terrain="lake"] > image.terrain-blend').count());
   assert.ok(await fine.locator('image.terrain-blend').count());
   assert.ok(await fine.locator('.river-polyline').count());
