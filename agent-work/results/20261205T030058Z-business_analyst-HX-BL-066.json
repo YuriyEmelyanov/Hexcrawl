@@ -1,0 +1,54 @@
+{
+  "status": "reserve_draft_updated",
+  "revision": "R11",
+  "draft_ref": "agent-work/specs/HX-BL-066-reserve-draft.md",
+  "draft_commit": "e9a442b937d3f7495afbea6f62045bf704db3b6b",
+  "source_map_ref": "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/seed1068.json",
+  "source_head_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "result": "Сверено сохранение seed 1068 и код riverSlope. Выявлено, что оно описывает агрегированное направление соседних рек или случайное направление при нуле рёбер. Записаны два критерия, запрещающие принимать это поле за независимое доказательство спуска.",
+  "acceptance_ids": [
+    "RELIEF-RSV-AC16",
+    "RELIEF-RSV-AC17"
+  ],
+  "observations": [
+    {
+      "region": 1,
+      "edgeCount": 0,
+      "direction": "W",
+      "confidence": 1
+    },
+    {
+      "region": 2,
+      "edgeCount": 13,
+      "direction": "SW",
+      "confidence": 0.7446901987158767
+    }
+  ],
+  "evidence_scope": "Static source and saved map verification. No runtime test, implementation or scoring.",
+  "implementation_authorized": false,
+  "score_delta": 0,
+  "next_step": "Если старт HX-BL-066 будет утверждён, решить RELIEF-RSV-Q02 с учётом отсутствия высот в riverSlope и использовать AC16–AC17 при приёмке.",
+  "task_id": "HX-BL-066",
+  "role": "business_analyst",
+  "run_id": "20261205T030058Z-business_analyst-HX-BL-066",
+  "claim_ref": "agent-work/claims/20261205T030058Z-business_analyst-HX-BL-066.json",
+  "claim_generation": 3121,
+  "launch_started_at": "2026-12-05T02:59:42Z",
+  "started_at": "2026-12-05T03:00:58Z",
+  "completed_at": "2026-12-05T03:01:54Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-05T02:59:58Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-05T03:01:54Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}
