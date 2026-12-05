@@ -55,7 +55,7 @@ function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix:
 export function createRoomArtwork(
   {HEX_SIZE, toPixel, hexPoints, hexGridPath, getHexWidth, engravingLayout}: typeof import('./baseHexArtwork'),
   terrainTextures: typeof import('./terrainBlend').terrainTextures,
-  engravingFor: (id: string) => {color: string; size: readonly number[]; bounds: readonly number[]} | undefined
+  engravingFor: (id: string) => {color: string; size: readonly number[]; bounds: readonly number[]; showEngraving?: boolean} | undefined
 ) {
   const defaultId = 'plain_deciduous_forest';
   const defaultEngraving = engravingFor(defaultId);
@@ -91,7 +91,7 @@ export function createRoomArtwork(
         group.append(shape('image', {href: texture, 'clip-path': `url(#${id})`, x: x - width / 2,
           y: y - HEX_SIZE, width, height: HEX_SIZE * 2, preserveAspectRatio: 'none', 'data-terrain-blend': k}));
       }
-      if (!occupied.has(k)) {
+      if (!occupied.has(k) && cell.engraving.showEngraving !== false) {
         const {size, bounds} = cell.engraving;
         group.append(shape('image', {href: `/terrain/engravings/${cell.id}.png`,
           'data-engraving': cell.id, ...engravingLayout(size, bounds, x, y, HEX_SIZE, next.rotated)}));

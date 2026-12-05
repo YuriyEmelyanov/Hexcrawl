@@ -157,6 +157,7 @@ try {
   await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q: 0, r: 1};
+  fixture.map.biomeOverrideByHexKey['0,0'] = 'desert';
   fixture.map.editorNames['poi:1:0,1'] = {ru: 'Монастырь под аркой', en: 'Monastery under the arch'};
   fixture.map.gmNotesByHexKey['0,1'] = 'Под плитой в ризнице — ключ';
   await editor.locator('input[type=file]').setInputFiles({name: 'classic-map.json',
@@ -189,6 +190,10 @@ try {
     (document.querySelector('[data-vtt-position]')?.textContent ??
       document.querySelector('#position')?.value) === position, expected);
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
+  const desert = player.locator('polygon[data-cell="0,0"]');
+  assert.equal(await desert.getAttribute('fill'), '#D5B980');
+  assert.equal(await desert.locator('..').locator('image[data-engraving]').count(), 0);
+
   // F22-R02: the painted river and road overlap in hex 0,0 at this point.
   // The river is closer to the pointer even though the road is painted above it.
   const chooseObjects = master.locator('[data-vtt-visibility-select]');

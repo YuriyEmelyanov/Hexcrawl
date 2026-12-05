@@ -499,7 +499,7 @@ try{
  assert.equal(await smallLake.locator('[data-small-lake-shore-cell]').first().getAttribute('points'),lakePath);
  manifest.cases.push({id:'HX056-manual-small-lake-roundtrip-and-png',status:'pass',cells:['-4,-28','-3,-28'],pngBytes:smallLakeBytes.length,roadConflict,manualPass,rotatedPng:true});
 
- // Compare the two water engravings where a large lake borders a fine hex.
+ // Compare the fills where a large lake borders a fine hex.
  await loadWorld(Buffer.from(JSON.stringify(classicSource)));
  await showOneMile();
  await lakeCell('10,-9').scrollIntoViewIfNeeded();
@@ -520,12 +520,11 @@ try{
  for(const key of ['terrainByHexKey','rivers','roads','crossings'])assert.deepEqual(shoreAccepted.map[key],shoreBefore.map[key]);
  await lakeCell('10,-9').scrollIntoViewIfNeeded();
  await shot('small-lake-spill-after.jpg');
- const smallWaves=smallLake.locator('image[data-engraving="lake"]');
- const largeWaves=page.locator('[data-fine-terrain="lake"] image[data-engraving="lake"]').first();
- assert.equal(await smallWaves.getAttribute('href'),await largeWaves.getAttribute('href'));
- assert.equal(await smallWaves.getAttribute('width'),await largeWaves.getAttribute('width'));
- assert.equal(await smallLake.locator('polygon[data-small-lake-shore-cell]').getAttribute('fill'),
-   await largeWaves.locator('..').locator('polygon').first().getAttribute('fill'));
+ const largeLakeCell = page.locator('[data-fine-terrain="lake"]').first();
+ assert.equal(await smallLake.locator('image[data-engraving="lake"]').count(), 0);
+ assert.equal(await largeLakeCell.locator('image[data-engraving="lake"]').count(), 0);
+ assert.equal(await smallLake.locator('polygon[data-small-lake-shore-cell]').getAttribute('fill'), '#5D919C');
+ assert.equal(await largeLakeCell.locator('polygon').first().getAttribute('fill'), '#5D919C');
  await lakeCell('0,0').press('Enter');
  await page.mouse.move(0,0);
  await lakeExample('example-near-large-lake.png','10,-9');
@@ -536,13 +535,15 @@ try{
  await page.waitForFunction(()=>typeof window.__oneSvg==='string');
  const spillSvg=await page.evaluate(()=>window.__oneSvg);
  assert.doesNotMatch(spillSvg,/data-small-lake-shore-cell="11,-10"/);
- const exportedWaves=await page.evaluate(svg=>{
-   const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
-   const reference=doc.querySelector('[data-small-lake="1"] use')?.getAttribute('href');
-   const sameImage=[...doc.querySelectorAll('[data-fine-terrain="lake"] use')].some(use=>use.getAttribute('href')===reference);
-   return sameImage&&reference?doc.getElementById(reference.slice(1))?.getAttribute('href')?.split(',')[0]:null;
- },spillSvg);
- assert.match(exportedWaves??'',/^data:image\/png/);
+ const exportedLake = await page.evaluate(svg => {
+   const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+   const small = doc.querySelector('[data-small-lake="1"]');
+   const large = doc.querySelector('[data-fine-terrain="lake"]');
+   return [small.querySelector('[data-small-lake-shore-cell]')?.getAttribute('fill'),
+     large.querySelector('polygon')?.getAttribute('fill'),
+     small.querySelectorAll('use').length, large.querySelectorAll('use').length];
+ }, spillSvg);
+ assert.deepEqual(exportedLake, ['#5D919C', '#5D919C', 0, 0]);
  assert.doesNotMatch(spillSvg,/small-lake-draft/);
  await loadWorld(Buffer.from(JSON.stringify(shoreAccepted)));
  await showOneMile();
