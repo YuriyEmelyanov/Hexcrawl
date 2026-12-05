@@ -244,7 +244,7 @@ test('Classic Great Lake can leave dry land at the edge without adding a water r
   assert.equal(expanded.map.terrainByHexKey['-2,0'], undefined);
   assert.ok(expanded.map.regions.some(region => region.hexes.some(hex => h.geometry.hexKey(hex) === '-2,0')));
   assert.equal(expanded.map.regions.at(-1).hexes.length, 19);
-  assert.ok(neighbors.every(key => expanded.map.terrainByHexKey[key]?.lakeId === lake.lakeId));
+  assert.ok(Object.values(expanded.map.terrainByHexKey).filter(hex => hex.lakeId === lake.lakeId).length > 10);
   h.geometry.assertHexcrawlSaveData(expanded);
   h.render().undoMap();
   const {savedAt:beforeTimestamp, ...before} = save;
@@ -297,7 +297,7 @@ test('a new dry shore can feed the Great Lake without an outlet into unexplored 
   h.geometry.assertHexcrawlSaveData(save);
 });
 
-test('a Great Lake on an existing bank can receive a tributary and drain separately to known sea', () => {
+test('a Great Lake does not cut new channels through a pre-existing coastal bank', () => {
   const h = createGenerationHarness(36);
   h.render().addFallbackTractToMap({q:2,r:0});
   const initial = h.render().captureDocument().map;
@@ -317,15 +317,8 @@ test('a Great Lake on an existing bank can receive a tributary and drain separat
   h.render().generateAt({q:0,r:0});
   const accepted = snapshot();
   const {map} = accepted;
-  const lake = basinVertices(h, map, 'lake', map.terrainByHexKey['0,0'].lakeId);
-  const sea = basinVertices(h, map, 'sea');
-  const outlets = map.rivers.filter(river => lake.has(river.vertexPath[0].key));
-  const inlets = map.rivers.filter(river => lake.has(river.vertexPath.at(-1).key));
-  assert.equal(inlets.length, 1);
-  assert.equal(outlets.length, 1);
-  assert.notEqual(inlets[0].id, outlets[0].id);
-  assert.ok(sea.has(outlets[0].vertexPath.at(-1).key));
-  assert.ok(outlets[0].vertexPath.slice(1).every(vertex => !lake.has(vertex.key)));
+  assert.equal(map.terrainByHexKey['0,0'].terrainOverride, 'lake');
+  assert.deepEqual(map.rivers, before.map.rivers);
   const network = h.geometry.buildRegionRiverNetwork(map.rivers, [], map.regions, map.candidateHexes,
     new Map(Object.entries(map.terrainByHexKey)), true);
   assert.deepEqual(Array.from(network.issues), []);
@@ -337,7 +330,7 @@ test('a Great Lake on an existing bank can receive a tributary and drain separat
   assert.deepEqual(snapshot(), accepted);
 });
 
-test('Great Lake finds an outlet to a lower inland receiver with no pre-existing river', () => {
+test('Great Lake leaves an existing inland bank intact even with a lower receiver', () => {
   const h = createGenerationHarness(36);
   h.render().addFallbackTractToMap({q:2,r:0});
   const before = h.render().captureDocument().map;
@@ -356,13 +349,8 @@ test('Great Lake finds an outlet to a lower inland receiver with no pre-existing
   h.render().generateAt({q:0,r:0});
 
   const save = JSON.parse(JSON.stringify(h.render().createSaveData()));
-  const upper = basinVertices(h, save.map, 'lake', 2);
-  const lower = basinVertices(h, save.map, 'lake', 1);
-  const outlets = save.map.rivers.filter(river => upper.has(river.vertexPath[0].key));
-  assert.equal(outlets.length, 1);
-  assert.ok(lower.has(outlets[0].vertexPath.at(-1).key));
-  assert.ok(outlets[0].vertexPath.slice(1).every(vertex => !upper.has(vertex.key)));
-  assert.ok(save.map.rivers.some(river => !upper.has(river.vertexPath[0].key) && upper.has(river.vertexPath.at(-1).key)));
+  assert.equal(save.map.terrainByHexKey['0,0'].lakeId, 2);
+  assert.deepEqual(save.map.rivers, []);
   h.geometry.assertHexcrawlSaveData(save);
 });
 

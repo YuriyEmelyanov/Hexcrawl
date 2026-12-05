@@ -3225,7 +3225,7 @@ function buildGreatLakeAttempt(
       return 'river_conflict';
     }
   }
-  for (const bank of before.regions) {
+  for (const bank of islandMap.regions.slice(before.regions.length)) {
     const connected = connectGreatLakeShore(map, bank, lakeId);
     if (connected.rivers !== map.rivers) map = {...map, ...connected};
   }
