@@ -1610,7 +1610,25 @@
       "verified_head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
       "private_acceptance_status": "pending_on_private_stand",
       "private_stand_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T214702Z-programmer-HX-BL-068/private-stand.json"
+    },
+    {
+      "id": "HX-FB-033",
+      "type": "bug",
+      "related_task_id": "HX-BL-068",
+      "pr": 532,
+      "reported_on": "2026-12-05",
+      "reported_by": "owner",
+      "observed_head_sha": "a69f8db3a98b657a3f5c37e00c979480207e1092",
+      "title": "Великое озеро отделено от Jarnvatn у −4/3",
+      "description": "На показанной карте создаётся отдельная чаша №7. Brindleburn остаётся без связи с Jarnvatn, часть требуемой сухой кромки остаётся кандидатами.",
+      "expected": "Один ход формирует допустимую сухую кромку с сохранением рек и расширяет Jarnvatn под его ID и именем.",
+      "status": "planned",
+      "approval_ref": "agent-work/decisions/owner-2026-12-05-HX068-jarnvatn-shore-and-merge.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T132933Z-business_analyst-HX-BL-068/jarnvatn-merge-analysis.json",
+      "acceptance_id": "GL-F3-AC12",
+      "handoff_ref": "agent-work/handoffs/20261205T132933Z-business_analyst-HX-BL-068-programmer.json",
+      "next_step": "PR №532: реализовать озёрный ход −4/3 по GL-F3-AC12. На исходной карте сформировать сухую кромку, провести Brindleburn в Jarnvatn и из него с сохранением прежнего русла, затем объединить новую воду с Jarnvatn №6 одной транзакцией. Повторить обычную генерацию и контроль пресного слияния без изменений. Передать новый SHA проверяющему."
     }
   ],
-  "updated_at": "2026-12-04T21:51:14Z"
+  "updated_at": "2026-12-05T13:32:50Z"
 }
