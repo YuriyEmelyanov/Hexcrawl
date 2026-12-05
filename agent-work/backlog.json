@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T14:33:18Z",
+  "updated_at": "2026-12-05T15:15:39Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7581,7 +7581,7 @@
     {
       "task_id": "HX-BL-084",
       "title": "Отображать семь биомов без гравюр и обновить палитру пустыни",
-      "status": "спецификация",
+      "status": "разработана",
       "requirements": [
         "Отображать равнину, снежную равнину, пустыню, полупустыню, озеро, море и глубокое море цветной заливкой без гравюры биома.",
         "Использовать согласованную палитру: равнина #B2B76B, снежная равнина #E3E9E2, пустыня #D5B980, полупустыня #C6B17D, озеро #5D919C, море #426E85. Для глубокого моря использовать его текущий цвет."
@@ -7603,16 +7603,23 @@
       "start_authorized": true,
       "ready_for_development": true,
       "release_authorized": false,
-      "next_role": "programmer",
-      "next_step": "Реализовать HX-BL-084 F1: убрать гравюры семи поверхностей, применить согласованную заливку пустыни, проверить прибрежную карту, обе сетки, PNG и VTT по FILL-AC01–04.",
+      "next_role": "reviewer",
+      "next_step": "Независимо проверить PR №538 8992479 по FILL-AC01–04 на текущей базе main. Собрать и проверить семь заливок, малое озеро на сетке 1 миля, PNG и VTT. Проверить полный Check точного SHA до передачи на приватный стенд.",
       "spec_ref": "agent-work/specs/HX-BL-084-biome-fill-F1.md",
       "final_spec_ref": "agent-work/specs/HX-BL-084-biome-fill-F1.md",
       "final_spec_version": "F1",
       "ui_preview_ref": "agent-work/previews/HX-BL-084/mobile.webp",
       "ui_preview_pending": false,
-      "next_handoff_ref": "agent-work/handoffs/20261205T142755Z-business_analyst-HX-BL-084-programmer.json",
-      "latest_result_ref": "agent-work/results/20261205T142755Z-business_analyst-HX-BL-084.json",
-      "score_forecast": "score-neutral"
+      "next_handoff_ref": "agent-work/handoffs/20261205T150300Z-programmer-HX-BL-084-reviewer.json",
+      "latest_result_ref": "agent-work/results/20261205T150300Z-programmer-HX-BL-084.json",
+      "score_forecast": "score-neutral",
+      "pr": 538,
+      "branch": "agent/hx084-biome-fill",
+      "head_sha": "8992479b6230470133fe2cff63436825f1af76ae",
+      "base_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+      "head_tree_sha": "8dc6eeb55bff3e0832ce8c3e83eeb6dfec7d4e95",
+      "last_programmer_result_ref": "agent-work/results/20261205T150300Z-programmer-HX-BL-084.json",
+      "implementation_evidence_ref": "agent-work/evidence/HX-BL-084/20261205T150300Z-programmer-HX-BL-084/verification.json"
     }
   ],
   "retired_pr_packages": {
