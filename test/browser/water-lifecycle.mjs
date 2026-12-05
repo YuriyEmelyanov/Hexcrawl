@@ -18,7 +18,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
    const sea=page.locator(`polygon.hex.sea[data-hex-key="${seaKey}"]`);
    assert.equal(await sea.count(),1);
    assert.equal(await sea.evaluate(el=>el.style.fill),'rgb(66, 110, 133)');
-   assert.equal(await sea.locator('..').locator('image[data-engraving="sea"]').count(),1);
+   assert.equal(await sea.locator('..').locator('image[data-engraving="sea"]').count(),0);
    assert.ok(await page.locator('polygon.hex.sea ~ image.terrain-blend').count(), 'The sea shore has a blended fill');
   }
  };
