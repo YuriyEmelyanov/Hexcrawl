@@ -9695,6 +9695,7 @@ export function App() {
     targetSize: generationProgress.targetSize, rejectionCounts: generationProgress.rejectionCounts
   });
   const [coastNotice, setCoastNotice] = useState<string | null>(null);
+  const [vttPlay, setVttPlay] = useState(false);
   const [clickPromptCandidateKey, setClickPromptCandidateKey] = useState<string | null>(null);
 
   // Accepted frontier is derived without sea cells at generation/import.
@@ -12038,7 +12039,6 @@ export function App() {
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
-  const [vttPlay, setVttPlay] = useState(false);
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
   type PlayerProjection = RoomArtwork & {revision: number};
@@ -14566,8 +14566,8 @@ export function App() {
             <g className="map-rotation-layer" transform={mapRotationTransform}>
             {positionedHexes.hexes.map((hex) => {
               const meta = metadataMap.get(hex.key);
-              const isStart = regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
-              const isPrompt = regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
+              const isStart = !vttPlay && regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
+              const isPrompt = !vttPlay && regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
               const cls = `hex ${hex.kind === 'sea' ? 'sea' : hex.kind === 'candidate' ? 'candidate' : meta?.isCenter ? 'center' : 'region'}${isStart || isPrompt ? ' click-prompt' : ''}`;
               const radius = isStart ? HEX_SIZE * START_PROMPT_HEX_SCALE : HEX_SIZE;
               const id = coarseTerrain.get(hex.key);
@@ -14754,8 +14754,8 @@ export function App() {
             <g className="emoji-layer">
               {renderDetails && <>
               {positionedHexes.hexes.map((hex) => {
-                const isStartClickPrompt = regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
-                const isCandidateClickPrompt = regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
+                const isStartClickPrompt = !vttPlay && regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
+                const isCandidateClickPrompt = !vttPlay && regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
                 if (!isStartClickPrompt && !isCandidateClickPrompt) return null;
                 const position = isMapRotated ? rotateMapPoint(hex.x, hex.y, positionedHexes.height) : hex;
                 return (
@@ -14766,6 +14766,7 @@ export function App() {
                     textAnchor="middle"
                     dominantBaseline="central"
                     className="click-prompt-label"
+                    data-editor-only="click-prompt"
                   >
                     {CLICK_PROMPT_LABEL}
                   </text>
@@ -14851,7 +14852,7 @@ export function App() {
             ) : null}
             <g className="top-hex-grid" transform={mapRotationTransform}><ColorHexGrid cells={positionedHexes.hexes.filter(hex => hex.kind !== 'candidate')} radius={HEX_SIZE} /></g>
   </>), [
-    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPreview, waterPoiByKey
+    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPlay, vttPreview, waterPoiByKey
   ]);
 
   useEffect(() => {
