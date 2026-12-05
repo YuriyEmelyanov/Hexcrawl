@@ -574,8 +574,9 @@ test('Classic Great Lake builds dry land at the click when water would cause a r
   assert.equal(savedState(h.render()), result);
 });
 
-test('GL-F3-AC10: Great Lake can use an open river end across a dry bank', async () => {
-  const h = createGenerationHarness(42);
+function lakeAcrossBankFixture(seed) {
+  const h = createGenerationHarness(seed);
+  h.render().setSeedInput(String(seed));
   h.render().addFallbackTractToMap({ q: 0, r: 0 }, true);
   const template = h.render().regions[0];
   const asHex = ([q, r]) => ({ q, r });
@@ -621,6 +622,11 @@ test('GL-F3-AC10: Great Lake can use an open river end across a dry bank', async
   h.render().restoreSnapshot({ regions, rivers, candidateHexes, roads: [], crossings: [],
     hexTerrainByKey: terrain, waterPoiByKey: new Map(), biomeOverrideByHexKey: new Map(),
     nextLakeId: 2, nextRoadId: 1, nextRiverId: 4 });
+  return { h, regions, terrain };
+}
+
+test('GL-F3-AC10: Great Lake can use an open river end across a dry bank', async () => {
+  const { h, regions, terrain } = lakeAcrossBankFixture(108);
   h.render().setGenBiome('great_lake');
   h.render().setGenSizeCategory('locality');
   const before = savedState(h.render());
@@ -653,6 +659,51 @@ test('GL-F3-AC10: Great Lake can use an open river end across a dry bank', async
   h.render().redoMap();
   assert.equal(savedState(h.render()), result);
   h.injectFunction('readTextFile', async file => file.text);
+  await h.render().handleImportJson({ target: { files: [{ text: JSON.stringify(saved) }], value: 'fixture' } });
+  assert.deepEqual(JSON.parse(savedState(h.render())).saved, saved);
+});
+
+test('GL-F3-AC12: Great Lake extends a basin after completing the river through its bank', async () => {
+  const { h, regions, terrain } = lakeAcrossBankFixture(42);
+  h.render().setGenBiome('great_lake');
+  h.render().setGenSizeCategory('auto');
+  const before = savedState(h.render());
+  h.render().generateAt({ q: 0, r: 0 });
+  const built = h.render();
+  assert.equal(built.editError, null);
+  const newRegions = built.regions.slice(regions.length);
+  assert.ok(newRegions.some(region => region.hexes.some(hex => h.geometry.hexKey(hex) === '0,0')));
+  assert.equal(built.hexTerrainByKey.has('0,0'), false);
+  const basin = newRegions.at(-1);
+  assert.equal(basin.hexes.length, basin.targetSize);
+  assert.ok(basin.hexes.length >= 6);
+  for (const hex of basin.hexes) assert.equal(built.hexTerrainByKey.get(h.geometry.hexKey(hex)).lakeId, 1);
+  for (const key of terrain.keys()) assert.equal(built.hexTerrainByKey.get(key).lakeId, 1);
+  const network = h.geometry.buildRegionRiverNetwork(
+    built.rivers, [], built.regions, built.candidateHexes, built.hexTerrainByKey, true
+  );
+  assert.deepEqual(Array.from(network.issues), []);
+  assert.equal(validateRiverNetwork(network.network).valid, true);
+  const river = built.rivers.find(river => river.id === 1);
+  const edges = getRiverSectorFullnessByEdge(river);
+  assert.ok(network.network.edges.some(edge => edge.to === 'lake:1' && edges.has(edge.id)));
+  assert.ok(network.network.edges.some(edge => edge.from === 'lake:1' && edges.has(edge.id)));
+  const after = savedState(built);
+  for (const original of JSON.parse(before).saved.map.rivers) {
+    const retained = built.rivers.find(river => river.id === original.id);
+    const offset = retained.vertexPath.findIndex(vertex => vertex.key === original.vertexPath[0].key);
+    assert.ok(offset >= 0);
+    assert.equal(JSON.stringify(retained.vertexPath.slice(offset, offset + original.vertexPath.length)),
+      JSON.stringify(original.vertexPath));
+    const fullness = getRiverSectorFullnessByEdge(retained);
+    for (const [edge, value] of getRiverSectorFullnessByEdge(original)) assert.equal(fullness.get(edge), value);
+  }
+  built.undoMap();
+  assert.equal(savedState(h.render()), before);
+  h.render().redoMap();
+  assert.equal(savedState(h.render()), after);
+  h.injectFunction('readTextFile', async file => file.text);
+  const { saved } = JSON.parse(after);
   await h.render().handleImportJson({ target: { files: [{ text: JSON.stringify(saved) }], value: 'fixture' } });
   assert.deepEqual(JSON.parse(savedState(h.render())).saved, saved);
 });

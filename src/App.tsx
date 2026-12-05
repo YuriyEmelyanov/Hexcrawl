@@ -16,6 +16,7 @@ import {
 import { chooseRegionCenter, getRegionSizeCategory, regionCenterCandidates } from './regionFootprint';
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress } from './regionTrials';
+import { createClassicRegionCommand } from './classicRegionCommand';
 import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionConstructionProposal } from './regionConstruction';
 import { createClassicRegionRules } from './classicRegionRules';
 import { actualHexKeys, assignWaterPoiLayer, getRegionByHexKey, missingNoteHexKeys,
@@ -2998,6 +2999,94 @@ function connectGreatLakesAlongBank(map: LakeShoreMap, bank: Region) {
 
 type GreatLakeSize = 'auto' | Exclude<Region['sizeCategory'], 'tract'>;
 
+function hasRiverThroughLake(river: River, lakeByVertex: ReadonlyMap<string,string>, lakeId: number) {
+  const lake = `lake:${lakeId}`;
+  const contacts = river.vertexPath.map(vertex => lakeByVertex.get(vertex.key) === lake);
+  const entry = contacts.indexOf(true);
+  return entry > 0 && contacts.lastIndexOf(true) < contacts.length - 1;
+}
+
+function preservesLakeBankInfrastructure(before: MapSnapshot, after: MapSnapshot) {
+  const rivers = new Map(after.rivers.map(river => [river.id, river]));
+  for (const original of before.rivers) {
+    const river = rivers.get(original.id);
+    const offset = river?.vertexPath.findIndex(vertex => vertex.key === original.vertexPath[0]?.key) ?? -1;
+    if (!river || offset < 0 || original.vertexPath.some((vertex, i) => vertex.key !== river.vertexPath[offset + i]?.key)) return false;
+    const fullness = getRiverSectorFullnessByEdge(river);
+    const owners = getRiverSectorAssignedRegionByEdge(river);
+    if ([...getRiverSectorFullnessByEdge(original)].some(([key, value]) => fullness.get(key) !== value) ||
+        [...getRiverSectorAssignedRegionByEdge(original)].some(([key, value]) => owners.get(key) !== value)) return false;
+  }
+
+  const roads = new Map(after.roads.map(road => [road.id, road]));
+  for (const road of before.roads) {
+    const retained = roads.get(road.id);
+    if (!retained || retained.regionId !== road.regionId) return false;
+    const segments = new Map(retained.segments.map(segment => [normalizeRoadSegmentKey(segment.from, segment.to), segment.kind]));
+    if (road.segments.some(segment => segments.get(normalizeRoadSegmentKey(segment.from, segment.to)) !== segment.kind)) return false;
+  }
+  const crossings = new Map(after.crossings.map(crossing => [crossing.key, crossing]));
+  return before.crossings.every(crossing => {
+    const retained = crossings.get(crossing.key);
+    return retained?.riverEdgeKey === crossing.riverEdgeKey && retained.kind === crossing.kind;
+  });
+}
+
+// A dry Classic bank can complete an open river through a nearby lake before
+// growth changes the lake contacts. Both proposals remain detached until the
+// editor commits the combined map and its single undo checkpoint.
+function prepareGreatLakeWithRiverBank(
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize
+) {
+  const frontier = new Set(before.candidateHexes.map(hexKey));
+  const nearby = [anchor, ...getHexNeighbors(anchor)].filter(hex => frontier.has(hexKey(hex)));
+  const nearVertices = new Set(nearby.flatMap(hex => getHexCornerPoints(hex).map(point => point.key)));
+  const openRivers = before.rivers.filter(river => {
+    const source = river.vertexPath[0]?.key;
+    return source && river.deltaParentRiverId === undefined && nearVertices.has(source) &&
+      getRiverEndpointSectorFullness(river, source) > 1;
+  });
+  if (!openRivers.length) return null;
+  const oldLakes = new Set(nearby.flatMap(getHexNeighbors).map(hex => before.hexTerrainByKey.get(hexKey(hex))?.lakeId)
+    .filter((id): id is number => id !== undefined));
+  if (!oldLakes.size) return null;
+
+  // Reserve the original water roll before drawing the dry bank's geography.
+  const generation = cloneGenerationState(before.generation);
+  const waterSize = rollGreatLakeWaterSize(category, streamsFor(generation));
+  const outcome = createClassicRegionCommand(createRegionTrialProgress(), generationLog).buildRegion({
+    accepted: { ...before, generation }, anchorHex: anchor, options: { coastalPreference: 'mainland' }
+  });
+  if (!outcome.success || outcome.proposal.kind !== 'region') return null;
+  const bank = outcome.proposal.map;
+  if (bank.hexTerrainByKey.has(hexKey(anchor))) return null;
+
+  const { lakeByVertex } = buildManualRiverGeometryContext(bank).geometry;
+  const linkedLakes = new Map<number,number>();
+  for (const original of openRivers) {
+    const river = bank.rivers.find(item => item.id === original.id);
+    if (!river || river.vertexPath[0]?.key === original.vertexPath[0]?.key) continue;
+    for (const id of oldLakes) {
+      if (hasRiverThroughLake(river, lakeByVertex, id)) linkedLakes.set(id, river.id);
+    }
+  }
+  if (!linkedLakes.size) return null;
+  const candidates = bank.candidateHexes.filter(hex => getHexNeighbors(hex).some(neighbor =>
+    linkedLakes.has(bank.hexTerrainByKey.get(hexKey(neighbor))?.lakeId ?? -1)));
+  candidates.sort((a,b) => hexDistance(a,anchor) - hexDistance(b,anchor));
+
+  for (const candidate of candidates.slice(0,6)) {
+    const result = prepareGreatLakeAttempt(bank, candidate, seed, category, undefined, undefined, undefined, { waterSize });
+    if (!result || typeof result === 'string') continue;
+    const lakeId = result.hexTerrainByKey.get(hexKey(candidate))?.lakeId;
+    if (lakeId === undefined) continue;
+    const river = result.rivers.find(item => item.id === linkedLakes.get(lakeId));
+    if (!river || !hasRiverThroughLake(river, buildManualRiverGeometryContext(result).geometry.lakeByVertex, lakeId)) continue;
+    if (preservesLakeBankInfrastructure(before, result)) return result;
+  }
+  return null;
+}
+
 function prepareGreatLake(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize, regionId?: number
 ) {
@@ -3006,6 +3095,8 @@ function prepareGreatLake(
   const protectedVertices = new Set(before.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
   const protectedRetry = prepareGreatLakeAttempt(before,anchor,seed,category,protectedVertices,undefined,regionId);
   if (protectedRetry && typeof protectedRetry !== 'string') return protectedRetry;
+  const linked = regionId === undefined ? prepareGreatLakeWithRiverBank(before,anchor,seed,category) : null;
+  if (linked) return linked;
   for (const neighbor of getHexNeighbors(anchor)) {
     const retry = prepareGreatLakeAttempt(before,neighbor,seed,category,protectedVertices,[anchor],regionId);
     if (retry && typeof retry !== 'string') return retry;
@@ -3040,7 +3131,7 @@ function prepareGreatLake(
       seen.add(key);
       const preserved = new Set([...protectedVertices].filter(vertex => !vertices.has(vertex)));
       const fits = (hex: AxialHex) => !lakeShore.has(hexKey(hex));
-      const retry = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,fits);
+      const retry = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,{ within: fits });
       if (retry && typeof retry !== 'string') return retry;
 
       // The compact shape can close a second river's open frontier.
@@ -3048,7 +3139,7 @@ function prepareGreatLake(
       const axes = [(hex:AxialHex) => hex.r, (hex:AxialHex) => hex.q, (hex:AxialHex) => hex.q + hex.r];
       for (const direction of [1,-1]) for (const axis of axes) {
         const bound = (hex: AxialHex) => fits(hex) && direction * (axis(hex) - axis(outer)) <= 2;
-        const alternative = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,bound);
+        const alternative = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,{ within: bound });
         if (alternative && typeof alternative !== 'string') return alternative;
       }
     }
@@ -3056,21 +3147,23 @@ function prepareGreatLake(
   return proposal;
 }
 
+type GreatLakeShape = { within?: (hex: AxialHex) => boolean; waterSize?: number };
+
 function prepareGreatLakeAttempt(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
   protectedVertices: ReadonlySet<string> = new Set(), riverLand?: AxialHex[], regionId?: number,
-  within = (_hex: AxialHex) => true
+  shape: GreatLakeShape = {}
 ) {
   const enclosed = new Set<string>();
-  const first = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, false, enclosed, regionId, within);
+  const first = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, false, enclosed, regionId, shape);
   if (!enclosed.size || (first && typeof first !== 'string')) return first;
-  const dry = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, true, undefined, regionId, within);
+  const dry = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, true, undefined, regionId, shape);
   return dry && typeof dry !== 'string' ? dry : first;
 }
 
 function buildGreatLakeAttempt(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
-  protectedVertices: ReadonlySet<string>, riverLand?: AxialHex[], dryPockets = false, enclosed?: Set<string>, regionId?: number, within = (_hex: AxialHex) => true
+  protectedVertices: ReadonlySet<string>, riverLand?: AxialHex[], dryPockets = false, enclosed?: Set<string>, regionId?: number, { within = () => true, waterSize }: GreatLakeShape = {}
 ): MapSnapshot | 'sea_contact' | 'river_conflict' | null {
   const occupied = actualHexKeys(before);
   const anchorKey = hexKey(anchor);
@@ -3098,7 +3191,7 @@ function buildGreatLakeAttempt(
   const generation = seed === before.generation.masterSeed
     ? cloneGenerationState(before.generation) : createGenerationState(seed);
   const rng = streamsFor(generation);
-  const target = rollGreatLakeWaterSize(category, rng);
+  const target = waterSize ?? rollGreatLakeWaterSize(category, rng);
   const basin = new Map([[anchorKey, anchor]]);
   // Extra footprint leaves room for dry islands while the water itself
   // still consumes exactly the selected number of new hexes.
