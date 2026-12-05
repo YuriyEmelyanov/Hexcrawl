@@ -1,0 +1,49 @@
+{
+  "run_id": "2026-12-05-133431-legacy-cthulhu-map",
+  "status": "completed_scope_verification",
+  "started_at": "2026-12-05T13:34:31.612157Z",
+  "completed_at": "2026-12-05T13:44:56.671719Z",
+  "stage": "legacy_cthulhu_regional_map_classification",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-133431-legacy-cthulhu-map.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "У Kickstarter за 2021 год проверены отдельные проекты. Полный годовой список первичных запусков не установлен.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-05-133431-legacy-cthulhu-map.json",
+      "next": "Не возвращаться к городским тайлам The Legacy of Cthulhu без новой географической процедуры. Проверить доступность датированного источника годовых запусков для открытых площадок; отдельный источник краудфандинга для Cloudbreaker отслеживать по новой кампании.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-133431-legacy-cthulhu-map.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "next": "Не возвращаться к городским тайлам The Legacy of Cthulhu без новой географической процедуры. Проверить доступность датированного источника годовых запусков для открытых площадок; отдельный источник краудфандинга для Cloudbreaker отслеживать по новой кампании.",
+  "outcome": "Проверка девяти официальных карт The Legacy of Cthulhu подтверждает городскую гекс-сетку. Сбор остаётся свидетельством спроса на городскую игру и не меняет оценку потенциала региональных гекс-карт.",
+  "needs_owner_action": false,
+  "coverage_blockers": [
+    {
+      "platform": "Gamefound",
+      "year": 2023,
+      "failed_operation": {
+        "tool": "curl",
+        "action": "GET",
+        "locator": "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu"
+      },
+      "observed_error": "curl: (22) The requested URL returned error: 403",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "last_successful_step": "Проверены девять официальных карт и нативный индекс по имени, восстановлено назначение карты.",
+      "stop_reason": "Именная карточка и городской корпус не дают полного годового списка исходных запусков. Нативное состояние по двум фазам сбора из переданных страниц не восстановлено.",
+      "needs_owner_action": false
+    }
+  ]
+}
