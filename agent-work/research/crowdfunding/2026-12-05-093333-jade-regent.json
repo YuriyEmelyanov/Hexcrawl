@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-093333-jade-regent",
+  "checked_at": "2026-12-05T10:05:44.924Z",
+  "platform": "Game On Tabletop",
+  "launch_year": 2018,
+  "status": "verified_campaign_plus_independent_50_mile_hex_use",
+  "campaign": {
+    "dedup_key": "black-book-editions:gameontabletop:cf92",
+    "title": "Campagne Pathfinder • Le Régent de Jade",
+    "game_id": "PF1",
+    "type": "campaign_localization",
+    "title_original": "Jade Regent",
+    "first_phase_start": "2018-01-08T19:00:00Z",
+    "first_phase_end": "2018-01-22T22:59:00Z",
+    "backers": 346,
+    "pledged": 53964,
+    "currency": "EUR",
+    "url": "https://www.gameontabletop.com/cf92/campagne-pathfinder-le-regent-de-jade.html?langue=fr",
+    "locator": "Financement and Scénario 3 : La Tempête vorace",
+    "unit": "whole localized adventure campaign, includes store tiers"
+  },
+  "sources": [
+    {
+      "url": "https://store.paizo.com/pathfinder-adventure-path-51-the-hungry-storm-jade-regent-3-of-6-pfrpg-pdf/",
+      "locator": "Paizo SKU PZO9051E, The Hungry Storm, authored adventure 3 of 6",
+      "kind": "publisher",
+      "artifact": "PF1 Arctic caravan route"
+    },
+    {
+      "url": "https://store.paizo.com/gamemastery-map-pack-caravan-pdf/",
+      "locator": "Paizo GameMastery Caravan, 18 5 × 8 inch wagon-map tiles",
+      "kind": "publisher",
+      "artifact": "local encounter accessories"
+    },
+    {
+      "url": "https://www.dungeonetics.com/gamediary/jade-regent/caravan-route/",
+      "locator": "To Iqaliat and Iqaliat to the Storm Tower",
+      "kind": "direct participant account",
+      "dedup_key": "dungeonetics:pathfinder-jade-regent-caravan-route",
+      "artifact": "One independent table used 50 mile hexes and rounded its own caravan's nominal 48 mi/day to 50 mi/day"
+    }
+  ],
+  "classification": {
+    "regional_create": "One independent group's grid overlay confirmed; product feature/current implementation unknown",
+    "regional_populate": "No source for a generator or hex-key method in campaign",
+    "regional_play": "A log of one PF1 group documents traversing a 50-mile hex regional overlay; its local battlefield uses a separate 5-foot square grid.",
+    "rules": "50 miles option is an actual play configuration; publisher references do not establish it as an official Pathfinder requirement.",
+    "funding": "Counts the whole French Jade Regent pack. Model cannot assign shares to hex use, game edition audience, or a map add-on."
+  },
+  "scenario_candidate": {
+    "operation": "Assign a user-selected overlay scale and display distance measured in crossed regional hexes for a prepared caravan route",
+    "input": {
+      "regional_grid": "hex",
+      "miles_per_hex": 50,
+      "hex_transitions": 3
+    },
+    "expected_output": {
+      "distance_miles": 150
+    },
+    "source_disposition": "Historical actual-play fixture, hand-set scale; no current build or new game mechanic asserted."
+  },
+  "ranking": {
+    "active_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "version": "three-scenario-ranks-1.4-CROWS-addition",
+    "place": 13,
+    "scenario_ranks": [
+      15,
+      16,
+      15
+    ],
+    "proposed_place": 13,
+    "proposed_score_change": null,
+    "observed_active_gms": null,
+    "proposal_ref": "agent-work/research/proposals/2026-12-05-093333-jade-regent-pf1-v0.1.md"
+  },
+  "coverage_status": "2018 closure unchanged; one new independently confirmed table, justifies qualitative corroboration",
+  "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-093333-gameontabletop-2018-matrix.json"
+}
