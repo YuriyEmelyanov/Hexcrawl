@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T13:26:34Z",
+  "updated_at": "2026-12-05T13:32:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3274,10 +3274,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-05T13:26:34Z",
-      "execution_state": "awaiting_owner_private_acceptance",
-      "next_role": "owner",
-      "next_step": "На приватном стенде v18 подтвердить исправление PR №532 a69f8db на карте 12-30-05-946Z: «Великое озеро» → размер Auto → гекс −4/3. Гекс становится сушей, чаша начинаeтся с −6/5 и содержит 36 водных гексов. Отмена возвращает исходную карту. Отдельно можно открыть исходный JSON и проверить удаление последнего региона без запроса подтверждения.",
+      "updated_at": "2026-12-05T13:32:50Z",
+      "execution_state": "changes_requested",
+      "next_role": "programmer",
+      "next_step": "PR №532: реализовать озёрный ход −4/3 по GL-F3-AC12. На исходной карте сформировать сухую кромку, провести Brindleburn в Jarnvatn и из него с сохранением прежнего русла, затем объединить новую воду с Jarnvatn №6 одной транзакцией. Повторить обычную генерацию и контроль пресного слияния без изменений. Передать новый SHA проверяющему.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3384,7 +3384,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261205T132310Z-programmer-HX-BL-068-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/20261205T132933Z-business_analyst-HX-BL-068-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3416,7 +3416,7 @@
       },
       "implementation_evidence_ref": "agent-work/evidence/HX-BL-068/20261205T121301Z-programmer-HX-BL-068/verification.json",
       "accepted_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
-      "review_status": "accepted",
+      "review_status": "changes_requested",
       "owner_private_acceptance": "awaiting",
       "implementation_completed": true,
       "review_ready": true,
@@ -3453,7 +3453,7 @@
       "review_issue_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-outlet.json",
       "technical_acceptance_sha": "50b32cda93cc40b98baa5fc80c4a8eeef74ee869",
       "private_stand_order_after_pr": 533,
-      "acceptance_status": "awaiting_owner_private_acceptance",
+      "acceptance_status": "revision_pending",
       "pr": 532,
       "private_acceptance_ref": "agent-work/evidence/HX-BL-068/20261205T121945Z-programmer-HX-BL-068/private-stand.json",
       "review_ready_sha": "50b32cda93cc40b98baa5fc80c4a8eeef74ee869",
@@ -3490,9 +3490,9 @@
           "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47523539434"
         },
         "independent_acceptance_ref": "agent-work/evidence/HX-BL-068/20261205T131528Z-reviewer-HX-BL-068/verification.json",
-        "ready_for_owner_acceptance": true,
+        "ready_for_owner_acceptance": false,
         "public_release_authorized": false,
-        "condition": "awaiting_owner_private_acceptance"
+        "condition": "reference_only_pending_jarnvatn_revision"
       },
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-05-HX068-last-imported-region-only.json",
       "release_ready_for_owner_decision": false,
@@ -3500,7 +3500,7 @@
       "latest_review_result_ref": "agent-work/results/20261205T122857Z-reviewer-HX-BL-068.json",
       "review_verdict": "accepted_for_private_showing",
       "latest_programmer_result_ref": "agent-work/results/20261205T122537Z-programmer-HX-BL-068.json",
-      "private_acceptance_status": "awaiting_owner_private_acceptance",
+      "private_acceptance_status": "returned_after_owner_feedback",
       "private_acceptance": {
         "task_id": "HX-BL-068",
         "pr": 532,
@@ -3538,10 +3538,13 @@
         "agent-work/evidence/HX-BL-068/20261205T123731Z-reviewer-HX-BL-068/owner-candidate-minus4-3.json",
         "agent-work/evidence/HX-BL-068/20261205T125725Z-programmer-HX-BL-068/owner-minus4-3-fix.json",
         "agent-work/evidence/HX-BL-068/20261205T131528Z-reviewer-HX-BL-068/verification.json",
-        "agent-work/evidence/HX-BL-068/20261205T132310Z-programmer-HX-BL-068/private-stand.json"
+        "agent-work/evidence/HX-BL-068/20261205T132310Z-programmer-HX-BL-068/private-stand.json",
+        "agent-work/evidence/HX-BL-068/20261205T132933Z-business_analyst-HX-BL-068/jarnvatn-merge-analysis.json",
+        "agent-work/decisions/owner-2026-12-05-HX068-jarnvatn-shore-and-merge.json"
       ],
       "head_tree_sha": "cd29a97d7f9ef991300f50087e8e5d59f4977709",
-      "last_programmer_result_ref": "agent-work/results/20261205T132310Z-programmer-HX-BL-068.json"
+      "last_programmer_result_ref": "agent-work/results/20261205T132310Z-programmer-HX-BL-068.json",
+      "last_analyst_result_ref": "agent-work/results/20261205T132933Z-business_analyst-HX-BL-068.json"
     },
     {
       "task_id": "HX-BL-069",
