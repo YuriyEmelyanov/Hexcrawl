@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T14:10:26Z",
+  "updated_at": "2026-12-05T14:16:19Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3276,8 +3276,8 @@
       "ready_for_development": false,
       "updated_at": "2026-12-05T13:32:50Z",
       "execution_state": "changes_requested",
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить точный PR №532 9660a8d: карту владельца −4/3, обычную генерацию, предыдущие контроли и интеграцию с main. Для личной приёмки передать только точную сборку приватного стенда после успешного Check.",
+      "next_role": "programmer",
+      "next_step": "Развернуть точный PR №532 9660a8d на общем приватном стенде вместо альтернативной сборки v19 того же PR. Сверить точные байты и ограничение доступа. После успешного полного Check передать владельцу ход −4/3 для личной приёмки.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3384,7 +3384,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261205T135646Z-programmer-HX-BL-068-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261205T141048Z-reviewer-HX-BL-068-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3402,12 +3402,12 @@
       "interview_completed": true,
       "interview_status": "interview_completed",
       "ui_preview_responsible": "programmer",
-      "latest_result_ref": "agent-work/results/20261205T135646Z-programmer-HX-BL-068.json",
+      "latest_result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
       "head_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
       "reviewed_sha": "50b32cda93cc40b98baa5fc80c4a8eeef74ee869",
-      "last_result_ref": "agent-work/results/20261205T135646Z-programmer-HX-BL-068.json",
-      "review_result_ref": "agent-work/results/20261205T131528Z-reviewer-HX-BL-068.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T131528Z-reviewer-HX-BL-068/score-assessment.json",
+      "last_result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
+      "review_result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T141048Z-reviewer-HX-BL-068/score-assessment.json",
       "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
       "island_generation_owner_ref": "agent-work/decisions/owner-2026-12-03-islands-like-inland-lakes.json",
       "dependency_satisfied_by": {
@@ -3497,8 +3497,8 @@
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-05-HX068-last-imported-region-only.json",
       "release_ready_for_owner_decision": false,
       "open_findings": [],
-      "latest_review_result_ref": "agent-work/results/20261205T122857Z-reviewer-HX-BL-068.json",
-      "review_verdict": "accepted_for_private_showing",
+      "latest_review_result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
+      "review_verdict": "accepted",
       "latest_programmer_result_ref": "agent-work/results/20261205T135646Z-programmer-HX-BL-068.json",
       "private_acceptance_status": "returned_after_owner_feedback",
       "private_acceptance": {
@@ -3533,7 +3533,7 @@
       "owner_map_replay_ref": "agent-work/evidence/HX-BL-068/20261205T113300Z-reviewer-HX-BL-068/owner-map-3-6.json",
       "full_check_status": "success",
       "full_check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47523539434",
-      "last_review_result_ref": "agent-work/results/20261205T131528Z-reviewer-HX-BL-068.json",
+      "last_review_result_ref": "agent-work/results/20261205T141048Z-reviewer-HX-BL-068.json",
       "evidence_refs": [
         "agent-work/evidence/HX-BL-068/20261205T123731Z-reviewer-HX-BL-068/owner-candidate-minus4-3.json",
         "agent-work/evidence/HX-BL-068/20261205T125725Z-programmer-HX-BL-068/owner-minus4-3-fix.json",
@@ -3545,7 +3545,7 @@
       "head_tree_sha": "8e4ccb174b2bef310543fcf631d02f0353b3b375",
       "last_programmer_result_ref": "agent-work/results/20261205T135646Z-programmer-HX-BL-068.json",
       "last_analyst_result_ref": "agent-work/results/20261205T132933Z-business_analyst-HX-BL-068.json",
-      "owner_acceptance_status": "pending_new_exact_sha"
+      "owner_acceptance_status": "pending_exact_private_build"
     },
     {
       "task_id": "HX-BL-069",
