@@ -1,6 +1,7 @@
-import {applyAction, directions, isProposedRoute, mapCells, routePositions, viewOf, visibleAt} from './room.mjs';
+import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
+import {travelStepMs} from './room-playback.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
 const pointFields = ['name', 'description'];
@@ -33,12 +34,12 @@ const pointSourceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
   const mapMode = readMapMode(save);
   const viewStep = save?.map?.physicalGrid?.viewStep ?? 6;
-  if (!mapMode || viewStep !== 6 || !Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)) {
-    throw new TypeError('Select a 5–6 mile map and starting hex');
+  if (!mapMode || viewStep !== 6 || (position !== null && (!Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)))) {
+    throw new TypeError('Select a 5–6 mile map and a valid party position');
   }
   const cells = mapCells(save);
   const state = {
-    position: {q: position.q, r: position.r},
+    position: position === null ? null : {q: position.q, r: position.r},
     proposal: null,
     revision: 0,
     mapMode,
@@ -57,8 +58,8 @@ export async function withNotesRoomId(room, digestMap) {
   return room.notesRoomId ? room : {...room, notesRoomId: await digestMap(['vtt-notes', room.masterKey])};
 }
 
-export function hasStartingHex({cells, state}) {
-  return cells.has(key(state.position));
+export function canOpenRoom({cells, state}) {
+  return cells.size > 0 && (state.position === null || cells.has(key(state.position)));
 }
 
 export const roomMapVersion = room => `${room.mapDigest}:${Number(room.state.rotated)}`;
@@ -82,7 +83,7 @@ function inheritRouteOverrides(previous, candidate) {
 
 export function editedRoom(room, candidate, revision, editId) {
   if (revision !== room.state.revision || candidate.state.mapMode !== room.state.mapMode ||
-      !candidate.cells.has(key(room.state.position))) return null;
+      (room.state.position !== null && !candidate.cells.has(key(room.state.position)))) return null;
   const state = {...room.state, rotated: candidate.state.rotated, revision: revision + 1};
   if (candidate.crossingArtworkVersion < room.crossingArtworkVersion) {
     // The editor from an earlier release can still change the orientation of
@@ -202,6 +203,7 @@ function projectPoint(point, source, permissions, master = false) {
 }
 
 function localArtwork(room, position) {
+  if (!position) return {pois:[], marks:[], routes:[]};
   const automatic = item => !room.visibilityOverrides?.[item.visibilityKey];
   const pois = (room.pois.get(key(position)) ?? [])
     .filter(point => automatic(point) && point.discovery === 'passage').map(pointArtwork);
@@ -276,9 +278,18 @@ export function roomView(room, master, linkOrigin) {
   const view = {...viewOf(cells, state, master), visibilityMode};
   if (master) {
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
-    return {...view, pois: [...pois.values()].flat().map(point =>
+    const travel = activeTravel(room);
+    const visibility = masterVisibility(room);
+    const confirmWaitMs = pendingTravelMs(room);
+    const confirmedTravel = travel?.steps.length > 1 && {from:travel.from, steps:travel.steps, revision:travel.revision,
+      ...(room.travelMemory && Date.now() - room.travelMemory.startedAt <= travelReplayMs && {
+        visibilityFrames: [...travelFrames(room, travel)].map(frame => Object.fromEntries(
+          Object.entries(masterVisibility(frame.room)).filter(([k, status]) => status !== visibility[k])))
+      })};
+    return {...view, ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
+      pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
-      playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility: masterVisibility(room), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
+      playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey);
@@ -509,7 +520,91 @@ export const maxRoomActionBytes = 64 * 1024;
 export const roomLaunchLifetimeMs = 5 * 60 * 1000;
 
 export function serialiseRoom(room) {
-  return {...room, cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
+  const {travelMemory, ...stored} = room;
+  const replayable = travelMemory && activeTravel(room);
+  return {...stored, ...(replayable && {travelMemory}),
+    cells: [...room.cells.values()], pois: [...room.pois.values()].flat()};
+}
+
+const memoryGroups = ['cells', 'areas'];
+const travelReplayMs = 10_000;
+const maxPreviousTravels = 4;
+
+function travelMemoryUndo(before, after) {
+  return Object.fromEntries(memoryGroups.map(group => {
+    const oldItems = before?.[group] ?? {};
+    const newItems = after[group];
+    const keys = new Set([...Object.keys(oldItems), ...Object.keys(newItems)]);
+    return [group, Object.fromEntries([...keys].filter(k =>
+      oldItems[k] !== newItems[k] && JSON.stringify(oldItems[k]) !== JSON.stringify(newItems[k]))
+      .map(k => [k, oldItems[k] ?? null]))];
+  }));
+}
+
+export function activeTravel(room) {
+  return confirmedTravelFor(room.state);
+}
+
+function pendingTravelMs(room) {
+  const travel = activeTravel(room);
+  const startedAt = room.travelMemory?.startedAt;
+  if (!travel || travel.steps.length < 2 || startedAt === undefined) return 0;
+  // Allow a connected guest to pick up the stream and display its last transition.
+  const presentationEnd = startedAt + (travel.steps.length + 2) * travelStepMs;
+  return Math.max(0, presentationEnd - Date.now());
+}
+
+export function guestTravelReplay(room, after, now = Date.now()) {
+  if (typeof after !== 'string' || !/^\d{1,16}$/.test(after) || !Number.isSafeInteger(Number(after))) return null;
+  const travel = activeTravel(room);
+  const retained = room.travelMemory;
+  if (!travel || !retained || Number(after) >= travel.revision || now - retained.startedAt > travelReplayMs) return null;
+
+  let replayRoom = room;
+  let replayTravel = travel;
+  for (const {travel:previous, throughRevision, memory} of retained.previous ?? []) {
+    if (Number(after) >= previous.revision || now - memory.startedAt > travelReplayMs) break;
+    // Rewind newer routes first so their sightings cannot leak into an earlier arrival.
+    replayRoom = rewindTravel(replayRoom, replayTravel, replayRoom.travelMemory);
+    replayRoom.state.revision = throughRevision;
+    replayRoom.travelMemory = memory;
+    replayTravel = previous;
+  }
+  return {routeId:replayTravel.revision, frames:travelFrames(replayRoom, replayTravel)};
+}
+
+function rewindTravel(room, travel, retained) {
+  const mapMemory = Object.fromEntries(memoryGroups.map(group => {
+    const items = {...room.mapMemory[group]};
+    for (const [key, value] of Object.entries(retained.undo[group])) {
+      if (value === null) delete items[key];
+      else items[key] = value;
+    }
+    return [group, items];
+  }));
+  const added = new Set(retained.newSight ?? []);
+  return {...room, state:{...room.state, position:travel.from, proposal:null, proposedRoute:undefined},
+    history:room.history.filter(coord => !added.has(coord)), mapMemory};
+}
+
+export function travelFrameView(frame, current, {visibilityMode, visibilityOverrides, fieldPermissions}, revision) {
+  return {...frame, visibilityMode, visibilityOverrides, fieldPermissions, state:{...frame.state, revision,
+    ...(!current && {proposal:null, proposedRoute:undefined})}};
+}
+
+function* travelFrames(room, travel) {
+  const positions = routePositions(travel.from, travel.steps);
+  let frame = rewindTravel(room, travel, room.travelMemory);
+  yield {room:frame, step:0, final:false};
+  const seen = new Set(frame.history);
+  for (const [index, position] of positions.entries()) {
+    const final = index === positions.length - 1;
+    if (!final) {
+      for (const cell of visibleAt(room.cells, position)) seen.add(key(cell));
+      frame = remember({...frame, state:{...frame.state, position}, history:[...seen]}, position);
+    }
+    yield {room:final ? room : frame, step:index+1, final};
+  }
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
@@ -522,7 +617,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
   if (action.kind === 'set-visibility-mode') {
     if (!master || action.revision !== room.state.revision ||
         !['current', 'remembered'].includes(action.mode)) return null;
-    return {...room, visibilityMode: action.mode, state: {...room.state, revision: room.state.revision + 1}};
+    return {...room, visibilityMode: action.mode, state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-poi-fields') {
     if (!master || action.revision !== room.state.revision || !Array.isArray(action.fields) ||
@@ -537,7 +632,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     }
     if (fields.size) fieldPermissions[action.noteId] = [...fields];
     else delete fieldPermissions[action.noteId];
-    return {...room, fieldPermissions, state: {...room.state, revision: room.state.revision + 1}};
+    return {...room, fieldPermissions, state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-object-visibility') {
     if (!master || action.revision !== room.state.revision ||
@@ -554,15 +649,42 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
       ? action.targets.filter(target => !target.startsWith('hex:')) : []);
     const retain = new Set(action.visibility === 'auto'
       ? action.targets.filter(target => room.visibilityOverrides?.[target] === 'show') : []);
-    return remember({...room, visibilityOverrides, state: {...room.state, revision: room.state.revision + 1}},
+    return remember({...room, visibilityOverrides, state:nextPlaybackRevision(room.state)},
       room.state.position, refresh, retain);
   }
+  if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
   const state = applyAction(room.cells, room.state, action, master);
   if (!state) return null;
-  if (action.kind !== 'confirm') return {...room, state};
-  const positions = routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal]);
+  if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state};
+  const positions = action.kind === 'confirm'
+    ? routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal])
+    : [state.position];
   const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
-  return positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
+  const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history});
+  if (action.kind !== 'confirm') return updated;
+  const startedAt = Date.now();
+  const priorTravel = activeTravel(room);
+  const priorMemory = room.travelMemory;
+  const previous = [];
+  if (priorTravel && priorMemory && startedAt - priorMemory.startedAt <= travelReplayMs) {
+    const {from, steps, revision} = priorTravel;
+    const {undo, newSight} = priorMemory;
+    previous.push({travel:{from,steps,revision}, throughRevision:room.state.revision,
+      memory:{startedAt:priorMemory.startedAt,undo,newSight}});
+    previous.push(...(priorMemory.previous ?? []).filter(entry => startedAt - entry.memory.startedAt <= travelReplayMs)
+      .slice(0,maxPreviousTravels - 1));
+  }
+  if (!state.confirmedTravel && !previous.length) return updated;
+  const receipt = state.confirmedTravel ?? {from:room.state.position, steps:room.state.proposedRoute ?? [room.state.proposal],
+    revision:state.revision, throughRevision:state.revision};
+  const confirmedTravel = previous.length ? {...receipt, previousRevisions:previous.map(({travel,throughRevision}) =>
+    ({revision:travel.revision, throughRevision}))} : receipt;
+  const previousHistory = new Set(room.history);
+  return {...updated, state:{...state, confirmedTravel}, travelMemory:{
+    startedAt, undo:travelMemoryUndo(room.mapMemory, updated.mapMemory),
+    newSight:updated.history.filter(coord => !previousHistory.has(coord)),
+    ...(previous.length && {previous})
+  }};
 }
 
 export function restoreRoom(snapshot, poiPaths) {
@@ -574,7 +696,10 @@ export function restoreRoom(snapshot, poiPaths) {
     return [key({q, r}), {q, r, biome, height, water}];
   }));
   if (!/^[\w-]{32}$/.test(masterKey) || (playerPath !== null && !/^\/play\/[\w-]{22}$/.test(playerPath)) ||
-      !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.has(key(state.position)) ||
+      !/^[0-9a-f]{64}$/.test(mapDigest) || !cells.size ||
+      (state.position === null
+        ? state.proposal !== null || state.proposedRoute !== undefined || state.confirmedTravel !== undefined
+        : !Number.isSafeInteger(state.position?.q) || !Number.isSafeInteger(state.position?.r) || !cells.has(key(state.position))) ||
       !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
       !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
       !Number.isSafeInteger(state.revision) || state.revision < 0 || (lastEditId !== undefined && !isEditId(lastEditId)) ||
@@ -592,7 +717,10 @@ export function restoreRoom(snapshot, poiPaths) {
   const notesRoomId = typeof snapshot.notesRoomId === 'string' && /^[0-9a-f]{64}$/.test(snapshot.notesRoomId) ? snapshot.notesRoomId : undefined;
   const fieldPermissions = Object.fromEntries(Object.entries(snapshot.fieldPermissions ?? {})
     .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
-  const room = {state, cells, history, notesRoomId, fieldPermissions, authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const replay = snapshot.travelMemory;
+  const travelMemory = replay && Number.isSafeInteger(replay.startedAt) && replay.undo?.cells && replay.undo?.areas
+    ? {...replay, previous:Array.isArray(replay.previous) ? replay.previous : undefined} : undefined;
+  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,

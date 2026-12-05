@@ -1,3 +1,4 @@
+import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
 import assert from 'node:assert/strict';
@@ -86,7 +87,7 @@ async function openArtworkComparison(editor, roomOrigin, launch = gameEntry(edit
   const initialUrl = editor.url();
   const state = editor.waitForResponse(reply => reply.url() === roomOrigin + '/state' &&
     reply.request().method() === 'GET' && reply.ok());
-  const [response] = await Promise.all([state, launch.click()]);
+  const [response] = await Promise.all([state, clickVttEntry(editor, launch)]);
   await invite(editor).waitFor();
   assert.equal(editor.url(), initialUrl, 'room entry keeps the editor URL');
   const authorization = (await response.request().allHeaders()).authorization;
@@ -562,7 +563,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         assert.equal(activated.status(), 204);
         await route.fulfill({status: 503, headers: {'access-control-allow-origin': editorUrl}});
       });
-      await launch.click();
+      await clickVttEntry(editor, launch);
       await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
       await editor.unroute('**/activate');
       const stored = JSON.parse(await readFile(storagePath, 'utf8'));
@@ -649,7 +650,7 @@ async function verifyEditorRestore(browser) {
     await screenshot(editor, 'editor-before');
     const openRoom = async (live = true) => {
       const location = editor.url();
-      await launch.click();
+      await clickVttEntry(editor, launch);
       await editor.locator('.vtt-game-controls').waitFor();
       if (live) await invite(editor).waitFor();
       assert.equal(editor.url(), location);
@@ -662,7 +663,7 @@ async function verifyEditorRestore(browser) {
     await masterContext.route(activate, interruptedActivation);
     const [firstOpen] = await Promise.all([
       editor.waitForRequest(request => request.url() === preview.roomUrl + '/open' && request.method() === 'POST'),
-      launch.click()
+      clickVttEntry(editor, launch)
     ]);
     await editor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     assert.equal(await editor.locator('.vtt-game-controls').count(), 0);

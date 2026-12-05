@@ -19,7 +19,7 @@ async function transform(bytes, stream) {
 
 // Keep the identity and retired-link index in ordinary JSON. Large observations
 // and the author's original document each compress independently.
-const packedFields = ['mapMemory', 'authorSave', 'detachedMasterRecords'];
+const packedFields = ['mapMemory', 'authorSave', 'detachedMasterRecords', 'travelMemory'];
 
 async function pack(snapshot) {
   const row = {...snapshot};
