@@ -1,3 +1,7 @@
+## CrowdRepublic × 2024 — 05.12.2026
+
+Из 118 запусков выявлены пять связанных с региональным гексом изданий НРИ и один нейтральный набор. «Укрытое море» — новый самостоятельный кандидат на морскую разведку. Сборы усилили основания по Mausritter, Pathfinder 2e и Adventures in Middle-earth. [Источники](crowdfunding/2026-12-05-112602-crowdrepublic-2024.json) · [Матрица](crowdfunding/2026-12-05-112602-crowdrepublic-2024-matrix.json).
+
 ## CrowdRepublic × 2023 — 05.12.2026
 
 Проверены 80 запусков. Связанные карты Fateforge, Zaibatsu и городских модулей Pathfinder описаны в источниках, но подтверждённой операции с региональным гексом в этом годе не найдено. [Источники](crowdfunding/2026-12-05-112602-crowdrepublic-2023.json) · [Матрица](crowdfunding/2026-12-05-112602-crowdrepublic-2023-matrix.json).
