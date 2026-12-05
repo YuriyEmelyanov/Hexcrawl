@@ -1,0 +1,52 @@
+{
+  "source": "hexcrawl-map-2026-12-05T10-52-02-244Z.json",
+  "save_schema": 15,
+  "seed": 3065731322,
+  "regions": 8,
+  "closing_region": 8,
+  "closing_anchor": "3,4",
+  "lake_id": 3,
+  "measured_empty_components": [
+    [
+      "4,3",
+      "5,1",
+      "5,2"
+    ]
+  ],
+  "method": "Independent six-neighbor flood from the outside of a one-hex padded rectangular axial bounding box. Occupied keys are the union of region footprints and terrain overrides.",
+  "edge_data": {
+    "4,3": {
+      "land": [
+        "3,3",
+        "4,2"
+      ],
+      "lake": [
+        "3,4",
+        "4,4",
+        "5,3"
+      ]
+    },
+    "5,1": {
+      "land": [
+        "4,1",
+        "4,2",
+        "5,0",
+        "6,0"
+      ],
+      "lake": [
+        "6,1"
+      ]
+    },
+    "5,2": {
+      "land": [
+        "4,2"
+      ],
+      "lake": [
+        "5,3",
+        "6,1",
+        "6,2"
+      ]
+    }
+  },
+  "limitation": "Only measured topology is recorded. Source save, map content, and object names are omitted. The final saved map does not include the pre-operation generation state."
+}
