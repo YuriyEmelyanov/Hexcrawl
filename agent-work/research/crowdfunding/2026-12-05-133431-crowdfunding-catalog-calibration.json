@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "status": "completed_verified_candidate_screening",
+  "conclusion": "Cloudbreaker Alliance — новая самостоятельная НРИ для наблюдения. Открытый плейтест подтверждает наполнение 10‑км гексов объектами и их открытие во время игры. Сбор на основную игру дал 968 спонсоров. Кампания по гекскроулу имеет отдельный статус и ещё не дала проверенного краудфандингового показателя.",
+  "closed_delta": 0,
+  "selected_over_alternatives": "Проверены независимые способы восстановления полного каталога Kickstarter и Boomstarter; они не закрывают ячейку. Пакет Cloudbreaker Alliance выбран вместо повторной проверки закрытого CrowdRepublic × 2016 и недоступной финальной книги Wicked Dungeons, поскольку доступен полный первичный 16‑страничный корпус гексового плейтеста.",
+  "coverage_blockers": [
+    {
+      "platform": "Kickstarter",
+      "years": "2010–2023, включая 2023 с Cloudbreaker Alliance",
+      "catalog_ref": "https://doi.org/10.3886/ICPSR38050.v3",
+      "locator": "ICPSR 38050 v3, Summary / Restrictions / Description of Variables",
+      "observed": "610015 записей в публичном DS1 включают даты и финансовые поля. Поимённые данные с описанием и URL находятся в restricted DS2. Доступ требует Restricted Data Use Agreement и IRB approval или exemption.",
+      "source_role": "Официальный источник для сверки численности, доступный корпус не воспроизводит поимённый скрининг.",
+      "previous_ref": "agent-work/research/crowdfunding/2026-12-05-093333-kickstarter-2010.json",
+      "next": "Сверить датированный поимённый архив сторонней выгрузки с сопоставимым числом запусков из DS1 и проверочным списком отменённых сборов. Без доступного поимённого набора ячейку не засчитывать."
+    },
+    {
+      "platform": "Kickstarter / Gamefound / BackerKit",
+      "years": "Публичный архив в текущем виде",
+      "catalog_ref": "https://www.tabletopanalytics.com/topgrossingarchive",
+      "locator": "Публичная HTML-форма #edYearFilter и #edAmountFilter",
+      "observed": "Архив предлагает годы окончания, показывает сортировку по общему сбору или спонсорам и фильтр Funded. Проверенная страница About заявляет текущее наблюдение live и 5+ лет исторических данных, но не публикует контрольные числа по годам стартов, включая отменённые и скрытые.",
+      "source_role": "Дополнительное подтверждение по наименованиям, недостаточное для закрытия годовых ячеек.",
+      "next": "При появлении выгрузки с датами запуска и контрольным числом кампаний сопоставить её с нативными архивами. Платформы и фазы учитывать раздельно."
+    },
+    {
+      "platform": "Boomstarter",
+      "years": "2012–2018",
+      "catalog_ref": "https://take-conference2026.com/wp-content/uploads/2025/11/TAKE-2018-Proceedings.pdf#page=111",
+      "locator": "Kiprin et al. TAKE 2018 pp. 110–111, Methods/Samples",
+      "observed": "Выборка 7139 завершившихся проектов за сентябрь 2012 — март 2018. Авторы подтверждают около 70% генеральной совокупности и отсутствие возможности получить длительность кампаний с сайта.",
+      "source_role": "Историческая проверка ограничений нативного каталога, а не полный датированный перечень запусков.",
+      "previous_ref": "agent-work/research/crowdfunding/2026-12-05-103032-boomstarter-order.json",
+      "next": "Искать архив с датами первоначального старта и проверяемым охватом; таблицы по завершениям оставить контрольным источником."
+    }
+  ],
+  "candidate": {
+    "candidate_id": "HX-RSR-CF-CLOUDBREAKER-v0.1",
+    "title": "Cloudbreaker Alliance",
+    "type": "самостоятельная настольная НРИ",
+    "language": "English",
+    "edition_key": "Cloudbreaker Alliance core 2024; separate Hex Exploration Alpha Playtest v0.30, 2025-01-13",
+    "catalogue_check": {
+      "active": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+      "research_index": "agent-work/research/games-index.json",
+      "previous_campaign_corpus": "agent-work/research/crowdfunding/kickstarter-2023-2026-12-03.json",
+      "match": "Каноническое название и название кампании Citadel of the Winged Sun не найдены в действующем рейтинге, исследовательском индексе, предыдущих предложениях и сохранённом срезе Kickstarter 2023.",
+      "numeric_proposal": null,
+      "status": "verified_candidate_monitor",
+      "scope": "Предлагается оставить кандидата в исследовательской очереди. Действующая оценка, список и баллы без пересмотра."
+    },
+    "campaigns": [
+      {
+        "dedup_key": "kickstarter:cjleung/cloudbreaker-alliance:2023-08-01",
+        "type": "original_core_campaign",
+        "url": "https://www.kickstarter.com/projects/cjleung/cloudbreaker-alliance",
+        "dates_as_displayed": [
+          "2023-08-01",
+          "2023-09-01"
+        ],
+        "backers": 968,
+        "pledged_aud": 77563,
+        "goal_aud": 30000,
+        "signal_scope": "Спрос на основную игру. Не измеряет пользователей гекс-плейтеста."
+      },
+      {
+        "dedup_key": "backerkit:cloudbreaker-alliance:post-campaign",
+        "type": "late_preorder_and_pledge_manager",
+        "url": "https://cloudbreaker-alliance.backerkit.com/hosted_preorders",
+        "displayed_backers": 1036,
+        "displayed_total_aud": 109848,
+        "signal_scope": "Поздний экран той же игры. Объём пересечения участников не установлен, к оригинальному сбору не прибавлять."
+      },
+      {
+        "dedup_key": "publisher:citadel-of-the-winged-sun",
+        "type": "announced_separate_adventure",
+        "url": "https://cloudbreaker-alliance.backerkit.com/hosted_preorders/project_updates",
+        "observed_announcement": "2026-05-03",
+        "first_party_plan": "План запуска Kickstarter весной 2027, Revised Hexcrawl Rule в дорожной карте.",
+        "backers": null,
+        "pledged_aud": null,
+        "signal_scope": "Плейтест доказывает применимость правил. Раскрытого сбора для этой кампании нет в проверенном корпусе."
+      }
+    ],
+    "rules_sources": [
+      {
+        "url": "https://www.cloudbreakerrpg.com/pages/playtest-material",
+        "locator": "PLAYTEST MATERIALS VA.03, Hexcrawl Rule; два черновика карты и календарь",
+        "access": "public_publisher"
+      },
+      {
+        "url": "https://www.cloudbreakerrpg.com/pages/cloudbreaker-alliance-playtest-change-log",
+        "locator": "Change Log VA.03, 13-Jan-2025",
+        "access": "public_publisher"
+      },
+      {
+        "url": "https://cdn.shopify.com/s/files/1/0740/6826/3232/files/Alpha_Playtest_Hexcrawl_V0.3.pdf?v=1736705513",
+        "locator": "Hex Exploration Alpha v0.30, pp. 1–16; карта pp. 2–4, фазы pp. 4–9, примеры наполнения pp. 11–16",
+        "sha256": "b85f323136ef1acb4ea856027117c12b0d1e07ee0343daa5c0010f695cd7efa6",
+        "access": "public_publisher_pdf_read"
+      },
+      {
+        "url": "https://cj-leung.itch.io/cloudbreaker-alliance",
+        "locator": "Core Rulebook digital catalog, independent ruleset",
+        "access": "public_catalog_paid_full_text"
+      }
+    ],
+    "assessment": {
+      "create": "Открытый документ описывает масштаб и типы наполнения, а опциональный генератор собственных карт указан как будущий. Пригодность процедур генерации геометрии и автоматического наполнения остаётся unknown.",
+      "develop": "Подтверждено наполнение редактируемых региональных гексов типизированными объектами с идентификаторами. Это улучшает оценку пригодности для сценария develop по сравнению с одной карточкой основной игры.",
+      "play_now": "Подтверждены готовые карты плейтеста, обнаружение объектов с расстояния одного гекса и переход с задержкой по рельефу. Применимость подтверждена для плейтеста; текущая реализация HexCrawl и принятие игроками неизвестны.",
+      "peer_comparison": "В действующем рейтинге Forbidden Lands и Worlds Without Number дают сравнение по сценарию региональных карт. Для Cloudbreaker особенно применимо переиспользование общих операций масштаба, скрытых объектов и времени перехода. Для перемещения и раскрытия см. HX-BL-078. Положение среди этих игр из одного core-сбора не оценивается.",
+      "market_sensitivity": "Если интерес к основной игре полностью пересекается с интересом к плейтесту или совсем не пересекается, 968 остаётся показателем сбора на core, а число пользователей гекс-процедур остаётся неизвестным. Нет измеренного входа M, p или T для изменения рейтинга."
+    },
+    "operational_requirements": [
+      {
+        "source_rule_ref": "Alpha Playtest v0.30, pp. 2–4, Hex Map and Objects / Map Object Codes; ключи Burning Climb pp. 11–16",
+        "normative_kind": "Масштаб плейтеста и структура карты",
+        "applicability": "Подготовка регионального гекса и привязка объектов",
+        "layer": "L1",
+        "trigger_or_user_action": "Ведущий задаёт масштаб карты, выбирает гекс и привязывает к нему объекты с кодами.",
+        "inputs_and_units": {
+          "hex_diameter_km": 10,
+          "hex_coordinate": "существующий региональный гекс",
+          "codes": [
+            "T",
+            "H",
+            "F",
+            "I",
+            "N",
+            "S",
+            "M"
+          ]
+        },
+        "product_operation": "Сохранить масштаб и код каждого объекта в выбранном гексе, разрешить несколько независимых записей и пометку скрытого объекта.",
+        "expected_output": "Карта сохраняет физический масштаб и индексированные объекты с собственными параметрами. Ведущий может открыть их по тому же гексу.",
+        "constraints_and_exceptions": [
+          "Внутригородские POI исключены из слоя объектов региональной карты и описываются в записи города.",
+          "Маркер Slow Travel — параметр входа в рельеф, его нет в перечне семи префиксов объектов.",
+          "Слова 10 km across не определяют в проверенном разделе способ измерения от плоскости или вершины."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "На подготовленной сетке выбран гекс A и масштаб 10 км, для A заданы T и скрытый I с разными кодами.",
+            "when": "Ведущий сохраняет карту и открывает её заново.",
+            "expected": "A хранит два раздельных объекта, скрытость I сохраняется, масштаб 10 км отображается как параметр карты."
+          }
+        ],
+        "source_vs_product_interpretation": "Коды, набор объектов и масштаб взяты из правил. Запись/повторное открытие — критерий продукта, расчёт координат при импорте остаётся отдельным решением.",
+        "canonical_rule_refs": [
+          "map.physical_hex_scale",
+          "content.place_description",
+          "content.discovery_levels"
+        ],
+        "unresolved_parameters": [
+          "Способ измерения диаметра гекса",
+          "Не проверен финальный профиль",
+          "Реализация на текущем SHA unknown"
+        ],
+        "disposition": "keep_L1"
+      },
+      {
+        "source_rule_ref": "Alpha Playtest v0.30, p. 8 Investigate, p. 9 Cumulus Node & Cloudwall",
+        "normative_kind": "Порог раскрытия объекта в фазе действия",
+        "applicability": "Скрытые объекты в текущем и одном соседнем гексе",
+        "layer": "L2",
+        "trigger_or_user_action": "Мастер применяет результат проверки Detect или Navigation Kit к выбранному гексу.",
+        "inputs_and_units": {
+          "range_max_hexes": 1,
+          "roll": "итог проверки",
+          "RTD": "целочисленный порог объекта"
+        },
+        "product_operation": "Найти скрытые объекты выбранного гекса и применить к ним правило раскрытия; сохранить видимость доступных объектов.",
+        "expected_output": "Подходящие по порогу объекты становятся видимы, прочие сохраняют прежний статус.",
+        "constraints_and_exceptions": [
+          "Если гекс накрыт Cumulus Node или Cloudwall, применяется больший из базового порога и 10; проверка получает Setback.",
+          "Формулировка p. 8 «lower than» и запись проверки pp. 9/14 требуют подтвердить точное равенство по финальной редакции перед автоматическим профилем."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "В соседнем гексе три скрытых объекта с RTD 8, 10 и 12; результат проверки 11.",
+            "when": "Ведущий применяет Investigate к этому гексу.",
+            "expected": "Объекты с RTD 8 и 10 раскрыты, объект с RTD 12 скрыт."
+          }
+        ],
+        "source_vs_product_interpretation": "Пороги и радиус из правил; переключение видимости в карте — предлагаемое применение без боевых подсистем.",
+        "canonical_rule_refs": [
+          "content.discovery_levels",
+          "travel.visit_and_reveal"
+        ],
+        "unresolved_parameters": [
+          "Равенство итогового броска порогу",
+          "Реализация на текущем SHA unknown"
+        ],
+        "disposition": "defer_L2"
+      },
+      {
+        "source_rule_ref": "Alpha Playtest v0.30, pp. 4–5 Periods and Phases, p. 8 Unit Move / Multiple Period Movement",
+        "normative_kind": "Переход в гекс со стоимостью свыше одного периода",
+        "applicability": "Движение отряда ровно в соседний гекс региональной карты",
+        "layer": "L2",
+        "trigger_or_user_action": "Отряд начинает переход A → B, ведущий последовательно завершает периоды.",
+        "inputs_and_units": {
+          "period_hours": 4,
+          "target_cost_periods": "по рельефу B; полный пример 3",
+          "distance_hexes": 1
+        },
+        "product_operation": "Хранить состояние в пути с исходным гексом, целью и периодами; при последнем действии применить события выхода и входа по порядку, затем обновить позицию, если переход возможен.",
+        "expected_output": "Маркер остаётся в A до финальной фазы действия. Отмена сбрасывает накопленный прогресс. При успешном переходе позиция становится B.",
+        "constraints_and_exceptions": [
+          "До входа в B временные события разрешаются в A.",
+          "Если событие блокирует движение, действие расходуется без перехода."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Отряд в A, переход в B стоит 3 периода. Нет блокирующих событий.",
+            "when": "Проведены утро, полдень и послеобеденный период.",
+            "expected": "После утренней и полуденной фазы отряд остаётся в A, в фазе действия третьего периода переходит в B."
+          },
+          {
+            "given": "Отряд прошёл один период из трёх.",
+            "when": "Отменяет переход в начале следующей фазы и позднее начинает его заново.",
+            "expected": "Прогресс предыдущей попытки обнулён, переход снова стоит 3 периода."
+          }
+        ],
+        "source_vs_product_interpretation": "Правила задают порядок и стоимость. Состояние перехода привязывается к положению отряда, эффекты урона остаются за рамками.",
+        "canonical_rule_refs": [
+          "travel.elapsed_time",
+          "travel.party_position",
+          "mechanics.terrain_movement"
+        ],
+        "unresolved_parameters": [
+          "Реализация на текущем SHA unknown",
+          "Профиль в финальной версии не опубликован в проверенном корпусе"
+        ],
+        "disposition": "defer_L2"
+      }
+    ]
+  },
+  "next": "Выбрать открытый год после появления годового списка первоначальных запусков. Для Cloudbreaker Alliance следить за выпуском Revised Hexcrawl Rule и отдельным сбором на Citadel of the Winged Sun; проверить, вошла ли процедура создания собственной карты. Для Boomstarter использовать только источник с датой старта. Повторно не обходить закрытую ячейку CrowdRepublic × 2016.",
+  "run_id": "2026-12-05-133431-crowdfunding-catalog-calibration",
+  "stage": "crowdfunding_catalog_calibration",
+  "base_sha": "ad6371c8b6560791d9fb92260c05d7c54f43520b",
+  "checked_at": "2026-12-05T13:40:43.614860Z"
+}

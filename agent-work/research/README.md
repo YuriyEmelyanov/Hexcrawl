@@ -1,3 +1,7 @@
+## Cloudbreaker Alliance — 05.12.2026
+
+Cloudbreaker Alliance — новая самостоятельная НРИ для наблюдения. Открытый плейтест подтверждает наполнение 10‑км гексов объектами и их открытие во время игры. Сбор на основную игру дал 968 спонсоров. Кампания по гекскроулу имеет отдельный статус и ещё не дала проверенного краудфандингового показателя. [Карточка кандидата и проверка каталогов](crowdfunding/2026-12-05-133431-crowdfunding-catalog-calibration.json).
+
 ## Дополнения Feral Indie — 05.12.2026
 
 Для The Vast in the Dark подтверждена генерация вложенной карты 6/1 миля. Для Into the Wyrd and Wild подтверждена связь точек в соседних 6-мильных гексах; исходный сбор и переиздание учтены отдельно. [Предложение](proposals/2026-12-05-122546-feral-indie-hex-procedures-v0.1.md).
@@ -1486,4 +1490,3 @@ Classic, размер Locality: 20 карт созданы, расширены �
 
 <!-- 2026-12-03-reddit-dnd-gap17-015625 -->
 - 2026-12-03T01:59:48.714Z — r/DnD exact gap 17 closed with 66 identical bidirectional IDs; Roll20 spell-card bookkeeping excluded; 0 accepted; annual 204, November 19, registry 298; 35 exact windows remain; next 2026-11-18T23:09:28Z–2026-11-19T00:00:00Z.
-
