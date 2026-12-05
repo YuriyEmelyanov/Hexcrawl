@@ -1,0 +1,77 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "a69f8db3a98b657a3f5c37e00c979480207e1092",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "head_tree_sha": "cd29a97d7f9ef991300f50087e8e5d59f4977709",
+  "published_main_checked": "e11740559e1e635791d579fe38bce22ec0636553",
+  "local_merge_tree_sha": "492b08c5c6720289c4f51930c0fdd52ada1b42a7",
+  "owner_example": {
+    "file": "hexcrawl-map-2026-12-05T12-30-05-946Z.json",
+    "sha256": "7e32831090708b6abfd8c616736a2a175bab80039e2f444f97977f44179b435f",
+    "seed": 3656657338,
+    "anchor": {
+      "q": -4,
+      "r": 3
+    },
+    "first_water": {
+      "q": -6,
+      "r": 5
+    },
+    "before": "All four tested sizes refused at parent f82aee6.",
+    "after": {
+      "auto": {
+        "water": 36,
+        "dry": 2
+      },
+      "locality": {
+        "water": 10,
+        "dry": 1
+      },
+      "small_region": {
+        "water": 20,
+        "dry": 2
+      },
+      "region": {
+        "water": 30,
+        "dry": 2
+      }
+    },
+    "browser": {
+      "water": 36,
+      "land": [
+        {
+          "q": -4,
+          "r": 3
+        },
+        {
+          "q": -12,
+          "r": 5
+        }
+      ],
+      "originalRivers": 11,
+      "roads": 18,
+      "crossings": 6,
+      "riversEdgesOwnersAndFullnessPreserved": true,
+      "undoRedoReimportExact": true,
+      "dialogs": [],
+      "errors": [],
+      "untilCommitMs": 2312
+    },
+    "bundle_sha256": "d2f0bcb569f0dad3a14ccaafb7ddafef0a5a7bfeb0ca35a611d42e55a77adb32"
+  },
+  "regression": {
+    "test": "GL-F3-AC10: Great Lake can use an open river end across a dry bank",
+    "source": "Synthetic open river and bank example; no campaign file in PR",
+    "negative_at_parent": "expected failure reproduces river refusal",
+    "positive_at_head": "passed",
+    "integration": "15 targeted cases plus TypeScript pass against clean main merge tree"
+  },
+  "capture": {
+    "location": "Displayed in current chat; original campaign map and screenshots excluded from GitHub",
+    "before_sha256": "0c9aeaafc9af016adbd99a77920b710f5e261d8ca43c99ab03aa7928c92c7199",
+    "after_sha256": "c66cbafea244f79cd03800a94ae337f71595e9ac90856cdc074b805a9582a93a"
+  },
+  "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47523539434",
+  "published": false
+}
