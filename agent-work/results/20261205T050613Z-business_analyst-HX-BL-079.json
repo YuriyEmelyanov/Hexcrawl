@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
+  "result_ref": "agent-work/results/20261205T050613Z-business_analyst-HX-BL-079.json",
+  "revision": "R14",
+  "status": "reserve_draft_updated",
+  "updated_at": "2026-12-05T05:07:29Z",
+  "next_step": "При подготовке F1 применить CHAT-AC03E и CHAT-AC02M. Перед реализацией очистки без связи согласовать CHAT-CLEAR-Q01 и применить CHAT-AC03F после появления подтверждённого временного транспорта и отдельной приватной среды.",
+  "task_id": "HX-BL-079",
+  "role": "business_analyst",
+  "run_id": "20261205T050613Z-business_analyst-HX-BL-079",
+  "claim_ref": "agent-work/claims/20261205T050613Z-business_analyst-HX-BL-079.json",
+  "stage": "Резерв: граница очистки истории чата при переподключении",
+  "launch_started_at": "2026-12-05T05:03:50Z",
+  "completed_at": "2026-12-05T05:07:29Z",
+  "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "source_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.md",
+  "draft_blob_sha": "e412ecac74002ae3364041042b6b4b0115cb248c",
+  "decision_register_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
+  "new_decisions_needed": [
+    {
+      "id": "CHAT-CLEAR-Q01",
+      "status": "draft_for_next_round",
+      "recommendation": "B",
+      "scope": "Очистка истории при недоступной границе потока комнаты"
+    }
+  ],
+  "acceptance_ids": [
+    "CHAT-AC03E",
+    "CHAT-AC03F",
+    "CHAT-AC02M"
+  ],
+  "outcome": "Уточнена граница очистки истории и догрузки событий при обрыве. Определены наблюдаемые исходы для задержанного ответа, очистки без связи и обычного восстановления.",
+  "verified_checks": [
+    "Сверены F1 CHAT-R03/04 и закрытый раунд ответов владельца",
+    "Сравнены R4 и предыдущие дополнения по догрузке",
+    "Сверен снимок комнаты на main и подтверждена запись трёх проверок в GitHub"
+  ],
+  "pending_runtime_check": true,
+  "score_model_version": "1.3-rc8",
+  "score": {
+    "L1": "score-neutral",
+    "L2": "unknown",
+    "criteria": [
+      "S04-C03"
+    ]
+  },
+  "release_authorized": false,
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-05T05:04:07Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-05T05:07:29Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}
