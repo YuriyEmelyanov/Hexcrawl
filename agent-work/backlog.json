@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T14:19:11Z",
+  "updated_at": "2026-12-05T14:26:16.566Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7575,6 +7575,34 @@
       "accepted_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
       "review_ready_sha": "8bcc520822c0f35b1b343fe58e9b911c6b26a004",
       "score_assessment_ref": "agent-work/evidence/HX-BL-083/20261204T181012Z-reviewer-HX-BL-083/score-assessment.json"
+    },
+    {
+      "task_id": "HX-BL-084",
+      "title": "Отображать семь биомов без гравюр и обновить палитру пустыни",
+      "status": "Согласована",
+      "requirements": [
+        "Отображать равнину, снежную равнину, пустыню, полупустыню, озеро, море и глубокое море цветной заливкой без гравюры биома.",
+        "Использовать согласованную палитру: равнина #B2B76B, снежная равнина #E3E9E2, пустыня #D5B980, полупустыня #C6B17D, озеро #5D919C, море #426E85. Для глубокого моря использовать его текущий цвет."
+      ],
+      "acceptance_outline": [
+        "На карте с семью указанными биомами проверить отсутствие гравюры каждого из них, соответствие заливок палитре и различимость соседних гексов пустыни и полупустыни. Проверить, что море и глубокое море сохраняют свои заливки.",
+        "Убедиться, что значки точек интереса и гравюры остальных биомов отображаются как прежде."
+      ],
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-05-HX084-biome-fill.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-05-HX084-biome-fill.json",
+      "approved_at": "2026-12-05T14:26:16.566Z",
+      "updated_at": "2026-12-05T14:26:16.566Z",
+      "related_tasks": [
+        "HX-BL-060"
+      ],
+      "start_authorized": true,
+      "ready_for_development": false,
+      "release_authorized": false,
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию отрисовки семи биомов и проверки согласованной палитры."
     }
   ],
   "retired_pr_packages": {
