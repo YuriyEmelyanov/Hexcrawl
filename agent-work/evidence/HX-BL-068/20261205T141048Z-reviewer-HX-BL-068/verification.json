@@ -1,0 +1,108 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "branch": "agent/hx068-great-lake-f1",
+  "head_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
+  "head_tree_sha": "8e4ccb174b2bef310543fcf631d02f0353b3b375",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "spec_version": "F3",
+  "input_handoff_ref": "agent-work/handoffs/20261205T135646Z-programmer-HX-BL-068-reviewer.json",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-05-HX068-jarnvatn-shore-and-merge.json",
+  "release_authorized": false,
+  "role": "reviewer",
+  "run_id": "20261205T141048Z-reviewer-HX-BL-068",
+  "technical_verdict": "accepted",
+  "owner_acceptance": "pending_exact_private_build",
+  "independent": {
+    "fresh_reviewer": true,
+    "method": "Actual exact Git ref archived to isolated checkout and physical Playwright click on uninstrumented production build, exact export comparison, graph validation and fresh JSON reload.",
+    "exact_tree": "8e4ccb174b2bef310543fcf631d02f0353b3b375",
+    "owner_map": {
+      "sha256": "7e32831090708b6abfd8c616736a2a175bab80039e2f444f97977f44179b435f",
+      "click": "-4,3",
+      "dry": [
+        "-4,3",
+        "-4,2",
+        "-5,3"
+      ],
+      "same_jarnvatn_id_and_name": 6,
+      "water_before": 8,
+      "contiguous_new_water": 36,
+      "water_after": 44,
+      "brindleburn_fullness": {
+        "in": 2,
+        "out": 2
+      },
+      "askbekk_fullness": {
+        "out": 2
+      },
+      "previous_directed_edges": 140,
+      "previous_roads": 18,
+      "previous_crossings": 6,
+      "exact_undo_redo_fresh_import": true,
+      "graph_valid": true
+    },
+    "controls": {
+      "-4,3_ordinary": "Prior lake stays at 8; same three F2 ports, no ordinary-generation regression.",
+      "2,-1_locality": "2 dry hexes, 8 new water hexes, 138 directed existing edges, 18 existing roads and 6 crossings; history and fresh JSON import exact.",
+      "2,-1_auto": "Passed",
+      "fresh_basic_locality": "Passed",
+      "-4,3_owner_manual_locality": "Three required dry cells; Jarnvatn grows 8→16 with identical F2 ports; history and JSON exact.",
+      "8_focused_tests": "Passed. Covers prior dry-bank separate fallback, merge, islands, atomic refusal and new linked shore.",
+      "synthetic_seed_108": "Now selects valid linked basin. Seed 2 exercises the previous fallback with matching original assertions."
+    },
+    "main_integration": {
+      "base": "e11740559e1e635791d579fe38bce22ec0636553",
+      "merge_tree": "39477d58a16abcdc702341617709fd1418a39428",
+      "merge_clean": true,
+      "browser_cases": [
+        "AC12",
+        "ordinary",
+        "previous Auto",
+        "basic"
+      ],
+      "additional_integrated_locality_control": "Passed"
+    }
+  },
+  "full_check": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47528930467",
+    "status": "in_progress_at_verdict",
+    "required_before_owner_handoff": true
+  },
+  "old_stand": {
+    "version": 19,
+    "site_source_commit": "da8e856f2bf5496b8965777c6d10b348f0cedd27",
+    "purpose": "Earlier alternative for the same PR #532 on owner-only stand",
+    "observed": "The fixture generated lake #6 of area 44, but Brindleburn #1 had only an outlet; inlet was the new river #12. PR 532 head 9660a8d passes the required same-river topology and leaves the existing river validation model intact."
+  },
+  "user_walkthrough": {
+    "package_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
+    "before_release_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+    "scenarios": [
+      {
+        "actions": [
+          "Загрузить исходную карту владельца.",
+          "Classic → Великое озеро → Авто.",
+          "Кликнуть −4/3 один раз.",
+          "Сверить Ярнватн и 3 сухих гекса; нажать «Отменить», затем «Повторить»."
+        ],
+        "expected": "Ярнватн №6 расширяется с 8 до 44 клеток, Brindleburn входит и выходит, Askbekk остаётся; три гекса суши и прежние рёбра сохраняются."
+      }
+    ],
+    "desktop": {
+      "viewport": "1440×1000",
+      "before_sha256": "611f4871baee520a03088dcb3ab3160f0e550d55c2c21e480d1e489450370a94",
+      "after_sha256": "1d1ceffe6427182191621373ace8ce364417f49a9c2e37277b3a714a2953e7f0"
+    },
+    "narrow": {
+      "viewport": "390×900",
+      "interaction_verified": true
+    },
+    "shown_in_chat": true,
+    "reviewer_verification": "Exact prospective production bytes independently exercised locally; owner-private hosted version pending.",
+    "known_limitations": [
+      "Снимки частной карты встроены в текущий чат; исходный JSON и изображения не загружены в репозиторий."
+    ]
+  }
+}
