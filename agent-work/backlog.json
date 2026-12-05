@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T11:16:36Z",
+  "updated_at": "2026-12-05T11:19:32Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3262,10 +3262,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-05T11:16:36Z",
-      "execution_state": "ready_for_review",
-      "next_role": "reviewer",
-      "next_step": "Проверить точный head 1a9243e по GL-F3-AC08 и текущему main: сухие гексы при создании и перегенерации, сохранение рек, Undo/Redo, обратную совместимость. Подтвердить итоговые проверки перед обновлением общего приватного стенда.",
+      "updated_at": "2026-12-05T11:19:32Z",
+      "execution_state": "ready_for_private_stand_refresh",
+      "next_role": "programmer",
+      "next_step": "Обновить текущий приватный стенд для PR №532 со сборки 3b8d5be до 1a9243e, сверить фактическое развёртывание и передать владельцу сценарии двух сухих полуостровов. Публичный выпуск отдельно после полного Check и решения владельца.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3372,7 +3372,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261205T110714Z-programmer-HX-BL-068-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261205T111659Z-reviewer-HX-BL-068-programmer-private.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3392,10 +3392,10 @@
       "ui_preview_responsible": "programmer",
       "latest_result_ref": "agent-work/results/20261204T233641Z-programmer-HX-BL-068.json",
       "head_sha": "1a9243ef1f73fe1a8bed16f7da97d0cdad18307c",
-      "reviewed_sha": "3b8d5be29f6c51ea86b0f5da8c4b516e2ec48dc4",
+      "reviewed_sha": "1a9243ef1f73fe1a8bed16f7da97d0cdad18307c",
       "last_result_ref": "agent-work/results/20261205T100231Z-programmer-HX-BL-068.json",
       "review_result_ref": "agent-work/evidence/HX-BL-068/20261204T232953Z-reviewer-HX-BL-068/verification.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261204T232953Z-reviewer-HX-BL-068/score-assessment.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T111659Z-reviewer-HX-BL-068/score-assessment.json",
       "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
       "island_generation_owner_ref": "agent-work/decisions/owner-2026-12-03-islands-like-inland-lakes.json",
       "dependency_satisfied_by": {
@@ -3439,7 +3439,7 @@
         "agent-work/evidence/HX-BL-068/20261205T110714Z-programmer-HX-BL-068/after.jpg"
       ],
       "review_issue_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-outlet.json",
-      "technical_acceptance_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+      "technical_acceptance_sha": "1a9243ef1f73fe1a8bed16f7da97d0cdad18307c",
       "private_stand_order_after_pr": 533,
       "acceptance_status": "revision_pending",
       "pr": 532,
@@ -3463,11 +3463,9 @@
       },
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-05-HX068-enclosed-peninsula.json",
       "release_ready_for_owner_decision": false,
-      "open_findings": [
-        "GL-F3-AC08"
-      ],
-      "latest_review_result_ref": "agent-work/results/20261205T110447Z-reviewer-HX-BL-068.json",
-      "review_verdict": "changes_requested",
+      "open_findings": [],
+      "latest_review_result_ref": "agent-work/results/20261205T111659Z-reviewer-HX-BL-068.json",
+      "review_verdict": "accepted_for_owner_private_showing",
       "latest_programmer_result_ref": "agent-work/results/20261205T110714Z-programmer-HX-BL-068.json"
     },
     {
