@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "proposal_id": "HX-RSR-AIME-SUPPORT-v0.1",
+  "version": "0.1",
+  "status": "awaiting_owner_approval",
+  "game": {
+    "id": "AIME-2016",
+    "title": "Adventures in Middle-earth",
+    "edition": "Cubicle 7 2016–2017, русский тираж 2019",
+    "type": "5e OGL adaptation",
+    "catalogue_match": "Отдельная строка отсутствует. D&D 5e и TOR2 есть, механики и кампании не объединяются.",
+    "catalogue_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "catalogue_sha": "cab366bd5e6056d489128b8a9498dd99ec4e6134"
+  },
+  "source": [
+    {
+      "url": "https://crowdrepublic.ru/projects/1021189",
+      "locator": "Книга игрока, Книга хранителя, карты территорий; основной сбор с 19 сентября по 21 октября",
+      "backers": 142,
+      "rub": 970760
+    },
+    {
+      "url": "https://rpgbook.ru/Middle_Earth_Player_Guide",
+      "locator": "Публикация локализатора Pandora’s Box, авторы Франческо Непителло и Марко Маджи"
+    },
+    {
+      "url": "https://anyflip.com/jzhjh/fqfv/basic/151-200",
+      "locator": "Cubicle 7 Player’s Guide p. 162–176, Journeys / Journey Length / Journey Time. Открытая веб-копия текста, оригинальные печатные страницы.",
+      "access_level": "public reproduction"
+    }
+  ],
+  "operational_requirements": [
+    {
+      "id": "AIME-HEX-L1-01",
+      "source_rule_ref": "Player’s Guide p. 176, Journey Time",
+      "normative_kind": "published_scale",
+      "applicability": "Подготовка готового маршрута на карте редакции Cubicle 7",
+      "layer": "L1",
+      "disposition": "keep_L1",
+      "trigger_or_user_action": "Ведущий задаёт масштаб карты и сохраняет её.",
+      "inputs_and_units": "10 миль на гекс, региональная карта и проложенный маршрут.",
+      "product_operation": "Сохранить масштаб региональной карты и отобразить базовую дистанцию маршрута.",
+      "expected_output": "10 миль на гекс и геометрическая длина выбранной последовательности.",
+      "constraints_and_exceptions": "Продолжительность пути отдельно зависит от местности. Совместимость на продуктовой версии не проверялась.",
+      "acceptance_cases": [
+        {
+          "given": "Регион с масштабом 10 миль и 13 пересечёнными гексами без применения модификаторов.",
+          "when": "Ведущий сохраняет карту, загружает и запрашивает базовую дистанцию.",
+          "expected": "10 миль на гекс, базовая дистанция 130 миль."
+        }
+      ],
+      "source_vs_product_interpretation": "Масштаб дан книгой. Сохранение и повторная загрузка — предлагаемая проверка продукта.",
+      "canonical_rule_refs": [
+        "map.physical_hex_scale",
+        "travel.route_distance"
+      ],
+      "unresolved_parameters": [
+        "Фактический масштаб и идентификаторы объектов всех приложенных карт в русском издании."
+      ]
+    },
+    {
+      "id": "AIME-HEX-L2-01",
+      "source_rule_ref": "Player’s Guide p. 169, Journey Length and Number of Events",
+      "normative_kind": "published_journey_rule",
+      "applicability": "Ведение маршрута по карте хранителя",
+      "layer": "L2",
+      "disposition": "defer_L2",
+      "trigger_or_user_action": "Ведущий подтверждает маршрут между началом и концом.",
+      "inputs_and_units": "Число гексов карты хранителя и результат d2 или d3 по длине маршрута.",
+      "product_operation": "Классифицировать путь и вывести число событий.",
+      "expected_output": "1–15: d2; 16–40: d2+1; 41+: d3+2.",
+      "constraints_and_exceptions": "Используется редакция Cubicle 7. Новая линейка Free League отдельно.",
+      "acceptance_cases": [
+        {
+          "given": "15 и 16 пересечённых гексов, в обоих примерах d2 даёт 1.",
+          "when": "Ведущий рассчитывает события для каждого маршрута.",
+          "expected": "Одно событие для 15 гексов, два для 16."
+        }
+      ],
+      "source_vs_product_interpretation": "Диапазоны из правил. Пограничные примеры пригодны для теста предлагаемой операции.",
+      "canonical_rule_refs": [
+        "travel.route_distance",
+        "mechanics.travel_roles_and_scenes"
+      ],
+      "unresolved_parameters": [
+        "Сверить окончательные русские локаторы."
+      ]
+    }
+  ],
+  "proposal": {
+    "qualitative": "Проверить как отдельную редакцию для готовых маршрутов.",
+    "numerical": "Место и число ведущих неизвестны. Не выводить национальный рынок и не складывать с D&D или TOR.",
+    "baseline": "В действующем рейтинге отдельная строка отсутствует.",
+    "scenario_priority": "Готовая игра и маршрут. Отдельное свидетельство процедуры генерации рельефа не найдено."
+  }
+}
