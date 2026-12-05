@@ -1,3 +1,4 @@
+import {compactVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
@@ -155,7 +156,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const allCells = await master.locator('[data-cell]').count();
     assert.ok(firstCells > 0 && firstCells < allCells, 'player sees only local cells');
     assert.equal(await second.locator('[data-cell]').count(), firstCells);
-    for (const guest of [first, second]) assert.equal(await guest.locator('#fit-map').isVisible(), true);
+    for (const guest of [first, second]) assert.equal(await guest.locator('.vtt-camera-tools').count(), 0);
     const snapshotPlayer = () => first.evaluate(async () => {
       const response = await fetch('/state', {headers: {'x-preview-room': location.pathname}});
       return response.json();
@@ -214,7 +215,17 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.deepEqual(Object.keys(before).sort(), ['calendar', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    const calendar = readVttCalendar(before.calendar);
+    assert.equal(calendar?.mode, 'date-time');
+    assert.match(calendar.time, /:00$/);
+    assert.deepEqual((await snapshotMaster()).calendar, calendar);
+    for (const page of pages) {
+      const widget = page.locator('[data-vtt-calendar]');
+      const compact = compactVttCalendar(calendar, await page.locator('html').getAttribute('lang') === 'en' ? 'en' : 'ru');
+      assert.equal(await widget.locator('span').textContent(), compact.date);
+      assert.equal(await widget.locator('strong').textContent(), compact.time);
+    }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
     assert.equal(before.mapMode, mode);

@@ -1,3 +1,4 @@
+import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
@@ -24,6 +25,16 @@ const relocate = get('relocate');
 const relocationPanel = get('relocation');
 const confirmRelocation = get('confirm-relocation');
 let relocation;
+let calendarDraft;
+const startCalendar = get('start-calendar');
+const calendarSummary = get('calendar-summary');
+const calendarError = get('calendar-error');
+const calendarFields = [...startCalendar.querySelectorAll('[data-vtt-calendar-field]')];
+calendarFields.find(field => field.dataset.vttCalendarField === 'time').replaceChildren(
+  ...VTT_HOURS.map(hour => new Option(hour.label, hour.value)));
+
+const calendarModes = [...startCalendar.querySelectorAll('input[type=radio]')];
+const calendarLabels = VTT_CALENDAR_LABELS.ru;
 const join = get('join');
 const rotateLink = get('rotate-link');
 const closeAccess = get('close-access');
@@ -278,18 +289,6 @@ function zoomCamera(factor, clientX, clientY) {
   drawCamera();
 }
 
-get('fit-map').addEventListener('click', () => {
-  if (!view) return;
-  camera = wholeMapFrame();
-  drawCamera();
-});
-get('focus-party').addEventListener('click', () => {
-  if (!view) return;
-  camera = null;
-  drawCamera();
-});
-get('zoom-in').addEventListener('click', () => zoomCamera(.8));
-get('zoom-out').addEventListener('click', () => zoomCamera(1.25));
 map.addEventListener('keydown', event => {
   const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
   const direction = directions[event.key];
@@ -381,8 +380,12 @@ function draw(next) {
     refreshPersonalNotes();
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
-  get('focus-party').disabled = !next.position;
   position.value = next.position ? key(next.position) : '—';
+  const calendar = readVttCalendar(next.calendar);
+  const compactCalendar = calendar && compactVttCalendar(calendar, 'ru');
+  calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
+  calendarSummary.children[1].textContent = compactCalendar?.time ?? '';
+  calendarSummary.hidden = !compactCalendar;
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
   if (master) {
@@ -400,7 +403,8 @@ function draw(next) {
     confirmRelocation.textContent = next.position ? 'Перенести сюда' : 'Начать здесь';
     relocate.setAttribute('aria-pressed', String(relocation !== undefined));
     relocationPanel.hidden = relocation === undefined;
-    confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision;
+    drawCalendarDraft(next);
+    get('cancel-relocation').textContent = next.position ? 'Отмена' : calendarLabels.defer;
     get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
       : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
       : 'Комната изменилась. Выберите гекс заново.';
@@ -598,8 +602,9 @@ async function applyRoomView(next) {
     }
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode} = next;
-      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode};
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar} = next;
+      const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode,
+        ...(calendar && {calendar})};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;
@@ -627,6 +632,7 @@ function hidePlayerView(message) {
   exportArchive.disabled = true;
   refreshPersonalNotes();
   position.value = '—';
+  calendarSummary.hidden = true;
   get('role').textContent = role;
   progress.textContent = message;
   map.replaceChildren();
@@ -673,7 +679,36 @@ async function action(kind, details = {}) {
   }
 }
 
+function drawCalendarDraft(next) {
+  startCalendar.hidden = next.position !== null || relocation === undefined || !calendarDraft;
+  const pending = startCalendar.hidden ? undefined : calendarFromDraft(calendarDraft);
+  confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision ||
+    (!startCalendar.hidden && !pending?.calendar);
+  if (startCalendar.hidden) return;
+  get('calendar-date').hidden = calendarDraft.mode === 'off';
+  get('calendar-time').hidden = calendarDraft.mode !== 'date-time';
+  for (const field of calendarFields) {
+    const invalid = pending.error === (field.type === 'time' ? 'invalidTime' : 'invalidDate');
+    field.setAttribute('aria-invalid', String(invalid));
+    if (invalid) field.setAttribute('aria-describedby', calendarError.id);
+    else field.removeAttribute('aria-describedby');
+  }
+  calendarError.textContent = pending.error ? calendarLabels[pending.error] : '';
+  calendarError.hidden = !pending.error;
+}
+
+startCalendar.addEventListener('input', () => {
+  if (!view || !calendarDraft) return;
+  calendarDraft = {mode:calendarModes.find(control => control.checked)?.value ?? 'date-time',
+    ...Object.fromEntries(calendarFields.map(field => [field.dataset.vttCalendarField, field.value]))};
+  drawCalendarDraft(view);
+});
+
 relocate.addEventListener('click', () => {
+  if (view?.position === null && !calendarDraft) {
+    calendarDraft = randomVttCalendarDraft();
+    for (const field of calendarFields) field.value = calendarDraft[field.dataset.vttCalendarField];
+  }
   relocation = relocation === undefined ? null : undefined;
   movement.setAttribute('aria-pressed', 'false');
   if (view) draw(view);
@@ -683,8 +718,9 @@ get('cancel-relocation').addEventListener('click', () => {
   if (view) draw(view);
 });
 confirmRelocation.addEventListener('click', async () => {
-  if (!pendingActions && relocation && relocation.revision === view?.revision &&
-      await action(view.position ? 'relocate-party' : 'place-party', relocation)) {
+  const calendar = view?.position === null && calendarDraft ? calendarFromDraft(calendarDraft).calendar : undefined;
+  if (!pendingActions && relocation && relocation.revision === view?.revision && (view.position || calendar) &&
+      await action(view.position ? 'relocate-party' : 'place-party', {...relocation, ...(calendar && {calendar})})) {
     relocation = undefined;
     if (view) draw(view);
   }

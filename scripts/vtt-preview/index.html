@@ -51,6 +51,21 @@
       <button id="relocate" class="secondary" type="button" aria-pressed="false" disabled>Перенести отряд</button>
       <div id="relocation" hidden>
         <p id="relocation-destination" role="status">Выберите гекс на карте.</p>
+        <fieldset id="start-calendar" class="vtt-calendar" data-vtt-calendar-draft hidden>
+          <legend>Дата и время</legend>
+          <div class="vtt-calendar__modes">
+            <label><input type="radio" name="start-calendar-mode" value="date-time" checked>Дата и время</label>
+            <label><input type="radio" name="start-calendar-mode" value="date">Только дата</label>
+            <label><input type="radio" name="start-calendar-mode" value="off">Без даты и времени</label>
+          </div>
+          <div id="calendar-date" class="vtt-calendar__date">
+            <label>День<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="day"></label>
+            <label>Месяц<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="month"></label>
+            <label>Год<input type="text" inputmode="numeric" maxlength="5" data-vtt-calendar-field="year"></label>
+          </div>
+          <label id="calendar-time" class="vtt-calendar__time">Время<select data-vtt-calendar-field="time"></select></label>
+          <p id="calendar-error" role="status" hidden></p>
+        </fieldset>
         <button id="confirm-relocation" type="button" disabled>Перенести сюда</button>
         <button id="cancel-relocation" class="secondary" type="button">Отмена</button>
       </div>
@@ -61,12 +76,7 @@
   <div class="map-viewport">
     <svg id="map" tabindex="0" role="img" aria-label="Карта гекскроула"></svg>
   </div>
-  <div class="vtt-camera-tools" role="group" aria-label="Управление картой">
-    <button id="fit-map" class="secondary vtt-camera-frame" type="button">Вся карта</button>
-    <button id="focus-party" class="secondary vtt-camera-frame" type="button">К отряду</button>
-    <button id="zoom-in" class="secondary" type="button" aria-label="Приблизить карту">+</button>
-    <button id="zoom-out" class="secondary" type="button" aria-label="Отдалить карту">−</button>
-  </div>
+  <div id="calendar-summary" class="vtt-calendar-widget" data-vtt-calendar role="status" hidden><span></span><strong></strong></div>
   </section>
 </main>
 </div>

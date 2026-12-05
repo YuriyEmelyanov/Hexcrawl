@@ -285,9 +285,7 @@ try {
     assert.equal(await player.locator('#point-title').textContent(), 'Monastery under the arch');
     assert.equal(await player.locator('#point-description').textContent(), '');
     await player.setViewportSize({width:390,height:844});
-    assert.ok(await player.locator('.vtt-camera-tools').evaluate(toolbar =>
-      toolbar.getBoundingClientRect().bottom <= document.querySelector('.side-panel').getBoundingClientRect().top
-    ), 'mobile camera controls stay over the map and outside the notes panel');
+    assert.equal(await player.locator('.vtt-camera-tools').count(), 0);
     await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
     await player.setViewportSize({width:420,height:700});
     // The same known-map JSON must open on both surfaces without writing a live turn.
@@ -363,11 +361,11 @@ try {
   await player.setViewportSize({width: 390, height: 844});
   const viewedWidth = () => player.locator('#map').evaluate(element => element.viewBox.baseVal.width);
   const referenceWidth = await viewedWidth();
-  await player.getByRole('button', {name: 'Приблизить карту', exact: true}).click();
-  assert.ok(await viewedWidth() < referenceWidth, 'guest can zoom in at the narrow breakpoint');
-  await player.getByRole('button', {name: 'Отдалить карту', exact: true}).click();
-  assert.ok(Math.abs(await viewedWidth() - referenceWidth) < .01);
-  await player.locator('#focus-party').click();
+  await player.locator('#map').hover();
+  await player.mouse.wheel(0, -100);
+  await player.waitForFunction(width => document.querySelector('#map').viewBox.baseVal.width < width, referenceWidth);
+  await player.mouse.wheel(0, 100);
+  await player.waitForFunction(width => Math.abs(document.querySelector('#map').viewBox.baseVal.width - width) < .01, referenceWidth);
   await player.setViewportSize(playerViewport);
   const beforeCells = await player.locator('[data-cell]').count();
   assert.ok(beforeCells > 0 && beforeCells < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count());
@@ -636,20 +634,11 @@ try {
       const map = guest.locator('#map');
       const frame = () => map.getAttribute('viewBox');
       const initial = await frame();
-      await guest.locator('#fit-map').click();
-      const fit = await frame();
-      assert.notEqual(fit, initial);
-      const pointOnScreen = await guest.locator(`[data-poi="${rememberedKey}"] image`).first().evaluate(icon => {
-        const view = icon.ownerSVGElement.getBoundingClientRect();
-        const point = icon.getBoundingClientRect();
-        return point.left >= view.left && point.right <= view.right &&
-          point.top >= view.top && point.bottom <= view.bottom;
-      });
-      assert.equal(pointOnScreen, true, 'fitting includes art the player previously saw');
-      await guest.screenshot({path:join(evidenceDir, `remembered-map-${size}.jpg`), quality:79});
-      await guest.locator('#zoom-out').click();
+      await map.hover();
+      await guest.mouse.wheel(0, 100);
+      await guest.waitForFunction(frame => document.querySelector('#map').getAttribute('viewBox') !== frame, initial);
       const zoomed = await frame();
-      assert.notEqual(zoomed, fit);
+      await guest.screenshot({path:join(evidenceDir, `remembered-map-${size}.jpg`), quality:79});
       await map.press('ArrowRight');
       const panned = await frame();
       assert.notEqual(panned, zoomed);
@@ -692,8 +681,6 @@ try {
         }
         assert.equal((await guestState(guest)).revision, beforeDrag.revision, 'pinching cannot send a move');
       }
-      await guest.locator('#focus-party').click();
-      assert.equal(await frame(), initial);
     }
     await master.locator(`[data-vtt-object^="poi:"][data-vtt-object*=":${rememberedKey}:"][data-vtt-object-visibility="earlier"]`).first().waitFor({state:'attached'});
     assert.ok(await master.locator('[data-vtt-object^="hex:"][data-vtt-object-visibility="current"]').count());
@@ -751,25 +738,16 @@ try {
     await master.locator('[data-vtt-player-projection="ready"]').waitFor();
     for (const [size, viewport] of [['wide', originalViewport], ['narrow', {width: 390, height: 844}]]) {
       await master.setViewportSize(viewport);
-      await master.locator('[data-vtt-map-fit]').click();
-      const insideMap = async locator => locator.evaluate(element => {
-        const viewport = element.closest('.map-viewport').getBoundingClientRect();
-        const item = element.getBoundingClientRect();
-        return item.left >= viewport.left && item.right <= viewport.right &&
-          item.top >= viewport.top && item.bottom <= viewport.bottom;
-      });
-      const remotePoi = master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"] image`).first();
-      assert.equal(await insideMap(remotePoi), true, `master fit includes previously seen POI on ${size} screen`);
-      const fitted = await camera();
-      await master.locator('[data-vtt-map-focus]').click();
-      assert.notDeepEqual(await camera(), fitted, `master focus changes the fitted camera on ${size} screen`);
-      assert.equal(await insideMap(master.locator('[data-vtt-player-projection] [data-party]')), true);
+      const previous = await camera();
+      await master.locator('.map-viewport').hover();
+      await master.mouse.wheel(0, -100);
+      await master.waitForFunction(transform =>
+        document.querySelector('.map-stage > svg').style.transform !== transform, previous[2]);
+      assert.equal(await master.locator('.vtt-camera-tools').count(), 0);
       await master.screenshot({path:join(evidenceDir, `master-camera-controls-${size}.jpg`), quality:79});
     }
     await master.setViewportSize(originalViewport);
     await viewButton.click();
-    await master.locator('[data-vtt-map-fit]').click();
-    await master.locator('[data-vtt-map-focus]').click();
     assert.equal((await guestState(player)).revision, beforeCameraActions.revision, 'master camera commands cannot change room state');
   } finally {
     await routeGuestContext.close();
