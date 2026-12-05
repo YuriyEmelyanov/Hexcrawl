@@ -480,7 +480,7 @@ test('Classic Great Lake expands one existing lake and refuses a coastal join at
   assert.deepEqual([h.render().undoHistory.length, h.render().redoHistory.length], history);
 });
 
-test('Classic Great Lake rejects a river cycle when expanding a single existing lake', async () => {
+test('Classic Great Lake builds dry land at the click when water would cause a river cycle', async () => {
   const h = createGenerationHarness(42);
   h.render();
   h.setWindow({ alert: message => { throw Error(message); }, matchMedia: () => ({ matches: false }) });
@@ -495,15 +495,26 @@ test('Classic Great Lake rejects a river cycle when expanding a single existing 
   assert.notEqual(accepted, initial);
 
   h.render().undoMap();
-  const before = h.render();
-  const history = [before.undoHistory.length, before.redoHistory.length];
-  h.render().generateAt({ q: 3, r: -5 });
-  const refused = h.render();
-  assert.match(refused.editError, /нарушит течение существующих рек/);
-  assert.equal(savedState(refused), initial);
-  assert.deepEqual([refused.undoHistory.length, refused.redoHistory.length], history);
-  refused.redoMap();
-  assert.equal(savedState(h.render()), accepted);
+  const click = { q: 3, r: -5 };
+  h.render().generateAt(click);
+  const built = h.render();
+  assert.equal(built.editError, null);
+  const result = savedState(built);
+  const oldMap = JSON.parse(initial).saved.map;
+  const newMap = JSON.parse(result).saved.map;
+  assert.ok(newMap.regions.some(region => region.hexes.length === 1 &&
+    region.hexes[0].q === click.q && region.hexes[0].r === click.r));
+  assert.equal(newMap.terrainByHexKey['3,-5']?.terrainOverride, undefined);
+  const waterRegion = newMap.regions.at(-1);
+  assert.ok([[4,-5],[4,-6],[3,-6],[2,-5],[2,-4],[3,-4]].some(([q,r]) =>
+    waterRegion.hexes.some(hex => hex.q === q && hex.r === r)));
+  for (const river of oldMap.rivers) {
+    assert.deepEqual(newMap.rivers.find(next => next.id === river.id)?.vertexPath, river.vertexPath);
+  }
+  built.undoMap();
+  assert.equal(savedState(h.render()), initial);
+  h.render().redoMap();
+  assert.equal(savedState(h.render()), result);
 });
 
 test('Great Lake merges all touching lakes under the lowest number and preserves the reroll rollback', () => {

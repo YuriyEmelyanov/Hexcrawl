@@ -3002,16 +3002,19 @@ function prepareGreatLake(
 ) {
   const proposal = prepareGreatLakeAttempt(before,anchor,seed,category);
   if (proposal !== 'river_conflict') return proposal;
-  // A single bounded retry can preserve a compatible neighbouring lake
-  // without changing its accepted channel.
   const protectedVertices = new Set(before.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
-  const retry = prepareGreatLakeAttempt(before,anchor,seed,category,protectedVertices);
-  return retry && typeof retry !== 'string' ? retry : proposal;
+  const protectedRetry = prepareGreatLakeAttempt(before,anchor,seed,category,protectedVertices);
+  if (protectedRetry && typeof protectedRetry !== 'string') return protectedRetry;
+  for (const neighbor of getHexNeighbors(anchor)) {
+    const retry = prepareGreatLakeAttempt(before,neighbor,seed,category,protectedVertices,anchor);
+    if (retry && typeof retry !== 'string') return retry;
+  }
+  return proposal;
 }
 
 function prepareGreatLakeAttempt(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
-  protectedVertices: ReadonlySet<string> = new Set()
+  protectedVertices: ReadonlySet<string> = new Set(), riverLand?: AxialHex
 ): MapSnapshot | 'sea_contact' | 'river_conflict' | null {
   const occupied = actualHexKeys(before);
   const anchorKey = hexKey(anchor);
@@ -3028,9 +3031,10 @@ function prepareGreatLakeAttempt(
     const free = getHexNeighbors(parseHexKey(end)).map(hexKey).filter(key => !occupied.has(key));
     if (free.length === 1) loneRoadExits.add(free[0]);
   }
+  const riverLandKey = riverLand ? hexKey(riverLand) : undefined;
   const canBuild = (hex: AxialHex) => {
     const key = hexKey(hex);
-    return !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
+    return key !== riverLandKey && !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
       (!protectedVertices.size || !getHexCornerPoints(hex).some(vertex=>protectedVertices.has(vertex.key)));
   };
   if (!canBuild(anchor)) return null;
@@ -3059,7 +3063,8 @@ function prepareGreatLakeAttempt(
 
   // The roll can leave dry land at the lake edge without extending the basin.
   const eligible = [...basin.keys()].filter(key => key !== anchorKey);
-  const islandShapes: AxialHex[][] = [];
+  const requiredIsland = riverLand ? [riverLand] : undefined;
+  const islandShapes: AxialHex[][] = requiredIsland ? [requiredIsland] : [];
   let waterKeys = fitLakeWaterBudget(basin.keys(), [], anchorKey, target);
   for (const group of rollIslandGroups(eligible, rng)) {
     const shape = group.map(parseHexKey);
@@ -3114,6 +3119,7 @@ function prepareGreatLakeAttempt(
       islandMap = { ...islandMap, ...island };
       continue;
     }
+    if (shape === requiredIsland) return null;
     retainedShapes.delete(shape);
     const fallback = fitLakeWaterBudget([...waterKeys, ...shape.map(hexKey)], [...retainedShapes].flat(), anchorKey, target,
       key => getHexNeighbors(parseHexKey(key)).some(hex => touchedLakeIds.has(before.hexTerrainByKey.get(hexKey(hex))?.lakeId ?? -1)));
