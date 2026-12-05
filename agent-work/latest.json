@@ -161,12 +161,12 @@
   "base_sha": "33200307dc420073663916f02db59dd684916fb8",
   "automation_health": {
     "start": {
-      "checked_at": "2026-12-05T11:30:21Z",
+      "checked_at": "2026-12-05T11:32:30Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-05T11:31:27Z",
+      "checked_at": "2026-12-05T11:34:58Z",
       "is_enabled": true,
       "status": "checked"
     }
@@ -13616,8 +13616,8 @@
     "role": "owner",
     "pr": 532,
     "head_sha": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
-    "handoff_ref": "agent-work/handoffs/20261205T112351Z-reviewer-HX-BL-068-owner.json",
-    "next_step": "Личная приёмка владельцем PR №532 1258c91 на приватном стенде v14. Проверить, что при создании и перегенерации закрытый карман у берега стал сушей, а новое русло не пересекло уже построенный регион. Публичный выпуск только после полного Check и отдельного разрешения."
+    "handoff_ref": "agent-work/handoffs/20261205T113300Z-reviewer-HX-BL-068-owner.json",
+    "next_step": "Личная приёмка 1258c91 на приватном стенде v14. На исходной карте seed 3656657338 выбрать «Великое озеро», размер «Авто», нажать (3,6). Озеро строится, все десять прежних русел сохраняются. Публичный выпуск ожидает отдельного разрешения."
   },
   "previous_primary_before_HX_BL_055": {
     "run_id": "2026-11-16T0403-interviewer-new-biomes-D1",
@@ -24733,7 +24733,17 @@
     "status": "succeeded",
     "access": "owner-only",
     "verification": "Sites version and deployment are verified. Local checkout of the same Site commit matches GitHub src, public, scripts, drizzle, package files and Vite config exactly.",
-    "runtime_asset_verification": "The environment's direct authenticated HTTPS check returned 401. Exact source was separately verified and the product scenario was tested in Chromium locally.",
+    "asset_https_verification": {
+      "anonymous_http": 401,
+      "private_http": 200,
+      "asset_http": 200,
+      "entry": "/assets/index-DmDlY_-e.js",
+      "asset_sha256": "03d4d4b2de2fa5b90ce115414bc12804db80920a75d7419b88769c7ac8c73be2",
+      "same_bytes": true,
+      "head": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
+      "checked_at": "2026-12-05T11:34:58Z"
+    },
+    "owner_map_replay_ref": "agent-work/evidence/HX-BL-068/20261205T113300Z-reviewer-HX-BL-068/owner-map-3-6.json",
     "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T112351Z-reviewer-HX-BL-068/private-stand.json",
     "condition": "awaiting_owner_private_acceptance"
   },
@@ -24741,10 +24751,10 @@
   "current_task_head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
   "next_stage_time_gate": null,
   "team_last_stage": {
-    "task_id": "HX-BL-079",
-    "run_id": "20261205T113022Z-business_analyst-HX-BL-079",
-    "result_ref": "agent-work/results/20261205T113022Z-business_analyst-HX-BL-079.json",
-    "completed_at": "2026-12-05T11:31:27Z"
+    "task_id": "HX-BL-068",
+    "run_id": "20261205T113300Z-reviewer-HX-BL-068",
+    "result_ref": "agent-work/results/20261205T113300Z-reviewer-HX-BL-068.json",
+    "completed_at": "2026-12-05T11:34:58Z"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -24761,7 +24771,17 @@
     "status": "succeeded",
     "access": "owner-only",
     "verification": "Sites version and deployment are verified. Local checkout of the same Site commit matches GitHub src, public, scripts, drizzle, package files and Vite config exactly.",
-    "runtime_asset_verification": "The environment's direct authenticated HTTPS check returned 401. Exact source was separately verified and the product scenario was tested in Chromium locally.",
+    "asset_https_verification": {
+      "anonymous_http": 401,
+      "private_http": 200,
+      "asset_http": 200,
+      "entry": "/assets/index-DmDlY_-e.js",
+      "asset_sha256": "03d4d4b2de2fa5b90ce115414bc12804db80920a75d7419b88769c7ac8c73be2",
+      "same_bytes": true,
+      "head": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
+      "checked_at": "2026-12-05T11:34:58Z"
+    },
+    "owner_map_replay_ref": "agent-work/evidence/HX-BL-068/20261205T113300Z-reviewer-HX-BL-068/owner-map-3-6.json",
     "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T112351Z-reviewer-HX-BL-068/private-stand.json"
   },
   "marine_identity_followup": {
