@@ -1,0 +1,101 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "a69f8db3a98b657a3f5c37e00c979480207e1092",
+  "head_tree_sha": "cd29a97d7f9ef991300f50087e8e5d59f4977709",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "main_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "main_merge_tree": "492b08c5c6720289c4f51930c0fdd52ada1b42a7",
+  "independent_reviewer": "accept_lake_a69f8",
+  "result": "accepted_targeted",
+  "cases": [
+    {
+      "file": "hexcrawl-map-2026-12-05T12-30-05-946Z.json",
+      "anchor": [
+        -4,
+        3
+      ],
+      "size": "auto",
+      "water": 36,
+      "dry": 2,
+      "water_start": [
+        -6,
+        5
+      ],
+      "old_rivers": 11,
+      "old_directed_edges": 140,
+      "roads": 18,
+      "crossings": 6,
+      "paths_fullness_owners_regions_preserved": true,
+      "graph_issues": 0,
+      "dialogs": 0,
+      "undo_redo_fresh_import_exact": true,
+      "physical_chromium_click": true
+    },
+    {
+      "anchor": [
+        -4,
+        3
+      ],
+      "size": "locality",
+      "water": 10,
+      "dry": 1,
+      "water_start": [
+        -6,
+        5
+      ],
+      "old_directed_edges": 140,
+      "undo_redo_fresh_import_exact": true
+    },
+    {
+      "file": "hexcrawl-map-2026-12-05T11-46-32-357Z.json",
+      "anchor": [
+        2,
+        -1
+      ],
+      "size": "locality",
+      "water": 8,
+      "dry": 2,
+      "water_start": [
+        4,
+        -3
+      ],
+      "old_rivers": 11,
+      "old_directed_edges": 138,
+      "old_roads_retained": 18,
+      "new_roads": 1,
+      "crossings": 6,
+      "graph_issues": 0,
+      "dialogs": 0,
+      "undo_redo_fresh_import_exact": true
+    }
+  ],
+  "controls": {
+    "clean_merge_targeted_tests_passed": 9,
+    "includes": [
+      "atomic coastal rejection",
+      "imported deletion without confirmation",
+      "imported water name reroll",
+      "enclosed shore",
+      "automatic freshwater merge",
+      "synthetic across-bank regression"
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "f82aee65d745a6c7a0e97b3abd7fc13d511b1f70",
+    "head_sha": "a69f8db3a98b657a3f5c37e00c979480207e1092",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "test/regionGeneration.test.mjs",
+    "scenario": "Existing bank between the selected hex and the nearest river-safe basin; same input fails before the fix.",
+    "reuse_or_new_reason": "Existing preserve-river and lake-merge tests do not exercise placement beyond an accepted bank."
+  },
+  "coverage_boundary": "Дополнительный перебор рассматривает ограниченное семейство отдельных чаш за существующим берегом. Обычное слияние прошло отдельный контроль. Отказ на остальных геометриях остаётся атомарным.",
+  "ci": {
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47523539434"
+  },
+  "prior_programmer_evidence": "agent-work/evidence/HX-BL-068/20261205T125725Z-programmer-HX-BL-068/owner-minus4-3-fix.json"
+}
