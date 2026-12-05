@@ -1,0 +1,54 @@
+{
+  "task_id": "HX-BL-064",
+  "main_source_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "published_coastal_merge_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "reproductions": [
+    {
+      "fixture": "test/fixtures/classic-coastal-seed42.json",
+      "seed": 42,
+      "geography_stream": 52,
+      "action": "Classic / Auto / coastal candidate 2,3",
+      "new_sea_hexes": 53,
+      "new_enclosed_empty": [],
+      "old_regions_and_rivers_exact": true
+    },
+    {
+      "fixture": "test/helpers/sea-fixture.mjs seaFixture('classic',true)",
+      "source_sea_ids": [
+        7,
+        12
+      ],
+      "new_hex": "-2,3",
+      "edges_to_old_seas": {
+        "7": "-3,3",
+        "12": "-1,2"
+      },
+      "action": "Classic growCoastalSea",
+      "observed": "No candidate action commits this bridging hex; map remains exact.",
+      "error": null
+    },
+    {
+      "fixture": "same, new -2,3 sea hex named as member of sea:7",
+      "old_names": {
+        "7": [
+          "Западное море",
+          "Western Sea"
+        ],
+        "12": [
+          "Восточное море",
+          "Eastern Sea"
+        ]
+      },
+      "action": "Import existing schema via handleImportJson",
+      "observed": "Import rejects adjacent separately registered seas and preserves old map",
+      "validation_error": "sea_component:7",
+      "expected": "Both names, IDs and the water connection survive."
+    }
+  ],
+  "root_cause": [
+    "src/seaIdentity.ts: validateSeaIdentity requires every named sea to equal an entire physical connected component.",
+    "src/App.tsx: prepareCoastalGrowth refuses two adjacent source IDs and adjacency to another sea.",
+    "src/App.tsx: coastal growth already scans newly enclosed pockets and keeps openings when a pocket cannot safely be filled."
+  ],
+  "limit": "One successful coastal sample and one exact reproduction of the identity defect. These do not rule out every sea or river geometry."
+}
