@@ -3019,23 +3019,58 @@ function prepareGreatLake(
       if (retry && typeof retry !== 'string') return retry;
     }
   }
+  // An existing bank hex can connect a dry click to a nearby opening
+  // where an exposed river end can meet the new lake.
+  const riverEnds = new Set(before.rivers.flatMap(river =>
+    [river.vertexPath[0]?.key, river.vertexPath[river.vertexPath.length - 1]?.key]));
+  const seen = new Set([hexKey(anchor)]);
+  const lakeShore = new Set<string>();
+  for (const [key, terrain] of before.hexTerrainByKey) {
+    if (terrain.terrainOverride !== 'lake') continue;
+    for (const neighbor of getHexNeighbors(parseHexKey(key))) lakeShore.add(hexKey(neighbor));
+  }
+  for (const bank of getHexNeighbors(anchor)) {
+    const bankKey = hexKey(bank);
+    if (!occupied.has(bankKey) || before.hexTerrainByKey.get(bankKey)?.terrainOverride) continue;
+    for (const outer of getHexNeighbors(bank)) {
+      const key = hexKey(outer);
+      if (seen.has(key) || occupied.has(key) || lakeShore.has(key)) continue;
+      const vertices = new Set(getHexCornerPoints(outer).map(vertex => vertex.key));
+      if (![...vertices].some(vertex => riverEnds.has(vertex))) continue;
+      seen.add(key);
+      const preserved = new Set([...protectedVertices].filter(vertex => !vertices.has(vertex)));
+      const fits = (hex: AxialHex) => !lakeShore.has(hexKey(hex));
+      const retry = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,fits);
+      if (retry && typeof retry !== 'string') return retry;
+
+      // The compact shape can close a second river's open frontier.
+      // Try the same water budget with one side trimmed and grow on the other sides.
+      const axes = [(hex:AxialHex) => hex.r, (hex:AxialHex) => hex.q, (hex:AxialHex) => hex.q + hex.r];
+      for (const direction of [1,-1]) for (const axis of axes) {
+        const bound = (hex: AxialHex) => fits(hex) && direction * (axis(hex) - axis(outer)) <= 2;
+        const alternative = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,bound);
+        if (alternative && typeof alternative !== 'string') return alternative;
+      }
+    }
+  }
   return proposal;
 }
 
 function prepareGreatLakeAttempt(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
-  protectedVertices: ReadonlySet<string> = new Set(), riverLand?: AxialHex[], regionId?: number
+  protectedVertices: ReadonlySet<string> = new Set(), riverLand?: AxialHex[], regionId?: number,
+  within = (_hex: AxialHex) => true
 ) {
   const enclosed = new Set<string>();
-  const first = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, false, enclosed, regionId);
+  const first = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, false, enclosed, regionId, within);
   if (!enclosed.size || (first && typeof first !== 'string')) return first;
-  const dry = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, true, undefined, regionId);
+  const dry = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, true, undefined, regionId, within);
   return dry && typeof dry !== 'string' ? dry : first;
 }
 
 function buildGreatLakeAttempt(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
-  protectedVertices: ReadonlySet<string>, riverLand?: AxialHex[], dryPockets = false, enclosed?: Set<string>, regionId?: number
+  protectedVertices: ReadonlySet<string>, riverLand?: AxialHex[], dryPockets = false, enclosed?: Set<string>, regionId?: number, within = (_hex: AxialHex) => true
 ): MapSnapshot | 'sea_contact' | 'river_conflict' | null {
   const occupied = actualHexKeys(before);
   const anchorKey = hexKey(anchor);
@@ -3055,7 +3090,7 @@ function buildGreatLakeAttempt(
   const riverLandKeys = new Set(riverLand?.map(hexKey));
   const canBuild = (hex: AxialHex) => {
     const key = hexKey(hex);
-    return !riverLandKeys.has(key) && !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
+    return within(hex) && !riverLandKeys.has(key) && !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
       (!protectedVertices.size || !getHexCornerPoints(hex).some(vertex=>protectedVertices.has(vertex.key)));
   };
   if (!canBuild(anchor)) return null;
@@ -3105,7 +3140,7 @@ function buildGreatLakeAttempt(
       for (const hex of pocket) enclosed?.add(hexKey(hex));
       const reachesShore = pocket.some(hex => hasDrySideNeighbor(hex, oldShore));
       const canFlood = !dryPockets && !reachesShore &&
-        pocket.every(hex => !touchesSea(hex) && !roadHexes.has(hexKey(hex))) &&
+        pocket.every(hex => within(hex) && !touchesSea(hex) && !roadHexes.has(hexKey(hex))) &&
         pocket.some(hex => getHexNeighbors(hex).some(neighbor => waterKeys.includes(hexKey(neighbor))));
       if (canFlood) {
         waterKeys.push(...pocket.map(hexKey));

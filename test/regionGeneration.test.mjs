@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { validateRiverNetwork } from '../src/riverModel/core.ts';
+import { createInitialRiverSectors, getHexCornerPoints, getRiverSectorFullnessByEdge } from '../src/riverModel/generation.ts';
 import { createGenerationHarness } from './helpers/generation-harness.mjs';
 
 test('fallback commits a tract with the clicked anchor and no independent river', () => {
@@ -571,6 +572,89 @@ test('Classic Great Lake builds dry land at the click when water would cause a r
   assert.equal(savedState(h.render()), initial);
   h.render().redoMap();
   assert.equal(savedState(h.render()), result);
+});
+
+test('GL-F3-AC10: Great Lake can use an open river end across a dry bank', async () => {
+  const h = createGenerationHarness(42);
+  h.render().addFallbackTractToMap({ q: 0, r: 0 }, true);
+  const template = h.render().regions[0];
+  const asHex = ([q, r]) => ({ q, r });
+  const oldLake = [[-1,-1], [-1,-2], [0,-2], [0,-3]];
+  const regions = [
+    [[1,-2], [1,-1], [1,0], [2,0], [2,-1], [2,-2], [3,0], [3,-1]],
+    [[0,1], [-1,1], [-1,2], [-1,3], [0,3], [1,2], [1,1], [-2,1], [-3,1]],
+    [[-2,-2], [-1,-3], [-2,-3], [-3,-2], [-3,-3], ...oldLake]
+  ].map((cells, index) => {
+    const hexes = cells.map(asHex);
+    return { ...template, id: index + 1, hexes, anchorHex: hexes[0], centerHex: hexes[0],
+      targetSize: hexes.length, finalSize: hexes.length, biomeId: 'open_plains', heightLevel: 1,
+      pointsOfInterest: [], pointOfInterestKinds: {} };
+  });
+  const terrain = new Map(oldLake.map(cell => [cell.join(','), { terrainOverride:'lake', lakeId:1 }]));
+  const candidateHexes = h.geometry.getCandidateHexes(regions.flatMap(region => region.hexes), new Set(terrain.keys()));
+  const vertex = ([first, ...others]) => {
+    const common = getHexCornerPoints(asHex(first)).find(point =>
+      others.every(cell => getHexCornerPoints(asHex(cell)).some(other => other.key === point.key)));
+    assert.ok(common);
+    return common;
+  };
+  const makeRiver = (id, fullness, cellsByVertex, startReason = 'region_boundary') => {
+    const vertexPath = cellsByVertex.map(vertex);
+    const sectors = createInitialRiverSectors(id, vertexPath, fullness,
+      { startReason, endReason: 'region_boundary' }, id);
+    return { id, regionId: id, vertexPath, sectors };
+  };
+  const rivers = [
+    // Closing (0,-1) as water would give the old lake another outlet.
+    makeRiver(1, 2, [
+      [[0,-1], [1,-2], [1,-1]], [[2,-2], [1,-2], [1,-1]],
+      [[2,-2], [1,-1], [2,-1]], [[2,-2], [2,-1], [3,-2]]
+    ]),
+    makeRiver(2, 3, [
+      [[-2,2], [-1,1], [-1,2]], [[-1,1], [-1,2], [0,1]], [[0,1], [-1,2], [0,2]]
+    ]),
+    makeRiver(3, 2, [
+      [[-2,-2], [-1,-2], [-1,-3]], [[-2,-2], [-2,-3], [-1,-3]],
+      [[-2,-2], [-2,-3], [-3,-2]], [[-2,-3], [-3,-2], [-3,-3]], [[-3,-3], [-3,-2], [-4,-2]]
+    ], 'lake')
+  ];
+  h.render().restoreSnapshot({ regions, rivers, candidateHexes, roads: [], crossings: [],
+    hexTerrainByKey: terrain, waterPoiByKey: new Map(), biomeOverrideByHexKey: new Map(),
+    nextLakeId: 2, nextRoadId: 1, nextRiverId: 4 });
+  h.render().setGenBiome('great_lake');
+  h.render().setGenSizeCategory('locality');
+  const before = savedState(h.render());
+  h.render().generateAt({ q: 0, r: 0 });
+  const built = h.render();
+  assert.equal(built.editError, null);
+  assert.equal(built.hexTerrainByKey.has('0,0'), false);
+  assert.ok(built.regions.slice(regions.length).some(region =>
+    region.hexes.some(hex => h.geometry.hexKey(hex) === '0,0')));
+  const basin = built.regions.at(-1);
+  assert.deepEqual({ ...basin.anchorHex }, { q: -2, r: 2 });
+  assert.equal(basin.hexes.length, basin.targetSize);
+  for (const hex of basin.hexes) assert.equal(built.hexTerrainByKey.get(h.geometry.hexKey(hex)).lakeId, 2);
+  for (const key of terrain.keys()) assert.equal(built.hexTerrainByKey.get(key).lakeId, 1);
+  const result = savedState(built);
+  const { saved } = JSON.parse(result);
+  for (const original of JSON.parse(before).saved.map.rivers) {
+    const retained = saved.map.rivers.find(river => river.id === original.id);
+    assert.deepEqual(retained.vertexPath, original.vertexPath);
+    assert.equal(retained.regionId, original.regionId);
+    assert.deepEqual(getRiverSectorFullnessByEdge(retained), getRiverSectorFullnessByEdge(original));
+  }
+  const network = h.geometry.buildRegionRiverNetwork(
+    built.rivers, [], built.regions, built.candidateHexes, built.hexTerrainByKey, true
+  );
+  assert.deepEqual(Array.from(network.issues), []);
+  assert.equal(validateRiverNetwork(network.network).valid, true);
+  built.undoMap();
+  assert.equal(savedState(h.render()), before);
+  h.render().redoMap();
+  assert.equal(savedState(h.render()), result);
+  h.injectFunction('readTextFile', async file => file.text);
+  await h.render().handleImportJson({ target: { files: [{ text: JSON.stringify(saved) }], value: 'fixture' } });
+  assert.deepEqual(JSON.parse(savedState(h.render())).saved, saved);
 });
 
 test('Great Lake merges all touching lakes under the lowest number and preserves the reroll rollback', () => {
