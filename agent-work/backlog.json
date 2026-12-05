@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-05T11:04:26Z",
+  "updated_at": "2026-12-05T11:06:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3262,10 +3262,10 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-05T11:04:26Z",
-      "execution_state": "ready_for_review",
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить PR №532 3b8d5be по F3-R04: замыкание кармана сухим полуостровом, открытая кромка, сохранение прежних русел и Undo/Redo. Сверить сборку приватного стенда v13 с GitHub SHA.",
+      "updated_at": "2026-12-05T11:06:50Z",
+      "execution_state": "changes_requested",
+      "next_role": "programmer",
+      "next_step": "Исправить PR №532 по GL-F3-AC08: гекс (-1,0) после клика (-2,-1) на карте seed 42 должен оставаться сушей, соединённой со старым берегом. Добавить регрессионный тест и передать точный SHA на независимую проверку.",
       "strategy_proposal": {
         "task_id": "HX-BL-068",
         "proposal_status": "proposed",
@@ -3372,7 +3372,7 @@
       },
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261205T110337Z-business_analyst-HX-BL-068-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261205T110447Z-reviewer-HX-BL-068-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-068/GREAT-LAKE/round-001.json",
@@ -3392,7 +3392,7 @@
       "ui_preview_responsible": "programmer",
       "latest_result_ref": "agent-work/results/20261204T233641Z-programmer-HX-BL-068.json",
       "head_sha": "3b8d5be29f6c51ea86b0f5da8c4b516e2ec48dc4",
-      "reviewed_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+      "reviewed_sha": "3b8d5be29f6c51ea86b0f5da8c4b516e2ec48dc4",
       "last_result_ref": "agent-work/results/20261205T100231Z-programmer-HX-BL-068.json",
       "review_result_ref": "agent-work/evidence/HX-BL-068/20261204T232953Z-reviewer-HX-BL-068/verification.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-068/20261204T232953Z-reviewer-HX-BL-068/score-assessment.json",
@@ -3462,7 +3462,12 @@
         "condition": "awaiting_owner_private_acceptance"
       },
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-05-HX068-enclosed-peninsula.json",
-      "release_ready_for_owner_decision": false
+      "release_ready_for_owner_decision": false,
+      "open_findings": [
+        "GL-F3-AC08"
+      ],
+      "latest_review_result_ref": "agent-work/results/20261205T110447Z-reviewer-HX-BL-068.json",
+      "review_verdict": "changes_requested"
     },
     {
       "task_id": "HX-BL-069",
