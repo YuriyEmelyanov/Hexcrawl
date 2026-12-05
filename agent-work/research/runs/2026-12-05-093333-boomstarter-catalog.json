@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-093333-boomstarter-catalog",
+  "status": "checkpoint_catalog_date_unverified",
+  "stage": "boomstarter_public_catalog",
+  "started_at": "2026-12-05T09:33:33.888382Z",
+  "base_sha": "85619e5a3edabb10ae6386f03b4aa46a7d02d3c3",
+  "last_successful_step": "Verified the official sitemap and two controls showing its date is not the campaign launch date.",
+  "failed_operation": {
+    "tool": "Public HTTPS",
+    "action": "Retrieve dated full-year native catalogue",
+    "locator": "https://boomstarter.ru/discover"
+  },
+  "observed_error": "<urlopen error timed out>",
+  "stop_reason": "No full launch-date cohort, control count or extract with reconciled campaign statuses for 2012.",
+  "cause_status": "unknown",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-093333-boomstarter-catalog.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "closed": 51,
+    "total": 153,
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-04-193335-crowd-gamefound-2020-matrix.json",
+    "result_ref": null,
+    "blocker": "Для площадок и годов с частичным покрытием нужны полные каталоги; доказательства отдельной кампании сохраняются отдельно.",
+    "closed_before": 51,
+    "closed_after": 51,
+    "delta": 0,
+    "new_games": 0,
+    "updated_game": "OSE",
+    "campaign_ref": "agent-work/research/crowdfunding/2026-12-05-093333-crowdfunding-recovery-demidirge.json",
+    "proposal_ref": "agent-work/research/proposals/2026-12-05-093333-crowdfunding-recovery-ose-support-v0.13.md"
+  },
+  "next": "Try date-ordered complete RPG catalog for Game On Tabletop × 2017. Return to Boomstarter when a launch-dated archive or a date-range project count is verifiable.",
+  "needs_owner_action": false
+}
