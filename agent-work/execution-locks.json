@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3190,
+  "revision": 3191,
   "state": "active",
   "owners": [
     {
@@ -36,21 +36,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": true
-    },
-    {
-      "task_id": "HX-RSR-001-annual-search-ranking",
-      "role": "research_agent",
-      "stage": "Apply final queued Google Trends batches to the annual comparison",
-      "run_id": "2026-12-05-111047-annual-trends-full-registry",
-      "claim_ref": "agent-work/claims/2026-12-05-111047-annual-trends-full-registry.json",
-      "branch": "agent-operations",
-      "base_sha": "a15a75adacc91f991977f293f5dcf2f6c12228c6",
-      "acquired_at": "2026-12-05T11:11:38.179Z",
-      "heartbeat_at": "2026-12-05T11:11:38.179Z",
-      "generation": 3190,
-      "status": "active",
-      "execution_running": true,
-      "scope": "Existing annual comparison CSV and 2026-12-03-google-trends-full-registry-checkpoint.json. No changes to the Reddit observations or L1 model."
     }
   ],
   "history": [
@@ -2174,6 +2159,28 @@
       "programmer_slot": false,
       "released_at": "2026-12-05T11:06:56Z",
       "result_ref": "agent-work/results/20261205T110447Z-reviewer-HX-BL-068.json"
+    },
+    {
+      "task_id": "HX-RSR-001-annual-search-ranking",
+      "role": "research_agent",
+      "stage": "Apply final queued Google Trends batches to the annual comparison",
+      "run_id": "2026-12-05-111047-annual-trends-full-registry",
+      "claim_ref": "agent-work/claims/2026-12-05-111047-annual-trends-full-registry.json",
+      "branch": "agent-operations",
+      "base_sha": "a15a75adacc91f991977f293f5dcf2f6c12228c6",
+      "acquired_at": "2026-12-05T11:11:38.179Z",
+      "heartbeat_at": "2026-12-05T11:11:38.179Z",
+      "generation": 3190,
+      "status": "completed_released",
+      "execution_running": false,
+      "scope": "Existing annual comparison CSV and 2026-12-03-google-trends-full-registry-checkpoint.json. No changes to the Reddit observations or L1 model.",
+      "completed_at": "2026-12-05T11:13:38.321Z",
+      "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-foundryvtt-154906-annual.csv",
+      "result_sha": "9c56527c846af4a0b77071bdc55c27274044329f",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-google-trends-full-registry-checkpoint.json",
+      "pending_batches": 0,
+      "released_at": "2026-12-05T11:13:40.398Z",
+      "no_writing_processes_running": true
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -2195,7 +2202,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-05T11:11:38.179Z",
+  "updated_at": "2026-12-05T11:13:40.398Z",
   "programmer_slot": null,
   "active_owners": [
     "2026-12-04-065355-crowdrepublic-2020"
