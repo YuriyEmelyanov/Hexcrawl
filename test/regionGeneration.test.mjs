@@ -457,7 +457,16 @@ test('Classic Great Lake expands one existing lake and refuses a coastal join at
   assert.deepEqual(next.map.toponyms.names['lake:2'], before.map.toponyms.names['lake:2']);
   assert.deepEqual(next.map.regions.slice(0, before.map.regions.length), before.map.regions);
   const preexisting = new Set(before.map.rivers.map(river => river.id));
-  assert.deepEqual(next.map.rivers.filter(river => preexisting.has(river.id)), before.map.rivers);
+  const previousLand = new Set(before.map.regions.flatMap(region => region.hexes.map(h.geometry.hexKey)));
+  const nextLand = new Set(next.map.regions.flatMap(region => region.hexes.map(h.geometry.hexKey)));
+  const added = new Set([...nextLand].filter(key => !previousLand.has(key)));
+  assert.equal(nextLand.has('3,-5'), true, 'the newly enclosed shoreline hex must be filled');
+  assert.deepEqual(h.geometry.findFillableEnclosedEmptyAreas(added, previousLand), []);
+  for (const river of before.map.rivers) {
+    const path = next.map.rivers.find(item => item.id === river.id).vertexPath;
+    const start = path.findIndex(vertex => vertex.key === river.vertexPath[0].key);
+    assert.deepEqual(path.slice(start, start + river.vertexPath.length), river.vertexPath);
+  }
   const basin = basinVertices(h, next.map, 'lake', 2);
   for (const river of next.map.rivers.filter(river => !preexisting.has(river.id))) {
     assert.ok(basin.has(river.vertexPath.at(-1).key));
