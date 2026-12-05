@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "subject": "F3-R04 and F3-R05",
+  "reviewer": "accept_1258c91",
+  "checks": {
+    "targeted_cases": 12,
+    "exact_browser": {
+      "dry_after_generation": "-1,0",
+      "dry_after_regeneration": "-2,-1",
+      "old_rivers_preserved": 4,
+      "exact_undo_redo": true,
+      "page_errors": [],
+      "dialogs": []
+    },
+    "bank": {
+      "old_coastal": "no new channels",
+      "old_inland": "no new channels",
+      "new_coastal": "valid inlet and outlet remain possible"
+    },
+    "clean_ring": {
+      "seed": 3,
+      "first": "0,0 locality",
+      "initially_dry_open": "0,-2",
+      "second": "-2,-1 small_region",
+      "same_lake_neighbors": 6,
+      "validated_undo_redo": true
+    },
+    "seed4_hydrology": {
+      "new_river_on_first_dry_bank": true,
+      "existing_river_retained_during_second_turn": true,
+      "previous_six_neighbor_geometry_changes": true,
+      "counterfactual_without_river_restores_six_neighbors": true
+    },
+    "integrated_main": {
+      "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+      "result_tree": "6db3681b9e0bfc49cfe92ecc4a96b6aabd77c5d9",
+      "tsc": "passed",
+      "targeted_passed": 13
+    },
+    "github_full_check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47513929408",
+    "full_check_state": "in_progress"
+  },
+  "private_stand_ref": "agent-work/evidence/HX-BL-068/20261205T112351Z-reviewer-HX-BL-068/private-stand.json",
+  "limitations": [
+    "Seed 4 no longer gives a ring because the new river is preserved; seed 3 independently verifies this geography remains possible, while the existing checked-in seed-4 assertion no longer covers complete enclosure.",
+    "Original user's exact pre-turn state was unavailable in this run; focused tests used equivalent tracked fixtures.",
+    "Full CI and explicit approval remain prerequisites for public release."
+  ]
+}
