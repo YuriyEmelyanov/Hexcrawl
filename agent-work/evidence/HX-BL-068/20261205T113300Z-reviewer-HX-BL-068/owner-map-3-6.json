@@ -1,0 +1,143 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "head_sha": "1258c91d890f7a35076ff7ebc6cf4a2136f44b6a",
+  "verified_at": "2026-12-05T11:34:58Z",
+  "source": {
+    "filename": "hexcrawl-map-2026-12-05T11-16-46-668Z.json",
+    "sha256": "313d9c5441cb2e560a942433a601a6162aaa39a607a5cf0c63031ef8e30dc7e3",
+    "master_seed": 3656657338,
+    "anchor": "3,6",
+    "map_contents_shared": false
+  },
+  "defect_before": {
+    "head_sha": "1a9243ef1f73fe1a8bed16f7da97d0cdad18307c",
+    "auto": {
+      "size": "auto",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 1,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 13,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    }
+  },
+  "current_size_controls": [
+    {
+      "size": "auto",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 1,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 0,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    },
+    {
+      "size": "locality",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 1,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 0,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    },
+    {
+      "size": "small_region",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 1,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 0,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    },
+    {
+      "size": "region",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 1,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 0,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    },
+    {
+      "size": "large_region",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 1,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 0,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    },
+    {
+      "size": "land",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 2,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 0,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    },
+    {
+      "size": "vast_land",
+      "candidateBefore": true,
+      "clickLake": "lake",
+      "turnsAdded": 2,
+      "oldRiverCount": 10,
+      "oldPaths": true,
+      "newEdgesInsideOldLand": 0,
+      "addedRivers": [],
+      "exactUndoRedo": true,
+      "error": null
+    }
+  ],
+  "real_browser": {
+    "seed": 3656657338,
+    "anchor": "3,6",
+    "sameRivers": 10,
+    "branches": "exact",
+    "exactUndoRedo": true,
+    "dialogs": [],
+    "pageErrors": []
+  },
+  "stand_ref": "agent-work/evidence/HX-BL-068/20261205T112351Z-reviewer-HX-BL-068/private-stand.json",
+  "stand_https_proof": {
+    "anonymous_http": 401,
+    "private_http": 200,
+    "asset_http": 200,
+    "entry": "/assets/index-DmDlY_-e.js",
+    "asset_sha256": "03d4d4b2de2fa5b90ce115414bc12804db80920a75d7419b88769c7ac8c73be2",
+    "same_bytes": true
+  },
+  "check": {
+    "status": "success",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47513929408",
+    "required_jobs": [
+      "check",
+      "browser",
+      "world-random"
+    ]
+  },
+  "verification_definition": "Count unique new river edges on shared edges of two previously dry hexes. Existing paths must be contiguous in preserved river records; the actual browser Auto run confirmed exact equality of all original river records."
+}
