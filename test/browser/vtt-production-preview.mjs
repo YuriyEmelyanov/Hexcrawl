@@ -238,7 +238,15 @@ try {
   const guestMonastery = page => page.locator('[data-poi="0,1"][data-vtt-note-id]');
   await chooseObjects.click();
   await pickMonastery();
-  await master.locator('[data-vtt-visibility-show]').click();
+  const [showReply] = await Promise.all([
+    master.waitForResponse(reply =>
+      new URL(reply.url()).pathname === '/state' &&
+      reply.request().method() === 'POST' &&
+      reply.request().postDataJSON()?.kind === 'set-object-visibility'),
+    master.locator('[data-vtt-visibility-show]').click(),
+  ]);
+  assert.equal(showReply.status(), 200, await showReply.text());
+  await master.locator('[data-vtt-point-fields]').waitFor({state: 'detached'});
   await guestMonastery(player).waitFor();
   await pickMonastery();
   await master.locator('[data-vtt-point-fields]').getByText('Под плитой в ризнице — ключ', {exact:false}).waitFor();
