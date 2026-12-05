@@ -2812,9 +2812,12 @@ const GREAT_LAKE_SIZE_CATEGORIES = [
   ['large_region', 12], ['land', 10], ['vast_land', 4]
 ] as const;
 
-function rollGreatLakeWaterSize(category: 'auto' | Exclude<Region['sizeCategory'], 'tract'>, rng: RandomStreams) {
-  if (category !== 'auto') return rollRegionSizeInCategory(category, rng);
+function rollGreatLakeWaterSize(
+  category: 'auto' | Exclude<Region['sizeCategory'], 'tract'>, rng: RandomStreams, reserveCategoryRoll = false
+) {
+  if (category !== 'auto' && !reserveCategoryRoll) return rollRegionSizeInCategory(category, rng);
   let roll = randomInt(1, 244, rng);
+  if (category !== 'auto') return rollRegionSizeInCategory(category, rng);
   for (const [size, weight] of GREAT_LAKE_SIZE_CATEGORIES) {
     roll -= weight;
     if (roll <= 0) return rollRegionSizeInCategory(size, rng);
@@ -3051,9 +3054,9 @@ function prepareGreatLakeWithRiverBank(
     .filter((id): id is number => id !== undefined));
   if (!oldLakes.size) return null;
 
-  // Reserve the original water roll before drawing the dry bank's geography.
+  // Reserve category and size together so manual water size cannot shift the dry bank's stream.
   const generation = cloneGenerationState(before.generation);
-  const waterSize = rollGreatLakeWaterSize(category, streamsFor(generation));
+  const waterSize = rollGreatLakeWaterSize(category, streamsFor(generation), true);
   const outcome = createClassicRegionCommand(createRegionTrialProgress(), generationLog).buildRegion({
     accepted: { ...before, generation }, anchorHex: anchor, options: { coastalPreference: 'mainland' }
   });

@@ -626,7 +626,7 @@ function lakeAcrossBankFixture(seed) {
 }
 
 test('GL-F3-AC10: Great Lake can use an open river end across a dry bank', async () => {
-  const { h, regions, terrain } = lakeAcrossBankFixture(108);
+  const { h, regions, terrain } = lakeAcrossBankFixture(2);
   h.render().setGenBiome('great_lake');
   h.render().setGenSizeCategory('locality');
   const before = savedState(h.render());
