@@ -2708,11 +2708,12 @@ function prepareClassicIsland(
   ocean: Map<string, HexTerrainData>,
   hexes: AxialHex[],
   generation: GenerationState,
-  waterKind: 'sea' | 'lake' = 'sea'
+  waterKind: 'sea' | 'lake' = 'sea', reservedRegionId?: number
 ) {
   if (!hexes.length) return null;
   const rng = streamsFor(generation);
-  const id = nextRegionId(before.regions);
+  const nextId = nextRegionId(before.regions);
+  const id = nextId === reservedRegionId ? nextId + 1 : nextId;
   const biomeLandType = chooseCoastalAwareLandType(true, rng);
   const biomeId = chooseBiomeId(biomeLandType, [], id, undefined, rng).biomeId;
   if (!biomeId) return null;
@@ -2998,34 +2999,43 @@ function connectGreatLakesAlongBank(map: LakeShoreMap, bank: Region) {
 type GreatLakeSize = 'auto' | Exclude<Region['sizeCategory'], 'tract'>;
 
 function prepareGreatLake(
-  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize, regionId?: number
 ) {
-  const proposal = prepareGreatLakeAttempt(before,anchor,seed,category);
+  const proposal = prepareGreatLakeAttempt(before,anchor,seed,category,undefined,undefined,regionId);
   if (proposal !== 'river_conflict') return proposal;
   const protectedVertices = new Set(before.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
-  const protectedRetry = prepareGreatLakeAttempt(before,anchor,seed,category,protectedVertices);
+  const protectedRetry = prepareGreatLakeAttempt(before,anchor,seed,category,protectedVertices,undefined,regionId);
   if (protectedRetry && typeof protectedRetry !== 'string') return protectedRetry;
   for (const neighbor of getHexNeighbors(anchor)) {
-    const retry = prepareGreatLakeAttempt(before,neighbor,seed,category,protectedVertices,anchor);
+    const retry = prepareGreatLakeAttempt(before,neighbor,seed,category,protectedVertices,[anchor],regionId);
     if (retry && typeof retry !== 'string') return retry;
+  }
+  const occupied = actualHexKeys(before);
+  for (const neighbor of getHexNeighbors(anchor)) {
+    if (occupied.has(hexKey(neighbor))) continue;
+    for (const outer of getHexNeighbors(neighbor)) {
+      if (isSameHex(outer, anchor) || occupied.has(hexKey(outer))) continue;
+      const retry = prepareGreatLakeAttempt(before,outer,seed,category,protectedVertices,[anchor,neighbor],regionId);
+      if (retry && typeof retry !== 'string') return retry;
+    }
   }
   return proposal;
 }
 
 function prepareGreatLakeAttempt(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
-  protectedVertices: ReadonlySet<string> = new Set(), riverLand?: AxialHex
+  protectedVertices: ReadonlySet<string> = new Set(), riverLand?: AxialHex[], regionId?: number
 ) {
   const enclosed = new Set<string>();
-  const first = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, false, enclosed);
+  const first = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, false, enclosed, regionId);
   if (!enclosed.size || (first && typeof first !== 'string')) return first;
-  const dry = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, true);
+  const dry = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, true, undefined, regionId);
   return dry && typeof dry !== 'string' ? dry : first;
 }
 
 function buildGreatLakeAttempt(
   before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
-  protectedVertices: ReadonlySet<string>, riverLand?: AxialHex, dryPockets = false, enclosed?: Set<string>
+  protectedVertices: ReadonlySet<string>, riverLand?: AxialHex[], dryPockets = false, enclosed?: Set<string>, regionId?: number
 ): MapSnapshot | 'sea_contact' | 'river_conflict' | null {
   const occupied = actualHexKeys(before);
   const anchorKey = hexKey(anchor);
@@ -3042,10 +3052,10 @@ function buildGreatLakeAttempt(
     const free = getHexNeighbors(parseHexKey(end)).map(hexKey).filter(key => !occupied.has(key));
     if (free.length === 1) loneRoadExits.add(free[0]);
   }
-  const riverLandKey = riverLand ? hexKey(riverLand) : undefined;
+  const riverLandKeys = new Set(riverLand?.map(hexKey));
   const canBuild = (hex: AxialHex) => {
     const key = hexKey(hex);
-    return key !== riverLandKey && !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
+    return !riverLandKeys.has(key) && !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
       (!protectedVertices.size || !getHexCornerPoints(hex).some(vertex=>protectedVertices.has(vertex.key)));
   };
   if (!canBuild(anchor)) return null;
@@ -3074,7 +3084,7 @@ function buildGreatLakeAttempt(
 
   // The roll can leave dry land at the lake edge without extending the basin.
   const eligible = [...basin.keys()].filter(key => key !== anchorKey);
-  const requiredIsland = riverLand ? [riverLand] : undefined;
+  const requiredIsland = riverLand;
   const islandShapes: AxialHex[][] = requiredIsland ? [requiredIsland] : [];
   let fittedWater = fitLakeWaterBudget(basin.keys(), [], anchorKey, target);
   for (const group of rollIslandGroups(eligible, rng)) {
@@ -3145,7 +3155,7 @@ function buildGreatLakeAttempt(
     const islandGeneration = cloneGenerationState(finalGeneration);
     let island: ReturnType<typeof prepareClassicIsland> = null;
     for (let attempt = 0; attempt < 3 && !island; attempt++) {
-      island = prepareClassicIsland(islandMap, hexTerrainByKey, shape, islandGeneration, 'lake');
+      island = prepareClassicIsland(islandMap, hexTerrainByKey, shape, islandGeneration, 'lake', regionId);
     }
     if (island) {
       finalGeneration = islandGeneration;
@@ -3173,7 +3183,7 @@ function buildGreatLakeAttempt(
   const biomeId = 'plain_mixed_forest';
   const biome = BIOMES[biomeId];
   const waterRegion: Region = {
-    id: nextRegionId(islandMap.regions), hexes: waterHexes, centerHex: anchor, anchorHex: anchor,
+    id: regionId ?? nextRegionId(islandMap.regions), hexes: waterHexes, centerHex: anchor, anchorHex: anchor,
     targetSize: target, finalSize: waterHexes.length, ...size, generationMode: 'classic', suppressCentralPoi: true,
     biomeId, heightLevel: biome.heightLevel, biomeLandType: 'wild', biomeLabel: biome.label,
     biomePrimaryEmoji: biome.primaryEmoji, biomeSecondaryEmojis: [...biome.secondaryEmojis],
@@ -11766,7 +11776,112 @@ export function App() {
     if(riverWarning)warnings.push(riverWarning);
     return warnings;
   };
+  const [regionNumberToEdit, setRegionNumberToEdit] = useState<number>();
+  const numberedRegion = regions.find(region => region.id === regionNumberToEdit)
+    ?? (!history.length ? regions.reduce<Region | undefined>((latest, region) =>
+      !latest || region.id > latest.id ? region : latest, undefined) : undefined);
+
+  const editNumberedRegion = (region: Region, regenerate: boolean) => {
+    if (mutationBlocked()) return;
+    const before = captureDocument();
+    const original = before.map;
+    try {
+      const removed = new Set(region.hexes.map(hexKey));
+      const remaining = original.regions.filter(item => item.id !== region.id);
+      const terrain = new Map([...original.hexTerrainByKey].filter(([key]) => !removed.has(key)));
+      const candidateHexes = getCandidateHexes(remaining.flatMap(item => item.hexes), new Set(terrain.keys()));
+      const roads = pruneRoadsToRegionHexes(original.roads, remaining);
+      const rivers = original.rivers.filter(river => river.sectors.some(sector =>
+        (sector.assignedRegionId ?? river.regionId) !== region.id));
+      const riverIds = new Set(rivers.map(river => river.id));
+      const keptRivers = rivers.filter(river => river.deltaParentRiverId === undefined || riverIds.has(river.deltaParentRiverId));
+      const generation = cloneGenerationState(original.generation);
+      const kingdoms = original.kingdoms?.map(kingdom => ({...kingdom,regionIds:kingdom.regionIds.filter(id=>id!==region.id)}))
+        .filter(kingdom => kingdom.regionIds.length);
+      let map: MapSnapshot = {...original, generation, regions:remaining, candidateHexes, kingdoms,
+        rivers:keptRivers, roads, hexTerrainByKey:terrain,
+        waterPoiByKey:new Map([...original.waterPoiByKey].filter(([key]) => !removed.has(key))),
+        biomeOverrideByHexKey:new Map([...original.biomeOverrideByHexKey].filter(([key]) => !removed.has(key))),
+        obstacles:original.obstacles?.filter(obstacle => !removed.has(hexKey(obstacle.hex)) && !removed.has(hexKey(obstacle.neighborHex)))};
+      map = withExteriorSectorsOfMixedRivers(map, original);
+      const geometry = buildManualRiverGeometryContext(map);
+      const previousGeometry = buildManualRiverGeometryContext(original).geometry;
+      map.rivers = map.rivers.map(river => {
+        if (river.sectors.some(sector => (sector.assignedRegionId ?? river.regionId) === region.id)) {
+          throw Error(language==='ru'?'Через регион проходит река, которую нельзя безопасно разделить.':'A river through this region cannot be safely split.');
+        }
+        const owned = remaining.some(item => item.id===river.regionId) ? river
+          : {...river,regionId:river.sectors[0].assignedRegionId!};
+        const routeChanged = !original.rivers.includes(river) || owned !== river || river.vertexPath.some(vertex =>
+          previousGeometry.lakeByVertex.get(vertex.key) !== geometry.geometry.lakeByVertex.get(vertex.key) ||
+          previousGeometry.seaVertices.has(vertex.key) !== geometry.geometry.seaVertices.has(vertex.key));
+        return routeChanged ? rebuildRiverWaterSectors(owned,geometry) as River : river;
+      });
+      const sea = prepareSeaIdentity(original, terrain);
+      if (sea.unresolved.length) throw Error(language==='ru'?'Изменение разделит именованное море.':'This edit would split a named sea.');
+      map = {...map, seas:sea.seas,nextSeaId:sea.nextSeaId,
+        crossings:reconcileRiverCrossings(roads,map.rivers,remaining,original.crossings,streamsFor(generation))};
+      const eligible = riverFeatureEligibility(map.rivers,remaining,terrain,map.crossings);
+      const edges = new Map(map.rivers.map(river=>[river.id, getRiverSectorFullnessByEdge(river)]));
+      const vertices = new Set(map.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
+      map.riverFeatures = {
+        rapids:original.riverFeatures.rapids.filter(mark=>edges.get(mark.riverId)?.has(mark.edgeKey) &&
+          (mark.state==='off'||eligible.rapid(mark.riverId,mark.edgeKey))),
+        waterfalls:original.riverFeatures.waterfalls.filter(mark=>vertices.has(mark.vertexKey) &&
+          (mark.state==='off'||eligible.waterfall(mark.vertexKey)))};
+      const liveNames = editorNameLocators(map);
+      map.editorNames = Object.fromEntries(Object.entries(original.editorNames).filter(([key])=>liveNames.has(key)));
+      map.toponyms = synchronizeToponyms(original.toponyms,getToponymEntities(remaining,map.rivers,terrain),original.toponymSeed);
+      let selection = remaining[remaining.length-1]?.centerHex ?? START_HEX;
+      if (regenerate) {
+        const wet = region.hexes.every(hex=>original.hexTerrainByKey.get(hexKey(hex))?.terrainOverride==='lake');
+        const size = region.sizeCategory==='tract' ? 'locality' : region.sizeCategory;
+        if (wet) {
+          const proposal = prepareGreatLake(map,region.anchorHex,generation.masterSeed,size,region.id);
+          if (!proposal || typeof proposal==='string') throw Error(language==='ru'?'Не удалось перестроить озёрный регион.':'The lake region could not be regenerated.');
+          map = proposal;
+        } else {
+          const kingdom = original.kingdoms?.find(item=>item.id===region.kingdomId);
+          const outcome = createEditorRegionCommand().buildRegion({
+            accepted:map,anchorHex:region.anchorHex,action:'regenerate',recoverSea:false,
+            options:{...buildGenerationOptions(),mode:region.generationMode??'classic',regionId:region.id,
+              ...(kingdom?{kingdomId:kingdom.id,kingdomArea:kingdomKeys(kingdom.origin)}:{})}
+          });
+          if (!outcome.success) throw Error(outcome.reason);
+          map = outcome.proposal.map;
+          if (kingdom) map.kingdoms = original.kingdoms;
+        }
+        selection = region.anchorHex;
+      }
+      if (regenerate && region.splitNumber) {
+        map.regions = map.regions.map(item=>item.id===region.id ? {...item,splitNumber:region.splitNumber} : item);
+      }
+      const occupied = actualHexKeys(map);
+      const notes = Object.entries(original.gmNotesByHexKey);
+      const lost = notes.filter(([key])=>!occupied.has(key));
+      map.gmNotesByHexKey = Object.fromEntries(notes.filter(([key])=>occupied.has(key)));
+      if (regenerate && lost.length) throw new NotesLossConflict(lost.map(([key])=>key));
+      map.knave = retainedKnaveCheckpoint(map);
+      map.tags = reconcileTags(original.tags??emptyTags(),map,original,generation.masterSeed,false);
+      map = checkedRiverMap(prepareSourceTransition(original,map,new Map(),{
+        riverIds:new Set(original.rivers.filter(river=>!map.rivers.some(item=>item.id===river.id)).map(river=>river.id))}));
+      validateEditedRiverNetwork(original.rivers,map.rivers,buildManualRiverGeometryContext(map),buildManualRiverGeometryContext(original));
+      const after = {...before,map,selectedHex:selection,generationHistory:[]};
+      assertHexcrawlSaveData(createSaveData(after));
+      if (!regenerate && !window.confirm(language==='ru'
+        ? `Удалить регион №${regionNumber(region)}? Это действие можно отменить.`
+        : `Delete region #${regionNumber(region)}? This action can be undone.`)) return;
+      recordTransaction(before,after);
+      applyDocument(after);
+      setRegionNumberToEdit(undefined);
+    } catch (error) {
+      setEditError(error instanceof Error ? error.message : String(error));
+      setIsSidePanelCollapsed(false);
+    }
+  };
+
   const deleteLastRegion = () => {
+    if (numberedRegion) { editNumberedRegion(numberedRegion, false); return; }
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
     const before = captureDocument();
@@ -11840,6 +11955,7 @@ export function App() {
   };
 
   const regenerateLastRegion = () => {
+    if (numberedRegion) { editNumberedRegion(numberedRegion, true); return; }
     if (mutationBlocked()) return;
     const oldSnapshot = history[history.length - 1];
     if (!oldSnapshot) return;
@@ -13620,6 +13736,7 @@ export function App() {
     }
     if(scene)preparedAutomaticSceneRef.current={map:prepared.map,state:scene};
     applyPreparedDocument(prepared);
+    setRegionNumberToEdit(undefined);
     setEditMode(false);
     setLegacyNotice(legacy);
     setGenerationError(null);
@@ -15901,11 +16018,18 @@ export function App() {
               <div className="control-block controls controls--region-management">
                 <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={resetMap} className="secondary">{t.reset}</button>
                 {hasRegions && <>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !history.length} onClick={regenerateLastRegion} className="secondary">
+                  <label>{language==='ru'?'Номер региона':'Region number'}
+                    <select aria-label={language==='ru'?'Номер региона':'Region number'} value={numberedRegion?.id ?? ''}
+                      onChange={event=>setRegionNumberToEdit(event.target.value ? Number(event.target.value) : undefined)}>
+                      {!!history.length && <option value="">{language==='ru'?'Последний ход':'Last turn'}</option>}
+                      {[...regions].sort((a,b)=>a.id-b.id).map(region=><option key={region.id} value={region.id}>{regionNumber(region)}</option>)}
+                    </select>
+                  </label>
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || (!history.length && !numberedRegion)} onClick={regenerateLastRegion} className="secondary">
                     {t.regenerateRegion}
                   </button>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !history.length} onClick={deleteLastRegion} className="secondary">
-                    {t.deleteLastRegion}
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || (!history.length && !numberedRegion)} onClick={deleteLastRegion} className="secondary">
+                    {numberedRegion ? (language==='ru'?'Удалить регион':'Delete region') : t.deleteLastRegion}
                   </button>
                 </>}
               </div>

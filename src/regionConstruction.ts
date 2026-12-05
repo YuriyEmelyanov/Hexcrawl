@@ -30,6 +30,7 @@ export type CoastalPreference = 'coast' | 'mainland';
 // пустым (undefined), означает "как раньше" — то есть случайный выбор.
 export type GenerationOptions = {
   mode?: GenerationMode;
+  regionId?: number;
   kingdomId?: number;
   kingdomArea?: Set<string>;
   fixedCenter?: AxialHex;
@@ -108,7 +109,7 @@ export function createRegionCommand<Prepared = never>(
     generationProgress.stage = 'tract';
     generationProgress.fallbackReason = reason;
     generationLog.detail('Generation constraint fallback', { reason, anchorHex, attempt: generationProgress.attempt });
-    const regionId = nextRegionId(regions);
+    const regionId = options.regionId ?? nextRegionId(regions);
     const existingSeaKeys = getSeaHexKeysWithout(hexTerrainByKey, [anchorHex]);
     // Если якорь урочища всё ещё числится морем в служебных данных,
     // считаем его будущей сушей уже до расчёта занятых гексов.
@@ -346,7 +347,7 @@ export function createRegionCommand<Prepared = never>(
       const isLastRegionAttempt = attempt === maxRegionAttempts - 1;
       let targetSize = options.targetSize ?? rollRegionTargetSize(rng);
       generationProgress.targetSize = targetSize;
-      const regionId = nextRegionId(regions);
+      const regionId = options.regionId ?? nextRegionId(regions);
       const geometry = prepareRegularRegionGeometry(growth, targetSize, rng, generateConnectedRegionFromAnchor);
       const { regionHexes, finalSize } = geometry;
       if (geometry.kind === 'too_small') {

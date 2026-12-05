@@ -643,3 +643,32 @@ test('Great Lake merges all touching lakes under the lowest number and preserves
   h.render().redoMap();
   assert.deepEqual(read(), deleted);
 });
+
+test('Great Lake can be regenerated and deleted by region number after import', async () => {
+  const source = createGenerationHarness(8);
+  source.render().setGenBiome('great_lake');
+  source.render().setGenSizeCategory('locality');
+  source.render().generateAt({q:0,r:0});
+  const save = source.render().createSaveData();
+  const id = save.map.regions.at(-1).id;
+  const h = createGenerationHarness(1);
+  h.render();
+  h.setWindow({alert:message=>assert.fail(message),confirm:()=>true,matchMedia:()=>({matches:false})});
+  h.injectFunction('readTextFile', async file=>file.text);
+  await h.render().handleImportJson({target:{files:[{text:JSON.stringify(save)}],value:'fixture'}});
+  assert.equal(h.render().history.length, 0);
+  const loaded = savedState(h.render());
+  h.render().setRegionNumberToEdit(id);
+  h.render().regenerateLastRegion();
+  assert.equal(h.render().editError, null);
+  assert.ok(h.render().regions.some(region=>region.id===id));
+  assert.notEqual(savedState(h.render()), loaded);
+  h.render().undoMap();
+  assert.equal(savedState(h.render()), loaded);
+  h.render().setRegionNumberToEdit(id);
+  h.render().deleteLastRegion();
+  assert.equal(h.render().editError, null);
+  assert.ok(!h.render().regions.some(region=>region.id===id));
+  h.render().undoMap();
+  assert.equal(savedState(h.render()), loaded);
+});
