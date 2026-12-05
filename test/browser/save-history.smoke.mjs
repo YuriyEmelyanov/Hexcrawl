@@ -181,6 +181,7 @@ try {
   await page.setViewportSize({width,height:1100});
   const before=await rowGeometry();await ensureEdit();const after=await rowGeometry();
   assert.deepEqual(after,before,'edit/view row spacing must match at '+width);
+  assert.equal(await info.locator('[data-name-reroll]').count(),0,'legacy kingdom owners cannot reroll names through Classic controls');
   await button('Готово').click();
  }
  await ensureEdit();assert.equal(await info.locator('.direct-mode').count(),1);
