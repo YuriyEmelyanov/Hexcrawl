@@ -13,7 +13,7 @@ export async function chooseVttStart(page) {
 export async function clickVttEntry(page, trigger) {
   const creating = /Новая игра|New game/.test(await trigger.textContent());
   const chooser = page.locator('[data-vtt-start-pick]');
-  const activeRoom = page.locator('[data-vtt-position]').filter({hasNotText:'—'});
+  const activeRoom = page.locator('[data-vtt-movement]');
   const error = page.locator('[role="alert"]:visible');
   await trigger.click();
   await (creating ? chooser.or(error) : chooser.or(activeRoom).or(error)).first().waitFor();

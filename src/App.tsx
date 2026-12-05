@@ -1,3 +1,4 @@
+import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
@@ -43,8 +44,9 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {calendarFromDraft, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, VTT_HOURS, type VttCalendar, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
+import {calendarFromDraft, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, VTT_HOURS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
 import {refinedRouteBends} from './refinedRouteBends';
@@ -405,14 +407,14 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {calendar?: VttCalendar; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRoomSnapshot = {calendar?: VttCalendar; weather?: VttWeatherState; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
-function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
-  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar})};
+function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, weather}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
+  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar}), ...(weather && {weather})};
 }
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
@@ -424,6 +426,7 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
     ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
     (value.visibilityMode === undefined || value.visibilityMode === 'current' || value.visibilityMode === 'remembered') &&
     (value.calendar === undefined || Boolean(readVttCalendar(value.calendar))) &&
+    (value.weather === undefined || isVttWeatherState(value.weather)) &&
     Array.isArray(value.history) && value.history.every(key => typeof key === 'string');
 }
 
@@ -12943,13 +12946,13 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar};
+  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
@@ -16073,10 +16076,16 @@ export function App() {
   const openVttFields = selectedVttPoint?.openFields ?? [];
   const shownVttCalendar = readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
   const calendarLabels = VTT_CALENDAR_LABELS[language];
+  const vttWeather = confirmedVtt?.weather;
+  const projectedWeather = playerProjection?.weather;
+  const weatherLabel = language === 'ru' ? 'Погода' : 'Weather';
+  const weatherBusy = !vttReady || vttCommandBusy;
+  const calendarParts = visibleVttCalendarParts(shownVttCalendar);
+  const weatherParts = visibleVttWeatherParts(vttWeather);
+  const weatherOnMap = vttAsPlayer ? projectedWeather : vttWeather?.enabled ? vttWeather.current : undefined;
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
-      <strong>Hexcrawl</strong>
-      {confirmedVtt && <p role="status">{language === 'ru' ? 'Отряд: ' : 'Party: '}<output data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output></p>}
+      {confirmedVtt && <output hidden data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output>}
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
         : (language === 'ru' ? 'Подключение к комнате…' : 'Connecting to room…')}</p>}
@@ -16118,29 +16127,8 @@ export function App() {
         <ul>{vttView.detachedRecords.map((record, index) => <li key={JSON.stringify([record.kind, record.pointIds ?? [record.key, index]])}>
           {typeof record.value === 'string' ? record.value : record.value[language]}</li>)}</ul>
       </details>}
-      {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
-        {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
-      </a>}
-      <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Видимость карты игроков' : 'Player map visibility'}>
-        <button type="button" className="secondary" data-vtt-view-mode="current"
-          aria-pressed={(confirmedVtt?.visibilityMode ?? 'current') === 'current'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'current'}
-          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'current'})}>
-          {language === 'ru' ? 'Сейчас' : 'Now'}
-        </button>
-        <button type="button" className="secondary" data-vtt-view-mode="remembered"
-          aria-pressed={confirmedVtt?.visibilityMode === 'remembered'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'remembered'}
-          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'remembered'})}>
-          {language === 'ru' ? 'Сейчас и ранее' : 'Now and earlier'}
-        </button>
-      </div>
-      <button type="button" className="secondary" data-vtt-player-view aria-pressed={vttAsPlayer}
-        disabled={!vttAsPlayer && !vttReady} onClick={toggleVttPlayerView}>
-        {vttAsPlayer ? (language === 'ru' ? 'Вернуться к виду мастера' : 'Return to master view')
-          : (language === 'ru' ? 'Глазами игроков' : 'Player view')}
-      </button>
-      {vttAsPlayer && !playerProjection && <p role="status">{vttProjectionError || !vttReady
-        ? (language === 'ru' ? 'Вид игроков недоступен.' : 'Player view unavailable.')
-        : (language === 'ru' ? 'Загрузка вида игроков…' : 'Loading player view…')}</p>}
+      {vttReady && !vttAsPlayer && <section className="vtt-panel-section" data-vtt-section="movement">
+        <h3>{language === 'ru' ? 'Перемещение' : 'Movement'}</h3>
       {vttView?.position === null && !vttAsPlayer && <div className="control-block" data-vtt-start>
         {vttStartRequest ? <>
           <p role="status">{vttStartHex
@@ -16149,7 +16137,7 @@ export function App() {
           {vttCalendarDraft && <VttCalendarFields draft={vttCalendarDraft} language={language} disabled={vttCommandBusy}
             error={pendingVttCalendar?.error} onChange={setVttCalendarDraft} />}
           <div className="controls">
-            <button type="button" data-vtt-start-confirm disabled={!vttReady || !vttStartHex || !pendingVttCalendar?.calendar || vttCommandBusy}
+            <button type="button" data-vtt-start-confirm hidden={!vttStartHex} disabled={!vttReady || !vttStartHex || !pendingVttCalendar?.calendar || vttCommandBusy}
               onClick={async () => {
                 const calendar = pendingVttCalendar?.calendar;
                 if (vttStartHex && calendar && await sendVttAction('place-party', {position:vttStartHex, calendar})) clearVttStart();
@@ -16165,20 +16153,20 @@ export function App() {
           setVttStartRequest(true);
         }}>{language === 'ru' ? 'Выбрать стартовый гекс' : 'Choose starting hex'}</button>}
       </div>}
-      <button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
+      {vttParty && <><div className="controls"><button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
         onClick={() => {
           setVttRouteMode(active => !active);
           setVttRelocation(undefined);
           setVttSelectionMode(false);
           clearVttSelection();
-        }}>{language === 'ru' ? 'Перемещение' : 'Movement'}</button>
+        }}>{language === 'ru' ? 'Маршрут' : 'Route'}</button>
       <button type="button" className="secondary" data-vtt-relocate aria-pressed={vttRelocation !== undefined}
         disabled={!vttReady || !vttParty || vttCommandBusy || vttAsPlayer} onClick={() => {
           setVttRelocation(vttRelocation === undefined ? null : undefined);
           setVttRouteMode(false);
           setVttSelectionMode(false);
           clearVttSelection();
-        }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button>
+        }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button></div>
       {vttRelocation !== undefined && <div className="control-block" data-vtt-relocation>
         <p role="status">{vttRelocation
           ? vttRelocation.revision === vttView?.revision
@@ -16186,7 +16174,7 @@ export function App() {
             : (language === 'ru' ? 'Комната изменилась. Выберите гекс заново.' : 'The room changed. Select the hex again.')
           : (language === 'ru' ? 'Выберите гекс на карте.' : 'Select a hex on the map.')}</p>
         <div className="controls">
-          <button type="button" data-vtt-relocate-confirm
+          <button type="button" data-vtt-relocate-confirm hidden={!relocationHex || vttRelocation?.revision !== vttView?.revision}
             disabled={!vttReady || !relocationHex || !vttRelocation || vttRelocation.revision !== vttView?.revision || vttCommandBusy}
             onClick={async () => {
               if (vttRelocation && await sendVttAction('relocate-party', vttRelocation)) setVttRelocation(undefined);
@@ -16195,17 +16183,52 @@ export function App() {
             onClick={() => setVttRelocation(undefined)}>{language === 'ru' ? 'Отмена' : 'Cancel'}</button>
         </div>
       </div>}
-      <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
+      </>}
+      {vttView?.proposal != null && <div className="control-block controls">
+        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null}
+          onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
+        <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
+          onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
+      </div>}
+      {!vttAsPlayer && vttView?.proposal != null && vttWaitingToConfirm && <p role="status">
+        {language === 'ru' ? 'Дождитесь завершения перемещения' : 'Wait for the party to finish moving'}
+      </p>}
+      </section>}
+      {(vttReady || vttAsPlayer) && <details open className="vtt-panel-section" data-vtt-section="visibility">
+        <summary>{language === 'ru' ? 'Видимость' : 'Visibility'}</summary>
+      <div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Видимость карты игроков' : 'Player map visibility'}>
+        <button type="button" className="secondary" data-vtt-view-mode="current"
+          aria-pressed={(confirmedVtt?.visibilityMode ?? 'current') === 'current'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'current'}
+          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'current'})}>
+          {language === 'ru' ? 'Сейчас' : 'Now'}
+        </button>
+        <button type="button" className="secondary" data-vtt-view-mode="remembered"
+          aria-pressed={confirmedVtt?.visibilityMode === 'remembered'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'remembered'}
+          onClick={() => void sendVttAction('set-visibility-mode', {mode: 'remembered'})}>
+          {language === 'ru' ? 'Сейчас и ранее' : 'Now and earlier'}
+        </button>
+      </div>
+      <div className="controls">
+      <button type="button" className="secondary" data-vtt-player-view aria-pressed={vttAsPlayer}
+        disabled={!vttAsPlayer && !vttReady} onClick={toggleVttPlayerView}>
+        {vttAsPlayer ? (language === 'ru' ? 'Вернуться к виду мастера' : 'Return to master view')
+          : (language === 'ru' ? 'Глазами игроков' : 'Player view')}
+      </button>
+      {!vttAsPlayer && <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
         disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
           clearVttStart();
           setVttSelectionMode(active => !active);
           setVttRelocation(undefined);
           setVttRouteMode(false);
           clearVttSelection();
-        }}>{language === 'ru' ? 'Выделить объекты' : 'Select objects'}</button>
+        }}>{language === 'ru' ? 'Выделить объекты' : 'Select objects'}</button>}
+      </div>
+      {vttAsPlayer && !playerProjection && <p role="status">{vttProjectionError || !vttReady
+        ? (language === 'ru' ? 'Вид игроков недоступен.' : 'Player view unavailable.')
+        : (language === 'ru' ? 'Загрузка вида игроков…' : 'Loading player view…')}</p>}
       {vttSelectionMode && <div className="control-block">
         <output data-vtt-selection-count aria-live="polite">{language === 'ru' ? 'Выбрано: ' : 'Selected: '}{vttSelection.length}</output>
-        <div className="controls">
+        {!!vttSelection.length && <div className="controls">
           <button data-vtt-visibility-show disabled={!vttSelection.length || vttCommandBusy}
             onClick={() => void applyVttSelection('show')}>{language === 'ru' ? 'Показать' : 'Show'}</button>
           <button data-vtt-visibility-hide disabled={!vttSelection.length || vttCommandBusy}
@@ -16213,7 +16236,7 @@ export function App() {
           <button disabled={!vttSelection.length || vttCommandBusy}
             onClick={() => void applyVttSelection('auto')}>{language === 'ru' ? 'Авто' : 'Auto'}</button>
           <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
-        </div>
+        </div>}
       </div>}
       {selectedVttPoint?.noteId && selectedVttFields && <section className="control-block" data-vtt-point-fields
         aria-label={language === 'ru' ? 'Карточка точки' : 'Point details'}>
@@ -16239,25 +16262,42 @@ export function App() {
           {language === 'ru' ? 'Открыть все поля' : 'Reveal all fields'}
         </button>}
       </section>}
-      <div className="control-block controls">
-        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null}
-          onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
-        <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
-          onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
-      </div>
-      {!vttAsPlayer && vttView?.proposal != null && vttWaitingToConfirm && <p role="status">
-        {language === 'ru' ? 'Дождитесь завершения перемещения' : 'Wait for the party to finish moving'}
-      </p>}
+      </details>}
+      {vttReady && Boolean(vttParty) && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="widgets">
+        <summary>{language === 'ru' ? 'Виджеты' : 'Widgets'}</summary>
+        <fieldset className="vtt-calendar-settings vtt-widget-settings-row">
+          <legend>{calendarLabels.calendar}</legend>
+          {VTT_CALENDAR_PARTS.map(part => <label key={part}>
+            <input type="checkbox" checked={calendarParts.includes(part)} disabled={vttCommandBusy}
+              onChange={() => void sendVttAction('set-calendar', {calendar:toggleVttCalendarPart(shownVttCalendar, part)})}/>
+            {part === 'date' ? (language === 'ru' ? 'Дата' : 'Date') : calendarLabels[part]}
+          </label>)}
+        </fieldset>
+        <fieldset className="vtt-weather-controls vtt-widget-settings-row">
+          <legend>{weatherLabel}</legend>
+          {VTT_WEATHER_PARTS.map(part => <label key={part}>
+            <input type="checkbox" data-vtt-weather-part={part} checked={weatherParts.includes(part)} disabled={weatherBusy}
+              onChange={() => void sendVttAction('set-weather', {operation:'format', format:toggleVttWeatherPart(vttWeather, part)})}/>
+            {part === 'icon' ? (language === 'ru' ? 'Иконка' : 'Icon') : (language === 'ru' ? 'Текст' : 'Text')}
+          </label>)}
+        </fieldset>
+      </details>}
+      {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
+        <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
+      {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
+        {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
+      </a>}
       {vttReady && vttView && <div className="control-block controls">
         <button type="button" className="secondary" disabled={vttCommandBusy}
           onClick={() => void sendVttAction('rotate-player-link', {expectedPlayerPath: vttView.playerPath})}>
-          {language === 'ru' ? 'Обновить ссылку' : 'Renew link'}
+          {language === 'ru' ? (vttView.playerPath ? 'Обновить ссылку' : 'Открыть доступ') : (vttView.playerPath ? 'Renew link' : 'Open access')}
         </button>
         {vttView.playerPath && <button type="button" className="secondary" disabled={vttCommandBusy}
           onClick={() => void sendVttAction('close-player-access', {expectedPlayerPath: vttView.playerPath})}>
           {language === 'ru' ? 'Закрыть доступ' : 'Close access'}
         </button>}
       </div>}
+      </details>}
     </section>
   );
   return (
@@ -17066,9 +17106,16 @@ export function App() {
 
             </div>
           </div>
-          {vttPlay && confirmedVtt?.position && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar} language={language}
+          {vttPlay && <div className="vtt-map-widgets">
+            {confirmedVtt?.position && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar} language={language}
             disabled={!vttConnected || vttCommandBusy}
             save={vttAsPlayer ? undefined : calendar => sendVttAction('set-calendar', {calendar})}/>}
+            {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
+              <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
+                format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
+                language={language} disabled={weatherBusy}
+                edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
+          </div>}
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
               {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {

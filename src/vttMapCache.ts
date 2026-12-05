@@ -1,4 +1,5 @@
 import type {VttCalendar} from './vttCalendar';
+import type {VttWeatherState} from './vttWeather';
 
 const databaseName = 'hexcrawl-vtt';
 const mapStore = 'master-maps';
@@ -11,7 +12,7 @@ type VttMapEdit = {
   hasReceipt?: true;
   save: unknown;
   before: ConfirmedSnapshot & {position: {q: number; r: number} | null; rotated: boolean; mapMode: string;
-    history: string[]; visibilityMode?: 'current' | 'remembered'; calendar?: VttCalendar};
+    history: string[]; visibilityMode?: 'current' | 'remembered'; calendar?: VttCalendar; weather?: VttWeatherState};
 };
 
 export async function vttDigest(value: string): Promise<string> {

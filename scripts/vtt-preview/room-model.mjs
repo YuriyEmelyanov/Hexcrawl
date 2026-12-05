@@ -3,6 +3,7 @@ import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityK
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {travelStepMs} from './room-playback.mjs';
 import {readVttCalendar} from '../../src/vttCalendar.ts';
+import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
 
 const key = ({q, r}) => `${q},${r}`;
 const pointFields = ['name', 'description'];
@@ -49,6 +50,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   return remember({
     cells, state, authorSave: canonicalMasterMap(save), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {}, save.map?.vttPoiSourceIds ?? {})),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
+    weather:{enabled:true, current:null},
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   });
 }
@@ -288,7 +290,7 @@ export function roomView(room, master, linkOrigin) {
         visibilityFrames: [...travelFrames(room, travel)].map(frame => Object.fromEntries(
           Object.entries(masterVisibility(frame.room)).filter(([k, status]) => status !== visibility[k])))
       })};
-    return {...view, ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
+    return {...view, ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
       playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
@@ -313,7 +315,8 @@ export function roomView(room, master, linkOrigin) {
     });
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
-  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId})};
+  const weather = room.weather?.enabled ? room.weather.current : null;
+  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
 }
 
 // The private editor export contains confirmed gameplay only. The map is
@@ -321,7 +324,7 @@ export function roomView(room, master, linkOrigin) {
 export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
   return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room),
-    visibilityMode:room.visibilityMode ?? 'current', ...(room.calendar && {calendar:room.calendar})};
+    visibilityMode:room.visibilityMode ?? 'current', ...(room.calendar && {calendar:room.calendar}), ...(room.weather && {weather:room.weather})};
 }
 
 // Full backup is opt-in on the authenticated master endpoint. Keep
@@ -496,6 +499,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, mapMemory:recovery.mapMemory,
+    weather:confirmed.weather ?? room.weather,
     visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths), save);
   let map = save.map;
   let detachedMasterRecords = recovery.detachedRecords ?? [];
@@ -517,9 +521,9 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
 }
 
 export function confirmedMasterView(room) {
-  const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode, calendar} = roomView(room, true);
+  const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode, calendar, weather} = roomView(room, true);
   return {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, mapVersion, visibilityMode,
-    ...(calendar && {calendar})};
+    ...(calendar && {calendar}), ...(weather && {weather})};
 }
 
 export const maxRoomActionBytes = 64 * 1024;
@@ -613,7 +617,28 @@ function* travelFrames(room, travel) {
   }
 }
 
+function nextWeather(previous, action) {
+  const current = previous ?? {enabled:false, current:null};
+  if (action.operation === 'enable') {
+    return typeof action.enabled === 'boolean' && action.enabled !== current.enabled
+      ? {...current, enabled:action.enabled} : null;
+  }
+  if (action.operation === 'format') {
+    if (action.format === null) return {...current, enabled:false};
+    return isVttWeatherFormat(action.format) ? {...current, enabled:true, format:action.format} : null;
+  }
+  if (!current.enabled) return null;
+  if (action.operation === 'choose' && isVttWeatherId(action.weather)) return {...current, current:action.weather};
+  if (action.operation === 'roll') return {...current, current:rollVttWeather()};
+  return null;
+}
+
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
+  if (action.kind === 'set-weather') {
+    if (!master || action.revision !== room.state.revision) return null;
+    const weather = nextWeather(room.weather, action);
+    return weather ? {...room, weather, state:nextPlaybackRevision(room.state)} : null;
+  }
   if (action.kind === 'close-player-access' || action.kind === 'rotate-player-link') {
     if (!master || action.expectedPlayerPath !== room.playerPath) return null;
     const playerPath = action.kind === 'rotate-player-link' ? newPlayerPath() : null;
@@ -714,6 +739,7 @@ export function restoreRoom(snapshot, poiPaths) {
       (state.position === null
         ? state.proposal !== null || state.proposedRoute !== undefined || state.confirmedTravel !== undefined
         : !Number.isSafeInteger(state.position?.q) || !Number.isSafeInteger(state.position?.r) || !cells.has(key(state.position))) ||
+      (snapshot.weather !== undefined && !isVttWeatherState(snapshot.weather)) ||
       !Array.isArray(retiredPlayerKeys) || !retiredPlayerKeys.every(key => typeof key === 'string' && /^[0-9a-f]{64}$/.test(key)) ||
       !['classic', 'knave', 'crows', 'mythic'].includes(state.mapMode) || typeof state.rotated !== 'boolean' ||
       !Number.isSafeInteger(state.revision) || state.revision < 0 || (lastEditId !== undefined && !isEditId(lastEditId)) ||
@@ -737,6 +763,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const calendar = readVttCalendar(snapshot.calendar);
   if (snapshot.calendar !== undefined && !calendar) throw new Error('Invalid saved VTT calendar');
   const room = {state, cells, history, notesRoomId, fieldPermissions, ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+    ...(snapshot.weather && {weather:snapshot.weather}),
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,

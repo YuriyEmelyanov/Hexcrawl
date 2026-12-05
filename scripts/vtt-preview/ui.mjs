@@ -1,9 +1,10 @@
-import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS} from '/vtt-calendar.mjs';
+import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
 import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff} from '/vtt-map-cache.mjs';
+import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart} from '/vtt-weather.mjs';
 
 const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
 
@@ -17,6 +18,14 @@ const modeLabels = {
 const get = id => document.getElementById(id);
 const map = get('map');
 const position = get('position');
+const weather = get('weather');
+const weatherControls = get('weather-controls');
+const weatherParts = [...weatherControls.querySelectorAll('[data-vtt-weather-part]')];
+const weatherEditor = get('weather-editor');
+const weatherSummary = get('weather-summary');
+const weatherValue = get('weather-value');
+const weatherRoll = get('weather-roll');
+for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id].ru, id));
 const progress = get('progress');
 const confirm = get('confirm');
 const cancel = get('cancel');
@@ -28,6 +37,11 @@ let relocation;
 let calendarDraft;
 const startCalendar = get('start-calendar');
 const calendarSummary = get('calendar-summary');
+const widgetSettings = get('widget-settings');
+const calendarParts = [...widgetSettings.querySelectorAll('[data-calendar-part]')];
+for (const input of calendarParts) input.addEventListener('change', () => {
+  void action('set-calendar', {calendar:toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart)});
+});
 const calendarError = get('calendar-error');
 const calendarFields = [...startCalendar.querySelectorAll('[data-vtt-calendar-field]')];
 calendarFields.find(field => field.dataset.vttCalendarField === 'time').replaceChildren(
@@ -384,8 +398,34 @@ function draw(next) {
   const calendar = readVttCalendar(next.calendar);
   const compactCalendar = calendar && compactVttCalendar(calendar, 'ru');
   calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
-  calendarSummary.children[1].textContent = compactCalendar?.time ?? '';
+  calendarSummary.children[1].textContent = compactCalendar?.year ?? '';
+  calendarSummary.children[2].textContent = compactCalendar?.time ?? '';
   calendarSummary.hidden = !compactCalendar;
+  widgetSettings.hidden = !master || !next.position;
+  const visibleParts = visibleVttCalendarParts(calendar);
+  for (const input of calendarParts) input.checked = visibleParts.includes(input.dataset.calendarPart);
+  const weatherId = master ? next.weather?.current : next.weather;
+  const format = (master ? next.weather?.format : next.weatherFormat) ?? 'both';
+  const display = master ? weatherSummary : weather;
+  const condition = isVttWeatherId(weatherId) ? VTT_WEATHER[weatherId] : undefined;
+  display.replaceChildren();
+  if (condition && format !== 'text') {
+    const icon = document.createElement('span');
+    icon.className = 'vtt-weather-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = condition.icon;
+    display.append(icon);
+  }
+  if (!condition || format !== 'icon') display.append(condition?.ru ?? 'Погода');
+  display.setAttribute('aria-label', condition?.ru ?? 'Погода');
+  weather.hidden = master || !condition;
+  weatherEditor.hidden = !master || !next.weather?.enabled;
+  weatherControls.hidden = !master;
+  if (master) {
+    const visibleWeather = visibleVttWeatherParts(next.weather);
+    for (const input of weatherParts) input.checked = visibleWeather.includes(input.dataset.vttWeatherPart);
+    weatherValue.value = next.weather?.current ?? '';
+  }
   get('role').textContent = `${role} · ${modeLabels[next.mapMode]} · 5–6 миль`;
   updateProgress();
   if (master) {
@@ -398,6 +438,7 @@ function draw(next) {
     else join.removeAttribute('href');
     cancel.disabled = !connected || next.proposal === null;
     confirm.disabled = cancel.disabled || previousTravelPlaying();
+    cancel.hidden = confirm.hidden = next.proposal == null;
     relocate.disabled = !connected;
     relocate.textContent = next.position ? 'Перенести отряд' : 'Выбрать стартовый гекс';
     confirmRelocation.textContent = next.position ? 'Перенести сюда' : 'Начать здесь';
@@ -602,9 +643,9 @@ async function applyRoomView(next) {
     }
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar} = next;
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, weather} = next;
       const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode,
-        ...(calendar && {calendar})};
+        ...(calendar && {calendar}), ...(weather && {weather})};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;
@@ -633,6 +674,9 @@ function hidePlayerView(message) {
   refreshPersonalNotes();
   position.value = '—';
   calendarSummary.hidden = true;
+  widgetSettings.hidden = true;
+  weather.hidden = true;
+  weatherEditor.hidden = true;
   get('role').textContent = role;
   progress.textContent = message;
   map.replaceChildren();
@@ -645,6 +689,9 @@ function showRevoked() {
 }
 
 function updateProgress() {
+  const widgetSettingsDisabled = !master || !connected || Boolean(pendingActions);
+  for (const input of [...calendarParts, ...weatherParts]) input.disabled = widgetSettingsDisabled;
+  weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
   const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
   const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
   progress.textContent = commandError || (pendingActions ? 'Отправка…'
@@ -731,6 +778,17 @@ movement.addEventListener('click', () => {
   movement.setAttribute('aria-pressed', String(movement.getAttribute('aria-pressed') !== 'true'));
   if (view) draw(view);
 });
+for (const input of weatherParts) input.addEventListener('change', () => {
+  const format = toggleVttWeatherPart(view?.weather, input.dataset.vttWeatherPart);
+  input.checked = visibleVttWeatherParts(view?.weather).includes(input.dataset.vttWeatherPart);
+  void action('set-weather', {operation:'format', format});
+});
+weatherValue.addEventListener('change', () => {
+  const chosen = weatherValue.value;
+  weatherValue.value = view?.weather?.current ?? '';
+  void action('set-weather', {operation:'choose', weather:chosen});
+});
+weatherRoll.addEventListener('click', () => void action('set-weather', {operation:'roll'}));
 
 map.addEventListener('keydown', event => {
   const id = event.target.closest('[data-vtt-note-id]')?.dataset.vttNoteId;

@@ -414,7 +414,7 @@ try {
     const routeGuest = await routeGuestContext.newPage();
     await routeGuest.goto(playerLink);
     await waitPosition(routeGuest, '0,0');
-    await master.getByRole('button', {name: /^(Перемещение|Movement)$/}).click();
+    await master.getByRole('button', {name: /^(Маршрут|Route)$/}).click();
     assert.equal(await master.locator('[data-vtt-direction]').count(), 0);
     assert.ok(await master.locator('[data-vtt-next-hex="0,1"]').count());
     const playerRoutes = [player, routeGuest].map(page => page.locator('polyline[data-proposal]'));

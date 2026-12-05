@@ -223,7 +223,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     for (const page of pages) {
       const widget = page.locator('[data-vtt-calendar]');
       const compact = compactVttCalendar(calendar, await page.locator('html').getAttribute('lang') === 'en' ? 'en' : 'ru');
-      assert.equal(await widget.locator('span').textContent(), compact.date);
+      assert.equal(await widget.locator('span').first().textContent(), compact.date);
       assert.equal(await widget.locator('strong').textContent(), compact.time);
     }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);

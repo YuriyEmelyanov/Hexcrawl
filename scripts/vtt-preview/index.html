@@ -11,39 +11,12 @@
   <aside class="side-panel" aria-label="Управление картой">
     <div class="map-toolbar">
     <div class="control-block vtt-game-controls">
-    <h1>Гекскроул</h1>
-    <p id="role">5–6 миль</p>
-    <p>Позиция <output id="position">—</output></p>
+    <p id="role" hidden>5–6 миль</p>
+    <output id="position" hidden>—</output>
     <p id="progress" role="status">Подключение…</p>
     <p id="resume-notice" role="status" hidden>Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.</p>
     <p id="save-warning" role="status" hidden>Не удалось сохранить положение в браузере.</p>
-    <div id="share-controls" hidden>
-      <a id="join" hidden>Ссылка игроков</a>
-      <p id="access-closed" hidden>Доступ игроков закрыт</p>
-      <div>
-        <button id="rotate-link" type="button">Сменить ссылку</button>
-        <button id="close-access" type="button">Закрыть доступ</button>
-      </div>
-    </div>
-    <section id="point-card" aria-label="Карточка точки" hidden>
-      <strong id="point-title"></strong>
-      <p id="point-description" hidden></p>
-      <label for="personal-note">Личная заметка</label>
-      <textarea id="personal-note" rows="3" maxlength="4000"></textarea>
-      <button class="secondary" id="delete-note" type="button" hidden>Удалить заметку</button>
-      <p id="note-status" role="status" hidden>Не удалось сохранить заметку в браузере.</p>
-    </section>
-    <details id="personal-notes" hidden>
-      <summary>Мои заметки</summary>
-      <ul id="note-list"></ul>
-    </details>
-    <details id="player-archive-actions" hidden>
-      <summary>Карта игрока</summary>
-      <button id="export-player-archive" class="secondary" type="button" disabled>Выгрузить JSON</button>
-      <label for="import-player-archive">Открыть JSON игрока</label>
-      <input id="import-player-archive" type="file" accept="application/json,.json">
-      <p id="player-archive-message" role="status" hidden></p>
-    </details>
+    <section class="vtt-panel-section"><h3>Перемещение</h3>
     <button id="movement" type="button" aria-pressed="false" disabled>Перемещение</button>
     <div id="master-controls" hidden>
       <button id="confirm" disabled>Подтвердить ход</button>
@@ -70,13 +43,66 @@
         <button id="cancel-relocation" class="secondary" type="button">Отмена</button>
       </div>
     </div>
+    </section>
+    <section id="point-card" aria-label="Карточка точки" hidden>
+      <strong id="point-title"></strong>
+      <p id="point-description" hidden></p>
+      <label for="personal-note">Личная заметка</label>
+      <textarea id="personal-note" rows="3" maxlength="4000"></textarea>
+      <button class="secondary" id="delete-note" type="button" hidden>Удалить заметку</button>
+      <p id="note-status" role="status" hidden>Не удалось сохранить заметку в браузере.</p>
+    </section>
+    <details id="personal-notes" hidden>
+      <summary>Мои заметки</summary>
+      <ul id="note-list"></ul>
+    </details>
+    <details id="player-archive-actions" hidden>
+      <summary>Карта игрока</summary>
+      <button id="export-player-archive" class="secondary" type="button" disabled>Выгрузить JSON</button>
+      <label for="import-player-archive">Открыть JSON игрока</label>
+      <input id="import-player-archive" type="file" accept="application/json,.json">
+      <p id="player-archive-message" role="status" hidden></p>
+    </details>
+    <details open id="widget-settings" class="vtt-panel-section" hidden>
+      <summary>Виджеты</summary>
+      <fieldset class="vtt-calendar-settings vtt-widget-settings-row">
+        <legend>Дата и время</legend>
+        <label><input type="checkbox" data-calendar-part="date"> Дата</label>
+        <label><input type="checkbox" data-calendar-part="year"> Год</label>
+        <label><input type="checkbox" data-calendar-part="time"> Время</label>
+      </fieldset>
+    <fieldset id="weather-controls" class="vtt-weather-controls vtt-widget-settings-row" hidden>
+      <legend>Погода</legend>
+      <label><input type="checkbox" data-vtt-weather-part="icon" disabled> Иконка</label>
+      <label><input type="checkbox" data-vtt-weather-part="text" disabled> Текст</label>
+    </fieldset>
+    </details>
+    <details open id="share-controls" class="vtt-panel-section" hidden>
+      <summary>Доступ игроков</summary>
+      <a id="join" hidden>Ссылка игроков</a>
+      <p id="access-closed" hidden>Доступ игроков закрыт</p>
+      <div class="controls">
+        <button id="rotate-link" type="button">Сменить ссылку</button>
+        <button id="close-access" type="button">Закрыть доступ</button>
+      </div>
+    </details>
     </div>
     </div>
   </aside>
   <div class="map-viewport">
     <svg id="map" tabindex="0" role="img" aria-label="Карта гекскроула"></svg>
   </div>
-  <div id="calendar-summary" class="vtt-calendar-widget" data-vtt-calendar role="status" hidden><span></span><strong></strong></div>
+  <div class="vtt-map-widgets">
+    <div id="calendar-summary" class="vtt-calendar-widget" data-vtt-calendar role="status" hidden><span></span><span data-calendar-year></span><strong></strong></div>
+    <div class="vtt-weather-widget" id="weather" data-vtt-weather role="status" hidden></div>
+    <details class="vtt-weather-control" id="weather-editor" hidden>
+      <summary class="vtt-weather-widget" id="weather-summary"></summary>
+      <div id="weather-actions" class="vtt-weather-actions vtt-widget-popover">
+        <select id="weather-value" aria-label="Выбрать погоду" disabled><option value="" disabled>Выбрать погоду</option></select>
+        <button id="weather-roll" type="button" class="secondary" disabled>Бросить</button>
+      </div>
+    </details>
+  </div>
   </section>
 </main>
 </div>
