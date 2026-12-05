@@ -15,6 +15,11 @@ export type WaterGeometryChoice=
   |{type:'region';key:string;hexKeys:string[];value?:number;allowed:number[]}
   |{type:'split';key:string;lakeId:number;value:string;allowed:string[]}
   |{type:'merge';key:string;lakeIds:number[];value?:number;allowed:number[]};
+export type LakeMergeChoice=Extract<WaterGeometryChoice,{type:'merge'}>;
+export function prepareLakeMerge(key:string,ids:number[],explicit?:number):LakeMergeChoice {
+  if(explicit!==undefined&&!ids.includes(explicit))fail('merge_choice',key);
+  return {type:'merge',key,lakeIds:ids,value:explicit,allowed:ids};
+}
 export class WaterEditError extends Error{
   readonly code:string;readonly details:string[];
   constructor(code:string,...details:string[]){super([code,...details].join(':'));this.name='WaterEditError';this.code=code;this.details=details;}
@@ -101,8 +106,8 @@ export function prepareWaterGeometry<T extends WaterRegion>(doc:{regions:T[];hex
   for(const component of active){
     const key=component[0],ids=[...new Set(component.map(k=>doc.hexTerrainByKey.get(k)?.lakeId).filter((id):id is number=>id!==undefined&&keep.get(id)===key))].sort((a,b)=>a-b);
     let id:number;
-    if(ids.length>1){const explicit=edit.mergeKeep?.[key];if(explicit!==undefined&&!ids.includes(explicit))fail('merge_choice',key);
-      const choice:WaterGeometryChoice={type:'merge',key,lakeIds:ids,value:explicit,allowed:ids};choices.push(choice);if(explicit===undefined)unresolved.push(choice);id=explicit??ids[0];
+    if(ids.length>1){const choice=prepareLakeMerge(key,ids,edit.mergeKeep?.[key]);
+      choices.push(choice);if(choice.value===undefined)unresolved.push(choice);id=choice.value??ids[0];
     }else if(ids.length)id=ids[0];else{if(nextLakeId>=Number.MAX_SAFE_INTEGER)fail('lake_overflow');id=nextLakeId++;newLakeIds.push(id);}
     for(const cell of component){if(!owners.has(cell))fail('lake_region',cell);const old=terrain.get(cell);if(old?.terrainOverride!=='lake'||old.lakeId!==id){terrain.set(cell,{terrainOverride:'lake',lakeId:id});changes.add(cell);}}
   }
