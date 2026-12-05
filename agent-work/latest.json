@@ -26,7 +26,7 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261205T100231Z-programmer-HX-BL-068",
+  "run_id": "20261205T135646Z-programmer-HX-BL-068",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
   "status": "changes_requested",
@@ -40,13 +40,13 @@
   "unverified_weight": null,
   "last_completed_task": "HX-BL-056",
   "operational_state_write": {
-    "at": "2026-12-05T13:32:50Z",
+    "at": "2026-12-05T14:10:26Z",
     "backlog_updated": true,
     "claim_completed": true,
     "execution_lock_released": true,
-    "result_ref": "agent-work/results/20261205T132933Z-business_analyst-HX-BL-068.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T132933Z-business_analyst-HX-BL-068/jarnvatn-merge-analysis.json",
-    "handoff_ref": "agent-work/handoffs/20261205T132933Z-business_analyst-HX-BL-068-programmer.json",
+    "result_ref": "agent-work/results/20261205T135646Z-programmer-HX-BL-068.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T135646Z-programmer-HX-BL-068/jarnvatn-one-click.json",
+    "handoff_ref": "agent-work/handoffs/20261205T135646Z-programmer-HX-BL-068-reviewer.json",
     "latest_written_last": true
   },
   "budget_status": "owner_waived_usage_gate",
@@ -55,14 +55,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "business_analyst",
-  "next_role": "owner",
-  "current_task_id": "HX-BL-072",
+  "current_role": "programmer",
+  "next_role": "reviewer",
+  "current_task_id": "HX-BL-068",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
   "result_path": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Личная приёмка PR №532 bc74fb1 на приватном стенде. Проверить сухой гекс (3,-5), проложенное рядом озеро и сохранность рек. После решения владельца оформить отдельный выпуск. Следующий пакет стенда — PR №534.",
+  "next_step": "Независимо проверить точный PR №532 9660a8d: карту владельца −4/3, обычную генерацию, предыдущие контроли и интеграцию с main. Для личной приёмки передать только точную сборку приватного стенда после успешного Check.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -153,22 +153,22 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "Резерв: охватить полной проверкой автономную команду Classic",
+  "last_completed_stage": "implement_jarnvatn_merged_lake",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "33200307dc420073663916f02db59dd684916fb8",
   "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-05T13:29:25Z",
+      "checked_at": "2026-12-05T13:56:35Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "checked_at": "2026-12-05T13:32:50Z",
+      "checked_at": "2026-12-05T14:10:26Z",
       "is_enabled": true,
       "status": "checked"
-    }
+    },
+    "restored": false
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_accepted_exact_sha",
@@ -24755,8 +24755,8 @@
     "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T121945Z-programmer-HX-BL-068/private-stand.json",
     "condition": "awaiting_owner_private_acceptance"
   },
-  "current_head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
-  "current_task_head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+  "current_head_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
+  "current_task_head_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
   "next_stage_time_gate": null,
   "team_last_stage": {
     "task_id": "HX-BL-068",
@@ -24810,10 +24810,11 @@
   "last_review_result_ref": "agent-work/results/20261205T131528Z-reviewer-HX-BL-068.json",
   "current_roster_stage": {
     "task_id": "HX-BL-068",
-    "role": "business_analyst",
-    "result_ref": "agent-work/results/20261205T132933Z-business_analyst-HX-BL-068.json",
-    "handoff_ref": "agent-work/handoffs/20261205T132933Z-business_analyst-HX-BL-068-programmer.json",
-    "next_step": "PR №532: реализовать озёрный ход −4/3 по GL-F3-AC12. На исходной карте сформировать сухую кромку, провести Brindleburn в Jarnvatn и из него с сохранением прежнего русла, затем объединить новую воду с Jarnvatn №6 одной транзакцией. Повторить обычную генерацию и контроль пресного слияния без изменений. Передать новый SHA проверяющему."
+    "role": "programmer",
+    "head_sha": "9660a8d954073eb3b464d5698a5590c75bcc73d8",
+    "result_ref": "agent-work/results/20261205T135646Z-programmer-HX-BL-068.json",
+    "handoff_ref": "agent-work/handoffs/20261205T135646Z-programmer-HX-BL-068-reviewer.json",
+    "next_step": "Независимо проверить точный PR №532 9660a8d: карту владельца −4/3, обычную генерацию, предыдущие контроли и интеграцию с main. Для личной приёмки передать только точную сборку приватного стенда после успешного Check."
   },
   "last_analyst_reserve": {
     "task_id": "HX-BL-079",
