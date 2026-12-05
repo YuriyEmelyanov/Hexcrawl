@@ -16,6 +16,7 @@ import {
 import { chooseRegionCenter, getRegionSizeCategory, regionCenterCandidates } from './regionFootprint';
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress } from './regionTrials';
+import { createClassicRegionCommand } from './classicRegionCommand';
 import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionConstructionProposal } from './regionConstruction';
 import { createClassicRegionRules } from './classicRegionRules';
 import { actualHexKeys, assignWaterPoiLayer, getRegionByHexKey, missingNoteHexKeys,
@@ -454,8 +455,8 @@ const SVG_EXPORT_STYLES = `
   .hex { stroke:#617187; stroke-width:1; }
   .hex.center { stroke:#707f96; }
   .hex.candidate { fill:#4f5f72; stroke:#7f8ea3; cursor:pointer; stroke-dasharray:2 2; }
-  .hex.click-prompt { stroke:#f7dc6f; stroke-width:2; }
   .click-prompt-label { fill:#fff7bf; stroke:#0c1423; stroke-width:3px; paint-order:stroke; font-size:12px; font-weight:800; pointer-events:none; }
+  .hex.start-candidate { stroke:#f7dc6f; stroke-width:2; }
   .hex-label { fill:#f4f8ff; font-size:11px; pointer-events:none; }
   .hex-coordinate-label { fill:#253247; font-size:7px; font-weight:700; letter-spacing:.02em; pointer-events:none; user-select:none; }
   .rivers-layer, .roads-layer, .river-debug-layer { pointer-events:none; }
@@ -575,10 +576,9 @@ const BIOMES: Record<BiomeId, Biome> = {
 const FALLBACK_BIOME_ID: BiomeId = 'plain_deciduous_forest';
 const FALLBACK_SETTLED_BIOME_ID: BiomeId = 'open_plains';
 const FALLBACK_WILD_BIOME_ID: BiomeId = 'plain_deciduous_forest';
+const CLICK_PROMPT_INTERVAL_MS = 5000;
 const START_PROMPT_HEX_SCALE = 1.45;
 const START_PROMPT_HEX_PADDING = HEX_SIZE * (START_PROMPT_HEX_SCALE - 1);
-const CLICK_PROMPT_INTERVAL_MS = 5000;
-const CLICK_PROMPT_LABEL = 'Click Me!';
 const HEX_EDGE_DIRECTIONS: AxialHex[] = [
   { q: 1, r: 0 },
   { q: 0, r: 1 },
@@ -2143,6 +2143,21 @@ function prepareRiverMapEdit(map:MapSnapshot,edit:RiverEdit,options:RiverEditOpt
 
 type WaterEditOptions=SeaChoices&{acceptedLosses?:string[];featureEdits?:FeatureEdit[];crossingKinds?:Record<string,RiverCrossingKind>};
 type WaterLoss={id:string;type:'lake'|'poi'|'name'|'tag'|'waterPoi'|'crossing'|'obstacle'|'knave'|'discovery';key:string;value:unknown};
+function prepareWaterIdentityLosses(map:MapSnapshot,removedLakeIds:number[],removedPoi:ReadonlySet<string>=new Set()){
+  const losses:WaterLoss[]=[];
+  const removedOwners=new Set([...removedLakeIds.map(id=>`lake:${id}`),...removedPoi]);
+  for(const id of removedLakeIds)losses.push({id:`lake:${id}`,type:'lake',key:`lake:${id}`,value:id});
+  const oldNames=map.toponyms,removedNames=new Set([...removedLakeIds.map(id=>`lake:${id}`),...Array.from(removedPoi,key=>`settlement:${key.slice(4)}`)]);
+  const retainedNames=Object.fromEntries(Object.entries(oldNames).filter(([key])=>!removedNames.has(key)));
+  for(const [key,name]of Object.entries(oldNames))if(removedNames.has(key))losses.push({id:`name:${key}`,type:'name',key,value:name});
+  // No global MB reconciliation: preserved owners keep exact dice and counters.
+  const oldTags=map.tags??emptyTags(),instances=oldTags.instances.filter(i=>!removedOwners.has(ownerKey(i.owner)));
+  const removedTags=oldTags.instances.filter(i=>removedOwners.has(ownerKey(i.owner)));
+  for(const tag of removedTags)losses.push({id:`tag:${tagKey(tag.owner,tag.definitionId)}`,type:'tag',key:ownerKey(tag.owner),value:tag});
+  const prefixes=removedTags.map(i=>tagKey(i.owner,i.definitionId)+'|');
+  const tags=removedTags.length?{...oldTags,instances,rollCounters:Object.fromEntries(Object.entries(oldTags.rollCounters).filter(([key])=>!prefixes.some(p=>key.startsWith(p))))}:oldTags;
+  return {losses,retainedNames,tags};
+}
 /** Full E6 detached preparation. Staged preview answers never reach a setter. */
 function prepareWaterMapEdit(map:MapSnapshot,edit:WaterEdit,options:WaterEditOptions={}){
   const geometry=prepareWaterGeometry(map,edit);
@@ -2237,20 +2252,12 @@ function prepareWaterMapEdit(map:MapSnapshot,edit:WaterEdit,options:WaterEditOpt
   const unresolvedFeatures=invalid.filter(e=>!options.featureEdits?.some(v=>same(e,v)&&v.state!=='on'));
   const riverFeatures=resolveRiverFeatureEdits(map.riverFeatures,[...unresolvedFeatures.map(e=>({...e,state:'auto' as const})),...options.featureEdits??[]],rivers,eligibility);
   candidate={...candidate,crossings,riverFeatures};
-  const removedOwners=new Set([...geometry.removedLakeIds.map(id=>`lake:${id}`),...removedPoi]);
-  for(const id of geometry.removedLakeIds)losses.push({id:`lake:${id}`,type:'lake',key:`lake:${id}`,value:id});
-  const oldNames=map.toponyms,removedNames=new Set([...geometry.removedLakeIds.map(id=>`lake:${id}`),...Array.from(removedPoi,key=>`settlement:${key.slice(4)}`)]);
-  const retainedNames=Object.fromEntries(Object.entries(oldNames).filter(([key])=>!removedNames.has(key)));
+  const identity=prepareWaterIdentityLosses(map,geometry.removedLakeIds,removedPoi);
+  losses.push(...identity.losses);
+  const {retainedNames,tags}=identity;
   const newEntities=getToponymEntities(candidate.regions,rivers,candidate.hexTerrainByKey).filter(e=>!retainedNames[e.key]);
   const names=newEntities.length?synchronizeToponyms(retainedNames,[...Object.entries(retainedNames).map(([key,t])=>({key,kind:t.kind})),...newEntities],map.toponymSeed):retainedNames;
   for(const [key,name]of Object.entries(retainedNames))if(JSON.stringify(names[key])!==JSON.stringify(name))throw new WaterEditError('name_conflict',key);
-  for(const [key,name]of Object.entries(oldNames))if(removedNames.has(key))losses.push({id:`name:${key}`,type:'name',key,value:name});
-  // No global MB reconciliation: preserved owners keep exact dice and counters.
-  const oldTags=map.tags??emptyTags(),instances=oldTags.instances.filter(i=>!removedOwners.has(ownerKey(i.owner)));
-  const removedTags=oldTags.instances.filter(i=>removedOwners.has(ownerKey(i.owner)));
-  for(const tag of removedTags)losses.push({id:`tag:${tagKey(tag.owner,tag.definitionId)}`,type:'tag',key:ownerKey(tag.owner),value:tag});
-  const prefixes=removedTags.map(i=>tagKey(i.owner,i.definitionId)+'|');
-  const tags=removedTags.length?{...oldTags,instances,rollCounters:Object.fromEntries(Object.entries(oldTags.rollCounters).filter(([key])=>!prefixes.some(p=>key.startsWith(p))))}:oldTags;
   validateTags(tags,new Set(tagOwners(candidate).keys()),mythicDefinitions);
   const sea=prepareSeaIdentity(map,candidate.hexTerrainByKey,options);
   candidate={...candidate,seas:sea.seas,nextSeaId:sea.nextSeaId};
@@ -2610,14 +2617,7 @@ function classifySeaFrontier(
 const CLASSIC_WATER_SEED_CHANCE = 0.02;
 const LAKE_EXPANSION_CHANCE = 0.10;
 
-function rollCoastalIslandShapes(
-  water: ReadonlySet<string>,
-  marineAnchor: AxialHex,
-  oldLand: ReadonlySet<string>,
-  rng: RandomStreams
-): AxialHex[][] {
-  const anchorKey = hexKey(marineAnchor);
-  const eligible = [...water].filter(key => key !== anchorKey && !hasDrySideNeighbor(parseHexKey(key), oldLand));
+function rollIslandGroups(eligible: readonly string[], rng: RandomStreams): string[][] {
   const firstPass = new Set<string>();
   for (const key of eligible) {
     if (rng.geography() < CLASSIC_WATER_SEED_CHANCE) firstPass.add(key);
@@ -2649,12 +2649,23 @@ function rollCoastalIslandShapes(
     groups.push(group);
   }
 
+  return groups;
+}
+
+function rollCoastalIslandShapes(
+  water: ReadonlySet<string>,
+  marineAnchor: AxialHex,
+  oldLand: ReadonlySet<string>,
+  rng: RandomStreams
+): AxialHex[][] {
+  const anchorKey = hexKey(marineAnchor);
+  const eligible = [...water].filter(key => key !== anchorKey && !hasDrySideNeighbor(parseHexKey(key), oldLand));
   // An island is optional, but the sea created by this turn is not. Keep the
   // anchor water and reject only a rolled group whose conversion would split
   // the accepted water. Earlier accepted groups remain part of this check.
   const sea = new Set(water);
   const accepted: AxialHex[][] = [];
-  for (const group of groups) {
+  for (const group of rollIslandGroups(eligible, rng)) {
     const nextSea = new Set(sea);
     group.forEach(key => nextSea.delete(key));
     if (!nextSea.has(anchorKey) || getConnectedSeaComponent([anchorKey], nextSea).size !== nextSea.size) continue;
@@ -2664,15 +2675,47 @@ function rollCoastalIslandShapes(
   return accepted;
 }
 
+function fitLakeWaterBudget(
+  basin: Iterable<string>, island: readonly AxialHex[], anchorKey: string, target: number,
+  preserve: (key: string) => boolean = () => false
+): string[] | null {
+  const dry = new Set(island.map(hexKey));
+  const water = new Set([...basin].filter(key => !dry.has(key)));
+  if (water.size < target || getConnectedSeaComponent([anchorKey], water).size !== water.size) return null;
+  const shore = new Set(island.flatMap(hex => getHexNeighbors(hex).map(hexKey)).filter(key => water.has(key)));
+  const candidates = [...water].reverse();
+  while (water.size > target) {
+    let removed = false;
+    for (const key of candidates) {
+      if (!water.has(key) || key === anchorKey || shore.has(key) || preserve(key)) continue;
+      const openSide = getHexNeighbors(parseHexKey(key)).some(hex => {
+        const neighbor = hexKey(hex);
+        return !water.has(neighbor) && !dry.has(neighbor);
+      });
+      if (!openSide) continue;
+      water.delete(key);
+      if (getConnectedSeaComponent([anchorKey], water).size === water.size) {
+        removed = true;
+        break;
+      }
+      water.add(key);
+    }
+    if (!removed) return null;
+  }
+  return [...water];
+}
+
 function prepareClassicIsland(
   before: MapSnapshot,
   ocean: Map<string, HexTerrainData>,
   hexes: AxialHex[],
-  generation: GenerationState
+  generation: GenerationState,
+  waterKind: 'sea' | 'lake' = 'sea', reservedRegionId?: number
 ) {
   if (!hexes.length) return null;
   const rng = streamsFor(generation);
-  const id = nextRegionId(before.regions);
+  const nextId = nextRegionId(before.regions);
+  const id = nextId === reservedRegionId ? nextId + 1 : nextId;
   const biomeLandType = chooseCoastalAwareLandType(true, rng);
   const biomeId = chooseBiomeId(biomeLandType, [], id, undefined, rng).biomeId;
   if (!biomeId) return null;
@@ -2680,21 +2723,21 @@ function prepareClassicIsland(
   const centerHex = chooseRegionCenter(hexes, rng);
   const size = getRegionSizeCategory(hexes.length);
   const islandKeys = new Set(hexes.map(hexKey));
-  const oceanAroundIsland = new Map<string, HexTerrainData>();
+  const surroundingWater = new Map<string, HexTerrainData>();
   for (const hex of hexes) {
     for (const neighbor of getHexNeighbors(hex)) {
       const key = hexKey(neighbor), terrain = ocean.get(key);
-      if (!islandKeys.has(key) && terrain?.terrainOverride === 'sea') oceanAroundIsland.set(key, terrain);
+      if (!islandKeys.has(key) && terrain?.terrainOverride === waterKind) surroundingWater.set(key, terrain);
     }
   }
   const lakePlan = assignLakesForRegion(hexes, centerHex, before.nextLakeId, biomeId, rng);
   const touchesExistingWater = (key: string) => getHexNeighbors(parseHexKey(key)).some(neighbor => {
     const neighborKey = hexKey(neighbor);
-    return oceanAroundIsland.has(neighborKey) || before.hexTerrainByKey.get(neighborKey)?.terrainOverride === 'lake';
+    return surroundingWater.has(neighborKey) || before.hexTerrainByKey.get(neighborKey)?.terrainOverride === 'lake';
   });
   const lakeIdsAtShore = new Set([...lakePlan.lakesByHex]
     .filter(([key]) => touchesExistingWater(key)).map(([, terrain]) => terrain.lakeId));
-  const localTerrain = new Map([...oceanAroundIsland, ...[...lakePlan.lakesByHex].filter(([, terrain]) => !lakeIdsAtShore.has(terrain.lakeId))]);
+  const localTerrain = new Map([...surroundingWater, ...[...lakePlan.lakesByHex].filter(([, terrain]) => !lakeIdsAtShore.has(terrain.lakeId))]);
   const region: Region = {
     id, hexes, centerHex, anchorHex: hexes[0], targetSize: hexes.length, finalSize: hexes.length,
     ...size, generationMode: 'classic', isCoastal: true, biomeLandType, biomeId,
@@ -2708,7 +2751,10 @@ function prepareClassicIsland(
   // An island has no inherited junctions, inland roads or pending river ends.
   const occupied = new Set([...actualHexKeys(before), ...ocean.keys()]);
   const candidates = getCandidateHexes(hexes, occupied);
-  const generated = generateRiverForRegion(region, [region], [], candidates, localTerrain, rng);
+  // The fallback lake near a Classic center must fit inland. A hex at
+  // the edge of a freshwater island already borders the enclosing lake.
+  const canPlaceCentralLake = waterKind === 'lake' ? (hex: AxialHex) => !touchesExistingWater(hexKey(hex)) : undefined;
+  const generated = generateRiverForRegion(region, [region], [], candidates, localTerrain, rng, canPlaceCentralLake);
   if (!generated.success) return null;
   const seaKeys = getSeaHexKeys(localTerrain);
   const trimmed = trimRiverSourcesOffExistingSea(generated.rivers, [], getSeaVertexKeysFromSeaKeys(seaKeys));
@@ -2720,7 +2766,12 @@ function prepareClassicIsland(
   const lakeIds = new Map<number, number>();
   let nextLakeId = before.nextLakeId;
   for (const [key, terrain] of completed.terrain) {
-    if (terrain.terrainOverride === 'sea' && !oceanAroundIsland.has(key)) return null;
+    const surrounding = surroundingWater.get(key);
+    if (surrounding) {
+      if (terrain.terrainOverride !== surrounding.terrainOverride || terrain.lakeId !== surrounding.lakeId) return null;
+      continue;
+    }
+    if (terrain.terrainOverride === 'sea') return null;
     if (terrain.terrainOverride !== 'lake') continue;
     if (!islandKeys.has(key) || touchesExistingWater(key) || terrain.lakeId === undefined) return null;
     if (!lakeIds.has(terrain.lakeId)) lakeIds.set(terrain.lakeId, nextLakeId++);
@@ -2755,6 +2806,582 @@ function prepareClassicIsland(
     nextRiverId: islandRivers.nextRiverId, nextLakeId, nextRoadId: roadPlan.nextRoadId,
     toponyms: synchronizeToponyms(before.toponyms, getToponymEntities(regions, rivers, hexTerrainByKey), before.toponymSeed)
   };
+}
+
+const GREAT_LAKE_SIZE_CATEGORIES = [
+  ['locality', 136], ['small_region', 62], ['region', 20],
+  ['large_region', 12], ['land', 10], ['vast_land', 4]
+] as const;
+
+function rollGreatLakeWaterSize(
+  category: 'auto' | Exclude<Region['sizeCategory'], 'tract'>, rng: RandomStreams, reserveCategoryRoll = false
+) {
+  if (category !== 'auto' && !reserveCategoryRoll) return rollRegionSizeInCategory(category, rng);
+  let roll = randomInt(1, 244, rng);
+  if (category !== 'auto') return rollRegionSizeInCategory(category, rng);
+  for (const [size, weight] of GREAT_LAKE_SIZE_CATEGORIES) {
+    roll -= weight;
+    if (roll <= 0) return rollRegionSizeInCategory(size, rng);
+  }
+  throw new Error('Invalid Great Lake size distribution');
+}
+
+type LakeShoreMap = Pick<MapSnapshot, 'regions' | 'hexTerrainByKey' | 'roads' | 'crossings' | 'obstacles' | 'rivers' | 'riverFeatures' | 'nextRiverId'>;
+
+function greatLakeFootprintId(region: Region, terrain: Map<string, HexTerrainData>): number | undefined {
+  if (region.generationMode !== 'classic' || !region.suppressCentralPoi || !region.hexes.length) return;
+  const lakeId = terrain.get(hexKey(region.centerHex))?.lakeId;
+  if (lakeId !== undefined && region.hexes.every(hex => {
+    const cell = terrain.get(hexKey(hex));
+    return cell?.terrainOverride === 'lake' && cell.lakeId === lakeId;
+  })) return lakeId;
+}
+
+function greatLakeIds(regions: Region[], terrain: Map<string, HexTerrainData>) {
+  return new Set(regions.map(region => greatLakeFootprintId(region, terrain)).filter((id): id is number => id !== undefined));
+}
+
+function stopNewRiversAtGreatLakes(rivers: River[], previous: River[], regions: Region[], terrain: Map<string, HexTerrainData>) {
+  const basins = greatLakeIds(regions, terrain);
+  if (!basins.size) return rivers;
+  const shoreVertices = new Set(getLakesForRegions(regions, terrain).filter(lake => basins.has(lake.lakeId))
+    .flatMap(lake => lake.vertices.map(vertex => vertex.key)));
+  const acceptedIds = new Set(previous.map(river => river.id));
+
+  return rivers.flatMap(river => {
+    if (acceptedIds.has(river.id) || river.deltaParentRiverId !== undefined) return [river];
+    const firstContact = river.vertexPath.findIndex(vertex => shoreVertices.has(vertex.key));
+    if (firstContact === -1 || firstContact === river.vertexPath.length - 1) return [river];
+    if (firstContact === 0) return [];
+    // The basin ends this new tributary. A separate outlet must have a
+    // verified downstream receiver and is proposed from the dry bank.
+    const path = river.vertexPath.slice(0, firstContact + 1);
+    const sectors = createInitialRiverSectors(river.id, path, getRiverDownstreamFullness(river), {endReason:'lake'}, river.regionId);
+    // Original control points may refer to the discarded segment beyond the lake.
+    const { controlPoints: discarded, ...retained } = river;
+    return [{...retained, vertexPath:path, sectors}];
+  });
+}
+
+function connectGreatLakeShore(map: LakeShoreMap, bank: Region, lakeId: number): Pick<LakeShoreMap, 'rivers' | 'nextRiverId'> {
+  const untouched = {rivers:map.rivers, nextRiverId:map.nextRiverId};
+  const terrain = map.hexTerrainByKey;
+  const dry = bank.hexes.filter(hex => !terrain.get(hexKey(hex))?.terrainOverride);
+  if (!dry.some(hex => getHexNeighbors(hex).some(neighbor => terrain.get(hexKey(neighbor))?.lakeId === lakeId))) return untouched;
+  const physical = buildManualRiverGeometryContext(map);
+  const {geometry} = physical;
+  const lake = `lake:${lakeId}`;
+  const lakeHeights = new Map<string, number>();
+  for (const region of map.regions) {
+    for (const hex of region.hexes) {
+      const cell = terrain.get(hexKey(hex));
+      if (cell?.terrainOverride !== 'lake' || cell.lakeId === undefined) continue;
+      const id = `lake:${cell.lakeId}`;
+      lakeHeights.set(id, Math.min(region.heightLevel, lakeHeights.get(id) ?? region.heightLevel));
+    }
+  }
+  const lakeHeight = lakeHeights.get(lake) ?? bank.heightLevel;
+  const isDownstreamWater = (key: string) => {
+    if (geometry.seaVertices.has(key)) return true;
+    const receiver = geometry.lakeByVertex.get(key);
+    return receiver !== undefined && receiver !== lake && (lakeHeights.get(receiver) ?? bank.heightLevel) < bank.heightLevel;
+  };
+  const graph = buildRiverGraphForRegion(dry, dry);
+  const shore = [...graph.nodes.values()].filter(vertex => geometry.lakeByVertex.get(vertex.key) === lake);
+  if (!shore.length) return untouched;
+
+  const roadEdges = new Set(map.roads.flatMap(road => road.segments.flatMap(({from, to}) => {
+    const edge = getSharedHexEdgeVertexKeys(from, to);
+    return edge ? [edge.sort().join('|')] : [];
+  })));
+  const sea = getSeaHexKeys(terrain);
+  const blocked = new Set([...graph.edges.keys()].filter(key => physical.blocked(key) || roadEdges.has(key)));
+  const inWater = (key: string) => geometry.lakeByVertex.has(key) || geometry.seaVertices.has(key);
+  const upstream = (a: RiverVertex, b: RiverVertex) => {
+    const start = getRiverSlopeProjection(a, bank.riverSlope);
+    const end = getRiverSlopeProjection(b, bank.riverSlope);
+    return start === null || end === null || start <= end;
+  };
+  let connected = untouched;
+  const hasPort = (incoming: boolean) => connected.rivers.some(river =>
+    river.deltaParentRiverId === undefined && river.vertexPath.slice(1).some((next, index) => {
+      const fromLake = geometry.lakeByVertex.get(river.vertexPath[index].key) === lake;
+      const toLake = geometry.lakeByVertex.get(next.key) === lake;
+      return incoming ? !fromLake && toLake : fromLake && !toLake;
+    }));
+  const pathBetween = (start: RiverGraphNode, end: RiverGraphNode, occupied: ReadonlySet<string>) => {
+    if (start.key === end.key) return [];
+    const unavailable = new Set([...blocked, ...buildUsedRiverEdges(connected.rivers)]);
+    for (const {key, a, b} of graph.edges.values()) {
+      if ([a, b].some(node => node.key !== start.key && node.key !== end.key &&
+          (occupied.has(node.key) || inWater(node.key)))) unavailable.add(key);
+    }
+    return findRiverPath(start, end, graph, unavailable).map(({key, x, y}) => ({key, x, y}));
+  };
+  const apply = (edit: RiverEdit) => {
+    try {
+      const result = prepareRiverEdit({...connected, riverFeatures:map.riverFeatures}, edit, {
+        ...physical, ...riverFeatureEligibility(connected.rivers, map.regions, terrain, map.crossings),
+        vertex: key => {
+          const vertex = physical.vertex(key);
+          return vertex && {key:vertex.key, x:vertex.x, y:vertex.y};
+        },
+        additionalValidation: (before, after) => {
+          validateEditedRiverDeltas(before, after, geometry);
+          if (getNewRiverLakeReentryViolation(after, map.regions, terrain, before, map.regions, terrain)) {
+            throw Error('river_lake_reentry');
+          }
+        }
+      });
+      const next = result.rivers as River[];
+      if (getRiverSeaHeightViolation(next.filter(river => !connected.rivers.includes(river)), sea)) return false;
+      const eligibility = riverFeatureEligibility(next, map.regions, terrain, map.crossings);
+      validateRiverFeatures(map.riverFeatures, next, eligibility);
+      connected = {rivers:next, nextRiverId:result.nextRiverId};
+      return true;
+    } catch (error) {
+      // A rejected path leaves the existing basin and networks in place.
+      if (!(error instanceof Error) || !['Error', 'RiverPathSolveError'].includes(error.name)) throw error;
+      return false;
+    }
+  };
+
+  const connect = (incoming: boolean) => {
+    if (hasPort(incoming)) return;
+    const occupied = new Set(connected.rivers.flatMap(river => river.vertexPath.map(vertex => vertex.key)));
+    const freeShore = shore.filter(port => !occupied.has(port.key)).slice(0, 16);
+
+    for (const river of connected.rivers) {
+      if (river.deltaParentRiverId !== undefined || river.vertexPath.some(vertex => geometry.lakeByVertex.get(vertex.key) === lake)) continue;
+      const endpoint = river.vertexPath[incoming ? river.vertexPath.length - 1 : 0];
+      const node = graph.nodes.get(endpoint.key);
+      if (!node || inWater(node.key) || !geometry.openVertices.has(node.key)) continue;
+      if (!incoming && !isDownstreamWater(river.vertexPath[river.vertexPath.length - 1].key)) continue;
+      for (const port of freeShore) {
+        if (!incoming && !upstream(port, node)) continue;
+        const segment = incoming ? pathBetween(node, port, occupied) : pathBetween(port, node, occupied);
+        if (segment.length < 2) continue;
+        const path = incoming ? [...river.vertexPath, ...segment.slice(1)] : [...segment.slice(0, -1), ...river.vertexPath];
+        if (apply({type:'replace', riverId:river.id, regionId:river.regionId, path})) return;
+      }
+    }
+
+    const alternatives = [...graph.nodes.values()].filter(vertex => incoming
+      ? !occupied.has(vertex.key) && !inWater(vertex.key)
+      : isDownstreamWater(vertex.key) && !occupied.has(vertex.key));
+    const ordered = alternatives.sort((a, b) => {
+      const x = getRiverSlopeProjection(a, bank.riverSlope) ?? 0;
+      const y = getRiverSlopeProjection(b, bank.riverSlope) ?? 0;
+      return (incoming ? x - y : y - x) || a.key.localeCompare(b.key);
+    });
+    const proposals = freeShore.flatMap(port => ordered.slice(0, 12).map(otherEnd => {
+      const [start, end] = incoming ? [otherEnd, port] : [port, otherEnd];
+      return (incoming && bank.heightLevel > lakeHeight) || upstream(start, end)
+        ? pathBetween(start, end, occupied) : [];
+    })).filter(path => path.length >= 3).sort((a, b) => a.length - b.length);
+    for (const path of proposals.slice(0, 12)) {
+      if (apply({type:'create', regionId:bank.id, path, fullness:incoming ? 1 : undefined})) return;
+    }
+  };
+
+  // A usable downstream receiver is narrower than the choice of feeder.
+  // Reserve its route first, then reconsider it if a new inlet supplies it.
+  connect(false);
+  const withOutlet = connected;
+  connect(true);
+  if (connected !== withOutlet && !hasPort(false)) connect(false);
+  return connected;
+}
+
+function connectGreatLakesAlongBank(map: LakeShoreMap, bank: Region) {
+  let connected = {rivers:map.rivers, nextRiverId:map.nextRiverId};
+  for (const lakeId of greatLakeIds(map.regions, map.hexTerrainByKey)) {
+    connected = connectGreatLakeShore({...map, ...connected}, bank, lakeId);
+  }
+  return connected;
+}
+
+type GreatLakeSize = 'auto' | Exclude<Region['sizeCategory'], 'tract'>;
+
+function hasRiverThroughLake(river: River, lakeByVertex: ReadonlyMap<string,string>, lakeId: number) {
+  const lake = `lake:${lakeId}`;
+  const contacts = river.vertexPath.map(vertex => lakeByVertex.get(vertex.key) === lake);
+  const entry = contacts.indexOf(true);
+  return entry > 0 && contacts.lastIndexOf(true) < contacts.length - 1;
+}
+
+function preservesLakeBankInfrastructure(before: MapSnapshot, after: MapSnapshot) {
+  const rivers = new Map(after.rivers.map(river => [river.id, river]));
+  for (const original of before.rivers) {
+    const river = rivers.get(original.id);
+    const offset = river?.vertexPath.findIndex(vertex => vertex.key === original.vertexPath[0]?.key) ?? -1;
+    if (!river || offset < 0 || original.vertexPath.some((vertex, i) => vertex.key !== river.vertexPath[offset + i]?.key)) return false;
+    const fullness = getRiverSectorFullnessByEdge(river);
+    const owners = getRiverSectorAssignedRegionByEdge(river);
+    if ([...getRiverSectorFullnessByEdge(original)].some(([key, value]) => fullness.get(key) !== value) ||
+        [...getRiverSectorAssignedRegionByEdge(original)].some(([key, value]) => owners.get(key) !== value)) return false;
+  }
+
+  const roads = new Map(after.roads.map(road => [road.id, road]));
+  for (const road of before.roads) {
+    const retained = roads.get(road.id);
+    if (!retained || retained.regionId !== road.regionId) return false;
+    const segments = new Map(retained.segments.map(segment => [normalizeRoadSegmentKey(segment.from, segment.to), segment.kind]));
+    if (road.segments.some(segment => segments.get(normalizeRoadSegmentKey(segment.from, segment.to)) !== segment.kind)) return false;
+  }
+  const crossings = new Map(after.crossings.map(crossing => [crossing.key, crossing]));
+  return before.crossings.every(crossing => {
+    const retained = crossings.get(crossing.key);
+    return retained?.riverEdgeKey === crossing.riverEdgeKey && retained.kind === crossing.kind;
+  });
+}
+
+// A dry Classic bank can complete an open river through a nearby lake before
+// growth changes the lake contacts. Both proposals remain detached until the
+// editor commits the combined map and its single undo checkpoint.
+function prepareGreatLakeWithRiverBank(
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize
+) {
+  const frontier = new Set(before.candidateHexes.map(hexKey));
+  const nearby = [anchor, ...getHexNeighbors(anchor)].filter(hex => frontier.has(hexKey(hex)));
+  const nearVertices = new Set(nearby.flatMap(hex => getHexCornerPoints(hex).map(point => point.key)));
+  const openRivers = before.rivers.filter(river => {
+    const source = river.vertexPath[0]?.key;
+    return source && river.deltaParentRiverId === undefined && nearVertices.has(source) &&
+      getRiverEndpointSectorFullness(river, source) > 1;
+  });
+  if (!openRivers.length) return null;
+  const oldLakes = new Set(nearby.flatMap(getHexNeighbors).map(hex => before.hexTerrainByKey.get(hexKey(hex))?.lakeId)
+    .filter((id): id is number => id !== undefined));
+  if (!oldLakes.size) return null;
+
+  // Reserve category and size together so manual water size cannot shift the dry bank's stream.
+  const generation = cloneGenerationState(before.generation);
+  const waterSize = rollGreatLakeWaterSize(category, streamsFor(generation), true);
+  const outcome = createClassicRegionCommand(createRegionTrialProgress(), generationLog).buildRegion({
+    accepted: { ...before, generation }, anchorHex: anchor, options: { coastalPreference: 'mainland' }
+  });
+  if (!outcome.success || outcome.proposal.kind !== 'region') return null;
+  const bank = outcome.proposal.map;
+  if (bank.hexTerrainByKey.has(hexKey(anchor))) return null;
+
+  const { lakeByVertex } = buildManualRiverGeometryContext(bank).geometry;
+  const linkedLakes = new Map<number,number>();
+  for (const original of openRivers) {
+    const river = bank.rivers.find(item => item.id === original.id);
+    if (!river || river.vertexPath[0]?.key === original.vertexPath[0]?.key) continue;
+    for (const id of oldLakes) {
+      if (hasRiverThroughLake(river, lakeByVertex, id)) linkedLakes.set(id, river.id);
+    }
+  }
+  if (!linkedLakes.size) return null;
+  const candidates = bank.candidateHexes.filter(hex => getHexNeighbors(hex).some(neighbor =>
+    linkedLakes.has(bank.hexTerrainByKey.get(hexKey(neighbor))?.lakeId ?? -1)));
+  candidates.sort((a,b) => hexDistance(a,anchor) - hexDistance(b,anchor));
+
+  for (const candidate of candidates.slice(0,6)) {
+    const result = prepareGreatLakeAttempt(bank, candidate, seed, category, undefined, undefined, undefined, { waterSize });
+    if (!result || typeof result === 'string') continue;
+    const lakeId = result.hexTerrainByKey.get(hexKey(candidate))?.lakeId;
+    if (lakeId === undefined) continue;
+    const river = result.rivers.find(item => item.id === linkedLakes.get(lakeId));
+    if (!river || !hasRiverThroughLake(river, buildManualRiverGeometryContext(result).geometry.lakeByVertex, lakeId)) continue;
+    if (preservesLakeBankInfrastructure(before, result)) return result;
+  }
+  return null;
+}
+
+function prepareGreatLake(
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize, regionId?: number
+) {
+  const proposal = prepareGreatLakeAttempt(before,anchor,seed,category,undefined,undefined,regionId);
+  if (proposal !== 'river_conflict') return proposal;
+  const protectedVertices = new Set(before.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
+  const protectedRetry = prepareGreatLakeAttempt(before,anchor,seed,category,protectedVertices,undefined,regionId);
+  if (protectedRetry && typeof protectedRetry !== 'string') return protectedRetry;
+  const linked = regionId === undefined ? prepareGreatLakeWithRiverBank(before,anchor,seed,category) : null;
+  if (linked) return linked;
+  for (const neighbor of getHexNeighbors(anchor)) {
+    const retry = prepareGreatLakeAttempt(before,neighbor,seed,category,protectedVertices,[anchor],regionId);
+    if (retry && typeof retry !== 'string') return retry;
+  }
+  const occupied = actualHexKeys(before);
+  for (const neighbor of getHexNeighbors(anchor)) {
+    if (occupied.has(hexKey(neighbor))) continue;
+    for (const outer of getHexNeighbors(neighbor)) {
+      if (isSameHex(outer, anchor) || occupied.has(hexKey(outer))) continue;
+      const retry = prepareGreatLakeAttempt(before,outer,seed,category,protectedVertices,[anchor,neighbor],regionId);
+      if (retry && typeof retry !== 'string') return retry;
+    }
+  }
+  // An existing bank hex can connect a dry click to a nearby opening
+  // where an exposed river end can meet the new lake.
+  const riverEnds = new Set(before.rivers.flatMap(river =>
+    [river.vertexPath[0]?.key, river.vertexPath[river.vertexPath.length - 1]?.key]));
+  const seen = new Set([hexKey(anchor)]);
+  const lakeShore = new Set<string>();
+  for (const [key, terrain] of before.hexTerrainByKey) {
+    if (terrain.terrainOverride !== 'lake') continue;
+    for (const neighbor of getHexNeighbors(parseHexKey(key))) lakeShore.add(hexKey(neighbor));
+  }
+  for (const bank of getHexNeighbors(anchor)) {
+    const bankKey = hexKey(bank);
+    if (!occupied.has(bankKey) || before.hexTerrainByKey.get(bankKey)?.terrainOverride) continue;
+    for (const outer of getHexNeighbors(bank)) {
+      const key = hexKey(outer);
+      if (seen.has(key) || occupied.has(key) || lakeShore.has(key)) continue;
+      const vertices = new Set(getHexCornerPoints(outer).map(vertex => vertex.key));
+      if (![...vertices].some(vertex => riverEnds.has(vertex))) continue;
+      seen.add(key);
+      const preserved = new Set([...protectedVertices].filter(vertex => !vertices.has(vertex)));
+      const fits = (hex: AxialHex) => !lakeShore.has(hexKey(hex));
+      const retry = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,{ within: fits });
+      if (retry && typeof retry !== 'string') return retry;
+
+      // The compact shape can close a second river's open frontier.
+      // Try the same water budget with one side trimmed and grow on the other sides.
+      const axes = [(hex:AxialHex) => hex.r, (hex:AxialHex) => hex.q, (hex:AxialHex) => hex.q + hex.r];
+      for (const direction of [1,-1]) for (const axis of axes) {
+        const bound = (hex: AxialHex) => fits(hex) && direction * (axis(hex) - axis(outer)) <= 2;
+        const alternative = prepareGreatLakeAttempt(before,outer,seed,category,preserved,[anchor],regionId,{ within: bound });
+        if (alternative && typeof alternative !== 'string') return alternative;
+      }
+    }
+  }
+  return proposal;
+}
+
+type GreatLakeShape = { within?: (hex: AxialHex) => boolean; waterSize?: number };
+
+function prepareGreatLakeAttempt(
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
+  protectedVertices: ReadonlySet<string> = new Set(), riverLand?: AxialHex[], regionId?: number,
+  shape: GreatLakeShape = {}
+) {
+  const enclosed = new Set<string>();
+  const first = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, false, enclosed, regionId, shape);
+  if (!enclosed.size || (first && typeof first !== 'string')) return first;
+  const dry = buildGreatLakeAttempt(before, anchor, seed, category, protectedVertices, riverLand, true, undefined, regionId, shape);
+  return dry && typeof dry !== 'string' ? dry : first;
+}
+
+function buildGreatLakeAttempt(
+  before: MapSnapshot, anchor: AxialHex, seed: number, category: GreatLakeSize,
+  protectedVertices: ReadonlySet<string>, riverLand?: AxialHex[], dryPockets = false, enclosed?: Set<string>, regionId?: number, { within = () => true, waterSize }: GreatLakeShape = {}
+): MapSnapshot | 'sea_contact' | 'river_conflict' | null {
+  const occupied = actualHexKeys(before);
+  const anchorKey = hexKey(anchor);
+  if (occupied.has(anchorKey) || (!occupied.size && anchorKey !== hexKey(START_HEX))) return null;
+  const touchesSea = (hex: AxialHex) => getHexNeighbors(hex).some(neighbor => isSeaHex(neighbor, before.hexTerrainByKey));
+  if (touchesSea(anchor)) return 'sea_contact';
+
+  const roadHexes = getRoadHexKeys(before.roads);
+  const roadEnds = getRoadEndpointHexKeys(before.roads, new Set(before.regions.flatMap(region => [
+    ...(hasCentralPoi(region) ? [hexKey(region.centerHex)] : []), ...region.pointsOfInterest.map(hexKey)
+  ])));
+  const loneRoadExits = new Set<string>();
+  for (const end of roadEnds) {
+    const free = getHexNeighbors(parseHexKey(end)).map(hexKey).filter(key => !occupied.has(key));
+    if (free.length === 1) loneRoadExits.add(free[0]);
+  }
+  const riverLandKeys = new Set(riverLand?.map(hexKey));
+  const canBuild = (hex: AxialHex) => {
+    const key = hexKey(hex);
+    return within(hex) && !riverLandKeys.has(key) && !occupied.has(key) && !roadHexes.has(key) && !loneRoadExits.has(key) && !touchesSea(hex) &&
+      (!protectedVertices.size || !getHexCornerPoints(hex).some(vertex=>protectedVertices.has(vertex.key)));
+  };
+  if (!canBuild(anchor)) return null;
+
+  const generation = seed === before.generation.masterSeed
+    ? cloneGenerationState(before.generation) : createGenerationState(seed);
+  const rng = streamsFor(generation);
+  const target = waterSize ?? rollGreatLakeWaterSize(category, rng);
+  const basin = new Map([[anchorKey, anchor]]);
+  // Extra footprint leaves room for dry islands while the water itself
+  // still consumes exactly the selected number of new hexes.
+  const reserve = REGION_SIZE_CATEGORY_RANGES.locality[1];
+  while (basin.size < target + reserve) {
+    const frontier = getCandidateHexes([...basin.values()], occupied).filter(canBuild);
+    if (!frontier.length) break;
+    const ranked = frontier.map(hex => ({
+      hex,
+      sides: getHexNeighbors(hex).filter(neighbor => basin.has(hexKey(neighbor))).length,
+      distance: hexDistance(hex, anchor)
+    }));
+    const sides = Math.max(...ranked.map(entry => entry.sides));
+    const distance = Math.min(...ranked.filter(entry => entry.sides === sides).map(entry => entry.distance));
+    const next = randomFrom(ranked.filter(entry => entry.sides === sides && entry.distance === distance), rng).hex;
+    basin.set(hexKey(next), next);
+  }
+
+  // The roll can leave dry land at the lake edge without extending the basin.
+  const eligible = [...basin.keys()].filter(key => key !== anchorKey);
+  const requiredIsland = riverLand;
+  const islandShapes: AxialHex[][] = requiredIsland ? [requiredIsland] : [];
+  let fittedWater = fitLakeWaterBudget(basin.keys(), [], anchorKey, target);
+  for (const group of rollIslandGroups(eligible, rng)) {
+    const shape = group.map(parseHexKey);
+    const fitted = fitLakeWaterBudget(basin.keys(), [...islandShapes.flat(), ...shape], anchorKey, target);
+    if (!fitted) continue;
+    islandShapes.push(shape);
+    fittedWater = fitted;
+  }
+  if (!fittedWater) return null;
+  let waterKeys = fittedWater;
+  const lakeAndLand = new Set([...waterKeys, ...islandShapes.flat().map(hexKey)]);
+  const requiredLand = new Set(requiredIsland ? [requiredIsland] : []);
+  const pockets = findFillableEnclosedEmptyAreas(lakeAndLand, occupied);
+  if (pockets.length) {
+    const oldShore = dryRegionHexKeys(before.regions.flatMap(region => region.hexes), before.hexTerrainByKey);
+    for (const pocket of pockets) {
+      for (const hex of pocket) enclosed?.add(hexKey(hex));
+      const reachesShore = pocket.some(hex => hasDrySideNeighbor(hex, oldShore));
+      const canFlood = !dryPockets && !reachesShore &&
+        pocket.every(hex => within(hex) && !touchesSea(hex) && !roadHexes.has(hexKey(hex))) &&
+        pocket.some(hex => getHexNeighbors(hex).some(neighbor => waterKeys.includes(hexKey(neighbor))));
+      if (canFlood) {
+        waterKeys.push(...pocket.map(hexKey));
+      } else {
+        islandShapes.push(pocket);
+        requiredLand.add(pocket);
+      }
+    }
+  }
+  const waterTarget = waterKeys.length;
+  const pocketWater = new Set(waterKeys.filter(key => !basin.has(key)));
+  const touchedLakeIds = new Set<number>();
+  for (const key of waterKeys) for (const neighbor of getHexNeighbors(parseHexKey(key))) {
+    const terrain = before.hexTerrainByKey.get(hexKey(neighbor));
+    if (terrain?.terrainOverride === 'lake' && terrain.lakeId !== undefined) touchedLakeIds.add(terrain.lakeId);
+  }
+  const touchedLakes = new Map<number, Set<string>>();
+  for (const [key, terrain] of before.hexTerrainByKey) {
+    if (terrain.terrainOverride !== 'lake' || terrain.lakeId === undefined || !touchedLakeIds.has(terrain.lakeId)) continue;
+    if (touchesSea(parseHexKey(key))) return 'sea_contact';
+    const cells = touchedLakes.get(terrain.lakeId) ?? new Set<string>();
+    cells.add(key);
+    touchedLakes.set(terrain.lakeId, cells);
+  }
+  const existingIds = [...touchedLakeIds].sort((a,b)=>a-b);
+  for (const [id, cells] of touchedLakes) {
+    if (getConnectedSeaComponent([cells.values().next().value!], cells).size !== cells.size) {
+      throw new WaterEditError('legacy_disconnected_lake', String(id));
+    }
+  }
+  const existingLakeId = existingIds[0];
+  const lakeId = existingLakeId ?? before.nextLakeId;
+  const water = new Map(before.hexTerrainByKey);
+  const removedLakeIds = existingIds.filter(id=>id!==lakeId);
+  for (const id of removedLakeIds) {
+    for (const key of touchedLakes.get(id)!) water.set(key,{...water.get(key),terrainOverride:'lake',lakeId});
+  }
+  for (const key of waterKeys) water.set(key, { terrainOverride: 'lake', lakeId });
+  const base = { ...before, nextLakeId: existingLakeId === undefined ? lakeId + 1 : before.nextLakeId,
+    toponymSeed: occupied.size ? before.toponymSeed : toponymSeedFor(seed) };
+  let islandMap = base;
+  let hexTerrainByKey = water;
+  let finalGeneration = generation;
+  const requiredLandRegions: Region[] = [];
+  const retainedShapes = new Set(islandShapes);
+  for (const shape of islandShapes) {
+    const islandGeneration = cloneGenerationState(finalGeneration);
+    let island: ReturnType<typeof prepareClassicIsland> = null;
+    for (let attempt = 0; attempt < 3 && !island; attempt++) {
+      island = prepareClassicIsland(islandMap, hexTerrainByKey, shape, islandGeneration, 'lake', regionId);
+    }
+    if (island) {
+      finalGeneration = islandGeneration;
+      hexTerrainByKey = island.hexTerrainByKey;
+      islandMap = { ...islandMap, ...island };
+      if (requiredLand.has(shape)) requiredLandRegions.push(islandMap.regions[islandMap.regions.length-1]);
+      continue;
+    }
+    if (requiredLand.has(shape)) return null;
+    retainedShapes.delete(shape);
+    const fallback = fitLakeWaterBudget([...waterKeys, ...shape.map(hexKey)], [...retainedShapes].flat(), anchorKey, waterTarget,
+      key => pocketWater.has(key) || getHexNeighbors(parseHexKey(key)).some(hex => touchedLakeIds.has(before.hexTerrainByKey.get(hexKey(hex))?.lakeId ?? -1)));
+    if (!fallback) return null;
+    for (const key of waterKeys) hexTerrainByKey.delete(key);
+    waterKeys = fallback;
+    for (const key of waterKeys) hexTerrainByKey.set(key, {terrainOverride:'lake',lakeId});
+  }
+
+  const finalFootprint = new Set([...waterKeys, ...[...retainedShapes].flat().map(hexKey)]);
+  if (findFillableEnclosedEmptyAreas(finalFootprint, occupied).length) return null;
+  const waterHexes = waterKeys.map(parseHexKey);
+  const size = getRegionSizeCategory(waterHexes.length);
+  // Water retains an ordinary region owner for export and continued growth.
+  // Its underlying biome supplies no dry terrain or central POI.
+  const biomeId = 'plain_mixed_forest';
+  const biome = BIOMES[biomeId];
+  const waterRegion: Region = {
+    id: regionId ?? nextRegionId(islandMap.regions), hexes: waterHexes, centerHex: anchor, anchorHex: anchor,
+    targetSize: target, finalSize: waterHexes.length, ...size, generationMode: 'classic', suppressCentralPoi: true,
+    biomeId, heightLevel: biome.heightLevel, biomeLandType: 'wild', biomeLabel: biome.label,
+    biomePrimaryEmoji: biome.primaryEmoji, biomeSecondaryEmojis: [...biome.secondaryEmojis],
+    biomeEmojiLabel: biome.primaryEmoji + biome.secondaryEmojis.join(''), pointsOfInterest: []
+  };
+  const regions = [...islandMap.regions, waterRegion];
+  const rivers = islandMap.rivers;
+  const candidateHexes = getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()));
+  const identity = removedLakeIds.length ? prepareWaterIdentityLosses(before, removedLakeIds) : undefined;
+  let map:MapSnapshot = { ...islandMap, regions, rivers, hexTerrainByKey, candidateHexes, generation: finalGeneration,
+    ...(identity ? {tags:identity.tags} : {}),
+    waterPoiByKey: assignWaterPoiLayer(before.waterPoiByKey, regions, hexTerrainByKey, waterKeys, 'classic', streamsFor(finalGeneration)),
+    toponyms: synchronizeToponyms(identity ? identity.retainedNames : before.toponyms, getToponymEntities(regions, rivers, hexTerrainByKey), base.toponymSeed) };
+  for (const dryRegion of requiredLandRegions) {
+    // New land can close a river end that previously faced unexplored land.
+    const finished = completeRegionRiverEnds(map.rivers, before.rivers, dryRegion, regions, candidateHexes,
+      hexTerrainByKey, before.candidateHexes, before.hexTerrainByKey);
+    if (!finished.success || dryRegion.hexes.some(hex => finished.terrain.has(hexKey(hex)))) return 'river_conflict';
+    map = {...map, rivers:finished.rivers};
+  }
+  if (before.rivers.length || map.rivers.length) {
+    // Adding water can change a river's lake contacts even when the basin
+    // retains its only existing identity. Check every proposed transition.
+    const oldGeometry = buildManualRiverGeometryContext(before);
+    const newGeometry = buildManualRiverGeometryContext(map);
+    const lakeChanged = (river: River) => river.vertexPath.some(v => {
+      const oldLake = oldGeometry.geometry.lakeByVertex.get(v.key);
+      const newLake = newGeometry.geometry.lakeByVertex.get(v.key);
+      return oldLake !== newLake ||
+        oldGeometry.geometry.lakeHexCount.get(oldLake ?? '') !== newGeometry.geometry.lakeHexCount.get(newLake ?? '') ||
+        oldGeometry.geometry.openVertices.has(v.key) !== newGeometry.geometry.openVertices.has(v.key);
+    });
+    const existingIds = new Set(before.rivers.map(river=>river.id));
+    try {
+      const rebuilt = map.rivers.map(river => existingIds.has(river.id) && lakeChanged(river)
+        ? rebuildRiverWaterSectors(river,newGeometry) as River : river);
+      validateEditedRiverNetwork(before.rivers,rebuilt,newGeometry,oldGeometry);
+      validateEditedRiverDeltas(before.rivers,rebuilt,newGeometry.geometry,oldGeometry.geometry);
+      if (getNewRiverLakeReentryViolation(rebuilt,regions,hexTerrainByKey,before.rivers,before.regions,before.hexTerrainByKey)) return 'river_conflict';
+      const crossings = prepareEditedRiverCrossings(before.rivers,rebuilt,before.roads,before.crossings,
+        (a,b)=>getSharedHexEdgeVertexKeys(a,b)?.sort().join('|'));
+      if (crossings!==before.crossings) return 'river_conflict';
+      const eligibility = riverFeatureEligibility(rebuilt,regions,hexTerrainByKey,map.crossings);
+      if (before.riverFeatures.rapids.some(mark=>mark.state==='on'&&!eligibility.rapid(mark.riverId,mark.edgeKey)) ||
+          before.riverFeatures.waterfalls.some(mark=>mark.state==='on'&&!eligibility.waterfall(mark.vertexKey))) return 'river_conflict';
+      map = {...map,rivers:rebuilt};
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== 'Error') throw error;
+      return 'river_conflict';
+    }
+  }
+  for (const bank of islandMap.regions.slice(before.regions.length)) {
+    const connected = connectGreatLakeShore(map, bank, lakeId);
+    if (connected.rivers !== map.rivers) map = {...map, ...connected};
+  }
+  if (map.rivers !== rivers) {
+    map = {...map, toponyms:synchronizeToponyms(map.toponyms, getToponymEntities(regions, map.rivers, hexTerrainByKey), base.toponymSeed)};
+  }
+  // A larger freshwater component can change the river graph. Keep old
+  // channels only when their combined network and ownership remain valid.
+  const network = buildRegionRiverNetwork(map.rivers, before.rivers, regions, candidateHexes, hexTerrainByKey, false);
+  const solvedEdges = new Map(map.rivers.flatMap(river => [...getRiverSectorFullnessByEdge(river)]));
+  const checkedNetwork = {...network.network, edges:network.network.edges.map(edge =>
+    ({...edge, fullness:edge.fullness ?? solvedEdges.get(edge.id)}))};
+  if (network.issues.length || !validateRiverNetwork(checkedNetwork).valid) return null;
+  return checkedRiverMap(prepareSourceTransition(before, map, undefined, undefined, 'classic'));
 }
 
 type CoastalRoadExit = { roadId: number; regionId: number; endpoint: AxialHex; segmentIndex: number; atStart: boolean };
@@ -2834,15 +3461,16 @@ function buildCoastalRoadDestinations(regions: Region[], roads: Road[], destinat
 function prepareCoastalGrowth(
   before: MapSnapshot,
   anchor: AxialHex,
-  category: Exclude<Region['sizeCategory'], 'tract'>
+  category: Exclude<Region['sizeCategory'], 'tract'>, riverLand?: AxialHex
 ): MapSnapshot | null {
   const seaAt = new Map(before.seas.flatMap(sea => sea.hexKeys.map(key => [key, sea.id] as const)));
-  const sourceSeas = new Set(getHexNeighbors(anchor).map(hexKey).flatMap(key => {
+  const sourceSeas = new Set(getHexNeighbors(riverLand ?? anchor).map(hexKey).flatMap(key => {
     const id = seaAt.get(key);
     return id === undefined ? [] : [id];
   }));
   if (sourceSeas.size !== 1) return null;
 
+  const riverLandKey = riverLand ? hexKey(riverLand) : undefined;
   const occupied = actualHexKeys(before);
   const roadEndpointKeys = getRoadEndpointHexKeys(before.roads);
   const roadExits = getCoastalRoadExits(before, occupied, roadEndpointKeys);
@@ -2862,15 +3490,23 @@ function prepareCoastalGrowth(
   };
   const frontier = new Map<string, AxialHex>();
   const skippedClosures = new Set<string>();
-  const canBuild = (hex: AxialHex) => {
-    const touchesOtherSea = getHexNeighbors(hex).some(neighbor => {
+  const canBuild = (hex: AxialHex) =>
+    !getHexNeighbors(hex).some(neighbor => {
       const id = seaAt.get(hexKey(neighbor));
       return id !== undefined && !sourceSeas.has(id);
-    });
-    // A sole exit can be built as dry land. Other road exits and river channels keep their protection.
-    return !touchesOtherSea && (roadExits.has(hexKey(hex)) || !candidateTouchesRoadEndpoint(hex, roadEndpointKeys))
-      && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
-  };
+    }) &&
+    (roadExits.has(hexKey(hex)) || !candidateTouchesRoadEndpoint(hex, roadEndpointKeys))
+    && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
+  if (!riverLand && !occupied.has(hexKey(anchor)) &&
+      getHexCornerPoints(anchor).some(vertex => riverVertices.has(vertex.key)) &&
+      !candidateTouchesRoadEndpoint(anchor, roadEndpointKeys)) {
+    for (const neighbor of getHexNeighbors(anchor)) {
+      if (occupied.has(hexKey(neighbor)) || !canBuild(neighbor)) continue;
+      const map = prepareCoastalGrowth(before, neighbor, category, anchor);
+      if (map) return map;
+    }
+  }
+  if (riverLandKey) additions.add(riverLandKey);
   const offer = (hex: AxialHex) => {
     const key = hexKey(hex);
     if (occupied.has(key) || additions.has(key) || frontier.has(key) || skippedClosures.has(key) || !canBuild(hex)) return;
@@ -2879,7 +3515,7 @@ function prepareCoastalGrowth(
   if (roadExits.has(hexKey(anchor))) return null;
   offer(anchor);
   while (additions.size < target && frontier.size) {
-    const next = additions.size === 0 ? anchor : weightedPickCandidate(
+    const next = water.size === 0 ? anchor : weightedPickCandidate(
       [...frontier.values()].flatMap(hex => {
         const growth = getGrowthCandidate(hex, additions, additions);
         return growth ? [{ ...growth, totalGrowthWeight: growth.currentRegionNeighborCount ** 3 / (1 + hexDistance(anchor, hex)) }] : [];
@@ -2906,6 +3542,7 @@ function prepareCoastalGrowth(
     }
     if (water.has(key)) neighbors.forEach(offer);
   }
+  if (riverLand && ![...water].some(key => getHexNeighbors(parseHexKey(key)).some(hex => sourceSeas.has(seaAt.get(hexKey(hex)) ?? -1)))) return null;
   if (additions.size < min || getConnectedSeaComponent([hexKey(anchor)], water).size !== water.size) return null;
 
   const ocean = new Map(before.hexTerrainByKey);
@@ -2913,11 +3550,14 @@ function prepareCoastalGrowth(
   const roadPlan = destinations.size ? buildCoastalRoadDestinations(before.regions, before.roads, destinations) : null;
   const coast = roadPlan ? { ...before, ...roadPlan } : before;
   const coastalLand = coast.regions.flatMap(region => region.hexes);
+  const requiredPeninsula = riverLand ? [riverLand] : undefined;
   const islandShapes = rollCoastalIslandShapes(water, anchor, dryRegionHexKeys(coastalLand, before.hexTerrainByKey), rng);
+  if (requiredPeninsula) islandShapes.unshift(requiredPeninsula);
   let islandMap = coast;
   let hexTerrainByKey = ocean;
   let finalGeneration = generation;
   let hasIsland = false;
+  let peninsula: Region | undefined;
   // Each side-connected group is an independent Classic island. Its ordinary
   // content uses its own dry area and the IDs left by earlier accepted islands.
   // Failed content trials discard only that optional island and their RNG use.
@@ -2927,11 +3567,15 @@ function prepareCoastalGrowth(
     for (let attempt = 0; attempt < 3 && !island; attempt++) {
       island = prepareClassicIsland(islandMap, hexTerrainByKey, shape, islandGeneration);
     }
-    if (!island) continue;
+    if (!island) {
+      if (shape === requiredPeninsula) return null;
+      continue;
+    }
     hasIsland = true;
     finalGeneration = islandGeneration;
     hexTerrainByKey = island.hexTerrainByKey;
     islandMap = { ...islandMap, ...island, generation: finalGeneration };
+    if (shape === requiredPeninsula) peninsula = islandMap.regions[islandMap.regions.length-1];
   }
   const regions = islandMap.regions;
   const sea = prepareSeaIdentity(before, hexTerrainByKey);
@@ -2947,6 +3591,16 @@ function prepareCoastalGrowth(
   const candidateHexes = hasIsland || roadPlan
     ? getCandidateHexes(regions.flatMap(region => region.hexes), new Set(hexTerrainByKey.keys()))
     : before.candidateHexes.filter(hex => !additions.has(hexKey(hex)));
+  if (peninsula) {
+    const finished = completeRegionRiverEnds(islandMap.rivers, before.rivers, peninsula, regions, candidateHexes,
+      hexTerrainByKey, before.candidateHexes, before.hexTerrainByKey);
+    if (!finished.success || finished.terrain.has(riverLandKey!)) return null;
+    const crossings = prepareEditedRiverCrossings(before.rivers, finished.rivers, islandMap.roads, islandMap.crossings,
+      (a,b)=>getSharedHexEdgeVertexKeys(a,b)?.sort().join('|'));
+    if (crossings !== islandMap.crossings) return null;
+    islandMap = {...islandMap, rivers:finished.rivers,
+      toponyms:synchronizeToponyms(islandMap.toponyms, getToponymEntities(regions, finished.rivers, hexTerrainByKey), before.toponymSeed)};
+  }
   const map = {
     ...islandMap, regions, generation: finalGeneration, hexTerrainByKey, waterPoiByKey,
     seas: sea.seas, nextSeaId: sea.nextSeaId, candidateHexes
@@ -2957,9 +3611,11 @@ function prepareCoastalGrowth(
 // Kept only for the lifetime of a generation checkpoint, independently of the
 // bounded Undo stack. Manual actions may add history without changing lakes.
 type CoastalTurn = { anchor: AxialHex; result: MapSnapshot };
+type GreatLakeTurn = { anchor: AxialHex; resultSignature: string };
 type GenerationCheckpoint = MapSnapshot & {
   generatedLakeLayer?: SmallLakeLayer;
   coastalTurn?: CoastalTurn;
+  greatLakeTurn?: GreatLakeTurn;
   deletedExteriorRiverIds?: number[];
 };
 
@@ -5399,7 +6055,8 @@ function ensureCentralAdjacentLakeWhenNoRiverTouchesCenterImpl(
   region: Region,
   terrainMap: Map<string, HexTerrainData>,
   riverGraph: RiverGraph,
-  rivers: River[]
+  rivers: River[],
+  canPlaceCentralLake?: (hex: AxialHex) => boolean
 ): void {
   if (!region.centerHex) return;
   const regionHexKeys = new Set(region.hexes.map(hexKey));
@@ -5410,7 +6067,7 @@ function ensureCentralAdjacentLakeWhenNoRiverTouchesCenterImpl(
 
   const lakeHex = getHexNeighbors(region.centerHex)
     .filter((hex) => regionHexKeys.has(hexKey(hex)))
-    .find((hex) => !isLakeHex(hex, terrainMap));
+    .find(hex => !isLakeHex(hex, terrainMap) && (canPlaceCentralLake?.(hex) ?? true));
   if (!lakeHex) return;
 
   const lakeId = getNextLakeIdFromTerrain(terrainMap);
@@ -7526,7 +8183,8 @@ function finalizeRiverGenerationForRegionImpl(
   candidateHexes: AxialHex[],
   candidateVertices: RiverVertex[],
   neighborRegionVertices: RiverVertex[],
-  candidateEndpointVertices: RiverVertex[] = candidateVertices, rng: RandomStreams = fallbackRandomStreams
+  candidateEndpointVertices: RiverVertex[] = candidateVertices, rng: RandomStreams = fallbackRandomStreams,
+  canPlaceCentralLake?: (hex: AxialHex) => boolean
 ): RiverGenerationResult {
   const riversAfterExistingLogic = tryAddSmallTributaryRiver(
     region,
@@ -7568,7 +8226,8 @@ function finalizeRiverGenerationForRegionImpl(
     region,
     terrainMap,
     riverGraph,
-    riversWithRemainingOutgoingConnected
+    riversWithRemainingOutgoingConnected,
+    canPlaceCentralLake
   );
 
   return { success: true, rivers: riversWithRemainingOutgoingConnected };
@@ -7580,7 +8239,8 @@ function generateRiverForRegionImpl(
   regions: Region[],
   existingRivers: River[],
   candidateHexes?: AxialHex[],
-  hexTerrainByKey?: Map<string, HexTerrainData>, rng: RandomStreams = fallbackRandomStreams
+  hexTerrainByKey?: Map<string, HexTerrainData>, rng: RandomStreams = fallbackRandomStreams,
+  canPlaceCentralLake?: (hex: AxialHex) => boolean
 ): RiverGenerationResult {
   try {
     const terrainMap = hexTerrainByKey ?? new Map<string, HexTerrainData>();
@@ -7602,6 +8262,11 @@ function generateRiverForRegionImpl(
     const incomingEndpoints = touchingEndpoints.filter((endpoint) => endpoint.endpointType === 'end');
     const outgoingEndpoints = touchingEndpoints.filter((endpoint) => endpoint.endpointType === 'start');
     const requireRiverThroughOriginalCenter = !(region.isCoastal && region.biomeLandType === 'settled');
+    const finalize = (rivers: River[]) => finalizeRiverGenerationForRegion(
+      region, regions, terrainMap, riverGraph, rivers, candidateHexes ?? [],
+      candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng, canPlaceCentralLake
+    );
+
 
     // Mythic tracts defer closed ends to the shared search on the final
     // frontier, before inventing an inland source or creating a new lake.
@@ -7719,7 +8384,7 @@ function generateRiverForRegionImpl(
         incomingRiverId: incomingEndpoint.riverId,
         fallbackReason,
       });
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(nextRivers);
     };
 
     if (region.isCoastal && outgoingEndpoints.length > 0 && incomingEndpoints.length === 0) {
@@ -7785,7 +8450,7 @@ function generateRiverForRegionImpl(
         validateRiverContinuity(river);
       }
       validateNoDuplicateRiverEdges(nextRivers);
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(nextRivers);
     }
 
     if (region.heightLevel === 3 && region.sizeCategory !== 'tract') {
@@ -7865,7 +8530,7 @@ function generateRiverForRegionImpl(
           validateRiverContinuity(river);
         }
         validateNoDuplicateRiverEdges(nextRivers);
-        return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+        return finalize(nextRivers);
       }
     }
 
@@ -8029,7 +8694,7 @@ function generateRiverForRegionImpl(
         validateRiverContinuity(river);
       }
       validateNoDuplicateRiverEdges(nextRivers);
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(nextRivers);
     }
 
     if (incomingEndpoints.length >= 2 && outgoingEndpoints.length === 0) {
@@ -8160,7 +8825,7 @@ function generateRiverForRegionImpl(
         validateRiverContinuity(river);
       }
       validateNoDuplicateRiverEdges(nextRivers);
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(nextRivers);
     }
 
     if (touchingEndpoints.length >= 2) {
@@ -8234,7 +8899,7 @@ function generateRiverForRegionImpl(
               validateRiverContinuity(river);
             }
             validateNoDuplicateRiverEdges(mergedWithTributaries);
-            return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, mergedWithTributaries, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+            return finalize(mergedWithTributaries);
           }
         } else {
           generationLog.warning('Could not connect river pair: no free connector path', {
@@ -8251,7 +8916,7 @@ function generateRiverForRegionImpl(
 
     if (existingRiverEndpointVerticesInRegion.length > 0 && redVertices.length < 1) return { success: false, rivers: existingRivers, reason: 'no_red_vertices_for_extension' };
     if (existingRiverEndpointVerticesInRegion.length === 0 && redVertices.length < 2) {
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, existingRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(existingRivers);
     }
     if (existingRiverEndpointVerticesInRegion.length > 0) {
       const bestEndpointPath = findBestFreeRiverPathFromEndpoints(
@@ -8307,7 +8972,7 @@ function generateRiverForRegionImpl(
 
       for (const river of nextRivers) validateRiverDirection(river);
       validateNoDuplicateRiverEdges(nextRivers);
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(nextRivers);
     }
 
     if (region.heightLevel === 3) {
@@ -8381,7 +9046,7 @@ function generateRiverForRegionImpl(
         validateRiverContinuity(nextRiver);
       }
       validateNoDuplicateRiverEdges(nextRivers);
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(nextRivers);
     }
 
     const RANDOM_PAIR_ATTEMPTS = 50;
@@ -8425,7 +9090,7 @@ function generateRiverForRegionImpl(
 
       for (const river of nextRivers) validateRiverDirection(river);
       validateNoDuplicateRiverEdges(nextRivers);
-      return finalizeRiverGenerationForRegion(region, regions, terrainMap, riverGraph, nextRivers, candidateHexes ?? [], candidateVertices, neighborRegionVertices, candidateEndpointVertices, rng);
+      return finalize(nextRivers);
     }
   } catch (error) {
     // Constraint rejections return normally; an exception is a programming error.
@@ -9582,7 +10247,7 @@ export function App() {
   // Параметры ручной генерации ('auto' — прежнее случайное поведение).
   const [genSizeCategory, setGenSizeCategory] = useState<'auto' | Exclude<Region['sizeCategory'], 'tract'>>('auto');
   const [genLandType, setGenLandType] = useState<'auto' | BiomeLandType>('auto');
-  const [genBiome, setGenBiome] = useState<'auto' | BiomeId>('auto');
+  const [genBiome, setGenBiome] = useState<'auto' | BiomeId | 'great_lake'>('auto');
   const [genCoastal, setGenCoastal] = useState<'auto' | CoastalPreference>('mainland');
   // Inline drafts are UI-only; only their captured locale is committed.
   type NameTarget = { key: string; type: 'region' | 'settlement' | 'river' | 'lake' | 'kingdom' | 'poi' | 'waterPoi' | EditorObject['type']; ru: string; en: string; location: string; poiLocator?:string; editorLocator?:string; generator?:ToponymEntity; fallback?:{ru:string;en:string} };
@@ -9697,7 +10362,6 @@ export function App() {
   });
   const [coastNotice, setCoastNotice] = useState<string | null>(null);
   const [vttPlay, setVttPlay] = useState(false);
-  const [clickPromptCandidateKey, setClickPromptCandidateKey] = useState<string | null>(null);
 
   // Accepted frontier is derived without sea cells at generation/import.
   // Never mutate accepted terrain in an effect outside its document transaction.
@@ -9727,7 +10391,12 @@ export function App() {
     ? classifySeaFrontier(allRegionHexes, hexTerrainByKey, candidateHexes)
     : { deep: new Set<string>(), marine: new Map<string, AxialHex>(), land: candidateHexes },
   [allRegionHexes, hexTerrainByKey, candidateHexes, coastalGrowthEnabled]);
-  const visibleLandCandidates = seaFrontier.land;
+  const greatLakeAvailable = coastalGrowthEnabled && fineDisplay?.viewStep !== 1;
+  const greatLakeMode = greatLakeAvailable && genBiome === 'great_lake';
+  const visibleLandCandidates = greatLakeMode
+    ? candidateHexes.filter(hex => !seaFrontier.marine.has(hexKey(hex)))
+    : seaFrontier.land.length || !allRegionHexes.length || allRegionHexes.some(hex => !isLakeHex(hex, hexTerrainByKey))
+      ? seaFrontier.land : candidateHexes;
 
   const positionedHexes = useMemo(() => {
     const isStartPromptVisible = allRegionHexes.length === 0 && candidateHexes.length === 0;
@@ -9771,28 +10440,24 @@ export function App() {
     };
   }, [allRegionHexes, candidateHexes, metadataMap, hexTerrainByKey, visibleLandCandidates, seaFrontier.marine]);
 
+  // Depend on the candidate coordinates, not on the transient array identity.
+  const clickPromptCandidates = regions.length >= 1 && regions.length <= 2
+    ? visibleLandCandidates.map(hexKey).join(';')
+    : '';
+  const [clickPromptCandidateKey, setClickPromptCandidateKey] = useState<string>();
   useEffect(() => {
-    if (regions.length < 1 || regions.length > 2 || visibleLandCandidates.length === 0) {
-      setClickPromptCandidateKey(null);
-      return;
-    }
-
-    const pickRandomCandidateKey = (previousKey: string | null = null) => {
-      const candidateKeys = visibleLandCandidates.map(hexKey);
-      const availableKeys = candidateKeys.length > 1
-        ? candidateKeys.filter((candidateKey) => candidateKey !== previousKey)
-        : candidateKeys;
-      // The animated click hint is presentation only; never advance a world stream.
-      return availableKeys[Math.floor(getStableRandomValue(`${generationRef.current.masterSeed}:click-hint:${previousKey ?? 'initial'}`) * availableKeys.length)] ?? null;
-    };
-
-    setClickPromptCandidateKey((previousKey) => pickRandomCandidateKey(previousKey));
-    const intervalId = window.setInterval(() => {
-      setClickPromptCandidateKey((previousKey) => pickRandomCandidateKey(previousKey));
+    const keys = clickPromptCandidates ? clickPromptCandidates.split(';') : [];
+    setClickPromptCandidateKey(keys[0]);
+    if (keys.length < 2) return;
+    let index = 0;
+    const interval = window.setInterval(() => {
+      index = (index + 1) % keys.length;
+      setClickPromptCandidateKey(keys[index]);
     }, CLICK_PROMPT_INTERVAL_MS);
-
-    return () => window.clearInterval(intervalId);
-  }, [regions.length, visibleLandCandidates]);
+    return () => window.clearInterval(interval);
+  }, [clickPromptCandidates]);
+  const clickPromptHex = positionedHexes.hexes.find(hex => hex.kind === 'candidate' &&
+    hex.key === (regions.length === 0 ? hexKey(START_HEX) : clickPromptCandidateKey));
 
   const lakeVertices = useMemo(() => getLakeVertices(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
   const lakeEdgeKeys = useMemo(() => getLakeEdgeKeys(allRegionHexes, hexTerrainByKey), [allRegionHexes, hexTerrainByKey]);
@@ -9925,7 +10590,7 @@ export function App() {
         if (!(error instanceof DetailRouteOutsideFootprint) || !reroll.fineRetainedPoiOwners.includes(error.owner)) throw error;
         return { success: false, reason: 'reroll_external_site_access_conflict' };
       }
-    });
+    }, { stopAtLakes: stopNewRiversAtGreatLakes, connectBank: connectGreatLakesAlongBank });
 
   type EditorRegionProposal = RegionConstructionProposal<ReturnType<typeof prepareGeneratedDocument>>;
 
@@ -10425,6 +11090,26 @@ export function App() {
     const keys=connectedWaterBody(hexTerrainByKey,expected.originKey);
     return !!keys.length&&changeWaterDraft(expected,{edit:{target:expected.edit.target,hexKeys:[...new Set([...expected.edit.hexKeys,...keys])]},options:{},preview:false});
   };
+  const greatLakeGenerationSource = (current: MapSnapshot, checkpoint?: GenerationCheckpoint): MapSnapshot => {
+    if (!checkpoint) return current;
+    const { greatLakeTurn, ...source } = checkpoint;
+    return { ...source, generation: current.generation, world: current.world, gmNotesByHexKey: current.gmNotesByHexKey };
+  };
+
+  const greatLakeDocument = (before: DocumentSnapshot, map: MapSnapshot, anchor: AxialHex, previous?: GenerationCheckpoint): DocumentSnapshot => {
+    assertGeneratedIds(map);
+    const occupied = actualHexKeys(map);
+    const missingNotes = Object.keys(before.map.gmNotesByHexKey).filter(key => !occupied.has(key));
+    if (missingNotes.length) throw new NotesLossConflict(missingNotes);
+    // Deleting this turn must restore the map from before the lake was built.
+    const checkpoint: GenerationCheckpoint = {
+      ...(previous ?? before.map),
+      greatLakeTurn: { anchor, resultSignature: generationResultSignature(before, map) }
+    };
+    const history = previous ? before.generationHistory.slice(0, -1) : before.generationHistory;
+    return { ...before, map, selectedHex: anchor, generationHistory: [...history, checkpoint] };
+  };
+
   const finishWaterDraft=(expected:WaterDraft|null=waterDraft,confirmed=false):boolean=>{
     const draft=waterDraftRef.current;if(!draft)return !expected;
     if(draft!==expected)return false;
@@ -10437,7 +11122,8 @@ export function App() {
         updateWaterDraft({...draft,preview:true});setEditError(null);setIsSidePanelCollapsed(false);return false;
       }
       // Both full snapshots, validation and all allocation are ready before any setter.
-      const before=copyDocument(captureDocument()),after=copyDocument({...captureDocument(),map:plan.map});
+      const before=copyDocument(captureDocument());
+      const after=copyDocument({...before,map:plan.map});
       const scene=validateAcceptedLakeShores(after.map);
       recordTransaction(before,after,scene?{preparedScene:scene}:undefined);applyPreparedDocument(after);return true;
     }catch(error){
@@ -10960,8 +11646,46 @@ export function App() {
     recordTransaction(before, {...before, map}); applyExactMap(map);
     return true;
   };
+  const runGreatLake = (anchor: AxialHex, seed: number, before: DocumentSnapshot, checkpoint?: GenerationCheckpoint) => {
+    try {
+      const map = prepareGreatLake(greatLakeGenerationSource(before.map, checkpoint), anchor, seed, genSizeCategory);
+      if (map === 'sea_contact' || map === 'river_conflict') {
+        setEditError(map === 'sea_contact'
+          ? language === 'ru' ? 'Пресное озеро не может соединяться с морем.' : 'A freshwater lake cannot join the sea.'
+          : language === 'ru' ? 'Озеро нарушит течение существующих рек. Карта сохранена.' : 'The lake would disrupt the existing rivers. The map was preserved.');
+      } else if (map) {
+        const after = greatLakeDocument(before, map, anchor, checkpoint);
+        recordTransaction(before, after);
+        applyExactMap(map);
+        setHistory(after.generationHistory);
+        setSelectedHex(anchor);
+        setEditError(null);
+        return;
+      } else {
+        setEditError(language === 'ru'
+          ? 'Не удалось построить озеро выбранного размера. Карта сохранена.'
+          : 'The lake could not be generated at this size. The map was preserved.');
+      }
+    } catch (error) {
+      if (!(error instanceof NotesLossConflict)) console.error('Great Lake preparation failed', error);
+      setEditError(error instanceof NotesLossConflict
+        ? language === 'ru' ? `Гексы с заметками исчезнут: ${error.hexKeys.join('; ')}. Карта сохранена.` : error.message
+        : language === 'ru' ? 'Не удалось построить озеро. Карта сохранена.' : 'The lake could not be generated. The map was preserved.');
+    }
+    setIsSidePanelCollapsed(false);
+  };
+
   const generateAt = (anchor: AxialHex) => {
     if (mutationBlocked(false)) return;
+    finishNotesGroup();
+    if (greatLakeMode) {
+      const seed = hasResettableMap ? generationRef.current.masterSeed
+        : /^\d+$/.test(seedInput) ? Number(seedInput) : NaN;
+      if (!isUint32(seed)) { setSeedError(true); return; }
+      setSeedError(false);
+      runGreatLake(anchor, seed, captureDocument());
+      return;
+    }
     if (generationMode === 'classic') {
       const reason = classicRegionAnchorRejection(anchor, regions, candidateHexes);
       if (reason) {
@@ -10969,7 +11693,6 @@ export function App() {
         return { success: false as const, reason };
       }
     }
-    finishNotesGroup();
     if (!applyWorldSeed()) return;
     documentRevision.current++;
     if (generationMode === 'mythic') { startKingdom(anchor); return; }
@@ -10981,7 +11704,7 @@ export function App() {
     } catch(error) { reportGenerationFailure(error, anchor, {}, backup); }
   };
 
-  const coastalResultSignature = (document: DocumentSnapshot, map: MapSnapshot) => {
+  const generationResultSignature = (document: DocumentSnapshot, map: MapSnapshot) => {
     const saved = createSaveData({ ...document, map });
     const { gmNotesByHexKey, world, ...layers } = saved.map;
     return JSON.stringify([layers, saved.counters]);
@@ -11031,7 +11754,7 @@ export function App() {
 
   const regenerateCoastalTurn = (checkpoint: GenerationCheckpoint, turn: CoastalTurn) => {
     const before = captureDocument();
-    if (coastalResultSignature(before, before.map) !== coastalResultSignature(before, turn.result)) {
+    if (generationResultSignature(before, before.map) !== generationResultSignature(before, turn.result)) {
       setEditError(language === 'ru'
         ? 'После создания моря карта была изменена. Отмените эти правки, чтобы перегенерировать море.'
         : 'The map has changed since this sea was created. Undo those edits to regenerate the sea.');
@@ -11045,8 +11768,8 @@ export function App() {
   const buildGenerationOptions = (): GenerationOptions => ({
     sizeCategory: genSizeCategory === 'auto' ? undefined : genSizeCategory,
     landType: genLandType === 'auto' ? undefined : genLandType,
-    biomeId: genBiome === 'auto' ? undefined : genBiome,
-    coastalPreference: genCoastal === 'auto' ? undefined : genCoastal
+    biomeId: genBiome === 'auto' || genBiome === 'great_lake' ? undefined : genBiome,
+    coastalPreference: genCoastal === 'coast' || genCoastal === 'mainland' ? genCoastal : undefined
   });
 
   const retainedDiscoveryCheckpoint=(snapshot:MapSnapshot):DiscoveryMap=>{
@@ -11187,7 +11910,113 @@ export function App() {
     if(riverWarning)warnings.push(riverWarning);
     return warnings;
   };
+  const lastRegionWithoutCheckpoint = !history.length ? regions[regions.length - 1] : undefined;
+
+  const editLastRegionWithoutCheckpoint = (region: Region, regenerate: boolean) => {
+    if (mutationBlocked()) return;
+    const before = captureDocument();
+    const original = before.map;
+    try {
+      const removed = new Set(region.hexes.map(hexKey));
+      const remaining = original.regions.filter(item => item.id !== region.id);
+      const terrain = new Map([...original.hexTerrainByKey].filter(([key]) => !removed.has(key)));
+      const candidateHexes = getCandidateHexes(remaining.flatMap(item => item.hexes), new Set(terrain.keys()));
+      const roads = pruneRoadsToRegionHexes(original.roads, remaining);
+      const rivers = original.rivers.filter(river => river.sectors.some(sector =>
+        (sector.assignedRegionId ?? river.regionId) !== region.id));
+      const riverIds = new Set(rivers.map(river => river.id));
+      const keptRivers = rivers.filter(river => river.deltaParentRiverId === undefined || riverIds.has(river.deltaParentRiverId));
+      const generation = cloneGenerationState(original.generation);
+      const kingdoms = original.kingdoms?.map(kingdom => ({...kingdom,regionIds:kingdom.regionIds.filter(id=>id!==region.id)}))
+        .filter(kingdom => kingdom.regionIds.length);
+      let map: MapSnapshot = {...original, generation, regions:remaining, candidateHexes, kingdoms,
+        rivers:keptRivers, roads, hexTerrainByKey:terrain,
+        waterPoiByKey:new Map([...original.waterPoiByKey].filter(([key]) => !removed.has(key))),
+        biomeOverrideByHexKey:new Map([...original.biomeOverrideByHexKey].filter(([key]) => !removed.has(key))),
+        obstacles:original.obstacles?.filter(obstacle => !removed.has(hexKey(obstacle.hex)) && !removed.has(hexKey(obstacle.neighborHex)))};
+      map = withExteriorSectorsOfMixedRivers(map, original);
+      const geometry = buildManualRiverGeometryContext(map);
+      const previousGeometry = buildManualRiverGeometryContext(original).geometry;
+      map.rivers = map.rivers.map(river => {
+        if (river.sectors.some(sector => (sector.assignedRegionId ?? river.regionId) === region.id)) {
+          throw Error(language==='ru'?'Через регион проходит река, которую нельзя безопасно разделить.':'A river through this region cannot be safely split.');
+        }
+        const owned = remaining.some(item => item.id===river.regionId) ? river
+          : {...river,regionId:river.sectors[0].assignedRegionId!};
+        const routeChanged = !original.rivers.includes(river) || owned !== river || river.vertexPath.some(vertex =>
+          previousGeometry.lakeByVertex.get(vertex.key) !== geometry.geometry.lakeByVertex.get(vertex.key) ||
+          previousGeometry.seaVertices.has(vertex.key) !== geometry.geometry.seaVertices.has(vertex.key));
+        return routeChanged ? rebuildRiverWaterSectors(owned,geometry) as River : river;
+      });
+      const sea = prepareSeaIdentity(original, terrain);
+      if (sea.unresolved.length) throw Error(language==='ru'?'Изменение разделит именованное море.':'This edit would split a named sea.');
+      map = {...map, seas:sea.seas,nextSeaId:sea.nextSeaId,
+        crossings:reconcileRiverCrossings(roads,map.rivers,remaining,original.crossings,streamsFor(generation))};
+      const eligible = riverFeatureEligibility(map.rivers,remaining,terrain,map.crossings);
+      const edges = new Map(map.rivers.map(river=>[river.id, getRiverSectorFullnessByEdge(river)]));
+      const vertices = new Set(map.rivers.flatMap(river=>river.vertexPath.map(vertex=>vertex.key)));
+      map.riverFeatures = {
+        rapids:original.riverFeatures.rapids.filter(mark=>edges.get(mark.riverId)?.has(mark.edgeKey) &&
+          (mark.state==='off'||eligible.rapid(mark.riverId,mark.edgeKey))),
+        waterfalls:original.riverFeatures.waterfalls.filter(mark=>vertices.has(mark.vertexKey) &&
+          (mark.state==='off'||eligible.waterfall(mark.vertexKey)))};
+      const liveNames = editorNameLocators(map);
+      map.editorNames = Object.fromEntries(Object.entries(original.editorNames).filter(([key])=>liveNames.has(key)));
+      map.toponyms = synchronizeToponyms(original.toponyms,getToponymEntities(remaining,map.rivers,terrain),original.toponymSeed);
+      let selection = remaining[remaining.length-1]?.centerHex ?? START_HEX;
+      if (regenerate) {
+        const wet = region.hexes.every(hex=>original.hexTerrainByKey.get(hexKey(hex))?.terrainOverride==='lake');
+        const size = region.sizeCategory==='tract' ? 'locality' : region.sizeCategory;
+        if (wet) {
+          const proposal = prepareGreatLake(map,region.anchorHex,generation.masterSeed,size,region.id);
+          if (!proposal || typeof proposal==='string') throw Error(language==='ru'?'Не удалось перестроить озёрный регион.':'The lake region could not be regenerated.');
+          map = proposal;
+        } else {
+          const kingdom = original.kingdoms?.find(item=>item.id===region.kingdomId);
+          const outcome = createEditorRegionCommand().buildRegion({
+            accepted:map,anchorHex:region.anchorHex,action:'regenerate',recoverSea:false,
+            options:{...buildGenerationOptions(),mode:region.generationMode??'classic',regionId:region.id,
+              ...(kingdom?{kingdomId:kingdom.id,kingdomArea:kingdomKeys(kingdom.origin)}:{})}
+          });
+          if (!outcome.success) throw Error(outcome.reason);
+          map = outcome.proposal.map;
+          if (kingdom) map.kingdoms = original.kingdoms;
+        }
+        selection = region.anchorHex;
+      }
+      if (regenerate && region.splitNumber) {
+        map.regions = map.regions.map(item=>item.id===region.id ? {...item,splitNumber:region.splitNumber} : item);
+      }
+      const occupied = actualHexKeys(map);
+      const notes = Object.entries(original.gmNotesByHexKey);
+      const lost = notes.filter(([key])=>!occupied.has(key));
+      map.gmNotesByHexKey = Object.fromEntries(notes.filter(([key])=>occupied.has(key)));
+      if (regenerate && lost.length) throw new NotesLossConflict(lost.map(([key])=>key));
+      map.knave = retainedKnaveCheckpoint(map);
+      map.tags = reconcileTags(original.tags??emptyTags(),map,original,generation.masterSeed,false);
+      const fine = original.physicalGrid;
+      const support = fine ? projectOneMile(oneMileSources(map),fine.grid.origin) : undefined;
+      const smallLakes = fine?.smallLakes && support ? prepareSmallLakeSupport(fine.smallLakes,support) : undefined;
+      if (regenerate && smallLakes?.losses.some(lake=>lake.origin==='manual')) {
+        throw Error(language==='ru'?'Перегенерация затронет озеро, добавленное вручную.':'Regeneration would remove a manually added lake.');
+      }
+      map = retainFineCheckpoint(map,!regenerate,smallLakes);
+      map = checkedRiverMap(prepareSourceTransition(original,map,new Map(),{
+        riverIds:new Set(original.rivers.filter(river=>!map.rivers.some(item=>item.id===river.id)).map(river=>river.id))}));
+      validateEditedRiverNetwork(original.rivers,map.rivers,buildManualRiverGeometryContext(map),buildManualRiverGeometryContext(original));
+      if (regenerate) map.editorNames = retainPoiNames(map, original.editorNames);
+      const after = {...before,map,selectedHex:selection,generationHistory:[]};
+      assertHexcrawlSaveData(createSaveData(after));
+      recordTransaction(before,after);
+      applyDocument(after);
+    } catch (error) {
+      setEditError(authoredNameError(error,language) ?? (error instanceof Error ? error.message : String(error)));
+      setIsSidePanelCollapsed(false);
+    }
+  };
+
   const deleteLastRegion = () => {
+    if (lastRegionWithoutCheckpoint) { editLastRegionWithoutCheckpoint(lastRegionWithoutCheckpoint, false); return; }
     if (mutationBlocked() || history.length === 0) return;
     let checkpoint = history[history.length-1];
     const before = captureDocument();
@@ -11261,11 +12090,25 @@ export function App() {
   };
 
   const regenerateLastRegion = () => {
+    if (lastRegionWithoutCheckpoint) { editLastRegionWithoutCheckpoint(lastRegionWithoutCheckpoint, true); return; }
     if (mutationBlocked()) return;
     const oldSnapshot = history[history.length - 1];
     if (!oldSnapshot) return;
     if (oldSnapshot.coastalTurn) {
       regenerateCoastalTurn(oldSnapshot, oldSnapshot.coastalTurn);
+      return;
+    }
+    if (oldSnapshot.greatLakeTurn) {
+      const { anchor, resultSignature } = oldSnapshot.greatLakeTurn;
+      const before = captureDocument();
+      if (generationResultSignature(before, before.map) !== resultSignature) {
+        setEditError(language === 'ru'
+          ? 'После создания озера карта была изменена. Отмените эти правки, чтобы перегенерировать озеро.'
+          : 'The map has changed since this lake was created. Undo those edits to regenerate the lake.');
+        setIsSidePanelCollapsed(false);
+        return;
+      }
+      runGreatLake(anchor, before.map.generation.masterSeed, before, oldSnapshot);
       return;
     }
     if (regions.length === 0) return;
@@ -11426,6 +12269,10 @@ export function App() {
 
   const lastRegion = regions[regions.length - 1];
   const selectedRegion = selectedMeta ? regions.find((region) => region.id === selectedMeta.regionId) : undefined;
+  // The lake's generation footprint uses an ordinary Region for ownership in
+  // older maps. A suppressed, fully flooded footprint is presented as water.
+  const isSelectedGreatLake = isSelectedLake && selectedRegion && selectedTerrain.lakeId !== undefined &&
+    greatLakeFootprintId(selectedRegion, hexTerrainByKey) === selectedTerrain.lakeId;
   const selectedKingdom = selectedRegion ? kingdoms.find(k=>k.regionIds.includes(selectedRegion.id)) : undefined;
   const selectedObstacles = selectedHex ? obstacles.filter(o=>hexKey(o.hex)===hexKey(selectedHex)||hexKey(o.neighborHex)===hexKey(selectedHex)) : [];
   const editableCentralKinds = generationMode === 'mythic' ? mythicPoiChoices(selectedRegion?.biomeLandType==='settled',true) : ['capital','city','town','village','lair','ruins','cursed_place','holy_place',...(knave?['natural_place','structure','dungeon']:[])];
@@ -13634,9 +14481,15 @@ export function App() {
   };
   const waterPreview=(()=>{
     if(!waterDraft?.preview)return null;
-    let geometry:ReturnType<typeof prepareWaterGeometry<Region>>|null=null;
-    try{geometry=prepareWaterGeometry(captureMap(),waterDraft.edit);return {geometry,plan:prepareWaterMapEdit(captureMap(),waterDraft.edit,waterDraft.options),error:null};}
-    catch(error){return {geometry,plan:null,error:waterCommandError(error)};}
+    const original=captureMap();
+    let geometry:Pick<ReturnType<typeof prepareWaterGeometry<Region>>,'choices'>|null=null;
+    try{
+      geometry=prepareWaterGeometry(original,waterDraft.edit);
+      const plan=prepareWaterMapEdit(original,waterDraft.edit,waterDraft.options);
+      return {geometry:plan.geometry,plan,error:null};
+    }catch(error){
+      return {geometry,plan:null,error:waterCommandError(error)};
+    }
   })();
   const changeWaterChoice=(draft:WaterDraft,type:'componentKinds'|'regionAssignments'|'splitKeep'|'mergeKeep',key:string,value:string)=>{
     if(!value)return;
@@ -13755,14 +14608,14 @@ export function App() {
     </div>}
   </div>:null;
   const waterPanel=selectedHexKey&&!isSelectedCandidate&&(selectedRegion||isSelectedLake||isSelectedSea)?<div data-water-panel className="water-editor">
-    <div className="direct-line">{language==='ru'?'Поверхность: ':'Surface: '}{editMode?<select className="water-kind-value" aria-label={language==='ru'?'Поверхность':'Surface'} disabled={!!poiDraft || !!regionDraft || !!waterDraft}
+    {selectedHexKey&&<div className="direct-line">{language==='ru'?'Поверхность: ':'Surface: '}{editMode?<select className="water-kind-value" aria-label={language==='ru'?'Поверхность':'Surface'} disabled={!!poiDraft || !!regionDraft || !!waterDraft}
       value={waterKindAt(hexTerrainByKey,selectedHexKey)} onChange={e=>startWaterDraft(e.target.value as WaterKind)}>
       {(['land','lake','sea'] as const).map(kind=><option value={kind} key={kind}>{waterKindLabel(kind)}</option>)}
     </select>:<span>{waterKindLabel(waterKindAt(hexTerrainByKey,selectedHexKey))}</span>}
     {isSelectedSea&&selectedHexKey?<>{' '}{renderName(`sea:${seaIdentity.seas.find(sea=>sea.hexKeys.includes(selectedHexKey))?.id}`)}</>:null}
     {isSelectedLake&&selectedRegion&&selectedTerrain?.lakeId?<>{' '}{renderToponym(`lake:${selectedTerrain.lakeId}`)}{renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake')}</>:null}
     {editMode&&!poiDraft&&!regionDraft&&!waterDraft&&(isSelectedLake||isSelectedSea)&&<>{' '}<button type="button" className="direct-value" data-water-shore onClick={()=>startWaterDraft(waterKindAt(hexTerrainByKey,selectedHexKey))}>{language==='ru'?'Изменить берег':'Change shore'}</button></>}
-    </div>
+    </div>}
     {waterDraft&&<div data-water-draft>
       <p><label>{language==='ru'?'Изменить на':'Change to'} <select aria-label={language==='ru'?'Вода в черновике':'Draft water'} aria-describedby={waterPreview?.error||editError?'water-edit-error':undefined} aria-invalid={!!(waterPreview?.error||editError)} value={waterDraft.edit.target} onChange={e=>changeWaterDraft(waterDraft,{edit:{target:e.target.value as WaterKind,hexKeys:waterDraft.edit.hexKeys},options:{},preview:false})}>
         {(['land','lake','sea'] as const).map(kind=><option value={kind} key={kind}>{waterKindLabel(kind)}</option>)}
@@ -13850,7 +14703,7 @@ export function App() {
       trackGoal('region_add');
       if (!kingdomJob) {
         const anchor = { q: hex.q, r: hex.r };
-        if (seaFrontier.marine.has(hex.key)) growCoastalSea(anchor);
+        if (!greatLakeMode && seaFrontier.marine.has(hex.key)) growCoastalSea(anchor);
         else generateAt(anchor);
       }
     } else {
@@ -14574,6 +15427,9 @@ export function App() {
     </div>:<button type="button" className="secondary" disabled={!smallLakeCanStart||documentBusy()} onClick={startSmallLake}>{language==='ru'?'Добавить малое озеро':'Add small lake'}</button>)}
   </OneMilePanel>;
   const mapMotionCanvasRef = useRef<HTMLCanvasElement>(null);
+  const clickPromptPosition = useMemo(() => clickPromptHex && (isMapRotated
+    ? rotateMapPoint(clickPromptHex.x, clickPromptHex.y, positionedHexes.height)
+    : clickPromptHex), [clickPromptHex, isMapRotated, positionedHexes.height]);
   const mapArtwork = useMemo(() => (<>
             <defs>
               <filter id="poi-white-outline" x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
@@ -14599,9 +15455,8 @@ export function App() {
             <g className="map-rotation-layer" transform={mapRotationTransform}>
             {positionedHexes.hexes.map((hex) => {
               const meta = metadataMap.get(hex.key);
-              const isStart = !vttPlay && regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
-              const isPrompt = !vttPlay && regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
-              const cls = `hex ${hex.kind === 'sea' ? 'sea' : hex.kind === 'candidate' ? 'candidate' : meta?.isCenter ? 'center' : 'region'}${isStart || isPrompt ? ' click-prompt' : ''}`;
+              const isStart = regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
+              const cls = `hex ${hex.kind === 'sea' ? 'sea' : hex.kind === 'candidate' ? 'candidate' : meta?.isCenter ? 'center' : 'region'}${isStart ? ' start-candidate' : ''}`;
               const radius = isStart ? HEX_SIZE * START_PROMPT_HEX_SCALE : HEX_SIZE;
               const id = coarseTerrain.get(hex.key);
               const art = id && engravingFor(id);
@@ -14786,25 +15641,9 @@ export function App() {
             ) : null}
             <g className="emoji-layer">
               {renderDetails && <>
-              {positionedHexes.hexes.map((hex) => {
-                const isStartClickPrompt = !vttPlay && regions.length === 0 && hex.kind === 'candidate' && hex.key === hexKey(START_HEX);
-                const isCandidateClickPrompt = !vttPlay && regions.length >= 1 && regions.length <= 2 && hex.kind === 'candidate' && hex.key === clickPromptCandidateKey;
-                if (!isStartClickPrompt && !isCandidateClickPrompt) return null;
-                const position = isMapRotated ? rotateMapPoint(hex.x, hex.y, positionedHexes.height) : hex;
-                return (
-                  <text
-                    key={`click-prompt-${hex.key}`}
-                    x={position.x}
-                    y={position.y}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="click-prompt-label"
-                    data-editor-only="click-prompt"
-                  >
-                    {CLICK_PROMPT_LABEL}
-                  </text>
-                );
-              })}
+              {!vttPlay && clickPromptPosition && <text x={clickPromptPosition.x} y={clickPromptPosition.y}
+                textAnchor="middle" dominantBaseline="central" className="click-prompt-label"
+                data-hex-key={clickPromptHex?.key} data-editor-only="candidate">Click Me!</text>}
               {positionedHexes.hexes.map((hex) => {
                 const meta = metadataMap.get(hex.key);
                 const id = coarseTerrain.get(hex.key);
@@ -14885,7 +15724,7 @@ export function App() {
             ) : null}
             <g className="top-hex-grid" transform={mapRotationTransform}><ColorHexGrid cells={positionedHexes.hexes.filter(hex => hex.kind !== 'candidate')} radius={HEX_SIZE} /></g>
   </>), [
-    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptCandidateKey, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPlay, vttPreview, waterPoiByKey
+    crowsActive, crowsSettlements, biomeOverrideByHexKey, candidateBoundaryDebugByRegion, clickPromptHex, clickPromptPosition, coarseTerrain, coarseTextures, coastalGrowthEnabled, seaFrontier, debugRivers, debugVerticesByRegion, hexTerrainByKey, isMapRotated, kingdoms, lakeVerticesDebug, language, mapHexClickRef, mapRotationTransform, metadataMap, obstacles, positionedHexes, regions, renderDetails, renderedCrossings, riverDirectionArrows, riverGraphsByRegion, riverOffset, riverRapidMarks, riverSegments, riverPaint, roadPaint, riverWaterfalls, rivers, roadSegments, debugRivers ? selectedRegion : undefined, showHexCoordinates, vttObjectVisibility, vttPlay, vttPreview, waterPoiByKey
   ]);
 
   useEffect(() => {
@@ -15499,7 +16338,7 @@ export function App() {
             {kingdomJob ? <p role="status" className="kingdom-progress">{language === 'ru' ? 'Создание королевства…' : 'Building kingdom…'} {kingdomHexes(kingdomJob.origin).filter(h=>metadataMap.has(hexKey(h))).length}/144</p> : null}
             {generationMode === 'classic' ? <div className="control-block gen-params" aria-label={t.genParamsLabel}>
               <label>
-                {t.size}
+                {greatLakeMode ? (language === 'ru' ? 'Размер озера' : 'Lake size') : t.size}
                 <select value={genSizeCategory} onChange={(e) => setGenSizeCategory(e.target.value as typeof genSizeCategory)}>
                   <option value="auto">{t.auto}</option>
                   <option value="locality">{SIZE_LABELS[language].locality}</option>
@@ -15520,11 +16359,12 @@ export function App() {
               </label>
               <label className="gen-biome-field">
                 {t.biome}
-                <select value={genBiome} onChange={(e) => setGenBiome(e.target.value as typeof genBiome)}>
+                <select value={genBiome === 'great_lake' && !greatLakeAvailable ? 'auto' : genBiome} onChange={(e) => setGenBiome(e.target.value as typeof genBiome)}>
                   <option value="auto">{t.auto}</option>
                   {(Object.values(BIOMES)).map((biome) => (
                     <option key={biome.id} value={biome.id}>{getBiomeLabel(biome.id, language)}</option>
                   ))}
+                  {greatLakeAvailable && <option value="great_lake">{language === 'ru' ? 'Великое озеро' : 'Great Lake'}</option>}
                 </select>
               </label>
               <label className="gen-coast-field">
@@ -15541,10 +16381,10 @@ export function App() {
               <div className="control-block controls controls--region-management">
                 <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={resetMap} className="secondary">{t.reset}</button>
                 {hasRegions && <>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !history.length} onClick={regenerateLastRegion} className="secondary">
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={regenerateLastRegion} className="secondary">
                     {t.regenerateRegion}
                   </button>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !history.length} onClick={deleteLastRegion} className="secondary">
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={deleteLastRegion} className="secondary">
                     {t.deleteLastRegion}
                   </button>
                 </>}
@@ -15673,7 +16513,7 @@ export function App() {
                 {infoEditControl}
                 <MapWorldInfo world={world} language={language} editing={editMode} onEditField={editWorldField} />
                 {selectedKingdom ? <p>{language === 'ru' ? 'Королевство' : 'Kingdom'}: {renderName(`kingdom:${selectedKingdom.id}`)}</p> : null}
-                {selectedRegion ? <>
+                {selectedRegion && !isSelectedGreatLake ? <>
                   <p><strong>{SIZE_LABELS[language][selectedRegion.sizeCategory]}</strong>{selectedRegion.splitNumber && <span data-region-number={regionNumber(selectedRegion)}> №{regionNumber(selectedRegion)}</span>} {renderToponym(`region:${selectedRegion.id}`)}</p>
                   <div className="direct-line">{editMode && editingRegionBiomeId === selectedRegion.id ? <select autoFocus aria-label={language === 'ru' ? 'Местность региона' : 'Region terrain'}
                     value={selectedRegion.biomeId} onChange={e => setSelectedRegionBiome(e.target.value as BiomeId)} onBlur={() => setEditingRegionBiomeId(null)}>
@@ -15684,7 +16524,7 @@ export function App() {
                       `${BIOMES[selectedRegion.biomeId].primaryEmoji}${BIOMES[selectedRegion.biomeId].secondaryEmojis.join('')} ${getBiomeLabel(selectedRegion.biomeId, language)}`,
                       () => setEditingRegionBiomeId(selectedRegion.id))}{renderTags({kind:'region',id:selectedRegion.id},'region')}</div>
                   {!poiDraft&&regionPanel}
-                </> : isSelectedLake ? <p><strong>💧 {t.lake}</strong> {renderToponym(`lake:${selectedTerrain?.lakeId}`)}{selectedTerrain?.lakeId?renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake'):null}</p>
+                </> : isSelectedLake ? <p><strong>💧 {isSelectedGreatLake ? language === 'ru' ? 'Великое озеро' : 'Great Lake' : t.lake}</strong> {renderToponym(`lake:${selectedTerrain?.lakeId}`)}{selectedTerrain?.lakeId?renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake'):null}</p>
                   : isSelectedSea ? <><p><strong>{SEA_EMOJI} {t.sea}</strong></p><div className="direct-line">{renderWaterPoi()}</div></>
                   : <p><strong>{isSelectedCandidate ? t.candidateForRegion : t.noHexSelected}</strong></p>}
                 {selectedHex ? <p><strong>{t.selectedHex}:</strong> {selectedHex.q}/{selectedHex.r}</p> : null}
@@ -15692,7 +16532,7 @@ export function App() {
                   {language === 'ru' ? (crowsMiasma ? 'Миазма' : 'Нет Миазмы') : (crowsMiasma ? 'Miasma' : 'No miasma')}
                 </p>}
                 {!poiDraft&&waterPanel}{poiPanel}{knavePanel}
-                {!isSelectedCandidate && selectedRegion ? (
+                {!isSelectedCandidate && selectedRegion && !isSelectedGreatLake ? (
                   <>
                     {!isSelectedLake&&!isSelectedSea&&selectedEffectiveBiomeId ? <div className="direct-line">
                       {language === 'ru' ? 'Местность: ' : 'Terrain: '}
