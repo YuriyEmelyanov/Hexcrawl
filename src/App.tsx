@@ -3088,15 +3088,21 @@ function buildGreatLakeAttempt(
   let waterKeys = fittedWater;
   const lakeAndLand = new Set([...waterKeys, ...islandShapes.flat().map(hexKey)]);
   const requiredLand = new Set(requiredIsland ? [requiredIsland] : []);
-  for (const pocket of findFillableEnclosedEmptyAreas(lakeAndLand, occupied)) {
-    for (const hex of pocket) enclosed?.add(hexKey(hex));
-    const canFlood = !dryPockets && pocket.every(hex => !touchesSea(hex) && !roadHexes.has(hexKey(hex))) &&
-      pocket.some(hex => getHexNeighbors(hex).some(neighbor => waterKeys.includes(hexKey(neighbor))));
-    if (canFlood) {
-      waterKeys.push(...pocket.map(hexKey));
-    } else {
-      islandShapes.push(pocket);
-      requiredLand.add(pocket);
+  const pockets = findFillableEnclosedEmptyAreas(lakeAndLand, occupied);
+  if (pockets.length) {
+    const oldShore = dryRegionHexKeys(before.regions.flatMap(region => region.hexes), before.hexTerrainByKey);
+    for (const pocket of pockets) {
+      for (const hex of pocket) enclosed?.add(hexKey(hex));
+      const reachesShore = pocket.some(hex => hasDrySideNeighbor(hex, oldShore));
+      const canFlood = !dryPockets && !reachesShore &&
+        pocket.every(hex => !touchesSea(hex) && !roadHexes.has(hexKey(hex))) &&
+        pocket.some(hex => getHexNeighbors(hex).some(neighbor => waterKeys.includes(hexKey(neighbor))));
+      if (canFlood) {
+        waterKeys.push(...pocket.map(hexKey));
+      } else {
+        islandShapes.push(pocket);
+        requiredLand.add(pocket);
+      }
     }
   }
   const waterTarget = waterKeys.length;

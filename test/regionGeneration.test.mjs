@@ -489,6 +489,65 @@ test('Classic Great Lake expands one existing lake and refuses a coastal join at
   assert.deepEqual([h.render().undoHistory.length, h.render().redoHistory.length], history);
 });
 
+test('Classic Great Lake fills a newly enclosed shore as a dry peninsula', async () => {
+  const h = createGenerationHarness(42);
+  h.render();
+  h.setWindow({ alert: message => { throw Error(message); } });
+  h.injectFunction('readTextFile', async file => file.text);
+  const load = text => h.render().handleImportJson({ target: { files: [{ text }], value: 'fixture' } });
+  await load(await readFile(new URL('fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+  h.render().setGenSizeCategory('locality');
+  h.render().setGenBiome('great_lake');
+
+  const read = () => {
+    const { savedAt, ...save } = h.render().createSaveData();
+    return JSON.parse(JSON.stringify(save));
+  };
+  const before = read();
+  const footprint = map => new Set([
+    ...map.regions.flatMap(region => region.hexes.map(h.geometry.hexKey)),
+    ...Object.keys(map.terrainByHexKey)
+  ]);
+  const oldFootprint = footprint(before.map);
+  const oldRiverIds = new Set(before.map.rivers.map(river => river.id));
+  function assertPeninsula(save, pocket) {
+    const key = h.geometry.hexKey(pocket);
+    const neighbors = h.geometry.getHexNeighbors(pocket).map(h.geometry.hexKey);
+    const current = footprint(save.map);
+    assert.equal(oldFootprint.has(key), false);
+    assert.ok(neighbors.some(neighbor => !oldFootprint.has(neighbor)));
+    assert.ok(neighbors.some(neighbor => oldFootprint.has(neighbor) && !before.map.terrainByHexKey[neighbor]));
+    assert.ok(save.map.regions.length > before.map.regions.length);
+    assert.ok(current.has(key), 'the enclosed cell must join the map');
+    assert.equal(save.map.terrainByHexKey[key]?.terrainOverride, undefined, 'the peninsula must remain dry');
+    assert.ok(neighbors.every(neighbor => current.has(neighbor)), 'the cell is enclosed by the new footprint');
+    assert.deepEqual(save.map.regions.slice(0, before.map.regions.length), before.map.regions);
+    assert.deepEqual(save.map.rivers.filter(river => oldRiverIds.has(river.id)), before.map.rivers);
+    assert.ok(save.map.candidateHexes.some(hex => !current.has(h.geometry.hexKey(hex))), 'the open frontier remains available');
+  }
+
+  h.render().generateAt({ q: -2, r: -1 });
+  const first = read();
+  assertPeninsula(first, { q: -1, r: 0 });
+  h.render().undoMap();
+  assert.deepEqual(read(), before);
+  h.render().redoMap();
+  assert.deepEqual(read(), first);
+  h.render().undoMap();
+  h.render().generateAt({ q: -1, r: 0 });
+  const beforeReroll = read();
+  assert.equal(beforeReroll.map.terrainByHexKey['-2,-1']?.terrainOverride, 'lake');
+  h.render().regenerateLastRegion();
+  const rerolled = read();
+  assertPeninsula(rerolled, { q: -2, r: -1 });
+  h.render().undoMap();
+  assert.deepEqual(read(), beforeReroll);
+  h.render().redoMap();
+  assert.deepEqual(read(), rerolled);
+  await load(JSON.stringify(rerolled));
+  assert.deepEqual(read(), rerolled);
+});
+
 test('Classic Great Lake builds dry land at the click when water would cause a river cycle', async () => {
   const h = createGenerationHarness(42);
   h.render();
