@@ -55,23 +55,23 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T121028Z-reviewer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T121336Z-programmer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить HX079-REV-09 в PR №540 6440348: проверять весь диапазон нового курсора, включая пробелы между пришедшими событиями. Подтвердить предупреждение для 1,2,3,5 при потере 4, отсутствие предупреждения при полностью восстановленном диапазоне и сохранение порядка после перезапуска.",
+  "next_step": "Независимо проверить PR №540 4399fa1: проверка всего диапазона, частичное восстановление с внутренним пропуском, полное восстановление и настоящий перезапуск. Сверить CI и снять точечные замечания при подтверждении.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 540,
-  "head_sha": "6440348eaf17a32a63995f60fa3c08a0529bc6a0",
+  "head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
   "tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
   "checks_status": "in_progress",
-  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47647688395",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648216428",
   "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T12:10:27Z",
+      "checked_at": "2026-12-06T12:13:36Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T12:13:07Z",
+      "checked_at": "2026-12-06T12:16:42Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T12:13:06Z",
+  "updated_at": "2026-12-06T12:16:41Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T121028Z-reviewer-HX-BL-079-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T121336Z-programmer-HX-BL-079-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -15640,7 +15640,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "head_tree_sha": "dd9e00a11b80523f89224f6fe4cbebcbd561cb06",
+  "head_tree_sha": "f5530c02089d14dde471e1587ab83abd672011c6",
   "latest_independent_run": "2026-11-21-manual-HX-BL-058-final",
   "latest_HX_BL_063_intake": {
     "task_id": "HX-BL-063",
@@ -24767,9 +24767,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "reviewer",
-    "stage": "independent_verify_recovered_chat_interval",
-    "result_ref": "agent-work/results/20261206T121028Z-reviewer-HX-BL-079.json"
+    "role": "programmer",
+    "stage": "verify_entire_vtt_relay_sequence_interval",
+    "result_ref": "agent-work/results/20261206T121336Z-programmer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
