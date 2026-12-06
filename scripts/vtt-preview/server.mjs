@@ -6,6 +6,7 @@ import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
 import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
+import {createChatRelay} from './chat-relay.mjs';
 import {travelResponse} from './room-playback.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -72,6 +73,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     body: await readFile(new URL('../../public/waterfall-color.svg', import.meta.url))});
   const page = await readFile(new URL('./index.html', import.meta.url));
   const rooms = new Map();
+  const chat = createChatRelay();
   const snapshot = await storage?.load();
   if (snapshot) {
     const savedRooms = snapshot.version === 2 ? snapshot.rooms : [snapshot];
@@ -117,7 +119,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     const url = new URL(req.url, 'http://localhost');
     const {pathname: path} = url;
     if (playerOnly && (path === '/open' || path === '/master' || path === '/activate')) return json(res, 404, {error: 'Room unavailable'});
-    if (!playerOnly && (path === '/activate' || path === '/state') && req.headers.origin &&
+    if (!playerOnly && (path === '/activate' || path === '/state' || path === '/chat') && req.headers.origin &&
         req.headers.origin === editorOrigin?.()) {
       res.setHeader('access-control-allow-origin', req.headers.origin);
       res.setHeader('vary', 'Origin');
@@ -142,6 +144,25 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           return json(res, 503, {error: 'Room could not be saved'});
         }
       });
+    }
+    if (path === '/chat') {
+      const access = roomAccess(rooms, req.headers, playerOnly);
+      if (!access) return denyRoom(req, res);
+      if (req.method === 'GET') return json(res, 200, chat.view(access.room.masterKey, url.searchParams.get('after')));
+      if (req.method !== 'POST') return json(res, 405, {error:'Method unavailable'});
+      const origin = req.headers.origin;
+      if (origin && origin !== editorOrigin?.() && origin !== linkOrigin &&
+          origin !== `http://${req.headers.host}`) return json(res, 403, {error:'Origin unavailable'});
+      let value;
+      try {
+        value = await readJson(req, 8192);
+      } catch {
+        return json(res, 400, {error:'Invalid chat event'});
+      }
+      const current = roomAccess(rooms, req.headers, playerOnly);
+      if (!current || current.room.masterKey !== access.room.masterKey || current.role !== access.role) return denyRoom(req, res);
+      const event = chat.accept(current.room.masterKey, current.role, value);
+      return event ? json(res, 200, {event}) : json(res, 400, {error:'Invalid chat event'});
     }
     if (path === '/open') {
       if (!editorOrigin?.() || req.headers.origin !== editorOrigin()) return json(res, 404, {error: 'Unavailable'});
@@ -351,6 +372,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     });
   }
   const server = createServer((req, res) => handle(req, res, false));
+  server.once('close', () => chat.dispose());
   const playerServer = playerPort === undefined ? null : createServer((req, res) => handle(req, res, true));
   const listen = (listener, port) => new Promise((resolve, reject) =>
     listener.listen(port, '127.0.0.1', pipeError(resolve, reject, listener)));

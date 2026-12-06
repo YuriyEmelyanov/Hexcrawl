@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import test from 'node:test';
+import {createChatRelay, parseChatDice} from '../scripts/vtt-preview/chat-relay.mjs';
+import {startPreview} from '../scripts/vtt-preview/server.mjs';
+
+test('chat relay validates dice, expires buffered events and signals a restarted relay', t => {
+  let time = 0;
+  const relay = createChatRelay({now:() => time, random:() => 0});
+  t.after(() => relay.dispose());
+  assert.equal(parseChatDice('21d6'), null);
+  assert.equal(parseChatDice('2d13'), null);
+  assert.equal(parseChatDice('2d10-100'), null);
+  const {cursor} = relay.view('room');
+  const roll = relay.accept('room', 'player', {kind:'roll', formula:'4dF+2'});
+  assert.deepEqual(roll.faces, [-1,-1,-1,-1]);
+  assert.equal(roll.total, -2);
+  assert.deepEqual(relay.view('room', cursor).events, [roll]);
+  assert.deepEqual(relay.view('room').events, []);
+  time = 120_000;
+  assert.equal(relay.view('room', cursor).gap, true);
+  assert.deepEqual(relay.view('room', cursor).events, []);
+
+  const restarted = createChatRelay();
+  t.after(() => restarted.dispose());
+  assert.equal(restarted.view('room', cursor).gap, true);
+  for (let i = 0; i < 101; i++) relay.accept('room','master',{kind:'message',text:String(i)});
+  const backlog = relay.view('room', cursor);
+  assert.equal(backlog.gap, true);
+  assert.equal(backlog.events.length, 100);
+  assert.equal(backlog.events[0].text, '1');
+});
+
+test('VTT Preview shares one transient result with a master and two guests', async t => {
+  const origin = 'http://127.0.0.1:4174';
+  const preview = await startPreview({editorOrigin:() => origin});
+  t.after(() => preview.close());
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+  const get = (path, headers) => fetch(preview.base + path, {headers});
+  const post = (path, value, headers) => fetch(preview.base + path, {
+    method:'POST', headers:{origin, 'content-type':'application/json', ...headers}, body:JSON.stringify(value)
+  });
+  async function room() {
+    const reply = await post('/open', {save:fixture, position:{q:0,r:1}, routes:[], marks:[], pois:[]});
+    assert.equal(reply.status, 200, await reply.clone().text());
+    const {masterPath} = await reply.json();
+    const master = {authorization:'Bearer ' + masterPath.split('#')[1]};
+    const state = await (await get('/state', master)).json();
+    const playerPath = state.playerPath;
+    assert.match(playerPath, /^\/play\//);
+    return {master, state, guest:{'x-preview-room':playerPath}, playerPath};
+  }
+  const {master, guest, state, playerPath} = await room();
+  const unrelated = await room();
+  const join = async headers => {
+    const result = await get('/chat', headers);
+    assert.equal(result.status, 200, await result.clone().text());
+    assert.equal(result.headers.get('cache-control'), 'no-store');
+    return (await result.json()).cursor;
+  };
+  const poll = async (headers, cursor) =>
+    (await get('/chat?after=' + encodeURIComponent(cursor), headers)).json();
+  const [m, a, b, foreign] = await Promise.all([join(master),join(guest),join(guest),join(unrelated.guest)]);
+  const message = 'HX079 transient test marker';
+  assert.equal((await post('/chat', {kind:'message',text:message}, master)).status,200);
+  const first = await poll(guest, a);
+  const reply = await post('/chat', {kind:'roll',formula:'2d10-1'}, guest);
+  assert.equal(reply.status,200);
+  const {event:roll} = await reply.json();
+  assert.equal(roll.total, roll.faces[0] + roll.faces[1] - 1);
+  assert.deepEqual((await poll(guest,first.cursor)).events,[roll]);
+  for (const [headers, cursor] of [[master,m],[guest,b]]) {
+    const missed = await poll(headers,cursor);
+    assert.deepEqual(missed.events,[first.events[0],roll]);
+    assert.deepEqual((await poll(headers,missed.cursor)).events,[]);
+  }
+  assert.deepEqual((await poll(unrelated.guest,foreign)).events,[]);
+  assert.deepEqual((await poll(guest,await join(guest))).events,[]);
+  assert.deepEqual(await (await get('/state',master)).json(),state);
+  const closed = await post('/state',{kind:'close-player-access',expectedPlayerPath:playerPath},master);
+  assert.equal(closed.status,200);
+  assert.equal((await get('/chat',guest)).status,404);
+});
