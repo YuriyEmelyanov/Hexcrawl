@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T19:27:34Z",
+  "updated_at": "2026-12-06T19:30:51Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2774,23 +2774,23 @@
         "Открыть выгруженную карту и сопоставить обозначения на ней с пояснениями легенды."
       ],
       "scope_questions": [],
-      "next_role": "reviewer",
-      "next_step": "После обязательного браузерного CI независимо проверить PR №542 на 03c9d6cf. Повторить экспорт 6 → 1 миль с водопадом и без него, перепроверить подписи дорог и троп.",
+      "next_role": "programmer",
+      "next_step": "После личной приёмки PR №543 и освобождения общего приватного стенда выложить проверенный SHA PR №542 для приёмки владельцем.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-06T19:20:39Z",
+      "updated_at": "2026-12-06T19:30:51Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json"
       },
-      "last_result_ref": "agent-work/results/20261206T190657Z-programmer-HX-BL-063.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T190657Z-programmer-HX-BL-063-reviewer.json",
+      "last_result_ref": "agent-work/results/20261206T192759Z-reviewer-HX-BL-063.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T192759Z-reviewer-HX-BL-063-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
-      "execution_state": "awaiting_required_checks_before_review",
+      "execution_state": "awaiting_shared_private_stand",
       "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
@@ -2802,27 +2802,12 @@
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
       "check_status": "in_progress",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47689607728",
-      "next_stage_readiness": null,
-      "private_stand_status": null,
-      "review_status": "recheck_required",
-      "reviewed_sha": "de8a366c3301df9845fae40f6e853a3cb9b7e3f9",
-      "review_findings": [
-        {
-          "id": "LEGEND-AC01-one-mile-waterfall",
-          "actual": "Using the actual editor PNG menu, the same accepted waterfall appears in the six-mile drawing and legend, and in the one-mile drawing only. The one-mile legend omits it.",
-          "expected": "The one-mile legend includes a sample and localized label when the waterfall artwork is exported.",
-          "steps": [
-            "Load classic-six-regions-seed42.json with waterfall override vertex -169.741,-182 set to on.",
-            "Download PNG in six-mile editor, select one mile, and download again."
-          ],
-          "related_files": [
-            "src/OneMileArtwork.tsx",
-            "src/RefinedGeographyArtwork.tsx",
-            "src/rendering/mapPng.ts"
-          ]
-        }
-      ],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T190317Z-reviewer-HX-BL-063/score-assessment.json"
+      "next_stage_readiness": "waiting_pr543_owner_acceptance",
+      "private_stand_status": "queued_behind_pr543",
+      "review_status": "accepted_scoped",
+      "reviewed_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+      "review_findings": [],
+      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T192759Z-reviewer-HX-BL-063/score.json"
     },
     {
       "task_id": "HX-BL-064",
