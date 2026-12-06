@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T12:31:06Z",
+  "updated_at": "2026-12-06T12:31:41Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24892,13 +24892,13 @@
     "result_ref": "agent-work/results/20261205T153907Z-reviewer-HX-BL-084.json"
   },
   "last_run_time_gate": {
-    "run_started_at": "2026-12-06T11:04:54Z",
-    "checked_at": "2026-12-06T11:38:55Z",
-    "remaining_seconds": 1559,
-    "next_task_id": "HX-BL-079",
+    "run_started_at": "2026-12-06T11:57:15Z",
+    "checked_at": "2026-12-06T12:31:41Z",
+    "remaining_seconds": 1534,
+    "next_task_id": "HX-BL-072",
     "next_role": "programmer",
     "minimum_strictly_over_seconds": 1800,
-    "next_handoff_ref": "agent-work/handoffs/20261206T113511Z-reviewer-HX-BL-079-programmer.json",
+    "next_handoff_ref": "agent-work/handoffs/20261206T122937Z-business_analyst-HX-BL-072-programmer.json",
     "status": "deferred_to_next_launch_due_to_role_threshold"
   },
   "latest_completed_run_automation_end": {
@@ -24944,5 +24944,94 @@
     }
   },
   "check_status": "in_progress",
-  "private_stand_updated": false
+  "private_stand_updated": false,
+  "last_chat_candidate_check": {
+    "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
+    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648988075",
+    "status": "in_progress",
+    "jobs": [
+      [
+        "world-random",
+        "completed",
+        "success"
+      ],
+      [
+        "check",
+        "in_progress",
+        null
+      ],
+      [
+        "browser",
+        "in_progress",
+        null
+      ],
+      [
+        "engraved-map-comparison",
+        "completed",
+        "skipped"
+      ]
+    ]
+  },
+  "completed_launch_stages": [
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "restore_chat_gap_warning_for_delayed_tab",
+      "result_ref": "agent-work/results/20261206T115800Z-programmer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_verify_chat_gap_warning",
+      "result_ref": "agent-work/results/20261206T120153Z-reviewer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "warn_only_when_vtt_chat_gap_remains_after_cache_merge",
+      "result_ref": "agent-work/results/20261206T120628Z-programmer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_verify_recovered_chat_interval",
+      "result_ref": "agent-work/results/20261206T121028Z-reviewer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "verify_entire_vtt_relay_sequence_interval",
+      "result_ref": "agent-work/results/20261206T121336Z-programmer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_verify_whole_chat_sequence_interval",
+      "result_ref": "agent-work/results/20261206T121703Z-reviewer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "check_chat_coverage_before_trimming_device_history",
+      "result_ref": "agent-work/results/20261206T122054Z-programmer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_verify_delivery_before_history_trim",
+      "result_ref": "agent-work/results/20261206T122413Z-reviewer-HX-BL-079.json"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "business_analyst",
+      "stage": "prepare_map_export_legend_specification",
+      "result_ref": "agent-work/results/20261206T122638Z-business_analyst-HX-BL-063.json"
+    },
+    {
+      "task_id": "HX-BL-072",
+      "role": "business_analyst",
+      "stage": "prepare_classic_core_dependency_check_specification",
+      "result_ref": "agent-work/results/20261206T122937Z-business_analyst-HX-BL-072.json"
+    }
+  ]
 }
