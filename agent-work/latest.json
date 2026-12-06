@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-063",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T160718Z-business_analyst-HX-BL-063.json",
+  "result_path": "agent-work/results/20261206T160919Z-programmer-HX-BL-063.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать F1 и передать точный SHA на независимую приёмку. Начать с PNG штатного редактора и проекции гостя на реальной карте.",
+  "next_step": "После обязательных проверок CI независимо проверить PR №542 по F1 на точном SHA. Проверить размеры PNG и состав легенды на реальной карте редактора и на видимой проекции игрока.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T16:06:06Z",
+      "checked_at": "2026-12-06T16:09:07Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T16:08:42Z",
+      "checked_at": "2026-12-06T16:22:04Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T16:08:42Z",
+  "updated_at": "2026-12-06T16:22:04Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T160718Z-business_analyst-HX-BL-063-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T160919Z-programmer-HX-BL-063-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -8265,7 +8265,7 @@
     "result_ref": "agent-work/results/2026-11-11-manual-programmer-PR496-finish.json",
     "handoff_ref": "agent-work/handoffs/2026-11-11-PR496-release-ready.json"
   },
-  "release_preview_pending": false,
+  "release_preview_pending": true,
   "latest_DETAIL1_review_fixes": {
     "run_id": "2026-11-10T0957-programmer-HX-BL-051-review-fixes",
     "head_sha": "f17236b90592b92a8f553678eaf81de3f34b340e",
@@ -24755,9 +24755,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-063",
-    "role": "business_analyst",
-    "stage": "finalize_png_legend_spec",
-    "result_ref": "agent-work/results/20261206T160718Z-business_analyst-HX-BL-063.json"
+    "role": "programmer",
+    "stage": "implement_png_legend",
+    "result_ref": "agent-work/results/20261206T160919Z-programmer-HX-BL-063.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25083,5 +25083,7 @@
     "started_at": "2026-12-06T13:57:55Z",
     "closed_at": "2026-12-06T14:38:36Z"
   },
-  "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json"
+  "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
+  "implementation_pr": 542,
+  "release_preview_owner": "reviewer"
 }
