@@ -4,10 +4,30 @@ type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolea
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   count?:number; sides?:number|'F'; faces?:number[]; modifier?:number; total?:number; steps?:Step[]};
 type CachedChatEvent = ChatEvent & {stream?:string};
-type ChatCache = {cursor?:string; events:CachedChatEvent[]; historyVersion?:string | null};
+type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]; historyVersion?:string | null};
 const colors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
 
-function mergeChatHistory(events: CachedChatEvent[]) {
+function chatStream(cursor: string) {
+  return cursor.slice(0, cursor.lastIndexOf(':'));
+}
+
+function observedStreams(cache: ChatCache) {
+  return [...new Set([...(cache.streams ?? []), ...cache.events.flatMap(event => event.stream ? [event.stream] : []),
+    ...(cache.cursor ? [chatStream(cache.cursor)] : [])])];
+}
+
+function mergeStreamOrder(stored: string[], observed: string[]) {
+  const order = [...stored];
+  for (const [index, stream] of observed.entries()) {
+    if (order.includes(stream)) continue;
+    const successor = observed.slice(index + 1).find(candidate => order.includes(candidate));
+    if (successor) order.splice(order.indexOf(successor), 0, stream);
+    else order.push(stream);
+  }
+  return order.slice(-150);
+}
+
+function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
   const legacy = new Map<string, CachedChatEvent>();
   const streams = new Map<string, Map<number, CachedChatEvent>>();
   const confirmedKeys = new Set<string>();
@@ -28,8 +48,9 @@ function mergeChatHistory(events: CachedChatEvent[]) {
   }
   // Sequence is authoritative within a relay stream. Keep the order of
   // earlier streams and legacy history when a room's relay restarts.
-  return [...legacy.values(), ...Array.from(streams.values(), stream =>
-    Array.from(stream.values()).sort((a, b) => a.sequence - b.sequence)).flat()].slice(-150);
+  const streamIds = new Set([...order, ...streams.keys()]);
+  return [...legacy.values(), ...Array.from(streamIds).flatMap(id =>
+    Array.from(streams.get(id)?.values() ?? []).sort((a, b) => a.sequence - b.sequence))].slice(-150);
 }
 
 export async function chatClientIdentity(scope: string) {
@@ -127,12 +148,17 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) as ChatCache : null;
       if (stored && Array.isArray(stored.events) && (stored.historyVersion ?? null) === historyVersion) {
-        cache.events = mergeChatHistory([...stored.events, ...cache.events]);
+        const order = mergeStreamOrder(observedStreams(stored), observedStreams(cache));
+        cache.events = mergeChatHistory([...stored.events, ...cache.events], order);
+        cache.streams = order;
         if (typeof stored.cursor === 'string') {
           const [instance, generation, sequence] = stored.cursor.split(':');
           const [currentInstance, currentGeneration, currentSequence] = cache.cursor?.split(':') ?? [];
-          if (!cache.cursor || (instance === currentInstance && generation === currentGeneration &&
-            Number(sequence) > Number(currentSequence))) cache.cursor = stored.cursor;
+          const storedStream = chatStream(stored.cursor);
+          const currentStream = cache.cursor ? chatStream(cache.cursor) : '';
+          if (!cache.cursor || order.indexOf(storedStream) > order.indexOf(currentStream) ||
+            (instance === currentInstance && generation === currentGeneration &&
+              Number(sequence) > Number(currentSequence))) cache.cursor = stored.cursor;
         }
       }
       localStorage.setItem(key,JSON.stringify({...cache, historyVersion}));
@@ -190,9 +216,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       connected = true;
       gap ||= next.gap;
       if (cache.cursor !== next.cursor) {
-        const stream = next.cursor.slice(0, next.cursor.lastIndexOf(':'));
+        const stream = chatStream(next.cursor);
         cache.cursor = next.cursor;
         cache.events = [...cache.events, ...next.events.map(event => ({...event, stream}))].slice(-150);
+        cache.streams = observedStreams(cache).slice(-150);
         save();
         render();
       }
@@ -291,7 +318,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) : null;
       if (Array.isArray(stored?.events) && (stored.historyVersion ?? null) === historyVersion) {
-        cache = {events:stored.events, cursor:stored.cursor};
+        cache = {events:stored.events, cursor:stored.cursor, streams:observedStreams(stored)};
       }
       if (draftRecord !== null) {
         localStorage.setItem(draftKey(), draftRecord);

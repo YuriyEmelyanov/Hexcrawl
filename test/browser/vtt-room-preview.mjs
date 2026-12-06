@@ -200,6 +200,55 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
             ['Сверяем дорогу после очистки', laterMessage], 'chat history follows the relay sequence despite clock skew');
         }
         await first.unroute('**/chat?after=*');
+
+        await sibling.unroute('**/chat?after=*');
+        await chat(sibling).locator('[data-message] button:enabled').waitFor();
+        const siblingBaseline = sibling.waitForResponse(response => new URL(response.url()).pathname === '/chat' &&
+          !new URL(response.url()).searchParams.has('after') && response.ok());
+        await first.getByRole('button', {name:'Очистить здесь'}).click();
+        await siblingBaseline;
+        await chat(sibling).locator('li').first().waitFor({state:'detached'});
+        await sibling.route('**/chat?after=*', route => route.abort());
+        const beforeRestart = 'Сообщение до перезапуска чата';
+        const afterRestart = 'Сообщение после перезапуска чата';
+        const olderSample = Promise.withResolvers();
+        const deliverOlderSample = Promise.withResolvers();
+        await first.route('**/chat?after=*', async route => {
+          const response = await route.fetch();
+          if (response.ok() && (await response.json()).events.some(event => event.text === beforeRestart)) {
+            olderSample.resolve();
+            await deliverOlderSample.promise;
+          }
+          await route.fulfill({response});
+        });
+        const sendFromOtherBrowser = async text => {
+          await chatInput(second).fill(text);
+          await chatInput(second).press('Enter');
+        };
+        const sampleTimeout = setTimeout(() => olderSample.reject(new Error('Previous relay response was not sampled')), 20_000);
+        try {
+          await Promise.all([sendFromOtherBrowser(beforeRestart), olderSample.promise]);
+          await preview.restartRoom();
+          await sibling.unroute('**/chat?after=*');
+          await chat(sibling).getByRole('status').filter({hasText:'Часть событий пропущена'}).waitFor();
+          await sendFromOtherBrowser(afterRestart);
+          await chat(sibling).locator('li').filter({hasText:afterRestart}).waitFor();
+        } finally {
+          clearTimeout(sampleTimeout);
+          deliverOlderSample.resolve();
+        }
+        const restartRows = chat(first).locator('li').filter({hasText:/Сообщение (до|после) перезапуска чата/});
+        for (const afterReload of [false, true]) {
+          if (afterReload) {
+            await first.reload();
+            await openChat(first);
+          }
+          await restartRows.filter({hasText:beforeRestart}).waitFor();
+          await restartRows.filter({hasText:afterRestart}).waitFor();
+          assert.deepEqual((await restartRows.allTextContents()).map(row => row.split(': ').at(-1)),
+            [beforeRestart, afterRestart], 'an older polled relay stream stays before the new stream');
+        }
+        await first.unroute('**/chat?after=*');
       } finally {
         await sibling.close();
         for (const page of [first, second]) {
