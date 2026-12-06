@@ -1,0 +1,30 @@
+{
+  "pr": 540,
+  "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "2aa2993d20446670f70220cd982b7f41d7be6c60",
+  "previous_head_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+  "workflow_run_id": 47691465939,
+  "corrected": "Explicit POST presence writes a full 120s lease in Worker and Preview. Ordinary traffic keeps prior write throttle. Leave and stale-tab semantics retained.",
+  "checks": {
+    "D1_worker_direct": "At t=26000 explicit acknowledgment stored t=146000 deadline. A later event survived t=121000 and t=145999; direct working row was empty at t=146000 without room calls.",
+    "node": "6/6. Regression failed on old head and then passed.",
+    "guest_browser": "390 px real messages, 4dF, held sibling tabs, last departure and cached reopen passed.",
+    "sites_build": "passed",
+    "full_github_check": "running"
+  },
+  "test_change_summary": {
+    "base_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+    "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "D1 chat transport",
+    "purpose": "Assert survival across old deadline, then exact cleanup after an explicitly confirmed heartbeat."
+  },
+  "within_local_scope": true,
+  "hosting_release_gate": {
+    "status": "unverified",
+    "condition": "Observe actual background purge from deployed exact package after silent departure."
+  }
+}
