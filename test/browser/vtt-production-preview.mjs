@@ -171,6 +171,11 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       if (mode === 'date') await page.screenshot({path:join(evidenceDir, 'calendar-date-only-before-clock.jpg'), quality:85});
       await controls.getByRole('button', {name:/^(Установить вручную|Set manually)$/}).click();
       const editor = controls.locator('form').first();
+      if (mode === 'date') {
+        await editor.getByLabel(/^(День|Day)$/).fill('15');
+        await editor.getByLabel(/^(Месяц|Month)$/).fill('1');
+        await editor.getByLabel(/^(Год|Year)$/).fill('327');
+      }
       await editor.locator('input[type=time]').fill('04:37');
       const initialized = await post('set-calendar', () => editor.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
       assert.equal(initialized.calendar.time, '04:37');
@@ -180,6 +185,33 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       const added = await post('set-time-effect', () => controls.getByRole('button', {name:/^(Добавить эффект|Add effect)$/}).click());
       assert.equal(added.timedEffects[0].unit, 'minutes');
       assert.equal(added.timedEffects[0].amount, 45);
+      if (mode === 'date') {
+        const openDate = () => page.locator('.vtt-calendar-widget').getByRole('button', {name:/^(Дата|Date):/}).click();
+        await openDate();
+        const wheel = page.locator('.vtt-calendar-editor');
+        const day = wheel.getByRole('textbox', {name:/^(День|Day)$/});
+        const month = wheel.getByRole('textbox', {name:/^(Месяц|Month)$/});
+        const save = wheel.getByRole('button', {name:/^(Сохранить|Save)$/});
+        const nextMonth = wheel.getByRole('button', {name:/^(Месяц|Month) ▲$/});
+        await day.fill('31');
+        await nextMonth.click();
+        assert.equal(await day.inputValue(), '28');
+        await page.screenshot({path:join(evidenceDir, 'calendar-wheel-synchronized.jpg'), quality:85});
+        assert.deepEqual((await post('set-calendar', () => save.click())).calendar.date, {year:327, month:2, day:28});
+        await wheel.waitFor({state:'hidden'});
+        await openDate();
+        await month.fill('2');
+        await wheel.getByRole('button', {name:/^(День|Day) ▲$/}).click();
+        assert.equal(await month.inputValue(), '03');
+        assert.deepEqual((await post('set-calendar', () => save.click())).calendar.date, {year:327, month:3, day:1});
+        await wheel.waitFor({state:'hidden'});
+        await openDate();
+        await day.fill('99');
+        await nextMonth.click();
+        assert.equal(await day.inputValue(), '99');
+        assert.equal(await day.getAttribute('aria-invalid'), 'true');
+        assert.ok(await save.isDisabled());
+      }
     } finally {
       await context.close();
     }
@@ -1749,7 +1781,8 @@ try {
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
     sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
-    hiddenCalendarEffectExpiryAndPlayerVisibility: true, explicitCalendarInitializationAndMinuteInput: true, from: '0,1', to: '0,0'};
+    hiddenCalendarEffectExpiryAndPlayerVisibility: true, explicitCalendarInitializationAndMinuteInput: true,
+    calendarWheelDatesSynchronizeWithTypedValues: true, from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 } finally {

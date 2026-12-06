@@ -9,6 +9,12 @@ const fieldMin = {year:0, hour:0, minute:0, month:1, day:1};
 const validEntry = (field: Field, entry: string) =>
   /^\d+$/.test(entry) && Number(entry) >= fieldMin[field] && Number(entry) <= fieldMax[field];
 
+function wheelValue(draft: VttCalendarDraft, field: Field): string {
+  if (field === 'hour') return draft.time.slice(0, 2);
+  if (field === 'minute') return draft.time.slice(3);
+  return draft[field];
+}
+
 function CalendarWheel({label, value, entry, error, disabled, step, change}: {
   label: string; value: string; entry?: string; error?: string; disabled: boolean;
   step: (increment: number) => void; change: (value: string) => void;
@@ -119,12 +125,20 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
             });
           }}
           label={field === 'hour' ? labels.time : field === 'minute' ? (ru ? 'Минуты' : 'Minutes') : labels[field]}
-          value={field === 'hour' ? draft.time.slice(0, 2) : field === 'minute' ? draft.time.slice(3) : draft[field]}
+          value={wheelValue(draft, field)}
           step={increment => setEditor(current => {
             if (!current) return;
+            const next = stepVttCalendarDraft(current.draft, field, increment);
             const entries = {...current.entries};
-            delete entries[field];
-            return {...current, entries, draft:stepVttCalendarDraft(current.draft, field, increment)};
+            for (const affected of fields) {
+              const entry = entries[affected];
+              const value = wheelValue(next, affected);
+              if (entry !== undefined && (affected === field ||
+                  (validEntry(affected, entry) && wheelValue(current.draft, affected) !== value))) {
+                entries[affected] = value;
+              }
+            }
+            return {...current, entries, draft:next};
           })}/>)}
       </div>
       {!hasInvalidEntry && validation?.error && <span role="status">{labels[validation.error]}</span>}
