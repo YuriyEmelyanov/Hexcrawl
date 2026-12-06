@@ -11,6 +11,25 @@ function chatStream(cursor: string) {
   return cursor.slice(0, cursor.lastIndexOf(':'));
 }
 
+function recoveredChatGap(after: string | undefined, latest: string, firstDelivered: number | undefined, events: CachedChatEvent[]) {
+  if (!after) return false;
+  const stream = chatStream(after);
+  // A new stream cannot prove where the previous stream ended.
+  if (!stream || chatStream(latest) !== stream) return false;
+  const previousSequence = after.slice(stream.length + 1);
+  const latestSequence = latest.slice(stream.length + 1);
+  if (!/^\d+$/.test(previousSequence) || !/^\d+$/.test(latestSequence)) return false;
+  const seen = Number(previousSequence);
+  const end = Number(latestSequence);
+  const before = firstDelivered ?? end + 1;
+  const missing = before - seen - 1;
+  if (!Number.isSafeInteger(seen) || seen < 0 || !Number.isSafeInteger(end) ||
+    !Number.isSafeInteger(before) || before - 1 > end || missing <= 0 || missing > events.length) return false;
+  const recovered = new Set(events.filter(event => event.stream === stream && Number.isSafeInteger(event.sequence) &&
+    event.sequence > seen && event.sequence < before).map(event => event.sequence));
+  return recovered.size === missing;
+}
+
 function observedStreams(cache: ChatCache) {
   return [...new Set([...(cache.streams ?? []), ...cache.events.flatMap(event => event.stream ? [event.stream] : []),
     ...(cache.cursor ? [chatStream(cache.cursor)] : [])])];
@@ -206,7 +225,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     feedAbort = controller;
     try {
       const target = new URL(url);
-      if (cache.cursor) target.searchParams.set('after',cache.cursor);
+      const after = cache.cursor;
+      if (after) target.searchParams.set('after',after);
       const response = await request(target, undefined, AbortSignal.any([abort.signal, controller.signal]));
       if (!response.ok) throw Error();
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile; proposalAuthor?:ChatProfile};
@@ -217,7 +237,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         return;
       }
       connected = true;
-      gap ||= next.gap;
       if (cache.cursor !== next.cursor) {
         const stream = chatStream(next.cursor);
         cache.cursor = next.cursor;
@@ -226,6 +245,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         save();
         render();
       }
+      if (next.gap && !recoveredChatGap(after, next.cursor, next.events[0]?.sequence, cache.events)) gap = true;
       if (!master && next.profile) {
         profile.hidden = false;
         if (!signedProfile) {

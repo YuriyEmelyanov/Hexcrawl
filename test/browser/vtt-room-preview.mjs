@@ -203,6 +203,59 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
 
         await sibling.unroute('**/chat?after=*');
         await chat(sibling).locator('[data-message] button:enabled').waitFor();
+        const sendFromOtherBrowser = async text => {
+          await chatInput(second).fill(text);
+          await chatInput(second).press('Enter');
+        };
+        const beforeGap = 'Начало общего диапазона';
+        const recoveredMessage = 'Событие восстановлено из общего кэша';
+        const afterGap = 'Конец общего диапазона';
+        const sampledRange = Promise.withResolvers();
+        const releaseRange = Promise.withResolvers();
+        const nextRange = Promise.withResolvers();
+        let heldCursor;
+        let resumedCursor;
+        await first.route('**/chat?after=*', async route => {
+          const response = await route.fetch();
+          if (!response.ok()) return route.fulfill({response});
+          const feed = await response.json();
+          const requested = new URL(route.request().url()).searchParams.get('after');
+          if (feed.events.some(event => event.text === beforeGap) && !heldCursor) {
+            heldCursor = feed.cursor;
+            sampledRange.resolve();
+            await releaseRange.promise;
+          } else if (heldCursor && requested === heldCursor) {
+            // The relay has expired one event which the sibling already saved.
+            feed.events = feed.events.filter(event => event.text !== recoveredMessage);
+            feed.gap = true;
+            resumedCursor = feed.cursor;
+          } else if (resumedCursor && requested === resumedCursor) nextRange.resolve();
+          await route.fulfill({response, json:feed});
+        });
+        const rangeTimeout = setTimeout(() => {
+          sampledRange.reject(new Error('Initial chat range was not sampled'));
+          nextRange.reject(new Error('Resumed chat range did not advance'));
+        }, 20_000);
+        const rangeProgress = Promise.all([sampledRange.promise, nextRange.promise]);
+        rangeProgress.catch(() => {});
+        try {
+          await Promise.all([sendFromOtherBrowser(beforeGap), sampledRange.promise]);
+          await sendFromOtherBrowser(recoveredMessage);
+          await chat(sibling).locator('li').filter({hasText:recoveredMessage}).waitFor();
+          await sendFromOtherBrowser(afterGap);
+          await chat(sibling).locator('li').filter({hasText:afterGap}).waitFor();
+          releaseRange.resolve();
+          await rangeProgress;
+          const rangeRows = chat(first).locator('li').filter({hasText:/Начало общего диапазона|Событие восстановлено из общего кэша|Конец общего диапазона/});
+          assert.deepEqual((await rangeRows.allTextContents()).map(row => row.split(': ').at(-1)),
+            [beforeGap, recoveredMessage, afterGap]);
+          assert.equal(await chat(first).locator('[role=status]').textContent(), '',
+            'a proven complete same-stream cache suppresses a relay gap warning');
+        } finally {
+          clearTimeout(rangeTimeout);
+          releaseRange.resolve();
+          await first.unroute('**/chat?after=*');
+        }
         const siblingBaseline = sibling.waitForResponse(response => new URL(response.url()).pathname === '/chat' &&
           !new URL(response.url()).searchParams.has('after') && response.ok());
         await first.getByRole('button', {name:'Очистить здесь'}).click();
@@ -222,10 +275,6 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           }
           await route.fulfill({response});
         });
-        const sendFromOtherBrowser = async text => {
-          await chatInput(second).fill(text);
-          await chatInput(second).press('Enter');
-        };
         const sampleTimeout = setTimeout(() => olderSample.reject(new Error('Previous relay response was not sampled')), 20_000);
         try {
           await Promise.all([sendFromOtherBrowser(beforeRestart), olderSample.promise]);
