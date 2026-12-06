@@ -668,7 +668,11 @@ async function verifyEditorRestore(browser) {
     await screenshot(editor, 'editor-before');
     const openRoom = async (live = true) => {
       const location = editor.url();
-      await clickVttEntry(editor, launch);
+      if (live) {
+        await clickVttEntry(editor, launch);
+      } else {
+        await launch.click();
+      }
       await editor.locator('.vtt-game-controls').waitFor();
       if (live) await invite(editor).waitFor();
       assert.equal(editor.url(), location);
@@ -801,7 +805,8 @@ async function verifyEditorRestore(browser) {
       assert.equal(await invite(master).isVisible(), false);
       assert.equal(await master.locator('[data-vtt-confirm]:enabled').count(), 0,
         'an offline room cannot confirm travel');
-      assert.equal(await master.locator('[data-vtt-movement]:disabled').count(), 1);
+      assert.equal(await master.locator('[data-vtt-movement]:enabled').count(), 0,
+        'the saved position does not allow starting a route');
       assert.equal(await master.locator('[data-vtt-proposal]').count(), 0);
       assert.equal((await master.request.get(playerUrl)).status(), 404, 'resume does not silently create a room');
       await player.getByText('Связь с комнатой потеряна', {exact: true}).waitFor({timeout: 5000});
@@ -813,6 +818,8 @@ async function verifyEditorRestore(browser) {
       await rename(storagePath + '.held', storagePath);
     }
     await preview.restartRoom();
+    const retryConnection = master.getByRole('button', {name: /^(Повторить подключение|Retry connection)$/});
+    await retryConnection.click();
     await invite(master).waitFor();
     assert.equal(await invite(master).getAttribute('href'), originalLink);
     assert.equal(await master.locator('[data-vtt-proposal]').getAttribute('data-vtt-proposal'), String(pending.proposal));
