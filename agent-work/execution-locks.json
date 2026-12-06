@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3349,
+  "revision": 3350,
   "state": "active",
   "owners": [
     {
@@ -19,46 +19,9 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "task_id": "HX-BL-079",
-      "role": "reviewer",
-      "stage": "independent_verify_whole_chat_sequence_interval",
-      "run_id": "20261206T121703Z-reviewer-HX-BL-079",
-      "claim_ref": "agent-work/claims/20261206T121703Z-reviewer-HX-BL-079.json",
-      "head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
-      "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
-      "branch": "agent/hx079-chat-transport",
-      "launch_started_at": "2026-12-06T11:57:15Z",
-      "generation": 3349,
-      "status": "active",
-      "execution_running": true,
-      "acquired_at": "2026-12-06T12:17:03Z",
-      "heartbeat_at": "2026-12-06T12:17:03Z",
-      "programmer_slot": false
     }
   ],
   "history": [
-    {
-      "task_id": "HX-BL-068",
-      "role": "programmer",
-      "scope": "Fix Great Lake regeneration on PR 532 and verify",
-      "branch": "agent/hx068-great-lake-f1",
-      "base_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
-      "run_id": "repair-pr532-regen-20261204205301",
-      "claim_ref": "agent-work/claims/repair-pr532-regen-20261204205301.json",
-      "generation": 3077,
-      "status": "completed_released",
-      "execution_running": false,
-      "programmer_slot": true,
-      "launch_started_at": "2026-12-04T20:53:01.047Z",
-      "acquired_at": "2026-12-04T20:53:01.047Z",
-      "heartbeat_at": "2026-12-04T20:53:01.047Z",
-      "released_at": "2026-12-04T21:02:41.926Z",
-      "result_ref": "agent-work/evidence/HX-BL-068/215c66c/regeneration.json",
-      "result_commit": "39f6c3cdc0a84f75f63df50dbbf75eeabac9bb92",
-      "no_writing_processes_running": true
-    },
     {
       "task_id": "HX-BL-063",
       "role": "business_analyst",
@@ -2046,6 +2009,25 @@
       "programmer_slot": true,
       "result_ref": "agent-work/results/20261206T121336Z-programmer-HX-BL-079.json",
       "released_at": "2026-12-06T12:16:48Z"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_verify_whole_chat_sequence_interval",
+      "run_id": "20261206T121703Z-reviewer-HX-BL-079",
+      "claim_ref": "agent-work/claims/20261206T121703Z-reviewer-HX-BL-079.json",
+      "head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+      "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+      "branch": "agent/hx079-chat-transport",
+      "launch_started_at": "2026-12-06T11:57:15Z",
+      "generation": 3349,
+      "status": "released",
+      "execution_running": false,
+      "acquired_at": "2026-12-06T12:17:03Z",
+      "heartbeat_at": "2026-12-06T12:17:03Z",
+      "programmer_slot": false,
+      "result_ref": "agent-work/results/20261206T121703Z-reviewer-HX-BL-079.json",
+      "released_at": "2026-12-06T12:20:38Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -2067,7 +2049,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-06T12:17:03Z",
+  "updated_at": "2026-12-06T12:20:38Z",
   "programmer_slot": null,
   "active_owners": [
     "2026-12-04-065355-crowdrepublic-2020"
