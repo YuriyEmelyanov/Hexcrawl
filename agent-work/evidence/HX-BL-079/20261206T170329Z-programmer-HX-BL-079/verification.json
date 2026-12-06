@@ -1,0 +1,42 @@
+{
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "head_sha": "5d310e8f5221b49a6c53e6fad815984444b3fd05",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "f956e09ef6337786fbab26155854f68b189574be",
+  "checks": {
+    "node_chat_transport": {
+      "status": "passed",
+      "executed": 6,
+      "passed": 6
+    },
+    "vtt_sites_build": "passed",
+    "focused_chromium_preview": "passed",
+    "required_ci": {
+      "status": "in_progress_at_handoff",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47677439238"
+    }
+  },
+  "scenarios": [
+    "Two tabs for the same player maintain independent presence",
+    "First departure retains server messages, last pagehide clears the buffer",
+    "A subsequent visit restores only local chat history",
+    "Expiry cleanup physically deletes chat rows in SQLite without querying the room",
+    "Mobile 390px shows messages and 4dF, with no manual clear button"
+  ],
+  "test_change_summary": {
+    "added": 2,
+    "removed": 0,
+    "modified": 2,
+    "source": "Diff against previous PR head 0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
+    "suites": [
+      "Node chat transport +2, modified 1",
+      "VTT Preview browser scenario modified 1"
+    ]
+  },
+  "host_release_gate": {
+    "status": "unverified",
+    "requirement": "Observe the hosted scheduled handler or another supported autonomous invocation physically clear expired chat without room requests."
+  },
+  "screenshot": "agent-work/evidence/HX-BL-079/20261206T170329Z-programmer-HX-BL-079/guest-390.jpg"
+}
