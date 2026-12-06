@@ -147,6 +147,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     try {
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) as ChatCache : null;
+      let resumeCursor = cache.cursor;
       if (stored && Array.isArray(stored.events) && (stored.historyVersion ?? null) === historyVersion) {
         const order = mergeStreamOrder(observedStreams(stored), observedStreams(cache));
         cache.events = mergeChatHistory([...stored.events, ...cache.events], order);
@@ -156,12 +157,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
           const [currentInstance, currentGeneration, currentSequence] = cache.cursor?.split(':') ?? [];
           const storedStream = chatStream(stored.cursor);
           const currentStream = cache.cursor ? chatStream(cache.cursor) : '';
-          if (!cache.cursor || order.indexOf(storedStream) > order.indexOf(currentStream) ||
+          if (!resumeCursor || order.indexOf(storedStream) > order.indexOf(currentStream) ||
             (instance === currentInstance && generation === currentGeneration &&
-              Number(sequence) > Number(currentSequence))) cache.cursor = stored.cursor;
+              Number(sequence) > Number(currentSequence))) resumeCursor = stored.cursor;
         }
       }
-      localStorage.setItem(key,JSON.stringify({...cache, historyVersion}));
+      // The shared snapshot can resume a new mount. An active tab keeps its
+      // own cursor so the relay can tell it which part of its feed was missed.
+      localStorage.setItem(key,JSON.stringify({...cache, cursor:resumeCursor, historyVersion}));
     } catch { storageFailed = true; }
   }
   function statusUpdate() {

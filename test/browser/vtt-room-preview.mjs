@@ -211,6 +211,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         await sibling.route('**/chat?after=*', route => route.abort());
         const beforeRestart = 'Сообщение до перезапуска чата';
         const afterRestart = 'Сообщение после перезапуска чата';
+        const missedMessage = 'Событие в недоставленном ответе';
         const olderSample = Promise.withResolvers();
         const deliverOlderSample = Promise.withResolvers();
         await first.route('**/chat?after=*', async route => {
@@ -228,6 +229,10 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         const sampleTimeout = setTimeout(() => olderSample.reject(new Error('Previous relay response was not sampled')), 20_000);
         try {
           await Promise.all([sendFromOtherBrowser(beforeRestart), olderSample.promise]);
+          const missedAccepted = second.waitForResponse(response => new URL(response.url()).pathname === '/chat' &&
+            response.request().method() === 'POST' && response.request().postDataJSON()?.text === missedMessage && response.ok());
+          await sendFromOtherBrowser(missedMessage);
+          await missedAccepted;
           await preview.restartRoom();
           await sibling.unroute('**/chat?after=*');
           await chat(sibling).getByRole('status').filter({hasText:'Часть событий пропущена'}).waitFor();
@@ -237,6 +242,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           clearTimeout(sampleTimeout);
           deliverOlderSample.resolve();
         }
+        await chat(first).getByRole('status').filter({hasText:'Часть событий пропущена'}).waitFor();
         const restartRows = chat(first).locator('li').filter({hasText:/Сообщение (до|после) перезапуска чата/});
         for (const afterReload of [false, true]) {
           if (afterReload) {
@@ -245,6 +251,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           }
           await restartRows.filter({hasText:beforeRestart}).waitFor();
           await restartRows.filter({hasText:afterRestart}).waitFor();
+          assert.equal(await chat(first).locator('li').filter({hasText:missedMessage}).count(), 0);
           assert.deepEqual((await restartRows.allTextContents()).map(row => row.split(': ').at(-1)),
             [beforeRestart, afterRestart], 'an older polled relay stream stays before the new stream');
         }
