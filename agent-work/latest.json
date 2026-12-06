@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T16:39:05Z",
+  "updated_at": "2026-12-06T16:40:06Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25085,5 +25085,73 @@
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
   "implementation_pr": 543,
-  "release_preview_owner": "reviewer"
+  "release_preview_owner": "reviewer",
+  "dispatch_result_ref": "agent-work/results/20261206T160520Z-dispatch.json",
+  "last_dispatch": {
+    "status": "completed_next_stage_time_gated",
+    "result_ref": "agent-work/results/20261206T160520Z-dispatch.json",
+    "next": {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "step": "В PR №540 убрать ручную очистку, реализовать удаление при подтверждённом последнем выходе и подготовить обработчик истёкшего присутствия. Подтвердить удаление без обращений к комнате на целевой среде перед передачей на выпуск.",
+      "handoff_ref": "agent-work/handoffs/20261206T163703Z-business_analyst-HX-BL-079-programmer.json",
+      "min_remaining_seconds_exclusive": 1800,
+      "observed_remaining_seconds": 1548
+    },
+    "pr_checks": [
+      {
+        "pr": 542,
+        "run_id": 47673075475,
+        "jobs": [
+          {
+            "name": "world-random",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "browser",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "check",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "engraved-map-comparison",
+            "status": "completed",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "pr": 543,
+        "run_id": 47673795643,
+        "jobs": [
+          {
+            "name": "browser",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "check",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "name": "world-random",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "engraved-map-comparison",
+            "status": "completed",
+            "conclusion": "skipped"
+          }
+        ]
+      }
+    ],
+    "stage_count": 6
+  }
 }
