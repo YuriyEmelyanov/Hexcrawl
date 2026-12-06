@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T20:26:50Z",
+  "updated_at": "2026-12-06T20:31:25Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7362,18 +7362,18 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-06T19:27:34Z",
+      "updated_at": "2026-12-06T20:31:25Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "reviewer",
-      "next_step": "После обязательных проверок CI независимо подтвердить на PR №540 75a4c5e, что heartbeat передвигает срок на 120 секунд и устаревший выход не затрагивает новое подключение. Доказательство автономной очистки на хостинге остаётся условием выпуска.",
-      "next_handoff_ref": "agent-work/handoffs/20261206T192524Z-programmer-HX-BL-079-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+      "next_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261206T192524Z-programmer-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261206T202720Z-reviewer-HX-BL-079.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
@@ -7396,34 +7396,18 @@
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
       "latest_result_ref": "agent-work/results/20261204T234023Z-business_analyst-HX-BL-079.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "awaiting_required_checks_before_review",
+      "execution_state": "awaiting_hosted_cleanup_proof",
       "pr": 540,
       "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
       "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
       "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47691465939",
       "head_tree_sha": "2aa2993d20446670f70220cd982b7f41d7be6c60",
-      "review_status": "recheck_required",
-      "reviewed_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+      "review_status": "accepted_scoped",
+      "reviewed_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
       "review_result_ref": "agent-work/results/20261206T113511Z-reviewer-HX-BL-079.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T192107Z-reviewer-HX-BL-079/score-assessment.json",
-      "review_findings": [
-        {
-          "id": "CHAT-LEAVE-AC03-confirmed-lease",
-          "actual": "Worker accepted POST presence at t=26000 ms, retained old deadline t=121000 ms. With no room request, scheduled D1 sweep removed a newer event 95 seconds after that heartbeat.",
-          "expected": "Successful explicit presence acknowledgment at t=26000 ms persists lease until t=146000 ms. Passive requests may throttle their writes.",
-          "reproduction": [
-            "Begin last tab presence at t=1000.",
-            "Send explicit presence heartbeat and a chat event at t=26000.",
-            "At t=121000 call scheduled cleanup and read SQLite working row without fetching the room."
-          ],
-          "files": [
-            "scripts/vtt-preview/chat-relay.mjs",
-            "scripts/vtt-preview/server.mjs",
-            "scripts/vtt-sites/worker.mjs"
-          ]
-        }
-      ],
+      "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/score-assessment.json",
+      "review_findings": [],
       "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
       "idle_retention_question_id": "CHAT-RET-Q01",
       "type": "feature",
@@ -7445,7 +7429,8 @@
         "status": "unverified",
         "check": "CHAT-LEAVE-AC03 & AC05",
         "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T163703Z-business_analyst-HX-BL-079/presence-and-cleanup-platform.json"
-      }
+      },
+      "next_stage_readiness": "waiting_hosting_scheduler_and_private_slot"
     },
     {
       "task_id": "HX-BL-080",
