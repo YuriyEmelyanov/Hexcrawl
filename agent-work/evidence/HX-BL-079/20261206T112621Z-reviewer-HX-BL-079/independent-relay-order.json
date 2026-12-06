@@ -1,0 +1,58 @@
+{
+  "task_id": "HX-BL-079",
+  "run_id": "20261206T112621Z-reviewer-HX-BL-079",
+  "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "3152d57173cdf4f2f009aa14a29758f1ab6d7ee0",
+  "pr": 540,
+  "independent": true,
+  "environment": "Fresh git archive, Node 24, local compiled Sites Worker, SQLite D1 shim and Chromium",
+  "confirmed": [
+    "HX079-REV-05 Worker clock inversion renders sequence 1 then 2 live and after reload",
+    "Ordinary relay restart with previously seen rows preserves streams and duplicate sequence numbers across restart",
+    "Earlier sibling delayed clear and draft and cross-device histories passed",
+    "Legacy history remains readable beside new events; Classic browser and 3 transport tests passed"
+  ],
+  "blocked_by": {
+    "id": "HX079-REV-06",
+    "contract": "CHAT-AC02",
+    "role": "programmer",
+    "observed": "A pending response from the previous relay stream arrived after a sibling had persisted the new stream and was sorted after it, live and after reload.",
+    "expected": "Preserve the observed stream transition and relay sequence, including when the earlier stream's first event is received last.",
+    "reproduction": [
+      "Start A and B with shared browser storage and an empty history. Pause A’s real Worker response after sampling old event with sequence 1.",
+      "Reset the fake D1 generation, allow B to sample the new cursor, accept new event sequence 1, wait for B to persist it.",
+      "Release A’s previously sampled response. Expect old event, new event in A’s live and reloaded chat. Preceding af38 returned old,new; aec3061 returned new,old."
+    ]
+  },
+  "known_open": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "test_change_review": "Appropriate extension: the previous exact version failed Worker timestamp reversal, exact corrected version passed. Existing case does not exercise late responses across generation reset.",
+  "checks": "in_progress",
+  "jobs": [
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "check",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "world-random",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47643684901",
+  "release_authorized": false
+}
