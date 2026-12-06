@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T15:23:51.266Z",
+  "updated_at": "2026-12-06T15:56:52.648Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2776,24 +2776,25 @@
       "scope_questions": [
         "Формат выгрузки, состав и расположение легенды."
       ],
-      "next_role": "owner",
-      "next_step": "Согласовать формат и размещение легенды, её состав и охват проекции игрока по D1. После ответа собрать чистовую спецификацию и передать на разработку.",
+      "next_role": "business_analyst",
+      "next_step": "Обновить спецификацию PNG-выгрузки. Определить правило компактного размещения и сценарии проверки легенды для редактора и видимой игроку проекции VTT.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-06T12:29:00Z",
+      "updated_at": "2026-12-06T15:56:52.648Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json"
       },
       "last_result_ref": "agent-work/results/20261206T122638Z-business_analyst-HX-BL-063.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T122638Z-business_analyst-HX-BL-063-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-06-owner-HX-BL-063-answers-analyst.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
       "execution_state": "draft_awaiting_scope",
-      "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg"
+      "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
     },
     {
       "task_id": "HX-BL-064",
@@ -2817,11 +2818,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Согласовать объём первого исправления соседних морей: принять два ID на общей воде и сохранять их при росте из однозначного источника. Отдельно решить MARINE-Q12 о старте с гекса на спорной границе.",
+      "next_step": "Подготовить спецификацию исправления для смежных морей. Проверить сохранение двух морей, рост из однозначного источника и выбор меньшего ID при равенстве.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": true,
-      "updated_at": "2026-12-05T11:29:19Z",
+      "updated_at": "2026-12-06T15:56:52.648Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2907,7 +2908,7 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "owner",
+      "next_role": "business_analyst",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
       "execution_state": "published_score_update_completed",
@@ -2945,7 +2946,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/20261205T112733Z-business_analyst-HX-BL-064-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-06-owner-HX-BL-064-answers-analyst.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2957,7 +2958,7 @@
         "updated_at": "2026-12-03T02:51:45.766Z",
         "next_step": "После решения по D4 добавить контроль именованного соединения к D4-AC05."
       },
-      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
       "result_ref": "agent-work/results/2026-12-02-analyst-HX064-coastal-sea-D4.json",
@@ -7305,15 +7306,15 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-06T13:19:28Z",
+      "updated_at": "2026-12-06T15:56:52.648Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "owner",
-      "next_step": "Согласовать CHAT-CLEAR-Q01 и CHAT-RET-Q01. Для фонового варианта подтвердить механизм в целевой среде, затем актуализировать F1.1 и передать программисту. После исправлений проверить точный пакет на приватном стенде.",
-      "next_handoff_ref": "agent-work/handoffs/20261206T131710Z-business_analyst-HX-BL-079-owner.json",
+      "next_role": "business_analyst",
+      "next_step": "Обновить спецификацию PR №540. Проверить, как определить выход последнего участника, в том числе при закрытии вкладки или обрыве связи, и как удалить историю в целевой среде.",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-06-owner-HX-BL-079-answers-analyst.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
       "last_result_ref": "agent-work/results/20261206T131710Z-business_analyst-HX-BL-079.json",
@@ -7372,7 +7373,8 @@
       "open_question_ids": [
         "CHAT-CLEAR-Q01",
         "CHAT-RET-Q01"
-      ]
+      ],
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
     },
     {
       "task_id": "HX-BL-080",
@@ -7813,20 +7815,20 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T13:25:15Z",
+      "updated_at": "2026-12-06T15:56:52.648Z",
       "requirements": [
         "Создание и ручной перенос карточки, права редактирования, восстановление карточек и назначений в той же кампании."
       ],
       "acceptance_outline": [
         "После переподключения карта, карточки и назначения сохраняются, игрок редактирует свой лист."
       ],
-      "next_role": "owner",
-      "next_step": "Согласовать CARD-Q01–Q03. Затем оформить чистовую спецификацию и передать программисту с ранним сценарием назначения одному из двух гостей. Приватный показ точного PR после технической приёмки.",
+      "next_role": "business_analyst",
+      "next_step": "Переработать спецификацию по новому сценарию создания и переноса карточек. Уточнить границы формата и прав редактирования по действующим требованиям. Ответ владельца задаёт пользовательский путь, формат файла и способ выдачи персональных прав отдельно не выбраны.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
       "last_result_ref": "agent-work/results/20261206T132002Z-business_analyst-HX-BL-085.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T132002Z-business_analyst-HX-BL-085-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-06-owner-HX-BL-085-answers-analyst.json",
       "execution_state": "draft_awaiting_scope",
       "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-D1.md",
       "draft_spec_version": "D1",
@@ -7837,7 +7839,8 @@
         "CARD-Q01",
         "CARD-Q02",
         "CARD-Q03"
-      ]
+      ],
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
     },
     {
       "task_id": "HX-BL-086",
@@ -8039,20 +8042,20 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T13:29:39Z",
+      "updated_at": "2026-12-06T15:56:52.648Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "owner",
-      "next_step": "Согласовать TIME-Q01–Q03. После ответов выпустить чистовую спецификацию и передать программисту ранний сценарий смены месяца и окончания эффекта с восстановлением.",
+      "next_role": "business_analyst",
+      "next_step": "Обновить спецификацию игрового отсчёта и сценарии приёмки. Проверить фоновое истечение, отсутствие автоматического восстановления и выборочную видимость эффектов.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
       "last_result_ref": "agent-work/results/20261206T132549Z-business_analyst-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T132549Z-business_analyst-HX-BL-090-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-06-owner-HX-BL-090-answers-analyst.json",
       "execution_state": "draft_awaiting_scope",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
@@ -8063,7 +8066,8 @@
         "TIME-Q01",
         "TIME-Q02",
         "TIME-Q03"
-      ]
+      ],
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
     },
     {
       "task_id": "HX-BL-091",
