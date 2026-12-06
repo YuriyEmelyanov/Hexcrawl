@@ -23,10 +23,32 @@ const pruneExpiredEvents = `
   WHERE vtt_chat.room_key = pending.room_key
 `;
 
-export async function chatTransaction(db, key, action) {
-  const now = Date.now();
-  // Any chat request clears individually expired payloads without touching profiles or cursors.
+async function pruneAgedEvents(db, now) {
   await db.prepare(pruneExpiredEvents).bind(now - chatRetentionMs, now, chatRetentionMs).run();
+}
+
+// The runtime can invoke this without a room or browser request. Atomically
+// recheck live leases so a concurrent join cannot lose its current events.
+export async function sweepExpiredChat(db, now = Date.now()) {
+  await db.prepare(`
+    UPDATE vtt_chat
+    SET revision = revision + 1, expires_at = NULL,
+        state = json_set(state, '$.events', json('[]'))
+    WHERE expires_at IS NOT NULL AND json_type(state, '$.presence') = 'array'
+      AND NOT EXISTS (
+        SELECT 1 FROM json_each(vtt_chat.state, '$.presence') AS connection
+        WHERE json_extract(connection.value, '$.until') > ?
+          AND coalesce(json_extract(connection.value, '$.closed'), 0) = 0
+      )
+  `).bind(now).run();
+  await pruneAgedEvents(db, now);
+}
+
+export async function chatTransaction(db, key, action, guestPath) {
+  await pruneAgedEvents(db, Date.now());
+  const guestGuard = guestPath ? ' AND EXISTS (SELECT 1 FROM vtt_rooms WHERE player_path = ?)' : '';
+  const guestBindings = guestPath ? [guestPath] : [];
+
   for (let attempt = 0; attempt < 5; attempt++) {
     const row = await db.prepare('SELECT revision, state FROM vtt_chat WHERE room_key = ?').bind(key).first();
     const previous = row ? JSON.parse(row.state) : undefined;
@@ -41,11 +63,12 @@ export async function chatTransaction(db, key, action) {
     const state = JSON.stringify(next);
     if (row?.state === state) return result.value;
     const statement = row
-      ? db.prepare('UPDATE vtt_chat SET revision = revision + 1, expires_at = ?, state = ? WHERE room_key = ? AND revision = ?')
-          .bind(expires,state,key,row.revision)
-      : db.prepare('INSERT OR IGNORE INTO vtt_chat (room_key, revision, expires_at, state) VALUES (?, 1, ?, ?)')
-          .bind(key,expires,state);
+      ? db.prepare('UPDATE vtt_chat SET revision = revision + 1, expires_at = ?, state = ? WHERE room_key = ? AND revision = ?' + guestGuard)
+          .bind(expires,state,key,row.revision,...guestBindings)
+      : db.prepare('INSERT OR IGNORE INTO vtt_chat (room_key, revision, expires_at, state) SELECT ?, 1, ?, ? WHERE 1=1' + guestGuard)
+          .bind(key,expires,state,...guestBindings);
     if ((await statement.run()).meta.changes === 1) return result.value;
+    if (guestPath && !await db.prepare('SELECT 1 FROM vtt_rooms WHERE player_path = ?').bind(guestPath).first()) return null;
   }
   throw Error('Concurrent chat updates');
 }

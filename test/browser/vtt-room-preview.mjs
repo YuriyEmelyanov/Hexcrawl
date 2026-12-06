@@ -200,20 +200,20 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       try {
         await sibling.goto(playerUrl);
         await Promise.all([first, sibling, second].map(openChat));
-        await first.getByRole('button', {name:'Очистить здесь'}).click();
+        assert.equal(await first.getByRole('button', {name:'Очистить здесь'}).count(), 0);
         await first.waitForFunction(() => {
           const entry = Object.entries(localStorage).find(([key]) => /^hexcrawl-chat:[a-f0-9]{64}$/.test(key));
           return entry && JSON.parse(entry[1]).cursor;
         });
         await sibling.route('**/chat?after=*', route => route.abort());
         await chatInput(sibling).fill('Черновик в другой вкладке');
-        await chatInput(second).fill('Сверяем дорогу после очистки');
+        await chatInput(second).fill('Сверяем дорогу перед перезагрузкой');
         await chatInput(second).press('Enter');
-        await chat(first).locator('li').filter({hasText:'Сверяем дорогу после очистки'}).waitFor();
+        await chat(first).locator('li').filter({hasText:'Сверяем дорогу перед перезагрузкой'}).waitFor();
         await first.reload();
         await openChat(first);
         assert.equal(await chatInput(first).inputValue(), 'Черновик в другой вкладке');
-        assert.equal(await chat(first).locator('li').filter({hasText:'Сверяем дорогу после очистки'}).count(), 1);
+        assert.equal(await chat(first).locator('li').filter({hasText:'Сверяем дорогу перед перезагрузкой'}).count(), 1);
 
         const laterMessage = 'Сообщение с более ранним временем';
         await first.route('**/chat?after=*', async route => {
@@ -225,7 +225,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           }
           await route.fulfill({response, json:feed});
         });
-        const received = chat(first).locator('li').filter({hasText:/Сверяем дорогу после очистки|Сообщение с более ранним временем/});
+        const received = chat(first).locator('li').filter({hasText:/Сверяем дорогу перед перезагрузкой|Сообщение с более ранним временем/});
         await chatInput(second).fill(laterMessage);
         await chatInput(second).press('Enter');
         await received.filter({hasText:laterMessage}).waitFor();
@@ -235,7 +235,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
             await openChat(first);
           }
           assert.deepEqual((await received.allTextContents()).map(row => row.split(': ').at(-1)),
-            ['Сверяем дорогу после очистки', laterMessage], 'chat history follows the relay sequence despite clock skew');
+            ['Сверяем дорогу перед перезагрузкой', laterMessage], 'chat history follows the relay sequence despite clock skew');
         }
         await first.unroute('**/chat?after=*');
 
@@ -295,11 +295,6 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           await first.unroute('**/chat?after=*');
         }
         await verifyRollingChatHistory(first, sibling);
-        const siblingBaseline = sibling.waitForResponse(response => new URL(response.url()).pathname === '/chat' &&
-          !new URL(response.url()).searchParams.has('after') && response.ok());
-        await first.getByRole('button', {name:'Очистить здесь'}).click();
-        await siblingBaseline;
-        await chat(sibling).locator('li').first().waitFor({state:'detached'});
         await sibling.route('**/chat?after=*', route => route.abort());
         const beforeRestart = 'Сообщение до перезапуска чата';
         const afterRestart = 'Сообщение после перезапуска чата';

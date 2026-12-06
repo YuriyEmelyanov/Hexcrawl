@@ -126,7 +126,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       res.setHeader('access-control-allow-origin', req.headers.origin);
       res.setHeader('vary', 'Origin');
       if (req.method === 'OPTIONS') {
-        res.setHeader('access-control-allow-headers', 'authorization, content-type, x-vtt-chat-client');
+        res.setHeader('access-control-allow-headers', 'authorization, content-type, x-vtt-chat-client, x-vtt-chat-tab');
         res.setHeader('access-control-allow-methods', 'GET, POST');
         return send(res, 204, 'text/plain', '');
       }
@@ -151,7 +151,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       const access = roomAccess(rooms, req.headers, playerOnly);
       if (!access) return denyRoom(req, res);
       const token = req.headers['x-vtt-chat-client'];
+      const tab = req.headers['x-vtt-chat-tab'];
+      const authority = access.role === 'master' ? 'master' : digestMap(access.room.playerPath);
       if (req.method === 'GET') {
+        if (tab && !chat.presence(access.room.masterKey, tab, authority)) {
+          return json(res, 409, {error:'Chat connection unavailable'});
+        }
         return json(res, 200, {...chat.view(access.room.masterKey, url.searchParams.get('after'), access.role),
           profile:chat.profile(access.room.masterKey, access.role, token),
           proposalAuthor:authorForProposal(access.room, proposalAuthors.get(access.room.masterKey))});
@@ -168,6 +173,13 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       }
       const current = roomAccess(rooms, req.headers, playerOnly);
       if (!current || current.room.masterKey !== access.room.masterKey || current.role !== access.role) return denyRoom(req, res);
+      if (value?.kind === 'presence' || value?.kind === 'leave') {
+        return chat.presence(current.room.masterKey, tab, authority, value.kind === 'leave')
+          ? json(res, 200, {ok:true}) : json(res, 409, {error:'Chat connection unavailable'});
+      }
+      if (tab && !chat.presence(current.room.masterKey, tab, authority)) {
+        return json(res, 409, {error:'Chat connection unavailable'});
+      }
       if (value?.kind === 'profile') {
         const profile = chat.profile(current.room.masterKey, current.role, token, value);
         return profile ? json(res, 200, {profile}) : json(res, 400, {error:'Invalid profile'});
@@ -379,6 +391,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         await saveRoom(next);
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
+      }
+      if (current.room.playerPath && current.room.playerPath !== next.playerPath) {
+        chat.revokePresence(next.masterKey, digestMap(current.room.playerPath));
       }
       if (isRouteProposal(action.kind)) {
         const author = chat.profile(next.masterKey, current.role, req.headers['x-vtt-chat-client']);

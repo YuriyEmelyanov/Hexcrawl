@@ -1,4 +1,4 @@
-import {mountVttChat} from './vttChat';
+import {connectVttChatPresence, mountVttChat} from './vttChat';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {
@@ -16053,10 +16053,22 @@ export function App() {
     if (await sendVttAction('set-object-visibility', {visibility, targets: vttSelection})) clearVttSelection();
   };
   const vttChatHost = useRef<HTMLDivElement>(null);
+  const vttChatPresence = useRef<ReturnType<typeof connectVttChatPresence>>();
+  const vttChatOrigin = vttPreview?.url;
   useEffect(() => {
-    if (!vttPlay || vttAsPlayer || !vttKey || !vttPreview || !vttChatHost.current) return;
-    return mountVttChat(vttChatHost.current, vttPreview.url, {authorization:'Bearer '+vttKey}, vttKey, language, true);
-  }, [vttPlay, vttAsPlayer, vttKey, language]);
+    if (!vttKey || !vttChatOrigin) return;
+    const presence = connectVttChatPresence(vttChatOrigin, {authorization:'Bearer '+vttKey});
+    vttChatPresence.current = presence;
+    return () => {
+      presence.dispose();
+      vttChatPresence.current = undefined;
+    };
+  }, [vttKey, vttChatOrigin]);
+  useEffect(() => {
+    if (!vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !vttChatHost.current) return;
+    return mountVttChat(vttChatHost.current, vttChatOrigin, {authorization:'Bearer '+vttKey}, vttKey, language,
+      true, undefined, vttChatPresence.current);
+  }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
   const vttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;

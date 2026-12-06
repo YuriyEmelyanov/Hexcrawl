@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {createChatRelay, parseChatDice} from '../scripts/vtt-preview/chat-relay.mjs';
 import {startPreview} from '../scripts/vtt-preview/server.mjs';
-import {chatTransaction} from '../scripts/vtt-sites/chat-storage.mjs';
+import {chatTransaction, sweepExpiredChat} from '../scripts/vtt-sites/chat-storage.mjs';
 import {hasUnrecoveredChatGap} from '../src/vttChat.ts';
 
 test('chat reports an unrecovered event inside the received sequence range', () => {
@@ -119,12 +119,8 @@ test('VTT Preview shares one transient result with a master and two guests', asy
   assert.equal((await get('/chat',guest)).status,404);
 });
 
-test('D1 activity in a different room clears expired events and preserves newer events and profiles', async t => {
-  const sqlite = new DatabaseSync(':memory:');
-  t.after(() => sqlite.close());
-  const migration = name => readFile(new URL('../drizzle/' + name, import.meta.url), 'utf8');
-  sqlite.exec(await migration('0004_vtt_chat.sql'));
-  const db = {prepare(sql) {
+function d1Adapter(sqlite) {
+  return {prepare(sql) {
     const statement = sqlite.prepare(sql);
     return {bind(...parameters) {
       return {
@@ -133,6 +129,14 @@ test('D1 activity in a different room clears expired events and preserves newer 
       };
     }};
   }};
+}
+
+test('D1 activity in a different room clears expired events and preserves newer events and profiles', async t => {
+  const sqlite = new DatabaseSync(':memory:');
+  t.after(() => sqlite.close());
+  const migration = name => readFile(new URL('../drizzle/' + name, import.meta.url), 'utf8');
+  sqlite.exec(await migration('0004_vtt_chat.sql'));
+  const db = d1Adapter(sqlite);
   const transcript = sqlite.prepare('SELECT state, expires_at FROM vtt_chat WHERE room_key = ?');
   let now = 1000;
   t.mock.method(Date, 'now', () => now);
@@ -167,4 +171,82 @@ test('D1 activity in a different room clears expired events and preserves newer 
   assert.deepEqual(recovered.events, [later]);
   assert.equal(recovered.gap, true);
   assert.deepEqual(recovered.profile, later.author);
+});
+
+
+test('D1 clears the working buffer at the last tab departure and after a silent lease expires', async t => {
+  const sqlite = new DatabaseSync(':memory:');
+  t.after(() => sqlite.close());
+  for (const file of ['0004_vtt_chat.sql','0005_vtt_chat_event_expiry.sql']) {
+    sqlite.exec(await readFile(new URL('../drizzle/' + file, import.meta.url), 'utf8'));
+  }
+  const db = d1Adapter(sqlite);
+  const row = key => JSON.parse(sqlite.prepare('SELECT state FROM vtt_chat WHERE room_key = ?').get(key).state);
+  let now = 1_000;
+  t.mock.method(Date, 'now', () => now);
+  const master = crypto.randomUUID();
+  const player = crypto.randomUUID();
+  const sibling = crypto.randomUUID();
+  const newTab = crypto.randomUUID();
+  const authorize = (tab, authority, leave = false, key = 'after-leave') =>
+    chatTransaction(db, key, relay => ({value:relay.presence(key, tab, authority, leave)}));
+  const send = (key, text) => chatTransaction(db, key, relay =>
+    ({value:relay.accept(key, 'master', {kind:'message', text})}));
+
+  await authorize(master, 'master');
+  await authorize(player, 'guest-link');
+  await authorize(sibling, 'guest-link');
+  await authorize(master, 'master', false, 'control');
+  await send('control', 'control room');
+  const cursor = await chatTransaction(db, 'after-leave', relay => ({value:relay.view('after-leave').cursor}));
+  await send('after-leave', 'original session');
+  await authorize(master, 'master', true);
+  await authorize(player, 'guest-link', true);
+  assert.equal(row('after-leave').events.length, 1);
+  await authorize(sibling, 'guest-link', true);
+  assert.deepEqual(row('after-leave').events, []);
+  assert.equal(row('control').events.length, 1);
+  assert.equal(await authorize(sibling, 'guest-link'), false, 'an in-flight poll cannot reopen a closed tab');
+  assert.equal(await send('after-leave', 'late message'), null);
+
+  await authorize(newTab, 'guest-link');
+  await authorize(sibling, 'guest-link', true);
+  const feed = await chatTransaction(db, 'after-leave', relay => ({value:relay.view('after-leave', cursor)}));
+  assert.deepEqual(feed.events, []);
+  now += 60_000;
+  await send('after-leave', 'message outlives its sender lease');
+  await authorize(master, 'master', false, 'control');
+  await send('control', 'active session');
+  now += 59_999;
+  await sweepExpiredChat(db);
+  assert.equal(row('after-leave').events.length, 1);
+  now++;
+  // No room request follows the lost connection. Read the table directly.
+  await sweepExpiredChat(db);
+  await sweepExpiredChat(db);
+  assert.deepEqual(row('after-leave').events, []);
+  assert.equal(row('control').events.at(-1).text, 'active session');
+});
+
+test('preview removes guest leases only for the revoked invitation', async t => {
+  const origin = 'http://127.0.0.1:4174';
+  const preview = await startPreview({editorOrigin:() => origin});
+  t.after(() => preview.close());
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+  const post = (path, value, headers) => fetch(preview.base + path, {
+    method:'POST', headers:{origin, 'content-type':'application/json', ...headers}, body:JSON.stringify(value)
+  });
+  const opened = await post('/open', {save:fixture, position:{q:0,r:1}, routes:[], marks:[], pois:[]});
+  assert.equal(opened.status, 200);
+  const masterPath = (await opened.json()).masterPath;
+  const master = {authorization:'Bearer ' + masterPath.split('#')[1]};
+  const state = await (await fetch(preview.base + '/state', {headers:master})).json();
+  const guest = {'x-preview-room':state.playerPath, 'x-vtt-chat-tab':crypto.randomUUID()};
+  assert.equal((await post('/chat', {kind:'presence'}, guest)).status, 200);
+  const cursor = await (await fetch(preview.base + '/chat', {headers:master})).json();
+  assert.equal((await post('/chat', {kind:'message', text:'before revoke'}, master)).status, 200);
+  assert.equal((await post('/state', {kind:'close-player-access', expectedPlayerPath:state.playerPath}, master)).status, 200);
+  assert.equal((await post('/chat', {kind:'presence'}, guest)).status, 404);
+  const after = await fetch(preview.base + '/chat?after=' + encodeURIComponent(cursor.cursor), {headers:master});
+  assert.deepEqual((await after.json()).events, []);
 });

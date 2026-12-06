@@ -82,8 +82,40 @@ export async function chatClientIdentity(scope: string) {
   return {key, client};
 }
 
+export function connectVttChatPresence(origin: string, headers: Record<string,string>) {
+  const url = new URL('/chat', origin);
+  let tab: string | undefined;
+  let heartbeat: ReturnType<typeof setInterval> | undefined;
+  const update = (kind: 'presence' | 'leave', id: string) => {
+    void fetch(url, {method:'POST', keepalive:kind === 'leave', cache:'no-store',
+      headers:{...headers, 'x-vtt-chat-tab':id, 'content-type':'application/json'},
+      body:JSON.stringify({kind})}).catch(() => {});
+  };
+  const start = () => {
+    if (tab) return;
+    const id = crypto.randomUUID();
+    tab = id;
+    update('presence', id);
+    heartbeat = setInterval(() => update('presence', id), 25_000);
+  };
+  const leave = () => {
+    if (tab) update('leave', tab);
+    tab = undefined;
+    clearInterval(heartbeat);
+  };
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('pageshow', start);
+  start();
+  return {tab:() => tab, dispose() {
+    window.removeEventListener('pagehide', leave);
+    window.removeEventListener('pageshow', start);
+    leave();
+  }};
+}
+
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>, scope: string,
-  language: 'ru'|'en', master: boolean, clientOverride?: string) {
+  language: 'ru'|'en', master: boolean, clientOverride?: string,
+  sharedPresence?: ReturnType<typeof connectVttChatPresence>) {
   const ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
@@ -91,8 +123,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   panel.innerHTML = '<summary></summary><ol aria-live="polite"></ol><p role="status"></p><p data-chat-proposal-author hidden></p>' +
     '<form data-message><input name="message" maxlength="1000" required><button></button></form>' +
     '<form data-roll><div data-quick></div><input name="formula" maxlength="32" required><button></button></form>' +
-    '<form data-profile hidden><input name="name" maxlength="32"><select name="color"></select><button></button></form>' +
-    '<button type="button" data-clear></button>';
+    '<form data-profile hidden><input name="name" maxlength="32"><select name="color"></select><button></button></form>';
   host.append(panel);
   const get = <T extends HTMLElement>(selector:string) => panel.querySelector<T>(selector)!;
   get('summary').textContent = label('Чат', 'Chat');
@@ -106,7 +137,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const formula = get<HTMLInputElement>('[name=formula]');
   const name = get<HTMLInputElement>('[name=name]');
   const color = get<HTMLSelectElement>('[name=color]');
-  const clear = get<HTMLButtonElement>('[data-clear]');
   input.setAttribute('aria-label', label('Сообщение','Message'));
   formula.setAttribute('aria-label', label('Формула броска','Dice formula'));
   name.setAttribute('aria-label',label('Имя игрока','Player name'));
@@ -116,7 +146,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   get('[data-message] button').textContent = label('Отправить','Send');
   get('[data-roll] button').textContent = label('Бросить','Roll');
   get('[data-profile] button').textContent = label('Сохранить имя и цвет','Save name and color');
-  clear.textContent = label('Очистить здесь','Clear on this device');
   const abort = new AbortController();
   let active = true;
   let connected = false;
@@ -127,17 +156,21 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let timer: ReturnType<typeof setTimeout>;
   let feedAbort: AbortController | undefined;
   let historyVersion: string | null = null;
-  let resetStoredLocally = true;
   let cache: ChatCache = {events:[]};
   let draftRecord: string | null = null;
   let key = '';
   let client = '';
   let signedProfile: ChatProfile | undefined;
   const url = new URL('/chat', origin);
-  const request = (target: URL, payload?: object, signal = abort.signal) => fetch(target, {
-    headers:{...headers, 'x-vtt-chat-client':client, ...(payload && {'content-type':'application/json'})},
-    ...(payload && {method:'POST', body:JSON.stringify(payload)}), signal, cache:'no-store'
-  });
+  const presence = sharedPresence ?? connectVttChatPresence(origin, headers);
+  const request = (target: URL, payload?: object, signal = abort.signal) => {
+    const tab = presence.tab();
+    if (!tab) return Promise.reject(new Error('Room connection is inactive'));
+    return fetch(target, {
+      headers:{...headers, 'x-vtt-chat-client':client, 'x-vtt-chat-tab':tab, ...(payload && {'content-type':'application/json'})},
+      ...(payload && {method:'POST', body:JSON.stringify(payload)}), signal, cache:'no-store'
+    });
+  };
   const actor = (who: ChatProfile | undefined, role?: string) =>
     who?.name || (role === 'system' ? label('Отряд','Party') : (who?.role ?? role) === 'master'
       ? label('Ведущий','GM') : label('Игрок','Player') + (who?.number ? ' ' + who.number : ''));
@@ -145,7 +178,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const draftKey = () => key + ':draft';
 
   function syncHistoryReset() {
-    if (!key || !resetStoredLocally) return false;
+    if (!key) return false;
     try {
       const storedVersion = localStorage.getItem(resetKey());
       if (storedVersion === historyVersion) return false;
@@ -192,7 +225,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }
   function statusUpdate() {
     for (const button of panel.querySelectorAll<HTMLButtonElement>('form button')) button.disabled = !connected || busy;
-    clear.disabled = !key;
     status.textContent = [busy ? label('Отправка…','Sending…') : notice || (!connected ? label('Чат недоступен','Chat unavailable') : ''),
       gap ? label('Часть событий пропущена','Some events were missed') : '',
       storageFailed ? label('История доступна только в этой вкладке','History is available only in this tab') : ''].filter(Boolean).join(' · ');
@@ -326,21 +358,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }
   window.addEventListener('storage', onStorage);
 
-  clear.onclick = () => {
-    historyVersion = crypto.randomUUID();
-    try {
-      localStorage.setItem(resetKey(), historyVersion);
-      resetStoredLocally = true;
-    } catch {
-      storageFailed = true;
-      resetStoredLocally = false;
-    }
-    cache = {events:[]};
-    gap = false;
-    save();
-    render();
-    restartFeed();
-  };
   statusUpdate();
   void chatClientIdentity(scope).then(identity=>{
     if (!active) return;
@@ -370,6 +387,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
   return () => {
     active = false;
+    if (!sharedPresence) presence.dispose();
     abort.abort();
     clearTimeout(timer);
     window.removeEventListener('storage', onStorage);

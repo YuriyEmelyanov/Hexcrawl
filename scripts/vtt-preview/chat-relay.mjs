@@ -9,6 +9,10 @@ function randomInt(max) {
 const standardDice = new Set([4, 6, 8, 10, 12, 20, 100]);
 export const chatRetentionMs = 120_000;
 const capacity = 100;
+export const chatPresenceMs = 120_000;
+const renewWithinMs = 90_000;
+export const isChatTab = value => /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value ?? '');
+
 export const chatColors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
 const playerToken = /^[a-f0-9-]{36}$/i;
 
@@ -47,11 +51,50 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
     return next;
   }
 
-  function sweep() {
-    const cutoff = now() - chatRetentionMs;
-    for (const buffer of buffers.values()) {
-      buffer.events = buffer.events.filter(event => event.at > cutoff);
+  function sweepBuffer(buffer, current) {
+    const cutoff = current - chatRetentionMs;
+    if (buffer.presence) {
+      buffer.presence = buffer.presence.filter(connection => connection.until > current);
+      if (!buffer.presence.some(connection => !connection.closed)) {
+        buffer.events = [];
+        return;
+      }
     }
+    buffer.events = buffer.events.filter(event => event.at > cutoff);
+  }
+
+  function sweep() {
+    const current = now();
+    for (const buffer of buffers.values()) sweepBuffer(buffer, current);
+  }
+
+  function presence(room, tab, authority, leave = false) {
+    if (!isChatTab(tab)) return false;
+    const buffer = bufferFor(room);
+    const current = now();
+    sweepBuffer(buffer, current);
+    if (!buffer.presence) {
+      buffer.presence = [];
+      buffer.events = [];
+    }
+    const existing = buffer.presence.find(connection => connection.tab === tab);
+    if (existing && (existing.authority !== authority || existing.closed && !leave)) return false;
+    if (existing?.closed) return true;
+    if (!existing && buffer.presence.length >= 500) return false;
+    if (leave || !existing || existing.until - current <= renewWithinMs) {
+      buffer.presence = buffer.presence.filter(connection => connection.tab !== tab);
+      buffer.presence.push({tab, authority, until:current + chatPresenceMs, ...(leave && {closed:true})});
+    }
+    if (leave) sweepBuffer(buffer, current);
+    return true;
+  }
+
+  function revokePresence(room, authority) {
+    const buffer = buffers.get(room);
+    if (!buffer?.presence) return;
+    buffer.presence = buffer.presence.map(connection =>
+      connection.authority === authority ? {...connection, closed:true} : connection);
+    sweepBuffer(buffer, now());
   }
 
   function view(room, cursor, role = 'master') {
@@ -74,6 +117,8 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
 
   function append(room, event) {
     const buffer = bufferFor(room);
+    sweepBuffer(buffer, now());
+    if (buffer.presence && !buffer.presence.some(connection => !connection.closed)) return null;
     const entry = {...event, at:now(), sequence:++buffer.sequence};
     buffer.events.push(entry);
     if (buffer.events.length > capacity) buffer.events.shift();
@@ -103,7 +148,7 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
 
   const cleanup = periodic ? setInterval(sweep, 1000) : undefined;
   cleanup?.unref?.();
-  return {view, accept, profile, movement,
+  return {view, accept, profile, movement, presence, revokePresence,
     restore(room, buffer) { if (buffer) buffers.set(room, {...buffer, guests:new Map(buffer.guests)}); },
     snapshot(room) { sweep(); const buffer = buffers.get(room); return buffer && {...buffer, guests:[...buffer.guests]}; },
     dispose() { clearInterval(cleanup); buffers.clear(); }};
