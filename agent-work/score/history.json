@@ -10004,6 +10004,37 @@
         "agent-work/evidence/HX-BL-068/20261205T153237Z-reviewer-HX-BL-068/independent-verification.json"
       ],
       "method": "Повторная приёмка по четырём позициям с фиксированными максимумами. 14 целевых проверок и GL-F3-AC12 пройдены. Браузерная приёмка Jarnvatn и Brindleburn подтверждена независимым отчётом по PR №532."
+    },
+    {
+      "key": "owner-criterion-acceptance|733cca9ef364e0839aa7660641071e55f89da44f|1.3-rc8|S03-C05",
+      "idempotency_key": "owner-criterion-acceptance|733cca9ef364e0839aa7660641071e55f89da44f|1.3-rc8|S03-C05",
+      "criterion_id": "S03-C05",
+      "title": "Отмена и повтор изменений",
+      "level": "L1",
+      "model_version": "1.3-rc8",
+      "release_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+      "stage_id": "criterion_reacceptance",
+      "status": "completed",
+      "verified_at": "2026-12-06T16:57:54.772Z",
+      "applied_at": "2026-12-06T16:57:54.772Z",
+      "before": {
+        "grade": 0.5,
+        "points": 4.938271604938271
+      },
+      "after": {
+        "grade": 1,
+        "points": 9.876543209876543
+      },
+      "delta": 4.938271604938271,
+      "l1_before": 231.88631847319414,
+      "l1_after": 236.8245900781324,
+      "rule_ref": "agent-work/score/rules/S03-C05.md",
+      "assessment_ref": "agent-work/score/assessments/2026-12-06-S03-C05-L1.json",
+      "evidence": [
+        "test/mapTransactions.test.mjs",
+        "agent-work/research/acceptance/L1-PR509/classic-common/README.md"
+      ],
+      "method": "По решению владельца именованные версии исключены из S03-C05 на L1. Семь целевых автопроверок на дереве опубликованного PR №541 прошли. Прежний вклад 50% уже входит в базовый итог L1."
     }
   ],
   "baseline": {
@@ -10014,5 +10045,5 @@
     "unverified_weight": 70,
     "note": "Исходный ограниченный аудит сохранён; запись baseline не является повторным начислением."
   },
-  "last_updated_at": "2026-12-06T16:34:19.459Z"
+  "last_updated_at": "2026-12-06T16:57:54.772Z"
 }
