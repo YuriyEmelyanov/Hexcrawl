@@ -55,23 +55,23 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T112621Z-reviewer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T113049Z-programmer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить HX079-REV-06 в PR №540: запомнить наблюдаемый порядок потоков при смене поколения, включая поздний ответ старого опроса в соседней вкладке, сохранив порядок sequence при расхождении часов. Повторить браузерный тест с задержкой и перезагрузкой.",
+  "next_step": "Независимо проверить PR №540 8b298f1 с поздним ответом старого потока после перезапуска в двух вкладках. Сверить порядок внутри каждого потока, черновик, локальную очистку, перезагрузку и точные проверки CI.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 540,
-  "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
   "tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
   "checks_status": "in_progress",
-  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47643684901",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47644486302",
   "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
@@ -152,18 +152,18 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "independent_recheck_chat_relay_sequence",
+  "last_completed_stage": "retain_chat_stream_order_through_delayed_restart_response",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T11:26:21Z",
+      "checked_at": "2026-12-06T11:30:48Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-06T11:30:13Z",
+      "checked_at": "2026-12-06T11:34:48Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T11:30:12Z",
+  "updated_at": "2026-12-06T11:34:47Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1006,7 +1006,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T112621Z-reviewer-HX-BL-079/independent-relay-order.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T113049Z-programmer-HX-BL-079/late-stream-response.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1383,7 +1383,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T112621Z-reviewer-HX-BL-079-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T113049Z-programmer-HX-BL-079-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -15642,7 +15642,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "head_tree_sha": "3152d57173cdf4f2f009aa14a29758f1ab6d7ee0",
+  "head_tree_sha": "3dedbffc31b47a5b132def46ce079c81efcdb0fd",
   "latest_independent_run": "2026-11-21-manual-HX-BL-058-final",
   "latest_HX_BL_063_intake": {
     "task_id": "HX-BL-063",
@@ -24769,9 +24769,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "reviewer",
-    "stage": "independent_recheck_chat_relay_sequence",
-    "result_ref": "agent-work/results/20261206T112621Z-reviewer-HX-BL-079.json"
+    "role": "programmer",
+    "stage": "retain_chat_stream_order_through_delayed_restart_response",
+    "result_ref": "agent-work/results/20261206T113049Z-programmer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
