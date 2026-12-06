@@ -5,6 +5,22 @@ import test from 'node:test';
 import {createChatRelay, parseChatDice} from '../scripts/vtt-preview/chat-relay.mjs';
 import {startPreview} from '../scripts/vtt-preview/server.mjs';
 import {chatTransaction} from '../scripts/vtt-sites/chat-storage.mjs';
+import {hasUnrecoveredChatGap} from '../src/vttChat.ts';
+
+test('chat reports an unrecovered event inside the received sequence range', () => {
+  const stream = 'room:generation';
+  const after = stream + ':1';
+  const latest = stream + ':5';
+  const cache = (...sequences) => sequences.map(sequence => ({sequence, stream}));
+  const partial = cache(1, 2, 3, 5);
+  assert.equal(hasUnrecoveredChatGap(after, latest, true, partial), true);
+  assert.equal(hasUnrecoveredChatGap(after, latest, false, partial), true);
+  assert.equal(hasUnrecoveredChatGap(after, latest, true, cache(1, 2, 3, 4, 5)), false);
+  assert.equal(hasUnrecoveredChatGap(after, latest, false, cache(1, 2, 3, 4, 5)), false);
+  assert.equal(hasUnrecoveredChatGap(after, latest, true, [...partial, ...cache(3),
+    {sequence:4, stream:'room:other'}]), true);
+  assert.equal(hasUnrecoveredChatGap(after, 'room:next:1', true, cache(1, 2, 3, 4, 5)), true);
+});
 
 test('chat relay validates dice, expires buffered events and signals a restarted relay', t => {
   let time = 0;

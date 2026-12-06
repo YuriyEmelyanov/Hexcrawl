@@ -11,23 +11,22 @@ function chatStream(cursor: string) {
   return cursor.slice(0, cursor.lastIndexOf(':'));
 }
 
-function recoveredChatGap(after: string | undefined, latest: string, firstDelivered: number | undefined, events: CachedChatEvent[]) {
-  if (!after) return false;
+export function hasUnrecoveredChatGap(after: string | undefined, latest: string, relayGap: boolean, events: CachedChatEvent[]) {
+  if (!after || after === latest) return relayGap;
   const stream = chatStream(after);
   // A new stream cannot prove where the previous stream ended.
-  if (!stream || chatStream(latest) !== stream) return false;
+  if (!stream || chatStream(latest) !== stream) return relayGap;
   const previousSequence = after.slice(stream.length + 1);
   const latestSequence = latest.slice(stream.length + 1);
-  if (!/^\d+$/.test(previousSequence) || !/^\d+$/.test(latestSequence)) return false;
+  if (!/^\d+$/.test(previousSequence) || !/^\d+$/.test(latestSequence)) return relayGap;
   const seen = Number(previousSequence);
   const end = Number(latestSequence);
-  const before = firstDelivered ?? end + 1;
-  const missing = before - seen - 1;
-  if (!Number.isSafeInteger(seen) || seen < 0 || !Number.isSafeInteger(end) ||
-    !Number.isSafeInteger(before) || before - 1 > end || missing <= 0 || missing > events.length) return false;
-  const recovered = new Set(events.filter(event => event.stream === stream && Number.isSafeInteger(event.sequence) &&
-    event.sequence > seen && event.sequence < before).map(event => event.sequence));
-  return recovered.size === missing;
+  if (!Number.isSafeInteger(seen) || !Number.isSafeInteger(end) || end <= seen) return relayGap;
+  const unseen = end - seen;
+  if (unseen > events.length) return true;
+  const available = new Set(events.filter(event => event.stream === stream && Number.isSafeInteger(event.sequence) &&
+    event.sequence > seen && event.sequence <= end).map(event => event.sequence));
+  return available.size !== unseen;
 }
 
 function observedStreams(cache: ChatCache) {
@@ -245,7 +244,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         save();
         render();
       }
-      if (next.gap && !recoveredChatGap(after, next.cursor, next.events[0]?.sequence, cache.events)) gap = true;
+      gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, cache.events);
       if (!master && next.profile) {
         profile.hidden = false;
         if (!signedProfile) {
