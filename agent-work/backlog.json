@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T19:33:55Z",
+  "updated_at": "2026-12-06T20:26:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8114,21 +8114,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T19:33:55Z",
+      "updated_at": "2026-12-06T20:26:50Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "programmer",
-      "next_step": "Реализовать VTT-продвижение игрового времени и сроки эффектов по F1. Начать со сквозного сценария перехода через полночь со скрытым календарём, публичным и скрытым эффектами.",
+      "next_role": "reviewer",
+      "next_step": "После обязательных проверок GitHub независимо принять PR №544 на SHA ce73c71e. Проверить скрытый календарь через полночь, истечение и скрытый эффект, восстановление и защищённую выдачу гостю.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261206T193255Z-business_analyst-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T193255Z-business_analyst-HX-BL-090-programmer.json",
-      "execution_state": "ready_for_implementation",
+      "last_result_ref": "agent-work/results/20261206T200626Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T200626Z-programmer-HX-BL-090-reviewer.json",
+      "execution_state": "awaiting_required_checks_before_review",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8138,7 +8138,13 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
       "final_spec_version": "F1",
-      "next_stage_readiness": "ready"
+      "next_stage_readiness": "waiting_required_github_checks",
+      "pr": 544,
+      "implementation_pr": 544,
+      "branch": "codex/hx090-vtt-game-time",
+      "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+      "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+      "review_status": "pending"
     },
     {
       "task_id": "HX-BL-091",
