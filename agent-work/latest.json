@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T14:34:11Z",
+      "checked_at": "2026-12-06T14:34:55Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T14:34:38Z",
+      "checked_at": "2026-12-06T14:35:24Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T14:34:38Z",
+  "updated_at": "2026-12-06T14:35:24Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24774,10 +24774,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-100",
+    "task_id": "HX-BL-101",
     "role": "business_analyst",
-    "stage": "reserve_crows_noncombat_magic_effect",
-    "result_ref": "agent-work/results/20261206T143411Z-business_analyst-HX-BL-100.json"
+    "stage": "reserve_crows_combat_magic_sequence",
+    "result_ref": "agent-work/results/20261206T143455Z-business_analyst-HX-BL-101.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -24832,24 +24832,24 @@
     "next_step": null
   },
   "last_analyst_reserve": {
-    "task_id": "HX-BL-100",
+    "task_id": "HX-BL-101",
     "role": "business_analyst",
-    "stage": "reserve_crows_noncombat_magic_effect",
+    "stage": "reserve_crows_combat_magic_sequence",
     "launch_started_at": "2026-12-06T13:57:55Z",
-    "completed_at": "2026-12-06T14:34:38Z",
-    "run_id": "20261206T143411Z-business_analyst-HX-BL-100",
+    "completed_at": "2026-12-06T14:35:24Z",
+    "run_id": "20261206T143455Z-business_analyst-HX-BL-101",
     "status": "reserve_draft_created",
     "revision": "R1",
-    "draft_ref": "agent-work/specs/HX-BL-100-reserve-draft.md",
-    "result_ref": "agent-work/results/20261206T143411Z-business_analyst-HX-BL-100.json",
+    "draft_ref": "agent-work/specs/HX-BL-101-reserve-draft.md",
+    "result_ref": "agent-work/results/20261206T143455Z-business_analyst-HX-BL-101.json",
     "automation_health": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-06T14:34:11Z",
+        "checked_at": "2026-12-06T14:34:55Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-06T14:34:38Z",
+        "checked_at": "2026-12-06T14:35:24Z",
         "is_enabled": true
       },
       "restored": false
@@ -24857,15 +24857,18 @@
     "owner_approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
     "depends_on": [
       "HX-BL-088",
-      "HX-BL-094"
+      "HX-BL-092",
+      "HX-BL-094",
+      "HX-BL-098",
+      "HX-BL-100"
     ],
     "implementation_started": false,
     "open_question_ids": [
-      "MAG-Q01",
-      "MAG-Q02",
-      "MAG-Q03"
+      "BATTLE-Q01",
+      "BATTLE-Q02",
+      "BATTLE-Q03"
     ],
-    "next_step": "После зависимостей сверить профильные страницы проверок и выбрать границу автоматического применения эффектов."
+    "next_step": "После зависимостей вписать профильные критерии раунда и реакции и согласовать перенос эффектов и ран в вылазку."
   },
   "shared_private_stand_last_observation": {
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
