@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T14:37:21Z",
+      "checked_at": "2026-12-06T13:58:30Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T14:37:50Z",
+      "checked_at": "2026-12-06T14:38:37Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T14:37:50Z",
+  "updated_at": "2026-12-06T14:38:36Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24930,58 +24930,16 @@
     "result_ref": "agent-work/results/20261205T153907Z-reviewer-HX-BL-084.json"
   },
   "last_run_time_gate": {
-    "task_id": "HX-BL-072",
-    "role": "programmer",
-    "head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
-    "pr": 541,
-    "required_ms_strictly_greater_than": 1800000,
-    "remaining_ms": 1705000,
-    "step": "Воспроизвести и устранить таймауты двух VTT-сценариев на точном PR541, перепроверить браузерный job и затем подготовить приватный показ.",
+    "task_id": "HX-BL-066",
+    "role": "business_analyst",
+    "stage": "analyst_reserve",
+    "required_ms_strictly_greater_than": 1200000,
+    "remaining_ms": 1159000,
+    "step": "Следующий резерв при прежних условиях — дополнение HX-BL-066. При новом согласовании брать готовый штатный этап первым.",
     "reason": "time_gate",
-    "prior_handoff_ref": "agent-work/handoffs/20261206T131408Z-reviewer-HX-BL-072-programmer.json",
-    "observed_ci": {
-      "run": 47653659416,
-      "jobs": [
-        {
-          "name": "browser",
-          "status": "completed",
-          "conclusion": "failure",
-          "id": 146095171227,
-          "failed": [
-            "Verify VTT production build over HTTPS",
-            "Verify VTT room recovery and supported map modes"
-          ]
-        },
-        {
-          "name": "check",
-          "status": "completed",
-          "conclusion": "success",
-          "id": 146095171495,
-          "failed": []
-        },
-        {
-          "name": "world-random",
-          "status": "completed",
-          "conclusion": "success",
-          "id": 146095171610,
-          "failed": []
-        },
-        {
-          "name": "engraved-map-comparison",
-          "status": "completed",
-          "conclusion": "skipped",
-          "id": 146095172768
-        }
-      ],
-      "browser_timeout_locators": [
-        "[data-vtt-confirm]",
-        "button К отряду"
-      ],
-      "scope": "Причина таймаутов ещё не установлена. Сохранён свежий вывод общего браузерного CI."
-    },
-    "checked_at": "2026-12-06T13:30:05Z",
-    "launch_started_at": "2026-12-06T12:58:30Z",
-    "result_ref": "agent-work/results/20261206T125830Z-dispatch.json"
+    "checked_at": "2026-12-06T14:38:36Z",
+    "launch_started_at": "2026-12-06T13:57:55Z",
+    "result_ref": "agent-work/results/20261206T135755Z-dispatch.json"
   },
   "latest_completed_run_automation_end": {
     "checked_at": "2026-12-06T10:36:12Z",
@@ -25117,18 +25075,32 @@
     }
   ],
   "team_last_launch": {
-    "status": "stopped_at_programmer_time_gate",
-    "result_ref": "agent-work/results/20261206T125830Z-dispatch.json",
+    "status": "completed_with_private_stand_and_reserve_time_gate",
+    "result_ref": "agent-work/results/20261206T135755Z-dispatch.json",
     "completed_results": [
-      "agent-work/results/20261206T125925Z-programmer-HX-BL-072.json",
-      "agent-work/results/20261206T130617Z-reviewer-HX-BL-072.json",
-      "agent-work/results/20261206T131014Z-programmer-HX-BL-072.json",
-      "agent-work/results/20261206T131408Z-reviewer-HX-BL-072.json",
-      "agent-work/results/20261206T131710Z-business_analyst-HX-BL-079.json",
-      "agent-work/results/20261206T132002Z-business_analyst-HX-BL-085.json",
-      "agent-work/results/20261206T132549Z-business_analyst-HX-BL-090.json"
+      "agent-work/results/20261206T135847Z-programmer-HX-BL-072.json",
+      "agent-work/results/20261206T140942Z-reviewer-HX-BL-072.json",
+      "agent-work/results/20261206T142054Z-programmer-HX-BL-072.json",
+      "agent-work/results/20261206T141555Z-business_analyst-HX-BL-086.json",
+      "agent-work/results/20261206T141753Z-business_analyst-HX-BL-087.json",
+      "agent-work/results/20261206T141909Z-business_analyst-HX-BL-088.json",
+      "agent-work/results/20261206T142512Z-business_analyst-HX-BL-089.json",
+      "agent-work/results/20261206T142609Z-business_analyst-HX-BL-091.json",
+      "agent-work/results/20261206T142718Z-business_analyst-HX-BL-092.json",
+      "agent-work/results/20261206T142819Z-business_analyst-HX-BL-093.json",
+      "agent-work/results/20261206T142916Z-business_analyst-HX-BL-094.json",
+      "agent-work/results/20261206T143013Z-business_analyst-HX-BL-095.json",
+      "agent-work/results/20261206T143101Z-business_analyst-HX-BL-096.json",
+      "agent-work/results/20261206T143146Z-business_analyst-HX-BL-097.json",
+      "agent-work/results/20261206T143236Z-business_analyst-HX-BL-098.json",
+      "agent-work/results/20261206T143323Z-business_analyst-HX-BL-099.json",
+      "agent-work/results/20261206T143411Z-business_analyst-HX-BL-100.json",
+      "agent-work/results/20261206T143455Z-business_analyst-HX-BL-101.json",
+      "agent-work/results/20261206T143542Z-business_analyst-HX-BL-102.json",
+      "agent-work/results/20261206T143626Z-business_analyst-HX-BL-103.json",
+      "agent-work/results/20261206T143722Z-business_analyst-HX-BL-104.json"
     ],
-    "started_at": "2026-12-06T12:58:30Z",
-    "closed_at": "2026-12-06T13:30:05Z"
+    "started_at": "2026-12-06T13:57:55Z",
+    "closed_at": "2026-12-06T14:38:36Z"
   }
 }
