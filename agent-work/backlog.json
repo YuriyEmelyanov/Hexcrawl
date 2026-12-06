@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T12:31:06Z",
+  "updated_at": "2026-12-06T12:38:50.944Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7248,7 +7248,7 @@
     {
       "task_id": "HX-BL-079",
       "title": "VTT · Чат с игроками и броски кубов",
-      "status": "разработана",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-03-HX079-vtt-chat-dice.json"
@@ -7276,7 +7276,7 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-06T12:26:10Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -7326,17 +7326,29 @@
         "HX079-REV-01 idle-room physical deletion"
       ],
       "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
-      "idle_retention_question_id": "CHAT-RET-Q01"
+      "idle_retention_question_id": "CHAT-RET-Q01",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 1,
+      "section_ids": [
+        7,
+        10,
+        17,
+        19
+      ],
+      "depends_on": [],
+      "epic_approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
     },
     {
       "task_id": "HX-BL-080",
-      "title": "VTT · Игровые механики Crows (Cornath)",
-      "status": "Кандидат",
+      "title": "VTT · Полная поддержка проведения Crows (Cornath)",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-crows-vtt-after-chat-dice.json"
       },
-      "approval_ref": null,
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "related_tasks": [
         "HX-BL-077",
         "HX-BL-078",
@@ -7345,26 +7357,20 @@
       "requirements": [
         "Встраивать игровые механики Crows (Cornath) в существующий режим карты Crows и общую комнату VTT.",
         "Определить первый сквозной игровой сценарий по правилам Crows. Переиспользовать опубликованные движение, видимость и механику комнаты, а также чат и броски из HX-BL-079.",
-        "Действия и правила Crows применять в режиме Crows. Объём первого выпуска описать в отдельной спецификации."
+        "Универсальные фичи доступны в базовом режиме. Фичи Crows расширяют их правилами, данными и интеграциями.",
+        "Одна фича — один PR — одна публикация на прод. Исходные 20 разделов служат картой покрытия."
       ],
-      "approved_at": null,
-      "updated_at": "2026-12-05T12:24:42Z",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
       "start_authorized": false,
       "implementation_authorized": false,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": false,
       "next_role": null,
-      "next_role_after_gate": null,
-      "execution_state": "draft_pending_stage_breakdown",
-      "execution_gate": {
-        "task_id": "HX-BL-079",
-        "condition": "completed",
-        "decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-draft-stage-breakdown.json"
-      },
-      "execution_deferred": true,
-      "next_step": "Разбить механику Crows на игровые этапы и согласовать объём первого. Этапы VTT Crows планируются после выпуска чата и кубов HX-BL-079.",
-      "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX080-draft-stage-breakdown.json",
+      "execution_state": "tracked_by_features",
+      "next_step": "Выполнять дочерние фичи по прямым зависимостям. Первая в очереди — HX-BL-079, PR №540.",
+      "owner_decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX080-crows-stages.json",
       "reserve_last_result_ref": "agent-work/results/20261205T060152Z-business_analyst-HX-BL-080.json",
@@ -7377,7 +7383,31 @@
         "result_ref": "agent-work/results/20261205T122342Z-business_analyst-HX-BL-080.json",
         "evidence_ref": "agent-work/evidence/HX-BL-080/20261205T122342Z-business_analyst-HX-BL-080/competing-route-decisions.json",
         "next_step": "При штатной подготовке первого дорожного этапа Crows перенести проверки AC13–14 в приёмку. Старт после HX-BL-079 и согласования первого этапа."
-      }
+      },
+      "type": "epic",
+      "feature_ids": [
+        "HX-BL-079",
+        "HX-BL-085",
+        "HX-BL-086",
+        "HX-BL-087",
+        "HX-BL-088",
+        "HX-BL-089",
+        "HX-BL-090",
+        "HX-BL-091",
+        "HX-BL-092",
+        "HX-BL-093",
+        "HX-BL-094",
+        "HX-BL-095",
+        "HX-BL-096",
+        "HX-BL-097",
+        "HX-BL-098",
+        "HX-BL-099",
+        "HX-BL-100",
+        "HX-BL-101",
+        "HX-BL-102",
+        "HX-BL-103",
+        "HX-BL-104"
+      ]
     },
     {
       "task_id": "HX-BL-081",
@@ -7726,6 +7756,753 @@
       "score_update_result_ref": "agent-work/results/20261206T102835Z-reviewer-HX-BL-084.json",
       "publication_reconciliation_ref": "agent-work/results/20261206T102835Z-reviewer-HX-BL-084.json",
       "prior_private_handoff_ref": "agent-work/handoffs/20261205T153907Z-reviewer-HX-BL-084-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-085",
+      "title": "Карточки героев и назначение игрокам",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 2,
+      "section_ids": [
+        1,
+        2,
+        3,
+        17,
+        19
+      ],
+      "depends_on": [],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Создание и ручной перенос карточки, права редактирования, восстановление карточек и назначений в той же кампании."
+      ],
+      "acceptance_outline": [
+        "После переподключения карта, карточки и назначения сохраняются, игрок редактирует свой лист."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить опубликованную основу и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-086",
+      "title": "Справочник и таблицы",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 3,
+      "section_ids": [
+        9,
+        20
+      ],
+      "depends_on": [
+        "HX-BL-079"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Пользовательские карточки предметов, существ и правил, таблицы и броски по ним."
+      ],
+      "acceptance_outline": [
+        "Создать таблицу, бросить и открыть связанную карточку."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-079 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-087",
+      "title": "Инвентарь и общие запасы",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 4,
+      "section_ids": [
+        5,
+        6
+      ],
+      "depends_on": [
+        "HX-BL-085",
+        "HX-BL-086"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Вещи героя и кампании, получение, передача, расход и сохранение."
+      ],
+      "acceptance_outline": [
+        "Передать вещь и списать припас, после восстановления видны правильные остатки."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-085, HX-BL-086 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-088",
+      "title": "Лист, создание и перенос героя Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 5,
+      "section_ids": [
+        2,
+        3,
+        5,
+        20
+      ],
+      "depends_on": [
+        "HX-BL-085",
+        "HX-BL-086",
+        "HX-BL-087"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
+      ],
+      "acceptance_outline": [
+        "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-085, HX-BL-086, HX-BL-087 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-089",
+      "title": "Состав вылазки и транспорт",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 6,
+      "section_ids": [
+        6
+      ],
+      "depends_on": [
+        "HX-BL-085",
+        "HX-BL-087"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
+      ],
+      "acceptance_outline": [
+        "Сменить состав и транспорт, восстановить комнату и проверить назначения."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-085, HX-BL-087 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-090",
+      "title": "Продвижение игрового времени",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 7,
+      "section_ids": [
+        17,
+        18
+      ],
+      "depends_on": [],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
+      ],
+      "acceptance_outline": [
+        "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить опубликованную основу и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-091",
+      "title": "Учёт подтверждённого маршрута",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 8,
+      "section_ids": [
+        7,
+        8,
+        17
+      ],
+      "depends_on": [
+        "HX-BL-079"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Фиксация пройденных шагов и признаков пути. Повтор команды, опрос и анимация не дублируют ход."
+      ],
+      "acceptance_outline": [
+        "Подтвердить маршрут с переправой и повторно получить состояние без дублей."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-079 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-092",
+      "title": "Дорожный день и навигация Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 9,
+      "section_ids": [
+        5,
+        6,
+        7,
+        8,
+        18
+      ],
+      "depends_on": [
+        "HX-BL-088",
+        "HX-BL-089",
+        "HX-BL-090",
+        "HX-BL-091"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Темп, запас пути, EN, нагрузка, транспорт, дороги и переправы. Спецификация определяет пересчёт при смене темпа, ранении или пересадке посреди дня."
+      ],
+      "acceptance_outline": [
+        "Пройти сухой маршрут и переправу, изменить условия посреди дня, исправить ход и восстановить состояние."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-089, HX-BL-090, HX-BL-091 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-093",
+      "title": "Карточки мест и открытия",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 10,
+      "section_ids": [
+        1,
+        11,
+        12,
+        17
+      ],
+      "depends_on": [
+        "HX-BL-086"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Открытое и скрытое содержание, выборочное раскрытие игрокам и сохранение состояния места."
+      ],
+      "acceptance_outline": [
+        "Открыть часть сведений, проверить вид игрока до и после переподключения."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-086 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-094",
+      "title": "Проверки и журнал сцен",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 11,
+      "section_ids": [
+        10,
+        17,
+        19
+      ],
+      "depends_on": [
+        "HX-BL-079",
+        "HX-BL-085",
+        "HX-BL-090",
+        "HX-BL-093"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Открытые и скрытые броски, решения и последствия с привязкой к участникам, месту и времени."
+      ],
+      "acceptance_outline": [
+        "Провести сцену, проверить права доступа к записям и восстановление журнала."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-079, HX-BL-085, HX-BL-090, HX-BL-093 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-095",
+      "title": "Дорожные встречи и разведка Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 12,
+      "section_ids": [
+        9,
+        10,
+        11,
+        20
+      ],
+      "depends_on": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-094"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Проверки по EN, рабочие таблицы и карточки встречных, раскрытие места через общую видимость."
+      ],
+      "acceptance_outline": [
+        "Разыграть встречу по актуальному EN и раскрыть игрокам выбранные сведения разведки."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-094 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-096",
+      "title": "Лагерь и отдых",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 13,
+      "section_ids": [
+        5,
+        15,
+        18
+      ],
+      "depends_on": [
+        "HX-BL-087",
+        "HX-BL-089",
+        "HX-BL-090",
+        "HX-BL-093"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Место и укрытие, перевод времени, расход припасов и сохранение результата."
+      ],
+      "acceptance_outline": [
+        "Разбить лагерь, списать припасы и возобновить сессию с сохранённым итогом."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-087, HX-BL-089, HX-BL-090, HX-BL-093 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-097",
+      "title": "Отдых и миазма Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 14,
+      "section_ids": [
+        3,
+        15,
+        18
+      ],
+      "depends_on": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-096"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Условия укрытия, восстановление и последствия миазмы на действующих листах и состоянии вылазки."
+      ],
+      "acceptance_outline": [
+        "Сравнить отдых в разных условиях и проверить эффект на следующий день."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-096 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-098",
+      "title": "Локальная и боевая сцена",
+      "type": "feature",
+      "feature_scope": "universal",
+      "epic_id": "HX-BL-080",
+      "release_order": 15,
+      "section_ids": [
+        12,
+        13,
+        19
+      ],
+      "depends_on": [
+        "HX-BL-085",
+        "HX-BL-090",
+        "HX-BL-093",
+        "HX-BL-094"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
+      ],
+      "acceptance_outline": [
+        "Открыть сцену, расставить токены, сохранить, восстановить и вернуться на карту."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-085, HX-BL-090, HX-BL-093, HX-BL-094 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-099",
+      "title": "Исследование подземелий Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 16,
+      "section_ids": [
+        5,
+        10,
+        12,
+        17,
+        18
+      ],
+      "depends_on": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-094",
+        "HX-BL-098"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Ходы, время, проверки событий, расход ресурсов и возврат итогов в вылазку."
+      ],
+      "acceptance_outline": [
+        "Пройти несколько ходов, проверить расход и корректный возврат на региональную карту."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-100",
+      "title": "Магия вне боя Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 17,
+      "section_ids": [
+        3,
+        10,
+        14,
+        18,
+        20
+      ],
+      "depends_on": [
+        "HX-BL-088",
+        "HX-BL-094"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Проверки магии, эффекты и последствия для героев и мест с необходимыми справочными данными."
+      ],
+      "acceptance_outline": [
+        "Провести проверку и применить эффект и последствия к сохранённому герою или месту."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-094 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-101",
+      "title": "Бой и боевая магия Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 18,
+      "section_ids": [
+        3,
+        13,
+        14,
+        17,
+        20
+      ],
+      "depends_on": [
+        "HX-BL-088",
+        "HX-BL-092",
+        "HX-BL-094",
+        "HX-BL-098",
+        "HX-BL-100"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Полноценные листы, карточки противников, действия, реакции, эффекты в раундах, перенос итогов в вылазку. Общий механизм эффектов с магией вне боя."
+      ],
+      "acceptance_outline": [
+        "Провести бой до конца и проверить итоговые раны, эффекты и состояние отряда."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098, HX-BL-100 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-102",
+      "title": "Развитие и смена героев Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 19,
+      "section_ids": [
+        2,
+        3,
+        4,
+        6
+      ],
+      "depends_on": [
+        "HX-BL-088",
+        "HX-BL-089"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Продвижение и черты в действующем листе, выбытие, замена через модуль создания."
+      ],
+      "acceptance_outline": [
+        "Продвинуть героя и заменить выбывшего, проверить состав следующей вылазки."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-089 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-103",
+      "title": "Деревня между вылазками Crows",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 20,
+      "section_ids": [
+        4,
+        5,
+        16,
+        17,
+        18
+      ],
+      "depends_on": [
+        "HX-BL-087",
+        "HX-BL-090",
+        "HX-BL-093",
+        "HX-BL-102"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Закупки, ремесло, NPC, события, учреждения и процветание. Итоги переходят в инвентарь, листы и подготовку следующей вылазки."
+      ],
+      "acceptance_outline": [
+        "Завершить деревенский цикл и начать вылазку с обновлённым состоянием."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-087, HX-BL-090, HX-BL-093, HX-BL-102 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
+    },
+    {
+      "task_id": "HX-BL-104",
+      "title": "Готовая кампания Cornath",
+      "type": "feature",
+      "feature_scope": "crows",
+      "epic_id": "HX-BL-080",
+      "release_order": 21,
+      "section_ids": [
+        1,
+        9,
+        11,
+        12,
+        16,
+        17,
+        20
+      ],
+      "depends_on": [
+        "HX-BL-095",
+        "HX-BL-097",
+        "HX-BL-099",
+        "HX-BL-101",
+        "HX-BL-103"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+      "approved_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
+      "requirements": [
+        "Связанный комплект региона, деревень, зацепок, мест, встреч, подземелий и памяток."
+      ],
+      "acceptance_outline": [
+        "Провести две связанные сессии с сохранением между ними."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Сверить готовность зависимостей HX-BL-095, HX-BL-097, HX-BL-099, HX-BL-101, HX-BL-103 и подготовить спецификацию фичи.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false
     }
   ],
   "retired_pr_packages": {
