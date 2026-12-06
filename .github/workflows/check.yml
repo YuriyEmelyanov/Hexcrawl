@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - name: Check Classic core dependencies
+        run: node scripts/check-classic-core.mjs
       - run: npm run check
 
   browser:
