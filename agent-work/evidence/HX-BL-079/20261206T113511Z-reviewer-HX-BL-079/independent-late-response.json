@@ -1,0 +1,55 @@
+{
+  "task_id": "HX-BL-079",
+  "run_id": "20261206T113511Z-reviewer-HX-BL-079",
+  "head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "3dedbffc31b47a5b132def46ce079c81efcdb0fd",
+  "pr": 540,
+  "independent": true,
+  "verdict": "accepted_bounded_corrections",
+  "environment": "Fresh independently verified archive of exact git tree, Node 24 and isolated Chromium processes. Actual Preview durable restart and separately compiled Sites Worker with controlled SQLite D1 relay change.",
+  "confirmed": [
+    "Old sampled stream response held, sibling receives and saves next stream, old first event then new first event live and reloaded in both environments. Each stream starts at sequence 1.",
+    "Order retains relay sequence when Worker times are inverted; former and new streams visible after reload.",
+    "Two-tab pending clear, post-clear messages exactly once in both reloads, preserved sibling draft and separate browser retained its history."
+  ],
+  "test_change_review": "The committed Classic scenario passes on this head and fails its order assertion on prior aec3061, where rows reorder. Reuses existing real Preview restart mechanism.",
+  "remaining": [
+    {
+      "id": "HX079-CLEAR-BOUNDARY",
+      "status": "still_reproduced_exact_worker",
+      "observed": "A new message after click but before baseline sample is absent; a message sent after sample/ack arrives."
+    },
+    {
+      "id": "HX079-REV-01",
+      "status": "open",
+      "observed": "Physical D1 removal during idle is awaiting confirmed contract and effective environment mechanism",
+      "ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md"
+    }
+  ],
+  "check_status": "in_progress",
+  "jobs": [
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "check",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "world-random",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47644486302",
+  "release_authorized": false
+}
