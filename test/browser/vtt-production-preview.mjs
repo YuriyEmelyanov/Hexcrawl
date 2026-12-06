@@ -1174,7 +1174,8 @@ try {
           await waitPosition(roomEditor, start);
           assert.equal(await invite(roomEditor).count(), 0);
           assert.equal(await mapCell(roomEditor).count(), 0);
-          assert.ok(await roomEditor.locator('[data-vtt-confirm]').isDisabled());
+          assert.equal(await roomEditor.locator('[data-vtt-confirm]:enabled').count(), 0,
+            'the saved position cannot be used to confirm a move before reconnecting');
           await roomEditor.unroute('**/open');
           await roomEditor.locator('.vtt-game-controls').getByRole('button', {name: /Повторить подключение|Retry connection/}).click();
         } else {

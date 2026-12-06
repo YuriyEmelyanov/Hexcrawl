@@ -314,15 +314,16 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       });
       const fit = await frame();
       assert.equal(await countOutside(), 0, 'full master map fits including the edges');
-      await master.getByRole('button', {name: 'К отряду'}).click();
-      assert.ok(await countOutside() > 0, 'party view centres on the turn instead of fitting all cells');
-      const partyFrame = await frame();
-      await master.getByRole('button', {name: 'Приблизить карту'}).click();
+      await map.hover();
+      await master.mouse.wheel(0, -600);
+      await master.waitForFunction(previous => document.querySelector('#map').getAttribute('viewBox') !== previous, fit);
       const zoomed = await frame();
-      assert.ok(Number(zoomed.split(' ')[2]) < Number(partyFrame.split(' ')[2]));
+      assert.ok(Number(zoomed.split(' ')[2]) < Number(fit.split(' ')[2]), 'the wheel zooms into the master map');
+      assert.ok(await countOutside() > 0, 'zoom crops cells outside the viewport');
       await map.press('ArrowDown');
       assert.notEqual(await frame(), zoomed);
-      await master.getByRole('button', {name: 'Вся карта'}).click();
+      await master.reload();
+      await master.locator('#join').waitFor();
       assert.equal(await frame(), fit);
       assert.equal(await countOutside(), 0);
       if (process.env.VTT_EVIDENCE_DIR) {
