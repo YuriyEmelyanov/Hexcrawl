@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
-  "current_task_id": "HX-BL-064",
+  "next_role": "programmer",
+  "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T162807Z-programmer-HX-BL-064.json",
+  "result_path": "agent-work/results/20261206T163703Z-business_analyst-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После обязательных проверок CI независимо проверить PR №543 на точном SHA. Повторить штатный клик в -2,3, затем сравнить оба моря при открытии JSON и после Undo/Redo.",
+  "next_step": "В PR №540 убрать ручную очистку, реализовать удаление при подтверждённом последнем выходе и подготовить обработчик истёкшего присутствия. Подтвердить удаление без обращений к комнате на целевой среде перед передачей на выпуск.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T16:27:52Z",
+      "checked_at": "2026-12-06T16:36:51Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T16:36:25Z",
+      "checked_at": "2026-12-06T16:39:05Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T16:36:25Z",
+  "updated_at": "2026-12-06T16:39:05Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T162807Z-programmer-HX-BL-064-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T163703Z-business_analyst-HX-BL-079-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24754,10 +24754,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-064",
-    "role": "programmer",
-    "stage": "implement_adjacent_sea_identity",
-    "result_ref": "agent-work/results/20261206T162807Z-programmer-HX-BL-064.json"
+    "task_id": "HX-BL-079",
+    "role": "business_analyst",
+    "stage": "specify_chat_clearing_on_last_departure",
+    "result_ref": "agent-work/results/20261206T163703Z-business_analyst-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
