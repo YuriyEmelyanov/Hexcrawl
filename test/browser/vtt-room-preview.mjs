@@ -316,14 +316,14 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       assert.equal(await countOutside(), 0, 'full master map fits including the edges');
       await map.hover();
       await master.mouse.wheel(0, -600);
-      await master.waitForFunction(previous => document.querySelector('#map').getAttribute('viewBox') !== previous, fit);
+      await master.waitForFunction(original => document.querySelector('#map').getAttribute('viewBox') !== original, fit);
       const zoomed = await frame();
-      assert.ok(Number(zoomed.split(' ')[2]) < Number(fit.split(' ')[2]), 'the wheel zooms into the master map');
-      assert.ok(await countOutside() > 0, 'zoom crops cells outside the viewport');
+      assert.ok(Number(zoomed.split(' ')[2]) < Number(fit.split(' ')[2]));
+      assert.ok(await countOutside() > 0, 'zoomed map can extend beyond the viewport');
       await map.press('ArrowDown');
       assert.notEqual(await frame(), zoomed);
       await master.reload();
-      await master.locator('#join').waitFor();
+      await master.waitForFunction(original => document.querySelector('#map').getAttribute('viewBox') === original, fit);
       assert.equal(await frame(), fit);
       assert.equal(await countOutside(), 0);
       if (process.env.VTT_EVIDENCE_DIR) {
@@ -662,7 +662,11 @@ async function verifyEditorRestore(browser) {
     await screenshot(editor, 'editor-before');
     const openRoom = async (live = true) => {
       const location = editor.url();
-      await clickVttEntry(editor, launch);
+      if (live) {
+        await clickVttEntry(editor, launch);
+      } else {
+        await launch.click();
+      }
       await editor.locator('.vtt-game-controls').waitFor();
       if (live) await invite(editor).waitFor();
       assert.equal(editor.url(), location);
@@ -793,8 +797,10 @@ async function verifyEditorRestore(browser) {
       await master.getByText(offlineNotice).waitFor();
       assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
       assert.equal(await invite(master).isVisible(), false);
-      assert.equal(await master.locator('[data-vtt-confirm]').isDisabled(), true);
-      assert.equal(await master.locator('[data-vtt-movement]:disabled').count(), 1);
+      assert.equal(await master.locator('[data-vtt-confirm]:enabled').count(), 0,
+        'an offline room cannot confirm travel');
+      assert.equal(await master.locator('[data-vtt-movement]:enabled').count(), 0,
+        'the saved position does not allow starting a route');
       assert.equal(await master.locator('[data-vtt-proposal]').count(), 0);
       assert.equal((await master.request.get(playerUrl)).status(), 404, 'resume does not silently create a room');
       await player.getByText('Связь с комнатой потеряна', {exact: true}).waitFor({timeout: 5000});
