@@ -1,0 +1,90 @@
+{
+  "task_id": "HX-BL-072",
+  "head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+  "head_tree_sha": "e78acb2ac85a20f6790d72dae3695416fd4e59db",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "prior_head_sha": "b47cee59a3e65ef786fe794aa47a1e907b0a20ec",
+  "independent_reviewer": "/root/review_hx072_294c",
+  "verdict": "accepted_scoped",
+  "finding_closed": "HX072-REV-01",
+  "node_version": "24.22.3",
+  "focused_tests": {
+    "total": 9,
+    "passed": 9,
+    "scenarios": [
+      "Classic command",
+      "coastal parity",
+      "occupied anchor",
+      "loss protection",
+      "standalone Node",
+      "browser viewport transitive guard"
+    ]
+  },
+  "negative_viewport": {
+    "before_exit": 0,
+    "after_exit": 1,
+    "location": "src/rendering/viewportRasterCache.ts:7",
+    "browser_symbol": "HTMLElement",
+    "chains": [
+      "direct runtime",
+      "two-hop runtime",
+      "type → runtime"
+    ]
+  },
+  "false_positives_checked": [
+    "local document",
+    "model window member",
+    "baseHexArtwork",
+    "manualBiomes",
+    "forestStyle",
+    "engravingCatalog",
+    "knavePolicy"
+  ],
+  "graph_counts_unchanged": true,
+  "ci": {
+    "run": 47653659416,
+    "head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+    "required_named_step": {
+      "job": 146095171495,
+      "name": "Check Classic core dependencies",
+      "position": 5,
+      "status": "success"
+    },
+    "jobs": [
+      {
+        "id": 146095171227,
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null,
+        "current": "Run npm run test:browser"
+      },
+      {
+        "id": 146095171495,
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null,
+        "current": "Run npm run check"
+      },
+      {
+        "id": 146095171610,
+        "name": "world-random",
+        "status": "in_progress",
+        "conclusion": null,
+        "current": "Run npm run test:browser:rng"
+      },
+      {
+        "id": 146095172768,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "limits": [
+    "General hosted workflow remains in progress in observation.",
+    "Local full npm run check with CPU affinity limit was still in progress.",
+    "Branch protection is off in published metadata. CI stage required in Check workflow."
+  ],
+  "private_stand_version": 35,
+  "private_stand_updated": false
+}
