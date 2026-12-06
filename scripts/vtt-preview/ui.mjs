@@ -74,8 +74,7 @@ const headers = master
   ? {authorization: 'Bearer ' + masterKey}
   : {'x-preview-room': location.pathname};
 let chatClient;
-const chatIsLocal = ['localhost','127.0.0.1'].includes(location.hostname);
-if (chatIsLocal && (!master || masterKey)) {
+if (!master || masterKey) {
   const scope = master ? masterKey : location.pathname;
   void chatClientIdentity(scope).then(identity => {
     chatClient = identity.client;

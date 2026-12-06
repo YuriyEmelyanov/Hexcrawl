@@ -1,4 +1,10 @@
-import {randomInt, randomUUID} from 'node:crypto';
+const randomUUID = () => crypto.randomUUID();
+function randomInt(max) {
+  const byte = new Uint8Array(1);
+  const ceiling = 256 - 256 % max;
+  do crypto.getRandomValues(byte); while (byte[0] >= ceiling);
+  return byte[0] % max;
+}
 
 const standardDice = new Set([4, 6, 8, 10, 12, 20, 100]);
 const ttl = 120_000;
@@ -17,7 +23,7 @@ export function parseChatDice(formula) {
 }
 
 /** One in-memory coordinator. Use only in an environment that routes a room to the same instance. */
-export function createChatRelay({now = Date.now, random = randomInt, epoch = randomUUID()} = {}) {
+export function createChatRelay({now = Date.now, random = randomInt, epoch = randomUUID(), periodic = true} = {}) {
   const buffers = new Map();
   function bufferFor(room) {
     if (!buffers.has(room)) buffers.set(room, {generation:randomUUID(), sequence:0, events:[], guests:new Map()});
@@ -95,7 +101,10 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
 
   const movement = (room, steps, guest) => append(room, {kind:'movement', role:'system', steps, guest});
 
-  const cleanup = setInterval(sweep, 1000);
-  cleanup.unref?.();
-  return {view, accept, profile, movement, dispose() { clearInterval(cleanup); buffers.clear(); }};
+  const cleanup = periodic ? setInterval(sweep, 1000) : undefined;
+  cleanup?.unref?.();
+  return {view, accept, profile, movement,
+    restore(room, buffer) { if (buffer) buffers.set(room, {...buffer, guests:new Map(buffer.guests)}); },
+    snapshot(room) { sweep(); const buffer = buffers.get(room); return buffer && {...buffer, guests:[...buffer.guests]}; },
+    dispose() { clearInterval(cleanup); buffers.clear(); }};
 }
