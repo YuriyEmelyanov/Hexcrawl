@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T17:13:34Z",
+  "updated_at": "2026-12-06T17:19:08Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2774,23 +2774,23 @@
         "Открыть выгруженную карту и сопоставить обозначения на ней с пояснениями легенды."
       ],
       "scope_questions": [],
-      "next_role": "reviewer",
-      "next_step": "Дождаться обязательных проверок CI PR №542 на 7a26a12d и передать этот SHA независимому проверяющему в отдельном контексте.",
+      "next_role": "programmer",
+      "next_step": "Исправить обрезку заголовка легенды в обеих компоновках и показывать фактический сплошной/приглушённый штрих брода в PR №542. Повторить оба браузерных сценария на новом SHA.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-06T16:27:29Z",
+      "updated_at": "2026-12-06T17:19:08Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json"
       },
-      "last_result_ref": "agent-work/results/20261206T162517Z-programmer-HX-BL-063.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T162517Z-programmer-HX-BL-063-reviewer.json",
+      "last_result_ref": "agent-work/results/20261206T171403Z-reviewer-HX-BL-063.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T171403Z-reviewer-HX-BL-063-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
-      "execution_state": "awaiting_required_checks_before_review",
+      "execution_state": "review_changes_required",
       "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
@@ -2806,7 +2806,24 @@
         "role": "reviewer",
         "requires": "Exact-head Check workflow success"
       },
-      "private_stand_status": "awaiting_independent_review"
+      "private_stand_status": "awaiting_independent_review",
+      "review_status": "changes_required",
+      "reviewed_sha": "7a26a12d0bc6e4c007e141f686825b3ca36b194a",
+      "review_findings": [
+        {
+          "id": "LEGEND-AC02-title",
+          "actual": "390px guest with only mountain hex 0,0 visible and map rotated. One-entry right legend is 94px wide in SVG, title measures 160.108px starting at x12. PNG 364x160 clips the title. A two-hex ford map also clips the title in a 115px bottom panel.",
+          "expected": "Measure title width and reserve both horizontal paddings on both layout candidates before comparing final integer raster areas.",
+          "evidence": "agent-work/evidence/HX-BL-063/20261206T171403Z-reviewer-HX-BL-063/narrow-ru.png"
+        },
+        {
+          "id": "LEGEND-AC05-stroke",
+          "actual": "Guest sees a single solid ford trail segment opacity .42 with no dashes. Legend Trail sample is fully opaque with 4.04145 4.04145 dashes.",
+          "expected": "Samples match drawn stroke, including solid and faded kinds. If normal and ford variants coexist, show each actually rendered stroke style once, omitting absent variants.",
+          "evidence": "agent-work/evidence/HX-BL-063/20261206T171403Z-reviewer-HX-BL-063/solid-ford.png"
+        }
+      ],
+      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T171403Z-reviewer-HX-BL-063/score-assessment.json"
     },
     {
       "task_id": "HX-BL-064",
