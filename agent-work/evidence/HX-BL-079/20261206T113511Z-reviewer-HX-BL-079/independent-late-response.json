@@ -6,24 +6,23 @@
   "head_tree_sha": "3dedbffc31b47a5b132def46ce079c81efcdb0fd",
   "pr": 540,
   "independent": true,
-  "verdict": "accepted_bounded_corrections",
+  "verdict": "changes_requested",
   "environment": "Fresh independently verified archive of exact git tree, Node 24 and isolated Chromium processes. Actual Preview durable restart and separately compiled Sites Worker with controlled SQLite D1 relay change.",
   "confirmed": [
-    "Old sampled stream response held, sibling receives and saves next stream, old first event then new first event live and reloaded in both environments. Each stream starts at sequence 1.",
-    "Order retains relay sequence when Worker times are inverted; former and new streams visible after reload.",
-    "Two-tab pending clear, post-clear messages exactly once in both reloads, preserved sibling draft and separate browser retained its history."
+    "HX079-REV-06 late sampled old stream now stays before new stream live and after reload in independent real durable Preview restart and independently compiled Sites Worker",
+    "HX079-REV-05 relay sequence preserved under clock skew and reused sequence numbers",
+    "HX079-REV-04 draft and post-clear history stay intact across two tabs and separate browser remains isolated"
   ],
-  "test_change_review": "The committed Classic scenario passes on this head and fails its order assertion on prior aec3061, where rows reorder. Reuses existing real Preview restart mechanism.",
+  "test_change_review": "The committed Classic scenario passes on this head and fails its stream-order assertion on prior aec3061; new warning scenario is distinct and requires coverage.",
   "remaining": [
     {
       "id": "HX079-CLEAR-BOUNDARY",
-      "status": "still_reproduced_exact_worker",
-      "observed": "A new message after click but before baseline sample is absent; a message sent after sample/ack arrives."
+      "status": "reproduced on exact Worker",
+      "observed": "A message after click and before delayed server sample is skipped, following message arrives."
     },
     {
       "id": "HX079-REV-01",
       "status": "open",
-      "observed": "Physical D1 removal during idle is awaiting confirmed contract and effective environment mechanism",
       "ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md"
     }
   ],
@@ -32,17 +31,20 @@
     {
       "name": "browser",
       "status": "in_progress",
-      "conclusion": null
+      "conclusion": null,
+      "active_step": "Run npm run test:browser"
     },
     {
       "name": "check",
       "status": "in_progress",
-      "conclusion": null
+      "conclusion": null,
+      "active_step": "Run npm run check"
     },
     {
       "name": "world-random",
       "status": "in_progress",
-      "conclusion": null
+      "conclusion": null,
+      "active_step": "Run npm run test:browser:rng"
     },
     {
       "name": "engraved-map-comparison",
@@ -51,5 +53,22 @@
     }
   ],
   "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47644486302",
-  "release_authorized": false
+  "release_authorized": false,
+  "checks": "in_progress",
+  "new_findings": [
+    {
+      "id": "HX079-REV-07",
+      "severity": "medium",
+      "contract": "CHAT-R04",
+      "source": "src/vttChat.ts, local save() adopts a shared cursor from a newer relay generation",
+      "observed": "A real unsampled event in the old relay is missing after restart without a warning in the delayed tab. The sibling warns as expected. The delayed tab requests using the sibling's new-generation cursor; relay responds gap:false.",
+      "expected": "A participant who has missed an event receives «Часть событий пропущена». Accepted history stays ordered and the real gap is detected on the tab's next poll.",
+      "reproduction": [
+        "Hold a sampled poll for previous relay event sequence 1 in tab A.",
+        "Accept old relay event sequence 2 without allowing either tab to sample it; restart the durable Preview backend; let B persist the new relay’s sequence 1.",
+        "Release A’s old response and wait for its next poll. On 8b298f1, the poll uses B’s new cursor and gap:false. On aec3061, it sends the older tab cursor, gets gap:true and shows the warning."
+      ],
+      "suggested_fix": "Keep the delayed tab's own last server-confirmed cursor across a change of relay stream. Shared history can still retain observed stream order and deduplicate. Check same-stream sync and one genuinely missing event."
+    }
+  ]
 }
