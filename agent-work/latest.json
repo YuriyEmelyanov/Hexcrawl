@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T192107Z-reviewer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T192524Z-programmer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить PR №540. Успешный явный heartbeat должен продлевать вкладку на 120 секунд, сохраняя ограничение частоты записей при обычном опросе чата. Повторить проверку старого выхода и прямое чтение D1.",
+  "next_step": "После обязательных проверок CI независимо подтвердить на PR №540 75a4c5e, что heartbeat передвигает срок на 120 секунд и устаревший выход не затрагивает новое подключение. Доказательство автономной очистки на хостинге остаётся условием выпуска.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T19:21:05Z",
+      "checked_at": "2026-12-06T19:25:23Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T19:25:03Z",
+      "checked_at": "2026-12-06T19:27:35Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T19:25:24Z",
+  "updated_at": "2026-12-06T19:27:34Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T192107Z-reviewer-HX-BL-079-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T192524Z-programmer-HX-BL-079-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24755,9 +24755,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "reviewer",
-    "stage": "verify_chat_last_departure",
-    "result_ref": "agent-work/results/20261206T192107Z-reviewer-HX-BL-079.json"
+    "role": "programmer",
+    "stage": "persist_explicit_chat_heartbeat",
+    "result_ref": "agent-work/results/20261206T192524Z-programmer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25167,10 +25167,5 @@
     "min_remaining_seconds_exclusive": 1800,
     "observed_remaining_seconds": 1555
   },
-  "team_active_stage": {
-    "task_id": "HX-BL-079",
-    "role": "programmer",
-    "stage": "persist_explicit_chat_heartbeat",
-    "claim_ref": "agent-work/claims/20261206T192524Z-programmer-HX-BL-079.json"
-  }
+  "team_active_stage": null
 }
