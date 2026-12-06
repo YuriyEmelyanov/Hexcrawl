@@ -1,0 +1,133 @@
+{
+  "launch_started_at": "2026-12-06T20:04:46Z",
+  "completed_at": "2026-12-06T20:37:01Z",
+  "automation": {
+    "start": {
+      "checked_at": "2026-12-06T20:05:09Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T20:36:38Z",
+      "is_enabled": true
+    }
+  },
+  "stages": [
+    {
+      "task_id": "HX-BL-090",
+      "role": "programmer",
+      "stage": "implement_vtt_game_time_and_effects",
+      "status": "implementation_complete_required_ci_pending",
+      "pr": 544,
+      "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+      "result_ref": "agent-work/results/20261206T200626Z-programmer-HX-BL-090.json",
+      "handoff_ref": "agent-work/handoffs/20261206T200626Z-programmer-HX-BL-090-reviewer.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "verify_explicit_heartbeat_and_cleanup",
+      "status": "accepted_code_scope_hosted_release_gate_pending",
+      "pr": 540,
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "result_ref": "agent-work/results/20261206T202720Z-reviewer-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-086",
+      "role": "business_analyst",
+      "stage": "reserve_reference_roll_delivery_boundary",
+      "status": "reserve_draft_revised",
+      "pr": null,
+      "head_sha": null,
+      "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
+      "handoff_ref": null
+    },
+    {
+      "task_id": "HX-BL-090",
+      "role": "reviewer",
+      "stage": "independent_vtt_time_and_effects_acceptance",
+      "status": "changes_required_uninitialized_calendar",
+      "pr": 544,
+      "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+      "result_ref": "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json",
+      "handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json"
+    }
+  ],
+  "checks": [
+    {
+      "pr": 544,
+      "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+      "run_id": 47696721933,
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "pr": 540,
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "run_id": 47691465939,
+      "jobs": [
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "active_project_claims": [],
+  "stop_reason": "next_role_time_threshold",
+  "next": {
+    "task_id": "HX-BL-090",
+    "pr": 544,
+    "role": "programmer",
+    "step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
+    "handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
+    "threshold_checked_at": "2026-12-06T20:36:38Z",
+    "min_remaining_seconds_exclusive": 1800,
+    "observed_remaining_seconds": 1688
+  },
+  "queued_after": {
+    "pr_540": "Confirm autonomous provider execution and physical cleanup after silent departure; defer personal acceptance to available private slot.",
+    "pr_543": "Personal acceptance on existing private stand v37 followed by separate owner release decision.",
+    "pr_542": "Waiting for PR543 owner acceptance and a free private stand.",
+    "HX_BL_086": "R2 reserve ready for reuse after the HX-BL-079 dependency is released."
+  },
+  "public_releases": [],
+  "site_changes": [],
+  "score_changes": []
+}
