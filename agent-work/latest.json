@@ -29,7 +29,7 @@
   "run_id": "20261206T103314Z-reviewer-HX-BL-079",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "awaiting_exact_ci_and_private_stand",
+  "status": "awaiting_owner_private_acceptance",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "owner",
   "current_task_id": "HX-BL-072",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T140942Z-reviewer-HX-BL-072.json",
+  "result_path": "agent-work/results/20261206T142054Z-programmer-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После успешного завершения оставшегося job check в 47658618409 подготовить PR №541 ec0c6c6 на общем приватном стенде. Сверить текущую приёмку, сохранить применённые миграции D1 и подтвердить точную сборку. При падении job сначала устранить конкретный сбой.",
+  "next_step": "Провести личную приёмку PR №541 ec0c6c6 на приватном стенде v36. После принятия отдельно зафиксировать разрешение на публичный выпуск точного SHA.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -70,7 +70,7 @@
   "pr": 541,
   "head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
   "tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
-  "checks_status": "in_progress",
+  "checks_status": "success",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47658618409",
   "review_verdict": "accepted_scoped",
   "role_selection_mode": "readiness",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T14:19:09Z",
+      "checked_at": "2026-12-06T14:20:53Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T14:20:17Z",
+      "checked_at": "2026-12-06T14:24:42Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T14:20:17Z",
+  "updated_at": "2026-12-06T14:24:40Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T140942Z-reviewer-HX-BL-072-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T142054Z-programmer-HX-BL-072-owner.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -6706,9 +6706,17 @@
       "superseded_by": "owner-approval-2026-11-08-HX-BL-043-KNAVE2-CLASSIC1"
     }
   ],
-  "private_head_sha": null,
-  "private_tree_sha": null,
-  "current_private_package": null,
+  "private_head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+  "private_tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
+  "current_private_package": {
+    "pr": 541,
+    "sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+    "source_sha": "2afe27ec92c5a1dad18ad232f1f647c497fd7bd8",
+    "version": 36,
+    "release_authorized": false,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "evidence_ref": "agent-work/evidence/HX-BL-072/20261206T142054Z-programmer-HX-BL-072/private-stand.json"
+  },
   "next_programmer_step_ref": "agent-work/handoffs/2026-11-15-manual-programmer-GEO2-mixed-seams.json",
   "review_request_ref": null,
   "programmer_complete": true,
@@ -24766,10 +24774,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-088",
-    "role": "business_analyst",
-    "stage": "reserve_crows_character_creation_and_transfer",
-    "result_ref": "agent-work/results/20261206T141909Z-business_analyst-HX-BL-088.json"
+    "task_id": "HX-BL-072",
+    "role": "programmer",
+    "stage": "publish_verified_pr541_to_shared_private_stand",
+    "result_ref": "agent-work/results/20261206T142054Z-programmer-HX-BL-072.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25021,7 +25029,7 @@
     }
   },
   "check_status": "in_progress",
-  "private_stand_updated": false,
+  "private_stand_updated": true,
   "last_chat_candidate_check": {
     "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
     "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648988075",
