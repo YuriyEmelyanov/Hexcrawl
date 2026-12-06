@@ -55,23 +55,23 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T113511Z-reviewer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T115800Z-programmer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить HX079-REV-07 в PR №540 8b298f1: после смены потока запрашивать историю с курсором самой вкладки, чтобы сервер мог сообщить о пропуске. Сохранить порядок общих сообщений и черновики. Проверить настоящий пропуск события на двух вкладках при перезапуске.",
+  "next_step": "Независимо проверить PR №540 f72eddee на двух вкладках: после реально потерянного события обе видят предупреждение, доставленные сообщения остаются в порядке после обновления. Сверить обязательные проверки.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 540,
-  "head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
+  "head_sha": "f72eddee080ea2a66961468e515029a15fc4820c",
   "tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
   "checks_status": "in_progress",
-  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47644486302",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47646741110",
   "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
@@ -158,14 +158,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T11:35:21Z",
-      "is_enabled": true,
-      "status": "checked"
+      "checked_at": "2026-12-06T11:57:53Z",
+      "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T11:38:22Z",
-      "is_enabled": true,
-      "status": "checked"
+      "checked_at": "2026-12-06T12:01:32Z",
+      "is_enabled": true
     },
     "restored": false
   },
@@ -764,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T11:38:55Z",
+  "updated_at": "2026-12-06T12:01:31Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1006,7 +1004,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T113511Z-reviewer-HX-BL-079/independent-late-response.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T115800Z-programmer-HX-BL-079/gap-warning.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1383,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T113511Z-reviewer-HX-BL-079-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T115800Z-programmer-HX-BL-079-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -15642,7 +15640,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "head_tree_sha": "3dedbffc31b47a5b132def46ce079c81efcdb0fd",
+  "head_tree_sha": "b761a9c8cebb55c8be4281f6e6157de0f0c4ef8f",
   "latest_independent_run": "2026-11-21-manual-HX-BL-058-final",
   "latest_HX_BL_063_intake": {
     "task_id": "HX-BL-063",
@@ -24058,7 +24056,7 @@
       "pr": 532
     }
   },
-  "run_started_at": "2026-12-06T11:04:54Z",
+  "run_started_at": "2026-12-06T11:57:15Z",
   "reason": "Owner-corrected island growth F2 was the highest-priority approved programmer stage and the programmer slot was available.",
   "latest_HX064_coastal_growth_F2": {
     "task_id": "HX-BL-064",
@@ -24769,9 +24767,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "reviewer",
-    "stage": "independent_recheck_late_chat_stream_response",
-    "result_ref": "agent-work/results/20261206T113511Z-reviewer-HX-BL-079.json"
+    "role": "programmer",
+    "stage": "restore_chat_gap_warning_for_delayed_tab",
+    "result_ref": "agent-work/results/20261206T115800Z-programmer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
