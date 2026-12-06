@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T19:33:55Z",
+  "updated_at": "2026-12-06T19:34:46Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25055,87 +25055,62 @@
     }
   ],
   "team_last_launch": {
-    "status": "completed_with_private_stand_and_reserve_time_gate",
-    "result_ref": "agent-work/results/20261206T135755Z-dispatch.json",
+    "status": "completed_next_stage_time_gated",
+    "result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
     "completed_results": [
-      "agent-work/results/20261206T135847Z-programmer-HX-BL-072.json",
-      "agent-work/results/20261206T140942Z-reviewer-HX-BL-072.json",
-      "agent-work/results/20261206T142054Z-programmer-HX-BL-072.json",
-      "agent-work/results/20261206T141555Z-business_analyst-HX-BL-086.json",
-      "agent-work/results/20261206T141753Z-business_analyst-HX-BL-087.json",
-      "agent-work/results/20261206T141909Z-business_analyst-HX-BL-088.json",
-      "agent-work/results/20261206T142512Z-business_analyst-HX-BL-089.json",
-      "agent-work/results/20261206T142609Z-business_analyst-HX-BL-091.json",
-      "agent-work/results/20261206T142718Z-business_analyst-HX-BL-092.json",
-      "agent-work/results/20261206T142819Z-business_analyst-HX-BL-093.json",
-      "agent-work/results/20261206T142916Z-business_analyst-HX-BL-094.json",
-      "agent-work/results/20261206T143013Z-business_analyst-HX-BL-095.json",
-      "agent-work/results/20261206T143101Z-business_analyst-HX-BL-096.json",
-      "agent-work/results/20261206T143146Z-business_analyst-HX-BL-097.json",
-      "agent-work/results/20261206T143236Z-business_analyst-HX-BL-098.json",
-      "agent-work/results/20261206T143323Z-business_analyst-HX-BL-099.json",
-      "agent-work/results/20261206T143411Z-business_analyst-HX-BL-100.json",
-      "agent-work/results/20261206T143455Z-business_analyst-HX-BL-101.json",
-      "agent-work/results/20261206T143542Z-business_analyst-HX-BL-102.json",
-      "agent-work/results/20261206T143626Z-business_analyst-HX-BL-103.json",
-      "agent-work/results/20261206T143722Z-business_analyst-HX-BL-104.json"
+      "agent-work/results/20261206T185944Z-programmer-HX-BL-064.json",
+      "agent-work/results/20261206T190317Z-reviewer-HX-BL-063.json",
+      "agent-work/results/20261206T190657Z-programmer-HX-BL-063.json",
+      "agent-work/results/20261206T192107Z-reviewer-HX-BL-079.json",
+      "agent-work/results/20261206T192524Z-programmer-HX-BL-079.json",
+      "agent-work/results/20261206T192759Z-reviewer-HX-BL-063.json",
+      "agent-work/results/20261206T193128Z-business_analyst-HX-BL-085.json",
+      "agent-work/results/20261206T193255Z-business_analyst-HX-BL-090.json"
     ],
-    "started_at": "2026-12-06T13:57:55Z",
-    "closed_at": "2026-12-06T14:38:36Z"
+    "started_at": "2026-12-06T18:58:44Z",
+    "closed_at": "2026-12-06T19:34:46Z"
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
   "implementation_pr": 543,
   "release_preview_owner": "reviewer",
-  "dispatch_result_ref": "agent-work/results/20261206T160520Z-dispatch.json",
+  "dispatch_result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
   "last_dispatch": {
     "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261206T160520Z-dispatch.json",
+    "result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
     "next": {
-      "task_id": "HX-BL-079",
+      "task_id": "HX-BL-090",
       "role": "programmer",
-      "step": "В PR №540 убрать ручную очистку, реализовать удаление при подтверждённом последнем выходе и подготовить обработчик истёкшего присутствия. Подтвердить удаление без обращений к комнате на целевой среде перед передачей на выпуск.",
-      "handoff_ref": "agent-work/handoffs/20261206T163703Z-business_analyst-HX-BL-079-programmer.json",
+      "step": "Реализовать VTT-продвижение игрового времени и сроки эффектов по F1. Начать со сквозного сценария перехода через полночь со скрытым календарём, публичным и скрытым эффектами.",
+      "handoff_ref": "agent-work/handoffs/20261206T193255Z-business_analyst-HX-BL-090-programmer.json",
       "min_remaining_seconds_exclusive": 1800,
-      "observed_remaining_seconds": 1548
+      "observed_remaining_seconds": 1466,
+      "threshold_checked_at": "2026-12-06T19:34:19Z"
     },
     "pr_checks": [
       {
         "pr": 542,
-        "run_id": 47673075475,
-        "jobs": [
-          {
-            "name": "world-random",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "browser",
-            "status": "in_progress",
-            "conclusion": null
-          },
-          {
-            "name": "check",
-            "status": "in_progress",
-            "conclusion": null
-          },
-          {
-            "name": "engraved-map-comparison",
-            "status": "completed",
-            "conclusion": "skipped"
-          }
-        ]
+        "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+        "run_id": 47689607728,
+        "required": "success"
       },
       {
         "pr": 543,
-        "run_id": 47673795643,
+        "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+        "run_id": 47683545411,
+        "required": "success"
+      },
+      {
+        "pr": 540,
+        "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+        "run_id": 47691465939,
         "jobs": [
           {
-            "name": "browser",
+            "name": "check",
             "status": "in_progress",
             "conclusion": null
           },
           {
-            "name": "check",
+            "name": "browser",
             "status": "in_progress",
             "conclusion": null
           },
@@ -25152,20 +25127,20 @@
         ]
       }
     ],
-    "stage_count": 6
+    "stage_count": 8
   },
-  "last_dispatch_result_ref": "agent-work/results/20261206T180526Z-dispatch.json",
-  "last_dispatch_started_at": "2026-12-06T18:05:26Z",
-  "last_dispatch_completed_at": "2026-12-06T18:39:31Z",
+  "last_dispatch_result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
+  "last_dispatch_started_at": "2026-12-06T18:58:44Z",
+  "last_dispatch_completed_at": "2026-12-06T19:34:46Z",
   "dispatch_stop_reason": "next_role_time_threshold",
   "dispatch_next": {
-    "task_id": "HX-BL-064",
-    "pr": 543,
+    "task_id": "HX-BL-090",
     "role": "programmer",
-    "step": "Выложить принятую сборку PR №543 на общий приватный стенд. Проверить точную версию 6204a546 и передать владельцу сценарий личной приёмки ручного объединения и роста побережья.",
-    "handoff_ref": "agent-work/handoffs/20261206T183450Z-reviewer-HX-BL-064-programmer.json",
+    "step": "Реализовать VTT-продвижение игрового времени и сроки эффектов по F1. Начать со сквозного сценария перехода через полночь со скрытым календарём, публичным и скрытым эффектами.",
+    "handoff_ref": "agent-work/handoffs/20261206T193255Z-business_analyst-HX-BL-090-programmer.json",
     "min_remaining_seconds_exclusive": 1800,
-    "observed_remaining_seconds": 1555
+    "observed_remaining_seconds": 1466,
+    "threshold_checked_at": "2026-12-06T19:34:19Z"
   },
   "team_active_stage": null
 }
