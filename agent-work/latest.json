@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
+  "next_role": "business_analyst",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T122054Z-programmer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T122413Z-reviewer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо проверить PR №540 0597aa4. Сверить длинную историю и поздний доставленный ответ, реальные пропуски, восстановленный диапазон, черновик и перезапуск. Проверить статус общего CI.",
+  "next_step": "Уточнить в спецификации, с какого момента действует «Очистить здесь» при задержке сервера. Подтвердить, как обеспечить наблюдаемое физическое удаление временных событий D1 без обращений к чату, и зафиксировать условия приватного показа.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -72,7 +72,7 @@
   "tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
   "checks_status": "in_progress",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648988075",
-  "review_verdict": "changes_requested",
+  "review_verdict": "accepted_bounded_corrections",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T12:20:53Z",
+      "checked_at": "2026-12-06T12:24:13Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T12:23:53Z",
+      "checked_at": "2026-12-06T12:26:12Z",
       "is_enabled": true
     },
     "restored": false
@@ -661,7 +661,7 @@
     "recovery": "Stable generation draw order and corrected destination fixture"
   },
   "review_request": null,
-  "reviewed_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+  "reviewed_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
   "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T100044Z-reviewer-HX-BL-068/score-assessment.json",
   "automatic_measurement_rerun_allowed": false,
   "repeat_review_requires": "Final full combined DETAIL1 exact SHA after import/activation/UI and required before/after presentation; no acceptance inherited from separate CLASSIFY1 review.",
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T12:23:52Z",
+  "updated_at": "2026-12-06T12:26:10Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T122054Z-programmer-HX-BL-079-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T122413Z-reviewer-HX-BL-079-business-analyst.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24767,9 +24767,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "programmer",
-    "stage": "check_chat_coverage_before_trimming_device_history",
-    "result_ref": "agent-work/results/20261206T122054Z-programmer-HX-BL-079.json"
+    "role": "reviewer",
+    "stage": "independent_verify_delivery_before_history_trim",
+    "result_ref": "agent-work/results/20261206T122413Z-reviewer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
