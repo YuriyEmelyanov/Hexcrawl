@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T14:28:19Z",
+      "checked_at": "2026-12-06T14:29:16Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T14:28:58Z",
+      "checked_at": "2026-12-06T14:29:50Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T14:28:58Z",
+  "updated_at": "2026-12-06T14:29:50Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24774,10 +24774,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-093",
+    "task_id": "HX-BL-094",
     "role": "business_analyst",
-    "stage": "reserve_discovery_card_visibility",
-    "result_ref": "agent-work/results/20261206T142819Z-business_analyst-HX-BL-093.json"
+    "stage": "reserve_scene_checks_and_outcome_record",
+    "result_ref": "agent-work/results/20261206T142916Z-business_analyst-HX-BL-094.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -24832,40 +24832,42 @@
     "next_step": null
   },
   "last_analyst_reserve": {
-    "task_id": "HX-BL-093",
+    "task_id": "HX-BL-094",
     "role": "business_analyst",
-    "stage": "reserve_discovery_card_visibility",
+    "stage": "reserve_scene_checks_and_outcome_record",
     "launch_started_at": "2026-12-06T13:57:55Z",
-    "completed_at": "2026-12-06T14:28:58Z",
-    "run_id": "20261206T142819Z-business_analyst-HX-BL-093",
+    "completed_at": "2026-12-06T14:29:50Z",
+    "run_id": "20261206T142916Z-business_analyst-HX-BL-094",
     "status": "reserve_draft_created",
     "revision": "R1",
-    "draft_ref": "agent-work/specs/HX-BL-093-reserve-draft.md",
-    "result_ref": "agent-work/results/20261206T142819Z-business_analyst-HX-BL-093.json",
+    "draft_ref": "agent-work/specs/HX-BL-094-reserve-draft.md",
+    "result_ref": "agent-work/results/20261206T142916Z-business_analyst-HX-BL-094.json",
     "automation_health": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-06T14:28:19Z",
+        "checked_at": "2026-12-06T14:29:16Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-06T14:28:58Z",
+        "checked_at": "2026-12-06T14:29:50Z",
         "is_enabled": true
       },
       "restored": false
     },
     "owner_approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
     "depends_on": [
-      "HX-BL-086"
+      "HX-BL-079",
+      "HX-BL-085",
+      "HX-BL-090",
+      "HX-BL-093"
     ],
     "implementation_started": false,
     "open_question_ids": [
-      "PLACE-Q01",
-      "PLACE-Q02",
-      "PLACE-Q03"
+      "SCENE-Q01",
+      "SCENE-Q02",
+      "SCENE-Q03"
     ],
-    "existing_behavior": "Master can expose existing name/description using room-model pointFields and per-point permissions on bb18bc99.",
-    "next_step": "После HX-BL-086 сверить интерфейс справочника и подтвердить политику открытых редакций, старых снимков и открытия места."
+    "next_step": "После зависимостей согласовать, что из проверки может оставаться в журнале, и подтвердить права для открытых и закрытых записей."
   },
   "shared_private_stand_last_observation": {
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
