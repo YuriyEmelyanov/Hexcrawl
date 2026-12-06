@@ -1,0 +1,16 @@
+{
+  "task_id": "HX-BL-090",
+  "review_result_ref": "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json",
+  "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+  "recorded_at": "2026-12-06T20:37:24Z",
+  "criterion": "TIME-R02",
+  "status": "confirmed_independently_after_handoff",
+  "reproduction": [
+    "Open compact Time editor at 12:00.",
+    "Enter 1e1 into minutes number input and save.",
+    "Browser accepts the field as a numeric value, POST succeeds, editor closes and time stays 12:00 without field feedback."
+  ],
+  "expected": "Either apply the accepted value as 10 minutes or reject unsupported notation with field feedback without storing the unchanged value as a successful edit.",
+  "file": "src/VttCalendarWidget.tsx:90",
+  "followup_of": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json"
+}
