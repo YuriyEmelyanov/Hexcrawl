@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T16:36:25Z",
+  "updated_at": "2026-12-06T16:39:05Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7358,18 +7358,18 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-06T15:56:52.648Z",
+      "updated_at": "2026-12-06T16:39:05Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "business_analyst",
-      "next_step": "Обновить спецификацию PR №540. Проверить, как определить выход последнего участника, в том числе при закрытии вкладки или обрыве связи, и как удалить историю в целевой среде.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-06-owner-HX-BL-079-answers-analyst.json",
+      "next_role": "programmer",
+      "next_step": "В PR №540 убрать ручную очистку, реализовать удаление при подтверждённом последнем выходе и подготовить обработчик истёкшего присутствия. Подтвердить удаление без обращений к комнате на целевой среде перед передачей на выпуск.",
+      "next_handoff_ref": "agent-work/handoffs/20261206T163703Z-business_analyst-HX-BL-079-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261206T131710Z-business_analyst-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261206T163703Z-business_analyst-HX-BL-079.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
@@ -7378,8 +7378,8 @@
         "agent-work/decisions/owner-2026-12-06-HX079-temporary-d1-delivery.json"
       ],
       "draft_spec_version": "D2",
-      "final_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
-      "final_spec_version": "F1.1",
+      "final_spec_ref": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
+      "final_spec_version": "F1.2",
       "execution_blocker": "clear_boundary_owner_decision_and_idle_cleanup_capability",
       "latest_analyst_reserve": {
         "status": "reserve_draft_updated",
@@ -7392,7 +7392,7 @@
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
       "latest_result_ref": "agent-work/results/20261204T234023Z-business_analyst-HX-BL-079.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "draft_awaiting_scope",
+      "execution_state": "approved_independent_implementation_ready_hosting_gate",
       "pr": 540,
       "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
       "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
@@ -7422,11 +7422,13 @@
       "depends_on": [],
       "epic_approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "current_interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-002.json",
-      "open_question_ids": [
-        "CHAT-CLEAR-Q01",
-        "CHAT-RET-Q01"
-      ],
-      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+      "open_question_ids": [],
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
+      "hosting_release_gate": {
+        "status": "unverified",
+        "check": "CHAT-LEAVE-AC03 & AC05",
+        "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T163703Z-business_analyst-HX-BL-079/presence-and-cleanup-platform.json"
+      }
     },
     {
       "task_id": "HX-BL-080",
