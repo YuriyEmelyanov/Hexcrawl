@@ -1,4 +1,4 @@
-import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
+import {calendarFromDraft, canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
@@ -41,7 +41,8 @@ const publicEffects = get('public-effects');
 const widgetSettings = get('widget-settings');
 const calendarParts = [...widgetSettings.querySelectorAll('[data-calendar-part]')];
 for (const input of calendarParts) input.addEventListener('change', () => {
-  void action('set-calendar', {calendar:toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart)});
+  const calendar = toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart);
+  if (calendar) void action('set-calendar', {calendar});
 });
 const calendarError = get('calendar-error');
 const calendarFields = [...startCalendar.querySelectorAll('[data-vtt-calendar-field]')];
@@ -704,7 +705,11 @@ function showRevoked() {
 
 function updateProgress() {
   const widgetSettingsDisabled = !master || !connected || Boolean(pendingActions);
-  for (const input of [...calendarParts, ...weatherParts]) input.disabled = widgetSettingsDisabled;
+  const calendar = readVttCalendar(view?.calendar);
+  for (const input of calendarParts) {
+    input.disabled = widgetSettingsDisabled || !canToggleVttCalendarPart(calendar, input.dataset.calendarPart);
+  }
+  for (const input of weatherParts) input.disabled = widgetSettingsDisabled;
   weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
   const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
   const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';

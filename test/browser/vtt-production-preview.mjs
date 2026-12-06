@@ -114,6 +114,19 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.ok(corrected.timedEffects.every(effect => effect.expired));
     await post('set-calendar', () => calendar.getByRole('checkbox', {name:/^(Время|Time)$/}).click());
     await guest.locator('[data-vtt-calendar]').waitFor();
+    await master.setViewportSize({width:390, height:844});
+    await master.locator('.vtt-calendar-hour').click();
+    const editor = master.locator('.vtt-calendar-editor');
+    const minute = editor.getByRole('textbox', {name:/^(Минуты|Minutes)$/});
+    const save = editor.getByRole('button', {name:/^(Сохранить|Save)$/});
+    await minute.fill('1e1');
+    assert.equal(await minute.getAttribute('aria-invalid'), 'true');
+    assert.ok(await editor.getByRole('status').isVisible());
+    assert.ok(await save.isDisabled());
+    await master.screenshot({path:join(evidenceDir, 'calendar-minute-validation-mobile.jpg'), quality:85});
+    await minute.fill('10');
+    assert.equal(await minute.getAttribute('aria-invalid'), 'false');
+    assert.equal((await post('set-calendar', () => save.click())).calendar.time, '00:10');
     await guest.reload();
     await playerEffects.getByText('Истёк', {exact:true}).waitFor();
     await post('set-time-effect', () => light.getByRole('checkbox').click());
@@ -121,6 +134,55 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.equal(await guest.locator('#position').textContent(), '0,1');
   } finally {
     await context.close();
+  }
+}
+
+async function verifyCalendarInitialization({browser, editorOrigin, fixture, gameEntry}) {
+  for (const mode of ['date', 'off']) {
+    const context = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:1120, height:720}});
+    try {
+      const page = await context.newPage();
+      await page.goto(editorOrigin);
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await page.locator('input[type=file]').setInputFiles({name:'calendar-start.json', mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify(fixture))});
+      await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+      await gameEntry(page).click();
+      await page.locator('[data-vtt-start-pick]').click();
+      await page.locator('polygon.hex[data-hex-key="0,1"]:not(.candidate)').first().click();
+      await page.locator(`input[name="start-calendar-mode"][value="${mode}"]`).check();
+      const post = async (kind, interact) => {
+        const [response] = await Promise.all([page.waitForResponse(response =>
+          new URL(response.url()).pathname === '/state' && response.request().method() === 'POST' &&
+          response.request().postDataJSON()?.kind === kind), interact()]);
+        assert.equal(response.status(), 200, 'calendar setup applied ' + kind);
+        return (await response.json()).view;
+      };
+      const started = await post('place-party', () => page.locator('[data-vtt-start-confirm]').click());
+      assert.equal(started.calendar.mode, mode);
+      const settings = page.locator('[data-vtt-section="widgets"]');
+      const visibility = settings.locator('.vtt-calendar-settings');
+      const time = visibility.getByRole('checkbox', {name:/^(Время|Time)$/});
+      assert.ok(await time.isDisabled());
+      assert.equal(await visibility.locator('input:disabled').count(), mode === 'off' ? 3 : 1);
+      const controls = settings.locator('.vtt-time-controls');
+      await controls.locator('summary').click();
+      assert.equal(await controls.locator('option[value="minutes"]').count(), 0);
+      if (mode === 'date') await page.screenshot({path:join(evidenceDir, 'calendar-date-only-before-clock.jpg'), quality:85});
+      await controls.getByRole('button', {name:/^(Установить вручную|Set manually)$/}).click();
+      const editor = controls.locator('form').first();
+      await editor.locator('input[type=time]').fill('04:37');
+      const initialized = await post('set-calendar', () => editor.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
+      assert.equal(initialized.calendar.time, '04:37');
+      assert.ok(await time.isEnabled());
+      await controls.getByLabel(/^(Эффект|Effect)$/).fill('Свет');
+      await controls.getByLabel(/^(Длительность|Duration)$/).fill('45');
+      const added = await post('set-time-effect', () => controls.getByRole('button', {name:/^(Добавить эффект|Add effect)$/}).click());
+      assert.equal(added.timedEffects[0].unit, 'minutes');
+      assert.equal(added.timedEffects[0].amount, 45);
+    } finally {
+      await context.close();
+    }
   }
 }
 
@@ -1669,6 +1731,7 @@ try {
   }
 
   await verifyGameTime({browser, editorOrigin, fixture, openRoom, invite, waitPosition});
+  await verifyCalendarInitialization({browser, editorOrigin, fixture, gameEntry});
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
@@ -1686,7 +1749,7 @@ try {
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
     sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
-    hiddenCalendarEffectExpiryAndPlayerVisibility: true, from: '0,1', to: '0,0'};
+    hiddenCalendarEffectExpiryAndPlayerVisibility: true, explicitCalendarInitializationAndMinuteInput: true, from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 } finally {

@@ -179,6 +179,15 @@ test('master backups round-trip timed effects and older map backups preserve liv
   }
 });
 
+test('display controls cannot initialize absent clocks or dates', () => {
+  for (const calendar of [undefined, {mode:'off'}]) {
+    for (const part of ['date', 'year', 'time']) assert.equal(toggleVttCalendarPart(calendar, part), undefined);
+  }
+  const dateOnly = {mode:'date', date:clock.date};
+  assert.equal(toggleVttCalendarPart(dateOnly, 'time'), undefined);
+  assert.deepEqual(toggleVttCalendarPart(dateOnly, 'year'), {...dateOnly, parts:['date', 'year'], hidden:undefined});
+});
+
 test('date-only mode keeps the previous clock for daily advances and re-enabling time', async () => {
   const room = await action(makeRoom(), {kind:'place-party', position, calendar:clock});
   const effect = await action(room, {kind:'set-time-effect', operation:'add', name:'Light', amount:2, unit:'hours'});

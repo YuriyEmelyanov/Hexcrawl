@@ -89,14 +89,19 @@ export function visibleVttCalendarParts(calendar: VttCalendar | undefined): VttC
     .filter(part => part !== 'time' || calendar.mode === 'date-time') as VttCalendarPart[];
 }
 
+export function canToggleVttCalendarPart(calendar: VttCalendar | undefined, part: VttCalendarPart): boolean {
+  return Boolean(calendar && calendar.mode !== 'off' &&
+    (part !== 'time' || calendar.mode === 'date-time' || calendar.keptTime));
+}
+
 export function toggleVttCalendarPart(calendar: VttCalendar | undefined, part: VttCalendarPart): VttCalendar | undefined {
-  const values = calendar && calendar.mode !== 'off' ? calendar : calendarFromDraft(randomVttCalendarDraft()).calendar;
-  if (!values || values.mode === 'off') return;
+  if (!calendar || calendar.mode === 'off' || !canToggleVttCalendarPart(calendar, part)) return;
   const visible = visibleVttCalendarParts(calendar);
   const parts = visible.includes(part) ? visible.filter(value => value !== part) : [...visible, part];
-  const next = values.mode === 'date' && part === 'time'
-    ? {...values, mode:'date-time' as const, time:values.keptTime ?? '12:00', keptTime:undefined} : values;
-  return {...next, parts, hidden:undefined};
+  if (calendar.mode === 'date' && part === 'time' && calendar.keptTime) {
+    return {mode:'date-time', date:calendar.date, time:calendar.keptTime, parts};
+  }
+  return {...calendar, parts, hidden:undefined};
 }
 
 export function compactVttCalendar(calendar: VttCalendar, language: 'ru' | 'en') {

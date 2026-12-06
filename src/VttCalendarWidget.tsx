@@ -1,13 +1,19 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, VTT_CALENDAR_LABELS,
   type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft} from './vttCalendar';
 
 type Field = 'day' | 'month' | 'year' | 'hour' | 'minute';
 const fieldMax = {year:10000, hour:23, minute:59, month:12, day:31};
+const fieldMin = {year:0, hour:0, minute:0, month:1, day:1};
 
-function CalendarWheel({label, value, disabled, step, field, change}: {
-  label: string; value: string; disabled: boolean; step: (increment: number) => void; field: Field; change: (value: string) => void;
+const validEntry = (field: Field, entry: string) =>
+  /^\d+$/.test(entry) && Number(entry) >= fieldMin[field] && Number(entry) <= fieldMax[field];
+
+function CalendarWheel({label, value, entry, error, disabled, step, change}: {
+  label: string; value: string; entry?: string; error?: string; disabled: boolean;
+  step: (increment: number) => void; change: (value: string) => void;
 }) {
+  const errorId = useId();
   const origin = useRef<number>();
   const wheel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -44,9 +50,10 @@ function CalendarWheel({label, value, disabled, step, field, change}: {
       {value}
     </div>
     <button type="button" disabled={disabled} aria-label={label + ' ▼'} onClick={() => step(-1)}>▼</button>
-    <input className="vtt-calendar-entry" type="number" inputMode="numeric"
-      aria-label={label} disabled={disabled} min={field === 'month' || field === 'day' ? 1 : 0}
-      max={fieldMax[field]} placeholder={value} onChange={event => change(event.currentTarget.value)}/>
+    <input className="vtt-calendar-entry" type="text" inputMode="numeric" aria-label={label} disabled={disabled}
+      value={entry ?? ''} placeholder={value} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined}
+      onChange={event => change(event.currentTarget.value)}/>
+    {error && <span id={errorId} role="status">{error}</span>}
   </div>;
 }
 
@@ -54,17 +61,25 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
   calendar?: VttCalendar; display?: VttCalendarDisplay; language: 'ru' | 'en'; disabled: boolean;
   revision?:number; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
 }) {
-  const [editor, setEditor] = useState<{part:'date' | 'year' | 'hour'; draft:VttCalendarDraft; revision?:number}>();
+  const [editor, setEditor] = useState<{part:'date' | 'year' | 'hour'; draft:VttCalendarDraft;
+    entries:Partial<Record<Field,string>>; revision?:number}>();
   const labels = VTT_CALENDAR_LABELS[language];
   const ru = language === 'ru';
   const compact = display ? compactVttCalendarDisplay(display, language) : calendar && compactVttCalendar(calendar, language);
   const draft = editor?.draft;
+  const invalidEntry = (field: Field) => {
+    const entry = editor?.entries[field];
+    return entry !== undefined && !validEntry(field, entry);
+  };
+  const hasInvalidEntry = Object.keys(editor?.entries ?? {}).some(field => invalidEntry(field as Field));
+  const validation = draft && calendarFromDraft(draft);
   const fields: Field[] = editor?.part === 'hour' ? ['hour', 'minute'] : editor?.part === 'year' ? ['year'] : ['day', 'month', 'year'];
   const dismiss = () => setEditor(undefined);
   const open = (part: 'date' | 'year' | 'hour') => {
     if (editor?.part === part) return dismiss();
     const next = editor?.draft ?? vttCalendarDraft(calendar);
-    setEditor({part, draft:part === 'hour' ? {...next, mode:'date-time'} : next, revision:editor?.revision ?? revision});
+    setEditor({part, draft:part === 'hour' ? {...next, mode:'date-time'} : next,
+      entries:{}, revision:editor?.revision ?? revision});
   };
   if (!compact) return null;
   if (!save) return <div className="vtt-calendar-widget" data-vtt-calendar role="status">
@@ -82,31 +97,39 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
     </div>
     {editor && draft && <form className="vtt-calendar-editor" onSubmit={async event => {
       event.preventDefault();
-      const next = calendarFromDraft(draft).calendar;
-      if (next && next.mode !== 'off' && await save(
+      const next = validation?.calendar;
+      if (!hasInvalidEntry && next && next.mode !== 'off' && await save(
         {...next, parts:calendar && calendar.mode !== 'off' ? calendar.parts : undefined}, editor.revision)) dismiss();
     }}>
       <div className="vtt-calendar-wheels">
-        {fields.map(field => <CalendarWheel key={field} field={field} disabled={disabled}
+        {fields.map(field => <CalendarWheel key={field} disabled={disabled} entry={editor.entries[field]}
+          error={invalidEntry(field) ? (ru ? `Целое число от ${fieldMin[field]} до ${fieldMax[field]}.`
+            : `Whole number from ${fieldMin[field]} to ${fieldMax[field]}.`) : undefined}
           change={value => {
-            if (!/^\d+$/.test(value) || Number(value) > fieldMax[field] ||
-                ((field === 'month' || field === 'day') && Number(value) < 1)) return;
             setEditor(current => {
               if (!current) return;
+              const entries = {...current.entries, [field]:value};
+              if (!validEntry(field, value)) return {...current, entries};
               const [hours, minutes] = current.draft.time.split(':');
-              const nextValue = value.padStart(2, '0');
+              const nextValue = String(Number(value)).padStart(2, '0');
               const nextDraft = field === 'hour' ? {...current.draft, time:nextValue + ':' + minutes}
                 : field === 'minute' ? {...current.draft, time:hours + ':' + nextValue}
                 : {...current.draft, [field]:value};
-              return {...current, draft:nextDraft};
+              return {...current, draft:nextDraft, entries};
             });
           }}
           label={field === 'hour' ? labels.time : field === 'minute' ? (ru ? 'Минуты' : 'Minutes') : labels[field]}
           value={field === 'hour' ? draft.time.slice(0, 2) : field === 'minute' ? draft.time.slice(3) : draft[field]}
-          step={increment => setEditor(current => current && {...current, draft:stepVttCalendarDraft(current.draft, field, increment)})}/>)}
+          step={increment => setEditor(current => {
+            if (!current) return;
+            const entries = {...current.entries};
+            delete entries[field];
+            return {...current, entries, draft:stepVttCalendarDraft(current.draft, field, increment)};
+          })}/>)}
       </div>
+      {!hasInvalidEntry && validation?.error && <span role="status">{labels[validation.error]}</span>}
       <div className="vtt-calendar-editor__actions">
-        <button type="submit" disabled={disabled || !calendarFromDraft(draft).calendar} aria-label={ru ? 'Сохранить' : 'Save'}>✓</button>
+        <button type="submit" disabled={disabled || hasInvalidEntry || !validation?.calendar} aria-label={ru ? 'Сохранить' : 'Save'}>✓</button>
         <button type="button" className="secondary" onClick={dismiss} aria-label={ru ? 'Отмена' : 'Cancel'}>×</button>
       </div>
     </form>}

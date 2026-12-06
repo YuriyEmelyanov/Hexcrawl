@@ -46,7 +46,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {calendarFromDraft, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, VTT_HOURS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
+import {calendarFromDraft, canToggleVttCalendarPart, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, VTT_HOURS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
@@ -16271,8 +16271,12 @@ export function App() {
         <fieldset className="vtt-calendar-settings vtt-widget-settings-row">
           <legend>{calendarLabels.calendar}</legend>
           {VTT_CALENDAR_PARTS.map(part => <label key={part}>
-            <input type="checkbox" checked={calendarParts.includes(part)} disabled={vttCommandBusy}
-              onChange={() => void sendVttAction('set-calendar', {calendar:toggleVttCalendarPart(shownVttCalendar, part)})}/>
+            <input type="checkbox" checked={calendarParts.includes(part)}
+              disabled={vttCommandBusy || !canToggleVttCalendarPart(shownVttCalendar, part)}
+              onChange={() => {
+                const calendar = toggleVttCalendarPart(shownVttCalendar, part);
+                if (calendar) void sendVttAction('set-calendar', {calendar});
+              }}/>
             {part === 'date' ? (language === 'ru' ? 'Дата' : 'Date') : calendarLabels[part]}
           </label>)}
         </fieldset>

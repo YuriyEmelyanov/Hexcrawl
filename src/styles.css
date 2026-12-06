@@ -616,6 +616,8 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 }
 .vtt-calendar-entry { inline-size:4.5rem; padding:.25rem; text-align:center; }
 .vtt-calendar-entry:focus::placeholder { opacity:0; }
+.vtt-calendar-entry[aria-invalid=true] { border-color:#e19e89; }
+.vtt-calendar-wheel [role=status] { max-inline-size:6rem; color:#ffd3bc; }
 
 .map-toolbar > .vtt-game-controls,
 .vtt-game-controls .control-block,
