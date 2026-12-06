@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T14:17:53Z",
+      "checked_at": "2026-12-06T14:19:09Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T14:18:40Z",
+      "checked_at": "2026-12-06T14:20:17Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T14:18:40Z",
+  "updated_at": "2026-12-06T14:20:17Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24766,10 +24766,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-087",
+    "task_id": "HX-BL-088",
     "role": "business_analyst",
-    "stage": "reserve_inventory_transfer_and_shared_stock",
-    "result_ref": "agent-work/results/20261206T141753Z-business_analyst-HX-BL-087.json"
+    "stage": "reserve_crows_character_creation_and_transfer",
+    "result_ref": "agent-work/results/20261206T141909Z-business_analyst-HX-BL-088.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -24824,24 +24824,24 @@
     "next_step": null
   },
   "last_analyst_reserve": {
-    "task_id": "HX-BL-087",
+    "task_id": "HX-BL-088",
     "role": "business_analyst",
-    "stage": "reserve_inventory_transfer_and_shared_stock",
+    "stage": "reserve_crows_character_creation_and_transfer",
     "launch_started_at": "2026-12-06T13:57:55Z",
-    "completed_at": "2026-12-06T14:18:40Z",
-    "run_id": "20261206T141753Z-business_analyst-HX-BL-087",
+    "completed_at": "2026-12-06T14:20:17Z",
+    "run_id": "20261206T141909Z-business_analyst-HX-BL-088",
     "status": "reserve_draft_created",
     "revision": "R1",
-    "draft_ref": "agent-work/specs/HX-BL-087-reserve-draft.md",
-    "result_ref": "agent-work/results/20261206T141753Z-business_analyst-HX-BL-087.json",
+    "draft_ref": "agent-work/specs/HX-BL-088-reserve-draft.md",
+    "result_ref": "agent-work/results/20261206T141909Z-business_analyst-HX-BL-088.json",
     "automation_health": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-06T14:17:53Z",
+        "checked_at": "2026-12-06T14:19:09Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-06T14:18:40Z",
+        "checked_at": "2026-12-06T14:20:17Z",
         "is_enabled": true
       },
       "restored": false
@@ -24849,15 +24849,21 @@
     "owner_approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
     "depends_on": [
       "HX-BL-085",
-      "HX-BL-086"
+      "HX-BL-086",
+      "HX-BL-087"
     ],
     "implementation_started": false,
     "open_question_ids": [
-      "STOCK-Q01",
-      "STOCK-Q02",
-      "STOCK-Q03"
+      "CROW-HERO-Q01",
+      "CROW-HERO-Q02",
+      "CROW-HERO-Q03"
     ],
-    "next_step": "После выпуска HX-BL-085 и HX-BL-086 сверить их принятые ID, согласовать STOCK-Q01–Q03 и перенести приёмку остатков в чистовую спецификацию."
+    "evidence": [
+      "agent-work/market/rules/CROWS-PT3.md",
+      "agent-work/research/requirements/CROWS-PT3-v2-source-coverage.json"
+    ],
+    "requirement_gap": "Regional L1 corpus is not a normative full character creation specification",
+    "next_step": "После зависимостей сверить точные страницы выбранной редакции, затем согласовать CROW-HERO-Q01–Q03 и передать схему общего листа."
   },
   "shared_private_stand_last_observation": {
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
