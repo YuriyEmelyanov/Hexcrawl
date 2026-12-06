@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T112255Z-programmer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T112621Z-reviewer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо проверить PR №540 aec3061: порядок по sequence при разном времени выдачи, перезагрузка, смена потока и ранее исправленные черновики и очистка между вкладками. Сверить CI и передать оставшуюся развилку очистки аналитику при успешной проверке.",
+  "next_step": "Исправить HX079-REV-06 в PR №540: запомнить наблюдаемый порядок потоков при смене поколения, включая поздний ответ старого опроса в соседней вкладке, сохранив порядок sequence при расхождении часов. Повторить браузерный тест с задержкой и перезагрузкой.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -152,18 +152,18 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "preserve_chat_relay_sequence_across_tab_polling",
+  "last_completed_stage": "independent_recheck_chat_relay_sequence",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T11:22:54Z",
+      "checked_at": "2026-12-06T11:26:21Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-06T11:25:59Z",
+      "checked_at": "2026-12-06T11:30:13Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -663,7 +663,7 @@
     "recovery": "Stable generation draw order and corrected destination fixture"
   },
   "review_request": null,
-  "reviewed_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+  "reviewed_sha": "aec30619f5e19869965a388b1e360627ec20a261",
   "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T100044Z-reviewer-HX-BL-068/score-assessment.json",
   "automatic_measurement_rerun_allowed": false,
   "repeat_review_requires": "Final full combined DETAIL1 exact SHA after import/activation/UI and required before/after presentation; no acceptance inherited from separate CLASSIFY1 review.",
@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T11:25:58Z",
+  "updated_at": "2026-12-06T11:30:12Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1006,7 +1006,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T112255Z-programmer-HX-BL-079/relay-order-regression.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T112621Z-reviewer-HX-BL-079/independent-relay-order.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1383,7 +1383,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T112255Z-programmer-HX-BL-079-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T112621Z-reviewer-HX-BL-079-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -14811,7 +14811,7 @@
   "review_status": "passed",
   "prior_review_ref": "agent-work/evidence/HX-BL-021-F1/review-fff2dfa/review.json",
   "review_ref": "agent-work/results/2026-11-24T0300-reviewer-HX062.json",
-  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T111802Z-reviewer-HX-BL-079/score-assessment.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T112621Z-reviewer-HX-BL-079/score-assessment.json",
   "publication_gate": {
     "pr": 513,
     "head_sha": "192aa57e2dc2ee0f19590d69386f496bc450023f",
@@ -24769,9 +24769,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "programmer",
-    "stage": "preserve_chat_relay_sequence_across_tab_polling",
-    "result_ref": "agent-work/results/20261206T112255Z-programmer-HX-BL-079.json"
+    "role": "reviewer",
+    "stage": "independent_recheck_chat_relay_sequence",
+    "result_ref": "agent-work/results/20261206T112621Z-reviewer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
