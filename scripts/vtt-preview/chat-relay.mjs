@@ -68,8 +68,9 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
     for (const buffer of buffers.values()) sweepBuffer(buffer, current);
   }
 
-  function presence(room, tab, authority, leave = false) {
+  function presence(room, tab, authority, kind = 'traffic') {
     if (!isChatTab(tab)) return false;
+    const leave = kind === 'leave';
     const buffer = bufferFor(room);
     const current = now();
     sweepBuffer(buffer, current);
@@ -81,7 +82,9 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
     if (existing && (existing.authority !== authority || existing.closed && !leave)) return false;
     if (existing?.closed) return true;
     if (!existing && buffer.presence.length >= 500) return false;
-    if (leave || !existing || existing.until - current <= renewWithinMs) {
+    // A successful heartbeat confirms a full lease. Only ordinary chat traffic
+    // is allowed to reuse a recent write.
+    if (kind !== 'traffic' || !existing || existing.until - current <= renewWithinMs) {
       buffer.presence = buffer.presence.filter(connection => connection.tab !== tab);
       buffer.presence.push({tab, authority, until:current + chatPresenceMs, ...(leave && {closed:true})});
     }

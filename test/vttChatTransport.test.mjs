@@ -189,7 +189,7 @@ test('D1 clears the working buffer at the last tab departure and after a silent 
   const sibling = crypto.randomUUID();
   const newTab = crypto.randomUUID();
   const authorize = (tab, authority, leave = false, key = 'after-leave') =>
-    chatTransaction(db, key, relay => ({value:relay.presence(key, tab, authority, leave)}));
+    chatTransaction(db, key, relay => ({value:relay.presence(key, tab, authority, leave?'leave':'presence')}));
   const send = (key, text) => chatTransaction(db, key, relay =>
     ({value:relay.accept(key, 'master', {kind:'message', text})}));
 
@@ -213,11 +213,16 @@ test('D1 clears the working buffer at the last tab departure and after a silent 
   await authorize(sibling, 'guest-link', true);
   const feed = await chatTransaction(db, 'after-leave', relay => ({value:relay.view('after-leave', cursor)}));
   assert.deepEqual(feed.events, []);
-  now += 60_000;
+  now += 25_000;
+  await authorize(newTab, 'guest-link');
+  now += 1;
   await send('after-leave', 'message outlives its sender lease');
   await authorize(master, 'master', false, 'control');
   await send('control', 'active session');
-  now += 59_999;
+  now += 94_999;
+  await sweepExpiredChat(db);
+  assert.equal(row('after-leave').events.length, 1, 'old deadline cannot expire a confirmed heartbeat');
+  now += 24_999;
   await sweepExpiredChat(db);
   assert.equal(row('after-leave').events.length, 1);
   now++;

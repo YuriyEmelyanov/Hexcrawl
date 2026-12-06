@@ -174,7 +174,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       const current = roomAccess(rooms, req.headers, playerOnly);
       if (!current || current.room.masterKey !== access.room.masterKey || current.role !== access.role) return denyRoom(req, res);
       if (value?.kind === 'presence' || value?.kind === 'leave') {
-        return chat.presence(current.room.masterKey, tab, authority, value.kind === 'leave')
+        return chat.presence(current.room.masterKey, tab, authority, value.kind)
           ? json(res, 200, {ok:true}) : json(res, 409, {error:'Chat connection unavailable'});
       }
       if (tab && !chat.presence(current.room.masterKey, tab, authority)) {

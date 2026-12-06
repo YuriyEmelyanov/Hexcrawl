@@ -270,7 +270,7 @@ async function roomChat(request, db, url) {
   if (!(await access(request, db))) return roomUnavailable(request, db);
   const result = await chatTransaction(db, key, (relay, proposalAuthor) => {
     if (input?.kind === 'presence' || input?.kind === 'leave') {
-      return relay.presence(key, tab, authority, input.kind === 'leave') ? {value:{ok:true}} : null;
+      return relay.presence(key, tab, authority, input.kind) ? {value:{ok:true}} : null;
     }
     if (tab && !relay.presence(key, tab, authority)) return null;
     const profile = relay.profile(key, role, client, input?.kind === 'profile' ? input : undefined);
