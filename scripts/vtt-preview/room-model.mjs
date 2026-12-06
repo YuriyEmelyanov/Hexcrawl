@@ -1,3 +1,4 @@
+import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
@@ -213,6 +214,45 @@ function localArtwork(room, position) {
   const marks = marksAt(room.marks.filter(automatic), position);
   const routes = routesAt(room.routes.filter(automatic), position, marks);
   return {pois, marks, routes};
+}
+
+export function chatMovement(before, after) {
+  const directions = before.state.proposedRoute ?? [before.state.proposal];
+  const positions = [before.state.position, ...routePositions(before.state.position, directions)];
+  const map = before.authorSave?.map;
+  const sectionKey = (object, id, section) => object + ':' + id + ':' + section.replace(/\./g, 'd').replace(/\|/g, '_');
+  const pairKey = (a, b) => [a,b].sort().join('|');
+  const side = (a, b, point) => (b.x-a.x)*(point.y-a.y)-(b.y-a.y)*(point.x-a.x);
+  const steps = directions.map((direction, index) => {
+    const from = positions[index], to = positions[index+1];
+    const segment = pairKey(key(from), key(to));
+    const a = toPixel(from.q, from.r), b = toPixel(to.q, to.r);
+    const roads = (map?.roads ?? []).flatMap(road => road.segments
+      .filter(item => pairKey(key(item.from), key(item.to)) === segment)
+      .map(item => ({kind:item.kind, visibility:sectionKey('road', road.id, segment), id:road.id})));
+    const rivers = (map?.rivers ?? []).flatMap(river => river.vertexPath.slice(1).flatMap((end,i) => {
+      const start = river.vertexPath[i];
+      if (side(a,b,start)*side(a,b,end) >= 0 || side(start,end,a)*side(start,end,b) >= 0) return [];
+      const edge = pairKey(start.key,end.key);
+      return [{id:river.id, edge, visibility:sectionKey('river',river.id,edge)}];
+    }));
+    const visible = new Set([from,to].flatMap(position => {
+      const {routes, marks} = localArtwork(after, position);
+      return [...routes,...marks].map(item => item.visibilityKey);
+    }));
+    const shown = shownTargets(after);
+    const allowed = item => shown.has(item.visibility) || visible.has(item.visibility);
+    const describe = guest => {
+      const road = roads.find(item => !guest || allowed(item));
+      const river = rivers.find(item => !guest || allowed(item));
+      const crossing = road && river && (map?.crossings ?? []).find(item =>
+        item.roadId === road.id && item.roadSegmentKey === segment &&
+        item.riverId === river.id && item.riverEdgeKey === river.edge);
+      return {from,to,direction,...(road && {road:road.kind}),...(river && {river:true}),...(crossing && {crossing:crossing.kind})};
+    };
+    return [describe(false), describe(true)];
+  });
+  return {master:steps.map(pair=>pair[0]), guest:steps.map(pair=>pair[1])};
 }
 
 function shownTargets(room) {
@@ -633,6 +673,15 @@ function nextWeather(previous, action) {
   return null;
 }
 
+export function isRouteProposal(kind) {
+  return kind === 'propose-route' || kind === 'propose';
+}
+
+export function authorForProposal(room, attributedProposal) {
+  if (room.state.proposal == null || !Number.isSafeInteger(room.state.proposalRevision)) return undefined;
+  return attributedProposal?.revision === room.state.proposalRevision ? attributedProposal.profile : undefined;
+}
+
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
   if (action.kind === 'set-weather') {
     if (!master || action.revision !== room.state.revision) return null;
@@ -690,8 +739,11 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
       room.state.position, refresh, retain);
   }
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
-  const state = applyAction(room.cells, room.state, action, master);
-  if (!state) return null;
+  const changedState = applyAction(room.cells, room.state, action, master);
+  if (!changedState) return null;
+  const proposalRevision = isRouteProposal(action.kind) ? changedState.revision
+    : changedState.proposal == null ? undefined : room.state.proposalRevision;
+  const state = {...changedState, proposalRevision};
   if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state};
   const calendar = action.kind === 'place-party' && action.calendar !== undefined ? readVttCalendar(action.calendar) : undefined;
   if (action.kind === 'place-party' && action.calendar !== undefined && !calendar) return null;

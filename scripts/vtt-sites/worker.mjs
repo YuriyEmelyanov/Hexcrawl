@@ -1,4 +1,5 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
+import {chatTransaction, sweepExpiredChat} from './chat-storage.mjs';
+import {applyMasterBackup, authorForProposal, currentMasterDocument, candidateRoom, chatMovement, isRouteProposal, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
@@ -239,6 +240,47 @@ async function guestView(db, room, origin) {
   return hydrated && roomView(hydratePointDescriptions(hydrated), false, origin);
 }
 
+async function roomChat(request, db, url) {
+  const current = await access(request, db);
+  if (!current) return roomUnavailable(request, db);
+  const {room, master} = current;
+  const role = master ? 'master' : 'player';
+  const client = request.headers.get('x-vtt-chat-client');
+  const key = room.notesRoomId;
+  const tab = request.headers.get('x-vtt-chat-tab');
+  const guestPath = master ? undefined : room.playerPath;
+  const authority = master ? 'master' : await digestMap(guestPath);
+  if (request.method === 'GET') {
+    const result = await chatTransaction(db, key, (relay, proposalAuthor) => {
+      if (tab && !relay.presence(key, tab, authority)) return null;
+      const feed = relay.view(key, url.searchParams.get('after'), role);
+      const profile = relay.profile(key, role, client);
+      return {value:{...feed, profile, attributedProposal:proposalAuthor}, proposalAuthor};
+    }, guestPath);
+    const latest = await access(request, db);
+    if (!latest) return roomUnavailable(request, db);
+    if (!result) return json(409, {error:'Chat connection unavailable'});
+    const {attributedProposal, ...feed} = result;
+    return json(200, {...feed, proposalAuthor:authorForProposal(latest.room, attributedProposal)});
+  }
+  if (request.method !== 'POST') return json(405, {error:'Method unavailable'});
+  if (request.headers.get('origin') !== url.origin) return json(403, {error:'Origin unavailable'});
+  let input;
+  try { input = await readJson(request, 8192); } catch { return json(400, {error:'Invalid chat event'}); }
+  if (!(await access(request, db))) return roomUnavailable(request, db);
+  const result = await chatTransaction(db, key, (relay, proposalAuthor) => {
+    if (input?.kind === 'presence' || input?.kind === 'leave') {
+      return relay.presence(key, tab, authority, input.kind === 'leave') ? {value:{ok:true}} : null;
+    }
+    if (tab && !relay.presence(key, tab, authority)) return null;
+    const profile = relay.profile(key, role, client, input?.kind === 'profile' ? input : undefined);
+    if (!profile) return null;
+    const value = input?.kind === 'profile' ? {profile} : {event:relay.accept(key, role, input, profile)};
+    return 'event' in value && !value.event ? null : {value, proposalAuthor};
+  }, guestPath);
+  return result ? json(200, result) : json(400, {error:'Invalid chat event'});
+}
+
 async function roomState(request, db, origin) {
   if (request.method === 'GET') {
     const playerView = new URL(request.url).searchParams.get('view') === 'player';
@@ -300,7 +342,33 @@ async function roomState(request, db, origin) {
     const next = await nextRoom(room, action, master, {newPlayerPath, digestMap});
     if (!next) return json(409, {error: 'Action not applied'});
     const view = master ? roomView(next, true, origin) : await guestView(db, next, origin);
-    if (view && await updateRoom(db, room, next)) return json(200, {ok: true, view});
+    if (view && await updateRoom(db, room, next)) {
+      try {
+        const key = room.notesRoomId;
+        if (room.playerPath && room.playerPath !== next.playerPath) {
+          const authority = await digestMap(room.playerPath);
+          await chatTransaction(db, key, relay => {
+            relay.revokePresence(key, authority);
+            return {value:true};
+          });
+        }
+        if (action.kind === 'confirm') {
+          const withMap = room.masterParts?.authorSave ? await hydrateMasterStorage(db, next, ['authorSave']) : room;
+          const movement = chatMovement({...room, authorSave:withMap?.authorSave}, next);
+          await chatTransaction(db, key, relay => ({value:relay.movement(key, movement.master, movement.guest)}));
+        } else if (isRouteProposal(action.kind)) {
+          await chatTransaction(db, key, (relay, previous) => {
+            const revision = next.state.proposalRevision;
+            if (previous?.revision > revision) return {value:true};
+            const profile = relay.profile(key, master ? 'master' : 'player', request.headers.get('x-vtt-chat-client'));
+            return {value:true, proposalAuthor:{revision, profile}};
+          });
+        }
+      } catch {
+        // Chat delivery does not invalidate a committed room action.
+      }
+      return json(200, {ok: true, view});
+    }
   }
   return json(409, {error: 'Room changed'});
 }
@@ -319,9 +387,13 @@ async function roomPage(env, url) {
 }
 
 export default {
+  async scheduled(_controller, env) {
+    await sweepExpiredChat(env.DB);
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === '/chat') return await roomChat(request, env.DB, url);
       if (url.pathname === '/open') return await openRoom(request, env, url);
       if (url.pathname === '/activate') return await activateRoom(request, env.DB, url.origin);
       if (url.pathname === '/state') return await roomState(request, env.DB, url.origin);

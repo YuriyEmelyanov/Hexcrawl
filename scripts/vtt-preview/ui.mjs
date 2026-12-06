@@ -1,3 +1,4 @@
+import {chatClientIdentity, mountVttChat} from '/vtt-chat.mjs';
 import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
@@ -72,6 +73,14 @@ const masterKey = master ? sessionStorage.getItem('vtt-preview-master') : null;
 const headers = master
   ? {authorization: 'Bearer ' + masterKey}
   : {'x-preview-room': location.pathname};
+let chatClient;
+if (!master || masterKey) {
+  const scope = master ? masterKey : location.pathname;
+  void chatClientIdentity(scope).then(identity => {
+    chatClient = identity.client;
+    mountVttChat(get('vtt-chat-host'), location.origin, headers, scope, 'ru', master, chatClient);
+  }).catch(() => {});
+}
 const masterCache = masterKey && crypto.subtle
   ? vttRoomCacheKey(masterKey).then(async key => {
     const durable = await readVttRoom(key).catch(() => null);
@@ -705,7 +714,7 @@ async function action(kind, details = {}) {
   updateProgress();
   try {
     const response = await fetch('/state', {method: 'POST',
-      headers: {...headers, 'content-type': 'application/json'},
+      headers: {...headers, 'content-type': 'application/json', ...(chatClient && {'x-vtt-chat-client':chatClient})},
       body: JSON.stringify({kind, revision: view?.revision, ...details})});
     if (await isRevoked(response)) return showRevoked();
     if (response.ok) {

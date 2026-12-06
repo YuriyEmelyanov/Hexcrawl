@@ -4,8 +4,9 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, authorForProposal, currentMasterDocument, candidateRoom, chatMovement, isRouteProposal, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
+import {createChatRelay} from './chat-relay.mjs';
 import {travelResponse} from './room-playback.mjs';
 
 const newPlayerPath = () => '/play/' + randomBytes(16).toString('base64url');
@@ -43,6 +44,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   let linkOrigin = playerOrigin === undefined ? undefined : playerLinkOrigin(playerOrigin);
   const storage = storagePath ? await roomStorage(storagePath) : null;
   const assets = new Map(await Promise.all([
+    ['/vtt-chat.mjs', 'text/javascript; charset=utf-8', '../../src/vttChat.ts'],
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
     ['/vtt-player-archive.mjs', 'text/javascript; charset=utf-8', '../../src/vttPlayerArchive.ts'],
     ['/vtt-map-cache.mjs', 'text/javascript; charset=utf-8', '../../src/vttMapCache.ts'],
@@ -72,6 +74,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     body: await readFile(new URL('../../public/waterfall-color.svg', import.meta.url))});
   const page = await readFile(new URL('./index.html', import.meta.url));
   const rooms = new Map();
+  const chat = createChatRelay();
+  const proposalAuthors = new Map();
   const snapshot = await storage?.load();
   if (snapshot) {
     const savedRooms = snapshot.version === 2 ? snapshot.rooms : [snapshot];
@@ -117,12 +121,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     const url = new URL(req.url, 'http://localhost');
     const {pathname: path} = url;
     if (playerOnly && (path === '/open' || path === '/master' || path === '/activate')) return json(res, 404, {error: 'Room unavailable'});
-    if (!playerOnly && (path === '/activate' || path === '/state') && req.headers.origin &&
+    if (!playerOnly && (path === '/activate' || path === '/state' || path === '/chat') && req.headers.origin &&
         req.headers.origin === editorOrigin?.()) {
       res.setHeader('access-control-allow-origin', req.headers.origin);
       res.setHeader('vary', 'Origin');
       if (req.method === 'OPTIONS') {
-        res.setHeader('access-control-allow-headers', 'authorization, content-type');
+        res.setHeader('access-control-allow-headers', 'authorization, content-type, x-vtt-chat-client, x-vtt-chat-tab');
         res.setHeader('access-control-allow-methods', 'GET, POST');
         return send(res, 204, 'text/plain', '');
       }
@@ -142,6 +146,47 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           return json(res, 503, {error: 'Room could not be saved'});
         }
       });
+    }
+    if (path === '/chat') {
+      const access = roomAccess(rooms, req.headers, playerOnly);
+      if (!access) return denyRoom(req, res);
+      const token = req.headers['x-vtt-chat-client'];
+      const tab = req.headers['x-vtt-chat-tab'];
+      const authority = access.role === 'master' ? 'master' : digestMap(access.room.playerPath);
+      if (req.method === 'GET') {
+        if (tab && !chat.presence(access.room.masterKey, tab, authority)) {
+          return json(res, 409, {error:'Chat connection unavailable'});
+        }
+        return json(res, 200, {...chat.view(access.room.masterKey, url.searchParams.get('after'), access.role),
+          profile:chat.profile(access.room.masterKey, access.role, token),
+          proposalAuthor:authorForProposal(access.room, proposalAuthors.get(access.room.masterKey))});
+      }
+      if (req.method !== 'POST') return json(res, 405, {error:'Method unavailable'});
+      const origin = req.headers.origin;
+      if (origin && origin !== editorOrigin?.() && origin !== linkOrigin &&
+          origin !== `http://${req.headers.host}`) return json(res, 403, {error:'Origin unavailable'});
+      let value;
+      try {
+        value = await readJson(req, 8192);
+      } catch {
+        return json(res, 400, {error:'Invalid chat event'});
+      }
+      const current = roomAccess(rooms, req.headers, playerOnly);
+      if (!current || current.room.masterKey !== access.room.masterKey || current.role !== access.role) return denyRoom(req, res);
+      if (value?.kind === 'presence' || value?.kind === 'leave') {
+        return chat.presence(current.room.masterKey, tab, authority, value.kind === 'leave')
+          ? json(res, 200, {ok:true}) : json(res, 409, {error:'Chat connection unavailable'});
+      }
+      if (tab && !chat.presence(current.room.masterKey, tab, authority)) {
+        return json(res, 409, {error:'Chat connection unavailable'});
+      }
+      if (value?.kind === 'profile') {
+        const profile = chat.profile(current.room.masterKey, current.role, token, value);
+        return profile ? json(res, 200, {profile}) : json(res, 400, {error:'Invalid profile'});
+      }
+      const author = chat.profile(current.room.masterKey, current.role, token);
+      const event = chat.accept(current.room.masterKey, current.role, value, author);
+      return event ? json(res, 200, {event}) : json(res, 400, {error:'Invalid chat event'});
     }
     if (path === '/open') {
       if (!editorOrigin?.() || req.headers.origin !== editorOrigin()) return json(res, 404, {error: 'Unavailable'});
@@ -347,10 +392,28 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
       }
+      if (current.room.playerPath && current.room.playerPath !== next.playerPath) {
+        chat.revokePresence(next.masterKey, digestMap(current.room.playerPath));
+      }
+      if (isRouteProposal(action.kind)) {
+        const author = chat.profile(next.masterKey, current.role, req.headers['x-vtt-chat-client']);
+        if (author) proposalAuthors.set(next.masterKey, {revision:next.state.proposalRevision, profile:author});
+        else proposalAuthors.delete(next.masterKey);
+      }
+      if (next.state.proposal == null) proposalAuthors.delete(next.masterKey);
+      if (action.kind === 'confirm') {
+        try {
+          const steps = chatMovement(current.room, next);
+          chat.movement(next.masterKey, steps.master, steps.guest);
+        } catch {
+          // A confirmed move remains successful if the transient relay fails.
+        }
+      }
       return json(res, 200, {ok: true, view: roomView(next, current.role === 'master', linkOrigin)});
     });
   }
   const server = createServer((req, res) => handle(req, res, false));
+  server.once('close', () => chat.dispose());
   const playerServer = playerPort === undefined ? null : createServer((req, res) => handle(req, res, true));
   const listen = (listener, port) => new Promise((resolve, reject) =>
     listener.listen(port, '127.0.0.1', pipeError(resolve, reject, listener)));
