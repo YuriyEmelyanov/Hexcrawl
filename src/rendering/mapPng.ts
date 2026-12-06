@@ -208,13 +208,14 @@ function routeSample(kind: 'road' | 'trail', sources: NodeListOf<SVGElement>) {
   const styles = new Map<string, Record<string, string>>();
   for (const source of sources) {
     const ford = source.classList.contains(`${kind}-line--ford`);
-    const projected = source.hasAttribute('data-route-kind');
+    const explicit = source.hasAttribute('data-route-kind');
     const dash = source.style.strokeDasharray || source.getAttribute('stroke-dasharray') ||
-      (kind === 'trail' && !ford && !projected ? '4.04145 4.04145' : 'none');
+      (kind === 'trail' && !ford && !explicit ? '4.04145 4.04145' : 'none');
     const style = {
       stroke: source.style.stroke || source.getAttribute('stroke') || '#8b6a3f',
       'stroke-width': source.style.strokeWidth || source.getAttribute('stroke-width') || (kind === 'trail' ? '2.25' : '3'),
-      'stroke-linecap': source.getAttribute('stroke-linecap') || (kind === 'trail' ? 'butt' : 'round'),
+      'stroke-linecap': source.style.strokeLinecap || source.getAttribute('stroke-linecap') ||
+        (kind === 'trail' || explicit ? 'butt' : 'round'),
       'stroke-dasharray': dash,
       opacity: source.style.opacity || source.getAttribute('opacity') || (ford ? '0.42' : '1')
     };
