@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T19:02:44Z",
+  "updated_at": "2026-12-06T19:06:32Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2774,23 +2774,23 @@
         "Открыть выгруженную карту и сопоставить обозначения на ней с пояснениями легенды."
       ],
       "scope_questions": [],
-      "next_role": "reviewer",
-      "next_step": "После обязательных проверок CI независимо повторить штатный экспорт одномильной карты в PR №542 на de8a366c. Сверить легенду и прежние проверки компактного PNG и брода.",
+      "next_role": "programmer",
+      "next_step": "Включить действительно нарисованные водопады одномильной карты в легенду PR №542. Повторить реальный экспорт 6 → 1 миля на сохранённом водопаде и проверить отсутствие строки после удаления водопада.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-06T18:34:13Z",
+      "updated_at": "2026-12-06T19:06:32Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json"
       },
-      "last_result_ref": "agent-work/results/20261206T183026Z-programmer-HX-BL-063.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T183026Z-programmer-HX-BL-063-reviewer.json",
+      "last_result_ref": "agent-work/results/20261206T190317Z-reviewer-HX-BL-063.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T190317Z-reviewer-HX-BL-063-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
-      "execution_state": "awaiting_required_checks_before_review",
+      "execution_state": "review_changes_required",
       "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
@@ -2804,26 +2804,25 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47678871910",
       "next_stage_readiness": null,
       "private_stand_status": null,
-      "review_status": "recheck_required",
-      "reviewed_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
+      "review_status": "changes_required",
+      "reviewed_sha": "de8a366c3301df9845fae40f6e853a3cb9b7e3f9",
       "review_findings": [
         {
-          "id": "LEGEND-AC01-one-mile-route",
-          "actual": "In Classic seed 42 after choosing 1 mile, downloaded 1099 × 1968 PNG contains 47 road and 19 trail stroke pieces with no Road/Trail legend rows.",
-          "expected": "Every displayed road/trail class appears once per drawing style in the legend. Actual accepted one-mile map artwork remains unchanged.",
+          "id": "LEGEND-AC01-one-mile-waterfall",
+          "actual": "Using the actual editor PNG menu, the same accepted waterfall appears in the six-mile drawing and legend, and in the one-mile drawing only. The one-mile legend omits it.",
+          "expected": "The one-mile legend includes a sample and localized label when the waterfall artwork is exported.",
           "steps": [
-            "Import classic-six-regions-seed42.json in editor.",
-            "Choose 1 mile from the scale menu and export PNG."
+            "Load classic-six-regions-seed42.json with waterfall override vertex -169.741,-182 set to on.",
+            "Download PNG in six-mile editor, select one mile, and download again."
           ],
-          "source": [
+          "related_files": [
             "src/OneMileArtwork.tsx",
             "src/RefinedGeographyArtwork.tsx",
             "src/rendering/mapPng.ts"
-          ],
-          "evidence_ref": "agent-work/evidence/HX-BL-063/20261206T182931Z-reviewer-HX-BL-063/one-mile-browser.log"
+          ]
         }
       ],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T182931Z-reviewer-HX-BL-063/score-assessment.json"
+      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T190317Z-reviewer-HX-BL-063/score-assessment.json"
     },
     {
       "task_id": "HX-BL-064",
