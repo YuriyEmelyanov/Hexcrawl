@@ -29,7 +29,7 @@
   "run_id": "20261206T103314Z-reviewer-HX-BL-079",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "draft_awaiting_scope",
+  "status": "review_ready",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -55,23 +55,23 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "owner",
-  "current_task_id": "HX-BL-090",
+  "next_role": "reviewer",
+  "current_task_id": "HX-BL-072",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T132549Z-business_analyst-HX-BL-090.json",
+  "result_path": "agent-work/results/20261206T135847Z-programmer-HX-BL-072.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Согласовать TIME-Q01–Q03. После ответов выпустить чистовую спецификацию и передать программисту ранний сценарий смены месяца и окончания эффекта с восстановлением.",
+  "next_step": "Независимо проверить точный PR №541 ec0c6c6: исправленные сценарии VTT, совпадение поведения с базой и состояние Check 47658618409. После успешных обязательных задач подготовить приватный показ.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
   "branch_name": "agent/hx078-vtt-f31",
-  "pr": null,
-  "head_sha": null,
-  "tree_sha": "ce936826888d6710fd7d9dc77343740f5ae4e664",
-  "checks_status": "success",
-  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648988075",
+  "pr": 541,
+  "head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+  "tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
+  "checks_status": "in_progress",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47658618409",
   "review_verdict": "accepted_scoped",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T13:25:48Z",
+      "checked_at": "2026-12-06T13:58:30Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T13:29:41Z",
+      "checked_at": "2026-12-06T14:09:20Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T13:30:05Z",
+  "updated_at": "2026-12-06T14:09:19Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T132549Z-business_analyst-HX-BL-090-owner.json",
+  "handoff_ref": "agent-work/handoffs/20261206T135847Z-programmer-HX-BL-072-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24056,7 +24056,7 @@
       "pr": 532
     }
   },
-  "run_started_at": "2026-12-06T12:58:30Z",
+  "run_started_at": "2026-12-06T13:57:55Z",
   "reason": "Owner-corrected island growth F2 was the highest-priority approved programmer stage and the programmer slot was available.",
   "latest_HX064_coastal_growth_F2": {
     "task_id": "HX-BL-064",
@@ -24766,10 +24766,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-090",
-    "role": "business_analyst",
-    "stage": "draft_manual_game_time_advance",
-    "result_ref": "agent-work/results/20261206T132549Z-business_analyst-HX-BL-090.json"
+    "task_id": "HX-BL-072",
+    "role": "programmer",
+    "stage": "resolve_hosted_vtt_timeouts",
+    "result_ref": "agent-work/results/20261206T135847Z-programmer-HX-BL-072.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
