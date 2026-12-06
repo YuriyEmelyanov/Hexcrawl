@@ -1,0 +1,24 @@
+{
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "head_sha": "2d33e6edf039f6df6a9107e8e476d55bd796c4f1",
+  "head_tree_sha": "acef21614bdc8dfba94710d7cde3f68fb2bd66a3",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "previous_head_sha": "0e43ab08e337ce769d9b0634ebf114902eb7d7fc",
+  "finding_id": "HX079-REV-03",
+  "prior_independent_observations": [
+    "A delayed cursor-bearing poll delivered a pre-clear message back to the newly cleared guest.",
+    "A second tab's draft write restored an already-read message after the first tab cleared and reloaded."
+  ],
+  "fix": "Shared history version in room-scoped browser storage. Clear discards stale reads, requests a fresh cursor and makes other tabs drop the previous version before saving. Browser keeps unsent draft and future messages.",
+  "verification": {
+    "typescript": "pass",
+    "production_worker_build": "pass",
+    "actual_chromium": "compiled worker with shared SQLite/D1 adapter, 390 and 1120px",
+    "both_regressions": "passed",
+    "logs": "89f0db8918e183d5c8d37c30f8698c77a0a3688642b9594200d5e27d408fd16e  /tmp/hx540-dec06-clear-race.log\n7eb1382c79e02b06287b9dec09585c5efb253d6e8655bb78210ca3cf470128d0  /tmp/hx540-dec06-clear-tabs.log\n/tmp/hx540-dec06-clear-tabs.log:PASS same-browser tabs: sibling draft persisted without restoring cleared item; later event reached both tabs; other browser retained history.\n/tmp/hx540-dec06-clear-race.log:PASS pending poll: no pre-clear event returned, later event persisted after reload, another browser retained history.\n",
+    "private_stand": "still holds earlier 69645fa build"
+  },
+  "idle_storage_decision_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
+  "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47638956315"
+}
