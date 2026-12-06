@@ -19,7 +19,7 @@ import { chooseRegionCenter, getRegionSizeCategory, regionCenterCandidates } fro
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress } from './regionTrials';
 import { createClassicRegionCommand } from './classicRegionCommand';
-import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionConstructionProposal } from './regionConstruction';
+import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionAttemptRules, type RegionConstructionProposal } from './regionConstruction';
 import { createClassicRegionRules } from './classicRegionRules';
 import { actualHexKeys, assignWaterPoiLayer, getRegionByHexKey, missingNoteHexKeys,
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
@@ -10102,7 +10102,7 @@ const vttPreview = typeof __HEXCRAWL_VTT_PREVIEW_URL__ === 'string'
 
 // The existing biome and river rules are wired here while their standalone
 // counterparts are being extracted. The command and its state are DOM-free.
-export function regionAttemptRules() {
+export function regionAttemptRules(): RegionAttemptRules {
   return {
     BIOMES, FALLBACK_BIOME_ID, START_REGION_AUTO_COAST_PROBABILITY, __profileHit, assignCentralPoiKindForRegion,
     rollTractTargetSize, isBiomeAllowedByRiverHeightConstraint, chooseBiomeId, chooseBiomeIdAtHeightLevel,
@@ -10122,8 +10122,6 @@ export function regionAttemptRules() {
     trimTractRiverSourcesAwayFromSea, generateRoadsForRegion, ensureRoadAdjacentTractPoiAndTrail
   };
 }
-
-export type RegionAttemptRules = ReturnType<typeof regionAttemptRules>;
 
 export function App() {
   const [initialGeneration] = useState(() => createGenerationState(newWorldSeed()));

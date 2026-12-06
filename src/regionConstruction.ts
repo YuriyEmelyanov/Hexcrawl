@@ -1,6 +1,3 @@
-// Type-only bridge to the legacy biome and river rule wiring. Node never
-// loads the editor when it imports the construction command.
-import type { RegionAttemptRules } from './App.tsx';
 import type { createClassicRegionRules } from './classicRegionRules.ts';
 import type { createGenerationLogger } from './generationDiagnostics.ts';
 import { MAX_REGION_ATTEMPTS } from './generationDiagnostics.ts';
@@ -21,7 +18,7 @@ import { assertGeneratedIds, SaveValidationError } from './saveValidation.ts';
 import { initialMythicPoints } from './modes/pointsOfInterest.ts';
 import { pairKey } from './modes/obstacles.ts';
 import { validateRiverNetwork } from './riverModel/core.ts';
-import { cloneGenerationState, streamsFor, type GenerationState } from './worldRandom.ts';
+import { cloneGenerationState, streamsFor, type GenerationState, type RandomStreams } from './worldRandom.ts';
 import type { GenerationMode } from './modes/kingdoms.ts';
 import type { ToponymRegistry } from './toponyms.ts';
 
@@ -45,8 +42,21 @@ export type GenerationOptions = {
 };
 
 export type RegionConstructionProposal<Prepared> = RegionProposal & { prepared?: Prepared };
-type ConstructionRules = Omit<RegionAttemptRules, 'buildDeltaArmsForRivers'> &
-  Pick<ReturnType<typeof createClassicRegionRules>, 'buildDeltaArmsForRivers'>;
+type ClassicRules = ReturnType<typeof createClassicRegionRules>;
+// The construction command passes full region documents. Both rule factories
+// can serve these calls, including the editor's narrower legacy signatures.
+export type RegionAttemptRules = Omit<ClassicRules,
+  'getLakesForRegions' | 'getNewRiverLakeReentryViolation' | 'generateRiverForRegion'> & {
+  getLakesForRegions(regions: Region[], terrain: Map<string, HexTerrainData>): ReturnType<ClassicRules['getLakesForRegions']>;
+  getNewRiverLakeReentryViolation(
+    rivers: River[], regions: Region[], terrain: Map<string, HexTerrainData>,
+    previous: River[], previousRegions: Region[], previousTerrain: Map<string, HexTerrainData>
+  ): ReturnType<ClassicRules['getNewRiverLakeReentryViolation']>;
+  generateRiverForRegion(
+    region: Region, regions: Region[], rivers: River[], candidates: AxialHex[],
+    terrain: Map<string, HexTerrainData>, rng: RandomStreams
+  ): ReturnType<ClassicRules['generateRiverForRegion']>;
+};
 type ChooseBiomeResult = ReturnType<RegionAttemptRules['chooseBiomeId']>;
 type RiverHeightConstraint = ReturnType<RegionAttemptRules['getRiverHeightConstraintForCandidateRegion']>;
 
@@ -69,7 +79,7 @@ type LakeShoreRules = {
 };
 
 export function createRegionCommand<Prepared = never>(
-  rules: ConstructionRules,
+  rules: RegionAttemptRules,
   generationProgress: RegionTrialProgress,
   generationLog: RegionConstructionLog,
   validateRegularProposal?: ProposalValidation<Prepared>,
