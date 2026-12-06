@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T13:29:39Z",
+  "updated_at": "2026-12-06T13:30:05Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24892,14 +24892,58 @@
     "result_ref": "agent-work/results/20261205T153907Z-reviewer-HX-BL-084.json"
   },
   "last_run_time_gate": {
-    "run_started_at": "2026-12-06T11:57:15Z",
-    "checked_at": "2026-12-06T12:31:41Z",
-    "remaining_seconds": 1534,
-    "next_task_id": "HX-BL-072",
-    "next_role": "programmer",
-    "minimum_strictly_over_seconds": 1800,
-    "next_handoff_ref": "agent-work/handoffs/20261206T122937Z-business_analyst-HX-BL-072-programmer.json",
-    "status": "deferred_to_next_launch_due_to_role_threshold"
+    "task_id": "HX-BL-072",
+    "role": "programmer",
+    "head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+    "pr": 541,
+    "required_ms_strictly_greater_than": 1800000,
+    "remaining_ms": 1705000,
+    "step": "Воспроизвести и устранить таймауты двух VTT-сценариев на точном PR541, перепроверить браузерный job и затем подготовить приватный показ.",
+    "reason": "time_gate",
+    "prior_handoff_ref": "agent-work/handoffs/20261206T131408Z-reviewer-HX-BL-072-programmer.json",
+    "observed_ci": {
+      "run": 47653659416,
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "failure",
+          "id": 146095171227,
+          "failed": [
+            "Verify VTT production build over HTTPS",
+            "Verify VTT room recovery and supported map modes"
+          ]
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 146095171495,
+          "failed": []
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success",
+          "id": 146095171610,
+          "failed": []
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped",
+          "id": 146095172768
+        }
+      ],
+      "browser_timeout_locators": [
+        "[data-vtt-confirm]",
+        "button К отряду"
+      ],
+      "scope": "Причина таймаутов ещё не установлена. Сохранён свежий вывод общего браузерного CI."
+    },
+    "checked_at": "2026-12-06T13:30:05Z",
+    "launch_started_at": "2026-12-06T12:58:30Z",
+    "result_ref": "agent-work/results/20261206T125830Z-dispatch.json"
   },
   "latest_completed_run_automation_end": {
     "checked_at": "2026-12-06T10:36:12Z",
@@ -25033,5 +25077,20 @@
       "stage": "prepare_classic_core_dependency_check_specification",
       "result_ref": "agent-work/results/20261206T122937Z-business_analyst-HX-BL-072.json"
     }
-  ]
+  ],
+  "team_last_launch": {
+    "status": "stopped_at_programmer_time_gate",
+    "result_ref": "agent-work/results/20261206T125830Z-dispatch.json",
+    "completed_results": [
+      "agent-work/results/20261206T125925Z-programmer-HX-BL-072.json",
+      "agent-work/results/20261206T130617Z-reviewer-HX-BL-072.json",
+      "agent-work/results/20261206T131014Z-programmer-HX-BL-072.json",
+      "agent-work/results/20261206T131408Z-reviewer-HX-BL-072.json",
+      "agent-work/results/20261206T131710Z-business_analyst-HX-BL-079.json",
+      "agent-work/results/20261206T132002Z-business_analyst-HX-BL-085.json",
+      "agent-work/results/20261206T132549Z-business_analyst-HX-BL-090.json"
+    ],
+    "started_at": "2026-12-06T12:58:30Z",
+    "closed_at": "2026-12-06T13:30:05Z"
+  }
 }
