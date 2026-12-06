@@ -48,13 +48,17 @@ function seaOwners(seas: readonly SeaRecord[]) {
   return new Map(seas.flatMap(sea => sea.hexKeys.map(key => [key, sea.id] as const)));
 }
 
+function mostSides(sides: ReadonlyMap<number, number>) {
+  return [...sides].sort(([idA, sidesA], [idB, sidesB]) => sidesB - sidesA || idA - idB)[0]?.[0];
+}
+
 function ownerWithMostSides(keys: Iterable<string>, owners: ReadonlyMap<string, number>) {
   const sides = new Map<number, number>();
   for (const key of keys) for (const neighbor of waterNeighbors(key)) {
     const id = owners.get(neighbor);
     if (id !== undefined) sides.set(id, (sides.get(id) ?? 0) + 1);
   }
-  return [...sides].sort(([idA, sidesA], [idB, sidesB]) => sidesB - sidesA || idA - idB)[0]?.[0];
+  return mostSides(sides);
 }
 
 export function coastalSeaSource(owners: ReadonlyMap<string, number>, anchorKey: string) {
@@ -84,31 +88,55 @@ function seaParts(before: SeaMap & SeaIdentity, terrain: ReadonlyMap<string, Wat
   const next = components(terrain);
   if (before.seas.length < 2) return next;
   const owners = seaOwners(before.seas);
-  const sharedOceans = new Map<number, string>();
+  const oceanBySea = new Map<number, string>();
   for (const ocean of components(before.hexTerrainByKey)) {
-    const ids = new Set(ocean.map(key => owners.get(key)!));
-    if (ids.size > 1) for (const id of ids) sharedOceans.set(id, ocean[0]);
+    for (const key of ocean) oceanBySea.set(owners.get(key)!, ocean[0]);
   }
-  if (!sharedOceans.size) return next;
   return next.flatMap(part => {
     const survivingOwners = new Map(part.filter(key => owners.has(key)).map(key => [key, owners.get(key)!]));
-    const groups = [...new Set(survivingOwners.values())].flatMap(id => {
-      const ocean = sharedOceans.get(id);
-      return ocean === undefined ? [] : [ocean];
-    });
-    if (new Set(groups).size === groups.length) return [part];
-    const byOwner = new Map<number | undefined, string[]>();
-    const add = (id: number | undefined, keys: string[]) => {
-      const existing = byOwner.get(id);
-      if (existing) existing.push(...keys);
-      else byOwner.set(id, keys);
-    };
-    for (const [key, id] of survivingOwners) add(id, [key]);
-    for (const patch of waterComponents(part.filter(key => !survivingOwners.has(key)))) {
-      add(ownerWithMostSides(patch, survivingOwners), patch);
-    }
-    return [...byOwner.values()].flatMap(waterComponents);
+    const ids = new Set(survivingOwners.values());
+    const oceans = new Set([...ids].map(id => oceanBySea.get(id)));
+    if (ids.size === oceans.size) return [part];
+    return splitSharedOcean(part, survivingOwners, oceanBySea);
   }).sort((a, b) => compareWaterHexes(a[0], b[0]));
+}
+
+function splitSharedOcean(part: string[], owners: ReadonlyMap<string, number>, oceanBySea: ReadonlyMap<number, string>) {
+  const mergedInto = new Map<number, number>();
+  const representative = (id: number): number => {
+    while (mergedInto.has(id)) id = mergedInto.get(id)!;
+    return id;
+  };
+  const parts = new Map<number | undefined, string[]>();
+  const add = (owner: number | undefined, keys: string[]) => {
+    const group = owner === undefined ? undefined : representative(owner);
+    const existing = parts.get(group);
+    if (existing) existing.push(...keys);
+    else parts.set(group, keys);
+  };
+  const patches = waterComponents(part.filter(key => !owners.has(key))).map(keys => {
+    const contacts = new Map<string, Map<number, number>>();
+    for (const key of keys) for (const neighbor of waterNeighbors(key)) {
+      const id = owners.get(neighbor);
+      if (id === undefined) continue;
+      const ocean = oceanBySea.get(id)!;
+      const sides = contacts.get(ocean) ?? new Map<number, number>();
+      sides.set(id, (sides.get(id) ?? 0) + 1);
+      contacts.set(ocean, sides);
+    }
+    // One new patch can join old oceans. Include the sea at each contact in
+    // SEA02 while keeping the other names in that ocean outside the merge.
+    const candidates = [...contacts.values()].map(sides => mostSides(sides)!);
+    const first = candidates[0];
+    for (const id of candidates.slice(1)) {
+      const from = representative(id), into = representative(first);
+      if (from !== into) mergedInto.set(from, into);
+    }
+    return {keys, owner:first};
+  });
+  for (const [key, id] of owners) add(id, [key]);
+  for (const {keys, owner} of patches) add(owner, keys);
+  return [...parts.values()].flatMap(waterComponents);
 }
 
 /** SEA02: split heirs first, then merge candidates, then allocate in numeric order.

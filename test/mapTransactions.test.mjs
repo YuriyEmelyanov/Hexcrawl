@@ -1066,6 +1066,48 @@ for(const mode of ['classic','mythic'])test(`SEA App named split/merge is one ex
  assert.equal(h.render().finishWaterDraft(h.render().waterDraft,true),true);const joined=stable(h.render());assert.deepEqual(joined.map.editorNames,{'sea:12':merge.map.editorNames['sea:12']});assert.equal(joined.map.seas.length,1);assert.equal(joined.map.seas[0].id,12);assert.equal(joined.map.nextSeaId,20);assert.equal(h.render().undoHistory.length,count+1);assert.deepEqual(joined.generation,named.generation);assertUndoRedo(h,named,joined);
 });
 
+test('SEA-ADJ a manual bridge merges only the affected seas in distinct oceans', async () => {
+  const fixture = adjacentSeaGrowthFixture();
+  const water = {terrainOverride:'sea'};
+  fixture.map.seas[0].hexKeys.push('-2,3');
+  fixture.map.seas.push({id:17,hexKeys:['4,0','5,0']});
+  for (const key of ['-2,3','4,0','5,0']) fixture.map.terrainByHexKey[key] = water;
+  fixture.map.editorNames['sea:17'] = {ru:'Дальнее море',en:'Far Sea'};
+  const h = await waterSetup(fixture);
+  h.render().setSelectedHex({q:3,r:1});
+  const before = stable(h.render());
+  const history = h.render().undoHistory.length;
+  h.render().startWaterDraft('sea');
+  assert.equal(h.render().finishWaterDraft(),false);
+  let view = h.render();
+  const [choice] = view.waterPreview.plan.sea.unresolved;
+  assert.equal(choice.type,'merge');
+  assert.deepEqual(Array.from(choice.allowed),[12,17]);
+  view.changeWaterDraft(view.waterDraft,{options:{seaMergeKeep:{[choice.key]:17}},preview:true});
+  view = h.render();
+  assert.equal(view.finishWaterDraft(view.waterDraft,true),false);
+  assert.deepEqual(stable(h.render()),before);
+  assert.equal(h.render().undoHistory.length,history);
+  view = h.render();
+  assert.deepEqual(Array.from(view.waterPreview.plan.unresolvedLosses,loss=>loss.id),['editorName:sea:12']);
+  view.changeWaterDraft(view.waterDraft,{options:{seaMergeKeep:{[choice.key]:17},acceptedLosses:['editorName:sea:12']},preview:true});
+  view = h.render();
+  assert.equal(view.finishWaterDraft(view.waterDraft,true),true);
+  const after = stable(h.render());
+  assert.deepEqual(after.map.seas[0],before.map.seas[0]);
+  assert.deepEqual(after.map.seas.map(sea=>sea.id),[7,17]);
+  assert.ok(after.map.seas[1].hexKeys.includes('3,1'));
+  assert.deepEqual(after.map.editorNames,{
+    'sea:7':before.map.editorNames['sea:7'],
+    'sea:17':before.map.editorNames['sea:17']
+  });
+  assert.equal(after.map.nextSeaId,before.map.nextSeaId);
+  assert.deepEqual(after.generation,before.generation);
+  assertUndoRedo(h,before,after);
+  await load(h,after);
+  assert.deepEqual(stable(h.render()),after);
+});
+
 test('SEA-ADJ coastal turns preserve adjacent named seas, choose by sides and round-trip', async () => {
   const source = adjacentSeaGrowthFixture();
   const h = await waterSetup(source);
