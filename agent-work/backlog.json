@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T13:13:45Z",
+  "updated_at": "2026-12-06T13:16:36Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -4050,7 +4050,7 @@
       "implementation_authorized": true,
       "release_authorized": false,
       "ready_for_development": true,
-      "updated_at": "2026-12-06T13:13:45Z",
+      "updated_at": "2026-12-06T13:16:36Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
       "latest_analyst_reserve": {
         "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
@@ -4061,30 +4061,40 @@
         "next_step": "При утверждении HX-BL-072 использовать измеренный граф и CORE04-RSV-AC15 для проверки переноса общего типа и сохранения штатного пользовательского результата Classic."
       },
       "reserve_last_result_ref": "agent-work/results/20261205T070434Z-business_analyst-HX-BL-072.json",
-      "next_role": "reviewer",
-      "next_step": "Независимо перепроверить PR №541 294c367 по F1, в частности HX072-REV-01 и отсутствие ложного отказа на чистых модулях. Сверить точный GitHub Check и готовность приватного стенда.",
-      "next_handoff_ref": "agent-work/handoffs/20261206T131014Z-programmer-HX-BL-072-reviewer.json",
-      "last_result_ref": "agent-work/results/20261206T131014Z-programmer-HX-BL-072.json",
+      "next_role": "programmer",
+      "next_step": "После успешного завершения точного Check 47653659416 и освобождения общего приватного стенда подготовить там показ PR №541 294c367 и проверить соответствие сборки. Затем передать владельцу ссылку и сценарий. При падении Check сперва устранить конкретный сбой.",
+      "next_handoff_ref": "agent-work/handoffs/20261206T131408Z-reviewer-HX-BL-072-programmer.json",
+      "last_result_ref": "agent-work/results/20261206T131408Z-reviewer-HX-BL-072.json",
       "approval_ref": "agent-work/decisions/owner-2026-12-06-approve-HX063-HX072.json",
       "approved_at": "2026-12-06T11:13:56Z",
       "final_spec_ref": "agent-work/specs/HX-BL-072-core-dependency-check-F1.md",
       "final_spec_version": "F1",
-      "execution_state": "review_ready",
+      "execution_state": "awaiting_exact_ci_and_private_stand",
       "start_authorized": true,
       "head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
       "head_tree_sha": "e78acb2ac85a20f6790d72dae3695416fd4e59db",
       "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
       "pr": 541,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/541",
-      "review_status": "pending_recheck",
+      "review_status": "accepted_scoped",
       "check_status": "in_progress",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47653659416",
-      "reviewed_sha": "b47cee59a3e65ef786fe794aa47a1e907b0a20ec",
-      "review_findings": [
-        "HX072-REV-01"
-      ],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-072/20261206T130617Z-reviewer-HX-BL-072/score-assessment.json",
-      "previous_review_result_ref": "agent-work/results/20261206T130617Z-reviewer-HX-BL-072.json"
+      "reviewed_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+      "review_findings": [],
+      "score_assessment_ref": "agent-work/evidence/HX-BL-072/20261206T131408Z-reviewer-HX-BL-072/score-assessment.json",
+      "previous_review_result_ref": "agent-work/results/20261206T130617Z-reviewer-HX-BL-072.json",
+      "review_result_ref": "agent-work/results/20261206T131408Z-reviewer-HX-BL-072.json",
+      "private_stand_status": "queued_after_full_check",
+      "next_stage_readiness": {
+        "check_run_id": 47653659416,
+        "required_jobs": [
+          "check",
+          "browser",
+          "world-random"
+        ],
+        "required_conclusion": "success",
+        "shared_stand_condition": "verify_no_other_pending_owner_acceptance"
+      }
     },
     {
       "task_id": "HX-BL-073",
