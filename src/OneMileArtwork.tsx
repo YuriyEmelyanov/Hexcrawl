@@ -12,7 +12,7 @@ import type {SmallLakeView} from './smallLakeShore';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 type Paint=ReadonlyMap<string,readonly WorldPoint[]>;
 type Props={nativeRiverPaint?:Paint;nativeRoadPaint?:Paint;smallLakes?:readonly SmallLakeView[];smallLakeDraft?:SmallLakeView;smallLakeDraftCells?:readonly DetailCell[];rapids:readonly {key:string;x1:number;y1:number;x2:number;y2:number}[];waterfalls:readonly {key:string;x:number;y:number}[];crossings:readonly FineCrossing[];state:Detail1State;cells:readonly OneMileCell[];candidates:readonly FineCandidate[];offset:WorldPoint;rotation?:string;rotated:boolean;revision:number;coordinates:boolean;
- poi:(p:DetailPoiFootprint)=>{label:string;image:string};geography?:(smallLakeRiverMask:string|undefined)=>ReactNode;interactive?:boolean;
+ poi:(p:DetailPoiFootprint)=>{label:string;image:string;typeLabel:string};geography?:(smallLakeRiverMask:string|undefined)=>ReactNode;interactive?:boolean;
  rivers:readonly {key:string;riverId?:number;edgeKey?:string;x1:number;y1:number;x2:number;y2:number;width:number;fullness:number}[];
  roads:readonly FineRoad[];
  onHover:(cell:DetailCell|null)=>void;onPick:(cell:DetailCell,candidate:boolean,revision:number,event?:MouseEvent<SVGGElement>)=>void;busy:boolean};
@@ -72,7 +72,7 @@ export function OneMileArtwork(p:Props){
    const key=fineCellKey(cell),id=terrain.get(key)!,c=center(cell),points=polygon(cell),clip=`${clipPrefix}-${key}`;
    const texture=textures.get(key),art=engravingFor(id)!;
    return <g key={key} data-fine-key={key} data-fine-terrain={id} role={p.interactive===false?undefined:"button"} tabIndex={p.interactive===false?-1:0} aria-label={key} aria-disabled={p.busy} onMouseEnter={()=>p.onHover(cell)} onMouseLeave={()=>p.onHover(null)} onFocus={()=>p.onHover(cell)} onBlur={()=>p.onHover(null)} onClick={e=>{e.stopPropagation();if(e.detail>1)return;if(!p.busy)p.onPick(cell,false,p.revision,e);}} onKeyDown={e=>activate(e,cell,false)}>
-    <polygon points={points} fill={art.color}/>
+    <polygon points={points} fill={art.color} data-legend-terrain={id}/>
     {texture&&<><defs><clipPath id={clip}><polygon points={points}/></clipPath></defs>
       <image className="terrain-blend" href={texture} clipPath={`url(#${clip})`}
         x={c.x-factor/2} y={c.y-radius} width={factor} height={radius*2} preserveAspectRatio="none" pointerEvents="none"/></>}
@@ -94,7 +94,7 @@ export function OneMileArtwork(p:Props){
       {lake.cells.map(cell=>{
         const key=fineCellKey(cell),c=center(cell);
         return <g key={key}>
-          <polygon data-small-lake-shore-cell={key} points={polygon(cell)} fill={engravingFor('lake')!.color}/>
+          <polygon data-small-lake-shore-cell={key} data-legend-terrain="lake" points={polygon(cell)} fill={engravingFor('lake')!.color}/>
           <Engraving id="lake" x={c.x} y={c.y} radius={radius} rotated={p.rotated}/>
         </g>;
       })}
@@ -129,7 +129,7 @@ export function OneMileArtwork(p:Props){
     {markers.map(({cell,position:c})=>{
       const key=fineCellKey(cell);
       const terrainKind=terrain.get(key);
-      return <g key={key} data-engraved-poi={key}>
+      return <g key={key} data-engraved-poi={key} data-legend-label={v.typeLabel}>
         <circle cx={c.x} cy={c.y} r={radius*.425} fill={terrainKind?engravingFor(terrainKind)!.poiColor:'#d8cfad'}
           stroke="#f4ecd5" strokeOpacity={0.75} strokeWidth={1/6}/>
         <image transform={p.rotated?`rotate(-90 ${c.x} ${c.y})`:undefined} className="poi-marker" href={v.image}

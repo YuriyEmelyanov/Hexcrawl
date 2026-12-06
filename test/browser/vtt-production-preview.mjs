@@ -148,7 +148,7 @@ try {
   ]);
 
   browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
-    headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
+    downloadsPath: temporary, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
   const masterContext = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
   const playerContext = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 420, height: 700}});
   const editor = await masterContext.newPage();
@@ -185,6 +185,31 @@ try {
   assert.equal(new URL(master.url()).origin, editorOrigin);
   const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
+  const installPngCapture = page => page.addInitScript(() => {
+    const serialize = XMLSerializer.prototype.serializeToString;
+    XMLSerializer.prototype.serializeToString = function (node) {
+      const legend = node.querySelector?.('[data-map-legend]');
+      if (legend) {
+        const title = legend.querySelector('text');
+        const text = document.createElement('canvas').getContext('2d');
+        text.font = `${title.getAttribute('font-weight')} ${title.getAttribute('font-size')}px system-ui, sans-serif`;
+        window.exportedMap = {
+          labels: [...legend.querySelectorAll('[data-legend-entry]')].map(entry => entry.dataset.legendEntry),
+          cells: [...node.querySelectorAll('[data-cell]')].map(entry => entry.dataset.cell),
+          pois: [...node.querySelectorAll('[data-poi]')].map(entry => entry.dataset.poi),
+          drafts: node.querySelectorAll('[data-proposal]').length,
+          notes: node.textContent.includes('Под плитой') || node.textContent.includes('У входа разбита ступень'),
+          titleFits: text.measureText(title.textContent).width + 2 * Number(title.getAttribute('x')) <=
+            Number(legend.querySelector('rect').getAttribute('width')),
+          trailSamples: [...legend.querySelectorAll('[data-legend-entry="Тропа"] line')].map(line => ({
+            dash: line.getAttribute('stroke-dasharray'), opacity: line.getAttribute('opacity')
+          }))
+        };
+      }
+      return serialize.call(this, node);
+    };
+  });
+  await installPngCapture(player);
   await player.goto(playerLink);
   const waitPosition = (page, expected) => page.waitForFunction(position =>
     (document.querySelector('[data-vtt-position]')?.textContent ??
@@ -236,6 +261,60 @@ try {
     return guest;
   };
   const guestMonastery = page => page.locator('[data-poi="0,1"][data-vtt-note-id]');
+  async function downloadGuestPng(page) {
+    const section = page.locator('#player-archive-actions');
+    if (await section.getAttribute('open') === null) await section.locator('summary').click();
+    const [file] = await Promise.all([
+      page.waitForEvent('download'), page.locator('#export-player-png').click()
+    ]);
+    assert.equal(file.suggestedFilename(), 'hexcrawl-player-map.png');
+    const png = await readFile(await file.path());
+    assert.deepEqual([...png.subarray(0,8)], [137,80,78,71,13,10,26,10]);
+    const result = await page.evaluate(() => window.exportedMap);
+    const visible = await page.locator('#map [data-cell]').evaluateAll(nodes => nodes.map(node => node.dataset.cell));
+    assert.deepEqual(result.cells, visible);
+    assert.ok(result.titleFits, 'the full legend title fits in the selected panel');
+    assert.equal(result.drafts, 0);
+    assert.equal(result.notes, false);
+    return {png, result};
+  }
+  const compactMap = structuredClone(fixture);
+  compactMap.ui.isMapRotated = true;
+  const start = {q: 0, r: 0}, beside = {q: 1, r: 0};
+  compactMap.map.regions = [{...compactMap.map.regions[0], hexes: [start, beside], heightLevel: 1, biomeId: 'mountains'}];
+  compactMap.map.terrainByHexKey = {};
+  compactMap.map.biomeOverrideByHexKey = {'1,0':'desert'};
+  const fordKey = 'road:1:0,0_1,0';
+  const compactRoom = await masterContext.request.post(roomOrigin + '/open', {
+    headers: {origin: editorOrigin}, data: {save: compactMap, position: start, pois: [],
+      routes: [{kind:'trail', width:2.25, points:[[-4,0],[4,0]], solid:true, faded:true, visibilityKey:fordKey, crossing:[0,0]}],
+      marks: [{kind:'ford', x:0, y:0, visibilityKey:fordKey}]}
+  });
+  assert.equal(compactRoom.status(), 200);
+  const {masterPath: compactMasterPath} = await compactRoom.json();
+  const compactAuth = {origin: editorOrigin, authorization: 'Bearer ' + compactMasterPath.slice('/master#'.length)};
+  const compactState = await masterContext.request.get(roomOrigin + '/state', {headers: compactAuth});
+  assert.equal(compactState.status(), 200);
+  const {revision: compactRevision, playerUrl: compactUrl} = await compactState.json();
+  const compactGuest = await playerContext.newPage();
+  try {
+    await compactGuest.setViewportSize({width:390,height:844});
+    await installPngCapture(compactGuest);
+    await compactGuest.goto(compactUrl);
+    await compactGuest.locator('#map [data-route-kind="trail"]').waitFor({state:'attached'});
+    const ford = await downloadGuestPng(compactGuest);
+    assert.ok(ford.result.labels.includes('Брод'));
+    assert.deepEqual(ford.result.trailSamples, [{dash:'none',opacity:'0.42'}]);
+    const hide = await masterContext.request.post(roomOrigin + '/state', {headers: compactAuth,
+      data: {kind:'set-object-visibility', revision:compactRevision, visibility:'hide', targets:['hex:1,0',fordKey]}});
+    assert.equal(hide.status(), 200);
+    await compactGuest.locator('#map [data-cell="1,0"]').waitFor({state:'detached'});
+    const narrow = await downloadGuestPng(compactGuest);
+    assert.deepEqual(narrow.result.labels, ['Горы']);
+  } finally {
+    await compactGuest.close();
+    await master.bringToFront();
+  }
   await chooseObjects.click();
   await pickMonastery();
   const [showReply] = await Promise.all([
@@ -273,6 +352,11 @@ try {
     assert.ok(!JSON.stringify(await assertPrivate(second)).includes('Другая личная запись'));
     await master.locator('[data-vtt-visibility-hide]').click();
     await guestMonastery(player).waitFor({state:'detached'});
+    await player.setViewportSize({width:390,height:844});
+    const hiddenPng = await downloadGuestPng(player);
+    assert.ok(hiddenPng.result.labels.includes('Пустыня'));
+    assert.ok(!hiddenPng.result.labels.includes('Монастырь') && !hiddenPng.result.pois.includes('0,1'));
+    await player.setViewportSize({width:420,height:700});
     assert.equal(await player.locator('#point-title').textContent(), 'Личная заметка');
     assert.equal(await note.inputValue(), 'У входа разбита ступень');
     assert.equal(await second.locator('#personal-note').inputValue(), 'Другая личная запись');
@@ -289,7 +373,10 @@ try {
     await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
     await player.setViewportSize({width:420,height:700});
     // The same known-map JSON must open on both surfaces without writing a live turn.
-    await player.locator('#player-archive-actions summary').click();
+    const shownPng = await downloadGuestPng(player);
+    assert.ok(shownPng.result.labels.includes('Пустыня'));
+    assert.ok(shownPng.result.labels.includes('Монастырь') && shownPng.result.pois.includes('0,1'));
+    if (process.env.HX063_PLAYER_PNG) await writeFile(process.env.HX063_PLAYER_PNG, shownPng.png);
     const [playerDownload] = await Promise.all([
       player.waitForEvent('download'), player.locator('#export-player-archive').click()
     ]);
