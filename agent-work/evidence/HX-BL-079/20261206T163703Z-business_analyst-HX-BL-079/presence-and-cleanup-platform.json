@@ -1,0 +1,34 @@
+{
+  "pr": 540,
+  "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "private_stand": {
+    "version": 36,
+    "visibility": "custom",
+    "current_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "linked_schedules": [],
+    "native_cron_metadata_present": false
+  },
+  "previous_exact_check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648988075",
+  "implementation_on_head": {
+    "chat_storage": "scripts/vtt-sites/chat-storage.mjs",
+    "worker": "scripts/vtt-sites/worker.mjs",
+    "storage": "D1 row with cursor, profiles and events guarded by revision",
+    "autonomous_worker_trigger": false,
+    "per_tab_expiring_presence": false,
+    "reaps_expired_data_on_chat_request": true
+  },
+  "validation": {
+    "graceful_departure": "HTTP path can use existing room authentication and revision CAS. Needs implementation and proof.",
+    "silent_departure": "Requires verified independent writer able to purge by expiring presence while all tabs are closed.",
+    "browser_event_best_effort": true,
+    "managed_cron_exposed": false,
+    "stand_linked_automations": 0,
+    "provider_backup_retention": "unverified",
+    "new_automations_created": 0
+  },
+  "refs": [
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/pagehide_event",
+    "https://developers.cloudflare.com/workers/configuration/cron-triggers/"
+  ]
+}
