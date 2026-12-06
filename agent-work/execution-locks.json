@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3333,
+  "revision": 3334,
   "state": "active",
   "owners": [
     {
@@ -19,52 +19,9 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "task_id": "HX-BL-079",
-      "role": "reviewer",
-      "stage": "independent_recheck_chat_relay_sequence",
-      "run_id": "20261206T112621Z-reviewer-HX-BL-079",
-      "claim_ref": "agent-work/claims/20261206T112621Z-reviewer-HX-BL-079.json",
-      "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
-      "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
-      "branch": "agent/hx079-chat-transport",
-      "launch_started_at": "2026-12-06T11:04:54Z",
-      "generation": 3333,
-      "status": "active",
-      "execution_running": true,
-      "acquired_at": "2026-12-06T11:26:21Z",
-      "heartbeat_at": "2026-12-06T11:26:21Z",
-      "programmer_slot": false
     }
   ],
   "history": [
-    {
-      "task_id": "HX-BL-079",
-      "role": "business_analyst",
-      "scope": "Reserve R9: verify the chat log separates a cancelled route and direct party relocation from a confirmed ordinary movement.",
-      "branch": "agent-operations",
-      "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
-      "head_sha": null,
-      "run_id": "20261204T201216Z-business_analyst-HX-BL-079",
-      "claim_ref": "agent-work/claims/20261204T201216Z-business_analyst-HX-BL-079.json",
-      "generation": 3063,
-      "status": "completed_released",
-      "execution_running": false,
-      "programmer_slot": false,
-      "launch_started_at": "2026-12-04T20:05:34Z",
-      "acquired_at": "2026-12-04T20:12:16Z",
-      "heartbeat_at": "2026-12-04T20:12:16Z",
-      "automation_health_start": {
-        "checked_at": "2026-12-04T20:12:15Z",
-        "is_enabled": true,
-        "status": "checked"
-      },
-      "result_ref": "agent-work/results/20261204T201216Z-business_analyst-HX-BL-079.json",
-      "result_commit": "304150198e2eac67a2bed13a1e7057b83bf79014",
-      "released_at": "2026-12-04T20:13:12Z",
-      "no_writing_processes_running": true
-    },
     {
       "task_id": "HX-BL-072",
       "role": "business_analyst",
@@ -2072,6 +2029,25 @@
       "programmer_slot": true,
       "result_ref": "agent-work/results/20261206T112255Z-programmer-HX-BL-079.json",
       "released_at": "2026-12-06T11:26:06Z"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_recheck_chat_relay_sequence",
+      "run_id": "20261206T112621Z-reviewer-HX-BL-079",
+      "claim_ref": "agent-work/claims/20261206T112621Z-reviewer-HX-BL-079.json",
+      "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+      "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+      "branch": "agent/hx079-chat-transport",
+      "launch_started_at": "2026-12-06T11:04:54Z",
+      "generation": 3333,
+      "status": "released",
+      "execution_running": false,
+      "acquired_at": "2026-12-06T11:26:21Z",
+      "heartbeat_at": "2026-12-06T11:26:21Z",
+      "programmer_slot": false,
+      "result_ref": "agent-work/results/20261206T112621Z-reviewer-HX-BL-079.json",
+      "released_at": "2026-12-06T11:30:22Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -2093,7 +2069,7 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-06T11:26:21Z",
+  "updated_at": "2026-12-06T11:30:22Z",
   "programmer_slot": null,
   "active_owners": [
     "2026-12-04-065355-crowdrepublic-2020"
