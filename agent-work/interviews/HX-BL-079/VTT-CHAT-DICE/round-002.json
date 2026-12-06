@@ -37,7 +37,7 @@
         "reason": "Сохраняет предсказуемый локальный результат и сообщения, ещё не виденные пользователем."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "Кнопка «Очистить здесь» не нужна. Убрать кнопку очистки чата из объёма задачи."
     },
     {
       "question_id": "CHAT-RET-Q01",
@@ -68,21 +68,31 @@
         "reason": "Содержимое не зависит от активности игроков. Отдельно измеряются условия среды и провайдера."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "Удалять серверную историю чата комнаты, когда из неё вышел последний участник."
     }
   ],
   "presented_in_chat_at": null,
   "presented_in_chat_ref": null,
-  "owner_answers": [],
-  "open_question_ids": [
-    "CHAT-CLEAR-Q01",
-    "CHAT-RET-Q01"
+  "owner_answers": [
+    {
+      "question_id": "CHAT-CLEAR-Q01",
+      "answer": "Кнопка «Очистить здесь» не нужна. Убрать кнопку очистки чата из объёма задачи.",
+      "source_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    },
+    {
+      "question_id": "CHAT-RET-Q01",
+      "answer": "Удалять серверную историю чата комнаты, когда из неё вышел последний участник.",
+      "source_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    }
   ],
+  "open_question_ids": [],
   "new_question_ids": [
     "CHAT-CLEAR-Q01"
   ],
-  "status": "draft_not_presented",
-  "next_role": "owner",
-  "next_step": "Согласовать CHAT-CLEAR-Q01 и CHAT-RET-Q01. Для фонового варианта подтвердить механизм в целевой среде, затем актуализировать F1.1 и передать программисту. После исправлений проверить точный пакет на приватном стенде.",
-  "created_at": "2026-12-06T13:19:28Z"
+  "status": "answered",
+  "next_role": "programmer",
+  "next_step": "Реализовать согласованные части F1.2, выполнив штатный сценарий подтверждённого выхода.",
+  "created_at": "2026-12-06T13:19:28Z",
+  "final_spec_ref": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
+  "final_spec_version": "F1.2"
 }
