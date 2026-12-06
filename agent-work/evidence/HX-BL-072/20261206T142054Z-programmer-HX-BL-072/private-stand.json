@@ -1,0 +1,84 @@
+{
+  "pr": 541,
+  "head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+  "head_tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "ci": {
+    "run": 47658618409,
+    "jobs": [
+      {
+        "name": "world-random",
+        "id": 146110861740,
+        "conclusion": "success",
+        "important": []
+      },
+      {
+        "name": "check",
+        "id": 146110861955,
+        "conclusion": "success",
+        "important": [
+          [
+            "Check Classic core dependencies",
+            "success"
+          ]
+        ]
+      },
+      {
+        "name": "browser",
+        "id": 146110862090,
+        "conclusion": "success",
+        "important": [
+          [
+            "Verify VTT production build over HTTPS",
+            "success"
+          ],
+          [
+            "Verify VTT room recovery and supported map modes",
+            "success"
+          ]
+        ]
+      },
+      {
+        "name": "engraved-map-comparison",
+        "id": 146110862747,
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "project": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+  "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "source_commit_sha": "2afe27ec92c5a1dad18ad232f1f647c497fd7bd8",
+  "source_tree_sha": "4ac63582e7f5377e367da6ac6ce1ef5a1c88119a",
+  "previous_live_source_commit": "c9ab9aacbb1f772bce8dc5c516b21d3bcffa00d4",
+  "previous_live_version": 35,
+  "version": 36,
+  "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_03a0b019bf208191bfc32b6ee0b2c18b",
+  "deployment_id": "appgdep_6b156fbd00f88191ac0fa6302b5be912",
+  "archive_provider_hash": "sha256:eda7da71451345b72ca2a0271640fc1672c512dfeb0531b4cc731aaa191a18ad",
+  "archive_local_sha256": "c47f40987c834888776433439508e32aa00665c52b74dc0b991bc615999f2a09",
+  "exact_product_source": true,
+  "unmodified_hosting_files": [
+    ".openai/hosting.json",
+    "drizzle/0004_vtt_chat.sql",
+    "drizzle/meta/_journal.json"
+  ],
+  "reason": "Preserve Site-specific configuration and every previously applied D1 migration. Original PR541 migration files 0001–0003 match, no data changes.",
+  "access": {
+    "mode": "custom",
+    "before_audience_matches_after": true,
+    "anonymous_http": 401,
+    "authorized_root_http": 200,
+    "authorized_script_http": 200,
+    "script": "/assets/index-BlO-DK-O.js",
+    "sha256": "adaa76255a1bf7067ba6c55a3e8c048e46de0c67d5f47f85d21d3d31805a3a46",
+    "served_equals_local_build": true
+  },
+  "previous_package_decision": "Version 35 represented an older PR540 and no tracked competing exact build was waiting for private acceptance. The previous source and version remain in Site history.",
+  "public_main_observed_unchanged": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "public_release_authorized": false,
+  "demo": [
+    "Откройте приватный стенд и создайте отдельную тестовую карту Classic.",
+    "Создайте обычный регион, затем прибрежный регион через штатные настройки генератора.",
+    "У точной версии ec0c6c6 откройте успешный шаг Check Classic core dependencies в записи CI."
+  ]
+}
