@@ -3,8 +3,34 @@ type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   count?:number; sides?:number|'F'; faces?:number[]; modifier?:number; total?:number; steps?:Step[]};
-type ChatCache = {cursor?:string; events:ChatEvent[]; historyVersion?:string | null};
+type CachedChatEvent = ChatEvent & {stream?:string};
+type ChatCache = {cursor?:string; events:CachedChatEvent[]; historyVersion?:string | null};
 const colors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
+
+function mergeChatHistory(events: CachedChatEvent[]) {
+  const legacy = new Map<string, CachedChatEvent>();
+  const streams = new Map<string, Map<number, CachedChatEvent>>();
+  const confirmedKeys = new Set<string>();
+  for (const event of events) {
+    const legacyKey = `${event.at}:${event.sequence}`;
+    if (!event.stream) {
+      if (!confirmedKeys.has(legacyKey)) legacy.set(legacyKey, event);
+      continue;
+    }
+    confirmedKeys.add(legacyKey);
+    legacy.delete(legacyKey);
+    let stream = streams.get(event.stream);
+    if (!stream) {
+      stream = new Map();
+      streams.set(event.stream, stream);
+    }
+    stream.set(event.sequence, event);
+  }
+  // Sequence is authoritative within a relay stream. Keep the order of
+  // earlier streams and legacy history when a room's relay restarts.
+  return [...legacy.values(), ...Array.from(streams.values(), stream =>
+    Array.from(stream.values()).sort((a, b) => a.sequence - b.sequence)).flat()].slice(-150);
+}
 
 export async function chatClientIdentity(scope: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope));
@@ -101,10 +127,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) as ChatCache : null;
       if (stored && Array.isArray(stored.events) && (stored.historyVersion ?? null) === historyVersion) {
-        const events = new Map([...stored.events, ...cache.events].map(event => [
-          event.at + ':' + event.sequence, event
-        ]));
-        cache.events = [...events.values()].sort((a,b) => a.at - b.at || a.sequence - b.sequence).slice(-150);
+        cache.events = mergeChatHistory([...stored.events, ...cache.events]);
         if (typeof stored.cursor === 'string') {
           const [instance, generation, sequence] = stored.cursor.split(':');
           const [currentInstance, currentGeneration, currentSequence] = cache.cursor?.split(':') ?? [];
@@ -167,8 +190,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       connected = true;
       gap ||= next.gap;
       if (cache.cursor !== next.cursor) {
+        const stream = next.cursor.slice(0, next.cursor.lastIndexOf(':'));
         cache.cursor = next.cursor;
-        cache.events = [...cache.events,...next.events].slice(-150);
+        cache.events = [...cache.events, ...next.events.map(event => ({...event, stream}))].slice(-150);
         save();
         render();
       }

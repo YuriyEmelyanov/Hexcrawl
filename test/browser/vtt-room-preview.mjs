@@ -176,6 +176,30 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         await openChat(first);
         assert.equal(await chatInput(first).inputValue(), 'Черновик в другой вкладке');
         assert.equal(await chat(first).locator('li').filter({hasText:'Сверяем дорогу после очистки'}).count(), 1);
+
+        const laterMessage = 'Сообщение с более ранним временем';
+        await first.route('**/chat?after=*', async route => {
+          const response = await route.fetch();
+          if (!response.ok()) return route.fulfill({response});
+          const feed = await response.json();
+          for (const event of feed.events) {
+            if (event.text === laterMessage) event.at -= 60_000;
+          }
+          await route.fulfill({response, json:feed});
+        });
+        const received = chat(first).locator('li').filter({hasText:/Сверяем дорогу после очистки|Сообщение с более ранним временем/});
+        await chatInput(second).fill(laterMessage);
+        await chatInput(second).press('Enter');
+        await received.filter({hasText:laterMessage}).waitFor();
+        for (const afterReload of [false, true]) {
+          if (afterReload) {
+            await first.reload();
+            await openChat(first);
+          }
+          assert.deepEqual((await received.allTextContents()).map(row => row.split(': ').at(-1)),
+            ['Сверяем дорогу после очистки', laterMessage], 'chat history follows the relay sequence despite clock skew');
+        }
+        await first.unroute('**/chat?after=*');
       } finally {
         await sibling.close();
         for (const page of [first, second]) {
