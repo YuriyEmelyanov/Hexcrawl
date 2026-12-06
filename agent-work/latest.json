@@ -158,14 +158,28 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T21:41:21Z",
+      "checked_at": "2026-12-06T21:01:46Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T21:41:30Z",
+      "checked_at": "2026-12-06T21:42:36Z",
       "is_enabled": true
     },
-    "restored": false
+    "restored": true,
+    "recoveries": [
+      {
+        "before": {
+          "checked_at": "2026-12-06T21:32:16Z",
+          "is_enabled": false
+        },
+        "after": {
+          "checked_at": "2026-12-06T21:32:31Z",
+          "is_enabled": true
+        },
+        "success": true,
+        "error": null
+      }
+    ]
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_accepted_exact_sha",
@@ -762,7 +776,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T21:41:29Z",
+  "updated_at": "2026-12-06T21:42:36Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25149,14 +25163,14 @@
   "last_dispatch_completed_at": "2026-12-06T20:37:01Z",
   "dispatch_stop_reason": "next_role_time_threshold",
   "dispatch_next": {
-    "task_id": "HX-BL-090",
-    "pr": 544,
-    "role": "programmer",
-    "step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
-    "handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
-    "threshold_checked_at": "2026-12-06T20:36:38Z",
-    "min_remaining_seconds_exclusive": 1800,
-    "observed_remaining_seconds": 1688
+    "task_id": "HX-BL-104",
+    "role": "business_analyst",
+    "mode": "reserve",
+    "step": "Уточнить сквозной сценарий двух сессий после новых черновиков зависимостей, включая активное подземелье, сохранённые остатки и следующий деревенский цикл.",
+    "draft_ref": "agent-work/specs/HX-BL-104-reserve-draft.md",
+    "threshold_checked_at": "2026-12-06T21:42:36Z",
+    "min_remaining_seconds_exclusive": 1200,
+    "observed_remaining_seconds": 1128
   },
   "team_active_stage": null,
   "analyst_reserve_latest": {
@@ -25164,5 +25178,19 @@
     "revision": "R2",
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
+  },
+  "latest_dispatch_result_ref": "agent-work/results/20261206T210124Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-06T21:01:24Z",
+  "dispatch_next_regular": {
+    "task_id": "HX-BL-090",
+    "role": "reviewer",
+    "pr": 544,
+    "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+    "step": "Повторно проверить точный коммит PR №544 после успешных обязательных проверок GitHub. Проверить даты при смене месяца и года, неверные поля и исходные исправления часов и минут.",
+    "handoff_ref": "agent-work/handoffs/20261206T212718Z-programmer-HX-BL-090-reviewer.json",
+    "blocking_jobs": [
+      "browser",
+      "check"
+    ]
   }
 }
