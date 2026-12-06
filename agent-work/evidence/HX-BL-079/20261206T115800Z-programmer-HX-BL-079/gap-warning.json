@@ -1,0 +1,63 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "programmer",
+  "stage": "restore_chat_gap_warning_for_delayed_tab",
+  "run_id": "20261206T115800Z-programmer-HX-BL-079",
+  "launch_started_at": "2026-12-06T11:57:15Z",
+  "completed_at": "2026-12-06T12:01:31Z",
+  "status": "implementation_complete",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "head_sha": "f72eddee080ea2a66961468e515029a15fc4820c",
+  "head_tree_sha": "b761a9c8cebb55c8be4281f6e6157de0f0c4ef8f",
+  "previous_head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T115800Z-programmer-HX-BL-079/gap-warning.json",
+  "visual_evidence_ref": "agent-work/evidence/HX-BL-079/20261206T115800Z-programmer-HX-BL-079/gap-warning.png",
+  "checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47646741110",
+    "status": "in_progress",
+    "local_npm_check": "started, result pending",
+    "targeted_transport": "3 passed",
+    "sites_build": "passed",
+    "classic_browser": "passed"
+  },
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T11:57:53Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T12:01:32Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №540 f72eddee на двух вкладках: после реально потерянного события обе видят предупреждение, доставленные сообщения остаются в порядке после обновления. Сверить обязательные проверки.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T115800Z-programmer-HX-BL-079-reviewer.json",
+  "open_findings": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false,
+  "private_stand_updated": false,
+  "finding": {
+    "id": "HX079-REV-07",
+    "verified_baseline": "8b298f1 Preview with captured old seq 1, accepted but unobserved old seq 2, then sibling caches new seq 1; delayed tab uses new cursor and server returns gap:false",
+    "fixed": "Same interaction in real Preview restart and compiled Sites Worker with controlled SQLite D1 generation reset: delayed tab polls using own cursor, gap:true and visible warning in both, both delivered rows in order on reload.",
+    "design": "Shared snapshot saves latest available cursor for a new mount. An active tab continues polling from the last server response it handled, even when merging shared history."
+  },
+  "test_change_summary": {
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "rationale": "Existing Classic durable-room browser regression now includes actually unsampled event and delayed tab warning.",
+    "path": "test/browser/vtt-room-preview.mjs"
+  },
+  "visual_width": 390,
+  "visual_commit": "3afafd3dcad676111b5d6565c95996f0d93d20a4"
+}
