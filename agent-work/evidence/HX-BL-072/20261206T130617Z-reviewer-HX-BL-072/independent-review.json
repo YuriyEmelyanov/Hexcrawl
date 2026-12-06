@@ -1,0 +1,73 @@
+{
+  "head_sha": "b47cee59a3e65ef786fe794aa47a1e907b0a20ec",
+  "tree_sha": "745bd7f046632c24aa4b20fac2c9fee01352f132",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "independent_reviewer": "/root/review_hx072_b47cee5",
+  "verdict": "changes_requested",
+  "passing": {
+    "node_24_22_3_focused_tests": 8,
+    "negative_import_variants": 6,
+    "types_pass_with_invalid_fixtures": true,
+    "standalone_detects_executed_DOM": true,
+    "workflow_step": {
+      "id": 146092512453,
+      "run": 47652830754,
+      "name": "Check Classic core dependencies",
+      "conclusion": "success",
+      "position": 5
+    }
+  },
+  "graph": [
+    {
+      "entry": "classicRegionCommand",
+      "runtime": [
+        45,
+        121
+      ],
+      "with_types": [
+        82,
+        317
+      ]
+    },
+    {
+      "entry": "classicRegionRules",
+      "runtime": [
+        31,
+        77
+      ],
+      "with_types": [
+        78,
+        279
+      ]
+    },
+    {
+      "entry": "regionConstruction",
+      "runtime": [
+        31,
+        62
+      ],
+      "with_types": [
+        81,
+        310
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "HX072-REV-01",
+      "criterion": "CORE04-R01",
+      "observed": "Контрольный реэкспорт installViewportRasterCache из src/rendering/viewportRasterCache.ts в src/classicRegionCommand.ts проходит guard с кодом 0. Это модуль редактора из App.tsx, использующий canvas, SVG, document, window и ResizeObserver. Вычисления не выполняются при импорте.",
+      "expected": "Действительный граф запрещает импорт модуля интерфейса с диагностикой цепочки даже без React и JSX. Чистые вычисления/данные остаются разрешёнными.",
+      "repro": "Добавить export { installViewportRasterCache } from './rendering/viewportRasterCache.ts'; запустить node scripts/check-classic-core.mjs; удалить строку и повторить.",
+      "recheck": "Контрольный реэкспорт через локальный модуль из ядра завершается ошибкой с полной цепочкой. Чистый граф и 8 штатных проверок проходят."
+    }
+  ],
+  "branch_rules": {
+    "branch": "main",
+    "protected": false,
+    "required_status_checks": [],
+    "public_branch_rules": [],
+    "admin_protection_response": 401,
+    "scope": "Обязательный шаг workflow Check. Правила защиты GitHub в проверке не менялись."
+  }
+}
