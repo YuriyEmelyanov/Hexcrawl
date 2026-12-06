@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T14:26:09Z",
+      "checked_at": "2026-12-06T14:27:17Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T14:26:54Z",
+      "checked_at": "2026-12-06T14:27:55Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T14:26:54Z",
+  "updated_at": "2026-12-06T14:27:55Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24774,10 +24774,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-091",
+    "task_id": "HX-BL-092",
     "role": "business_analyst",
-    "stage": "reserve_confirmed_route_record",
-    "result_ref": "agent-work/results/20261206T142609Z-business_analyst-HX-BL-091.json"
+    "stage": "reserve_crows_navigation_integration",
+    "result_ref": "agent-work/results/20261206T142718Z-business_analyst-HX-BL-092.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -24832,38 +24832,43 @@
     "next_step": null
   },
   "last_analyst_reserve": {
-    "task_id": "HX-BL-091",
+    "task_id": "HX-BL-092",
     "role": "business_analyst",
-    "stage": "reserve_confirmed_route_record",
+    "stage": "reserve_crows_navigation_integration",
     "launch_started_at": "2026-12-06T13:57:55Z",
-    "completed_at": "2026-12-06T14:26:54Z",
-    "run_id": "20261206T142609Z-business_analyst-HX-BL-091",
+    "completed_at": "2026-12-06T14:27:55Z",
+    "run_id": "20261206T142718Z-business_analyst-HX-BL-092",
     "status": "reserve_draft_created",
     "revision": "R1",
-    "draft_ref": "agent-work/specs/HX-BL-091-reserve-draft.md",
-    "result_ref": "agent-work/results/20261206T142609Z-business_analyst-HX-BL-091.json",
+    "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
+    "result_ref": "agent-work/results/20261206T142718Z-business_analyst-HX-BL-092.json",
     "automation_health": {
       "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
       "start": {
-        "checked_at": "2026-12-06T14:26:09Z",
+        "checked_at": "2026-12-06T14:27:17Z",
         "is_enabled": true
       },
       "end": {
-        "checked_at": "2026-12-06T14:26:54Z",
+        "checked_at": "2026-12-06T14:27:55Z",
         "is_enabled": true
       },
       "restored": false
     },
     "owner_approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
     "depends_on": [
-      "HX-BL-079"
+      "HX-BL-088",
+      "HX-BL-089",
+      "HX-BL-090",
+      "HX-BL-091"
     ],
     "implementation_started": false,
     "open_question_ids": [
-      "ROUTE-Q01",
-      "ROUTE-Q02"
+      "DAY-Q01",
+      "DAY-Q02",
+      "DAY-Q03"
     ],
-    "next_step": "После выпуска HX-BL-079 проверить действующий способ адресовать событие хода и согласовать ROUTE-Q01–Q02."
+    "previous_evidence": "agent-work/specs/HX-BL-080-reserve-draft.md",
+    "next_step": "После зависимостей проверить профильные источники для пересчёта посреди дня и согласовать DAY-Q01–Q03."
   },
   "shared_private_stand_last_observation": {
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
