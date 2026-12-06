@@ -132,6 +132,9 @@ try {
   assert.deepEqual(savedAfter.map.waterPoiByHexKey, savedMap.map.waterPoiByHexKey);
   await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
   assert.equal(await page.locator('.hex-coordinate-toggle').getByText('Coordinates',{exact:true}).count(),1);
+  await download('PNG');
+  const englishLegend = await page.evaluate(() => window.exportedLegend.labels);
+  assert.ok(englishLegend.includes('Lowland deciduous forest') && englishLegend.includes('Shipwreck'));
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
   for (const width of [390, 320]) {
