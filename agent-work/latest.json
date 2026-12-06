@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
+  "next_role": "programmer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T120628Z-programmer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T121028Z-reviewer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Независимо проверить PR №540 6440348. Сверить полностью восстановленный диапазон, реальный пропуск в том же потоке, отсутствие выдачи после истечения и перезапуск; затем перейти к развилкам спецификации.",
+  "next_step": "Исправить HX079-REV-09 в PR №540 6440348: проверять весь диапазон нового курсора, включая пробелы между пришедшими событиями. Подтвердить предупреждение для 1,2,3,5 при потере 4, отсутствие предупреждения при полностью восстановленном диапазоне и сохранение порядка после перезапуска.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T12:06:28Z",
+      "checked_at": "2026-12-06T12:10:27Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T12:10:05Z",
+      "checked_at": "2026-12-06T12:13:07Z",
       "is_enabled": true
     },
     "restored": false
@@ -661,7 +661,7 @@
     "recovery": "Stable generation draw order and corrected destination fixture"
   },
   "review_request": null,
-  "reviewed_sha": "f72eddee080ea2a66961468e515029a15fc4820c",
+  "reviewed_sha": "6440348eaf17a32a63995f60fa3c08a0529bc6a0",
   "current_review_score_assessment_ref": "agent-work/evidence/HX-BL-068/20261205T100044Z-reviewer-HX-BL-068/score-assessment.json",
   "automatic_measurement_rerun_allowed": false,
   "repeat_review_requires": "Final full combined DETAIL1 exact SHA after import/activation/UI and required before/after presentation; no acceptance inherited from separate CLASSIFY1 review.",
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T12:10:04Z",
+  "updated_at": "2026-12-06T12:13:06Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T120628Z-programmer-HX-BL-079-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T121028Z-reviewer-HX-BL-079-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24767,9 +24767,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "programmer",
-    "stage": "warn_only_when_vtt_chat_gap_remains_after_cache_merge",
-    "result_ref": "agent-work/results/20261206T120628Z-programmer-HX-BL-079.json"
+    "role": "reviewer",
+    "stage": "independent_verify_recovered_chat_interval",
+    "result_ref": "agent-work/results/20261206T121028Z-reviewer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
