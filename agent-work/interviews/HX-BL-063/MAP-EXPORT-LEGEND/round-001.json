@@ -1,0 +1,109 @@
+{
+  "task_id": "HX-BL-063",
+  "stage_id": "MAP-EXPORT-LEGEND",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
+  "draft_spec_version": "D1",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-approve-HX063-HX072.json",
+    "agent-work/decisions/owner-decision-2026-11-21-map-export-legend.json"
+  ],
+  "questions": [
+    {
+      "question_id": "LEGEND-Q01",
+      "topic": "Формат",
+      "decision": "Первый файл PNG из обычного редактора или одновременно отдельный векторный формат",
+      "options": [
+        {
+          "id": "A",
+          "user_effect": "PNG из текущего меню"
+        },
+        {
+          "id": "B",
+          "user_effect": "PNG и векторная выгрузка"
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "A использует доступную выгрузку и сохраняет рисунки. B расширяет работы по совместимости."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "LEGEND-Q02",
+      "topic": "Размещение",
+      "decision": "Легенда под картой в одном PNG или отдельным файлом",
+      "options": [
+        {
+          "id": "A",
+          "user_effect": "Дополнительное поле под картой"
+        },
+        {
+          "id": "B",
+          "user_effect": "Отдельный файл легенды"
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "A связывает карту и обозначения при пересылке. B даёт раздельную печать."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "LEGEND-Q03",
+      "topic": "Состав",
+      "decision": "Включить только видимые на карте обозначения или весь каталог",
+      "options": [
+        {
+          "id": "A",
+          "user_effect": "Только реально отображаемые типы"
+        },
+        {
+          "id": "B",
+          "user_effect": "Каталог, включая отсутствующие на карте типы"
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "A даёт компактную легенду с прямым соответствием карте."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "LEGEND-Q04",
+      "topic": "Роли",
+      "decision": "Начать с редактора или одновременно поддержать выгрузку видимой игроку части VTT",
+      "options": [
+        {
+          "id": "A",
+          "user_effect": "Редактор"
+        },
+        {
+          "id": "B",
+          "user_effect": "Редактор и видимая игроку проекция"
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "У B отдельная проверка тумана, видимости объектов и ролей."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "open_question_ids": [
+    "LEGEND-Q01",
+    "LEGEND-Q02",
+    "LEGEND-Q03",
+    "LEGEND-Q04"
+  ],
+  "owner_answers": [],
+  "presented_in_chat_at": null,
+  "ui_proposal_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
+  "status": "prepared",
+  "next_role": "owner",
+  "next_step": "Согласовать формат и размещение легенды, её состав и охват проекции игрока по D1. После ответа собрать чистовую спецификацию и передать на разработку."
+}
