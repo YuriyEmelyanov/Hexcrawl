@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "stage_id": "VTT-CHAT-DICE",
+  "round_id": "round-002",
+  "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
+  "draft_spec_version": "D2",
+  "trigger": "HX079-CLEAR-BOUNDARY and HX079-REV-01",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+    "agent-work/decisions/owner-2026-12-06-HX079-temporary-d1-delivery.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CHAT-CLEAR-Q01",
+      "topic": "Граница «Очистить здесь» при задержке",
+      "requirement_refs": [
+        "CHAT-R03",
+        "CHAT-R04",
+        "CHAT-AC03J",
+        "CHAT-AC03K",
+        "CHAT-AC03L"
+      ],
+      "scenario": "Гость A нажал «Очистить здесь», сервер ещё не обработал запрос, гость B отправляет сообщение. Даже до нажатия могли существовать события, не полученные A.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Отсечь все события до обработки сервером. Сообщение B во время задержки может исчезнуть у A."
+        },
+        {
+          "id": "B",
+          "effect": "Отсечь полученную этим браузером историю. Новое и ранее не доставленное догружается из короткого буфера."
+        }
+      ],
+      "recommendation": {
+        "id": "B",
+        "reason": "Сохраняет предсказуемый локальный результат и сообщения, ещё не виденные пользователем."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "CHAT-RET-Q01",
+      "topic": "Удаление содержимого D1 при полном простое",
+      "requirement_refs": [
+        "CHAT-R04",
+        "CHAT-AC04J",
+        "CHAT-AC04K",
+        "CHAT-AC04L"
+      ],
+      "scenario": "Все участники закрыли чат до истечения окна, новых операций нет. Догрузка недоступна спустя 120 секунд. Текущая таблица может сохранять содержимое до следующей операции.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Фоновое удаление из рабочей таблицы. Для минутного триггера 180 с — цель при штатном запуске, 120 с — граница выдачи. Нужно подтвердить хостинг и охват копий."
+        },
+        {
+          "id": "B",
+          "effect": "Рабочая таблица очищается следующей операцией. При полном простое верхней границы нет. Граница выдачи 120 с."
+        },
+        {
+          "id": "C",
+          "effect": "Если заданный срок должен покрывать копии провайдера, проверить альтернативный носитель и обновить архитектуру временного буфера."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Содержимое не зависит от активности игроков. Отдельно измеряются условия среды и провайдера."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "open_question_ids": [
+    "CHAT-CLEAR-Q01",
+    "CHAT-RET-Q01"
+  ],
+  "new_question_ids": [
+    "CHAT-CLEAR-Q01"
+  ],
+  "status": "draft_not_presented",
+  "next_role": "owner",
+  "next_step": "Согласовать CHAT-CLEAR-Q01 и CHAT-RET-Q01. Для фонового варианта подтвердить механизм в целевой среде, затем актуализировать F1.1 и передать программисту. После исправлений проверить точный пакет на приватном стенде.",
+  "created_at": "2026-12-06T13:19:28Z"
+}
