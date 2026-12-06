@@ -1,0 +1,165 @@
+{
+  "launch_started_at": "2026-12-06T18:58:44Z",
+  "completed_at": "2026-12-06T19:34:46Z",
+  "automation": {
+    "start": {
+      "checked_at": "2026-12-06T18:59:09Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T19:34:19Z",
+      "is_enabled": true
+    }
+  },
+  "stages": [
+    {
+      "task_id": "HX-BL-064",
+      "role": "programmer",
+      "stage": "deploy_accepted_seas_to_private_stand",
+      "status": "private_stand_deployed_verified",
+      "pr": 543,
+      "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+      "result_ref": "agent-work/results/20261206T185944Z-programmer-HX-BL-064.json",
+      "handoff_ref": "agent-work/handoffs/20261206T185944Z-programmer-HX-BL-064-owner.json"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "reviewer",
+      "stage": "recheck_one_mile_png_paths",
+      "status": "changes_required_one_mile_waterfall",
+      "pr": 542,
+      "head_sha": "de8a366c3301df9845fae40f6e853a3cb9b7e3f9",
+      "result_ref": "agent-work/results/20261206T190317Z-reviewer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T190317Z-reviewer-HX-BL-063-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "programmer",
+      "stage": "repair_one_mile_waterfall_legend",
+      "status": "one_mile_waterfall_fixed_ci_pending",
+      "pr": 542,
+      "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+      "result_ref": "agent-work/results/20261206T190657Z-programmer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T190657Z-programmer-HX-BL-063-reviewer.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "verify_chat_last_departure",
+      "status": "changes_required_heartbeat_deadline",
+      "pr": 540,
+      "head_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+      "result_ref": "agent-work/results/20261206T192107Z-reviewer-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261206T192107Z-reviewer-HX-BL-079-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "persist_explicit_chat_heartbeat",
+      "status": "heartbeat_renewal_fixed_ci_running",
+      "pr": 540,
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "result_ref": "agent-work/results/20261206T192524Z-programmer-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261206T192524Z-programmer-HX-BL-079-reviewer.json"
+    },
+    {
+      "task_id": "HX-BL-063",
+      "role": "reviewer",
+      "stage": "verify_one_mile_waterfall_legend",
+      "status": "accepted_scoped_queued_for_private_stand",
+      "pr": 542,
+      "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+      "result_ref": "agent-work/results/20261206T192759Z-reviewer-HX-BL-063.json",
+      "handoff_ref": "agent-work/handoffs/20261206T192759Z-reviewer-HX-BL-063-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-085",
+      "role": "business_analyst",
+      "stage": "refine_hero_card_creation_and_file_transfer",
+      "status": "draft_revised_scope_decisions_pending",
+      "pr": null,
+      "head_sha": null,
+      "result_ref": "agent-work/results/20261206T193128Z-business_analyst-HX-BL-085.json",
+      "handoff_ref": "agent-work/handoffs/20261206T193128Z-business_analyst-HX-BL-085-owner.json"
+    },
+    {
+      "task_id": "HX-BL-090",
+      "role": "business_analyst",
+      "stage": "finalize_vtt_game_time_and_effects",
+      "status": "final_spec_ready_for_implementation",
+      "pr": null,
+      "head_sha": null,
+      "result_ref": "agent-work/results/20261206T193255Z-business_analyst-HX-BL-090.json",
+      "handoff_ref": "agent-work/handoffs/20261206T193255Z-business_analyst-HX-BL-090-programmer.json"
+    }
+  ],
+  "checks": [
+    {
+      "pr": 542,
+      "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+      "run_id": 47689607728,
+      "required": "success"
+    },
+    {
+      "pr": 543,
+      "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+      "run_id": 47683545411,
+      "required": "success"
+    },
+    {
+      "pr": 540,
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "run_id": 47691465939,
+      "jobs": [
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "active_project_claims": [],
+  "stop_reason": "next_role_time_threshold",
+  "next": {
+    "task_id": "HX-BL-090",
+    "role": "programmer",
+    "step": "Реализовать VTT-продвижение игрового времени и сроки эффектов по F1. Начать со сквозного сценария перехода через полночь со скрытым календарём, публичным и скрытым эффектами.",
+    "handoff_ref": "agent-work/handoffs/20261206T193255Z-business_analyst-HX-BL-090-programmer.json",
+    "min_remaining_seconds_exclusive": 1800,
+    "observed_remaining_seconds": 1466,
+    "threshold_checked_at": "2026-12-06T19:34:19Z"
+  },
+  "queued_after": {
+    "pr_543": "Личная приёмка точного SHA на общем приватном стенде v37, затем отдельное решение о выпуске.",
+    "pr_542": "Выкладка принятой сборки на общий приватный стенд после освобождения PR №543.",
+    "pr_540": "Обязательные проверки точного SHA, повторная независимая проверка и доказательство автономной очистки после тихого обрыва на хостинге.",
+    "HX_BL_085": "Персональные права, объём файла и резерв назначений ожидают выбора владельца."
+  },
+  "site_changes": [
+    {
+      "site": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "pr": 543,
+      "version": 37,
+      "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+      "status": "signed_access_verified"
+    }
+  ],
+  "score_changes": [],
+  "public_releases": []
+}
