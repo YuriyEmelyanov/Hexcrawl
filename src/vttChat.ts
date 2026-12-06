@@ -23,7 +23,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
   panel.className = 'vtt-chat';
-  panel.innerHTML = '<summary></summary><ol aria-live="polite"></ol><p role="status"></p><p data-proposal hidden></p>' +
+  panel.innerHTML = '<summary></summary><ol aria-live="polite"></ol><p role="status"></p><p data-chat-proposal-author hidden></p>' +
     '<form data-message><input name="message" maxlength="1000" required><button></button></form>' +
     '<form data-roll><div data-quick></div><input name="formula" maxlength="32" required><button></button></form>' +
     '<form data-profile hidden><input name="name" maxlength="32"><select name="color"></select><button></button></form>' +
@@ -33,7 +33,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   get('summary').textContent = label('Чат', 'Chat');
   const log = get<HTMLOListElement>('ol');
   const status = get('p[role=status]');
-  const proposal = get('[data-proposal]');
+  const proposal = get('[data-chat-proposal-author]');
   const message = get<HTMLFormElement>('[data-message]');
   const roll = get<HTMLFormElement>('[data-roll]');
   const profile = get<HTMLFormElement>('[data-profile]');

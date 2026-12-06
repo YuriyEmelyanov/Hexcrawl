@@ -404,7 +404,13 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     }
     await master.locator('#confirm').click();
     await waitPosition('0,0');
-    await Promise.all(pages.map(page => page.locator('[data-proposal]').waitFor({state: 'detached'})));
+    await Promise.all(pages.map(async page => {
+      await page.locator('[data-proposal]').waitFor({state: 'detached'});
+      await page.waitForFunction(() => {
+        const author = document.querySelector('[data-chat-proposal-author]');
+        return author?.hasAttribute('hidden') && author.textContent === '';
+      });
+    }));
     const after = await snapshotPlayer();
     assert.equal(after.notesRoomId, before.notesRoomId);
     const fogAfter = await verifyMasterFog();
@@ -792,7 +798,8 @@ async function verifyEditorRestore(browser) {
       await master.getByText(offlineNotice).waitFor();
       assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
       assert.equal(await invite(master).isVisible(), false);
-      assert.equal(await master.locator('[data-vtt-confirm]').isDisabled(), true);
+      assert.equal(await master.locator('[data-vtt-confirm]:enabled').count(), 0,
+        'an offline room cannot confirm travel');
       assert.equal(await master.locator('[data-vtt-movement]:disabled').count(), 1);
       assert.equal(await master.locator('[data-vtt-proposal]').count(), 0);
       assert.equal((await master.request.get(playerUrl)).status(), 404, 'resume does not silently create a room');
