@@ -1,0 +1,36 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "programmer",
+  "stage": "implement_confirmed_last_chat_departure",
+  "run_id": "20261206T170329Z-programmer-HX-BL-079",
+  "launch_started_at": "2026-12-06T17:02:29Z",
+  "completed_at": "2026-12-06T17:13:34Z",
+  "head_sha": "5d310e8f5221b49a6c53e6fad815984444b3fd05",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "branch": "agent/hx079-chat-transport",
+  "status": "implementation_saved_awaiting_required_checks",
+  "pr_number": 540,
+  "summary": "Убрана ручная очистка. Подтверждённый уход последней вкладки очищает серверный буфер. Кэш остаётся в браузере. Обработчик очистки истёкшего присутствия проверен на SQLite. Выполнение по расписанию на хостинге пока не подтверждено.",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T170329Z-programmer-HX-BL-079/verification.json",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47677439238",
+  "hosting_release_gate": {
+    "status": "unverified",
+    "requirement": "Observe the hosted scheduled handler or another supported autonomous invocation physically clear expired chat without room requests."
+  },
+  "result_ref": "agent-work/results/20261206T170329Z-programmer-HX-BL-079.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T17:02:45Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T17:13:35Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "reviewer",
+  "next_step": "После обязательных проверок CI независимо проверить PR №540 на 5d310e8f. Для выпуска подтвердить автономный вызов очистки на целевом хостинге без запросов к комнате.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T170329Z-programmer-HX-BL-079-reviewer.json"
+}
