@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T16:22:04Z",
+  "updated_at": "2026-12-06T16:24:25Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2830,11 +2830,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Подготовить спецификацию исправления для смежных морей. Проверить сохранение двух морей, рост из однозначного источника и выбор меньшего ID при равенстве.",
+      "next_step": "Реализовать F1 смежных морей в новом PR от main. Сначала открыть и повторно сохранить два именованных моря, затем проверить прибрежный рост из точки -2,3.",
       "ready_for_development": true,
       "implementation_authorized": true,
-      "release_authorized": true,
-      "updated_at": "2026-12-06T15:56:52.648Z",
+      "release_authorized": false,
+      "updated_at": "2026-12-06T16:24:25Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2920,10 +2920,10 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "business_analyst",
+      "next_role": "programmer",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "published_score_update_completed",
+      "execution_state": "ready_for_development",
       "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
       "draft_spec_version": "D4",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
@@ -2951,14 +2951,14 @@
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
-      "execution_deferred": true,
+      "execution_deferred": false,
       "scope_clarification_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
       "conditional_question_ids": [],
       "map_preview_ref": "agent-work/evidence/HX-BL-064/coastal-sea-D3/map-proposal.png",
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/2026-12-06-owner-HX-BL-064-answers-analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T162247Z-business_analyst-HX-BL-064-programmer.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2975,14 +2975,14 @@
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
       "result_ref": "agent-work/results/2026-12-02-analyst-HX064-coastal-sea-D4.json",
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
-      "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md",
-      "final_spec_version": "F2.1",
-      "publication_authorized": true,
+      "final_spec_ref": "agent-work/specs/HX-BL-064-adjacent-sea-identity-F1.md",
+      "final_spec_version": "ADJACENT-SEA F1",
+      "publication_authorized": false,
       "ui_preview_responsible": "programmer",
-      "branch": "agent/hx064-coastal-growth-f1",
-      "pr": 531,
-      "head_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
-      "last_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
+      "branch": null,
+      "pr": null,
+      "head_sha": null,
+      "last_result_ref": "agent-work/results/20261206T162247Z-business_analyst-HX-BL-064.json",
       "latest_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
       "reviewed_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
       "review_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
@@ -3017,14 +3017,14 @@
       "previous_review_handoff_status": "superseded_by_owner_clarification",
       "release_ready_for_owner_decision": false,
       "github_browser_rerun_required": true,
-      "release_approved": true,
-      "owner_private_acceptance": "awaiting",
+      "release_approved": false,
+      "owner_private_acceptance": "pending_new_package",
       "latest_review_result_ref": "agent-work/results/20261203T194046Z-reviewer-HX064-coastal-delete-bbceb57.json",
       "review_verdict": "accepted_technical",
       "open_findings": [],
       "latest_programmer_result_ref": "agent-work/results/20261203T194046Z-programmer-HX064-coastal-delete.json",
       "technical_acceptance_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
-      "publication_verified": true,
+      "publication_verified": false,
       "publication_approval_ref": "agent-work/decisions/owner-2026-12-04-HX064-approve-PR531-main-production.json",
       "published_at": "2026-12-03T21:28:50.493599+00:00",
       "merge_sha": "33200307dc420073663916f02db59dd684916fb8",
@@ -3033,16 +3033,46 @@
       "score_update_status": "completed",
       "score_update_result_ref": "agent-work/results/20261203T212452Z-reviewer-HX064-PR531-score.json",
       "sea_identity_followup": {
-        "status": "awaiting_owner_scope_decision",
+        "status": "ready_for_development",
         "draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
-        "owner_decision_ref": "agent-work/decisions/owner-2026-12-05-HX064-adjacent-sea-identities.json",
+        "owner_decision_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
         "reproduction_ref": "agent-work/evidence/HX-BL-064/20261205T112733Z-business_analyst-HX-BL-064/ocean-boundary-reproduction.json",
         "handoff_ref": "agent-work/handoffs/20261205T112733Z-business_analyst-HX-BL-064-owner.json",
-        "open_question_ids": [
-          "MARINE-Q12"
-        ],
-        "next_role": "owner",
-        "next_step": "Согласовать объём первого исправления соседних морей: принять два ID на общей воде и сохранять их при росте из однозначного источника. Отдельно решить MARINE-Q12 о старте с гекса на спорной границе."
+        "open_question_ids": [],
+        "next_role": "programmer",
+        "next_step": "Согласовать объём первого исправления соседних морей: принять два ID на общей воде и сохранять их при росте из однозначного источника. Отдельно решить MARINE-Q12 о старте с гекса на спорной границе.",
+        "final_spec_ref": "agent-work/specs/HX-BL-064-adjacent-sea-identity-F1.md"
+      },
+      "followup_interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/adjacent-sea-decisions.json",
+      "prior_coastal_release": {
+        "pr": 531,
+        "branch": "agent/hx064-coastal-growth-f1",
+        "head_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+        "release_sha": "33200307dc420073663916f02db59dd684916fb8",
+        "publication_approval_ref": "agent-work/decisions/owner-2026-12-04-HX064-approve-PR531-main-production.json",
+        "score_update_result_ref": "agent-work/results/20261203T212452Z-reviewer-HX064-PR531-score.json",
+        "release_result_ref": "agent-work/results/20261203T212452Z-programmer-HX064-release-PR531.json",
+        "review_result_ref": "agent-work/results/20261203T194046Z-reviewer-HX064-coastal-delete-bbceb57.json",
+        "private_acceptance_site": {
+          "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+          "source_head_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+          "version_number": 9,
+          "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
+          "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_b3040a7d7ec48191bf97a41191711741",
+          "deployment_id": "appgdep_6b11c74623988191a554732a9e016cc3",
+          "site_source_commit": "4d352d59c8b43d6b87ccff4d779b280aa5c13d52",
+          "archive_hash": "sha256:303163d5a50c8297ba96add344cacb1ff64244878d3fd085552f460b17310bca",
+          "verified_status": "succeeded",
+          "access": "owner-only",
+          "asset_https_verification": {
+            "head": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+            "entry": "/assets/index-Do11fFAD.js",
+            "sha256": "a742e64f68e47455ff6f9bc83c59ef26b02d4701a223cf9b23cbed0231367314",
+            "same_bytes": true
+          },
+          "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json"
+        },
+        "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md"
       }
     },
     {
