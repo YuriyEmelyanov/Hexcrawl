@@ -55,23 +55,23 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T111802Z-reviewer-HX-BL-079.json",
+  "result_path": "agent-work/results/20261206T112255Z-programmer-HX-BL-079.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить HX079-REV-05 в PR №540: сохранять серверный порядок сообщений по sequence в пределах одного потока, в том числе при несовпадении времён Worker, и сохранить исправления черновика/очистки между вкладками. Повторить независимую проверку точного SHA.",
+  "next_step": "Независимо проверить PR №540 aec3061: порядок по sequence при разном времени выдачи, перезагрузка, смена потока и ранее исправленные черновики и очистка между вкладками. Сверить CI и передать оставшуюся развилку очистки аналитику при успешной проверке.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
   "branch_name": "agent/hx078-vtt-f31",
   "pr": 540,
-  "head_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+  "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
   "tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
-  "checks_status": "success",
-  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47642292273",
+  "checks_status": "in_progress",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47643684901",
   "review_verdict": "changes_requested",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
@@ -152,18 +152,18 @@
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
   "next_task_id": "HX-BL-070",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
-  "last_completed_stage": "independent_review_cross_tab_draft_and_history",
+  "last_completed_stage": "preserve_chat_relay_sequence_across_tab_polling",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T11:18:01Z",
+      "checked_at": "2026-12-06T11:22:54Z",
       "is_enabled": true,
       "status": "checked"
     },
     "end": {
-      "checked_at": "2026-12-06T11:22:21Z",
+      "checked_at": "2026-12-06T11:25:59Z",
       "is_enabled": true,
       "status": "checked"
     },
@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T11:22:20Z",
+  "updated_at": "2026-12-06T11:25:58Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1006,7 +1006,7 @@
     "failed": 0,
     "skipped": 0
   },
-  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T111802Z-reviewer-HX-BL-079/independent-review.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T112255Z-programmer-HX-BL-079/relay-order-regression.json",
   "static_diagnosis_handoff": {
     "status": "coordinated_nextstage_proposed",
     "result_ref": "agent-work/results/2026-10-27-developer-HX-BL-003-static-diagnosis.json",
@@ -1383,7 +1383,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T111802Z-reviewer-HX-BL-079-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T112255Z-programmer-HX-BL-079-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -15642,7 +15642,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "head_tree_sha": "0e64984c0957e1feff3817800c27cb255d799894",
+  "head_tree_sha": "3152d57173cdf4f2f009aa14a29758f1ab6d7ee0",
   "latest_independent_run": "2026-11-21-manual-HX-BL-058-final",
   "latest_HX_BL_063_intake": {
     "task_id": "HX-BL-063",
@@ -24769,9 +24769,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-079",
-    "role": "reviewer",
-    "stage": "independent_review_cross_tab_draft_and_history",
-    "result_ref": "agent-work/results/20261206T111802Z-reviewer-HX-BL-079.json"
+    "role": "programmer",
+    "stage": "preserve_chat_relay_sequence_across_tab_polling",
+    "result_ref": "agent-work/results/20261206T112255Z-programmer-HX-BL-079.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
