@@ -1,0 +1,32 @@
+{
+  "task_id": "HX-BL-085",
+  "source_main_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "proof_of_baseline": {
+    "shared_guest_authority": "scripts/vtt-sites/worker.mjs lines 57–75; x-preview-room and player_path identify room, not an individual player.",
+    "master_separate": "worker.mjs key access, vtt_rooms primary master key and revision",
+    "map_restore": "scripts/vtt-preview/room-model.mjs reopenedRoom and guest roomView",
+    "model_absent": "No hero-card storage or authority found on this exact baseline; PR 540 still pending and not a dependency."
+  },
+  "preview_commit_sha": "a9cdb3027629376859bc838a64b3280ff1f91965",
+  "preview_path": "agent-work/previews/HX-BL-085-hero-cards-D1/index.html",
+  "map_sources": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/master-restore-desktop.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/956049f/guest-notes-desktop.jpg"
+  ],
+  "screens": [
+    {
+      "width": 1150,
+      "height": 686,
+      "role": "master",
+      "asset": "agent-work/previews/HX-BL-085-hero-cards-D1/master.webp"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "role": "player",
+      "asset": "agent-work/previews/HX-BL-085-hero-cards-D1/player-mobile.webp"
+    }
+  ],
+  "ui_preview_shown_in_current_chat": true,
+  "verified": "Chromium 158: desktop mock creates and assigns a card. Mobile player renders only her example card and panel collapses. Presentation behavior only; application data/permissions are future work."
+}
