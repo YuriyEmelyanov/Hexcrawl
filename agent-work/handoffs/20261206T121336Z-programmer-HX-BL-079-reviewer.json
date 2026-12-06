@@ -1,0 +1,55 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "programmer",
+  "stage": "verify_entire_vtt_relay_sequence_interval",
+  "run_id": "20261206T121336Z-programmer-HX-BL-079",
+  "launch_started_at": "2026-12-06T11:57:15Z",
+  "completed_at": "2026-12-06T12:16:41Z",
+  "head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "branch": "agent/hx079-chat-transport",
+  "result_ref": "agent-work/results/20261206T121336Z-programmer-HX-BL-079.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T12:13:36Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T12:16:42Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "status": "implementation_complete",
+  "pr": 540,
+  "head_tree_sha": "f5530c02089d14dde471e1587ab83abd672011c6",
+  "previous_head_sha": "6440348eaf17a32a63995f60fa3c08a0529bc6a0",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T121336Z-programmer-HX-BL-079/whole-relay-interval.json",
+  "checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648216428",
+    "status": "in_progress",
+    "local_npm_check": "started",
+    "typescript": "passed",
+    "transport": "4 passed",
+    "compiled_sites_build": "passed",
+    "classic_browser": "local Chromium renderer crashed, hosted run requested; focused real browser scenarios completed"
+  },
+  "open_findings": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №540 4399fa1: проверка всего диапазона, частичное восстановление с внутренним пропуском, полное восстановление и настоящий перезапуск. Сверить CI и снять точечные замечания при подтверждении.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T121336Z-programmer-HX-BL-079-reviewer.json",
+  "from": "programmer",
+  "to": "reviewer",
+  "tested": [
+    "Actual Sites Worker with 5ms controlled skew and [3,5] responses after both :1 and :2. Both tabs report genuine absent :4, with true and false relay gap flags.",
+    "Actual same stream fully restored suppresses alert including when relay returns no events; true loss and changed generation keep alert.",
+    "Four transport tests passed. Local Chromium whole Classic sequence had a renderer crash; hosted suite pending."
+  ]
+}
