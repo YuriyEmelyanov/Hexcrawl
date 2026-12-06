@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T10:25:34Z",
+  "updated_at": "2026-12-06T10:26:44Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7242,18 +7242,18 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-06T10:25:34Z",
+      "updated_at": "2026-12-06T10:26:44Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
-      "next_role": "business_analyst",
-      "next_step": "Зафиксировать границу хранения чата в тишине: 120 секунд действуют для выдачи каждого события; физическая очистка срабатывает на следующем запросе чата. Сверить доступный таймер в текущем окружении без новой автоматизации. Если такого механизма нет, описать решение владельца о гарантированном удалении либо принятии очистки по обращению. Приватная приёмка и выпуск требуют отдельного этапа.",
-      "next_handoff_ref": "agent-work/handoffs/20261206T102233Z-reviewer-HX-BL-079-business_analyst.json",
+      "next_role": "owner",
+      "next_step": "Решение CHAT-RET-Q01 о сроке физической очистки в тихой комнате. После решения проверить точный Check PR №540, затем подготовить пакет на приватном стенде для приёмки. При выборе гарантированного удаления сначала подтвердить работающий таймер и повторить тест без обращений к чату.",
+      "next_handoff_ref": "agent-work/handoffs/20261206T102556Z-business_analyst-HX-BL-079-owner.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-D1.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261206T102233Z-reviewer-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261206T102556Z-business_analyst-HX-BL-079.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
@@ -7264,7 +7264,7 @@
       "draft_spec_version": "D1.1",
       "final_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
       "final_spec_version": "F1.1",
-      "execution_blocker": null,
+      "execution_blocker": "idle_physical_cleanup_policy_unconfirmed",
       "latest_analyst_reserve": {
         "status": "reserve_draft_updated",
         "updated_at": "2026-12-05T11:31:27Z",
@@ -7276,7 +7276,7 @@
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
       "latest_result_ref": "agent-work/results/20261204T234023Z-business_analyst-HX-BL-079.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "idle_retention_contract_pending",
+      "execution_state": "awaiting_owner_idle_retention_decision",
       "pr": 540,
       "head_sha": "0e43ab08e337ce769d9b0634ebf114902eb7d7fc",
       "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
@@ -7289,7 +7289,9 @@
       "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T101209Z-reviewer-HX-BL-079/score-assessment.json",
       "review_findings": [
         "HX079-REV-01 idle-room wall-clock physical cleanup"
-      ]
+      ],
+      "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
+      "idle_retention_question_id": "CHAT-RET-Q01"
     },
     {
       "task_id": "HX-BL-080",
