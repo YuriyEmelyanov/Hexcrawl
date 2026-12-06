@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T20:36:17Z",
+  "updated_at": "2026-12-06T21:22:23Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8099,21 +8099,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T20:36:17Z",
+      "updated_at": "2026-12-06T21:22:23Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "programmer",
-      "next_step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
+      "next_role": "reviewer",
+      "next_step": "Независимо перепроверить PR №544 на точном SHA 0fd5dfc8. Подтвердить отсутствие случайного запуска часов, возврат скрытых часов, отклонение неверных минут и сохранение корректного значения на ПК и телефоне.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
-      "execution_state": "changes_required",
+      "last_result_ref": "agent-work/results/20261206T210220Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T210220Z-programmer-HX-BL-090-reviewer.json",
+      "execution_state": "awaiting_independent_review",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8127,9 +8127,9 @@
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
-      "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+      "head_sha": "0fd5dfc8d392b8b5e0059dcce9f2681f2d408f89",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-      "review_status": "changes_required",
+      "review_status": "pending",
       "reviewed_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
       "review_findings": [
         {
