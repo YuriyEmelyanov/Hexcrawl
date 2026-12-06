@@ -1,0 +1,55 @@
+{
+  "task_id": "HX-BL-072",
+  "role": "programmer",
+  "stage": "implement_classic_core_dependency_check",
+  "run_id": "20261206T125925Z-programmer-HX-BL-072",
+  "launch_started_at": "2026-12-06T12:58:30Z",
+  "completed_at": "2026-12-06T13:05:52Z",
+  "head_sha": "b47cee59a3e65ef786fe794aa47a1e907b0a20ec",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "branch": "agent/hx072-core-dependency-check",
+  "result_ref": "agent-work/results/20261206T125925Z-programmer-HX-BL-072.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T12:59:03Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T13:05:54Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "status": "implementation_complete",
+  "pr": 541,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/541",
+  "head_tree_sha": "745bd7f046632c24aa4b20fac2c9fee01352f132",
+  "source_branch": "agent/hx072-core-dependency-check",
+  "spec_ref": "agent-work/specs/HX-BL-072-core-dependency-check-F1.md",
+  "spec_version": "F1",
+  "evidence_ref": "agent-work/evidence/HX-BL-072/20261206T125925Z-programmer-HX-BL-072/classic-core-check.json",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47652830754",
+  "check_status": "in_progress",
+  "release_authorized": false,
+  "private_stand_updated": false,
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №541 b47cee5 по F1. Подтвердить граф, запреты, холодный запуск Node 24, сравнение карты и RNG, результат обязательного шага GitHub Check.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T125925Z-programmer-HX-BL-072-reviewer.json",
+  "from": "programmer",
+  "to": "reviewer",
+  "files": [
+    ".github/workflows/check.yml",
+    "scripts/check-classic-core.mjs",
+    "src/App.tsx",
+    "src/regionConstruction.ts",
+    "test/classicRegionCommand.test.mjs",
+    "test/classicRegionStandalone.test.mjs"
+  ],
+  "required_acceptance": [
+    "CORE04-AC01 real Classic and coast parity, occupied hex and note protection",
+    "CORE04-AC02 negative graph examples, restore",
+    "CORE04-AC03 no DOM in standalone test",
+    "CORE04-AC04 named workflow step and exact head/base"
+  ]
+}
