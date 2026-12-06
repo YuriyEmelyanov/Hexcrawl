@@ -1,5 +1,5 @@
 import {knaveContentFixture} from './helpers/knave-fixture.mjs';
-import {seaFixture} from './helpers/sea-fixture.mjs';
+import {adjacentSeaGrowthFixture,seaFixture} from './helpers/sea-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1064,6 +1064,53 @@ for(const mode of ['classic','mythic'])test(`SEA App named split/merge is one ex
  a.changeWaterDraft(a.waterDraft,{options:{seaMergeKeep:{'-3,2':12}},preview:true});a=h.render();assert.equal(a.finishWaterDraft(a.waterDraft,true),false,'choosing an heir is not consent to name loss');assert.deepEqual(stable(h.render()),named);
  a=h.render();const losses=a.waterPreview.plan.losses;assert.ok(losses.some(l=>l.id==='editorName:sea:7'));a.changeWaterDraft(a.waterDraft,{options:{seaMergeKeep:{'-3,2':12},acceptedLosses:losses.map(l=>l.id)},preview:true});
  assert.equal(h.render().finishWaterDraft(h.render().waterDraft,true),true);const joined=stable(h.render());assert.deepEqual(joined.map.editorNames,{'sea:12':merge.map.editorNames['sea:12']});assert.equal(joined.map.seas.length,1);assert.equal(joined.map.seas[0].id,12);assert.equal(joined.map.nextSeaId,20);assert.equal(h.render().undoHistory.length,count+1);assert.deepEqual(joined.generation,named.generation);assertUndoRedo(h,named,joined);
+});
+
+test('SEA-ADJ coastal turns preserve adjacent named seas, choose by sides and round-trip', async () => {
+  const source = adjacentSeaGrowthFixture();
+  const h = await waterSetup(source);
+  const anchor = {q:-2, r:3};
+  for (const expected of [7, 12]) {
+    const fixture = structuredClone(source);
+    if (expected === 12) {
+      fixture.map.seas[1].hexKeys.push('-1,3');
+      fixture.map.terrainByHexKey['-1,3'] = {terrainOverride:'sea'};
+      fixture.map.seas.reverse();
+    }
+    await load(h, fixture);
+    h.render().setGenSizeCategory('locality');
+    const before = stable(h.render());
+    h.render().growCoastalSea(anchor);
+    const after = stable(h.render());
+    assert.deepEqual(after.map.terrainByHexKey['-2,3'], {terrainOverride:'sea'});
+    assert.deepEqual(after.map.seas.map(sea => sea.id), [7, 12]);
+    assert.equal(after.map.seas.find(sea => sea.hexKeys.includes('-2,3')).id, expected);
+    assert.deepEqual(after.map.editorNames, before.map.editorNames);
+    assert.equal(after.map.nextSeaId, before.map.nextSeaId);
+    assert.equal(after.map.seas.find(sea => sea.id !== expected).hexKeys.length,
+      before.map.seas.find(sea => sea.id !== expected).hexKeys.length);
+    for (const {id, hexKeys} of before.map.seas) {
+      assert.ok(hexKeys.every(key => after.map.seas.find(sea => sea.id === id).hexKeys.includes(key)));
+    }
+    assertUndoRedo(h, before, after);
+    if (expected === 7) {
+      const confirmations = [];
+      h.setWindow({confirm: message => {confirmations.push(message); return false;}});
+      h.render().regenerateLastRegion();
+      const regenerated = stable(h.render());
+      assert.notDeepEqual(regenerated.generation, after.generation);
+      assert.equal(regenerated.map.seas.find(sea => sea.hexKeys.includes('-2,3')).id, 7);
+      assert.deepEqual(regenerated.map.editorNames, before.map.editorNames);
+      h.render().deleteLastRegion();
+      const deleted = stable(h.render());
+      assert.deepEqual(deleted.map.seas, before.map.seas);
+      assert.deepEqual(deleted.map.editorNames, before.map.editorNames);
+      assert.deepEqual(confirmations, []);
+      assertUndoRedo(h, regenerated, deleted);
+    }
+    await load(h, after);
+    assert.deepEqual(stable(h.render()), after);
+  }
 });
 
 test('SEA real continuation and checkpoint restore retain identity and require explicit named-water warning',async()=>{
