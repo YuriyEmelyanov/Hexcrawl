@@ -1,0 +1,185 @@
+type ChatProfile = {role:string; number?:number; name?:string; color?:string};
+type Point = {q:number; r:number};
+type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
+type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
+  count?:number; sides?:number|'F'; faces?:number[]; modifier?:number; total?:number; steps?:Step[]};
+type ChatCache = {cursor?:string; events:ChatEvent[]; draft?:string};
+const colors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
+
+export async function chatClientIdentity(scope: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope));
+  const key = 'hexcrawl-chat:' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+  let client: string = crypto.randomUUID();
+  try {
+    client = localStorage.getItem(key + ':client') || client;
+    localStorage.setItem(key + ':client', client);
+  } catch { /* The current tab can still use its identity. */ }
+  return {key, client};
+}
+
+export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>, scope: string,
+  language: 'ru'|'en', master: boolean, clientOverride?: string) {
+  const ru = language === 'ru';
+  const label = (r:string,e:string) => ru?r:e;
+  const panel = document.createElement('details');
+  panel.className = 'vtt-chat';
+  panel.innerHTML = '<summary></summary><ol aria-live="polite"></ol><p role="status"></p><p data-proposal hidden></p>' +
+    '<form data-message><input name="message" maxlength="1000" required><button></button></form>' +
+    '<form data-roll><div data-quick></div><input name="formula" maxlength="32" required><button></button></form>' +
+    '<form data-profile hidden><input name="name" maxlength="32"><select name="color"></select><button></button></form>' +
+    '<button type="button" data-clear></button>';
+  host.append(panel);
+  const get = <T extends HTMLElement>(selector:string) => panel.querySelector<T>(selector)!;
+  get('summary').textContent = label('Чат', 'Chat');
+  const log = get<HTMLOListElement>('ol');
+  const status = get('p[role=status]');
+  const proposal = get('[data-proposal]');
+  const message = get<HTMLFormElement>('[data-message]');
+  const roll = get<HTMLFormElement>('[data-roll]');
+  const profile = get<HTMLFormElement>('[data-profile]');
+  const input = get<HTMLInputElement>('[name=message]');
+  const formula = get<HTMLInputElement>('[name=formula]');
+  const name = get<HTMLInputElement>('[name=name]');
+  const color = get<HTMLSelectElement>('[name=color]');
+  const clear = get<HTMLButtonElement>('[data-clear]');
+  input.setAttribute('aria-label', label('Сообщение','Message'));
+  formula.setAttribute('aria-label', label('Формула броска','Dice formula'));
+  name.setAttribute('aria-label',label('Имя игрока','Player name'));
+  color.setAttribute('aria-label',label('Цвет игрока','Player color'));
+  const colorNames = [['Голубой','Blue'],['Золотой','Gold'],['Зелёный','Green'],['Розовый','Pink'],['Сиреневый','Purple'],['Коралловый','Coral']];
+  colors.forEach((value,i) => color.add(new Option(label(colorNames[i][0],colorNames[i][1]),value)));
+  get('[data-message] button').textContent = label('Отправить','Send');
+  get('[data-roll] button').textContent = label('Бросить','Roll');
+  get('[data-profile] button').textContent = label('Сохранить имя и цвет','Save name and color');
+  clear.textContent = label('Очистить здесь','Clear on this device');
+  const abort = new AbortController();
+  let active = true;
+  let connected = false;
+  let busy = false;
+  let storageFailed = false;
+  let notice = '';
+  let gap = false;
+  let timer: ReturnType<typeof setTimeout>;
+  let cache: ChatCache = {events:[]};
+  let key = '';
+  let client = '';
+  let signedProfile: ChatProfile | undefined;
+  const url = new URL('/chat', origin);
+  const request = (target: URL, payload?: object) => fetch(target, {
+    headers:{...headers, 'x-vtt-chat-client':client, ...(payload && {'content-type':'application/json'})},
+    ...(payload && {method:'POST', body:JSON.stringify(payload)}), signal:abort.signal, cache:'no-store'
+  });
+  const actor = (who: ChatProfile | undefined, role?: string) =>
+    who?.name || (role === 'system' ? label('Отряд','Party') : (who?.role ?? role) === 'master'
+      ? label('Ведущий','GM') : label('Игрок','Player') + (who?.number ? ' ' + who.number : ''));
+  function save() {
+    try { localStorage.setItem(key,JSON.stringify(cache)); } catch { storageFailed = true; }
+  }
+  function statusUpdate() {
+    for (const button of panel.querySelectorAll<HTMLButtonElement>('form button')) button.disabled = !connected || busy;
+    status.textContent = [busy ? label('Отправка…','Sending…') : notice || (!connected ? label('Чат недоступен','Chat unavailable') : ''),
+      gap ? label('Часть событий пропущена','Some events were missed') : '',
+      storageFailed ? label('История доступна только в этой вкладке','History is available only in this tab') : ''].filter(Boolean).join(' · ');
+  }
+  function stepText(step: Step) {
+    const dirs = ru ? ['В','СВ','СЗ','З','ЮЗ','ЮВ'] : ['E','NE','NW','W','SW','SE'];
+    const crossing: Record<string,string> = {bridge:label('мост','bridge'), ford:label('брод','ford'), ferry:label('переправа','ferry')};
+    return `(${step.from.q}, ${step.from.r}) → (${step.to.q}, ${step.to.r}) ${dirs[step.direction]}` +
+      [step.road === 'road' ? label('по дороге','by road') : step.road === 'trail' ? label('по тропе','by trail') : '',
+        step.river ? label('через реку','across a river') : '',step.crossing ? crossing[step.crossing] : '']
+        .filter(Boolean).map(part=>' · '+part).join('');
+  }
+  function render() {
+    const rows = cache.events.map(event => {
+      const row = document.createElement('li');
+      const author = document.createElement('strong');
+      author.textContent = actor(event.author,event.role);
+      if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
+      const faces = event.faces?.map(value=>event.sides === 'F' ? ['−','0','+'][value+1] : value).join(', ');
+      const mod = event.modifier ? (event.modifier > 0 ? '+' : '') + event.modifier : '';
+      const details = event.kind === 'roll' ? `${event.count}d${event.sides}${mod}: ${faces} = ${event.total}`
+        : event.kind === 'movement' ? event.steps?.map(stepText).join(' / ') ?? '' : event.text ?? '';
+      row.append(author, ': ' + details);
+      return row;
+    });
+    log.replaceChildren(...rows);
+    log.scrollTop = log.scrollHeight;
+  }
+  async function poll() {
+    if (!active) return;
+    try {
+      const target = new URL(url);
+      if (cache.cursor) target.searchParams.set('after',cache.cursor);
+      const response = await request(target);
+      if (!response.ok) throw Error();
+      const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile; proposalAuthor?:ChatProfile};
+      if (!active) return;
+      connected = true;
+      gap ||= next.gap;
+      if (cache.cursor !== next.cursor) {
+        cache.cursor = next.cursor;
+        cache.events = [...cache.events,...next.events].slice(-150);
+        save();
+        if (next.events.length) render();
+      }
+      if (!master && next.profile) {
+        profile.hidden = false;
+        if (!signedProfile) {
+          name.value = next.profile.name ?? '';
+          name.placeholder = actor(next.profile);
+          color.value = next.profile.color ?? colors[0];
+        }
+        signedProfile = next.profile;
+      }
+      proposal.hidden = !next.proposalAuthor;
+      proposal.textContent = next.proposalAuthor ? label('Маршрут предложил: ','Route proposed by: ') + actor(next.proposalAuthor) : '';
+      proposal.style.color = next.proposalAuthor?.color ?? '';
+    } catch { connected = false; }
+    if (!active) return;
+    statusUpdate();
+    timer = setTimeout(poll, 800);
+  }
+  async function send(payload: object, accepted?: () => void) {
+    if (!connected || busy) return;
+    busy = true;
+    notice = '';
+    statusUpdate();
+    try {
+      const response = await request(url,payload);
+      if (response.ok) accepted?.();
+      else notice = response.status === 400 ? label('Проверьте введённое значение','Check the entered value')
+        : label('Действие не подтверждено','Action not confirmed');
+    } catch {
+      notice = label('Результат неизвестен. Проверьте ленту.','Result unknown. Check the feed.');
+    } finally { busy = false; statusUpdate(); }
+  }
+  function submit(form: HTMLFormElement, action: () => void) {
+    form.addEventListener('submit',event=>{event.preventDefault();action();});
+  }
+  input.addEventListener('input',()=>{cache.draft = input.value; if (key) save();});
+  submit(message,()=>void send({kind:'message',text:input.value},()=>{input.value='';cache.draft='';save();}));
+  submit(roll,()=>void send({kind:'roll',formula:formula.value}));
+  submit(profile,()=>void send({kind:'profile',name:name.value,color:color.value}));
+  for (const value of ['1d6','1d20','4dF']) {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = value.replace(/^1/,'');
+    button.onclick = () => void send({kind:'roll',formula:value});
+    get('[data-quick]').append(button);
+  }
+  clear.onclick = () => {cache.events=[]; save(); render();};
+  statusUpdate();
+  void chatClientIdentity(scope).then(identity=>{
+    if (!active) return;
+    key = identity.key; client = clientOverride ?? identity.client;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const stored = JSON.parse(raw);
+        if (Array.isArray(stored.events)) cache = stored;
+      }
+    } catch { storageFailed = true; }
+    input.value = cache.draft ?? '';
+    render();
+    void poll();
+  }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
+  return () => {active=false; abort.abort(); clearTimeout(timer); panel.remove();};
+}

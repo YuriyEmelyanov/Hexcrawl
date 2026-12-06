@@ -1,3 +1,4 @@
+import {mountVttChat} from './vttChat';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {
@@ -16051,6 +16052,12 @@ export function App() {
     if (!vttSelection.length) return;
     if (await sendVttAction('set-object-visibility', {visibility, targets: vttSelection})) clearVttSelection();
   };
+  const vttChatHost = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!vttPlay || vttAsPlayer || !vttKey || !vttPreview || !vttChatHost.current) return;
+    if (!['localhost', '127.0.0.1'].includes(new URL(vttPreview.url).hostname)) return;
+    return mountVttChat(vttChatHost.current, vttPreview.url, {authorization:'Bearer '+vttKey}, vttKey, language, true);
+  }, [vttPlay, vttAsPlayer, vttKey, language]);
   const vttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
@@ -17116,6 +17123,7 @@ export function App() {
                 language={language} disabled={weatherBusy}
                 edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
           </div>}
+          {vttPlay && !vttAsPlayer && <div ref={vttChatHost} className="vtt-chat-host"/>}
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
               {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {

@@ -3,6 +3,8 @@ import {randomInt, randomUUID} from 'node:crypto';
 const standardDice = new Set([4, 6, 8, 10, 12, 20, 100]);
 const ttl = 120_000;
 const capacity = 100;
+export const chatColors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
+const playerToken = /^[a-f0-9-]{36}$/i;
 
 export function parseChatDice(formula) {
   if (typeof formula !== 'string' || formula.length > 32) return null;
@@ -17,6 +19,27 @@ export function parseChatDice(formula) {
 /** One in-memory coordinator. Use only in an environment that routes a room to the same instance. */
 export function createChatRelay({now = Date.now, random = randomInt, epoch = randomUUID()} = {}) {
   const buffers = new Map();
+  function bufferFor(room) {
+    if (!buffers.has(room)) buffers.set(room, {generation:randomUUID(), sequence:0, events:[], guests:new Map()});
+    return buffers.get(room);
+  }
+
+  function profile(room, role, token, update) {
+    if (role === 'master') return update ? null : {role};
+    if (!playerToken.test(token ?? '')) return null;
+    const guests = bufferFor(room).guests;
+    if (!guests.has(token)) {
+      if (guests.size >= 100) return null;
+      const number = guests.size + 1;
+      guests.set(token, {role, number, name:'', color:chatColors[(number - 1) % chatColors.length]});
+    }
+    const current = guests.get(token);
+    if (!update) return current;
+    if (typeof update.name !== 'string' || update.name.trim().length > 32 || !chatColors.includes(update.color)) return null;
+    const next = {...current, name:update.name.trim(), color:update.color};
+    guests.set(token, next);
+    return next;
+  }
 
   function sweep() {
     const cutoff = now() - ttl;
@@ -25,7 +48,7 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
     }
   }
 
-  function view(room, cursor) {
+  function view(room, cursor, role = 'master') {
     sweep();
     const buffer = buffers.get(room);
     const latest = buffer?.sequence ?? 0;
@@ -40,10 +63,18 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
     }
     const events = buffer?.events ?? [];
     const first = events[0]?.sequence ?? latest + 1;
-    return {cursor:token, events:events.filter(event => event.sequence > seen), gap:seen < first - 1};
+    return {cursor:token, events:events.filter(event => event.sequence > seen).map(({guest, ...event}) => role === 'player' && guest ? {...event, steps:guest} : event), gap:seen < first - 1};
   }
 
-  function accept(room, role, input) {
+  function append(room, event) {
+    const buffer = bufferFor(room);
+    const entry = {...event, at:now(), sequence:++buffer.sequence};
+    buffer.events.push(entry);
+    if (buffer.events.length > capacity) buffer.events.shift();
+    return entry;
+  }
+
+  function accept(room, role, input, author) {
     sweep();
     if (!input || typeof input !== 'object') return null;
     let payload;
@@ -59,15 +90,12 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
       const total = faces.reduce((sum, face) => sum + face, dice.modifier);
       payload = {kind:'roll', ...dice, faces, total};
     } else return null;
-    const buffer = buffers.get(room) ?? {generation:randomUUID(), sequence:0, events:[]};
-    const event = {...payload, role, at:now(), sequence:++buffer.sequence};
-    buffer.events.push(event);
-    if (buffer.events.length > capacity) buffer.events.shift();
-    buffers.set(room, buffer);
-    return event;
+    return append(room, {...payload, role, ...(author && {author})});
   }
+
+  const movement = (room, steps, guest) => append(room, {kind:'movement', role:'system', steps, guest});
 
   const cleanup = setInterval(sweep, 1000);
   cleanup.unref?.();
-  return {view, accept, dispose() { clearInterval(cleanup); buffers.clear(); }};
+  return {view, accept, profile, movement, dispose() { clearInterval(cleanup); buffers.clear(); }};
 }

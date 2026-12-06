@@ -620,3 +620,17 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-widget-settings-row > legend { padding:0; margin:0 0 .15rem; font-size:.85rem; }
 .vtt-widget-settings-row > label { display:inline-flex; gap:.25rem; align-items:center; margin:0 .5rem .15rem 0; }
 .vtt-widget-settings-row > select { max-width:100%; padding:.22rem .35rem; }
+
+.vtt-chat-host { position:absolute; right:1rem; bottom:4.15rem; z-index:12; max-width:calc(100% - 2rem); }
+.vtt-chat { color:#eef4ff; background:#142036ee; border:1px solid #375386; border-radius:.55rem; padding:.45rem; }
+.vtt-chat > summary { cursor:pointer; font-weight:600; }
+.vtt-chat[open] { width:min(21rem, calc(100vw - 3rem)); }
+.vtt-chat > ol { padding:0; list-style:none; max-height:min(28vh, 12rem); overflow:auto; overflow-wrap:anywhere; }
+.vtt-chat form { display:flex; flex-wrap:wrap; gap:.3rem; margin:.35rem 0; }
+.vtt-chat form[hidden] { display:none; }
+.vtt-chat input { flex:1; min-width:7rem; }
+.vtt-chat [data-quick] { display:flex; flex-basis:100%; gap:.3rem; }
+.vtt-chat button { padding:.28rem .42rem; }
+.vtt-chat p { font-size:.8rem; margin:.25rem 0; }
+.vtt-chat p:empty { display:none; }
+@media (max-width:900px) { .vtt-chat-host { position:relative; order:2; align-self:end; inset:auto; margin:.35rem .75rem; } }
