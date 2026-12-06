@@ -181,6 +181,23 @@ try {
   await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   if (process.env.POI_QA_SCREENSHOT) await page.locator('.controls--display').screenshot({ path: process.env.POI_QA_SCREENSHOT });
+  const riverMap = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url)));
+  const fineMap = page.locator('[data-fine-world]');
+  const waterfall = fineMap.locator('image[href="/waterfall-color.svg"]');
+  for (const state of ['on','off']) {
+    riverMap.map.riverFeatures.waterfalls = [{vertexKey:'-169.741,-182',state}];
+    await page.locator('input[type=file]').setInputFiles({name:'waterfall-map.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(riverMap))});
+    await page.waitForFunction(() => !document.querySelector('.controls--transfer > button').disabled);
+    if (await page.locator('[data-fine-step]').inputValue() !== '1') {
+      await page.locator('[data-fine-step]').selectOption('1');
+    }
+    await fineMap.waitFor();
+    await waterfall.waitFor({state:state==='on'?'attached':'detached'});
+    await download('PNG');
+    const rows = await page.evaluate(() => window.exportedLegend.labels.filter(label => label === 'Waterfall'));
+    assert.deepEqual(rows,state==='on'?['Waterfall']:[],'export includes a waterfall entry only while its artwork is drawn');
+  }
   assert.deepEqual(errors, []);
   console.log('POI display passed: 39 SVGs, one SVG presentation, old save, upright rotation, PNG pixels, JSON preservation, RU/EN, 320/390px controls.');
 } finally {

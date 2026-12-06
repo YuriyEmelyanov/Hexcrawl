@@ -93,8 +93,8 @@ export function RefinedGeographyArtwork(p:Props){
   {refinement.riverPlan.rapids.map(m=>{const path=pathByRef.get(pair(m.riverId,m.sourceEdgeKey));
     const arc=path?refinementPolylineArc(path.points,.5):m;
     const q=point(arc.point),dx=-arc.tangent.y*.8,dy=arc.tangent.x*.8;return <line key={m.sourceRef} x1={q.x-dx} y1={q.y-dy} x2={q.x+dx} y2={q.y+dy} className="river-rapid-mark" style={{strokeWidth:.2}}/>;})}
-  {p.waterfalls.filter(w=>![...retainedWaterfalls].some(key=>w.key===`river-waterfall-${key}`)).map(w=><image key={w.key} transform={p.rotated?`rotate(-90 ${w.x} ${w.y})`:undefined} href="/waterfall-color.svg" x={w.x-1.3} y={w.y-1.3} width={2.6} height={2.6}/>)}
-  {refinement.riverPlan.waterfalls.map(w=>{const q=point(w.point);return <image key={w.sourceRef} transform={p.rotated?`rotate(-90 ${q.x} ${q.y})`:undefined} href="/waterfall-color.svg" x={q.x-1.3} y={q.y-1.3} width={2.6} height={2.6}/>;})}
+  {p.waterfalls.filter(w=>![...retainedWaterfalls].some(key=>w.key===`river-waterfall-${key}`)).map(w=><image key={w.key} className="river-waterfall" transform={p.rotated?`rotate(-90 ${w.x} ${w.y})`:undefined} href="/waterfall-color.svg" x={w.x-1.3} y={w.y-1.3} width={2.6} height={2.6}/>)}
+  {refinement.riverPlan.waterfalls.map(w=>{const q=point(w.point);return <image key={w.sourceRef} className="river-waterfall" transform={p.rotated?`rotate(-90 ${q.x} ${q.y})`:undefined} href="/waterfall-color.svg" x={q.x-1.3} y={q.y-1.3} width={2.6} height={2.6}/>;})}
   </g>
  </g>;
 }
