@@ -818,8 +818,6 @@ async function verifyEditorRestore(browser) {
       await rename(storagePath + '.held', storagePath);
     }
     await preview.restartRoom();
-    const retryConnection = master.getByRole('button', {name: /^(Повторить подключение|Retry connection)$/});
-    await retryConnection.click();
     await invite(master).waitFor();
     assert.equal(await invite(master).getAttribute('href'), originalLink);
     assert.equal(await master.locator('[data-vtt-proposal]').getAttribute('data-vtt-proposal'), String(pending.proposal));
