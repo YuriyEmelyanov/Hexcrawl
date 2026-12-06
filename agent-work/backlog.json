@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T18:28:39Z",
+  "updated_at": "2026-12-06T18:29:57Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2775,22 +2775,22 @@
       ],
       "scope_questions": [],
       "next_role": "programmer",
-      "next_step": "Выложить принятую сборку PR №542 на общий приватный стенд для личной приёмки. Проверить точную версию и отправить владельцу сценарий.",
+      "next_step": "Исправить LEGEND-AC01 в PR №542. Добавить в легенду PNG дороги и тропы, реально нарисованные в одномильном виде, и повторить штатный экспорт.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-06T18:28:39Z",
+      "updated_at": "2026-12-06T18:29:57Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json"
       },
-      "last_result_ref": "agent-work/results/20261206T182414Z-reviewer-HX-BL-063.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T182414Z-reviewer-HX-BL-063-programmer.json",
+      "last_result_ref": "agent-work/results/20261206T182931Z-reviewer-HX-BL-063.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T182931Z-reviewer-HX-BL-063-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
-      "execution_state": "approved_for_private_stand",
+      "execution_state": "review_changes_required",
       "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
@@ -2802,12 +2802,28 @@
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
       "check_status": "in_progress",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47678871910",
-      "next_stage_readiness": "ready_shared_stand",
-      "private_stand_status": "pending_deployment",
-      "review_status": "accepted_scoped",
+      "next_stage_readiness": "ready_programmer",
+      "private_stand_status": null,
+      "review_status": "changes_required",
       "reviewed_sha": "a6a3e8d733a4dacfa47b676aa238df3dcba9a1d7",
-      "review_findings": [],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T182414Z-reviewer-HX-BL-063/score-assessment.json"
+      "review_findings": [
+        {
+          "id": "LEGEND-AC01-one-mile-route",
+          "actual": "In Classic seed 42 after choosing 1 mile, downloaded 1099 × 1968 PNG contains 47 road and 19 trail stroke pieces with no Road/Trail legend rows.",
+          "expected": "Every displayed road/trail class appears once per drawing style in the legend. Actual accepted one-mile map artwork remains unchanged.",
+          "steps": [
+            "Import classic-six-regions-seed42.json in editor.",
+            "Choose 1 mile from the scale menu and export PNG."
+          ],
+          "source": [
+            "src/OneMileArtwork.tsx",
+            "src/RefinedGeographyArtwork.tsx",
+            "src/rendering/mapPng.ts"
+          ],
+          "evidence_ref": "agent-work/evidence/HX-BL-063/20261206T182931Z-reviewer-HX-BL-063/one-mile-browser.log"
+        }
+      ],
+      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T182931Z-reviewer-HX-BL-063/score-assessment.json"
     },
     {
       "task_id": "HX-BL-064",
