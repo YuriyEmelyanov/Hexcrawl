@@ -1,0 +1,41 @@
+{
+  "task_id": "HX-BL-079",
+  "from": "programmer",
+  "to": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "3dedbffc31b47a5b132def46ce079c81efcdb0fd",
+  "previous_head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "result_ref": "agent-work/results/20261206T113049Z-programmer-HX-BL-079.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T113049Z-programmer-HX-BL-079/late-stream-response.json",
+  "next_step": "Независимо проверить PR №540 8b298f1 с поздним ответом старого потока после перезапуска в двух вкладках. Сверить порядок внутри каждого потока, черновик, локальную очистку, перезагрузку и точные проверки CI.",
+  "checks": {
+    "sites_build": "passed",
+    "typescript": "passed",
+    "transport_tests": {
+      "passed": 3,
+      "failed": 0
+    },
+    "classic_browser": "passed including the permanent delayed response across real Preview restart scenario",
+    "preview_durable_room_restart_chromium": "passed, old then new live and after reload",
+    "compiled_worker_sqlite_restart_chromium": "passed, old then new live and after reload",
+    "chromium_skewed_same_stream": "passed in both old and new streams with reused sequence",
+    "compiled_worker_delayed_sibling_and_draft": "passed in both tabs after reload",
+    "hosted_status": "in_progress",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47644486302"
+  },
+  "acceptance_scope": [
+    "Real Preview relay service restart, late sampled response in two tabs, live and reloaded sequence",
+    "Compiled Sites Worker ordering during generation change, independent of clock mismatch within a generation",
+    "Two-tab clear and history, no previous event restoration, drafts and shared-cursor forward progress"
+  ],
+  "open_findings": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false
+}
