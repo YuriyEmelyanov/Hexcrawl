@@ -1,0 +1,60 @@
+{
+  "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "tree_sha": "389ee87cc02704cae2f5926d23b2dac398dd6793",
+  "pr": 544,
+  "workflow": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47696721933",
+  "github_required_all_passed": true,
+  "reviewed_by": "fresh independent reviewer with root confirmation",
+  "checks": {
+    "exact_unit": "45/45 passed",
+    "git_diff_check": "pass",
+    "independent_browser": "production HTTPS Classic 390px and desktop. Hidden running calendar transitions at midnight; guest saw one of two effects, reload/revocation passed, manual backward correction retained expiry.",
+    "date_only_ui_repro": {
+      "initial": "date",
+      "result": "date-time 12:00",
+      "minute_effect": "saved"
+    },
+    "off_ui_repro": {
+      "initial": "off",
+      "result": "random date and hourly time",
+      "minute_effect": "saved"
+    },
+    "root_helper_reproduction": {
+      "before": {
+        "mode": "date",
+        "acceptsMinuteEffect": false
+      },
+      "afterDisplayToggle": {
+        "mode": "date-time",
+        "time": "12:00",
+        "acceptsMinuteEffect": true,
+        "next": "12:01"
+      }
+    }
+  },
+  "verdict": "changes_required",
+  "finding": {
+    "id": "TIME-AC02-clock-initialized-by-display-toggle",
+    "criteria": [
+      "TIME-R01",
+      "TIME-AC02"
+    ],
+    "title": "Переключатель показа времени сам запускает игровые часы в комнате без заданного времени",
+    "actual": "В новой комнате «Только дата» переключатель «Время» записывает 12:00 и сразу разрешает эффект в минутах. В новой комнате «Без даты и времени» тот же переключатель создаёт случайную дату и час и также разрешает минутный эффект.",
+    "expected": "Настройки показа используют уже заданные часы. Если мастер отказался от начальных часов, минутное продвижение и минутный эффект становятся доступны после задания времени в редакторе. Ранее заданное и скрытое время восстанавливается без переинициализации.",
+    "reproduction": [
+      "Открыть новую комнату на карте Classic и разместить отряд с «Только дата» или «Без даты и времени».",
+      "Открыть «Виджеты → Дата и время» и включить «Время», не открывая редактор игрового времени.",
+      "Проверить, что POST set-calendar возвращает 200 с mode date-time и значением часов; затем добавить эффект на 45 минут и получить 200."
+    ],
+    "locations": [
+      "src/vttCalendar.ts:92",
+      "src/App.tsx:16271"
+    ],
+    "recheck": [
+      "Проверить оба начальных режима: переключатель показа не придумывает время. Задать время в действующем редакторе, проверить доступность минутных операций.",
+      "Установить и скрыть ранее выбранные часы, продвинуть время через полночь, включить показ и сверить часы, истечение и гостевую проекцию."
+    ]
+  }
+}
