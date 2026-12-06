@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-090",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T212247Z-reviewer-HX-BL-090.json",
+  "result_path": "agent-work/results/20261206T212718Z-programmer-HX-BL-090.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Синхронизировать поля компактного календаря после шагов колёс. Проверить 31 января → февраль, переход даты через границу месяца и повторно проверить исправления TIME-R01/R02.",
+  "next_step": "Повторно проверить точный коммит PR №544 после успешных обязательных проверок GitHub. Проверить даты при смене месяца и года, неверные поля и исходные исправления часов и минут.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,12 +158,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T21:22:46Z",
+      "checked_at": "2026-12-06T21:27:17Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T21:26:55Z",
-      "is_enabled": true
+      "checked_at": "2026-12-06T21:31:42Z",
+      "is_enabled": false
     },
     "restored": false
   },
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T21:27:18Z",
+  "updated_at": "2026-12-06T21:31:41Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T212247Z-reviewer-HX-BL-090-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T212718Z-programmer-HX-BL-090-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24755,9 +24755,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-090",
-    "role": "reviewer",
-    "stage": "verify_clock_setup_and_minute_entry",
-    "result_ref": "agent-work/results/20261206T212247Z-reviewer-HX-BL-090.json"
+    "role": "programmer",
+    "stage": "synchronize_compact_calendar_wheel_entries",
+    "result_ref": "agent-work/results/20261206T212718Z-programmer-HX-BL-090.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25158,12 +25158,7 @@
     "min_remaining_seconds_exclusive": 1800,
     "observed_remaining_seconds": 1688
   },
-  "team_active_stage": {
-    "task_id": "HX-BL-090",
-    "role": "programmer",
-    "stage": "synchronize_compact_calendar_wheel_entries",
-    "claim_ref": "agent-work/claims/20261206T212718Z-programmer-HX-BL-090.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
