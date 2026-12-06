@@ -1,4 +1,4 @@
-import {isAbsolute, relative, resolve} from 'node:path';
+import {basename, isAbsolute, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 
@@ -21,9 +21,17 @@ if (configErrors.length) {
 
 const options = configContent.options;
 const resolution = ts.createModuleResolutionCache(root, ts.sys.realpath, options);
+const program = ts.createProgram(configContent.fileNames, options);
+const checker = program.getTypeChecker();
 const modules = new Map();
 const repoPath = path => relative(root, path).replaceAll('\\', '/');
 const reactPackage = /^(?:@types\/)?(?:react|react-dom)(?:\/|$)/;
+const browserGlobals = new Set([
+  'window', 'document', 'navigator', 'location', 'history', 'screen',
+  'localStorage', 'sessionStorage', 'Image', 'Element', 'HTMLElement', 'SVGElement',
+  'ResizeObserver', 'IntersectionObserver', 'MutationObserver', 'matchMedia',
+  'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle',
+]);
 const editor = resolve(root, 'src/App.tsx');
 
 function typeOnlyNamedBindings(bindings) {
@@ -33,11 +41,14 @@ function typeOnlyNamedBindings(bindings) {
 
 function moduleInfo(file) {
   if (modules.has(file)) return modules.get(file);
-  const contents = ts.sys.readFile(file);
-  if (contents === undefined) throw new Error('Cannot read ' + repoPath(file));
-  const source = ts.createSourceFile(file, contents, ts.ScriptTarget.Latest, true);
+  let source = program.getSourceFile(file);
+  if (!source) {
+    const contents = ts.sys.readFile(file);
+    if (contents === undefined) throw new Error('Cannot read ' + repoPath(file));
+    source = ts.createSourceFile(file, contents, ts.ScriptTarget.Latest, true);
+  }
   const edges = [];
-  let jsx;
+  let browserUi;
   const lineFor = node => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 
   function visit(node) {
@@ -71,13 +82,23 @@ function moduleInfo(file) {
         !location.split('/').includes('node_modules');
       edges.push({file, line:lineFor(specifier), name, typeOnly, forbidden, target:local ? target : undefined});
     }
-    if (jsx === undefined && (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node))) {
-      jsx = lineFor(node);
+    if (browserUi === undefined) {
+      if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
+        browserUi = {line:lineFor(node), api:'JSX'};
+      } else if (ts.isIdentifier(node) && browserGlobals.has(node.text)) {
+        // Resolve the symbol so model properties and local names such as `document` stay legal.
+        const symbol = checker.getSymbolAtLocation(node);
+        if (symbol?.declarations?.some(declaration =>
+          program.isSourceFileDefaultLibrary(declaration.getSourceFile()) &&
+          basename(declaration.getSourceFile().fileName) === 'lib.dom.d.ts')) {
+          browserUi = {line:lineFor(node), api:node.text};
+        }
+      }
     }
     ts.forEachChild(node, visit);
   }
   visit(source);
-  const info = {edges, jsx};
+  const info = {edges, browserUi};
   modules.set(file, info);
   return info;
 }
@@ -91,9 +112,9 @@ function visitGraph(entry, includeTypes) {
     if (visited.has(file)) continue;
     visited.add(file);
     if (file.endsWith('.json')) continue;
-    const {edges, jsx} = moduleInfo(file);
-    if (jsx !== undefined) {
-      violations.push({chain, reason:repoPath(file) + ':' + jsx + ' uses editor rendering (JSX)'});
+    const {edges, browserUi} = moduleInfo(file);
+    if (browserUi) {
+      violations.push({chain, reason:repoPath(file) + ':' + browserUi.line + ' uses browser UI (' + browserUi.api + ')'});
       continue;
     }
     for (const edge of edges) {
