@@ -81,6 +81,44 @@ const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|
 const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
 const mapTools = page => page.getByRole('button', {name: /^(Создание карты|Map tools)$/});
 
+async function verifyRollingChatHistory(page, sibling) {
+  const chat = page.locator('.vtt-chat');
+  const pattern = '**/chat?after=*';
+  const {key, cache} = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(key => /^hexcrawl-chat:[a-f0-9]{64}$/.test(key));
+    return {key, cache:JSON.parse(localStorage.getItem(key))};
+  });
+  const parts = cache.cursor.split(':');
+  const sequence = Number(parts.pop());
+  const stream = parts.join(':');
+  const received = sequence + 1;
+  const latest = sequence + 151;
+  const eventAt = sequence => ({sequence, stream, at:sequence, role:'master', kind:'message', text:'Событие ' + sequence});
+  const caughtUp = page.waitForResponse(response =>
+    new URL(response.url()).searchParams.get('after') === stream + ':' + latest);
+  await sibling.route(pattern, route => route.abort());
+  await page.route(pattern, async route => {
+    const after = new URL(route.request().url()).searchParams.get('after');
+    if (after === cache.cursor) {
+      const newer = {...cache, cursor:stream + ':' + latest,
+        events:Array.from({length:150}, (_, i) => eventAt(received + i + 1))};
+      await sibling.evaluate(({key, newer}) => localStorage.setItem(key, JSON.stringify(newer)), {key, newer});
+      await route.fulfill({json:{cursor:stream + ':' + received, events:[eventAt(received)], gap:false}});
+    } else if (after === stream + ':' + received || after === stream + ':' + latest) {
+      await route.fulfill({json:{cursor:stream + ':' + latest, events:[], gap:after === stream + ':' + received}});
+    } else await route.continue();
+  });
+  try {
+    await caughtUp;
+    assert.equal(await chat.locator('li').count(), 150);
+    assert.equal(await chat.locator('[role=status]').textContent(), '',
+      'evicting a delivered event from the 150-item history does not report it as missed');
+  } finally {
+    await page.unroute(pattern);
+    await sibling.unroute(pattern);
+  }
+}
+
 // The inline panel proves entry and cache ownership. The older room view is
 // opened explicitly here to compare the stored guest artwork with its paired
 // master projection, including snapshots written before the editor mode.
@@ -256,6 +294,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           releaseRange.resolve();
           await first.unroute('**/chat?after=*');
         }
+        await verifyRollingChatHistory(first, sibling);
         const siblingBaseline = sibling.waitForResponse(response => new URL(response.url()).pathname === '/chat' &&
           !new URL(response.url()).searchParams.has('after') && response.ok());
         await first.getByRole('button', {name:'Очистить здесь'}).click();

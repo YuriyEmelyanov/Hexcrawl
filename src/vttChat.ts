@@ -162,13 +162,17 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
 
   function save() {
     syncHistoryReset();
+    // Delivery coverage includes events that the rolling history can evict.
+    let availableEvents = cache.events;
+    cache.events = cache.events.slice(-150);
     try {
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) as ChatCache : null;
       let resumeCursor = cache.cursor;
       if (stored && Array.isArray(stored.events) && (stored.historyVersion ?? null) === historyVersion) {
         const order = mergeStreamOrder(observedStreams(stored), observedStreams(cache));
-        cache.events = mergeChatHistory([...stored.events, ...cache.events], order);
+        availableEvents = [...stored.events, ...availableEvents];
+        cache.events = mergeChatHistory(availableEvents, order);
         cache.streams = order;
         if (typeof stored.cursor === 'string') {
           const [instance, generation, sequence] = stored.cursor.split(':');
@@ -184,6 +188,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       // own cursor so the relay can tell it which part of its feed was missed.
       localStorage.setItem(key,JSON.stringify({...cache, cursor:resumeCursor, historyVersion}));
     } catch { storageFailed = true; }
+    return availableEvents;
   }
   function statusUpdate() {
     for (const button of panel.querySelectorAll<HTMLButtonElement>('form button')) button.disabled = !connected || busy;
@@ -236,15 +241,20 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         return;
       }
       connected = true;
+      let availableEvents = cache.events;
       if (cache.cursor !== next.cursor) {
         const stream = chatStream(next.cursor);
         cache.cursor = next.cursor;
-        cache.events = [...cache.events, ...next.events.map(event => ({...event, stream}))].slice(-150);
+        cache.events = [...cache.events, ...next.events.map(event => ({...event, stream}))];
         cache.streams = observedStreams(cache).slice(-150);
-        save();
+        availableEvents = save();
+        if (version !== historyVersion) {
+          restartFeed();
+          return;
+        }
         render();
       }
-      gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, cache.events);
+      gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, availableEvents);
       if (!master && next.profile) {
         profile.hidden = false;
         if (!signedProfile) {
