@@ -204,6 +204,30 @@ function imageSample(source: SVGImageElement, size: number) {
   });
 }
 
+function routeSample(kind: 'road' | 'trail', sources: NodeListOf<SVGElement>) {
+  const styles = new Map<string, Record<string, string>>();
+  for (const source of sources) {
+    const ford = source.classList.contains(`${kind}-line--ford`);
+    const projected = source.hasAttribute('data-route-kind');
+    const dash = source.style.strokeDasharray || source.getAttribute('stroke-dasharray') ||
+      (kind === 'trail' && !ford && !projected ? '4.04145 4.04145' : 'none');
+    const style = {
+      stroke: source.style.stroke || source.getAttribute('stroke') || '#8b6a3f',
+      'stroke-width': source.style.strokeWidth || source.getAttribute('stroke-width') || (kind === 'trail' ? '2.25' : '3'),
+      'stroke-linecap': source.getAttribute('stroke-linecap') || (kind === 'trail' ? 'butt' : 'round'),
+      'stroke-dasharray': dash,
+      opacity: source.style.opacity || source.getAttribute('opacity') || (ford ? '0.42' : '1')
+    };
+    styles.set(JSON.stringify(style), style);
+  }
+  const sample = shape('g', {});
+  for (const [index, style] of [...styles.values()].entries()) {
+    const y = 32 * (index + 1) / (styles.size + 1);
+    sample.append(shape('line', {x1: 3, y1: y, x2: 29, y2: y, ...style}));
+  }
+  return sample;
+}
+
 function featureSample(kind: Feature, source: SVGElement) {
   const sample = shape('g', {});
   const stroke = source.style.stroke || source.getAttribute('stroke');
@@ -235,9 +259,8 @@ function featureSample(kind: Feature, source: SVGElement) {
         shape('path', {d: 'M21 12l6 4-6 4z', fill: '#8bdbdd'}));
       break;
     default:
-      sample.append(line(3, 16, 29, 16, stroke || (water ? '#159dac' : '#8b6a3f'), kind === 'trail' ? 2.25 : 3,
-        kind === 'trail' ? {'stroke-dasharray': '4.04145 4.04145', 'stroke-linecap': 'butt'} :
-          source.getAttribute('stroke-dasharray') ? {'stroke-dasharray': source.getAttribute('stroke-dasharray')!} : {}));
+      sample.append(line(3, 16, 29, 16, stroke || (water ? '#159dac' : '#8b6a3f'), 3,
+        source.getAttribute('stroke-dasharray') ? {'stroke-dasharray': source.getAttribute('stroke-dasharray')!} : {}));
   }
   return sample;
 }
@@ -302,6 +325,10 @@ async function readLegend(svg: SVGSVGElement, {language, terrainLabel}: MapPngOp
   const sorted = (values: Map<string, LegendEntry>) => [...values.values()]
     .sort((a, b) => a.label.localeCompare(b.label, language));
   const features = featureSelectors.flatMap(([kind, selector]) => {
+    if (kind === 'road' || kind === 'trail') {
+      const sources = svg.querySelectorAll<SVGElement>(selector);
+      return sources.length ? [{label: featureLabels[kind][language], sample: routeSample(kind, sources)}] : [];
+    }
     const source = svg.querySelector<SVGElement>(selector);
     return source ? [{label: featureLabels[kind][language], sample: featureSample(kind, source)}] : [];
   });
@@ -313,6 +340,8 @@ const gap = 8;
 const header = 24;
 const lineHeight = 16;
 const font = '12px system-ui, sans-serif';
+const titleSize = 13;
+const titleWeight = 700;
 
 function wrapLabel(label: string, context: CanvasRenderingContext2D, width: number) {
   const rows: string[] = [];
@@ -327,7 +356,10 @@ function wrapLabel(label: string, context: CanvasRenderingContext2D, width: numb
   return [...rows, row];
 }
 
-function layoutLegend(entries: LegendEntry[], context: CanvasRenderingContext2D, mapWidth: number, mapHeight: number, scale: number) {
+function layoutLegend(entries: LegendEntry[], title: string, context: CanvasRenderingContext2D,
+  mapWidth: number, mapHeight: number, scale: number) {
+  context.font = `${titleWeight} ${titleSize}px system-ui, sans-serif`;
+  const titleWidth = Math.ceil(context.measureText(title).width);
   context.font = font;
   const measure = (label: string) => Math.ceil(context.measureText(label).width);
   const longestWord = Math.max(...entries.flatMap(entry => entry.label.split(/\s+/).map(measure)));
@@ -339,7 +371,7 @@ function layoutLegend(entries: LegendEntry[], context: CanvasRenderingContext2D,
   });
   const assemble = (side: 'bottom' | 'right') => {
     const placements: {item: typeof items[number]; x: number; y: number}[] = [];
-    let x = padding, y = padding + header, rowHeight = 0, width = 0, height = 0;
+    let x = padding, y = padding + header, rowHeight = 0, width = titleWidth + 2 * padding, height = 0;
     for (const item of items) {
       if (side === 'bottom' && x > padding && x + itemWidth + padding > mapWidth) {
         x = padding;
@@ -371,8 +403,9 @@ async function addLegend(svg: SVGSVGElement, options: MapPngOptions, scale: numb
   if (entries.length === 0) return svg;
   const context = document.createElement('canvas').getContext('2d');
   if (!context) throw new PngExportError('canvas');
+  const titleText = options.language === 'ru' ? 'Условные обозначения' : 'Legend';
   const {width, height} = svg.viewBox.baseVal;
-  const layout = layoutLegend(entries, context, width, height, scale);
+  const layout = layoutLegend(entries, titleText, context, width, height, scale);
   const output = shape('svg', {xmlns: namespace, width: layout.outputWidth, height: layout.outputHeight,
     viewBox: `0 0 ${layout.outputWidth} ${layout.outputHeight}`});
   output.append(svg);
@@ -380,8 +413,8 @@ async function addLegend(svg: SVGSVGElement, options: MapPngOptions, scale: numb
     ? `translate(0 ${height + gap})` : `translate(${width + gap} 0)`});
   panel.append(shape('rect', {width: layout.width, height: layout.height, rx: 8, fill: '#172435'}));
   const title = shape('text', {x: padding, y: padding + 13, fill: '#f4f8ff',
-    'font-family': 'system-ui, sans-serif', 'font-size': 13, 'font-weight': 700});
-  title.textContent = options.language === 'ru' ? 'Условные обозначения' : 'Legend';
+    'font-family': 'system-ui, sans-serif', 'font-size': titleSize, 'font-weight': titleWeight});
+  title.textContent = titleText;
   panel.append(title);
   for (const {item, x, y} of layout.placements) {
     const group = shape('g', {transform: `translate(${x} ${y})`, 'data-legend-entry': item.label});
