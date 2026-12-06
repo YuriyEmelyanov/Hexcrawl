@@ -1,5 +1,7 @@
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
+import {VttPublicEffects, VttTimeControls} from './VttTimeControls';
+import {readVttTimedEffects, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
   hexHasRoadSegment, SECONDARY_POI_KIND_ORDER, assignPoiKindsForRegion
@@ -44,7 +46,7 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {calendarFromDraft, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, VTT_HOURS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
+import {calendarFromDraft, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, VTT_HOURS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
@@ -407,14 +409,15 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {calendar?: VttCalendar; weather?: VttWeatherState; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRoomSnapshot = {calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
-function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, weather}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
-  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar}), ...(weather && {weather})};
+function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, timedEffects, weather}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
+  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar}),
+    ...(timedEffects && {timedEffects}), ...(weather && {weather})};
 }
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
@@ -426,6 +429,7 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
     ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
     (value.visibilityMode === undefined || value.visibilityMode === 'current' || value.visibilityMode === 'remembered') &&
     (value.calendar === undefined || Boolean(readVttCalendar(value.calendar))) &&
+    (value.timedEffects === undefined || Boolean(readVttTimedEffects(value.timedEffects))) &&
     (value.weather === undefined || isVttWeatherState(value.weather)) &&
     Array.isArray(value.history) && value.history.every(key => typeof key === 'string');
 }
@@ -12944,13 +12948,14 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat};
+  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
+    timedEffects?: PublicVttEffect[]; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
@@ -16271,6 +16276,8 @@ export function App() {
             {part === 'date' ? (language === 'ru' ? 'Дата' : 'Date') : calendarLabels[part]}
           </label>)}
         </fieldset>
+        <VttTimeControls key={vttKey} calendar={shownVttCalendar} effects={confirmedVtt?.timedEffects}
+          revision={confirmedVtt?.revision} language={language} disabled={vttCommandBusy} send={sendVttAction}/>
         <fieldset className="vtt-weather-controls vtt-widget-settings-row">
           <legend>{weatherLabel}</legend>
           {VTT_WEATHER_PARTS.map(part => <label key={part}>
@@ -17105,9 +17112,12 @@ export function App() {
             </div>
           </div>
           {vttPlay && <div className="vtt-map-widgets">
-            {confirmedVtt?.position && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar} language={language}
+            {confirmedVtt?.position && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar}
+            display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
+            revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
-            save={vttAsPlayer ? undefined : calendar => sendVttAction('set-calendar', {calendar})}/>}
+            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/>}
+            {vttAsPlayer && <VttPublicEffects effects={playerProjection?.timedEffects} language={language}/>}
             {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
               <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
                 format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}

@@ -1,4 +1,4 @@
-import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
+import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
@@ -37,6 +37,7 @@ let relocation;
 let calendarDraft;
 const startCalendar = get('start-calendar');
 const calendarSummary = get('calendar-summary');
+const publicEffects = get('public-effects');
 const widgetSettings = get('widget-settings');
 const calendarParts = [...widgetSettings.querySelectorAll('[data-calendar-part]')];
 for (const input of calendarParts) input.addEventListener('change', () => {
@@ -396,11 +397,23 @@ function draw(next) {
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
   position.value = next.position ? key(next.position) : '—';
   const calendar = readVttCalendar(next.calendar);
-  const compactCalendar = calendar && compactVttCalendar(calendar, 'ru');
+  const compactCalendar = next.calendarDisplay ? compactVttCalendarDisplay(next.calendarDisplay, 'ru')
+    : calendar && compactVttCalendar(calendar, 'ru');
   calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
   calendarSummary.children[1].textContent = compactCalendar?.year ?? '';
   calendarSummary.children[2].textContent = compactCalendar?.time ?? '';
   calendarSummary.hidden = !compactCalendar;
+  const effects = master ? [] : next.timedEffects ?? [];
+  publicEffects.hidden = !effects.length;
+  publicEffects.firstElementChild.replaceChildren(...effects.map(effect => {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = effect.name;
+    const status = document.createElement('small');
+    status.textContent = effect.expired ? 'Истёк' : 'Действует';
+    row.append(label, status);
+    return row;
+  }));
   widgetSettings.hidden = !master || !next.position;
   const visibleParts = visibleVttCalendarParts(calendar);
   for (const input of calendarParts) input.checked = visibleParts.includes(input.dataset.calendarPart);
@@ -643,9 +656,9 @@ async function applyRoomView(next) {
     }
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, weather} = next;
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, timedEffects, weather} = next;
       const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode,
-        ...(calendar && {calendar}), ...(weather && {weather})};
+        ...(calendar && {calendar}), ...(timedEffects && {timedEffects}), ...(weather && {weather})};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;
@@ -674,6 +687,7 @@ function hidePlayerView(message) {
   refreshPersonalNotes();
   position.value = '—';
   calendarSummary.hidden = true;
+  publicEffects.hidden = true;
   widgetSettings.hidden = true;
   weather.hidden = true;
   weatherEditor.hidden = true;

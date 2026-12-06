@@ -44,6 +44,86 @@ async function reservePort() {
   return port;
 }
 
+async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite, waitPosition}) {
+  const context = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390, height:844}});
+  const master = await context.newPage();
+  const guest = await context.newPage();
+  try {
+    await master.goto(editorOrigin);
+    await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await master.locator('input[type=file]').setInputFiles({name:'calendar-map.json',
+      mimeType:'application/json', buffer:Buffer.from(JSON.stringify(fixture))});
+    await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    await openRoom(master);
+    const link = await invite(master).getAttribute('href');
+    await guest.goto(link);
+    await Promise.all([waitPosition(master, '0,1'), waitPosition(guest, '0,1')]);
+    await master.bringToFront();
+
+    const settings = master.locator('[data-vtt-section="widgets"]');
+    const calendar = settings.locator('.vtt-calendar-settings');
+    const controls = settings.locator('.vtt-time-controls');
+    await controls.locator('summary').click();
+    const post = async (kind, interact) => {
+      const [response] = await Promise.all([master.waitForResponse(response =>
+        new URL(response.url()).pathname === '/state' && response.request().method() === 'POST' &&
+        response.request().postDataJSON()?.kind === kind), interact()]);
+      assert.equal(response.status(), 200, 'master applied ' + kind);
+      return (await response.json()).view;
+    };
+    const manual = async (time, setup = false) => {
+      await controls.getByRole('button', {name:/^(Установить вручную|Set manually)$/}).click();
+      const form = controls.locator('form').first();
+      if (setup) {
+        await form.getByLabel(/^(День|Day)$/).fill('31');
+        await form.getByLabel(/^(Месяц|Month)$/).fill('1');
+        await form.getByLabel(/^(Год|Year)$/).fill('327');
+      }
+      await form.locator('input[type=time]').fill(time);
+      return post('set-calendar', () => form.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
+    };
+    await manual('23:30', true);
+    for (const label of [/^(Дата|Date)$/, /^(Время|Time)$/]) {
+      const part = calendar.getByRole('checkbox', {name:label});
+      if (await part.isChecked()) await post('set-calendar', () => part.click());
+    }
+    const effect = controls.getByLabel(/^(Эффект|Effect)$/);
+    await controls.getByLabel(/^(Длительность|Duration)$/).fill('45');
+    for (const name of ['Свет группы', 'Скрытый эффект']) {
+      await effect.fill(name);
+      await post('set-time-effect', () => controls.getByRole('button', {name:/^(Добавить эффект|Add effect)$/}).click());
+    }
+    const light = controls.locator('li').filter({hasText:'Свет группы'});
+    await post('set-time-effect', () => light.getByRole('checkbox').click());
+    const playerEffects = guest.locator('#public-effects');
+    await playerEffects.getByText('Свет группы', {exact:true}).waitFor();
+    assert.ok(!await guest.locator('[data-vtt-calendar]').isVisible());
+    assert.equal(await playerEffects.locator('li').count(), 1);
+    const advanced = await post('advance-calendar', () => controls.getByRole('button', {name:/^\+1 (час|hour)$/}).click());
+    assert.deepEqual(advanced.calendar.date, {year:327, month:2, day:1});
+    assert.equal(advanced.calendar.time, '00:30');
+    assert.ok(advanced.timedEffects.every(effect => effect.expired));
+    await playerEffects.getByText('Истёк', {exact:true}).waitFor();
+    await mkdir(evidenceDir, {recursive:true});
+    await master.screenshot({path:join(evidenceDir, 'calendar-master-mobile.jpg'), quality:85});
+    await master.setViewportSize({width:1120, height:720});
+    await controls.locator('summary').scrollIntoViewIfNeeded();
+    await master.screenshot({path:join(evidenceDir, 'calendar-master-desktop.jpg'), quality:85});
+    await guest.screenshot({path:join(evidenceDir, 'calendar-player-mobile.jpg'), quality:85});
+    const corrected = await manual('00:00');
+    assert.ok(corrected.timedEffects.every(effect => effect.expired));
+    await post('set-calendar', () => calendar.getByRole('checkbox', {name:/^(Время|Time)$/}).click());
+    await guest.locator('[data-vtt-calendar]').waitFor();
+    await guest.reload();
+    await playerEffects.getByText('Истёк', {exact:true}).waitFor();
+    await post('set-time-effect', () => light.getByRole('checkbox').click());
+    await playerEffects.waitFor({state:'hidden'});
+    assert.equal(await guest.locator('#position').textContent(), '0,1');
+  } finally {
+    await context.close();
+  }
+}
+
 function runBuild(env) {
   return new Promise((resolveBuild, reject) => {
     const child = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], {
@@ -1588,6 +1668,7 @@ try {
     await Promise.all([identityMaster.close(), identityGuest.close()]);
   }
 
+  await verifyGameTime({browser, editorOrigin, fixture, openRoom, invite, waitPosition});
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
@@ -1605,7 +1686,7 @@ try {
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
     sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
-    from: '0,1', to: '0,0'};
+    hiddenCalendarEffectExpiryAndPlayerVisibility: true, from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 } finally {
