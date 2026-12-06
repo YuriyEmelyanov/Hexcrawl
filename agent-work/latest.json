@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "owner",
-  "current_task_id": "HX-BL-064",
+  "next_role": "programmer",
+  "current_task_id": "HX-BL-063",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T185944Z-programmer-HX-BL-064.json",
+  "result_path": "agent-work/results/20261206T190317Z-reviewer-HX-BL-063.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Провести личную приёмку PR №543 на общем приватном стенде v37, точный SHA 6204a546. После приёмки отдельно зафиксировать решение о публичном выпуске.",
+  "next_step": "Включить действительно нарисованные водопады одномильной карты в легенду PR №542. Повторить реальный экспорт 6 → 1 миля на сохранённом водопаде и проверить отсутствие строки после удаления водопада.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T18:59:09Z",
+      "checked_at": "2026-12-06T19:03:14Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T19:02:45Z",
+      "checked_at": "2026-12-06T19:06:33Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T19:03:17Z",
+  "updated_at": "2026-12-06T19:06:32Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T185944Z-programmer-HX-BL-064-owner.json",
+  "handoff_ref": "agent-work/handoffs/20261206T190317Z-reviewer-HX-BL-063-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24754,10 +24754,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-064",
-    "role": "programmer",
-    "stage": "deploy_accepted_seas_to_private_stand",
-    "result_ref": "agent-work/results/20261206T185944Z-programmer-HX-BL-064.json"
+    "task_id": "HX-BL-063",
+    "role": "reviewer",
+    "stage": "recheck_one_mile_png_paths",
+    "result_ref": "agent-work/results/20261206T190317Z-reviewer-HX-BL-063.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25167,10 +25167,5 @@
     "min_remaining_seconds_exclusive": 1800,
     "observed_remaining_seconds": 1555
   },
-  "team_active_stage": {
-    "task_id": "HX-BL-063",
-    "role": "reviewer",
-    "stage": "recheck_one_mile_png_paths",
-    "claim_ref": "agent-work/claims/20261206T190317Z-reviewer-HX-BL-063.json"
-  }
+  "team_active_stage": null
 }
