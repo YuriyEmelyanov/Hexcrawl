@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T10:26:44Z",
+  "updated_at": "2026-12-06T10:27:29Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -3029,7 +3029,7 @@
     {
       "task_id": "HX-BL-065",
       "title": "Автоматическое построение речных дельт",
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/weighted.md"
@@ -3051,7 +3051,7 @@
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-04T19:46:51Z",
+      "updated_at": "2026-12-06T10:27:29Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
       "latest_analyst_reserve": {
         "draft_ref": "agent-work/specs/HX-BL-065-reserve-draft.md",
@@ -3064,19 +3064,19 @@
       "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
       "approved_at": "2026-12-02T10:52:12.970Z",
       "start_authorized": true,
-      "execution_state": "awaiting_shared_private_stand_slot",
+      "execution_state": "published_and_accounted",
       "execution_gate": {
         "task_id": "HX-BL-078",
         "condition": "completed",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
       },
       "execution_deferred": false,
-      "next_role": "programmer",
+      "next_role": null,
       "next_role_after_gate": "business_analyst",
-      "next_step": "После ранее поставленных пакетов сверить актуальные main и интеграционный артефакт PR №537. Передать точную проверенную сборку на общий приватный стенд. Сценарий Classic 5–6 миль, Большой регион, Побережье, стартовый гекс, seed 2 и 109; проверить два устья и Undo/Redo.",
+      "next_step": null,
       "execution_gate_satisfied_at": "2026-12-02T21:05:55.386Z",
       "execution_gate_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json",
-      "next_handoff_ref": "agent-work/handoffs/20261204T194007Z-reviewer-HX-BL-065-shared-stand.json",
+      "next_handoff_ref": null,
       "draft_spec_ref": "agent-work/specs/HX-BL-065-classic-automatic-delta-D2.md",
       "draft_spec_version": "D2",
       "interview_ref": "agent-work/interviews/HX-BL-065/DELTA-AUTO/round-002.json",
@@ -3101,7 +3101,19 @@
       "reviewed_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
       "review_result_ref": "agent-work/evidence/HX-BL-065/20261204T194007Z-reviewer-HX-BL-065/verification.json",
       "score_assessment_ref": "agent-work/evidence/HX-BL-065/20261204T194007Z-reviewer-HX-BL-065/score-assessment.json",
-      "owner_private_acceptance": "awaiting_shared_stand"
+      "owner_private_acceptance": "awaiting_shared_stand",
+      "release_sha": "d03fbe6e2a03a30e6ba816c603dce50e15644a48",
+      "public_release_verified": true,
+      "owner_acceptance_status": "published",
+      "private_acceptance_status": "closed_by_published_release",
+      "published_at": "2026-12-05T17:12:03Z",
+      "publication_evidence_ref": "agent-work/evidence/releases/2026-12-05-pr532-538-539-537-score.json",
+      "score_update_status": "completed",
+      "score_assessment_status": "confirmed",
+      "score_update_delta": 0.2962962962962963,
+      "score_update_result_ref": "agent-work/results/20261206T102723Z-reviewer-HX-BL-065.json",
+      "publication_reconciliation_ref": "agent-work/results/20261206T102723Z-reviewer-HX-BL-065.json",
+      "prior_private_handoff_ref": "agent-work/handoffs/20261204T194007Z-reviewer-HX-BL-065-shared-stand.json"
     },
     {
       "task_id": "HX-BL-066",
