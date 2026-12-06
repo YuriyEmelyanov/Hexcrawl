@@ -1,0 +1,75 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "stage": "verify_chat_last_departure",
+  "run_id": "20261206T192107Z-reviewer-HX-BL-079",
+  "launch_started_at": "2026-12-06T18:58:44Z",
+  "completed_at": "2026-12-06T19:25:02Z",
+  "branch": "agent/hx079-chat-transport",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+  "status": "changes_required_heartbeat_deadline",
+  "pr_number": 540,
+  "findings": [
+    {
+      "id": "CHAT-LEAVE-AC03-confirmed-lease",
+      "actual": "Worker accepted POST presence at t=26000 ms, retained old deadline t=121000 ms. With no room request, scheduled D1 sweep removed a newer event 95 seconds after that heartbeat.",
+      "expected": "Successful explicit presence acknowledgment at t=26000 ms persists lease until t=146000 ms. Passive requests may throttle their writes.",
+      "reproduction": [
+        "Begin last tab presence at t=1000.",
+        "Send explicit presence heartbeat and a chat event at t=26000.",
+        "At t=121000 call scheduled cleanup and read SQLite working row without fetching the room."
+      ],
+      "files": [
+        "scripts/vtt-preview/chat-relay.mjs",
+        "scripts/vtt-preview/server.mjs",
+        "scripts/vtt-sites/worker.mjs"
+      ]
+    }
+  ],
+  "verification_ref": "agent-work/evidence/HX-BL-079/20261206T192107Z-reviewer-HX-BL-079/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T192107Z-reviewer-HX-BL-079/score-assessment.json",
+  "hosting_release_gate": {
+    "status": "unverified",
+    "reason": "No linked scheduling capability configured for current private site. Current private slot is occupied by exact PR543 pending owner acceptance. Local Worker invocation is not proof of automatic hosting execution."
+  },
+  "result_ref": "agent-work/results/20261206T192107Z-reviewer-HX-BL-079.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T19:21:05Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T19:25:03Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "programmer",
+  "next_step": "Исправить PR №540. Успешный явный heartbeat должен продлевать вкладку на 120 секунд, сохраняя ограничение частоты записей при обычном опросе чата. Повторить проверку старого выхода и прямое чтение D1.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T192107Z-reviewer-HX-BL-079-programmer.json",
+  "from": "reviewer",
+  "to": "programmer",
+  "exact_pr": 540,
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
+  "spec_version": "F1.2",
+  "head_tree_sha": "f8b07fcecfb00574a592e62a861e6569ef807d53",
+  "required_fixes": [
+    {
+      "id": "CHAT-LEAVE-AC03-confirmed-lease",
+      "actual": "Worker accepted POST presence at t=26000 ms, retained old deadline t=121000 ms. With no room request, scheduled D1 sweep removed a newer event 95 seconds after that heartbeat.",
+      "expected": "Successful explicit presence acknowledgment at t=26000 ms persists lease until t=146000 ms. Passive requests may throttle their writes.",
+      "reproduction": [
+        "Begin last tab presence at t=1000.",
+        "Send explicit presence heartbeat and a chat event at t=26000.",
+        "At t=121000 call scheduled cleanup and read SQLite working row without fetching the room."
+      ],
+      "files": [
+        "scripts/vtt-preview/chat-relay.mjs",
+        "scripts/vtt-preview/server.mjs",
+        "scripts/vtt-sites/worker.mjs"
+      ]
+    }
+  ]
+}
