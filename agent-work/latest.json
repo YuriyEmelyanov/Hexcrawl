@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-090",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json",
+  "result_path": "agent-work/results/20261206T210220Z-programmer-HX-BL-090.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
+  "next_step": "Независимо перепроверить PR №544 на точном SHA 0fd5dfc8. Подтвердить отсутствие случайного запуска часов, возврат скрытых часов, отклонение неверных минут и сохранение корректного значения на ПК и телефоне.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,11 +158,11 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-06T20:33:13Z",
+      "checked_at": "2026-12-06T21:01:46Z",
       "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-06T20:36:18Z",
+      "checked_at": "2026-12-06T21:22:24Z",
       "is_enabled": true
     },
     "restored": false
@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T21:02:20Z",
+  "updated_at": "2026-12-06T21:22:23Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1381,7 +1381,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261206T210220Z-programmer-HX-BL-090-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24755,9 +24755,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-090",
-    "role": "reviewer",
-    "stage": "independent_vtt_time_and_effects_acceptance",
-    "result_ref": "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json"
+    "role": "programmer",
+    "stage": "repair_calendar_initialization_and_minute_entry",
+    "result_ref": "agent-work/results/20261206T210220Z-programmer-HX-BL-090.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25158,12 +25158,7 @@
     "min_remaining_seconds_exclusive": 1800,
     "observed_remaining_seconds": 1688
   },
-  "team_active_stage": {
-    "task_id": "HX-BL-090",
-    "role": "programmer",
-    "stage": "repair_calendar_initialization_and_minute_entry",
-    "claim_ref": "agent-work/claims/20261206T210220Z-programmer-HX-BL-090.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
