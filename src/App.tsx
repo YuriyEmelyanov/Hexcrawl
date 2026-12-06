@@ -74,7 +74,7 @@ import knaveCatalogData from './tags/knaveCatalogData';
 import {emptyKnaveContent,fillKnaveContent,rerollKnaveContent,validateKnaveCatalog,knaveResultText,type KnaveCatalog,type KnaveFacts} from './tags/knave';
 import {knaveLossValue,dropKnaveLoss,newKnaveLayer,setKnaveDifficulty,type Difficulty,type Discovery,validateKnaveLayer,remapKnavePois,knaveLosses,type KnaveLayer,type KnaveContext} from './knaveClassic';
 import {detachCapital,hasCentralPoi,preparePoiMove,poiLocatorKey,type PoiLocator,assertPoiEditorNames,poiNameLocators,renamePoiEditorName,PoiMoveError,type EditorNames} from './manualPois';
-import {migrateSeas,prepareSeaIdentity,withLegacySeas,type SeaRecord,type SeaChoices} from './seaIdentity';
+import {coastalSeaSource,extendCoastalSea,migrateSeas,prepareSeaIdentity,withLegacySeas,type SeaRecord,type SeaChoices} from './seaIdentity';
 import {parseWaterHex,prepareWaterGeometry,connectedWaterBody,waterKindAt,WaterEditError,compareWaterHexes,type WaterEdit,type WaterKind} from './manualWater';
 import {prepareRegionGeometry,prepareRegionPoiIdentity,RegionEditError,type RegionEdit} from './manualRegions';
 import { nextRegionId, prepareRegionSplits, regionNumber, type SplitRegionNumber } from './regionSplit';
@@ -3524,11 +3524,8 @@ function prepareCoastalGrowth(
   category: Exclude<Region['sizeCategory'], 'tract'>, riverLand?: AxialHex
 ): MapSnapshot | null {
   const seaAt = new Map(before.seas.flatMap(sea => sea.hexKeys.map(key => [key, sea.id] as const)));
-  const sourceSeas = new Set(getHexNeighbors(riverLand ?? anchor).map(hexKey).flatMap(key => {
-    const id = seaAt.get(key);
-    return id === undefined ? [] : [id];
-  }));
-  if (sourceSeas.size !== 1) return null;
+  const sourceSeaId = coastalSeaSource(seaAt, hexKey(riverLand ?? anchor));
+  if (sourceSeaId === undefined) return null;
 
   const riverLandKey = riverLand ? hexKey(riverLand) : undefined;
   const occupied = actualHexKeys(before);
@@ -3551,10 +3548,6 @@ function prepareCoastalGrowth(
   const frontier = new Map<string, AxialHex>();
   const skippedClosures = new Set<string>();
   const canBuild = (hex: AxialHex) =>
-    !getHexNeighbors(hex).some(neighbor => {
-      const id = seaAt.get(hexKey(neighbor));
-      return id !== undefined && !sourceSeas.has(id);
-    }) &&
     (roadExits.has(hexKey(hex)) || !candidateTouchesRoadEndpoint(hex, roadEndpointKeys))
     && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
   if (!riverLand && !occupied.has(hexKey(anchor)) &&
@@ -3602,7 +3595,7 @@ function prepareCoastalGrowth(
     }
     if (water.has(key)) neighbors.forEach(offer);
   }
-  if (riverLand && ![...water].some(key => getHexNeighbors(parseHexKey(key)).some(hex => sourceSeas.has(seaAt.get(hexKey(hex)) ?? -1)))) return null;
+  if (riverLand && ![...water].some(key => getHexNeighbors(parseHexKey(key)).some(hex => seaAt.get(hexKey(hex)) === sourceSeaId))) return null;
   if (additions.size < min || getConnectedSeaComponent([hexKey(anchor)], water).size !== water.size) return null;
 
   const ocean = new Map(before.hexTerrainByKey);
@@ -3638,8 +3631,8 @@ function prepareCoastalGrowth(
     if (shape === requiredPeninsula) peninsula = islandMap.regions[islandMap.regions.length-1];
   }
   const regions = islandMap.regions;
-  const sea = prepareSeaIdentity(before, hexTerrainByKey);
-  if (sea.choices.length || sea.removedSeaIds.length) return null;
+  const sea = extendCoastalSea(before, hexTerrainByKey, sourceSeaId);
+  if (!sea) return null;
   const dry = dryRegionHexKeys(regions.flatMap(region => region.hexes), hexTerrainByKey);
   const newWater = [...water].filter(key => {
     const surface = hexTerrainByKey.get(key)?.terrainOverride;
