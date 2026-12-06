@@ -48,5 +48,16 @@
   "out_of_scope_findings": [
     "HX079-CLEAR-BOUNDARY",
     "HX079-REV-01 idle-room wall-clock physical cleanup"
-  ]
+  ],
+  "test_change_summary": {
+    "base_sha": "2d33e6edf039f6df6a9107e8e476d55bd796c4f1",
+    "head_sha": "af38e332674b41aa91430eefecba41c6f7352122",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-room-preview.mjs / existing Classic room browser scenario",
+    "scenario": "Two tabs: after clearing chat, tab B saves a draft, both receive a new event, tab B reloads with its draft and the new event, cleared history stays absent.",
+    "reuse_or_new_reason": "Reuses the existing Classic browser room scenario and its clear-history setup; the baseline reload assertion failed without the fix.",
+    "count_source": "diff 2d33e6e..af38e33, one existing logical scenario extended"
+  }
 }
