@@ -151,6 +151,38 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       page.waitForFunction(expected => document.querySelector('#position').value === expected, q)));
     await Promise.all([first.goto(playerUrl), second.goto(playerUrl)]);
     await waitPosition('0,1');
+    if (mode === 'classic') {
+      const sibling = await first.context().newPage();
+      const chat = page => page.locator('.vtt-chat');
+      const chatInput = page => chat(page).getByRole('textbox', {name:'Сообщение'});
+      const openChat = async page => {
+        await chat(page).locator('summary').click();
+        await chat(page).locator('[data-message] button:enabled').waitFor();
+      };
+      try {
+        await sibling.goto(playerUrl);
+        await Promise.all([first, sibling, second].map(openChat));
+        await first.getByRole('button', {name:'Очистить здесь'}).click();
+        await first.waitForFunction(() => {
+          const entry = Object.entries(localStorage).find(([key]) => /^hexcrawl-chat:[a-f0-9]{64}$/.test(key));
+          return entry && JSON.parse(entry[1]).cursor;
+        });
+        await sibling.route('**/chat?after=*', route => route.abort());
+        await chatInput(sibling).fill('Черновик в другой вкладке');
+        await chatInput(second).fill('Сверяем дорогу после очистки');
+        await chatInput(second).press('Enter');
+        await chat(first).locator('li').filter({hasText:'Сверяем дорогу после очистки'}).waitFor();
+        await first.reload();
+        await openChat(first);
+        assert.equal(await chatInput(first).inputValue(), 'Черновик в другой вкладке');
+        assert.equal(await chat(first).locator('li').filter({hasText:'Сверяем дорогу после очистки'}).count(), 1);
+      } finally {
+        await sibling.close();
+        for (const page of [first, second]) {
+          if (await chat(page).getAttribute('open') !== null) await chat(page).locator('summary').click();
+        }
+      }
+    }
     for (const page of pages) assert.ok((await page.locator('#role').textContent()).includes(label));
     const firstCells = await first.locator('[data-cell]').count();
     const allCells = await master.locator('[data-cell]').count();
