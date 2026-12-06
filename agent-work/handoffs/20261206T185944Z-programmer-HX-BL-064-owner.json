@@ -1,0 +1,48 @@
+{
+  "task_id": "HX-BL-064",
+  "role": "programmer",
+  "stage": "deploy_accepted_seas_to_private_stand",
+  "run_id": "20261206T185944Z-programmer-HX-BL-064",
+  "launch_started_at": "2026-12-06T18:58:44Z",
+  "completed_at": "2026-12-06T19:02:44Z",
+  "branch": "codex/hx064-adjacent-seas",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+  "status": "private_stand_deployed_verified",
+  "pr_number": 543,
+  "evidence_ref": "agent-work/evidence/HX-BL-064/20261206T185944Z-programmer-HX-BL-064/private-stand.json",
+  "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "stand_version": 37,
+  "reviewed_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+  "fixture_ref": "agent-work/evidence/HX-BL-064/20261206T172959Z-reviewer-HX-BL-064/manual-bridge-start.json",
+  "demo": [
+    "Загрузить карту ручного объединения из приложенного JSON в Classic.",
+    "Выбрать сухой гекс (3,1), открыть изменение поверхности, выбрать «Море» и нажать «Готово».",
+    "Выбрать Восточное или Дальнее море и отметить согласие на удаление второго имени. Западное море должно сохранить имя и границы.",
+    "Отменить и повторить изменение. Для проверки автоматического роста открыть стандартный пример из спецификации, где новая вода касается двух именованных морей."
+  ],
+  "result_ref": "agent-work/results/20261206T185944Z-programmer-HX-BL-064.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T18:59:09Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T19:02:45Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "owner",
+  "next_step": "Провести личную приёмку PR №543 на общем приватном стенде v37, точный SHA 6204a546. После приёмки отдельно зафиксировать решение о публичном выпуске.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T185944Z-programmer-HX-BL-064-owner.json",
+  "from": "programmer",
+  "to": "owner",
+  "exact_pr": 543,
+  "head_tree_sha": "3b8117f67d63af678427f596d1bce9fc1b31eb59",
+  "spec_ref": "agent-work/specs/HX-BL-064-adjacent-sea-identity-F1.md",
+  "spec_version": "ADJACENT-SEA F1",
+  "review_result_ref": "agent-work/results/20261206T183450Z-reviewer-HX-BL-064.json",
+  "public_release_authorized": false
+}
