@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T17:34:39Z",
+  "updated_at": "2026-12-06T18:23:32Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2847,11 +2847,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Исправить в PR №543 ручное объединение ранее разделённых океанов, когда в одном из них уже есть несколько именованных морей. Повторить сценарий на сохранённой карте и проверить, что соседнее море сохраняет свою границу и имя.",
+      "next_step": "После обязательных проверок CI независимо проверить PR №543 на 6204a546. Повторить ручное слияние по сохранённому примеру, проверить выбор моря, сохранность №7 и Undo/Redo.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-06T17:34:39Z",
+      "updated_at": "2026-12-06T18:23:32Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2937,10 +2937,10 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "programmer",
+      "next_role": "reviewer",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
-      "execution_state": "review_changes_required",
+      "execution_state": "awaiting_required_checks_before_review",
       "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
       "draft_spec_version": "D4",
       "approved_scope": "Первый выпуск: морской старт и два продолжения в открытое море в Classic 5–6 миль, сохранение и повторное открытие карты.",
@@ -2975,7 +2975,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/20261206T172959Z-reviewer-HX-BL-064-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T180651Z-programmer-HX-BL-064-reviewer.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2998,8 +2998,8 @@
       "ui_preview_responsible": "programmer",
       "branch": "codex/hx064-adjacent-seas",
       "pr": 543,
-      "head_sha": "581ccd8bddebaf3cce0ad8dfac11d0f197d884c2",
-      "last_result_ref": "agent-work/results/20261206T172959Z-reviewer-HX-BL-064.json",
+      "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
+      "last_result_ref": "agent-work/results/20261206T180651Z-programmer-HX-BL-064.json",
       "latest_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
       "reviewed_sha": "581ccd8bddebaf3cce0ad8dfac11d0f197d884c2",
       "review_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
@@ -3092,16 +3092,16 @@
         "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md"
       },
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/543",
-      "head_tree_sha": "cbb488de3acca258d896542677fdeed8869f9cdc",
+      "head_tree_sha": "3b8117f67d63af678427f596d1bce9fc1b31eb59",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
       "check_status": "in_progress",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47673795643",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47683545411",
       "next_stage_readiness": {
         "role": "reviewer",
         "requires": "Exact-head Check workflow success"
       },
       "private_stand_status": "awaiting_independent_review",
-      "review_status": "changes_required",
+      "review_status": "recheck_required",
       "review_findings": [
         {
           "id": "SEA04-manual-bridge",
