@@ -59,5 +59,10 @@
     "scenario": "Two tabs: after clearing chat, tab B saves a draft, both receive a new event, tab B reloads with its draft and the new event, cleared history stays absent.",
     "reuse_or_new_reason": "Reuses the existing Classic browser room scenario and its clear-history setup; the baseline reload assertion failed without the fix.",
     "count_source": "diff 2d33e6e..af38e33, one existing logical scenario extended"
+  },
+  "production_https": {
+    "status": "passed",
+    "command": "npm run test:browser:vtt-production",
+    "checks": "separate origins, authorised projection, reconnect, room restart and cache recovery"
   }
 }
