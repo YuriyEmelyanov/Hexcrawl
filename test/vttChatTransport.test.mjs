@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {createChatRelay, parseChatDice} from '../scripts/vtt-preview/chat-relay.mjs';
 import {startPreview} from '../scripts/vtt-preview/server.mjs';
+import {chatTransaction} from '../scripts/vtt-sites/chat-storage.mjs';
 
 test('chat relay validates dice, expires buffered events and signals a restarted relay', t => {
   let time = 0;
@@ -99,4 +101,54 @@ test('VTT Preview shares one transient result with a master and two guests', asy
   const closed = await post('/state',{kind:'close-player-access',expectedPlayerPath:playerPath},master);
   assert.equal(closed.status,200);
   assert.equal((await get('/chat',guest)).status,404);
+});
+
+test('D1 activity in a different room clears expired events and preserves newer events and profiles', async t => {
+  const sqlite = new DatabaseSync(':memory:');
+  t.after(() => sqlite.close());
+  const migration = name => readFile(new URL('../drizzle/' + name, import.meta.url), 'utf8');
+  sqlite.exec(await migration('0004_vtt_chat.sql'));
+  const db = {prepare(sql) {
+    const statement = sqlite.prepare(sql);
+    return {bind(...parameters) {
+      return {
+        first: () => statement.get(...parameters),
+        run: () => ({meta: {changes: statement.run(...parameters).changes}})
+      };
+    }};
+  }};
+  const transcript = sqlite.prepare('SELECT state, expires_at FROM vtt_chat WHERE room_key = ?');
+  let now = 1000;
+  t.mock.method(Date, 'now', () => now);
+  const client = 'ab8261ad-cf03-476a-b879-83e79785db10';
+  const cursor = (await chatTransaction(db, 'table-a', relay => ({
+    value: relay.view('table-a')
+  }))).cursor;
+  const send = text => chatTransaction(db, 'table-a', relay => ({
+    value: relay.accept('table-a', 'player', {kind: 'message', text},
+      relay.profile('table-a', 'player', client))
+  }));
+  const earlier = await send('first');
+  now += 60_000;
+  const later = await send('second');
+
+  // Reproduce a row from the older deployment, where expires_at followed the last event.
+  sqlite.prepare('UPDATE vtt_chat SET expires_at = ? WHERE room_key = ?')
+    .run(later.at + 120_000, 'table-a');
+  sqlite.exec(await migration('0005_vtt_chat_event_expiry.sql'));
+  assert.equal(transcript.get('table-a').expires_at, earlier.at + 120_000);
+  now += 60_000;
+  await chatTransaction(db, 'table-b', relay => ({value: relay.view('table-b')}));
+  const stored = transcript.get('table-a');
+  assert.equal(stored.expires_at, later.at + 120_000);
+  assert.deepEqual(JSON.parse(stored.state).events, [later]);
+  const recovered = await chatTransaction(db, 'table-a', relay => ({
+    value: {
+      ...relay.view('table-a', cursor),
+      profile: relay.profile('table-a', 'player', client)
+    }
+  }));
+  assert.deepEqual(recovered.events, [later]);
+  assert.equal(recovered.gap, true);
+  assert.deepEqual(recovered.profile, later.author);
 });

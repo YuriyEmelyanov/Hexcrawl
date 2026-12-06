@@ -1,10 +1,32 @@
-import {createChatRelay} from '../vtt-preview/chat-relay.mjs';
+import {chatRetentionMs, createChatRelay} from '../vtt-preview/chat-relay.mjs';
+
+const pruneExpiredEvents = `
+  WITH pending AS MATERIALIZED (
+    SELECT room_key, (
+      SELECT json_group_array(json(value)) FROM (
+        SELECT event.value
+        FROM json_each(vtt_chat.state, '$.events') AS event
+        WHERE json_extract(event.value, '$.at') > ?
+        ORDER BY CAST(event.key AS INTEGER)
+      )
+    ) AS events
+    FROM vtt_chat
+    WHERE expires_at <= ?
+  )
+  UPDATE vtt_chat
+  SET revision = revision + 1,
+      state = json_set(state, '$.events', json(pending.events)),
+      expires_at = (
+        SELECT MIN(json_extract(value, '$.at')) FROM json_each(pending.events)
+      ) + ?
+  FROM pending
+  WHERE vtt_chat.room_key = pending.room_key
+`;
 
 export async function chatTransaction(db, key, action) {
   const now = Date.now();
-  // Retain cursors and profiles, but discard expired message payloads on activity.
-  await db.prepare("UPDATE vtt_chat SET revision = revision + 1, expires_at = NULL, state = json_set(state, '$.events', json('[]')) WHERE expires_at <= ?")
-    .bind(now).run();
+  // Any chat request clears individually expired payloads without touching profiles or cursors.
+  await db.prepare(pruneExpiredEvents).bind(now - chatRetentionMs, now, chatRetentionMs).run();
   for (let attempt = 0; attempt < 5; attempt++) {
     const row = await db.prepare('SELECT revision, state FROM vtt_chat WHERE room_key = ?').bind(key).first();
     const previous = row ? JSON.parse(row.state) : undefined;
@@ -14,8 +36,8 @@ export async function chatTransaction(db, key, action) {
     if (!result) return null;
     const snapshot = relay.snapshot(key);
     if (!snapshot) return result.value;
-    const next = {...snapshot, proposalAuthor:result.proposalAuthor};
-    const expires = next.events.length ? next.events.at(-1).at + 120_000 : null;
+    const next = {...snapshot, proposalAuthor:result.proposalAuthor ?? previous?.proposalAuthor};
+    const expires = next.events.length ? Math.min(...next.events.map(event => event.at)) + chatRetentionMs : null;
     const state = JSON.stringify(next);
     if (row?.state === state) return result.value;
     const statement = row

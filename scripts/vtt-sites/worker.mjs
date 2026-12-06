@@ -1,5 +1,5 @@
 import {chatTransaction} from './chat-storage.mjs';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, chatMovement, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
+import {applyMasterBackup, authorForProposal, currentMasterDocument, candidateRoom, chatMovement, isRouteProposal, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
@@ -251,10 +251,12 @@ async function roomChat(request, db, url) {
     const result = await chatTransaction(db, key, (relay, proposalAuthor) => {
       const feed = relay.view(key, url.searchParams.get('after'), role);
       const profile = relay.profile(key, role, client);
-      return {value:{...feed, profile, ...(room.state.proposal != null && {proposalAuthor})}, proposalAuthor};
+      return {value:{...feed, profile, attributedProposal:proposalAuthor}, proposalAuthor};
     });
-    if (!(await access(request, db))) return roomUnavailable(request, db);
-    return json(200, result);
+    const latest = await access(request, db);
+    if (!latest) return roomUnavailable(request, db);
+    const {attributedProposal, ...feed} = result;
+    return json(200, {...feed, proposalAuthor:authorForProposal(latest.room, attributedProposal)});
   }
   if (request.method !== 'POST') return json(405, {error:'Method unavailable'});
   if (request.headers.get('origin') !== url.origin) return json(403, {error:'Origin unavailable'});
@@ -338,12 +340,13 @@ async function roomState(request, db, origin) {
           const withMap = room.masterParts?.authorSave ? await hydrateMasterStorage(db, next, ['authorSave']) : room;
           const movement = chatMovement({...room, authorSave:withMap?.authorSave}, next);
           await chatTransaction(db, key, relay => ({value:relay.movement(key, movement.master, movement.guest)}));
-        } else if (['propose-route','propose','cancel','relocate-party'].includes(action.kind)) {
-          await chatTransaction(db, key, relay => ({
-            value:true,
-            proposalAuthor:next.state.proposal == null ? undefined
-              : relay.profile(key, master ? 'master' : 'player', request.headers.get('x-vtt-chat-client'))
-          }));
+        } else if (isRouteProposal(action.kind)) {
+          await chatTransaction(db, key, (relay, previous) => {
+            const revision = next.state.proposalRevision;
+            if (previous?.revision > revision) return {value:true};
+            const profile = relay.profile(key, master ? 'master' : 'player', request.headers.get('x-vtt-chat-client'));
+            return {value:true, proposalAuthor:{revision, profile}};
+          });
         }
       } catch {
         // Chat delivery does not invalidate a committed room action.

@@ -7,7 +7,7 @@ function randomInt(max) {
 }
 
 const standardDice = new Set([4, 6, 8, 10, 12, 20, 100]);
-const ttl = 120_000;
+export const chatRetentionMs = 120_000;
 const capacity = 100;
 export const chatColors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
 const playerToken = /^[a-f0-9-]{36}$/i;
@@ -48,7 +48,7 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = ran
   }
 
   function sweep() {
-    const cutoff = now() - ttl;
+    const cutoff = now() - chatRetentionMs;
     for (const buffer of buffers.values()) {
       buffer.events = buffer.events.filter(event => event.at > cutoff);
     }

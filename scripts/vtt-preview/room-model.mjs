@@ -673,6 +673,15 @@ function nextWeather(previous, action) {
   return null;
 }
 
+export function isRouteProposal(kind) {
+  return kind === 'propose-route' || kind === 'propose';
+}
+
+export function authorForProposal(room, attributedProposal) {
+  if (room.state.proposal == null || !Number.isSafeInteger(room.state.proposalRevision)) return undefined;
+  return attributedProposal?.revision === room.state.proposalRevision ? attributedProposal.profile : undefined;
+}
+
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
   if (action.kind === 'set-weather') {
     if (!master || action.revision !== room.state.revision) return null;
@@ -730,8 +739,11 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
       room.state.position, refresh, retain);
   }
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
-  const state = applyAction(room.cells, room.state, action, master);
-  if (!state) return null;
+  const changedState = applyAction(room.cells, room.state, action, master);
+  if (!changedState) return null;
+  const proposalRevision = isRouteProposal(action.kind) ? changedState.revision
+    : changedState.proposal == null ? undefined : room.state.proposalRevision;
+  const state = {...changedState, proposalRevision};
   if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state};
   const calendar = action.kind === 'place-party' && action.calendar !== undefined ? readVttCalendar(action.calendar) : undefined;
   if (action.kind === 'place-party' && action.calendar !== undefined && !calendar) return null;

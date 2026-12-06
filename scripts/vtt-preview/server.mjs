@@ -4,7 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, chatMovement, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, authorForProposal, currentMasterDocument, candidateRoom, chatMovement, isRouteProposal, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {createChatRelay} from './chat-relay.mjs';
 import {travelResponse} from './room-playback.mjs';
@@ -154,7 +154,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       if (req.method === 'GET') {
         return json(res, 200, {...chat.view(access.room.masterKey, url.searchParams.get('after'), access.role),
           profile:chat.profile(access.room.masterKey, access.role, token),
-          proposalAuthor:proposalAuthors.get(access.room.masterKey)});
+          proposalAuthor:authorForProposal(access.room, proposalAuthors.get(access.room.masterKey))});
       }
       if (req.method !== 'POST') return json(res, 405, {error:'Method unavailable'});
       const origin = req.headers.origin;
@@ -380,9 +380,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
       }
-      if (action.kind === 'propose-route' || action.kind === 'propose') {
+      if (isRouteProposal(action.kind)) {
         const author = chat.profile(next.masterKey, current.role, req.headers['x-vtt-chat-client']);
-        if (author) proposalAuthors.set(next.masterKey, author);
+        if (author) proposalAuthors.set(next.masterKey, {revision:next.state.proposalRevision, profile:author});
         else proposalAuthors.delete(next.masterKey);
       }
       if (next.state.proposal == null) proposalAuthors.delete(next.masterKey);
