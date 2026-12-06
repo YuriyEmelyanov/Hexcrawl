@@ -1,0 +1,42 @@
+{
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "head_sha": "0597aa471d1215a1eeb0bb12e88431b9cc0b4ce9",
+  "previous_head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+  "head_tree_sha": "ce936826888d6710fd7d9dc77343740f5ae4e664",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "finding": "HX079-REV-10",
+  "implementation": "Keep untrimmed combined event proof for the current poll only, and persist/render the same rolling limit. Ignore a response if shared clear changes the history version during save.",
+  "observed": {
+    "baseline": "Independent exact 4399fa1 warned in delayed tab despite full delivery.",
+    "fixed": {
+      "heldResponse": [
+        2
+      ],
+      "relayGap": false,
+      "nextInterval": [
+        3,
+        152
+      ],
+      "rowsKept": 150,
+      "tabAWarning": false,
+      "tabBWarning": false
+    }
+  },
+  "test_change_summary": {
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "path": "test/browser/vtt-room-preview.mjs",
+    "rationale": "Extends the existing Classic two-tab contract with a deliberately full snapshot and one late delivered event. Status remains empty while display count stays at 150."
+  },
+  "checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648988075",
+    "status": "in_progress",
+    "local_npm_check": "started",
+    "typescript": "passed",
+    "transport": "4 passed",
+    "compiled_sites_build": "passed",
+    "classic_browser": "passed, including 150-entry history fixture"
+  }
+}
