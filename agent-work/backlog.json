@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T20:32:54Z",
+  "updated_at": "2026-12-06T20:36:17Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8099,21 +8099,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T20:26:50Z",
+      "updated_at": "2026-12-06T20:36:17Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "reviewer",
-      "next_step": "После обязательных проверок GitHub независимо принять PR №544 на SHA ce73c71e. Проверить скрытый календарь через полночь, истечение и скрытый эффект, восстановление и защищённую выдачу гостю.",
+      "next_role": "programmer",
+      "next_step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261206T200626Z-programmer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T200626Z-programmer-HX-BL-090-reviewer.json",
-      "execution_state": "awaiting_required_checks_before_review",
+      "last_result_ref": "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
+      "execution_state": "changes_required",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8123,13 +8123,40 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
       "final_spec_version": "F1",
-      "next_stage_readiness": "waiting_required_github_checks",
+      "next_stage_readiness": "ready",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
       "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-      "review_status": "pending"
+      "review_status": "changes_required",
+      "reviewed_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+      "review_findings": [
+        {
+          "id": "TIME-AC02-clock-initialized-by-display-toggle",
+          "criteria": [
+            "TIME-R01",
+            "TIME-AC02"
+          ],
+          "title": "Переключатель показа времени сам запускает игровые часы в комнате без заданного времени",
+          "actual": "В новой комнате «Только дата» переключатель «Время» записывает 12:00 и сразу разрешает эффект в минутах. В новой комнате «Без даты и времени» тот же переключатель создаёт случайную дату и час и также разрешает минутный эффект.",
+          "expected": "Настройки показа используют уже заданные часы. Если мастер отказался от начальных часов, минутное продвижение и минутный эффект становятся доступны после задания времени в редакторе. Ранее заданное и скрытое время восстанавливается без переинициализации.",
+          "reproduction": [
+            "Открыть новую комнату на карте Classic и разместить отряд с «Только дата» или «Без даты и времени».",
+            "Открыть «Виджеты → Дата и время» и включить «Время», не открывая редактор игрового времени.",
+            "Проверить, что POST set-calendar возвращает 200 с mode date-time и значением часов; затем добавить эффект на 45 минут и получить 200."
+          ],
+          "locations": [
+            "src/vttCalendar.ts:92",
+            "src/App.tsx:16271"
+          ],
+          "recheck": [
+            "Проверить оба начальных режима: переключатель показа не придумывает время. Задать время в действующем редакторе, проверить доступность минутных операций.",
+            "Установить и скрыть ранее выбранные часы, продвинуть время через полночь, включить показ и сверить часы, истечение и гостевую проекцию."
+          ]
+        }
+      ],
+      "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261206T203320Z-reviewer-HX-BL-090/score-assessment.json"
     },
     {
       "task_id": "HX-BL-091",
