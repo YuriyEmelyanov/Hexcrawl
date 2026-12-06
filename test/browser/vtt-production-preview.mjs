@@ -185,6 +185,20 @@ try {
   assert.equal(new URL(master.url()).origin, editorOrigin);
   const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
+  await player.addInitScript(() => {
+    const serialize = XMLSerializer.prototype.serializeToString;
+    XMLSerializer.prototype.serializeToString = function (node) {
+      const legend = node.querySelector?.('[data-map-legend]');
+      if (legend) window.exportedMap = {
+        labels: [...legend.querySelectorAll('[data-legend-entry]')].map(entry => entry.dataset.legendEntry),
+        cells: [...node.querySelectorAll('[data-cell]')].map(entry => entry.dataset.cell),
+        pois: [...node.querySelectorAll('[data-poi]')].map(entry => entry.dataset.poi),
+        drafts: node.querySelectorAll('[data-proposal]').length,
+        notes: node.textContent.includes('Под плитой') || node.textContent.includes('У входа разбита ступень')
+      };
+      return serialize.call(this, node);
+    };
+  });
   await player.goto(playerLink);
   const waitPosition = (page, expected) => page.waitForFunction(position =>
     (document.querySelector('[data-vtt-position]')?.textContent ??
@@ -236,6 +250,23 @@ try {
     return guest;
   };
   const guestMonastery = page => page.locator('[data-poi="0,1"][data-vtt-note-id]');
+  async function downloadGuestPng(page) {
+    const section = page.locator('#player-archive-actions');
+    if (await section.getAttribute('open') === null) await section.locator('summary').click();
+    const [file] = await Promise.all([
+      page.waitForEvent('download'), page.locator('#export-player-png').click()
+    ]);
+    assert.equal(file.suggestedFilename(), 'hexcrawl-player-map.png');
+    const png = await readFile(await file.path());
+    assert.deepEqual([...png.subarray(0,8)], [137,80,78,71,13,10,26,10]);
+    const result = await page.evaluate(() => window.exportedMap);
+    const visible = await page.locator('#map [data-cell]').evaluateAll(nodes => nodes.map(node => node.dataset.cell));
+    assert.deepEqual(result.cells, visible);
+    assert.ok(result.labels.includes('Пустыня'));
+    assert.equal(result.drafts, 0);
+    assert.equal(result.notes, false);
+    return {png, result};
+  }
   await chooseObjects.click();
   await pickMonastery();
   const [showReply] = await Promise.all([
@@ -273,6 +304,10 @@ try {
     assert.ok(!JSON.stringify(await assertPrivate(second)).includes('Другая личная запись'));
     await master.locator('[data-vtt-visibility-hide]').click();
     await guestMonastery(player).waitFor({state:'detached'});
+    await player.setViewportSize({width:390,height:844});
+    const hiddenPng = await downloadGuestPng(player);
+    assert.ok(!hiddenPng.result.labels.includes('Монастырь') && !hiddenPng.result.pois.includes('0,1'));
+    await player.setViewportSize({width:420,height:700});
     assert.equal(await player.locator('#point-title').textContent(), 'Личная заметка');
     assert.equal(await note.inputValue(), 'У входа разбита ступень');
     assert.equal(await second.locator('#personal-note').inputValue(), 'Другая личная запись');
@@ -289,7 +324,9 @@ try {
     await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
     await player.setViewportSize({width:420,height:700});
     // The same known-map JSON must open on both surfaces without writing a live turn.
-    await player.locator('#player-archive-actions summary').click();
+    const shownPng = await downloadGuestPng(player);
+    assert.ok(shownPng.result.labels.includes('Монастырь') && shownPng.result.pois.includes('0,1'));
+    if (process.env.HX063_PLAYER_PNG) await writeFile(process.env.HX063_PLAYER_PNG, shownPng.png);
     const [playerDownload] = await Promise.all([
       player.waitForEvent('download'), player.locator('#export-player-archive').click()
     ]);

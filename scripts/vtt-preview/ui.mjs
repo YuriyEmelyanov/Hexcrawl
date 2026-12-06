@@ -1,5 +1,7 @@
 import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
+import {createMapPng} from '/map-png.mjs';
+import {terrainNames} from '/terrain-names.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
@@ -95,6 +97,9 @@ const notesCard = get('point-card');
 const noteInput = get('personal-note');
 const noteList = get('note-list');
 const exportArchive = get('export-player-archive');
+const exportPng = get('export-player-png');
+const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+if (language === 'en') exportPng.textContent = 'Export PNG';
 const archiveStatus = get('player-archive-message');
 const archiveDialog = get('player-archive-dialog');
 get('player-archive-actions').hidden = master;
@@ -135,16 +140,37 @@ function saveArchiveNotes(archive) {
   }
 }
 
+exportPng.addEventListener('click', async () => {
+  if (master || !connected || !view?.cells.length) return;
+  // Capture only the guest's current frame, with the same artwork and no draft route.
+  const snapshot = {...view, proposal:null, proposedRoute:undefined};
+  const {defs, layer} = drawRoomMap(snapshot, {prefix:'player-png-'});
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', playerArchiveFrame(snapshot, toPixel, HEX_SIZE + 12).join(' '));
+  svg.append(defs, layer);
+  try {
+    const png = await createMapPng(svg, {language, terrainLabel:id => terrainNames[id]?.[language] ?? id});
+    downloadPlayerMap(png, 'hexcrawl-player-map.png');
+    archiveStatus.hidden = true;
+  } catch {
+    showArchiveMessage(language === 'ru' ? 'Не удалось выгрузить PNG.' : 'Could not export PNG.');
+  }
+});
+
+function downloadPlayerMap(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 exportArchive.addEventListener('click', () => {
   if (master || !view || !connected) return;
   try {
     const saved = makePlayerArchive(view, readPersonalNotes(noteScope));
-    const url = URL.createObjectURL(new Blob([JSON.stringify(saved)], {type:'application/json'}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'hexcrawl-player-map.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadPlayerMap(new Blob([JSON.stringify(saved)], {type:'application/json'}), 'hexcrawl-player-map.json');
     archiveStatus.hidden = true;
   } catch {
     showArchiveMessage('Не удалось выгрузить JSON игрока.');
@@ -391,6 +417,7 @@ function draw(next) {
   if (!master) {
     noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? location.pathname) + ':';
     exportArchive.disabled = !connected;
+    exportPng.disabled = !connected || !next.cells.length;
     refreshPersonalNotes();
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
@@ -671,6 +698,7 @@ function hidePlayerView(message) {
   connected = false;
   view = undefined;
   exportArchive.disabled = true;
+  exportPng.disabled = true;
   refreshPersonalNotes();
   position.value = '—';
   calendarSummary.hidden = true;
