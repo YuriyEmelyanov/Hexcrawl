@@ -1,0 +1,36 @@
+{
+  "pr": 540,
+  "head_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+  "head_tree_sha": "f8b07fcecfb00574a592e62a861e6569ef807d53",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "prior_head_sha": "5d310e8f5221b49a6c53e6fad815984444b3fd05",
+  "prior_ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47677439238/job/146170412642",
+    "check": "success",
+    "world_random": "success",
+    "browser": "failed at Verify VTT room recovery and supported map modes, 'Previous relay response was not sampled'"
+  },
+  "cause": "Synthetic rolling-history fixture advances its cursor beyond real relay events. It was using the restart browser's same cache.",
+  "correction": "Run synthetic case in an isolated browser context with two tabs and wait for its own baseline cursor. Application unchanged relative to previous PR head.",
+  "verified": {
+    "full_vtt_preview_browser": "passed (10 reported paths, including Classic room restart, Knave, Crows and Mythic)",
+    "chat_transport_node_tests": "6/6",
+    "new_required_ci": {
+      "status": "in_progress_at_observation",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47679310439"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "5d310e8f5221b49a6c53e6fad815984444b3fd05",
+    "head_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "purpose": "Preserves separate checks of a full rolling cache and an interrupted live feed without polluting live cursor."
+  },
+  "local_full_check_first_head": "541/542 passed. worldContinuation file exited locally without a per-case failure, equivalent required check for that head on GitHub passed.",
+  "hosting_release_gate": {
+    "status": "unverified",
+    "requirement": "Observe the hosted scheduled handler or another supported autonomous invocation physically clear expired chat without room requests."
+  }
+}
