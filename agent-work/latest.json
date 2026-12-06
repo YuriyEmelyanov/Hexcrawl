@@ -762,7 +762,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-06T20:36:17Z",
+  "updated_at": "2026-12-06T20:37:01Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25056,48 +25056,60 @@
   ],
   "team_last_launch": {
     "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
+    "result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
     "completed_results": [
-      "agent-work/results/20261206T185944Z-programmer-HX-BL-064.json",
-      "agent-work/results/20261206T190317Z-reviewer-HX-BL-063.json",
-      "agent-work/results/20261206T190657Z-programmer-HX-BL-063.json",
-      "agent-work/results/20261206T192107Z-reviewer-HX-BL-079.json",
-      "agent-work/results/20261206T192524Z-programmer-HX-BL-079.json",
-      "agent-work/results/20261206T192759Z-reviewer-HX-BL-063.json",
-      "agent-work/results/20261206T193128Z-business_analyst-HX-BL-085.json",
-      "agent-work/results/20261206T193255Z-business_analyst-HX-BL-090.json"
+      "agent-work/results/20261206T200626Z-programmer-HX-BL-090.json",
+      "agent-work/results/20261206T202720Z-reviewer-HX-BL-079.json",
+      "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
+      "agent-work/results/20261206T203320Z-reviewer-HX-BL-090.json"
     ],
-    "started_at": "2026-12-06T18:58:44Z",
-    "closed_at": "2026-12-06T19:34:46Z"
+    "started_at": "2026-12-06T20:04:46Z",
+    "closed_at": "2026-12-06T20:37:01Z"
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
   "implementation_pr": 543,
   "release_preview_owner": "reviewer",
-  "dispatch_result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
+  "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
+    "result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
     "next": {
       "task_id": "HX-BL-090",
+      "pr": 544,
       "role": "programmer",
-      "step": "Реализовать VTT-продвижение игрового времени и сроки эффектов по F1. Начать со сквозного сценария перехода через полночь со скрытым календарём, публичным и скрытым эффектами.",
-      "handoff_ref": "agent-work/handoffs/20261206T193255Z-business_analyst-HX-BL-090-programmer.json",
+      "step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
+      "handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
+      "threshold_checked_at": "2026-12-06T20:36:38Z",
       "min_remaining_seconds_exclusive": 1800,
-      "observed_remaining_seconds": 1466,
-      "threshold_checked_at": "2026-12-06T19:34:19Z"
+      "observed_remaining_seconds": 1688
     },
     "pr_checks": [
       {
-        "pr": 542,
-        "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
-        "run_id": 47689607728,
-        "required": "success"
-      },
-      {
-        "pr": 543,
-        "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
-        "run_id": 47683545411,
-        "required": "success"
+        "pr": 544,
+        "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+        "run_id": 47696721933,
+        "jobs": [
+          {
+            "name": "browser",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "world-random",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "engraved-map-comparison",
+            "status": "completed",
+            "conclusion": "skipped"
+          }
+        ]
       },
       {
         "pr": 540,
@@ -25106,13 +25118,13 @@
         "jobs": [
           {
             "name": "check",
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           },
           {
             "name": "browser",
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           },
           {
             "name": "world-random",
@@ -25127,20 +25139,21 @@
         ]
       }
     ],
-    "stage_count": 8
+    "stage_count": 4
   },
-  "last_dispatch_result_ref": "agent-work/results/20261206T185844Z-dispatch.json",
-  "last_dispatch_started_at": "2026-12-06T18:58:44Z",
-  "last_dispatch_completed_at": "2026-12-06T19:34:46Z",
+  "last_dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
+  "last_dispatch_started_at": "2026-12-06T20:04:46Z",
+  "last_dispatch_completed_at": "2026-12-06T20:37:01Z",
   "dispatch_stop_reason": "next_role_time_threshold",
   "dispatch_next": {
     "task_id": "HX-BL-090",
+    "pr": 544,
     "role": "programmer",
-    "step": "Реализовать VTT-продвижение игрового времени и сроки эффектов по F1. Начать со сквозного сценария перехода через полночь со скрытым календарём, публичным и скрытым эффектами.",
-    "handoff_ref": "agent-work/handoffs/20261206T193255Z-business_analyst-HX-BL-090-programmer.json",
+    "step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
+    "handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
+    "threshold_checked_at": "2026-12-06T20:36:38Z",
     "min_remaining_seconds_exclusive": 1800,
-    "observed_remaining_seconds": 1466,
-    "threshold_checked_at": "2026-12-06T19:34:19Z"
+    "observed_remaining_seconds": 1688
   },
   "team_active_stage": null,
   "analyst_reserve_latest": {
