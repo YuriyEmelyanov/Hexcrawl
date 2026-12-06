@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T10:35:39Z",
+  "updated_at": "2026-12-06T11:13:56Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2760,13 +2760,13 @@
     {
       "task_id": "HX-BL-063",
       "title": "Выгрузка карты с легендой",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-decision-2026-11-21-map-export-legend.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-approve-HX063-HX072.json",
+      "approved_at": "2026-12-06T11:13:56Z",
       "requirements": [
         "Мастер может выгрузить карту вместе с легендой условных обозначений."
       ],
@@ -2776,13 +2776,12 @@
       "scope_questions": [
         "Формат выгрузки, состав и расположение легенды."
       ],
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
+      "next_role": "business_analyst",
+      "next_step": "Сверить резервный черновик с требованиями и подготовить спецификацию к согласованию.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-11-21T17:19:57.098Z",
-      "execution_state": "Владелец снял согласование.",
+      "updated_at": "2026-12-06T11:13:56Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
@@ -4023,7 +4022,7 @@
     {
       "task_id": "HX-BL-072",
       "title": "Проверка зависимостей ядра генерации в CI",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/score/rules/S02-C04.md"
@@ -4044,7 +4043,7 @@
       "implementation_authorized": false,
       "release_authorized": false,
       "ready_for_development": false,
-      "updated_at": "2026-12-05T07:06:26Z",
+      "updated_at": "2026-12-06T11:13:56Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
       "latest_analyst_reserve": {
         "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
@@ -4055,10 +4054,12 @@
         "next_step": "При утверждении HX-BL-072 использовать измеренный граф и CORE04-RSV-AC15 для проверки переноса общего типа и сохранения штатного пользовательского результата Classic."
       },
       "reserve_last_result_ref": "agent-work/results/20261205T070434Z-business_analyst-HX-BL-072.json",
-      "next_role": null,
-      "next_step": null,
+      "next_role": "business_analyst",
+      "next_step": "Сверить резервный черновик с требованиями и подготовить спецификацию к согласованию.",
       "next_handoff_ref": null,
-      "last_result_ref": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json"
+      "last_result_ref": "agent-work/results/20261204T201342Z-business_analyst-HX-BL-072.json",
+      "approval_ref": "agent-work/decisions/owner-2026-12-06-approve-HX063-HX072.json",
+      "approved_at": "2026-12-06T11:13:56Z"
     },
     {
       "task_id": "HX-BL-073",
