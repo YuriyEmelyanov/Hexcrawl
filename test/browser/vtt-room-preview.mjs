@@ -294,7 +294,21 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           releaseRange.resolve();
           await first.unroute('**/chat?after=*');
         }
-        await verifyRollingChatHistory(first, sibling);
+        // The rolling-history scenario advances a synthetic cursor past the live relay.
+        // Use another browser context so the restart scenario keeps its real cursor.
+        const rolling = await browser.newContext({viewport:{width:900,height:600}});
+        try {
+          const [rollingPage, rollingSibling] = await Promise.all([rolling.newPage(), rolling.newPage()]);
+          await Promise.all([rollingPage, rollingSibling].map(page => page.goto(playerUrl)));
+          await Promise.all([rollingPage, rollingSibling].map(openChat));
+          await rollingPage.waitForFunction(() => {
+            const entry = Object.entries(localStorage).find(([key]) => /^hexcrawl-chat:[a-f0-9]{64}$/.test(key));
+            return entry && JSON.parse(entry[1]).cursor;
+          });
+          await verifyRollingChatHistory(rollingPage, rollingSibling);
+        } finally {
+          await rolling.close();
+        }
         await sibling.route('**/chat?after=*', route => route.abort());
         const beforeRestart = 'Сообщение до перезапуска чата';
         const afterRestart = 'Сообщение после перезапуска чата';
