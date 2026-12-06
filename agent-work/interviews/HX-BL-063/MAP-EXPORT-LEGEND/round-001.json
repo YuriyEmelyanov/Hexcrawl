@@ -28,7 +28,7 @@
         "reason": "A использует доступную выгрузку и сохраняет рисунки. B расширяет работы по совместимости."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "Добавить легенду в существующую выгрузку PNG."
     },
     {
       "question_id": "LEGEND-Q02",
@@ -49,7 +49,7 @@
         "reason": "A связывает карту и обозначения при пересылке. B даёт раздельную печать."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "Размещать легенду так, чтобы итоговая карта с легендой получалась компактнее."
     },
     {
       "question_id": "LEGEND-Q03",
@@ -70,7 +70,7 @@
         "reason": "A даёт компактную легенду с прямым соответствием карте."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "A. Включать только обозначения, присутствующие на выгружаемой карте."
     },
     {
       "question_id": "LEGEND-Q04",
@@ -91,19 +91,37 @@
         "reason": "У B отдельная проверка тумана, видимости объектов и ролей."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "B. Поддержать экспорт из редактора и экспорт видимой игроку части карты VTT."
     }
   ],
-  "open_question_ids": [
-    "LEGEND-Q01",
-    "LEGEND-Q02",
-    "LEGEND-Q03",
-    "LEGEND-Q04"
+  "open_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "LEGEND-Q01",
+      "answer": "Добавить легенду в существующую выгрузку PNG.",
+      "source_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    },
+    {
+      "question_id": "LEGEND-Q02",
+      "answer": "Размещать легенду так, чтобы итоговая карта с легендой получалась компактнее.",
+      "source_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    },
+    {
+      "question_id": "LEGEND-Q03",
+      "answer": "A. Включать только обозначения, присутствующие на выгружаемой карте.",
+      "source_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    },
+    {
+      "question_id": "LEGEND-Q04",
+      "answer": "B. Поддержать экспорт из редактора и экспорт видимой игроку части карты VTT.",
+      "source_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+    }
   ],
-  "owner_answers": [],
   "presented_in_chat_at": null,
   "ui_proposal_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
-  "status": "prepared",
-  "next_role": "owner",
-  "next_step": "Согласовать формат и размещение легенды, её состав и охват проекции игрока по D1. После ответа собрать чистовую спецификацию и передать на разработку."
+  "status": "answered",
+  "next_role": "programmer",
+  "next_step": "Реализовать легенду PNG по F1 для редактора и проекции игрока.",
+  "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
+  "final_spec_version": "F1"
 }
