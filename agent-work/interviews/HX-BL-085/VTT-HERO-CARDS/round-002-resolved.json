@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-085",
+  "stage_id": "VTT-HERO-CARDS",
+  "round_id": "round-002",
+  "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-D2.md",
+  "draft_spec_version": "D2",
+  "trigger": "Владелец утвердил создание карточек в VTT и размещение их импорта и экспорта рядом с обменом картой.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CARD-Q01",
+      "topic": "Личное право редактировать назначенного героя",
+      "scenario": "Два гостя используют одну ссылку карты. Мастер назначает героя только одному и должен сохранить это право после переподключения.",
+      "requirement_refs": [
+        "CARD-R02",
+        "CARD-R03",
+        "CARD-AC01",
+        "CARD-AC02",
+        "CARD-AC03"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Личные приглашения внутри кампании. Обычная ссылка карты работает как сейчас; мастер отзывает или перевыпускает право."
+        },
+        {
+          "id": "B",
+          "effect": "Доступ по аккаунту. Вход нужен для редактирования. Поставщик и условия восстановления уточняются."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Даёт персональные права без требования нового аккаунта для обычного гостя."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": {
+        "id": "B",
+        "effect": "Доступ по аккаунту. Вход нужен для редактирования. Поставщик и условия восстановления уточняются.",
+        "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json"
+      }
+    },
+    {
+      "question_id": "CARD-Q02",
+      "topic": "Что входит в файл переноса карточек",
+      "scenario": "Мастер переносит двух героев из текущей VTT-кампании в другую через раздел обмена файлами карты.",
+      "requirement_refs": [
+        "CARD-R01",
+        "CARD-R06",
+        "CARD-AC06"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Отдельный версионированный JSON одной карточки. Для двух героев мастер выгружает и загружает два файла."
+        },
+        {
+          "id": "B",
+          "effect": "Версионированный JSON с одной или несколькими выбранными карточками. Двух героев можно перенести одним файлом."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Меньше действий в интерфейсе для обычного переноса одного героя. Вариант B экономит время при переносе группы."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": {
+        "id": "B",
+        "effect": "Версионированный JSON с одной или несколькими выбранными карточками. Двух героев можно перенести одним файлом.",
+        "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json"
+      }
+    },
+    {
+      "question_id": "CARD-Q03",
+      "topic": "Восстановление после потери кампании",
+      "scenario": "Комната потеряна, у мастера остались файлы карты и карточек. Данные героев доступны для импорта в новую комнату по обоим вариантам.",
+      "requirement_refs": [
+        "CARD-R04",
+        "CARD-R05",
+        "CARD-R06",
+        "CARD-AC04"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "В той же кампании назначения восстанавливаются как раньше. В новой комнате мастер назначает импортированных героев заново."
+        },
+        {
+          "id": "B",
+          "effect": "Отдельный приватный резерв мастера дополнительно переносит назначения. После восстановления мастер выдаёт новые приглашения."
+        }
+      ],
+      "recommendation": {
+        "id": "A",
+        "reason": "Повторный вход и перенос карточек покрываются без изменения сценария восстановления карты. Вариант B нужен, если важно автоматически восстановить назначения после утраты комнаты."
+      },
+      "always_allow_free_text": true,
+      "owner_answer": {
+        "id": "B",
+        "effect": "Отдельный приватный резерв мастера дополнительно переносит назначения. После восстановления мастер выдаёт новые приглашения.",
+        "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json"
+      }
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [
+    {
+      "id": "workflow",
+      "answer": "Создавать карточки героев прямо в VTT. Выгрузку и загрузку карточек разместить в том же разделе, где выгружается и загружается карта.",
+      "decision_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
+      "requirement_refs": [
+        "CARD-R01",
+        "CARD-R06",
+        "CARD-AC06"
+      ]
+    },
+    {
+      "id": "CARD-Q01",
+      "answer": "B",
+      "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
+      "requirement_refs": [
+        "CARD-R02",
+        "CARD-R03",
+        "CARD-AC01",
+        "CARD-AC02",
+        "CARD-AC03"
+      ]
+    },
+    {
+      "id": "CARD-Q02",
+      "answer": "B",
+      "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
+      "requirement_refs": [
+        "CARD-R01",
+        "CARD-R06",
+        "CARD-AC06"
+      ]
+    },
+    {
+      "id": "CARD-Q03",
+      "answer": "B",
+      "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
+      "requirement_refs": [
+        "CARD-R04",
+        "CARD-R05",
+        "CARD-R06",
+        "CARD-AC04"
+      ]
+    }
+  ],
+  "open_question_ids": [],
+  "new_question_ids": [],
+  "status": "answered",
+  "next_role": "business_analyst",
+  "next_step": "Подготовить чистовую спецификацию карточек героев по ответам B/B/B. Учесть несколько героев у одного игрока, перенос выбранных карточек одним файлом и восстановление назначений из приватного резерва. Минимизировать ручные действия мастера.",
+  "created_at": "2026-12-06T19:32:27Z",
+  "supersedes": "round-001",
+  "revised_question_ids": [
+    "CARD-Q02",
+    "CARD-Q03"
+  ],
+  "ui_preview_status": "ui_preview_pending",
+  "ui_preview_owner": "business_analyst",
+  "answered_at": "2026-12-07T06:51:42.777Z",
+  "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.md",
+  "final_spec_version": "F1",
+  "interview_completed": true,
+  "subsequent_round_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003.json",
+  "interpretation": {
+    "CARD_Q01": "Личный аккаунт, несколько героев у игрока, конкретный вход CARD-Q04.",
+    "CARD_Q02": "Выбранные карточки одним обычным файлом.",
+    "CARD_Q03": "Отдельный приватный резерв с назначениями и новые приглашения."
+  },
+  "resolved_at": "2026-12-07T07:14:00Z"
+}
