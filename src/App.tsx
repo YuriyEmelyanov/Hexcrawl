@@ -12950,7 +12950,7 @@ export function App() {
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
-    heroAssignments?: HeroAssignments; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -16286,6 +16286,7 @@ export function App() {
       {!vttAsPlayer && vttView && <>
         <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
           players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
+          accessRevision={vttView.heroAccessRevision}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>
         <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>

@@ -14,11 +14,12 @@ type SharedProps = {
 type ManagementProps = {
   players: HeroPlayer[];
   assignments: HeroAssignments;
+  accessRevision?: number;
   playerUrl?: string;
   action: (kind: HeroAccessManagement['kind'], options: Omit<HeroAccessManagement, 'kind'>) => Promise<boolean | undefined>;
 };
 
-export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl}:
+export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & {action: SharedProps['action'] & ManagementProps['action']}) {
   const ru = language === 'ru';
   const [draft, setDraft] = useState<{id: string; revision?: number; name: string; description: string}>();
@@ -59,12 +60,13 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         : 'Unable to save the hero. Check the card and connection.'}</small>}
     </form>}
     <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
-      players={players} assignments={assignments} playerUrl={playerUrl} action={action}/>
+      players={players} assignments={assignments} playerUrl={playerUrl}
+      action={(kind, options) => action(kind, {...options, accessRevision})}/>
   </details>;
 }
 
 function HeroAssignmentsPanel({cards, language, disabled, action, players, assignments, playerUrl}:
-  Omit<SharedProps, 'action'> & ManagementProps) {
+  Omit<SharedProps, 'action'> & Omit<ManagementProps, 'accessRevision'>) {
   const ru = language === 'ru';
   const [name, setName] = useState('');
   const [selected, setSelected] = useState('');

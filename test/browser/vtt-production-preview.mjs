@@ -1753,7 +1753,36 @@ try {
       await ren(alena).click();
       await alena.locator('#assigned-hero-description').fill('Несохранённый черновик');
       await playerChoice.selectOption(borisId);
-      await assignments.getByRole('checkbox',{name:/^Рен/}).check();
+      let releasePoll, signalPoll;
+      const held = new Promise(resolve => {releasePoll = resolve;});
+      const waiting = new Promise(resolve => {signalPoll = resolve;});
+      const pauseMasterPoll = async route => {
+        if (route.request().method() !== 'GET') return route.continue();
+        signalPoll();
+        await held;
+        // The editor can cancel its outstanding poll while the check is paused.
+        await route.continue().catch(error => {
+          if (!/already handled|closed/i.test(error.message)) throw error;
+        });
+      };
+      await mobileMaster.route('**/state',pauseMasterPoll);
+      try {
+        await waiting;
+        await mira(other).click();
+        await other.locator('#assigned-hero-description').fill('Стража у моста');
+        const editOtherHero = other.waitForResponse(response =>
+          new URL(response.url()).searchParams.get('view') === 'heroes' &&
+          response.request().method() === 'POST' && response.ok());
+        await other.getByRole('button',{name:'Сохранить героя'}).click();
+        await editOtherHero;
+        const applied = mobileMaster.waitForResponse(response =>
+          response.request().postDataJSON()?.kind === 'assign-hero');
+        await assignments.getByRole('checkbox',{name:/^Рен/}).check();
+        assert.equal((await applied).status(),200,'an unrelated card edit cannot invalidate a master assignment');
+      } finally {
+        releasePoll();
+        await mobileMaster.unroute('**/state',pauseMasterPoll);
+      }
       await ren(boris).waitFor();
       await ren(alena).waitFor({state:'detached'});
       await alena.locator('#assigned-hero-form').waitFor({state:'hidden'});
@@ -1768,6 +1797,15 @@ try {
       assert.equal(JSON.stringify(current).includes(accessData.token),false);
       assert.equal(current.heroPlayers.find(player => player.id === alenaId).hasAccess,false);
       assert.equal(current.heroAssignments[original[1].id],borisId);
+      await issue.click();
+      const renewedLink = await link.inputValue();
+      assert.notEqual(renewedLink,alenaLink);
+      const timeOrigin = await alena.evaluate(() => performance.timeOrigin);
+      await alena.goto(renewedLink);
+      await mira(alena).waitFor();
+      assert.equal(await alena.evaluate(() => performance.timeOrigin),timeOrigin,'the renewed link applies in the open room document');
+      assert.equal(new URL(alena.url()).hash,'');
+      assert.equal(await ren(alena).count(),0);
     } finally {
       await Promise.all([alenaDevice.close(), otherDevice.close(), borisDevice.close()]);
     }
@@ -1791,7 +1829,7 @@ try {
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
-    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

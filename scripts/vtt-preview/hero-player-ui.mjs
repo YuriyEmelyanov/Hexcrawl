@@ -116,10 +116,22 @@ export function setupHeroAccess(path, headers, fragment) {
     }
   }
 
-  const invitation = new URLSearchParams(fragment).get('hero-access');
+  function readInvitation(hash) {
+    const invitation = new URLSearchParams(hash).get('hero-access');
+    if (invitation !== null) history.replaceState(history.state, '', location.pathname + location.search);
+    return invitation;
+  }
+  const invitation = readInvitation(fragment);
   const cached = readCache();
   panel.hidden = false;
-  if (invitation !== null) history.replaceState(history.state, '', location.pathname + location.search);
+  // Reissued invitations can navigate within the existing room document.
+  window.addEventListener('hashchange', () => {
+    const next = readInvitation(location.hash.slice(1));
+    if (next === null) return;
+    panel.open = true;
+    if (isHeroAccessToken(next)) void connect(next);
+    else notify('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.');
+  });
   const access = isHeroAccessToken(invitation) ? invitation : cached;
   if (isHeroAccessToken(access)) {
     panel.open = true;

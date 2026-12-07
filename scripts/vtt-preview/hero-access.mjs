@@ -2,7 +2,7 @@ import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const maxPlayers = 100;
-const emptyAccess = {players:[], assignments:{}};
+const emptyAccess = {revision:0, players:[], assignments:{}};
 
 function playerName(value) {
   if (typeof value !== 'string') return null;
@@ -14,6 +14,8 @@ export function readStoredHeroAccess(value, cards) {
   if (value === undefined) return undefined;
   if (!Array.isArray(value?.players) || value.players.length > maxPlayers ||
       !value.assignments || typeof value.assignments !== 'object' || Array.isArray(value.assignments)) return null;
+  const revision = value.revision === undefined ? 0 : value.revision;
+  if (!Number.isSafeInteger(revision) || revision < 0) return null;
   const ids = new Set();
   const digests = new Set();
   const players = [];
@@ -28,11 +30,12 @@ export function readStoredHeroAccess(value, cards) {
   const cardIds = new Set(cards.map(card => card.id));
   const entries = Object.entries(value.assignments);
   if (!entries.every(([id, playerId]) => cardIds.has(id) && ids.has(playerId))) return null;
-  return {players, assignments:Object.fromEntries(entries)};
+  return {revision, players, assignments:Object.fromEntries(entries)};
 }
 
 export function masterHeroAccess(access = emptyAccess) {
   return {
+    heroAccessRevision:access.revision,
     heroPlayers:access.players.map(({id, name, digest}) => ({id, name, hasAccess:digest !== null})),
     heroAssignments:access.assignments
   };

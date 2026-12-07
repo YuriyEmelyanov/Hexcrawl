@@ -637,9 +637,15 @@ function nextWeather(previous, action) {
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken}) {
   if (['add-hero-player', 'assign-hero', 'set-hero-access'].includes(action.kind)) {
-    if (!master || action.revision !== room.state.revision) return null;
-    const heroAccess = changeHeroAccess(room.heroAccess, room.heroCards ?? [], action);
-    return heroAccess ? {...room, heroAccess, state:nextPlaybackRevision(room.state)} : null;
+    const revision = room.heroAccess?.revision ?? 0;
+    // Older clients still send the room revision. Current clients compare
+    // assignment and invitation changes independently of map and card edits.
+    const matches = action.accessRevision === undefined ? action.revision === room.state.revision
+      : action.accessRevision === revision;
+    if (!master || !matches || revision >= Number.MAX_SAFE_INTEGER) return null;
+    const access = changeHeroAccess(room.heroAccess, room.heroCards ?? [], action);
+    return access ? {...room, heroAccess:{...access, revision:revision + 1},
+      state:nextPlaybackRevision(room.state)} : null;
   }
   if (action.kind === 'edit-assigned-hero') {
     if (master) return null;

@@ -6,6 +6,7 @@ export type HeroAccessManagement = {
   name?: string;
   playerId?: string | null;
   digest?: string | null;
+  accessRevision?: number;
 };
 
 const roomPath = /^\/play\/[\w-]{22}$/;
