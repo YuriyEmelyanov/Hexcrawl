@@ -1,0 +1,155 @@
+{
+  "launch_started_at": "2026-12-07T13:55:42Z",
+  "completed_at": "2026-12-07T14:28:57Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_sha": "a531cb839b4690137d2f164b3ddd58bd727dc9b7",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T13:56:02Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T14:28:57Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+    },
+    "restored": false
+  },
+  "stages": [
+    {
+      "sequence": 1,
+      "task_id": "HX-BL-090",
+      "role": "programmer",
+      "stage": "preserve_effect_list_position_when_leaving_editor",
+      "pr": 544,
+      "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+      "status": "completed",
+      "summary": "Список эффектов сохраняет положение и видимость редактируемой строки после отмены или Escape.",
+      "result_ref": "agent-work/results/20261207T135646Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T135646Z-programmer-HX-BL-090-reviewer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T135646Z-programmer-HX-BL-090/verification.json"
+    },
+    {
+      "sequence": 2,
+      "task_id": "HX-BL-085",
+      "role": "reviewer",
+      "stage": "independently_recheck_hero_conflict_refresh",
+      "pr": 545,
+      "head_sha": "064a9805de2efc79c033a08b65b7ed26024e9739",
+      "status": "accepted_scoped",
+      "summary": "Независимо подтверждена защита нового доступа и кэша при задержанном ответе после конфликта.",
+      "result_ref": "agent-work/results/20261207T140602Z-reviewer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T140602Z-reviewer-HX-BL-085-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T140602Z-reviewer-HX-BL-085/verification.json"
+    },
+    {
+      "sequence": 3,
+      "task_id": "HX-BL-085",
+      "role": "programmer",
+      "stage": "implement_card_r07_private_backup_and_lost_room_recovery",
+      "pr": 545,
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+      "status": "completed",
+      "summary": "Приватный резерв восстанавливает потерянную комнату с картой, карточками и назначениями, после чего мастер выдаёт новые личные ссылки.",
+      "result_ref": "agent-work/results/20261207T141007Z-programmer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T141007Z-programmer-HX-BL-085-reviewer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T141007Z-programmer-HX-BL-085/verification.json"
+    },
+    {
+      "sequence": 4,
+      "task_id": "HX-BL-090",
+      "role": "reviewer",
+      "stage": "independent_time_ac14_scroll_recheck",
+      "pr": 544,
+      "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+      "status": "accepted_scoped",
+      "summary": "После отмены кнопкой и после Escape позиция списка и видимость редактируемой строки сохранились. Техническая проверка F1.2 завершена.",
+      "result_ref": "agent-work/results/20261207T142452Z-reviewer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T142452Z-reviewer-HX-BL-090-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T142452Z-reviewer-HX-BL-090/verification.json"
+    }
+  ],
+  "stop_reason": "next_programmer_stage_below_time_threshold",
+  "next": {
+    "task_id": "HX-BL-090",
+    "pr": 544,
+    "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+    "role": "programmer",
+    "step": "Обновить общий приватный стенд с v42 на независимо проверенную сборку PR №544 c9a49c7. Подтвердить версию и владельческий доступ, затем передать ссылку и сценарий личной приёмки.",
+    "handoff_ref": "agent-work/handoffs/20261207T142452Z-reviewer-HX-BL-090-programmer.json",
+    "checked_at": "2026-12-07T14:28:56Z",
+    "remaining_seconds": 1606,
+    "min_remaining_seconds_exclusive": 1800
+  },
+  "waiting": [
+    {
+      "task_id": "HX-BL-085",
+      "pr": 545,
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+      "role": "reviewer",
+      "step": "После GitHub Check независимо проверить CARD-R07, CARD-AC04 и CARD-AC07 на точном SHA PR №545. После технической приёмки поставить пакет в очередь общего приватного стенда.",
+      "handoff_ref": "agent-work/handoffs/20261207T141007Z-programmer-HX-BL-085-reviewer.json",
+      "workflow": {
+        "id": 47841067444,
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_number": 787,
+        "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47841067444/jobs",
+        "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47841067444/logs",
+        "workflow_id": 363737317
+      }
+    }
+  ],
+  "check_summary": {
+    "queue_ref": "agent-work/backlog.json",
+    "locks_released": true,
+    "pr_544_check": {
+      "id": 47836891251,
+      "jobs": [
+        [
+          "check",
+          "success"
+        ],
+        [
+          "world-random",
+          "success"
+        ],
+        [
+          "browser",
+          "success"
+        ],
+        [
+          "engraved-map-comparison",
+          "skipped"
+        ]
+      ]
+    },
+    "pr_545_check": {
+      "id": 47841067444,
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 787,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47841067444/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47841067444/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "private_current": {
+    "pr": 544,
+    "version": 42,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+  },
+  "private_deployments": [],
+  "new_public_releases": [],
+  "active_project_claims": [
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-04-203102-islands"
+    }
+  ]
+}
