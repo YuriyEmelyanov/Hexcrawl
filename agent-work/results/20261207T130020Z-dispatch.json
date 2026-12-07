@@ -1,0 +1,226 @@
+{
+  "launch_started_at": "2026-12-07T13:00:20Z",
+  "completed_at": "2026-12-07T13:45:46Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_sha": "a531cb839b4690137d2f164b3ddd58bd727dc9b7",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T13:00:50Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T12:22:05.298920+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T13:45:46Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T12:22:05.298920+00:00"
+    },
+    "restored": false
+  },
+  "stages": [
+    {
+      "sequence": 1,
+      "task_id": "HX-BL-085",
+      "role": "reviewer",
+      "stage": "independently_recheck_hero_form_on_invitation_switch",
+      "status": "changes_requested",
+      "pr": 545,
+      "head_sha": "4f68cdf7f932c5553698b18a5ebc6faf9d40fd65",
+      "result_ref": "agent-work/results/20261207T130317Z-reviewer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T130317Z-reviewer-HX-BL-085-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T130317Z-reviewer-HX-BL-085/verification.json",
+      "summary": "HX085-REV03 принят, профильная независимая проверка выявила отдельную гонку HX085-REV04 при повторном чтении после 409."
+    },
+    {
+      "sequence": 2,
+      "task_id": "HX-BL-090",
+      "role": "business_analyst",
+      "stage": "specify_v42_start_weather_time_visibility_and_effect_edit",
+      "status": "specification_ready",
+      "pr": 544,
+      "head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+      "result_ref": "agent-work/results/20261207T130802Z-business_analyst-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T130802Z-business_analyst-HX-BL-090-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T130802Z-business_analyst-HX-BL-090/v42-baseline.json",
+      "summary": "Требования владельца к первому входу, погоде, часам и редактированию эффектов зафиксированы в критериях TIME-AC11–14."
+    },
+    {
+      "sequence": 3,
+      "task_id": "HX-BL-090",
+      "role": "programmer",
+      "stage": "implement_v42_start_weather_and_effect_edit",
+      "status": "completed",
+      "pr": 544,
+      "head_sha": "a7a938350e9e583c1458fd5b33362cd55a50d9da",
+      "result_ref": "agent-work/results/20261207T130954Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T130954Z-programmer-HX-BL-090-reviewer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T130954Z-programmer-HX-BL-090/verification.json",
+      "summary": "Дата и погода инициализируются при создании комнаты, часы возвращаются через выбор показа, мастер редактирует эффект с сохранением доступа и истечения."
+    },
+    {
+      "sequence": 4,
+      "task_id": "HX-BL-085",
+      "role": "programmer",
+      "stage": "ignore_stale_conflict_refresh_after_hero_invitation_switch",
+      "status": "completed",
+      "pr": 545,
+      "head_sha": "064a9805de2efc79c033a08b65b7ed26024e9739",
+      "result_ref": "agent-work/results/20261207T132652Z-programmer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T132652Z-programmer-HX-BL-085-reviewer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261207T132652Z-programmer-HX-BL-085/verification.json",
+      "summary": "Устаревший ответ после конфликта сохранения не удаляет новое приглашение и кэш. Перезагрузка восстанавливает доступ к назначенной карточке."
+    },
+    {
+      "sequence": 5,
+      "task_id": "HX-BL-094",
+      "role": "business_analyst",
+      "stage": "reserve_scene_confirmation_before_party_placement",
+      "status": "completed",
+      "pr": null,
+      "head_sha": null,
+      "result_ref": "agent-work/results/20261207T133629Z-business_analyst-HX-BL-094.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-094-reserve-draft.md",
+      "summary": "Резерв журнала сцен дополнен сценарием принятия записи до установки отряда и сохранением исходной отметки после изменения календаря."
+    },
+    {
+      "sequence": 6,
+      "task_id": "HX-BL-100",
+      "role": "business_analyst",
+      "stage": "reserve_crows_effect_runtime_edits_and_rule_provenance",
+      "status": "completed",
+      "pr": null,
+      "head_sha": null,
+      "result_ref": "agent-work/results/20261207T133734Z-business_analyst-HX-BL-100.json",
+      "next_handoff_ref": null,
+      "evidence_ref": "agent-work/specs/HX-BL-100-reserve-draft.md",
+      "summary": "Черновик магии Crows дополнен вариантами учёта ручной правки автоматического срока и сценарием проверки исходного результата правила."
+    },
+    {
+      "sequence": 7,
+      "task_id": "HX-BL-090",
+      "role": "reviewer",
+      "stage": "independent_v42_feedback_f12_acceptance",
+      "status": "changes_requested",
+      "pr": 544,
+      "head_sha": "a7a938350e9e583c1458fd5b33362cd55a50d9da",
+      "result_ref": "agent-work/results/20261207T133832Z-reviewer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T133832Z-reviewer-HX-BL-090-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/verification.json",
+      "summary": "TIME-AC11–13 подтверждены. TIME-AC14 требует исправить сброс прокрутки списка после отмены редактирования."
+    }
+  ],
+  "stop_reason": "next_programmer_stage_below_time_threshold",
+  "next": {
+    "task_id": "HX-BL-090",
+    "pr": 544,
+    "head_sha": "a7a938350e9e583c1458fd5b33362cd55a50d9da",
+    "role": "programmer",
+    "step": "В PR №544 исправить TIME-AC14: после отмены редактирования эффекта восстановить прежнюю позицию списка и видимость строки. Повторить мобильный сценарий, пройти независимую проверку, затем обновить общий приватный стенд.",
+    "handoff_ref": "agent-work/handoffs/20261207T133832Z-reviewer-HX-BL-090-programmer.json",
+    "checked_at": "2026-12-07T13:45:43Z",
+    "remaining_seconds": 877,
+    "min_remaining_seconds_exclusive": 1800
+  },
+  "waiting": [
+    {
+      "task_id": "HX-BL-085",
+      "pr": 545,
+      "head_sha": "064a9805de2efc79c033a08b65b7ed26024e9739",
+      "role": "reviewer",
+      "step": "После успешного GitHub Check независимо повторить HX085-REV04 на точном SHA PR №545. После приёмки передать реализацию CARD-R07 для полного резерва потерянной комнаты.",
+      "handoff_ref": "agent-work/handoffs/20261207T132652Z-programmer-HX-BL-085-reviewer.json",
+      "workflow": {
+        "id": 47831495518,
+        "name": "Check",
+        "status": "completed",
+        "conclusion": "success",
+        "run_number": 783,
+        "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/jobs",
+        "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/logs",
+        "workflow_id": 363737317
+      },
+      "required_jobs": [
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "role": "programmer",
+      "step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+      "handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
+    }
+  ],
+  "check_summary": {
+    "queue_ref": "agent-work/backlog.json",
+    "approvals_ref": "agent-work/approvals.json",
+    "locks_ref": "agent-work/execution-locks.json",
+    "locks_released": true,
+    "pr_544_check": {
+      "id": 47830429952,
+      "jobs": [
+        [
+          "check",
+          "success"
+        ],
+        [
+          "world-random",
+          "success"
+        ],
+        [
+          "browser",
+          "success"
+        ],
+        [
+          "engraved-map-comparison",
+          "skipped"
+        ]
+      ]
+    },
+    "pr_545_check": {
+      "id": 47831495518,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 783,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "private_deployments": [],
+  "private_current": {
+    "pr": 544,
+    "version": 42,
+    "owner_status": "changes_requested",
+    "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T120556Z-programmer-HX-BL-090/private-stand.json"
+  },
+  "new_public_releases": [],
+  "active_project_claims": [
+    {
+      "task_id": "HX-RSR-001",
+      "role": "research_agent",
+      "run_id": "2026-12-04-203102-islands"
+    }
+  ]
+}
