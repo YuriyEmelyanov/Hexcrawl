@@ -52,6 +52,20 @@
       <button class="secondary" id="delete-note" type="button" hidden>Удалить заметку</button>
       <p id="note-status" role="status" hidden>Не удалось сохранить заметку в браузере.</p>
     </section>
+    <details id="player-heroes" class="vtt-panel-section" hidden>
+      <summary>Мои герои</summary>
+      <div id="assigned-heroes" class="controls" aria-label="Карточки героев"></div>
+      <p id="assigned-heroes-empty" hidden>Мастер ещё не назначил героев.</p>
+      <form id="assigned-hero-form" class="vtt-hero-card" hidden>
+        <label>Имя<input id="assigned-hero-name" required maxlength="80"></label>
+        <label>Описание<textarea id="assigned-hero-description" maxlength="4000" rows="4"></textarea></label>
+        <button id="save-assigned-hero" type="submit">Сохранить героя</button>
+      </form>
+      <button id="hero-access-export" class="secondary" type="button" hidden>Сохранить JSON доступа</button>
+      <label for="hero-access-file">Открыть JSON доступа</label>
+      <input id="hero-access-file" type="file" accept="application/json,.json">
+      <p id="hero-player-status" role="status" hidden></p>
+    </details>
     <details id="personal-notes" hidden>
       <summary>Мои заметки</summary>
       <ul id="note-list"></ul>

@@ -99,6 +99,7 @@ import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from '
 import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
 import type {HeroCard} from './vttHeroCards';
+import type {HeroAssignments, HeroPlayer} from './vttHeroAccess';
 import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
 import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
@@ -12948,7 +12949,8 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; heroCards?: HeroCard[]; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    heroAssignments?: HeroAssignments; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -16283,6 +16285,7 @@ export function App() {
       </details>}
       {!vttAsPlayer && vttView && <>
         <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
+          players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>
         <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>

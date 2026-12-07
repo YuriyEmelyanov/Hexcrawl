@@ -1,3 +1,4 @@
+import {setupHeroAccess} from '/hero-player-ui.mjs';
 import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
@@ -72,6 +73,7 @@ const masterKey = master ? sessionStorage.getItem('vtt-preview-master') : null;
 const headers = master
   ? {authorization: 'Bearer ' + masterKey}
   : {'x-preview-room': location.pathname};
+if (!master) setupHeroAccess(location.pathname, headers, onboard);
 const masterCache = masterKey && crypto.subtle
   ? vttRoomCacheKey(masterKey).then(async key => {
     const durable = await readVttRoom(key).catch(() => null);

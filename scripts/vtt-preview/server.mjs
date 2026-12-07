@@ -5,6 +5,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
 import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
+import {assignedHeroView} from './hero-access.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
 
@@ -43,10 +44,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   let linkOrigin = playerOrigin === undefined ? undefined : playerLinkOrigin(playerOrigin);
   const storage = storagePath ? await roomStorage(storagePath) : null;
   const assets = new Map(await Promise.all([
+    ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
     ['/vtt-player-archive.mjs', 'text/javascript; charset=utf-8', '../../src/vttPlayerArchive.ts'],
     ['/vtt-map-cache.mjs', 'text/javascript; charset=utf-8', '../../src/vttMapCache.ts'],
     ['/vtt-calendar.mjs', 'text/javascript; charset=utf-8', '../../src/vttCalendar.ts'],
+    ['/vtt-hero-access.mjs', 'text/javascript; charset=utf-8', '../../src/vttHeroAccess.ts'],
     ['/vtt-weather.mjs', 'text/javascript; charset=utf-8', '../../src/vttWeather.ts'],
     ['/style.css', 'text/css; charset=utf-8', './style.css'],
     ['/vtt-app.css', 'text/css; charset=utf-8', '../../src/styles.css'],
@@ -301,7 +304,10 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     if (path !== '/state') return json(res, 404, {error: 'Room unavailable'});
     if (!access) return denyRoom(req, res);
     const {room, role} = access;
+    const checkingHeroes = role === 'player' && url.searchParams.get('view') === 'heroes';
+    const heroAccessToken = checkingHeroes ? req.headers['x-vtt-hero-access'] : undefined;
     if (req.method === 'GET') {
+      if (checkingHeroes) return json(res, 200, await assignedHeroView(room, heroAccessToken, digestMap));
       const replay = role === 'player' && guestTravelReplay(room, req.headers['x-vtt-travel-after']);
       if (replay) {
         const {routeId, frames} = replay;
@@ -340,14 +346,16 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       // The link may have been revoked while this request was waiting to write.
       const current = roomAccess(rooms, req.headers, playerOnly);
       if (!current || current.room.masterKey !== room.masterKey) return denyRoom(req, res);
-      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath, digestMap});
+      const next = await nextRoom(current.room, action, current.role === 'master', {newPlayerPath, digestMap, heroAccessToken});
       if (!next) return json(res, 409, {error: 'Action not applied'});
       try {
         await saveRoom(next);
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
       }
-      return json(res, 200, {ok: true, view: roomView(next, current.role === 'master', linkOrigin)});
+      const view = checkingHeroes ? await assignedHeroView(next, heroAccessToken, digestMap)
+        : roomView(next, current.role === 'master', linkOrigin);
+      return json(res, 200, {ok:true, view});
     });
   }
   const server = createServer((req, res) => handle(req, res, false));

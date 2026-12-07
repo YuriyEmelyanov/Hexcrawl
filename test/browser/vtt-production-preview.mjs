@@ -1603,7 +1603,7 @@ try {
     const headers = {authorization:'Bearer ' + opened.masterPath.slice('/master#'.length)};
     const readMaster = async () => (await heroTransfer.request.get(roomOrigin + '/state', {headers})).json();
     const heroes = mobileMaster.locator('[data-vtt-section="heroes"]');
-    await heroes.locator('summary').click();
+    await heroes.locator(':scope > summary').click();
     const addHero = heroes.getByRole('button', {name:/^(Добавить героя|Add hero)$/});
     const saveHero = heroes.getByRole('button', {name:/^(Сохранить героя|Save hero)$/});
     const heroName = heroes.getByRole('textbox', {name:/^(Имя|Name)$/});
@@ -1648,8 +1648,8 @@ try {
     assert.equal(JSON.stringify(playerView).includes(original[0].id),false);
     await reopen(mobileMaster);
     assert.equal(await invite(mobileMaster).getAttribute('href'),oldLink);
-    await heroes.locator('summary').waitFor();
-    await heroes.locator('summary').click();
+    await heroes.locator(':scope > summary').waitFor();
+    await heroes.locator(':scope > summary').click();
     await heroes.getByRole('button',{name:'Мира',exact:true}).click();
     assert.equal(await heroDescription.inputValue(),original[0].description);
 
@@ -1677,6 +1677,100 @@ try {
     } finally {
       await destination.close();
     }
+    const assignments = heroes.locator('details');
+    await assignments.locator('summary').click();
+    const addPlayer = assignments.getByRole('button',{name:/Добавить игрока|Add player/});
+    const playerName = assignments.getByRole('textbox',{name:/Имя игрока|Player name/});
+    const playerChoice = assignments.getByRole('combobox');
+    const issue = assignments.getByRole('button',{name:/Выдать личную ссылку|Issue personal link/});
+    const link = assignments.getByRole('textbox',{name:/Личная ссылка игрока|Personal player link/});
+    const addParticipant = async name => {
+      await playerName.fill(name);
+      await addPlayer.click();
+      await playerChoice.getByRole('option',{name,exact:true}).waitFor({state:'attached'});
+      return playerChoice.getByRole('option',{name,exact:true}).getAttribute('value');
+    };
+    await addHero.click();
+    await heroName.fill('Тор');
+    await heroDescription.fill('Смотритель');
+    await saveHero.click();
+    await heroes.getByRole('button',{name:'Тор',exact:true}).waitFor();
+
+    const alenaId = await addParticipant('Алёна');
+    await assignments.getByRole('checkbox',{name:'Мира',exact:true}).check();
+    await assignments.getByRole('checkbox',{name:'Рен',exact:true}).check();
+    await issue.click();
+    const alenaLink = await link.inputValue();
+    const borisId = await addParticipant('Борис');
+    await assignments.getByRole('checkbox',{name:'Тор',exact:true}).check();
+    await issue.click();
+    const borisLink = await link.inputValue();
+
+    const alenaDevice = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:812}, isMobile:true});
+    const otherDevice = await browser.newContext({ignoreHTTPSErrors:true});
+    const borisDevice = await browser.newContext({ignoreHTTPSErrors:true});
+    try {
+      const alena = await alenaDevice.newPage();
+      const other = await otherDevice.newPage();
+      const boris = await borisDevice.newPage();
+      await Promise.all([alena.goto(alenaLink), other.goto(oldLink), boris.goto(borisLink)]);
+      const heroesOf = page => page.locator('#player-heroes');
+      const mira = page => heroesOf(page).getByRole('button',{name:'Мира',exact:true});
+      const ren = page => heroesOf(page).getByRole('button',{name:'Рен',exact:true});
+      await mira(alena).waitFor();
+      await ren(alena).waitFor();
+      await heroesOf(boris).getByRole('button',{name:'Тор',exact:true}).waitFor();
+      assert.equal(await heroesOf(alena).getByRole('button',{name:'Тор',exact:true}).count(),0);
+      assert.equal(await mira(boris).count(),0);
+      assert.equal(new URL(alena.url()).hash,'');
+      await heroesOf(other).locator('summary').click();
+      assert.equal(await mira(other).count(),0);
+
+      await mira(alena).click();
+      await alena.locator('#assigned-hero-description').fill('Дозор до рассвета');
+      const saved = alena.waitForResponse(response => new URL(response.url()).searchParams.get('view') === 'heroes' &&
+        response.request().method() === 'POST' && response.ok());
+      await alena.getByRole('button',{name:'Сохранить героя'}).click();
+      await saved;
+      assert.equal((await readMaster()).heroCards.find(card => card.name === 'Мира').description,'Дозор до рассвета');
+      const downloaded = alena.waitForEvent('download');
+      await alena.getByRole('button',{name:'Сохранить JSON доступа'}).click();
+      const accessBytes = await readFile(await (await downloaded).path());
+      const accessData = JSON.parse(accessBytes);
+      assert.deepEqual(Object.keys(accessData).sort(),['path','schema','token','version']);
+      assert.equal(accessData.path,playerPath);
+      await alena.goto(oldLink);
+      await mira(alena).waitFor();
+      await mira(alena).click();
+      assert.equal(await alena.locator('#assigned-hero-description').inputValue(),'Дозор до рассвета');
+      await other.locator('#hero-access-file').setInputFiles({name:'card-package.json',mimeType:'application/json',buffer:bytes});
+      await other.getByText('Выберите JSON доступа к героям этой комнаты.').waitFor();
+      await other.locator('#hero-access-file').setInputFiles({name:'access.json',mimeType:'application/json',buffer:accessBytes});
+      await mira(other).waitFor();
+      await ren(other).waitFor();
+      await alena.screenshot({path:join(evidenceDir,'assigned-heroes-mobile.jpg'),quality:82,fullPage:true});
+
+      await ren(alena).click();
+      await alena.locator('#assigned-hero-description').fill('Несохранённый черновик');
+      await playerChoice.selectOption(borisId);
+      await assignments.getByRole('checkbox',{name:/^Рен/}).check();
+      await ren(boris).waitFor();
+      await ren(alena).waitFor({state:'detached'});
+      await alena.locator('#assigned-hero-form').waitFor({state:'hidden'});
+      assert.equal((await readMaster()).heroCards.find(card => card.name === 'Рен').description,'Проводник');
+      await playerChoice.selectOption(alenaId);
+      await assignments.getByRole('button',{name:/Отозвать доступ|Revoke access/}).click();
+      await mira(alena).waitFor({state:'detached'});
+      await mira(other).waitFor({state:'detached'});
+      assert.match(await alena.locator('#hero-player-status').textContent(),/Доступ к героям недействителен/);
+      await invite(mobileMaster).waitFor();
+      const current = await readMaster();
+      assert.equal(JSON.stringify(current).includes(accessData.token),false);
+      assert.equal(current.heroPlayers.find(player => player.id === alenaId).hasAccess,false);
+      assert.equal(current.heroAssignments[original[1].id],borisId);
+    } finally {
+      await Promise.all([alenaDevice.close(), otherDevice.close(), borisDevice.close()]);
+    }
   } finally {
     await heroTransfer.close();
   }
@@ -1697,7 +1791,7 @@ try {
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
-    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
