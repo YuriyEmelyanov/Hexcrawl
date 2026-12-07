@@ -1,0 +1,67 @@
+{
+  "pr": 544,
+  "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+  "head_tree_sha": "930834d00635997cc412dff29ae80fb3cf9f639a",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "criterion": "TIME-AC14",
+  "spec": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.2.md",
+  "verdict": "accepted_scoped",
+  "findings": [],
+  "checked_flows": [
+    "Cancel by button",
+    "Cancel by Escape",
+    "List remains scrolled and edited row stays visible",
+    "Calendar and weather widths stay 104 px"
+  ],
+  "measurement": {
+    "viewport": [
+      390,
+      844
+    ],
+    "scroll_before": 1309,
+    "scroll_after_cancel": 1309,
+    "scroll_after_escape": 1309,
+    "row_visible_before_and_after": true,
+    "calendar_width_px": 104,
+    "weather_width_px": 104
+  },
+  "required_ci": {
+    "run_id": 47836891251,
+    "jobs": [
+      [
+        "check",
+        "success"
+      ],
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ]
+  },
+  "checks": {
+    "independent_browser_scope": "targeted Classic and Crows Worker",
+    "build_sites": "pass",
+    "unit_vtt_scope": 29,
+    "git_diff_check": "pass",
+    "local_full_browser": "programmer plus exact GitHub Check"
+  },
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-090/20261207T142452Z-reviewer-HX-BL-090/classic-mobile-after-escape.jpg",
+      "sha": "59c49377a6e4e66205d535f07691e6006389f3df",
+      "sha256": "efae68672d672ebba98c467d92a55a8ccb7fb5366043c8f80cbd9a0882dcbbb2",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "private_stand_version": 42,
+  "public_release_authorized": false
+}
