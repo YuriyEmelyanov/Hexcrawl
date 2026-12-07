@@ -7,7 +7,7 @@
   "strategy_branch": "main",
   "strategy_status": "approved",
   "execution_allowed": true,
-  "schedule_status": "paused_by_owner",
+  "schedule_status": "enabled_hourly",
   "schedule_timezone": "Europe/Moscow",
   "schedule_time": "00 minutes of every hour",
   "schedule_start_date": "2026-11-29",
@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
-  "current_task_id": "HX-BL-090",
+  "next_role": "owner",
+  "current_task_id": "HX-BL-063",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261206T212718Z-programmer-HX-BL-090.json",
+  "result_path": "agent-work/results/20261207T070019Z-programmer-HX-BL-063.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Повторно проверить точный коммит PR №544 после успешных обязательных проверок GitHub. Проверить даты при смене месяца и года, неверные поля и исходные исправления часов и минут.",
+  "next_step": "Провести личную приёмку PNG-легенды PR №542 на общем приватном стенде v40. Публичный выпуск требует отдельного разрешения.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,21 +158,16 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "at": "2026-12-06T22:07:09Z",
+      "checked_at": "2026-12-07T07:00:19Z",
       "is_enabled": true,
-      "last_run": "in_progress",
-      "updated_at": "2026-12-06T21:32:50.322588+00:00"
+      "updated_at": "2026-12-07T06:52:13.716822+00:00"
     },
     "end": {
-      "at": "2026-12-06T22:07:59Z",
-      "is_enabled": false,
-      "last_run": "in_progress",
-      "updated_at": "2026-12-06T22:07:28.582028+00:00"
+      "checked_at": "2026-12-07T07:03:44Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T06:52:13.716822+00:00"
     },
-    "restored": false,
-    "paused_by_owner": true,
-    "update_success": true,
-    "errors": []
+    "restored": false
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_accepted_exact_sha",
@@ -769,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-07T07:00:19Z",
+  "updated_at": "2026-12-07T07:03:41Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1388,7 +1383,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261206T212718Z-programmer-HX-BL-090-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/20261207T070019Z-programmer-HX-BL-063-owner.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -2345,8 +2340,8 @@
     "decision_id": "owner-2026-12-06-team-pause-after-current-run",
     "decision_ref": "agent-work/decisions/owner-2026-12-06-team-pause-after-current-run.json",
     "type": "owner_pause",
-    "status": "active",
-    "active": true,
+    "status": "superseded_by_owner_resume",
+    "active": false,
     "owner_quote": "После завершения текущего запуска команды, ставь на паузу",
     "source": "Прямое сообщение владельца в чате «Остановить команду Hexcrawl» от 6 декабря 2026",
     "recorded_at": "2026-12-06T22:07:59Z",
@@ -2360,7 +2355,8 @@
     "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "is_enabled": false,
     "resume_requires_owner_instruction": true,
-    "do_not_auto_restore": true
+    "do_not_auto_restore": true,
+    "superseded_by": "agent-work/decisions/owner-2026-12-07-team-resume-after-pause.json"
   },
   "schedule_actual": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
@@ -2372,9 +2368,19 @@
     "next_run_time": "2026-11-29T23:00:00+03:00"
   },
   "owner_resume": {
-    "decision_ref": "owner-decision-2026-10-31-team-resume-hourly",
-    "result_ref": "agent-work/results/2026-10-31-owner-resume-hourly.json",
-    "frequency": "hourly"
+    "decision_id": "owner-2026-12-07-team-resume-after-pause",
+    "decision_ref": "agent-work/decisions/owner-2026-12-07-team-resume-after-pause.json",
+    "type": "owner_resume",
+    "status": "active",
+    "source": "Владелец в чате «Остановить команду Hexcrawl»",
+    "owner_quote": "И запускай команду hexcrawl.",
+    "recorded_at": "2026-12-07T07:03:38Z",
+    "observed_enabled": {
+      "checked_at": "2026-12-07T07:00:19Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T06:52:13.716822+00:00"
+    },
+    "supersedes": "agent-work/decisions/owner-2026-12-06-team-pause-after-current-run.json"
   },
   "cairn2_proposal": {
     "ref": "agent-work/proposals/2026-10-31-cairn2-map.json",
@@ -24744,10 +24750,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-103",
-    "role": "business_analyst",
-    "stage": "reserve_crows_village_orders_and_hero_replacement",
-    "result_ref": "agent-work/results/20261206T214121Z-business_analyst-HX-BL-103.json"
+    "task_id": "HX-BL-063",
+    "role": "programmer",
+    "stage": "deploy_reviewed_legend_to_private_stand",
+    "result_ref": "agent-work/results/20261207T070019Z-programmer-HX-BL-063.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25171,12 +25177,7 @@
       ]
     ]
   },
-  "team_active_stage": {
-    "task_id": "HX-BL-063",
-    "role": "programmer",
-    "stage": "deploy_reviewed_legend_to_private_stand",
-    "claim_ref": "agent-work/claims/20261207T070019Z-programmer-HX-BL-063.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -25238,8 +25239,8 @@
     "decision_id": "owner-2026-12-06-team-pause-after-current-run",
     "decision_ref": "agent-work/decisions/owner-2026-12-06-team-pause-after-current-run.json",
     "type": "owner_pause",
-    "status": "active",
-    "active": true,
+    "status": "superseded_by_owner_resume",
+    "active": false,
     "owner_quote": "После завершения текущего запуска команды, ставь на паузу",
     "source": "Прямое сообщение владельца в чате «Остановить команду Hexcrawl» от 6 декабря 2026",
     "recorded_at": "2026-12-06T22:07:59Z",
@@ -25253,7 +25254,16 @@
     "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "is_enabled": false,
     "resume_requires_owner_instruction": true,
-    "do_not_auto_restore": true
+    "do_not_auto_restore": true,
+    "superseded_by": "agent-work/decisions/owner-2026-12-07-team-resume-after-pause.json"
   },
-  "latest_PR543_score": "agent-work/results/20261207-reviewer-HX064-PR543-release.json"
+  "latest_PR543_score": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
+  "private_stand_current": {
+    "pr": 542,
+    "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+    "version": 40,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "awaiting_owner_acceptance",
+    "evidence_ref": "agent-work/evidence/HX-BL-063/20261207T070019Z-programmer-HX-BL-063/private-stand.json"
+  }
 }
