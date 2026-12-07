@@ -1588,6 +1588,99 @@ try {
     await Promise.all([identityMaster.close(), identityGuest.close()]);
   }
 
+  const heroTransfer = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:812}, isMobile:true});
+  try {
+    const mobileMaster = await heroTransfer.newPage();
+    await mobileMaster.goto(editorOrigin);
+    await mobileMaster.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await mobileMaster.locator('input[type=file]').setInputFiles({name:'hero-campaign.json', mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(fixture))});
+    await mobileMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    const created = mobileMaster.waitForResponse(response =>
+      new URL(response.url()).pathname === '/open' && response.request().method() === 'POST');
+    await openRoom(mobileMaster);
+    const opened = await (await created).json();
+    const headers = {authorization:'Bearer ' + opened.masterPath.slice('/master#'.length)};
+    const readMaster = async () => (await heroTransfer.request.get(roomOrigin + '/state', {headers})).json();
+    const heroes = mobileMaster.locator('[data-vtt-section="heroes"]');
+    await heroes.locator('summary').click();
+    const addHero = heroes.getByRole('button', {name:/^(Добавить героя|Add hero)$/});
+    const saveHero = heroes.getByRole('button', {name:/^(Сохранить героя|Save hero)$/});
+    const heroName = heroes.getByRole('textbox', {name:/^(Имя|Name)$/});
+    const heroDescription = heroes.getByRole('textbox', {name:/^(Описание|Description)$/});
+    for (const [name, description] of [['Мира','Следопыт'],['Рен','Проводник']]) {
+      await addHero.click();
+      await heroName.fill(name);
+      await heroDescription.fill(description);
+      await saveHero.click();
+      await heroes.getByRole('button',{name,exact:true}).waitFor();
+    }
+    await heroes.getByRole('button',{name:'Мира',exact:true}).click();
+    await heroDescription.fill('Следопыт\nМост выше по реке');
+    await saveHero.click();
+    await heroDescription.waitFor({state:'detached'});
+    const original = (await readMaster()).heroCards;
+    assert.equal(original[0].description,'Следопыт\nМост выше по реке');
+    assert.equal(original.length,2);
+
+    const files = mobileMaster.locator('[data-vtt-section="files"]');
+    await files.locator('summary').click();
+    await files.getByRole('checkbox',{name:'Мира',exact:true}).check();
+    await files.getByRole('checkbox',{name:'Рен',exact:true}).check();
+    const download = mobileMaster.waitForEvent('download');
+    await files.getByRole('button',{name:/^(Выгрузить карточки|Export hero cards)$/}).click();
+    const bytes = await readFile(await (await download).path());
+    const packageData = JSON.parse(bytes);
+    assert.deepEqual(packageData,{schema:'hexcrawl-hero-cards',version:1,cards:original.map(({name,description}) => ({name,description}))});
+    await mkdir(evidenceDir,{recursive:true});
+    await mobileMaster.screenshot({path:join(evidenceDir,'hero-cards-mobile.jpg'),quality:82,fullPage:true});
+    const importInput = files.locator('input[type=file]');
+    await importInput.setInputFiles({name:'invalid.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({...packageData,cards:[...packageData.cards,{name:'',description:'Bad'}]}))});
+    await files.getByRole('alert').waitFor();
+    assert.deepEqual((await readMaster()).heroCards,original);
+    const oldLink = await invite(mobileMaster).getAttribute('href');
+    const playerPath = new URL(oldLink).pathname;
+    const playerResponse = await playerContext.request.get(playerOrigin + '/state',{headers:{'x-preview-room':playerPath}});
+    assert.ok(playerResponse.ok());
+    const playerView = await playerResponse.json();
+    assert.equal(playerView.heroCards,undefined);
+    assert.equal(JSON.stringify(playerView).includes(original[0].id),false);
+    await reopen(mobileMaster);
+    assert.equal(await invite(mobileMaster).getAttribute('href'),oldLink);
+    await heroes.locator('summary').waitFor();
+    await heroes.locator('summary').click();
+    await heroes.getByRole('button',{name:'Мира',exact:true}).click();
+    assert.equal(await heroDescription.inputValue(),original[0].description);
+
+    const destination = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:1120,height:720}});
+    try {
+      const target = await destination.newPage();
+      await target.goto(editorOrigin);
+      await target.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await target.locator('input[type=file]').setInputFiles({name:'other-hero-campaign.json',mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify(fixture))});
+      await target.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+      await openRoom(target);
+      const targetFiles = target.locator('[data-vtt-section="files"]');
+      await targetFiles.locator('summary').click();
+      const applied = target.waitForResponse(response => new URL(response.url()).pathname === '/state' &&
+        response.request().method() === 'POST' && response.request().postDataJSON()?.kind === 'import-heroes');
+      await targetFiles.locator('input[type=file]').setInputFiles({name:'hexcrawl-heroes.json',mimeType:'application/json',buffer:bytes});
+      const {view} = await (await applied).json();
+      assert.deepEqual(view.heroCards.map(({name,description}) => ({name,description})), packageData.cards);
+      assert.ok(view.heroCards.every(card => !original.some(source => source.id === card.id)));
+      assert.deepEqual((await readMaster()).heroCards,original);
+      await targetFiles.getByRole('checkbox',{name:'Мира'}).check();
+      await targetFiles.getByRole('checkbox',{name:'Рен'}).check();
+      await target.screenshot({path:join(evidenceDir,'hero-card-batch-import.jpg'),quality:82});
+    } finally {
+      await destination.close();
+    }
+  } finally {
+    await heroTransfer.close();
+  }
+
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
@@ -1604,7 +1697,7 @@ try {
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
-    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

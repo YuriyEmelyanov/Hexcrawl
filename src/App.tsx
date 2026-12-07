@@ -97,6 +97,8 @@ import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engrav
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
+import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import type {HeroCard} from './vttHeroCards';
 import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
 import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
@@ -12946,7 +12948,7 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; heroCards?: HeroCard[]; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -13287,7 +13289,7 @@ export function App() {
   };
 
   const sendVttAction = async (kind: string, options = {}) => {
-    if (!vttPreview || !vttKey || !vttView || !vttConnected || vttCommand.current) return;
+    if (!vttPreview || !vttKey || activeVttKey.current !== vttKey || !vttView || !vttConnected || vttCommand.current) return;
     if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
     vttCommand.current = true;
     setVttCommandBusy(true);
@@ -16279,6 +16281,19 @@ export function App() {
           </label>)}
         </fieldset>
       </details>}
+      {!vttAsPlayer && vttView && <>
+        <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
+          disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>
+        <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
+          disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
+          <div className="controls">
+            <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
+              onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
+            <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
+              onClick={handleImportJsonClick}>{t.importJson}</button>
+          </div>
+        </VttHeroCardFiles>
+      </>}
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
