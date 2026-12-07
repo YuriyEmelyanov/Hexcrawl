@@ -1,0 +1,119 @@
+{
+  "pr": 545,
+  "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
+  "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+  "tree": "da77b70d265d81243956f148f6801354d84cf0c7",
+  "spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.md",
+  "scope": [
+    "master creates and edits hero cards in a live VTT room",
+    "versioned multi-card JSON in map files, stable original records, fresh IDs in target",
+    "guest does not receive cards",
+    "unsupported or damaged file is rejected atomically",
+    "same campaign reopened through VTT after reload"
+  ],
+  "deferred": [
+    "account sign-in",
+    "live player assignments and editing",
+    "backup restoration of assignments"
+  ],
+  "input_needed": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003.json",
+  "checks": {
+    "typecheck": "passed",
+    "worker_and_web_build": "passed",
+    "targeted_unit": {
+      "passed": 3,
+      "failed": 0
+    },
+    "production_https": {
+      "mode": "production-https",
+      "editorOrigin": true,
+      "separateMasterAndPlayerOrigins": true,
+      "productionEntry": true,
+      "confirmedMove": true,
+      "roomRestart": true,
+      "samePlayerLink": true,
+      "authorisedProjectionAfterRestart": true,
+      "publicBundleSecretFree": true,
+      "isolatedRooms": true,
+      "sameMapEditorRecovery": true,
+      "linkedEditorTabsIsolated": true,
+      "privateMasterFileReopened": true,
+      "guestCameraOnWideAndNarrowScreens": true,
+      "legacyPrivateImportUpgradesObjectSelection": true,
+      "failedNewGameKeepsExistingRoom": true,
+      "delayedNewGameKeepsImportedEditorIndependent": true,
+      "delayedNewGameReservationReleased": true,
+      "copiedTabPreservesPendingPrivateImport": true,
+      "freshEditorFollowsExplicitImport": true,
+      "explicitGameOutranksEarlierFailedRecovery": true,
+      "firstExpiredReservationKeepsMapAcrossTabs": true,
+      "lostEditReplyRestoresCommittedMap": true,
+      "lostEditRequestKeepsConfirmedMap": true,
+      "competingProposalSurvivesRejectedEdit": true,
+      "secondEditorWaitsForActiveEdit": true,
+      "staleEditorCannotOverwriteMap": true,
+      "rejectedEditKeepsRoomAccessible": true,
+      "lostRejectionUsesCompactRecovery": true,
+      "pendingEditOfflineReadOnly": true,
+      "olderSavePreservesLatestTurn": true,
+      "restoreBothMasterPolicies": true,
+      "restoreCancellationAndRevisionConflict": true,
+      "sameSlotReplacementHasNewIdentity": true,
+      "originalInvitationForTwoPlayers": true,
+      "invalidSaveKeepsMap": true,
+      "masterHeroCardsAndPortableBundle": true,
+      "from": "0,1",
+      "to": "0,0"
+    },
+    "full_local_check": {
+      "status": "bounded_timeout",
+      "exit_code": 124,
+      "passed": 235,
+      "failed": 0,
+      "cancelled": 22,
+      "seconds": 180
+    },
+    "CI": {
+      "run_id": 47771428307,
+      "jobs": [
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  },
+  "images": [
+    {
+      "path": "agent-work/evidence/HX-BL-085/20261207T071454Z-programmer-HX-BL-085/hero-cards-mobile.jpg",
+      "blob_sha": "d0985857455e5d3770725fb07a181ce6f7a578d7",
+      "commit": "4dbf88ea23b5490a7589627d740166b8b110b168"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-085/20261207T071454Z-programmer-HX-BL-085/hero-card-batch-import.jpg",
+      "blob_sha": "aeca3c59d4ed0196cc693f2c7628f01112c7e8b0",
+      "commit": "4dbf88ea23b5490a7589627d740166b8b110b168"
+    }
+  ],
+  "limits": {
+    "file_bytes": 49152,
+    "overlay_scenario": "Classic sample map, guest, mobile master 390px and desktop destination",
+    "public_release_authorized": false
+  }
+}
