@@ -1,0 +1,50 @@
+{
+  "status": "changes_requested",
+  "summary": "Оба предыдущих дефекта исправлены. Найден HX085-REV03: открытый черновик может остаться на экране после перевыдачи доступа, хотя больше не сохраняется.",
+  "pr": 545,
+  "head_sha": "61e97abfa8fae0c865f64d15bdb4696c530da174",
+  "head_tree_sha": "774de72941d32bee0d971cada2c7186a09dd055f",
+  "verification_ref": "agent-work/evidence/HX-BL-085/20261207T120805Z-reviewer-HX-BL-085/verification.json",
+  "passed_findings": [
+    "HX085-REV01",
+    "HX085-REV02"
+  ],
+  "findings": [
+    {
+      "id": "HX085-REV03",
+      "requirements": [
+        "CARD-R03",
+        "CARD-R04",
+        "CARD-R09"
+      ],
+      "observed": "Если открыть перевыданную ссылку до следующего запроса со старым ключом, доступ обновляется, но форма героя со старым черновиком остаётся видимой. Нажатие «Сохранить» не отправляет запрос.",
+      "steps": [
+        "Открыть назначенную карточку и изменить текст без сохранения.",
+        "Перевыдать ссылку мастером и открыть её в той же вкладке игрока до очередного опроса со старой ссылкой.",
+        "Попробовать сохранять из оставшейся формы. Запроса нет, повторный выбор карточки возвращает сохранение."
+      ],
+      "expected": "При смене доступа форма закрывается согласованно со сбросом выбранного героя; повторное открытие даёт актуальные серверные поля и рабочее сохранение."
+    }
+  ],
+  "release_authorized": false,
+  "ci": {
+    "run_id": 47810102056,
+    "conclusion": "success"
+  },
+  "independent": {
+    "production_https_sha256": "a7766443e50472b52a9f074c1eb0bcf07e045c1b09be38c56f4d2772648b5554",
+    "vtt_unit": 45,
+    "parallel_master_writes": [
+      200,
+      409
+    ],
+    "retry_after_refresh": 200,
+    "renew_direct_reproduction_sha256": "d7dd0f5a8678f7e1329a27f1bd8fc2ba39056f8adf002fb5d037b09627d703ae"
+  },
+  "integration": [
+    "8947c4ec4c6dfe17f87aa957647e8c520e87d89f\trefs/heads/main",
+    "61e97abfa8fae0c865f64d15bdb4696c530da174\trefs/pull/545/head",
+    "924170491ddde12fe8825769b18129ecd2057117",
+    "a7766443e50472b52a9f074c1eb0bcf07e045c1b09be38c56f4d2772648b5554  hx085-final-integrated/reports/HX-BL-078/production-https/result.json"
+  ]
+}
