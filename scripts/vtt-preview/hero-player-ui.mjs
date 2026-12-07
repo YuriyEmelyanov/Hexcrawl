@@ -188,7 +188,8 @@ export function setupHeroAccess(path, headers, fragment) {
         applyProjection(data);
       } else {
         notify('Карточка изменилась или доступ отозван. Выберите её снова, чтобы открыть сохранённую версию.');
-        applyProjection(await request(access));
+        const projection = await request(access);
+        if (attempt === generation && access === token) applyProjection(projection);
       }
     } catch {
       if (attempt === generation) notify('Не удалось сохранить карточку. Введённый текст остался в форме.');

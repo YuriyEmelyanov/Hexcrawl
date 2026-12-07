@@ -1837,6 +1837,48 @@ try {
       } finally {
         await alena.unroute(heroState, discardOldPoll);
       }
+
+      // A rejected edit fetches the latest assignment. Hold that fetch while
+      // the master replaces the link and the same player tab accepts it.
+      const obsoleteToken = new URLSearchParams(new URL(await link.inputValue()).hash.slice(1)).get('hero-access');
+      let conflicted = false;
+      let resumeRefresh;
+      const holdRefresh = new Promise(resolve => {resumeRefresh = resolve;});
+      const isObsoleteRefresh = request => conflicted && heroState.test(request.url()) && request.method() === 'GET' &&
+        request.headers()['x-vtt-hero-access'] === obsoleteToken;
+      const delayConflictRefresh = async route => {
+        const request = route.request();
+        if (request.headers()['x-vtt-hero-access'] === obsoleteToken && request.method() === 'POST') {
+          conflicted = true;
+          await route.fulfill({status:409, json:{code:'card-changed'}});
+          return;
+        }
+        if (isObsoleteRefresh(request)) await holdRefresh;
+        await route.continue();
+      };
+      await alena.route(heroState, delayConflictRefresh);
+      try {
+        await mira(alena).click();
+        await description.fill('Устаревшая правка перед заменой');
+        const oldRequest = alena.waitForRequest(isObsoleteRefresh);
+        await alena.getByRole('button',{name:'Сохранить героя'}).click();
+        await oldRequest;
+        await assignments.getByRole('button',{name:/Заменить личную ссылку|Replace personal link/}).click();
+        await alena.goto(await link.inputValue());
+        await alena.locator('#assigned-hero-form').waitFor({state:'hidden'});
+        const staleResponse = alena.waitForResponse(response => isObsoleteRefresh(response.request()));
+        resumeRefresh();
+        assert.equal((await (await staleResponse).json()).authorized,false);
+        await alena.waitForFunction(() => !document.getElementById('save-assigned-hero').disabled);
+        assert.equal(await mira(alena).count(),1,'the old conflict refresh must preserve the new access');
+        await alena.reload();
+        await mira(alena).waitFor();
+        await mira(alena).click();
+        assert.equal(await description.inputValue(),'Запись после замены ссылки');
+      } finally {
+        resumeRefresh();
+        await alena.unroute(heroState, delayConflictRefresh);
+      }
     } finally {
       await Promise.all([alenaDevice.close(), otherDevice.close(), borisDevice.close()]);
     }
@@ -1860,7 +1902,7 @@ try {
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
-    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true, accessSwitchClosesPreviousForm:true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true, accessSwitchClosesPreviousForm:true, staleConflictRefreshKeepsNewAccess:true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
