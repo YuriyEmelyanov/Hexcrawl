@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T06:51:42.777Z",
+  "updated_at": "2026-12-07T07:03:41Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2774,23 +2774,23 @@
         "Открыть выгруженную карту и сопоставить обозначения на ней с пояснениями легенды."
       ],
       "scope_questions": [],
-      "next_role": "programmer",
-      "next_step": "После личной приёмки PR №543 и освобождения общего приватного стенда выложить проверенный SHA PR №542 для приёмки владельцем.",
+      "next_role": "owner",
+      "next_step": "Провести личную приёмку PNG-легенды PR №542 на общем приватном стенде v40. Публичный выпуск требует отдельного разрешения.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-06T19:30:51Z",
+      "updated_at": "2026-12-07T07:03:41Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json"
       },
-      "last_result_ref": "agent-work/results/20261206T192759Z-reviewer-HX-BL-063.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T192759Z-reviewer-HX-BL-063-programmer.json",
+      "last_result_ref": "agent-work/results/20261207T070019Z-programmer-HX-BL-063.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T070019Z-programmer-HX-BL-063-owner.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
-      "execution_state": "awaiting_shared_private_stand",
+      "execution_state": "awaiting_owner_private_acceptance",
       "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
@@ -2800,14 +2800,49 @@
       "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
       "head_tree_sha": "d588daf96587afc0c1cc1de5570fa2a539da2374",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-      "check_status": "in_progress",
+      "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47689607728",
-      "next_stage_readiness": "waiting_pr543_owner_acceptance",
-      "private_stand_status": "queued_behind_pr543",
+      "next_stage_readiness": "awaiting_owner_acceptance",
+      "private_stand_status": "ready_for_owner",
       "review_status": "accepted_scoped",
       "reviewed_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
       "review_findings": [],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T192759Z-reviewer-HX-BL-063/score.json"
+      "score_assessment_ref": "agent-work/evidence/HX-BL-063/20261206T192759Z-reviewer-HX-BL-063/score.json",
+      "private_acceptance_site": {
+        "pr": 542,
+        "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+        "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+        "tree_sha": "d588daf96587afc0c1cc1de5570fa2a539da2374",
+        "verified_at": "2026-12-07T07:03:40Z",
+        "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "site_version": 40,
+        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_dbbd7e8aa6748191bdf1db5b1d83c180",
+        "deployment_id": "appgdep_6b165a20934c8191bcc2cb063542aeb3",
+        "status": "succeeded",
+        "source_commit_sha": "3cd8b2cc6dea63dcccbe583e425babac2f704092",
+        "access": "owner-only",
+        "previous_site_version": 39,
+        "previous_pr": 543,
+        "hosting_only_differences": [
+          ".openai/hosting.json",
+          "drizzle/0004_vtt_chat.sql",
+          "drizzle/meta/_journal.json"
+        ],
+        "verification": {
+          "tree_blobs_compared": true,
+          "typescript": "passed",
+          "engraving_catalog_36": "passed",
+          "sites_production_build": "passed",
+          "exact_pr_workflow": 47689607728,
+          "independent_result_ref": "agent-work/evidence/HX-BL-063/20261206T192759Z-reviewer-HX-BL-063/verification.json"
+        },
+        "scenario": [
+          "Открыть редактор на приватном стенде и создать карту; выгрузить PNG с легендой.",
+          "Сверить обозначения с элементами карты, проверить водопад в масштабе одной мили, затем убрать его и повторить выгрузку.",
+          "В режиме игрока проверить, что скрытые объекты не появляются ни на PNG, ни в легенде."
+        ],
+        "public_release_authorized": false
+      }
     },
     {
       "task_id": "HX-BL-064",
