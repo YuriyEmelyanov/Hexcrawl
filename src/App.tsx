@@ -17077,10 +17077,10 @@ export function App() {
           </div>
           {vttPlay && <div className="vtt-map-widgets">
             {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
-              <VttEffectWidget key={vttKey} calendar={shownVttCalendar}
+              <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}
                 effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
                 disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
-            {confirmedVtt && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar}
+            {confirmedVtt && <VttCalendarWidget key={'calendar:' + vttKey} calendar={shownVttCalendar}
             display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
             revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}

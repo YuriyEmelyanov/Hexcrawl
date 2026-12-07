@@ -73,11 +73,35 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
       assert.equal(response.status(), 200, 'master applied ' + kind);
       return (await response.json()).view;
     };
+    const calendarCard = controls.locator('[data-vtt-calendar]');
+    const weather = master.locator('[data-vtt-weather]');
+    const singleRowHeight = (await calendarCard.boundingBox()).height;
+    assert.equal((await weather.boundingBox()).height, singleRowHeight);
     const timeEditor = controls.locator('.vtt-calendar-editor');
+    const verifyCompactEditor = async (count, screenshot) => {
+      const fields = timeEditor.locator('.vtt-calendar-stepper');
+      assert.equal(await fields.count(), count);
+      assert.equal(await timeEditor.getByRole('textbox').count(), count);
+      const box = await timeEditor.boundingBox();
+      const {width} = master.viewportSize();
+      assert.ok(box.x >= 0 && box.x + box.width <= width, 'the calendar editor fits the viewport');
+      assert.ok(box.width <= (count === 1 ? 165 : 285), 'the editor fits its fields');
+      assert.ok(box.height <= 125, 'the fields and footer fit without stacked duplicate controls');
+      for (const control of await timeEditor.locator('input, button').all()) {
+        await control.click({trial:true, timeout:3000});
+      }
+      const output = await timeEditor.locator('output').boundingBox();
+      const submit = await timeEditor.getByRole('button', {name:/^(Сохранить|Save)$/}).boundingBox();
+      assert.ok(output.y >= submit.y && output.y + output.height <= submit.y + submit.height, 'the delta shares the action row');
+      await mkdir(evidenceDir, {recursive:true});
+      await timeEditor.screenshot({path:join(evidenceDir, screenshot)});
+    };
     const saveManual = () => post('set-calendar', () => timeEditor.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
     const manual = async (time, setup = false) => {
       if (setup) {
+        await master.setViewportSize({width:320, height:760});
         await controls.getByRole('button', {name:/^(Дата|Date):/}).click();
+        await verifyCompactEditor(2, 'calendar-date-editor-320.png');
         await timeEditor.getByRole('textbox', {name:/^(День|Day)$/}).fill('31');
         await timeEditor.getByRole('textbox', {name:/^(Месяц|Month)$/}).fill('1');
         assert.equal(await timeEditor.getByRole('textbox', {name:/^(Год|Year)$/}).count(),0);
@@ -86,6 +110,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
         const year = calendar.getByRole('checkbox', {name:/^(Год|Year)$/});
         await post('set-calendar', () => year.check());
         await controls.getByRole('button', {name:/^(Год|Year):/}).click();
+        await verifyCompactEditor(1, 'calendar-year-editor-320.png');
         await timeEditor.getByRole('textbox', {name:/^(Год|Year)$/}).fill('327');
         await saveManual();
         await timeEditor.waitFor({state:'hidden'});
@@ -97,6 +122,10 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
         await post('set-calendar', () => calendar.getByRole('checkbox', {name:/^(Время|Time)$/}).click());
         await hourButton.click();
       }
+      if (setup) {
+        await verifyCompactEditor(2, 'calendar-time-editor-320.png');
+        await master.setViewportSize({width:390, height:844});
+      }
       const [hour, minute] = time.split(':');
       await timeEditor.getByRole('textbox', {name:/^(Часы|Hours)$/}).fill(hour);
       await timeEditor.getByRole('textbox', {name:/^(Минуты|Minutes)$/}).fill(minute);
@@ -104,8 +133,9 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     };
     await manual('23:30', true);
     await post('set-weather', () => settings.locator('[data-vtt-weather-part="text"]').click());
-    const weather = master.locator('[data-vtt-weather]');
     await weather.waitFor();
+    assert.ok((await calendarCard.boundingBox()).height > singleRowHeight);
+    assert.ok((await weather.boundingBox()).height > singleRowHeight);
     const widgetWidths = async () => Promise.all([controls.locator('[data-vtt-calendar]'),weather]
       .map(async widget => (await widget.boundingBox()).width));
     const initialWidths = await widgetWidths();
@@ -113,7 +143,13 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     for (const [index, selector] of ['[data-vtt-calendar]', '[data-vtt-weather]'].entries()) {
       const guestWidget = guest.locator(selector);
       await guestWidget.waitFor();
-      assert.equal((await guestWidget.boundingBox()).width, initialWidths[index]);
+      const masterBox = await [calendarCard, weather][index].boundingBox();
+      await guest.waitForFunction(({selector, height}) =>
+        document.querySelector(selector)?.getBoundingClientRect().height === height,
+      {selector, height:masterBox.height});
+      const guestBox = await guestWidget.boundingBox();
+      assert.equal(guestBox.width, initialWidths[index]);
+      assert.equal(guestBox.height, masterBox.height);
     }
     const switchEffects = settings.getByRole('checkbox', {name:/^(Эффекты|Effects)$/});
     assert.equal(await switchEffects.isChecked(),false);
@@ -121,6 +157,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await switchEffects.check();
     const effectToggle = effects.getByRole('button', {name:/^(Эффекты|Effects)$/});
     assert.equal((await effectToggle.boundingBox()).width, initialWidths[0]);
+    assert.equal((await effectToggle.boundingBox()).height, singleRowHeight);
     await effectToggle.click();
     const create = async (name, unit = 'hours') => {
       await effectPopover.getByRole('button', {name:/^(Добавить|Add)$/}).click();
@@ -137,6 +174,16 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await create('Длинное название эффекта для проверки прокрутки и размера виджетов '.repeat(2).slice(0,120),'days');
     assert.equal(await effectPopover.locator('li').count(),20);
     assert.deepEqual(await widgetWidths(),initialWidths);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await switchEffects.uncheck();
+      assert.equal(await effects.count(), 0, 'unchecking removes the effects widget');
+      assert.equal(await calendarCard.count(), 1);
+      await switchEffects.check();
+      assert.equal(await effects.count(), 1, 'checking mounts one effects widget');
+      assert.equal(await effectPopover.count(), 0, 'the reopened widget starts closed');
+      await effectToggle.click();
+      assert.equal(await effectPopover.locator('li').count(), 20, 'hiding the widget preserves effects');
+    }
     assert.ok(await effectPopover.locator('ul').evaluate(list => list.scrollHeight > list.clientHeight));
     await effectPopover.getByRole('button', {name:/^(Добавить|Add)$/}).click();
     await mkdir(evidenceDir, {recursive:true});
@@ -185,9 +232,9 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const timePart = calendar.getByRole('checkbox', {name:/^(Время|Time)$/});
     await post('set-calendar', () => timePart.click());
     await controls.locator('.vtt-calendar-hour').click();
-    await timeEditor.getByRole('button', {name:/^(Часы|Hours) ▼$/}).click();
+    await timeEditor.getByRole('button', {name:/^(Часы|Hours) −$/}).click();
     assert.match(await timeEditor.locator('output').textContent(), /^−1 (ч|h)$/);
-    const laterHour = timeEditor.getByRole('button', {name:/^(Часы|Hours) ▲$/});
+    const laterHour = timeEditor.getByRole('button', {name:/^(Часы|Hours) \+$/});
     await laterHour.click();
     await laterHour.click();
     assert.match(await timeEditor.locator('output').textContent(), /^\+1 (ч|h)$/);
@@ -265,7 +312,8 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const permanent = await create('Бессрочная метка', 'indefinite');
     assert.equal(permanent.timedEffects.find(effect => effect.name === 'Бессрочная метка').endsAt,null);
     const marker = effectPopover.locator('li').filter({hasText:'Бессрочная метка'});
-    await post('set-time-effect', () => marker.getByRole('checkbox').check());
+    const published = await post('set-time-effect', () => marker.getByRole('checkbox').click());
+    assert.equal(published.timedEffects.find(effect => effect.name === 'Бессрочная метка').shared,true);
     await playerEffects.getByText('Бессрочно', {exact:true}).waitFor();
     assert.ok((await playerEffects.boundingBox()).y < (await guest.locator('[data-vtt-calendar]').boundingBox()).y);
     assert.equal(restarted.shared,true);
@@ -403,7 +451,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
         const day = wheel.getByRole('textbox', {name:/^(День|Day)$/});
         const month = wheel.getByRole('textbox', {name:/^(Месяц|Month)$/});
         const save = wheel.getByRole('button', {name:/^(Сохранить|Save)$/});
-        const nextMonth = wheel.getByRole('button', {name:/^(Месяц|Month) ▲$/});
+        const nextMonth = wheel.getByRole('button', {name:/^(Месяц|Month) \+$/});
         await day.fill('31');
         await nextMonth.click();
         assert.equal(await day.inputValue(), '28');
@@ -412,7 +460,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
         await wheel.waitFor({state:'hidden'});
         await openDate();
         await month.fill('2');
-        await wheel.getByRole('button', {name:/^(День|Day) ▲$/}).click();
+        await wheel.getByRole('button', {name:/^(День|Day) \+$/}).click();
         assert.equal(await month.inputValue(), '03');
         assert.deepEqual((await post('set-calendar', () => save.click())).calendar.date, {year:327, month:3, day:1});
         await wheel.waitFor({state:'hidden'});

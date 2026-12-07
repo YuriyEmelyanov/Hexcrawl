@@ -44,8 +44,9 @@ function CalendarWheel({label, value, entry, error, disabled, step, change}: {
   label: string; value: string; entry?: string; error?: string; disabled: boolean;
   step: (increment: number) => void; change: (value: string) => void;
 }) {
+  const inputId = useId();
   const errorId = useId();
-  const origin = useRef<number>();
+  const swipe = useRef<{pointerId: number; y: number}>();
   const wheel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = wheel.current;
@@ -57,34 +58,37 @@ function CalendarWheel({label, value, entry, error, disabled, step, change}: {
     element?.addEventListener('wheel', onWheel, {passive:false});
     return () => element?.removeEventListener('wheel', onWheel);
   }, [step, disabled]);
-  return <div ref={wheel} className="vtt-calendar-wheel" role="group" aria-label={label}>
-    <span>{label}</span>
-    <button type="button" disabled={disabled} aria-label={label + ' ▲'} onClick={() => step(1)}>▲</button>
-    <div className="vtt-calendar-wheel__value" tabIndex={disabled ? -1 : 0} aria-label={label + ' ' + value}
-      onKeyDown={event => {
-        if (disabled || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-        event.preventDefault();
-        step(event.key === 'ArrowUp' ? 1 : -1);
-      }}
-      onPointerDown={event => {
-        if (disabled || event.button !== 0) return;
-        origin.current = event.clientY;
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={event => {
-        if (origin.current === undefined) return;
-        const increment = Math.trunc((origin.current - event.clientY) / 22);
-        if (!increment) return;
-        origin.current -= increment * 22;
-        step(increment);
-      }}
-      onLostPointerCapture={() => { origin.current = undefined; }}>
-      {value}
+  return <div ref={wheel} className="vtt-calendar-wheel" role="group" aria-labelledby={inputId + '-label'}>
+    <label htmlFor={inputId} id={inputId + '-label'}>{label}</label>
+    <div className="vtt-calendar-stepper">
+      <button type="button" disabled={disabled} aria-label={label + ' −'} onClick={() => step(-1)}>−</button>
+      <input id={inputId} className="vtt-calendar-entry" type="text" inputMode="numeric" disabled={disabled}
+        value={entry ?? value} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined}
+        onFocus={event => event.currentTarget.select()}
+        onChange={event => change(event.currentTarget.value)}
+        onKeyDown={event => {
+          if (disabled || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault();
+          step(event.key === 'ArrowUp' ? 1 : -1);
+        }}
+        onPointerDown={event => {
+          if (!disabled && (event.pointerType === 'touch' || event.pointerType === 'pen')) {
+            swipe.current = {pointerId:event.pointerId, y:event.clientY};
+          }
+        }}
+        onPointerMove={event => {
+          const start = swipe.current;
+          if (!start || start.pointerId !== event.pointerId) return;
+          const increment = Math.trunc((start.y - event.clientY) / 22);
+          if (!increment) return;
+          start.y -= increment * 22;
+          step(increment);
+        }}
+        onPointerUp={() => { swipe.current = undefined; }}
+        onPointerCancel={() => { swipe.current = undefined; }}
+        onLostPointerCapture={() => { swipe.current = undefined; }}/>
+      <button type="button" disabled={disabled} aria-label={label + ' +'} onClick={() => step(1)}>+</button>
     </div>
-    <button type="button" disabled={disabled} aria-label={label + ' ▼'} onClick={() => step(-1)}>▼</button>
-    <input className="vtt-calendar-entry" type="text" inputMode="numeric" aria-label={label} disabled={disabled}
-      value={entry ?? ''} placeholder={value} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined}
-      onChange={event => change(event.currentTarget.value)}/>
     {error && <span id={errorId} role="status">{error}</span>}
   </div>;
 }
@@ -173,11 +177,13 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
           })}/>)}
       </div>
       {!hasInvalidEntry && validation?.error && <span role="status">{labels[validation.error]}</span>}
-      {!hasInvalidEntry && currentMinute !== undefined && nextMinute !== undefined &&
-        <output className="vtt-calendar-destination">{formatShift(nextMinute - currentMinute, ru)}</output>}
-      <div className="vtt-calendar-editor__actions">
-        <button type="submit" disabled={disabled || hasInvalidEntry || !validation?.calendar} aria-label={ru ? 'Сохранить' : 'Save'}>✓</button>
-        <button type="button" className="secondary" onClick={dismiss} aria-label={ru ? 'Отмена' : 'Cancel'}>×</button>
+      <div className="vtt-calendar-editor__footer">
+        {!hasInvalidEntry && currentMinute !== undefined && nextMinute !== undefined &&
+          <output className="vtt-calendar-destination">{formatShift(nextMinute - currentMinute, ru)}</output>}
+        <div className="vtt-calendar-editor__actions">
+          <button type="button" className="secondary" onClick={dismiss} aria-label={ru ? 'Отмена' : 'Cancel'}>×</button>
+          <button type="submit" disabled={disabled || hasInvalidEntry || !validation?.calendar} aria-label={ru ? 'Сохранить' : 'Save'}>✓</button>
+        </div>
       </div>
     </form>}
   </div>;
