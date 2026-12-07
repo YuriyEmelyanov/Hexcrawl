@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T10:56:02.056Z",
+  "updated_at": "2026-12-07T11:04:51Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8170,38 +8170,38 @@
         18
       ],
       "depends_on": [],
-      "status": "разработана",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T10:56:02.056Z",
+      "updated_at": "2026-12-07T11:04:51Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Доработать спецификацию PR №544 по замечаниям владельца. Показать компактный мобильный макет добавления и списка из 20 эффектов, затем передать на исправление в тот же PR.",
+      "next_role": "programmer",
+      "next_step": "Исправить PR №544 по F1.1: управление временем в виджете, компактные эффекты с настройкой показа и часами/сутками. Проверить точный новый SHA на ПК и 390 px, затем передать на независимую приёмку.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T100201Z-programmer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/decisions/owner-2026-12-07-HX090-PR544-widget-corrections.json",
-      "execution_state": "owner_feedback_spec_revision",
+      "last_result_ref": "agent-work/results/20261207T110116Z-business_analyst-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T110116Z-business_analyst-HX-BL-090-programmer.json",
+      "execution_state": "ready_pr544_owner_widget_corrections",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
-      "ui_preview_status": "shown_draft",
-      "ui_preview_ref": "agent-work/previews/HX-BL-090-time-advance-D1/index.html",
+      "ui_preview_status": "presented_proposal",
+      "ui_preview_ref": "agent-work/previews/HX-BL-090-time-widgets-F1.1/index.html",
       "open_question_ids": [],
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX090-PR544-widget-corrections.json",
-      "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
-      "final_spec_version": "F1",
-      "next_stage_readiness": "awaiting_owner_acceptance",
+      "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.1.md",
+      "final_spec_version": "F1.1",
+      "next_stage_readiness": "ready",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
@@ -8255,7 +8255,8 @@
         ],
         "publication_authorized": false
       },
-      "owner_acceptance_status": "changes_requested"
+      "owner_acceptance_status": "changes_requested",
+      "ui_preview_pending": false
     },
     {
       "task_id": "HX-BL-091",
