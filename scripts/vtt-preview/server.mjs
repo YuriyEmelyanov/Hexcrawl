@@ -4,7 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {assignedHeroView} from './hero-access.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
@@ -185,10 +185,15 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         });
       }
       if (req.method !== 'POST') return json(res, 404, {error: 'Unavailable'});
+      const recovering = url.searchParams.get('recover') === '1';
+      const sourceKey = recovering ? masterKeyFrom(req.headers) : undefined;
       let input, candidate;
       try {
         input = await readJson(req, 16 * 1024 * 1024);
-        if (Object.hasOwn(input, 'restoreBackup')) {
+        if (recovering) {
+          if (!sourceKey || input.deferActivation !== true) return json(res, 400, {code:'invalid-backup'});
+          candidate = await recoverMasterBackup(sourceKey, input, digestMap, poiPaths);
+        } else if (Object.hasOwn(input, 'restoreBackup')) {
           return mutate(async () => {
             const authority = roomAccess(rooms, req.headers, false);
             if (authority?.role !== 'master') return json(res, 404, {error:'Room unavailable'});
@@ -204,9 +209,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         }
 
         const {save, resume, verifyOnly, editRevision, editId, editBase, resolveEdit} = input;
-        if (resolveEdit !== undefined) {
+        if (!recovering && resolveEdit !== undefined) {
           if (!isEditRecovery(resolveEdit)) return json(res, 400, {error: 'Invalid edit recovery'});
-        } else {
+        } else if (!recovering) {
           if (editRevision !== undefined && (!Number.isSafeInteger(editRevision) || resume !== true ||
               verifyOnly === true || !isEditId(editId) || !isRoomMapVersion(editBase))) {
             return json(res, 400, {error: 'Invalid map revision'});
@@ -216,6 +221,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           candidate.mapDigest = digestMap([candidate.state.mapMode, save.map]);
         }
       } catch (error) {
+        if (recovering) return json(res, 400, {code:'invalid-backup'});
         const message = error.message === 'Select a 5–6 mile map and starting hex' ? error.message : 'Invalid map';
         return json(res, 400, {error: message});
       }
@@ -223,7 +229,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         const {resume, verifyOnly, editRevision, editId, editBase, resolveEdit, deferActivation} = input;
         let room;
         let legacyMatch = false;
-        if (resume === true || resolveEdit !== undefined) {
+        if (recovering && activeRoom(rooms.get(sourceKey))) return json(res, 200, {roomExists:true});
+        if (!recovering && (resume === true || resolveEdit !== undefined)) {
           const authority = roomAccess(rooms, req.headers, false);
           if (authority?.role !== 'master') return json(res, 404, {error: 'Room unavailable'});
           room = authority.room;
@@ -281,7 +288,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
         }
         // A saved editor map can exist before the master window finishes connecting.
         return json(res, 200, {masterPath: '/master#' + room.masterKey,
-          revision: room.state.revision, mapVersion:roomMapVersion(room), activationExpiresAt: room.activationExpiresAt});
+          revision: room.state.revision, mapVersion:roomMapVersion(room), activationExpiresAt: room.activationExpiresAt,
+          ...(recovering && {snapshot:confirmedRoomSnapshot(room)})});
       });
     }
     if (req.method === 'GET') {

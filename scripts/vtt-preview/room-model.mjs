@@ -380,7 +380,13 @@ export async function confirmedMasterBackup(room, digestMap) {
       artwork: {cells: [...room.cells.values()], pois: compactPointDescriptions([...room.pois.values()].flat(), room.authorSave),
         routes: room.routes, marks: room.marks, masterLines: room.masterLines,
         crossingArtworkVersion: room.crossingArtworkVersion},
-      detachedRecords: room.detachedMasterRecords ?? []
+      detachedRecords: room.detachedMasterRecords ?? [],
+      heroes: {
+        version:1,
+        cards:room.heroCards ?? [],
+        players:(room.heroAccess?.players ?? []).map(({id, name}) => ({id, name})),
+        assignments:room.heroAccess?.assignments ?? {}
+      }
     }
   };
   return {...snapshot, backupSeal: await backupSeal(room, snapshot, digestMap)};
@@ -389,6 +395,49 @@ export async function confirmedMasterBackup(room, digestMap) {
 // Binds the confirmed state to its room and protects against accidental
 // truncation or edits to a backup. Access still requires current master authority.
 const backupSeal = (room, snapshot, digestMap) => digestMap(['vtt-master-backup-v1', room.masterKey, snapshot]);
+
+async function readMasterBackup(masterKey, request, digestMap) {
+  const {snapshot, save} = request ?? {};
+  if (!/^[\w-]{32}$/.test(masterKey) || snapshot?.schema !== 1 || snapshot.recovery?.version !== 1 ||
+      save?.schema !== 'hexcrawl-map' || !save.map || readMapMode(save) !== snapshot.mapMode ||
+      !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) return;
+  const {backupSeal:seal, ...confirmed} = snapshot;
+  if (typeof seal !== 'string' || seal !== await backupSeal({masterKey}, confirmed, digestMap) ||
+      confirmed.recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return;
+  return confirmed;
+}
+
+function recoveryHeroState(heroes) {
+  if (heroes === undefined) return {};
+  if (heroes?.version !== 1 || !Array.isArray(heroes.players) || heroes.players.some(player =>
+    !player || typeof player !== 'object' || Object.hasOwn(player, 'digest'))) throw new Error('Invalid saved hero access');
+  const heroCards = readStoredHeroCards(heroes.cards);
+  if (!heroCards) throw new Error('Invalid saved hero cards');
+  const heroAccess = readStoredHeroAccess({revision:0,
+    players:heroes.players.map(({id, name}) => ({id, name, digest:null})), assignments:heroes.assignments}, heroCards);
+  if (!heroAccess) throw new Error('Invalid saved hero assignments');
+  return {heroCards, heroAccess};
+}
+
+export async function recoverMasterBackup(masterKey, request, digestMap, poiPaths) {
+  const confirmed = await readMasterBackup(masterKey, request, digestMap);
+  if (!confirmed) throw new Error('Invalid master backup');
+  const {recovery} = confirmed;
+  if (recovery.detachedRecords !== undefined && !Array.isArray(recovery.detachedRecords)) throw new Error('Invalid saved master records');
+  const heroState = recoveryHeroState(recovery.heroes);
+  const {position, rotated, mapMode} = confirmed;
+  const state = {position, rotated, mapMode, revision:0, proposal:null};
+  const save = canonicalMasterMap({...request.save, ui:{...request.save.ui, isMapRotated:rotated}});
+  const {cells, pois, routes, marks, masterLines, crossingArtworkVersion} = recovery.artwork;
+  // The opening path allocates new room and invitation keys before storing this room.
+  return hydratePointDescriptions(restoreRoom({
+    cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState,
+    state, history:confirmed.history, masterKey, playerPath:null,
+    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, weather:confirmed.weather, visibilityMode:confirmed.visibilityMode,
+    mapMemory:recovery.mapMemory, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
+    authorSave:save, detachedMasterRecords:recovery.detachedRecords ?? []
+  }, poiPaths), save);
+}
 
 export function currentMasterDocument(room) {
   return {
@@ -484,16 +533,13 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
 export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const {snapshot, save, expectedRevision, policy} = request ?? {};
   if (expectedRevision !== room.state.revision) return {status:409, code:'room-changed'};
-  if (!['replace-all', 'keep-newer'].includes(policy) || !snapshot?.recovery || save?.schema !== 'hexcrawl-map' ||
-      !Number.isSafeInteger(snapshot.revision) || snapshot.revision >= expectedRevision || snapshot.mapMode !== room.state.mapMode || readMapMode(save) !== snapshot.mapMode) {
-    return {status:400, code:'invalid-backup'};
-  }
-  const {backupSeal: seal, ...confirmed} = snapshot;
+  if (!['replace-all', 'keep-newer'].includes(policy) || snapshot?.revision >= expectedRevision ||
+      snapshot?.mapMode !== room.state.mapMode) return {status:400, code:'invalid-backup'};
+  const confirmed = await readMasterBackup(room.masterKey, request, digestMap);
+  if (!confirmed) return {status:400, code:'invalid-backup'};
   const {recovery} = confirmed;
   const calendar = confirmed.calendar === undefined ? room.calendar : readVttCalendar(confirmed.calendar);
   if (confirmed.calendar !== undefined && !calendar) return {status:400, code:'invalid-backup'};
-  if (recovery.version !== 1 || typeof seal !== 'string' || seal !== await backupSeal(room, confirmed, digestMap) ||
-      recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return {status:400, code:'invalid-backup'};
   if (policy === 'keep-newer' && !room.authorSave) return {status:409, code:'master-document-unavailable'};
 
   const state = {position:confirmed.position, revision:room.state.revision + 1, rotated:confirmed.rotated,

@@ -12935,7 +12935,7 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
@@ -13668,6 +13668,48 @@ export function App() {
     return candidate;
   };
 
+  const recoverImportedVtt = async (url: string, save: HexcrawlSaveData, layer: VttMasterSave,
+    isCurrent: () => boolean) => {
+    const endpoint = new URL('/open?recover=1', url);
+    const response = await fetch(endpoint, {
+      method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
+      body:JSON.stringify({save, snapshot:layer.snapshot, deferActivation:true}), signal:AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error('Backup could not be opened');
+    const receipt: unknown = await response.json();
+    if (!isRecord(receipt)) throw new Error('Unexpected recovery response');
+    if (receipt.roomExists === true) {
+      const live = await readLiveMasterDocument(layer.masterKey).catch(() => undefined);
+      if (live === undefined) return {pendingLive:true as const};
+      if (!live) throw new Error('Room no longer available');
+      const currentSave = await mapForLiveMaster(live, save);
+      assertHexcrawlSaveData(currentSave);
+      return {save:currentSave, prepared:prepareSavedDocument(currentSave), layer, snapshot:live.snapshot, live};
+    }
+    const masterKey = typeof receipt.masterPath === 'string' ? /^\/master#([\w-]{32})$/.exec(receipt.masterPath)?.[1] : undefined;
+    if (!masterKey || masterKey === layer.masterKey) throw new Error('Unexpected recovery room');
+    try {
+      if (!isVttSnapshot(receipt.snapshot) || typeof receipt.activationExpiresAt !== 'number' ||
+          receipt.activationExpiresAt <= Date.now()) throw new Error('Invalid recovery room');
+      const snapshot = receipt.snapshot;
+      const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
+      if (await vttMapVersion(aligned) !== snapshot.mapVersion) throw new Error('Recovery map differs');
+      assertHexcrawlSaveData(aligned);
+      const prepared = prepareSavedDocument(aligned);
+      if (!isCurrent()) throw new Error('Editor document changed');
+      try {
+        await activateVttRoom(url, masterKey);
+      } catch (error) {
+        if (await checkVttRoom(url, masterKey) !== 'active') throw error;
+      }
+      return {save:aligned, prepared, layer:{version:1 as const, masterKey, snapshot}, snapshot};
+    } catch (error) {
+      void fetch(new URL('/open', url), {method:'DELETE', headers:{authorization:'Bearer ' + masterKey}, keepalive:true})
+        .catch(() => {});
+      throw error;
+    }
+  };
+
   const resumeImportedVtt = async () => {
     const pending = vttPendingImport.current;
     if (!vttPreview || !pending) return;
@@ -14115,6 +14157,36 @@ export function App() {
       assertHexcrawlSaveData(parsed);
       stage='preparation';
       const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
+      if (vttPreview && isRecord(vttMaster) && isRecord(vttMaster.snapshot) &&
+          ('recovery' in vttMaster.snapshot || 'backupSeal' in vttMaster.snapshot)) {
+        if (!isVttMasterSave(vttMaster)) {
+          setVttLaunchStatus('backup-not-applied');
+          return;
+        }
+        const revision = documentRevision.current;
+        const isCurrent = () => importInFlight.current && documentRevision.current === revision;
+        const nativeSave = vttNativeSave(save);
+        const prepared = await recoverImportedVtt(vttPreview.url, nativeSave, vttMaster, isCurrent).catch(() => undefined);
+        if (!isCurrent()) return;
+        if (!prepared) {
+          setVttLaunchStatus('backup-not-applied');
+          return;
+        }
+        if (!prepared.pendingLive) {
+          applySavedDocument(prepared.prepared, true);
+          await detachVttEditorRoom();
+          const appliedRevision = documentRevision.current;
+          await finishImportedVtt(prepared.save, prepared.layer, prepared.snapshot,
+            () => importInFlight.current && documentRevision.current === appliedRevision);
+          if (prepared.live && activeVttKey.current === vttMaster.masterKey &&
+              prepared.snapshot.revision > vttMaster.snapshot.revision) {
+            setVttBackupChoice({save:nativeSave, layer:vttMaster, revision:prepared.snapshot.revision,
+              hasLiveDocument:!!prepared.live.save});
+          }
+          trackGoal('import_json');
+          return;
+        }
+      }
       applySavedDocument(prepareSavedDocument(save), true);
       await detachVttEditorRoom();
       trackGoal('import_json');
@@ -17165,6 +17237,9 @@ export function App() {
             {vttLaunchStatus === 'invalid-save' && <p role="alert">{language === 'ru'
               ? 'Сохранение не даёт доступа к комнате. Карта открыта в редакторе.'
               : 'This save does not grant access to the room. The map is open in the editor.'}</p>}
+            {vttLaunchStatus === 'backup-not-applied' && <p role="alert">{language === 'ru'
+              ? 'Не удалось загрузить резерв игры. Текущая игра сохранена.'
+              : 'The game backup could not be loaded. Your current game is intact.'}</p>}
             {vttLaunchStatus === 'restore-unavailable' && <p role="alert">{language === 'ru'
               ? 'Живая комната недоступна. Карта открыта в редакторе.'
               : 'The live room is unavailable. The map is open in the editor.'}</p>}

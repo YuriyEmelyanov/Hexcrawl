@@ -3,7 +3,7 @@ import {createHash, randomBytes} from 'node:crypto';
 import test from 'node:test';
 import {
   applyMasterBackup, candidateRoom, confirmedMasterBackup, currentMasterDocument,
-  editedRoom, hydratePointDescriptions, needsPointDescriptions, nextRoom, restoreRoom, roomView,
+  editedRoom, hydratePointDescriptions, needsPointDescriptions, nextRoom, recoverMasterBackup, restoreRoom, roomView,
   serialiseRoom, withNotesRoomId
 } from '../scripts/vtt-preview/room-model.mjs';
 
@@ -234,4 +234,39 @@ test('repeated restore keeps replacement point descriptions separate and private
   const {room:corrected} = await restore(returned, 'keep-newer');
   assertGuest(corrected);
   assert.deepEqual(notes(corrected), [legacyRecord.value, correction, anotherDescription]);
+});
+
+
+test('lost-room backup restores hero assignments without credentials and rejects incompatible packages', async () => {
+  const {save, snapshot, live} = await fixture();
+  const hero = 'a09186b0-bf04-432e-9c9b-abf3c530468b';
+  const player = 'a09186b0-bf04-432e-9c9b-abf3c530468c';
+  const credentialHash = 'd'.repeat(64);
+  const source = {...live, heroCards:[{id:hero, name:'Rin', description:'Scout', revision:2}],
+    heroAccess:{revision:3, players:[{id:player, name:'Keeper', digest:credentialHash}], assignments:{[hero]:player}}};
+  const backup = await confirmedMasterBackup(source, digest);
+  assert.ok(!JSON.stringify(backup).includes(credentialHash));
+  assert.ok(!JSON.stringify(backup).includes(source.playerPath));
+  const recovered = await recoverMasterBackup(source.masterKey, {snapshot:backup, save:source.authorSave},digest,poiPaths);
+  assert.deepEqual(recovered.heroCards, source.heroCards);
+  assert.deepEqual(recovered.heroAccess, {revision:0, players:[{id:player,name:'Keeper',digest:null}], assignments:{[hero]:player}});
+  assert.equal(recovered.state.revision,0);
+  assert.equal(recovered.state.proposal,null);
+  assert.equal(recovered.playerPath,null);
+  assert.equal(recovered.notesRoomId,undefined);
+  assert.equal(roomView(recovered,false).heroCards,undefined);
+  const {backupSeal:_oldSeal, ...invalid} = structuredClone(backup);
+  invalid.recovery.heroes.assignments[hero] = 'a09186b0-bf04-432e-9c9b-abf3c530468d';
+  const seal = digest(['vtt-master-backup-v1', source.masterKey, invalid]);
+  await assert.rejects(recoverMasterBackup(source.masterKey,
+    {snapshot:{...invalid,backupSeal:seal}, save:source.authorSave},digest,poiPaths), /Invalid saved hero assignments/);
+  assert.equal(source.heroAccess.players[0].digest,credentialHash);
+
+  const {backupSeal:_seal,...legacy} = structuredClone(snapshot);
+  delete legacy.recovery.heroes;
+  delete legacy.recovery.detachedRecords;
+  const old = await recoverMasterBackup(source.masterKey,
+    {snapshot:{...legacy,backupSeal:digest(['vtt-master-backup-v1',source.masterKey,legacy])},save},digest,poiPaths);
+  assert.equal(old.heroAccess,undefined);
+  assert.deepEqual(old.state.position,snapshot.position);
 });

@@ -1882,6 +1882,85 @@ try {
     } finally {
       await Promise.all([alenaDevice.close(), otherDevice.close(), borisDevice.close()]);
     }
+
+    const source = await readMaster();
+    const sourceInvite = await invite(mobileMaster).getAttribute('href');
+    const priorToken = invitation => new URLSearchParams(new URL(invitation).hash.slice(1)).get('hero-access');
+    const oldPersonalToken = priorToken(await link.inputValue());
+    const upload = file => mobileMaster.locator('input[type=file][accept="application/json,.json"]').setInputFiles({
+      name:'private-campaign.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(file))
+    });
+    await tools(mobileMaster).click();
+    await mobileMaster.locator('.export-menu summary').click();
+    const [backupDownload] = await Promise.all([mobileMaster.waitForEvent('download'),
+      mobileMaster.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
+    const backupFile = JSON.parse(await buffer(await backupDownload.createReadStream()));
+    const backupHeroes = backupFile.vttMaster.snapshot.recovery.heroes;
+    assert.deepEqual(backupHeroes.cards, source.heroCards);
+    assert.deepEqual(backupHeroes.assignments, source.heroAssignments);
+    assert.deepEqual(backupHeroes.players, source.heroPlayers.map(({id,name}) => ({id,name})));
+    assert.equal(JSON.stringify(backupHeroes).includes(oldPersonalToken), false);
+
+    const invalidBackup = structuredClone(backupFile);
+    invalidBackup.vttMaster.snapshot.recovery.heroes.cards[0].name = 'Недопустимая правка';
+    await upload(invalidBackup);
+    await mobileMaster.getByRole('alert').filter({hasText:/Не удалось загрузить резерв игры|The game backup could not be loaded/}).waitFor();
+    await openRoom(mobileMaster);
+    assert.equal(await invite(mobileMaster).getAttribute('href'), sourceInvite);
+    assert.deepEqual(await readMaster(), source);
+
+    // Stop and reload the test service with only this synthetic room removed.
+    await tools(mobileMaster).click();
+    await service.close();
+    const storage = JSON.parse(await readFile(storagePath,'utf8'));
+    assert.equal(storage.version,2);
+    const sourceKey = headers.authorization.slice('Bearer '.length);
+    const otherRooms = storage.rooms.filter(room => room.masterKey !== sourceKey);
+    assert.equal(otherRooms.length,storage.rooms.length - 1);
+    await writeFile(storagePath,JSON.stringify({...storage,rooms:otherRooms}));
+    service = await startRoom();
+
+    const reopening = mobileMaster.waitForResponse(response =>
+      new URL(response.url()).searchParams.get('recover') === '1' && response.request().method() === 'POST');
+    await upload(backupFile);
+    const {masterPath,snapshot} = await (await reopening).json();
+    assert.notEqual(masterPath, opened.masterPath);
+    assert.deepEqual(snapshot.position,source.position);
+    await invite(mobileMaster).waitFor();
+    const newInvite = await invite(mobileMaster).getAttribute('href');
+    assert.notEqual(newInvite,sourceInvite);
+    const newHeaders = {authorization:'Bearer ' + masterPath.slice('/master#'.length)};
+    const recovered = await (await heroTransfer.request.get(roomOrigin + '/state',{headers:newHeaders})).json();
+    assert.deepEqual(recovered.heroCards,source.heroCards);
+    assert.deepEqual(recovered.heroAssignments,source.heroAssignments);
+    assert.deepEqual(recovered.heroPlayers,source.heroPlayers.map(player => ({...player,hasAccess:false})));
+    assert.equal((await heroTransfer.request.get(roomOrigin + '/state',{headers})).status(),404);
+
+    const viewByToken = async access => {
+      const response = await heroTransfer.request.get(playerOrigin + '/state?view=heroes', {
+        headers:{'x-preview-room':new URL(newInvite).pathname,'x-vtt-hero-access':access}
+      });
+      assert.equal(response.status(),200);
+      return response.json();
+    };
+    assert.deepEqual((await viewByToken(oldPersonalToken)).cards, []);
+    assert.equal((await viewByToken(oldPersonalToken)).authorized,false);
+
+    const ownerSection = mobileMaster.locator('[data-vtt-section="heroes"]');
+    if (await ownerSection.getAttribute('open') === null) await ownerSection.locator(':scope > summary').click();
+    if (await assignments.getAttribute('open') === null) await assignments.locator('summary').click();
+    for (const id of [alenaId,borisId]) {
+      await playerChoice.selectOption(id);
+      await issue.click();
+      const personal = await link.inputValue();
+      assert.equal(new URL(personal).pathname,new URL(newInvite).pathname);
+      const view = await viewByToken(priorToken(personal));
+      assert.equal(view.authorized,true);
+      assert.deepEqual(view.cards,source.heroCards.filter(card => source.heroAssignments[card.id] === id));
+    }
+    await mkdir(evidenceDir,{recursive:true});
+    await assignments.locator('summary').click();
+    await mobileMaster.screenshot({path:join(evidenceDir,'private-backup-restored-heroes-mobile.jpg'),quality:85});
   } finally {
     await heroTransfer.close();
   }
@@ -1902,7 +1981,7 @@ try {
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
-    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true, accessSwitchClosesPreviousForm:true, staleConflictRefreshKeepsNewAccess:true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true, accessSwitchClosesPreviousForm:true, staleConflictRefreshKeepsNewAccess:true, privateBackupRestoresHeroAssignments:true, rejectedBackupPreservesGame:true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
