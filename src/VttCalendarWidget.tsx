@@ -2,6 +2,8 @@ import {useEffect, useId, useRef, useState} from 'react';
 import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, VTT_CALENDAR_LABELS,
   type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft} from './vttCalendar';
 
+import {VttAdvanceTime, type SendTimeCommand} from './VttTimeControls';
+
 type Field = 'day' | 'month' | 'year' | 'hour' | 'minute';
 const fieldMax = {year:10000, hour:23, minute:59, month:12, day:31};
 const fieldMin = {year:0, hour:0, minute:0, month:1, day:1};
@@ -63,12 +65,13 @@ function CalendarWheel({label, value, entry, error, disabled, step, change}: {
   </div>;
 }
 
-export function VttCalendarWidget({calendar, display, revision, language, disabled, save}: {
+export function VttCalendarWidget({calendar, display, revision, language, disabled, save, advance}: {
   calendar?: VttCalendar; display?: VttCalendarDisplay; language: 'ru' | 'en'; disabled: boolean;
-  revision?:number; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
+  revision?:number; advance?: SendTimeCommand; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
 }) {
   const [editor, setEditor] = useState<{part:'date' | 'year' | 'hour'; draft:VttCalendarDraft;
     entries:Partial<Record<Field,string>>; revision?:number}>();
+  const [advanceOpen, setAdvanceOpen] = useState(false);
   const labels = VTT_CALENDAR_LABELS[language];
   const ru = language === 'ru';
   const compact = display ? compactVttCalendarDisplay(display, language) : calendar && compactVttCalendar(calendar, language);
@@ -80,32 +83,43 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
   const hasInvalidEntry = Object.keys(editor?.entries ?? {}).some(field => invalidEntry(field as Field));
   const validation = draft && calendarFromDraft(draft);
   const fields: Field[] = editor?.part === 'hour' ? ['hour', 'minute'] : editor?.part === 'year' ? ['year'] : ['day', 'month', 'year'];
-  const dismiss = () => setEditor(undefined);
+  const dismiss = () => {setEditor(undefined); setAdvanceOpen(false);};
   const open = (part: 'date' | 'year' | 'hour') => {
+    setAdvanceOpen(false);
     if (editor?.part === part) return dismiss();
     const next = editor?.draft ?? vttCalendarDraft(calendar);
     setEditor({part, draft:part === 'hour' ? {...next, mode:'date-time'} : next,
       entries:{}, revision:editor?.revision ?? revision});
   };
-  if (!compact) return null;
+  if (!compact && !save) return null;
   if (!save) return <div className="vtt-calendar-widget" data-vtt-calendar role="status">
-    {compact.date && <span>{compact.date}</span>}{compact.year && <span>{compact.year}</span>}
-    {compact.time && <strong>{compact.time}</strong>}
+    {compact?.date && <span>{compact?.date}</span>}{compact?.year && <span>{compact?.year}</span>}
+    {compact?.time && <strong>{compact?.time}</strong>}
   </div>;
   return <div className="vtt-calendar-control" onKeyDown={event => { if (event.key === 'Escape') dismiss(); }}>
     <div className="vtt-calendar-widget" data-vtt-calendar>
-      {compact.date && <button type="button" disabled={disabled} aria-label={(ru ? 'Дата' : 'Date') + ': ' + compact.date}
-        aria-expanded={editor?.part === 'date'} onClick={() => open('date')}>{compact.date}</button>}
-      {compact.year && <button type="button" disabled={disabled} aria-label={labels.year + ': ' + compact.year}
-        aria-expanded={editor?.part === 'year'} onClick={() => open('year')}>{compact.year}</button>}
-      {compact.time && <button className="vtt-calendar-hour" type="button" disabled={disabled} aria-label={labels.time + ': ' + compact.time}
-        aria-expanded={editor?.part === 'hour'} onClick={() => open('hour')}>{compact.time}</button>}
+      {compact?.date && <button type="button" disabled={disabled} aria-label={(ru ? 'Дата' : 'Date') + ': ' + compact?.date}
+        aria-expanded={editor?.part === 'date'} onClick={() => open('date')}>{compact?.date}</button>}
+      {compact?.year && <button type="button" disabled={disabled} aria-label={labels.year + ': ' + compact?.year}
+        aria-expanded={editor?.part === 'year'} onClick={() => open('year')}>{compact?.year}</button>}
+      {compact?.time && <button className="vtt-calendar-hour" type="button" disabled={disabled} aria-label={labels.time + ': ' + compact?.time}
+        aria-expanded={editor?.part === 'hour'} onClick={() => open('hour')}>{compact?.time}</button>}
+      {advance && <button type="button" className="vtt-time-menu-toggle" data-vtt-time-options
+        aria-label={ru ? 'Игровое время' : 'Game time'} aria-expanded={advanceOpen} disabled={disabled}
+        onClick={() => {setEditor(undefined); setAdvanceOpen(value => !value);}}>
+        {compact ? '⋯' : (ru ? 'Время' : 'Time')}
+      </button>}
     </div>
+    {advanceOpen && advance && <div className="vtt-widget-popover vtt-time-menu">
+      {!compact?.time && <button type="button" className="secondary"
+        onClick={() => open('hour')}>{ru ? 'Установить время' : 'Set time'}</button>}
+      {calendar && calendar.mode !== 'off' && <VttAdvanceTime calendar={calendar} language={language} disabled={disabled} send={advance}/>}
+    </div>}
     {editor && draft && <form className="vtt-calendar-editor" onSubmit={async event => {
       event.preventDefault();
       const next = validation?.calendar;
       if (!hasInvalidEntry && next && next.mode !== 'off' && await save(
-        {...next, parts:calendar && calendar.mode !== 'off' ? calendar.parts : undefined}, editor.revision)) dismiss();
+        {...next, parts:calendar && calendar.mode !== 'off' ? (calendar.hidden ? [] : calendar.parts) : undefined}, editor.revision)) dismiss();
     }}>
       <div className="vtt-calendar-wheels">
         {fields.map(field => <CalendarWheel key={field} disabled={disabled} entry={editor.entries[field]}

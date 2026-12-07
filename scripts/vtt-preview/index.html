@@ -94,7 +94,6 @@
   </div>
   <div class="vtt-map-widgets">
     <div id="calendar-summary" class="vtt-calendar-widget" data-vtt-calendar role="status" hidden><span></span><span data-calendar-year></span><strong></strong></div>
-    <section id="public-effects" class="vtt-time-public" aria-label="Эффекты" hidden><ul></ul></section>
     <div class="vtt-weather-widget" id="weather" data-vtt-weather role="status" hidden></div>
     <details class="vtt-weather-control" id="weather-editor" hidden>
       <summary class="vtt-weather-widget" id="weather-summary"></summary>
@@ -102,6 +101,13 @@
         <select id="weather-value" aria-label="Выбрать погоду" disabled><option value="" disabled>Выбрать погоду</option></select>
         <button id="weather-roll" type="button" class="secondary" disabled>Бросить</button>
       </div>
+    </details>
+    <details id="public-effects" class="vtt-effect-widget" aria-label="Эффекты" hidden>
+      <summary class="vtt-effect-trigger"><span>Эффекты</span><strong hidden></strong></summary>
+      <section class="vtt-effect-popover" aria-label="Эффекты">
+        <header><strong>Эффекты</strong><button id="close-public-effects" class="secondary" type="button" aria-label="Закрыть эффекты">×</button></header>
+        <ul class="vtt-effect-list" tabindex="0"></ul>
+      </section>
     </details>
   </div>
   </section>

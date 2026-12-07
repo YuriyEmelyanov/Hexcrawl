@@ -38,6 +38,16 @@ let calendarDraft;
 const startCalendar = get('start-calendar');
 const calendarSummary = get('calendar-summary');
 const publicEffects = get('public-effects');
+const effectSummary = publicEffects.querySelector('summary');
+const effectList = publicEffects.querySelector('ul');
+const closePublicEffects = () => {
+  publicEffects.open = false;
+  effectSummary.focus();
+};
+get('close-public-effects').addEventListener('click', closePublicEffects);
+publicEffects.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && publicEffects.open) closePublicEffects();
+});
 const widgetSettings = get('widget-settings');
 const calendarParts = [...widgetSettings.querySelectorAll('[data-calendar-part]')];
 for (const input of calendarParts) input.addEventListener('change', () => {
@@ -406,13 +416,22 @@ function draw(next) {
   calendarSummary.hidden = !compactCalendar;
   const effects = master ? [] : next.timedEffects ?? [];
   publicEffects.hidden = !effects.length;
-  publicEffects.firstElementChild.replaceChildren(...effects.map(effect => {
+  if (!effects.length) publicEffects.open = false;
+  const active = effects.filter(effect => !effect.expired);
+  effectSummary.children[0].textContent = active[0]?.name ?? 'Эффекты';
+  effectSummary.children[1].hidden = active.length < 2;
+  effectSummary.children[1].textContent = 'ещё ' + (active.length - 1);
+  publicEffects.querySelector('header strong').textContent = 'Эффекты · ' + effects.length;
+  effectList.replaceChildren(...[...active, ...effects.filter(effect => effect.expired)].map(effect => {
     const row = document.createElement('li');
     const label = document.createElement('span');
     label.textContent = effect.name;
     const status = document.createElement('small');
     status.textContent = effect.expired ? 'Истёк' : 'Действует';
-    row.append(label, status);
+    const details = document.createElement('div');
+    details.className = 'vtt-effect-row';
+    details.append(label, status);
+    row.append(details);
     return row;
   }));
   widgetSettings.hidden = !master || !next.position;

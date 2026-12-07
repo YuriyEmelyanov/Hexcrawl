@@ -1,6 +1,6 @@
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
-import {VttPublicEffects, VttTimeControls} from './VttTimeControls';
+import {VttEffectWidget} from './VttTimeControls';
 import {readVttTimedEffects, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
@@ -16077,6 +16077,7 @@ export function App() {
     : undefined;
   const selectedVttFields = selectedVttPoint?.fields;
   const openVttFields = selectedVttPoint?.openFields ?? [];
+  const [showVttEffects, setShowVttEffects] = useState(true);
   const shownVttCalendar = readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
   const calendarLabels = VTT_CALENDAR_LABELS[language];
   const vttWeather = confirmedVtt?.weather;
@@ -16280,8 +16281,6 @@ export function App() {
             {part === 'date' ? (language === 'ru' ? 'Дата' : 'Date') : calendarLabels[part]}
           </label>)}
         </fieldset>
-        <VttTimeControls key={vttKey} calendar={shownVttCalendar} effects={confirmedVtt?.timedEffects}
-          revision={confirmedVtt?.revision} language={language} disabled={vttCommandBusy} send={sendVttAction}/>
         <fieldset className="vtt-weather-controls vtt-widget-settings-row">
           <legend>{weatherLabel}</legend>
           {VTT_WEATHER_PARTS.map(part => <label key={part}>
@@ -16290,6 +16289,10 @@ export function App() {
             {part === 'icon' ? (language === 'ru' ? 'Иконка' : 'Icon') : (language === 'ru' ? 'Текст' : 'Text')}
           </label>)}
         </fieldset>
+        <label><input type="checkbox" checked={showVttEffects}
+          onChange={event => setShowVttEffects(event.currentTarget.checked)}/>
+          {language === 'ru' ? 'Эффекты' : 'Effects'}
+        </label>
       </details>}
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
@@ -17120,13 +17123,17 @@ export function App() {
             display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
             revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
-            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/>}
-            {vttAsPlayer && <VttPublicEffects effects={playerProjection?.timedEffects} language={language}/>}
+            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}
+            advance={vttAsPlayer ? undefined : sendVttAction}/>}
             {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
               <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
                 format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
                 language={language} disabled={weatherBusy}
                 edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
+            {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
+              <VttEffectWidget key={vttKey} calendar={shownVttCalendar}
+                effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language}
+                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
           </div>}
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
