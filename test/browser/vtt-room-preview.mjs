@@ -215,16 +215,19 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['calendarDisplay', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
+    assert.deepEqual(Object.keys(before).sort(), ['calendarDisplay', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois',
+      'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode', 'weather', 'weatherFormat']);
+    assert.equal(before.weatherFormat, 'icon');
     const calendar = readVttCalendar((await snapshotMaster()).calendar);
     assert.equal(calendar?.mode, 'date-time');
     assert.match(calendar.time, /:00$/);
     assert.deepEqual(before.calendarDisplay, projectVttCalendar(calendar));
+    assert.deepEqual(before.calendarDisplay, {day: calendar.date.day, month: calendar.date.month});
     for (const page of pages) {
       const widget = page.locator('[data-vtt-calendar]');
       const compact = compactVttCalendarDisplay(before.calendarDisplay, await page.locator('html').getAttribute('lang') === 'en' ? 'en' : 'ru');
       assert.equal(await widget.locator('span').first().textContent(), compact.date);
-      assert.equal(await widget.locator('strong').textContent(), compact.time);
+      assert.equal(await widget.locator('strong').textContent(), compact.time ?? '');
     }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
