@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T05:48:35.180Z",
+  "updated_at": "2026-12-07T06:00:20.523Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2831,11 +2831,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Независимо проверить PR №543 на bd62509d: ручное объединение сохраняет меньший ID без выбора и подтверждения имени. После проверки обновить приватный стенд для личной приёмки.",
+      "next_step": "Личная приёмка PR №543 на приватном стенде v38, коммит bd62509d. Проверить автоматическое объединение по меньшему ID и отмену/повтор. Публичный выпуск согласовать отдельно после завершения CI.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-07T05:48:35.180Z",
+      "updated_at": "2026-12-07T06:00:20.523Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2921,7 +2921,7 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "reviewer",
+      "next_role": "owner",
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
       "execution_state": "awaiting_owner_private_acceptance",
@@ -2959,7 +2959,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/20261207-HX-BL-064-PR543-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207-HX-BL-064-PR543-owner.json",
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -3085,9 +3085,10 @@
       "review_status": "accepted_scoped",
       "review_findings": [],
       "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "private_stand_version": 37,
-      "private_stand_evidence_ref": "agent-work/evidence/HX-BL-064/20261206T185944Z-programmer-HX-BL-064/private-stand.json",
-      "owner_acceptance_status": "awaiting_owner_acceptance"
+      "private_stand_version": 38,
+      "private_stand_evidence_ref": "agent-work/evidence/HX-BL-064/20261207-PR543-private-stand-v38.json",
+      "owner_acceptance_status": "awaiting_owner_acceptance",
+      "private_stand_head_sha": "bd62509d2417bd5615d17a17c91fe85ec110993d"
     },
     {
       "task_id": "HX-BL-065",
