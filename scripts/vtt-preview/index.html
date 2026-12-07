@@ -91,7 +91,15 @@
       <summary class="vtt-effect-trigger"><span>Эффекты</span><small hidden></small></summary>
       <section class="vtt-effect-popover" aria-label="Эффекты">
         <header><strong>Эффекты</strong><button id="close-public-effects" class="secondary" type="button" aria-label="Закрыть эффекты">×</button></header>
-        <ul class="vtt-effect-list" tabindex="0"></ul>
+        <div class="vtt-effect-content" tabindex="0">
+          <ul class="vtt-effect-list" data-vtt-active-effects hidden></ul>
+          <details class="vtt-effect-archive" hidden>
+            <summary>Архив</summary>
+            <ul class="vtt-effect-list" data-vtt-archived-effects></ul>
+          </details>
+        </div>
+        <footer><button id="resize-public-effects" type="button" class="vtt-effect-resize"
+          title="Изменить размер окна эффектов" aria-label="Изменить размер окна эффектов">↙</button></footer>
       </section>
     </details>
   </div>

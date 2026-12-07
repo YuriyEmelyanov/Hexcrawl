@@ -1,16 +1,17 @@
 import {useId, useLayoutEffect, useRef, useState} from 'react';
 import {advanceVttCalendar, formatVttCalendar, vttCalendarMinute, type VttCalendar} from './vttCalendar';
+import {bindVttEffectResize} from './vttEffectResize';
 import {editVttEffect, type PublicVttEffect, type VttTimedEffect, type VttEffectUnit} from './vttTimedEffects';
 
 type Language = 'ru' | 'en';
 export type SendTimeCommand = (kind: string, options: Record<string, unknown>) => Promise<boolean | undefined>;
 const vocabulary = {
   ru:{unit:'Единица времени', minutes:'Минуты', hours:'Часы', days:'Сутки', indefinite:'Бессрочно',
-    save:'Сохранить', cancel:'Отмена', effect:'Название', effects:'Эффекты', close:'Закрыть эффекты',
+    save:'Сохранить', cancel:'Отмена', effect:'Название', effects:'Эффекты', archive:'Архив', resize:'Изменить размер окна эффектов', close:'Закрыть эффекты',
     duration:'Длительность', add:'Добавить', edit:'Редактировать', remaining:'Осталось', hourShort:'ч', minuteShort:'мин', expired:'Истёк', active:'Действует', remove:'Удалить', share:'Показать игрокам',
     restart:'Запустить заново', invalid:'Укажите положительный целый интервал в пределах календаря.'},
   en:{unit:'Time unit', minutes:'Minutes', hours:'Hours', days:'Days', indefinite:'Indefinite',
-    save:'Save', cancel:'Cancel', effect:'Name', effects:'Effects', close:'Close effects',
+    save:'Save', cancel:'Cancel', effect:'Name', effects:'Effects', archive:'Archive', resize:'Resize effects window', close:'Close effects',
     duration:'Duration', add:'Add', edit:'Edit', remaining:'Remaining', hourShort:'h', minuteShort:'min', expired:'Expired', active:'Active', remove:'Delete', share:'Show players',
     restart:'Restart', invalid:'Enter a positive whole interval within the calendar.'}
 };
@@ -55,7 +56,8 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
-  const effectList = useRef<HTMLUListElement>(null);
+  const effectContent = useRef<HTMLDivElement>(null);
+  const resizeHandle = useRef<HTMLButtonElement>(null);
   const listScrollTop = useRef<number>();
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState<{effect?: VttTimedEffect; revision?: number}>();
@@ -66,18 +68,23 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
   const ordered = [...effects].sort((a, b) => Number(a.expired) - Number(b.expired) ||
     ('endsAt' in a && 'endsAt' in b ? Number(a.endsAt ?? Infinity) - Number(b.endsAt ?? Infinity) : 0));
   const active = ordered.filter(effect => !effect.expired);
+  const archived = ordered.filter(effect => effect.expired);
   const first = active[0];
   const canAdd = Boolean(send);
+  const showWidget = canAdd || effects.length > 0;
   const allowedUnits: readonly VttEffectUnit[] = calendar?.mode === 'date' ? dateUnits : calendar?.mode === 'date-time' ? travelUnits : (['indefinite'] as const);
   const fixedAmount = Boolean(editor?.effect && !allowedUnits.includes(unit));
   const units = fixedAmount ? [unit, ...allowedUnits] : allowedUnits;
   useLayoutEffect(() => {
-    if (editor || !effectList.current || listScrollTop.current === undefined) return;
-    effectList.current.scrollTop = listScrollTop.current;
+    if (editor || !effectContent.current || listScrollTop.current === undefined) return;
+    effectContent.current.scrollTop = listScrollTop.current;
     listScrollTop.current = undefined;
   }, [editor]);
+  useLayoutEffect(() => {
+    if (open && resizeHandle.current) return bindVttEffectResize(resizeHandle.current);
+  }, [open, showWidget]);
   const openForm = (effect?: VttTimedEffect) => {
-    listScrollTop.current = effectList.current?.scrollTop;
+    listScrollTop.current = effectContent.current?.scrollTop;
     setName(effect?.name ?? '');
     setAmount(String(effect?.amount ?? 1));
     setUnit(effect?.unit ?? allowedUnits[0]);
@@ -95,7 +102,28 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
     setInvalid(false);
     requestAnimationFrame(() => (addButton.current ?? trigger.current)?.focus({preventScroll:true}));
   };
-  if (!send && !effects.length) return null;
+  const renderEffect = (effect: PublicVttEffect) => {
+    const detail = send && 'endsAt' in effect ? effect as VttTimedEffect : undefined;
+    return <li key={effect.id}>
+      <div className="vtt-effect-row"><span>{effect.name}</span>
+        <small>{effect.expired ? labels.expired : (detail?.unit === 'indefinite' || effect.indefinite) ? labels.indefinite : detail ? effectDeadline(detail) : labels.active}
+          {detail && detail.endsAt !== null && !effect.expired && <span data-vtt-effect-remaining>{effectRemaining(detail, calendar, labels)}</span>}
+        </small>
+      </div>
+      {detail && send && <div className="vtt-effect-actions">
+        <button type="button" className="secondary" disabled={disabled}
+          onClick={() => openForm(detail)}>{labels.edit}</button>
+        <label><input type="checkbox" checked={detail.shared} disabled={disabled}
+          onChange={event => void send('set-time-effect', {operation:'share', id:effect.id, shared:event.currentTarget.checked})}/>{labels.share}</label>
+        <button type="button" className="secondary" disabled={disabled}
+          onClick={() => void send('set-time-effect', {operation:'remove', id:effect.id})}>{labels.remove}</button>
+        {effect.expired && <button type="button" className="secondary"
+          disabled={disabled || (detail.unit !== 'indefinite' && !advanceVttCalendar(calendar, detail.amount, detail.unit))}
+          onClick={() => void send('set-time-effect', {operation:'restart', id:effect.id})}>{labels.restart}</button>}
+      </div>}
+    </li>;
+  };
+  if (!showWidget) return null;
 
   return <div className="vtt-effect-widget" data-vtt-effects onKeyDown={event => {
     if (event.key !== 'Escape' || !open) return;
@@ -109,56 +137,44 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
       {active.length > 1 && <small>+{active.length - 1}</small>}
     </button>
     {open && <section className="vtt-effect-popover" id={id} aria-label={labels.effects}>
-      <header><strong>{labels.effects} · {effects.length}</strong>
+      <header><strong>{labels.effects} · {active.length}</strong>
         {canAdd && !editor && <button ref={addButton} type="button" className="secondary" disabled={disabled}
           onClick={() => openForm()}>{labels.add}</button>}
         <button type="button" className="secondary" aria-label={labels.close} onClick={close}>×</button>
       </header>
-      {editor && send && <form className="vtt-time-fields" onSubmit={async event => {
-        event.preventDefault();
-        const duration = unit === 'indefinite' ? null : Number(amount);
-        const valid = editor.effect ? editVttEffect(editor.effect, calendar, name, duration, unit)
-          : unit === 'indefinite' || advanceVttCalendar(calendar, duration, unit);
-        setInvalid(!valid);
-        if (!valid) return;
-        const change = editor.effect ? {operation:'edit', id:editor.effect.id, revision:editor.revision} : {operation:'add'};
-        if (await send('set-time-effect', {...change, name, amount:duration, unit})) leaveForm();
-      }}>
-        <fieldset disabled={disabled}>
-          <label>{labels.effect}<input value={name} autoFocus required maxLength={120}
-            onChange={event => setName(event.currentTarget.value)}/></label>
-          <DurationFields label={labels.duration} units={units} fixedAmount={fixedAmount}
-            labels={labels} amount={amount} setAmount={setAmount} unit={unit} setUnit={setUnit}/>
-          {invalid && <span role="alert">{labels.invalid}</span>}
-          <div className="vtt-effect-actions">
-            <button type="button" className="secondary" onClick={leaveForm}>{labels.cancel}</button>
-            <button type="submit" disabled={!name.trim()}>{labels.save}</button>
-          </div>
-        </fieldset>
-      </form>}
-      {!editor && ordered.length > 0 && <ul ref={effectList} className="vtt-effect-list" tabIndex={0}>
-        {ordered.map(effect => {
-          const detail = send && 'endsAt' in effect ? effect as VttTimedEffect : undefined;
-          return <li key={effect.id}>
-            <div className="vtt-effect-row"><span>{effect.name}</span>
-              <small>{effect.expired ? labels.expired : (detail?.unit === 'indefinite' || effect.indefinite) ? labels.indefinite : detail ? effectDeadline(detail) : labels.active}
-                {detail && detail.endsAt !== null && !effect.expired && <span data-vtt-effect-remaining>{effectRemaining(detail, calendar, labels)}</span>}
-              </small>
+      <div className="vtt-effect-content" ref={effectContent} tabIndex={0}>
+        <div hidden={Boolean(editor)}>
+          {active.length > 0 && <ul className="vtt-effect-list" data-vtt-active-effects>{active.map(renderEffect)}</ul>}
+          {archived.length > 0 && <details className="vtt-effect-archive">
+            <summary>{labels.archive} · {archived.length}</summary>
+            <ul className="vtt-effect-list" data-vtt-archived-effects>{archived.map(renderEffect)}</ul>
+          </details>}
+        </div>
+        {editor && send && <form className="vtt-time-fields" onSubmit={async event => {
+          event.preventDefault();
+          const duration = unit === 'indefinite' ? null : Number(amount);
+          const valid = editor.effect ? editVttEffect(editor.effect, calendar, name, duration, unit)
+            : unit === 'indefinite' || advanceVttCalendar(calendar, duration, unit);
+          setInvalid(!valid);
+          if (!valid) return;
+          const change = editor.effect ? {operation:'edit', id:editor.effect.id, revision:editor.revision} : {operation:'add'};
+          if (await send('set-time-effect', {...change, name, amount:duration, unit})) leaveForm();
+        }}>
+          <fieldset disabled={disabled}>
+            <label>{labels.effect}<input value={name} autoFocus required maxLength={120}
+              onChange={event => setName(event.currentTarget.value)}/></label>
+            <DurationFields label={labels.duration} units={units} fixedAmount={fixedAmount}
+              labels={labels} amount={amount} setAmount={setAmount} unit={unit} setUnit={setUnit}/>
+            {invalid && <span role="alert">{labels.invalid}</span>}
+            <div className="vtt-effect-actions">
+              <button type="button" className="secondary" onClick={leaveForm}>{labels.cancel}</button>
+              <button type="submit" disabled={!name.trim()}>{labels.save}</button>
             </div>
-            {detail && send && <div className="vtt-effect-actions">
-              <button type="button" className="secondary" disabled={disabled}
-                onClick={() => openForm(detail)}>{labels.edit}</button>
-              <label><input type="checkbox" checked={detail.shared} disabled={disabled}
-                onChange={event => void send('set-time-effect', {operation:'share', id:effect.id, shared:event.currentTarget.checked})}/>{labels.share}</label>
-              <button type="button" className="secondary" disabled={disabled}
-                onClick={() => void send('set-time-effect', {operation:'remove', id:effect.id})}>{labels.remove}</button>
-              {effect.expired && <button type="button" className="secondary"
-                disabled={disabled || (detail.unit !== 'indefinite' && !advanceVttCalendar(calendar, detail.amount, detail.unit))}
-                onClick={() => void send('set-time-effect', {operation:'restart', id:effect.id})}>{labels.restart}</button>}
-            </div>}
-          </li>;
-        })}
-      </ul>}
+          </fieldset>
+        </form>}
+      </div>
+      <footer><button ref={resizeHandle} type="button" className="vtt-effect-resize" title={labels.resize}
+        aria-label={labels.resize}>↙</button></footer>
     </section>}
   </div>;
 }

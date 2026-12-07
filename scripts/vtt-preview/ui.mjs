@@ -1,3 +1,4 @@
+import {bindVttEffectResize} from './vtt-effect-resize.mjs';
 import {canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
@@ -37,12 +38,22 @@ let relocation;
 const calendarSummary = get('calendar-summary');
 const publicEffects = get('public-effects');
 const effectSummary = publicEffects.querySelector('summary');
-const effectList = publicEffects.querySelector('ul');
-const closePublicEffects = () => {
+const effectList = publicEffects.querySelector('[data-vtt-active-effects]');
+const effectArchive = publicEffects.querySelector('.vtt-effect-archive');
+const archivedEffectList = effectArchive.querySelector('[data-vtt-archived-effects]');
+const resetPublicEffects = () => {
   publicEffects.open = false;
+  effectArchive.open = false;
+};
+const closePublicEffects = () => {
+  resetPublicEffects();
   effectSummary.focus();
 };
+bindVttEffectResize(get('resize-public-effects'));
 get('close-public-effects').addEventListener('click', closePublicEffects);
+publicEffects.addEventListener('toggle', () => {
+  if (!publicEffects.open) effectArchive.open = false;
+});
 publicEffects.addEventListener('keydown', event => {
   if (event.key === 'Escape' && publicEffects.open) closePublicEffects();
 });
@@ -388,6 +399,19 @@ function previousTravelPlaying() {
   return Boolean(masterTravelFrame) || performance.now() < confirmAvailableAt;
 }
 
+function effectRow(effect) {
+  const row = document.createElement('li');
+  const name = document.createElement('span');
+  name.textContent = effect.name;
+  const status = document.createElement('small');
+  status.textContent = effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует';
+  const details = document.createElement('div');
+  details.className = 'vtt-effect-row';
+  details.append(name, status);
+  row.append(details);
+  return row;
+}
+
 function draw(next) {
   const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
@@ -408,24 +432,19 @@ function draw(next) {
   calendarSummary.hidden = !compactCalendar;
   const effects = master ? [] : next.timedEffects ?? [];
   publicEffects.hidden = !effects.length;
-  if (!effects.length) publicEffects.open = false;
+  if (!effects.length) resetPublicEffects();
   const active = effects.filter(effect => !effect.expired);
+  const expired = effects.filter(effect => effect.expired);
   effectSummary.children[0].textContent = active[0]?.name ?? 'Эффекты';
   effectSummary.children[1].hidden = active.length < 2;
   effectSummary.children[1].textContent = '+' + (active.length - 1);
-  publicEffects.querySelector('header strong').textContent = 'Эффекты · ' + effects.length;
-  effectList.replaceChildren(...[...active, ...effects.filter(effect => effect.expired)].map(effect => {
-    const row = document.createElement('li');
-    const label = document.createElement('span');
-    label.textContent = effect.name;
-    const status = document.createElement('small');
-    status.textContent = effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует';
-    const details = document.createElement('div');
-    details.className = 'vtt-effect-row';
-    details.append(label, status);
-    row.append(details);
-    return row;
-  }));
+  publicEffects.querySelector('header strong').textContent = active.length ? 'Эффекты · ' + active.length : 'Эффекты';
+  effectList.hidden = !active.length;
+  effectList.replaceChildren(...active.map(effectRow));
+  effectArchive.hidden = !expired.length;
+  if (!expired.length) effectArchive.open = false;
+  effectArchive.querySelector('summary').textContent = 'Архив · ' + expired.length;
+  archivedEffectList.replaceChildren(...expired.map(effectRow));
   widgetSettings.hidden = !master;
   const visibleParts = visibleVttCalendarParts(calendar);
   for (const input of calendarParts) input.checked = visibleParts.includes(input.dataset.calendarPart);
@@ -700,6 +719,7 @@ function hidePlayerView(message) {
   position.value = '—';
   calendarSummary.hidden = true;
   publicEffects.hidden = true;
+  resetPublicEffects();
   widgetSettings.hidden = true;
   weather.hidden = true;
   weatherEditor.hidden = true;

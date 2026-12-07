@@ -184,7 +184,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
       await effectToggle.click();
       assert.equal(await effectPopover.locator('li').count(), 20, 'hiding the widget preserves effects');
     }
-    assert.ok(await effectPopover.locator('ul').evaluate(list => list.scrollHeight > list.clientHeight));
+    assert.ok(await effectPopover.locator('.vtt-effect-content').evaluate(list => list.scrollHeight > list.clientHeight));
     await effectPopover.getByRole('button', {name:/^(Добавить|Add)$/}).click();
     await mkdir(evidenceDir, {recursive:true});
     await master.screenshot({path:join(evidenceDir,'effects-master-form-mobile.jpg'),quality:85});
@@ -193,7 +193,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const editEffect = row => row.getByRole('button', {name:/^(Редактировать|Edit)$/}).click();
     const effectName = () => effectPopover.getByRole('textbox', {name:/^(Название|Name)$/});
     const longEffect = effectPopover.locator('li').filter({hasText:'Длинное название эффекта'});
-    const scrollList = effectPopover.locator('ul');
+    const scrollList = effectPopover.locator('.vtt-effect-content');
     await scrollList.evaluate(list => {list.scrollTop = list.scrollHeight;});
     await longEffect.getByRole('button', {name:/^(Редактировать|Edit)$/}).scrollIntoViewIfNeeded();
     const beforeCancel = await scrollList.evaluate(list => list.scrollTop);
@@ -208,7 +208,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
       await scrollList.waitFor();
       assert.equal(await scrollList.evaluate(list => list.scrollTop), beforeCancel);
       assert.ok(await longEffect.evaluate(row => {
-        const visible = row.closest('ul').getBoundingClientRect();
+        const visible = row.closest('.vtt-effect-content').getBoundingClientRect();
         const bounds = row.getBoundingClientRect();
         return bounds.top < visible.bottom && bounds.bottom > visible.top;
       }));
@@ -224,8 +224,11 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const light = effectPopover.locator('li').filter({hasText:'Свет группы'});
     await post('set-time-effect', () => light.getByRole('checkbox').click());
     const playerEffects = guest.locator('#public-effects');
-    await playerEffects.locator('summary').getByText('Свет группы', {exact:true}).waitFor();
-    await playerEffects.locator('summary').click();
+    const guestArchive = playerEffects.locator('.vtt-effect-archive');
+    const masterArchive = effectPopover.locator('.vtt-effect-archive');
+    await guestArchive.waitFor({state:'hidden'});
+    await playerEffects.locator(':scope > summary').getByText('Свет группы', {exact:true}).waitFor();
+    await playerEffects.locator(':scope > summary').click();
     assert.ok(!await guest.locator('[data-vtt-calendar]').isVisible());
     assert.equal(await playerEffects.locator('li').count(), 1);
     await effectPopover.getByRole('button', {name:/^(Закрыть эффекты|Close effects)$/}).click();
@@ -243,7 +246,11 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.deepEqual(advanced.calendar.date, {year:327, month:2, day:1});
     assert.equal(advanced.calendar.time, '00:30');
     assert.equal(advanced.timedEffects.filter(effect => effect.expired).length,19);
-    await playerEffects.getByText('Истёк', {exact:true}).waitFor();
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    assert.equal(await guestArchive.getAttribute('open'), null);
+    assert.ok(!await guestArchive.getByText('Истёк', {exact:true}).isVisible());
+    await guestArchive.locator('summary').click();
+    await guestArchive.getByText('Истёк', {exact:true}).waitFor();
     await mkdir(evidenceDir, {recursive:true});
     await master.screenshot({path:join(evidenceDir, 'calendar-master-mobile.jpg'), quality:85});
     await master.setViewportSize({width:1120, height:720});
@@ -266,9 +273,15 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.equal(await minute.getAttribute('aria-invalid'), 'false');
     assert.equal((await post('set-calendar', () => save.click())).calendar.time, '00:10');
     await guest.reload();
-    await playerEffects.locator('summary').click();
-    await playerEffects.getByText('Истёк', {exact:true}).waitFor();
+    await playerEffects.locator(':scope > summary').click();
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    assert.equal(await guestArchive.getAttribute('open'), null);
     await effectToggle.click();
+    assert.equal(await masterArchive.getAttribute('open'), null);
+    assert.equal(await effectPopover.locator('[data-vtt-active-effects] > li').count(), 1);
+    assert.ok(!await light.isVisible());
+    await masterArchive.locator('summary').click();
+    assert.equal(await masterArchive.locator('li:visible').count(), 19);
     await post('set-time-effect', () => light.getByRole('checkbox').click());
     await playerEffects.waitFor({state:'hidden'});
 
@@ -300,15 +313,18 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await effectDuration().fill('2');
     const changed = (await saveEffect()).timedEffects.find(effect => effect.id === oldLight.id);
     assert.deepEqual(changed, {...oldLight, name:'Истёкший свет', amount:2, unit:'days'});
-    await playerEffects.locator('summary').waitFor();
-    if (await playerEffects.getAttribute('open') === null) await playerEffects.locator('summary').click();
-    await playerEffects.locator('li').getByText('Истёкший свет',{exact:true}).waitFor();
-    await playerEffects.getByText('Истёк',{exact:true}).waitFor();
+    await playerEffects.locator(':scope > summary').waitFor();
+    if (await playerEffects.getAttribute('open') === null) await playerEffects.locator(':scope > summary').click();
+    if (await guestArchive.getAttribute('open') === null) await guestArchive.locator('summary').click();
+    await guestArchive.getByText('Истёкший свет',{exact:true}).waitFor();
+    await guestArchive.getByText('Истёк',{exact:true}).waitFor();
     assert.equal(await playerEffects.locator('[data-vtt-effect-remaining]').count(),0);
     const expiredEffect = effectPopover.locator('li').filter({hasText:'Истёкший свет'});
     const restarted = (await post('set-time-effect', () =>
       expiredEffect.getByRole('button', {name:/^(Запустить заново|Restart)$/}).click())).timedEffects.find(effect => effect.id === changed.id);
     assert.equal(restarted.expired,false);
+    await guestArchive.waitFor({state:'hidden'});
+    await playerEffects.locator('[data-vtt-active-effects]').getByText('Истёкший свет',{exact:true}).waitFor();
     const permanent = await create('Бессрочная метка', 'indefinite');
     assert.equal(permanent.timedEffects.find(effect => effect.name === 'Бессрочная метка').endsAt,null);
     const marker = effectPopover.locator('li').filter({hasText:'Бессрочная метка'});
@@ -318,6 +334,28 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.ok((await playerEffects.boundingBox()).y < (await guest.locator('[data-vtt-calendar]').boundingBox()).y);
     assert.equal(restarted.shared,true);
     assert.equal(restarted.amount,2);
+    const masterHandle = effectPopover.locator('.vtt-effect-resize');
+    await masterHandle.scrollIntoViewIfNeeded();
+    const beforeResize = await effectPopover.boundingBox();
+    const handle = await masterHandle.boundingBox();
+    await master.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await master.mouse.down();
+    await master.mouse.move(handle.x + handle.width / 2 - 30, handle.y + handle.height / 2 - 50, {steps:5});
+    await master.mouse.up();
+    const resized = await effectPopover.boundingBox();
+    assert.ok(resized.width > beforeResize.width && resized.height < beforeResize.height);
+    assert.ok(resized.x >= 0);
+    await effectToggle.click();
+    await effectToggle.click();
+    assert.equal((await effectPopover.boundingBox()).width, resized.width);
+    assert.equal(await masterArchive.getAttribute('open'), null);
+    const guestPanel = playerEffects.locator('.vtt-effect-popover');
+    const guestHandle = guestPanel.locator('.vtt-effect-resize');
+    const guestBefore = await guestPanel.boundingBox();
+    await guestHandle.press('ArrowLeft');
+    await guestHandle.press('ArrowDown');
+    const guestAfter = await guestPanel.boundingBox();
+    assert.ok(guestAfter.width > guestBefore.width && guestAfter.height > guestBefore.height);
     assert.equal(await guest.locator('#position').textContent(), '0,1');
   } finally {
     await context.close();
