@@ -25165,8 +25165,8 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261207T150317Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-07T15:03:17Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261207T160418Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-07T16:04:18Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-085",
     "pr": 545,
@@ -25241,17 +25241,27 @@
     "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T150446Z-programmer-HX-BL-090/private-stand.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
-  "latest_dispatch_completed_at": "2026-12-07T15:43:45Z",
-  "latest_dispatch_stop_reason": "next_analyst_stage_below_time_threshold",
+  "latest_dispatch_completed_at": "2026-12-07T16:17:56Z",
+  "latest_dispatch_stop_reason": "no_ready_standard_stage_or_distinct_remaining_reserve",
   "latest_dispatch_next": {
-    "task_id": "HX-BL-101",
-    "role": "business_analyst",
-    "mode": "reserve",
-    "step": "Уточнить аварийное восстановление подтверждённого боевого состояния Crows и видимость после перевыдачи ссылок на базе принятых протоколов карточек, локальной сцены и магии.",
-    "draft_ref": "agent-work/specs/HX-BL-101-reserve-draft.md",
-    "checked_at": "2026-12-07T15:43:25Z",
-    "remaining_seconds": 1192,
-    "min_remaining_seconds_exclusive": 1200
+    "state": "waiting_owner_or_authorized_host",
+    "ready_standard_stage": null,
+    "first_owner_step": {
+      "pr": 544,
+      "version": 43,
+      "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+    },
+    "next_after_private_slot": {
+      "pr": 545,
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062"
+    },
+    "parallel_host_gate": {
+      "pr": 540,
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "needs": "Authorized exact candidate deployment with real background Worker invocation and independent D1 read"
+    },
+    "next_reserve_condition": "Fresh source, release evidence or a clarified decision that materially advances another draft."
   },
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261207T150446Z-programmer-HX-BL-090.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
