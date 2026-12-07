@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T21:20:36.473Z",
+  "updated_at": "2026-12-07T21:29:57.359Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8197,20 +8197,22 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T21:20:36.473Z",
+      "updated_at": "2026-12-07T21:29:57.359Z",
       "requirements": [
-        "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
+        "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь.",
+        "При откате игрового времени эффект снова действует в своём интервале. До начала он ожидает, после окончания истекает."
       ],
       "acceptance_outline": [
-        "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
+        "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния.",
+        "Пройти срок эффекта, вернуться в его интервал, отмотать до начала и снова продвинуть время. Сверить активный список и архив у мастера и игрока."
       ],
       "next_role": "owner",
-      "next_step": "Личная приёмка PR №544 на приватном стенде v49. Проверить свёрнутый архив истёкших эффектов и нижний левый угол для регулировки ширины и высоты окна у мастера и игроков.",
+      "next_step": "Личная приёмка PR №544 на приватном стенде v50. Перемотать время за срок действия эффекта, вернуться в его интервал и снова пройти срок. Проверить активный список и архив у мастера и игрока.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "last_result_ref": "agent-work/results/20261207T142452Z-reviewer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261208-HX090-PR544-effects-archive-v49-owner.json",
+      "next_handoff_ref": "agent-work/handoffs/20261208-HX090-PR544-effects-rewind-v50-owner.json",
       "execution_state": "awaiting_owner_private_acceptance",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
@@ -8225,7 +8227,7 @@
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
-      "head_sha": "6bf8621efbd8e7c2ad31cab2e66cb935c1b5deb1",
+      "head_sha": "6bce8fcfafc28d170d9ae44a18638a365ee9651d",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
       "review_status": "accepted_f12_exact",
       "reviewed_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
@@ -8236,17 +8238,17 @@
         "TIME-AC14-effects-list-scroll-on-cancel"
       ],
       "verification_ref": "agent-work/evidence/HX-BL-090/20261207T135646Z-programmer-HX-BL-090/verification.json",
-      "workflow_run_id": 47921627871,
+      "workflow_run_id": 47923436501,
       "private_stand_status": "ready_for_owner",
       "private_acceptance_site": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
       "owner_acceptance_status": "pending",
       "ui_preview_pending": false,
-      "head_tree_sha": "9c08ba2b6fd0e938cf52612d6044dd37db0b4204",
+      "head_tree_sha": "8ff1ac01ac236984ea9b3b5a7a12af4f773a2736",
       "ui_implementation_evidence_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/effects-master-list-mobile.jpg",
       "reviewed_head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
       "private_acceptance_needed": true,
       "private_acceptance_ref": "agent-work/evidence/HX-BL-090/20261207T120556Z-programmer-HX-BL-090/private-stand.json",
-      "private_stand_version": 49,
+      "private_stand_version": 50,
       "f12_reviewed_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
       "f12_review_ref": "agent-work/evidence/HX-BL-090/20261207T142452Z-reviewer-HX-BL-090/verification.json",
       "check_status": "pending",
@@ -8289,7 +8291,7 @@
         ],
         "publication_authorized": false
       },
-      "private_stand_head_sha": "6bf8621efbd8e7c2ad31cab2e66cb935c1b5deb1"
+      "private_stand_head_sha": "6bce8fcfafc28d170d9ae44a18638a365ee9651d"
     },
     {
       "task_id": "HX-BL-091",
