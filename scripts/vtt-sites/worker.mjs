@@ -1,4 +1,4 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
@@ -195,7 +195,7 @@ async function openRoom(request, env, url) {
   }
 
   if (!canOpenRoom(candidate)) return json(400, {error: 'Select an existing hex'});
-  const room = await withNotesRoomId({...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
+  const room = await withNotesRoomId({...initialiseRoomWidgets(candidate), masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
   const now = Date.now();
   const pack = await packMasterStorage(serialiseRoom(room));
   const deferred = input.deferActivation === true;
@@ -253,6 +253,8 @@ async function roomState(request, db, origin) {
           const row = await db.prepare("SELECT revision, json_extract(snapshot, '$.visibilityMode') AS mode, " +
             "json_extract(snapshot, '$.visibilityOverrides') AS visibilityOverrides, " +
             "json_extract(snapshot, '$.fieldPermissions') AS fieldPermissions, " +
+            "json_extract(snapshot, '$.calendar') AS calendar, " +
+            "json_extract(snapshot, '$.timedEffects') AS timedEffects, " +
             "json_extract(snapshot, '$.state.confirmedTravel.revision') AS routeId, " +
             "json_extract(snapshot, '$.state.confirmedTravel.throughRevision') AS throughRevision, " +
             "(SELECT json_extract(value, '$.throughRevision') " +
@@ -272,7 +274,9 @@ async function roomState(request, db, origin) {
           const permissions = {
             visibilityMode:current.mode,
             visibilityOverrides:JSON.parse(current.visibilityOverrides ?? 'null'),
-            fieldPermissions:JSON.parse(current.fieldPermissions ?? 'null')
+            fieldPermissions:JSON.parse(current.fieldPermissions ?? 'null'),
+            calendar:JSON.parse(current.calendar ?? 'null'),
+            timedEffects:JSON.parse(current.timedEffects ?? 'null')
           };
           const revision = isCurrentRoute ? current.revision : current.replayThroughRevision;
           return guestView(db, travelFrameView(frame, isCurrentRoute, permissions, revision), origin);

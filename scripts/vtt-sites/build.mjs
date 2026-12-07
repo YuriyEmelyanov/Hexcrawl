@@ -30,6 +30,7 @@ for (const [from, to] of [
   ['src/rendering/terrainNames.ts', 'terrain-names.mjs'],
   ['src/vttPlayerArchive.ts', 'vtt-player-archive.mjs'],
   ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],
+  ['src/vttEffectResize.ts', 'vtt-effect-resize.mjs'],
   ['src/vttCalendar.ts', 'vtt-calendar.mjs'],
   ['src/vttWeather.ts', 'vtt-weather.mjs'],
   ['src/rendering/baseHexArtwork.ts', 'base-hex-artwork.mjs'],
