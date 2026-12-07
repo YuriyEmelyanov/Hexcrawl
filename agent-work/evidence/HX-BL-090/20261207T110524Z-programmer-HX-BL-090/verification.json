@@ -1,0 +1,48 @@
+{
+  "status": "completed",
+  "pr": 544,
+  "head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+  "head_tree_sha": "321003151908232d78f37f2836c5aa54da6e5695",
+  "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.1.md",
+  "final_spec_version": "F1.1",
+  "summary": "Управление временем теперь внутри виджета календаря; эффекты в отдельном компактном виджете с прокруткой, переключателем показа и вводом длительности в часах или сутках.",
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/verification.json",
+  "images": [
+    "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/effects-master-list-mobile.jpg",
+    "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/effects-master-form-mobile.jpg",
+    "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/calendar-master-desktop.jpg",
+    "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/calendar-player-mobile.jpg"
+  ],
+  "checks": {
+    "typescript": "pass",
+    "unit_vtt": 46,
+    "production_https_browser": "pass",
+    "worker_and_sites_client_build": "pass",
+    "diff": "pass",
+    "required_ci": {
+      "id": 47807731601,
+      "name": "Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 778,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47807731601/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47807731601/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "scope_note": "20 активных эффектов и неизменная ширина показаны в Classic; Crows проверен в сценарии включения часов и добавления. Текущая сборка v41 на стенде содержит предыдущую версию PR.",
+  "release_authorized": false,
+  "browser_executed": [
+    "390 px and 1120 px",
+    "20 entries and 120-character label",
+    "scroll and form cancel/save",
+    "weather/calendar width stable",
+    "midnight and no resurrection after reset clock",
+    "opening and revoking single player effect",
+    "Classic and Crows initialization"
+  ],
+  "references": {
+    "site_previous_version": 41,
+    "github_actions": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47807731601"
+  }
+}
