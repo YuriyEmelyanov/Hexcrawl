@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-07T11:36:33Z",
+  "updated_at": "2026-12-07T11:37:04Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24917,9 +24917,9 @@
     "result_ref": "agent-work/results/20261206T135755Z-dispatch.json"
   },
   "latest_completed_run_automation_end": {
-    "checked_at": "2026-12-07T10:26:58Z",
+    "checked_at": "2026-12-07T11:37:04Z",
     "is_enabled": true,
-    "updated_at": "2026-12-07T09:43:42.751912+00:00"
+    "updated_at": "2026-12-07T10:28:37.119094+00:00"
   },
   "latest_reconciled_publications": {
     "532": {
@@ -25142,7 +25142,7 @@
   "last_dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch_started_at": "2026-12-06T20:04:46Z",
   "last_dispatch_completed_at": "2026-12-06T20:37:01Z",
-  "dispatch_stop_reason": "waiting_on_required_checks_and_owner_gates_after_available_reserves",
+  "dispatch_stop_reason": "next_programmer_stage_below_time_gate",
   "dispatch_next": {
     "task_id": "HX-BL-085",
     "pr": 545,
@@ -25165,32 +25165,18 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261207T100040Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-07T10:00:40Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261207T105953Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-07T10:59:53Z",
   "dispatch_next_regular": {
-    "task_id": "HX-BL-085",
-    "pr": 545,
-    "head_sha": "722a2d4d49cacd5b7131957eb4abc067936f31b1",
-    "role": "reviewer",
-    "step": "После успешного Check на точном SHA независимо проверить назначения, вход по ссылке и JSON, сохранение, переназначение и отзыв. Затем передать реализацию полного восстановления комнаты по CARD-R07.",
-    "handoff_ref": "agent-work/handoffs/20261207T101040Z-programmer-HX-BL-085-reviewer.json",
-    "checked_at": "2026-12-07T10:26:58Z",
-    "remaining_seconds": 2022,
-    "min_remaining_seconds_exclusive": 1200,
-    "blocking_jobs": [
-      "browser",
-      "check"
-    ],
-    "workflow": {
-      "id": 47798913023,
-      "name": "Check",
-      "status": "in_progress",
-      "conclusion": null,
-      "run_number": 777,
-      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47798913023/jobs",
-      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47798913023/logs",
-      "workflow_id": 363737317
-    }
+    "task_id": "HX-BL-090",
+    "pr": 544,
+    "role": "programmer",
+    "head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+    "step": "Обновить общий приватный стенд точным проверенным коммитом PR №544 7eee249e1. Подтвердить версию и доступ владельца, затем передать прямую ссылку и сценарий личной приёмки.",
+    "handoff_ref": "agent-work/handoffs/20261207T112840Z-reviewer-HX-BL-090-programmer.json",
+    "readiness": "ready",
+    "remaining_seconds": 1369,
+    "min_remaining_seconds_exclusive": 1800
   },
   "previous_superseded_owner_pause": {
     "id": "owner-decision-2026-10-31-team-pause",
