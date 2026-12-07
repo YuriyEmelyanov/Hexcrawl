@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "reviewer",
-  "current_task_id": "HX-BL-085",
+  "next_role": "owner",
+  "current_task_id": "HX-BL-090",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261207T071454Z-programmer-HX-BL-085.json",
+  "result_path": "agent-work/results/20261207T100201Z-programmer-HX-BL-090.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "После успешных обязательных проверок независимо проверить мастерские карточки и обычный перенос выбранных карточек на точном SHA PR №545. Назначения, вход и приватный резерв остаются в очереди по CARD-Q04.",
+  "next_step": "Личная приёмка игрового времени PR №544 на общем приватном стенде v41. Перед публичным выпуском сверить актуальную базу и отдельное разрешение.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,18 +158,16 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-07T06:58:41Z",
+      "checked_at": "2026-12-07T10:02:01Z",
       "is_enabled": true,
-      "updated_at": "2026-12-07T06:52:13.716822+00:00"
+      "updated_at": "2026-12-07T09:43:42.751912+00:00"
     },
     "end": {
-      "checked_at": "2026-12-07T07:30:45Z",
+      "checked_at": "2026-12-07T10:04:07Z",
       "is_enabled": true,
-      "updated_at": "2026-12-07T06:52:13.716822+00:00"
+      "updated_at": "2026-12-07T09:43:42.751912+00:00"
     },
-    "restored": false,
-    "owner_resume_ref": "agent-work/decisions/owner-2026-12-07-team-resume-after-pause.json",
-    "errors": []
+    "restored": false
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_accepted_exact_sha",
@@ -766,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-07T10:02:01Z",
+  "updated_at": "2026-12-07T10:04:06Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1385,7 +1383,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261207T071454Z-programmer-HX-BL-085-reviewer.json",
+  "handoff_ref": "agent-work/handoffs/20261207T100201Z-programmer-HX-BL-090-owner.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24751,10 +24749,10 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "task_id": "HX-BL-104",
-    "role": "business_analyst",
-    "stage": "reserve_cornath_two_session_checkpoints",
-    "result_ref": "agent-work/results/20261207T072925Z-business_analyst-HX-BL-104.json"
+    "task_id": "HX-BL-090",
+    "role": "programmer",
+    "stage": "deploy_reviewed_calendar_to_private_stand",
+    "result_ref": "agent-work/results/20261207T100201Z-programmer-HX-BL-090.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25160,12 +25158,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "task_id": "HX-BL-090",
-    "role": "programmer",
-    "stage": "deploy_reviewed_calendar_to_private_stand",
-    "claim_ref": "agent-work/claims/20261207T100201Z-programmer-HX-BL-090.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -25229,12 +25222,12 @@
   },
   "latest_PR543_score": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
   "private_stand_current": {
-    "pr": 542,
-    "head_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
-    "version": 40,
+    "pr": 544,
+    "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+    "version": 41,
     "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
     "status": "awaiting_owner_acceptance",
-    "evidence_ref": "agent-work/evidence/HX-BL-063/20261207T070019Z-programmer-HX-BL-063/private-stand.json"
+    "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T100201Z-programmer-HX-BL-090/private-stand.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json"
 }
