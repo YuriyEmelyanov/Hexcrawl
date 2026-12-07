@@ -41,10 +41,8 @@ export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,butt
   await page.locator('[data-water-confirm]').click();const after=await snapshot();assert.equal(after.map.seas.find(s=>s.id===7).hexKeys[0],'2,2');assert.equal(after.map.nextSeaId,21);await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),before);await closeMenu();await button('Повторить').click();assert.deepEqual(await snapshot(),after);await closeMenu();
   const merged=seaFixture(mode,true);merged.map.editorNames={'sea:7':{ru:'Северное море',en:'Northern Sea'},'sea:12':{ru:'Залив Туманов',en:'Misty Bay'}};
   await load(merged);await select('-2,2');await closeMenu();await ensureEdit();const old=await snapshot();await closeMenu();
-  await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('sea');await page.locator('[data-water-finish]').click();const merge=page.locator('[data-sea-merge]');assert.equal(await merge.inputValue(),'');await merge.selectOption('12');assert.equal(await page.locator('[data-water-confirm]').isDisabled(),true);
-  assert.match(await page.locator('[data-water-loss="editorName:sea:7"]').locator('..').textContent(),/Северное море.*Northern Sea/);
-  if(mode==='classic'){await capture('sea-merge',1500);await capture('sea-merge',390);await capture('sea-merge',320);await page.setViewportSize({width:1500,height:1100});}
-  await page.locator('[data-water-loss="editorName:sea:7"]').check();await page.locator('[data-water-confirm]').click();const joined=await snapshot();assert.equal(joined.map.seas[0].id,12);assert.deepEqual(joined.map.editorNames,{'sea:12':merged.map.editorNames['sea:12']});await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),old);await closeMenu();
+  await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('sea');await page.locator('[data-water-finish]').click();assert.equal(await page.locator('[data-sea-merge], [data-water-confirm]').count(),0);
+  const joined=await snapshot();assert.equal(joined.map.seas[0].id,7);assert.deepEqual(joined.map.editorNames,{'sea:7':merged.map.editorNames['sea:7']});await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),old);await closeMenu();
  }
  // Existing road confirmation now names every authored label it removes. Use
  // an interior path so ROAD's independent open-exit rule is not being bypassed.

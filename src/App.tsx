@@ -2322,7 +2322,17 @@ function prepareWaterMapEdit(map:MapSnapshot,edit:WaterEdit,options:WaterEditOpt
   const sea=prepareSeaIdentity(map,candidate.hexTerrainByKey,options);
   candidate={...candidate,seas:sea.seas,nextSeaId:sea.nextSeaId};
   const livePoi=editorNameLocators(candidate),authored:EditorNames={};
-  for(const [key,name]of Object.entries(map.editorNames??{})){if(livePoi.has(key))authored[key]=name;else {const seaId=key.startsWith('sea:')?Number(key.slice(4)):undefined;const old=seaId===undefined?undefined:map.seas.find(s=>s.id===seaId);const into=old?sea.seas.filter(s=>s.hexKeys.some(k=>old.hexKeys.includes(k))).map(s=>s.id):undefined;losses.push({id:`editorName:${key}`,type:'name',key,value:into?{...name,seaInto:into}:name});}}
+  for(const [key,name]of Object.entries(map.editorNames??{})){
+    if(livePoi.has(key)){
+      authored[key]=name;
+      continue;
+    }
+    const seaId=key.startsWith('sea:')?Number(key.slice(4)):undefined;
+    if(seaId!==undefined&&sea.mergedSeaIds.has(seaId))continue;
+    const old=seaId===undefined?undefined:map.seas.find(s=>s.id===seaId);
+    const into=old?sea.seas.filter(s=>s.hexKeys.some(k=>old.hexKeys.includes(k))).map(s=>s.id):undefined;
+    losses.push({id:`editorName:${key}`,type:'name',key,value:into?{...name,seaInto:into}:name});
+  }
   for(const [key,mode] of Object.entries(map.poiDiscovery??{})){
     if(!livePoi.has(key))losses.push({id:`discovery:${key}`,type:'discovery',key,value:mode});
   }
@@ -14566,11 +14576,10 @@ export function App() {
     const old=draft.edit[type]??{},v=type==='regionAssignments'||type==='mergeKeep'?Number(value):value;
     changeWaterDraft(draft,{edit:{...draft.edit,[type]:{...old,[key]:v}},options:{},preview:true});
   };
-  const changeSeaChoice=(draft:WaterDraft,type:'seaSplitKeep'|'seaMergeKeep',key:string,value:string)=>{
-    const choices={seaSplitKeep:draft.options.seaSplitKeep,seaMergeKeep:draft.options.seaMergeKeep};
-    const values:Record<string,string|number>={...choices[type]};if(value)values[key]=type==='seaMergeKeep'?Number(value):value;else delete values[key];
-    // A new split assignment changes the merge graph, so discard stale merge answers.
-    changeWaterDraft(draft,{options:type==='seaSplitKeep'?{seaSplitKeep:values as Record<string,string>}:{...choices,seaMergeKeep:values as Record<string,number>},preview:true});
+  const changeSeaSplitChoice=(draft:WaterDraft,key:string,value:string)=>{
+    const seaSplitKeep={...draft.options.seaSplitKeep};
+    if(value)seaSplitKeep[key]=value;else delete seaSplitKeep[key];
+    changeWaterDraft(draft,{options:{seaSplitKeep},preview:true});
   };
   const waterFeatureText=(feature:FeatureEdit)=>feature.type==='rapid'
     ? `${language==='ru'?'Пороги':'Rapids'} · ${waterName(`river:${feature.riverId}`)} · ${language==='ru'?'участок':'edge'} ${(rivers.find(r=>r.id===feature.riverId)?.vertexPath.slice(1).findIndex((v,i)=>edgeKey(rivers.find(r=>r.id===feature.riverId)!.vertexPath[i],v)===feature.edgeKey)??0)+1}`
@@ -14705,11 +14714,9 @@ export function App() {
         :<label>{language==='ru'?'Сохранить имя и теги':'Keep name and tags'} «{waterName(`lake:${choice.lakeId}`)}» <select aria-label={`${language==='ru'?'Часть сохраняемого озера':'Part retaining lake identity'} ${choice.lakeId}`} value={choice.value} onChange={e=>changeWaterChoice(waterDraft,'splitKeep',choice.key,e.target.value)}>{choice.allowed.map(key=><option value={key} key={key}>{language==='ru'?'Часть у гекса':'Part at hex'} {key}</option>)}</select></label>}
       </div>)}
       {waterPreview?.plan?.sea.choices.map(choice=><div className="direct-line" key={`sea:${choice.type}:${choice.key}`}>
-        {choice.type==='split'?<label>{language==='ru'?'Где сохранить имя моря':'Part retaining sea name'} · {waterName(`sea:${choice.seaId}`)} (#{choice.seaId}) <select data-sea-split={choice.seaId} aria-label={`${language==='ru'?'Часть сохраняемого моря':'Part retaining sea identity'} ${choice.seaId}`} value={waterDraft.options.seaSplitKeep?.[choice.key]??(choice.required?'':choice.value)} onChange={e=>changeSeaChoice(waterDraft,'seaSplitKeep',choice.key,e.target.value)}>
+        <label>{language==='ru'?'Где сохранить имя моря':'Part retaining sea name'} · {waterName(`sea:${choice.seaId}`)} (#{choice.seaId}) <select data-sea-split={choice.seaId} aria-label={`${language==='ru'?'Часть сохраняемого моря':'Part retaining sea identity'} ${choice.seaId}`} value={waterDraft.options.seaSplitKeep?.[choice.key]??(choice.required?'':choice.value)} onChange={e=>changeSeaSplitChoice(waterDraft,choice.key,e.target.value)}>
           {choice.required&&<option value="">{language==='ru'?'Выберите часть':'Choose part'}</option>}{choice.allowed.map(key=><option value={key} key={key}>{language==='ru'?'Часть у гекса':'Part at hex'} {key} · {waterPreview.plan!.map.seas.find(s=>s.hexKeys.includes(key))?.hexKeys.length} {language==='ru'?'гекса':'cells'}</option>)}
-        </select></label>:<label>{language==='ru'?'Сохранить море при слиянии':'Keep sea when joining'} <select data-sea-merge={choice.key} aria-label={`${language==='ru'?'Сохраняемое море':'Retained sea'} ${choice.key}`} value={waterDraft.options.seaMergeKeep?.[choice.key]??(choice.required?'':choice.value)} onChange={e=>changeSeaChoice(waterDraft,'seaMergeKeep',choice.key,e.target.value)}>
-          {choice.required&&<option value="">{language==='ru'?'Выберите море':'Choose sea'}</option>}{choice.allowed.map(id=><option value={id} key={id}>{waterName(`sea:${id}`)} (#{id})</option>)}
-        </select></label>}
+        </select></label>
       </div>)}
       {waterPreview?.plan?.losses.map(loss=><label className="water-loss" key={loss.id}><input type="checkbox" data-water-loss={loss.id} checked={waterDraft.options.acceptedLosses?.includes(loss.id)??false} onChange={e=>changeWaterDraft(waterDraft,{options:{...waterDraft.options,acceptedLosses:e.target.checked?[...waterDraft.options.acceptedLosses??[],loss.id]:(waterDraft.options.acceptedLosses??[]).filter(id=>id!==loss.id)},preview:true})}/>{' '}{waterLossText(loss)}</label>)}
       {!!waterPreview?.plan?.smallLakeLosses.length&&<div role="status" data-water-small-lake-losses>

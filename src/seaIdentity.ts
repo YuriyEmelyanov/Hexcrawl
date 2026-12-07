@@ -3,10 +3,8 @@ import {compareWaterHexes, parseWaterHex, waterComponents, waterNeighbors, type 
 /** SEA01: each sea owns a connected set, including inside a shared ocean. */
 export type SeaRecord = {id:number;hexKeys:string[]};
 export type SeaIdentity = {seas:SeaRecord[];nextSeaId:number};
-export type SeaChoices = {seaSplitKeep?:Record<string,string>;seaMergeKeep?:Record<string,number>};
-export type SeaChoice =
-  | {type:'split';key:string;seaId:number;allowed:string[];value:string;required:boolean}
-  | {type:'merge';key:string;allowed:number[];value:number;required:boolean};
+export type SeaChoices = {seaSplitKeep?:Record<string,string>};
+export type SeaChoice = {type:'split';key:string;seaId:number;allowed:string[];value:string;required:boolean};
 type Names = Record<string,{ru:string;en:string}>;
 type SeaMap = {hexTerrainByKey:ReadonlyMap<string,WaterTerrain>;seas?:SeaRecord[];nextSeaId?:number;editorNames?:Names};
 const fail=(code:string,...details:string[]):never=>{throw new WaterEditError('sea_'+code,...details);};
@@ -161,20 +159,15 @@ export function prepareSeaIdentity(before:SeaMap,terrain:ReadonlyMap<string,Wate
     heirs.set(sea.id,parts[chosen][0]);
   }
   let nextSeaId=old.nextSeaId;
+  const mergedSeaIds=new Set<number>();
   const seas=parts.map(hexKeys=>{
     const key=hexKeys[0],ids=[...heirs].filter(([,k])=>k===key).map(([id])=>id).sort((a,b)=>a-b);
     let id=ids[0];
-    if(ids.length>1){
-      const names=ids.filter(named),explicit=answers.seaMergeKeep?.[key];
-      if(explicit!==undefined&&!ids.includes(explicit))fail('merge_choice',key);
-      id=explicit??(names.length===1?names[0]:ids[0]);
-      const choice:SeaChoice={type:'merge',key,allowed:ids,value:id,required:names.length>=2};
-      choices.push(choice);if(choice.required&&explicit===undefined)unresolved.push(choice);
-    }else if(!ids.length){if(nextSeaId>=Number.MAX_SAFE_INTEGER)fail('overflow');id=nextSeaId++;}
+    for(const mergedId of ids.slice(1))mergedSeaIds.add(mergedId);
+    if(!ids.length){if(nextSeaId>=Number.MAX_SAFE_INTEGER)fail('overflow');id=nextSeaId++;}
     return {id,hexKeys};
   }).sort((a,b)=>a.id-b.id);
-  for(const key of Object.keys(answers.seaSplitKeep??{}))if(!choices.some(c=>c.type==='split'&&c.key===key))fail('split_choice',key);
-  for(const key of Object.keys(answers.seaMergeKeep??{}))if(!choices.some(c=>c.type==='merge'&&c.key===key))fail('merge_choice',key);
+  for(const key of Object.keys(answers.seaSplitKeep??{}))if(!choices.some(c=>c.key===key))fail('split_choice',key);
   const live=new Set(seas.map(s=>s.id)),removedSeaIds=old.seas.filter(s=>!live.has(s.id)).map(s=>s.id).sort((a,b)=>a-b);
-  return {seas,nextSeaId,choices,unresolved,removedSeaIds};
+  return {seas,nextSeaId,choices,unresolved,removedSeaIds,mergedSeaIds};
 }

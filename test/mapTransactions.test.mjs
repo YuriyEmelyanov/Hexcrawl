@@ -1060,10 +1060,10 @@ for(const mode of ['classic','mythic'])test(`SEA App named split/merge is one ex
  assert.deepEqual(after.map.editorNames,before.map.editorNames);assert.deepEqual(after.generation,before.generation);assert.deepEqual(after.map.gmNotesByHexKey,before.map.gmNotesByHexKey);assert.equal(h.render().undoHistory.length,history[0].length+1);
  assertUndoRedo(h,before,after);await load(h,after);assert.deepEqual(stable(h.render()),after);
  const merge=seaFixture(mode,true);merge.map.editorNames={'sea:7':{ru:'Северное море',en:'Northern Sea'},'sea:12':{ru:'Залив Туманов',en:'Misty Bay'}};await load(h,merge);h.render().setEditMode(true);h.render().setSelectedHex({q:-2,r:2});
- const named=stable(h.render()),count=h.render().undoHistory.length;h.render().startWaterDraft('sea');assert.equal(h.render().finishWaterDraft(),false);a=h.render();assert.equal(a.waterPreview.plan.sea.unresolved[0].type,'merge');
- a.changeWaterDraft(a.waterDraft,{options:{seaMergeKeep:{'-3,2':12}},preview:true});a=h.render();assert.equal(a.finishWaterDraft(a.waterDraft,true),false,'choosing an heir is not consent to name loss');assert.deepEqual(stable(h.render()),named);
- a=h.render();const losses=a.waterPreview.plan.losses;assert.ok(losses.some(l=>l.id==='editorName:sea:7'));a.changeWaterDraft(a.waterDraft,{options:{seaMergeKeep:{'-3,2':12},acceptedLosses:losses.map(l=>l.id)},preview:true});
- assert.equal(h.render().finishWaterDraft(h.render().waterDraft,true),true);const joined=stable(h.render());assert.deepEqual(joined.map.editorNames,{'sea:12':merge.map.editorNames['sea:12']});assert.equal(joined.map.seas.length,1);assert.equal(joined.map.seas[0].id,12);assert.equal(joined.map.nextSeaId,20);assert.equal(h.render().undoHistory.length,count+1);assert.deepEqual(joined.generation,named.generation);assertUndoRedo(h,named,joined);
+ const named=stable(h.render()),count=h.render().undoHistory.length;
+ h.render().startWaterDraft('sea');assert.equal(h.render().finishWaterDraft(),true);
+ const joined=stable(h.render());
+ assert.deepEqual(joined.map.editorNames,{'sea:7':merge.map.editorNames['sea:7']});assert.equal(joined.map.seas.length,1);assert.equal(joined.map.seas[0].id,7);assert.equal(joined.map.nextSeaId,20);assert.equal(h.render().undoHistory.length,count+1);assert.deepEqual(joined.generation,named.generation);assertUndoRedo(h,named,joined);
 });
 
 test('SEA-ADJ a manual bridge merges only the affected seas in distinct oceans', async () => {
@@ -1078,28 +1078,15 @@ test('SEA-ADJ a manual bridge merges only the affected seas in distinct oceans',
   const before = stable(h.render());
   const history = h.render().undoHistory.length;
   h.render().startWaterDraft('sea');
-  assert.equal(h.render().finishWaterDraft(),false);
-  let view = h.render();
-  const [choice] = view.waterPreview.plan.sea.unresolved;
-  assert.equal(choice.type,'merge');
-  assert.deepEqual(Array.from(choice.allowed),[12,17]);
-  view.changeWaterDraft(view.waterDraft,{options:{seaMergeKeep:{[choice.key]:17}},preview:true});
-  view = h.render();
-  assert.equal(view.finishWaterDraft(view.waterDraft,true),false);
-  assert.deepEqual(stable(h.render()),before);
-  assert.equal(h.render().undoHistory.length,history);
-  view = h.render();
-  assert.deepEqual(Array.from(view.waterPreview.plan.unresolvedLosses,loss=>loss.id),['editorName:sea:12']);
-  view.changeWaterDraft(view.waterDraft,{options:{seaMergeKeep:{[choice.key]:17},acceptedLosses:['editorName:sea:12']},preview:true});
-  view = h.render();
-  assert.equal(view.finishWaterDraft(view.waterDraft,true),true);
+  assert.equal(h.render().finishWaterDraft(),true);
+  assert.equal(h.render().undoHistory.length,history+1);
   const after = stable(h.render());
   assert.deepEqual(after.map.seas[0],before.map.seas[0]);
-  assert.deepEqual(after.map.seas.map(sea=>sea.id),[7,17]);
+  assert.deepEqual(after.map.seas.map(sea=>sea.id),[7,12]);
   assert.ok(after.map.seas[1].hexKeys.includes('3,1'));
   assert.deepEqual(after.map.editorNames,{
     'sea:7':before.map.editorNames['sea:7'],
-    'sea:17':before.map.editorNames['sea:17']
+    'sea:12':before.map.editorNames['sea:12']
   });
   assert.equal(after.map.nextSeaId,before.map.nextSeaId);
   assert.deepEqual(after.generation,before.generation);
