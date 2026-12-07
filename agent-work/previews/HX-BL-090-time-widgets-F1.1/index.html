@@ -14,7 +14,7 @@ aside{padding:1rem;border-right:1px solid #334059;background:#111a2a}details.set
 button{cursor:pointer}.widget strong,.widget span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.widget span{font-size:.79rem}
 .popover{position:absolute;right:0;margin-top:.35rem;width:min(19rem,calc(100vw - 2rem));background:#101b2d;border:1px solid #536584;border-radius:.65rem;box-shadow:0 12px 35px #080e19cc;overflow:hidden}
 .popover>header{display:flex;align-items:center;justify-content:space-between;padding:.55rem .7rem;gap:.4rem}
-.popover ul{list-style:none;margin:0;padding:0 .65rem;max-block-size:min(18rem,45svh);overflow:auto;overscroll-behavior:contain}
+.popover ul{list-style:none;margin:0;padding:0 .65rem;max-block-size:min(16rem,32svh);overflow:auto;overscroll-behavior:contain}
 .popover li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:.45rem 0;border-top:1px solid #334059}
 .popover li span{overflow-wrap:anywhere}.popover small{color:#bcc9dd}
 form{display:grid;gap:.5rem;padding:.65rem;border-top:1px solid #334059}form label{display:grid;gap:.2rem}
@@ -88,9 +88,9 @@ get('clock').onclick=()=>{toggle('effects','effect-menu',false);toggle('clock','
 get('clock-close').onclick=()=>toggle('clock','clock-menu',false);
 get('effects-close').onclick=()=>toggle('effects','effect-menu',false);
 get('effects-visible').onchange=e=>{get('effect-widget').hidden=!e.target.checked;toggle('effects','effect-menu',false);};
-get('new-effect').onclick=()=>{get('new-form').hidden=false;get('effect-name').focus();};
-get('cancel').onclick=()=>{get('new-form').hidden=true;};
-get('new-form').onsubmit=e=>{e.preventDefault();entries.push({name:get('effect-name').value,hours:Number(get('effect-duration').value)*Number(get('effect-unit').value)});e.target.reset();e.target.hidden=true;render();};
+get('new-effect').onclick=()=>{get('new-form').hidden=false;get('effect-list').hidden=true;get('effect-name').focus();};
+get('cancel').onclick=()=>{get('new-form').hidden=true;get('effect-list').hidden=false;};
+get('new-form').onsubmit=e=>{e.preventDefault();entries.push({name:get('effect-name').value,hours:Number(get('effect-duration').value)*Number(get('effect-unit').value)});e.target.reset();e.target.hidden=true;get('effect-list').hidden=false;render();};
 render();
 </script>
 </html>
