@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T21:36:41.175Z",
+  "updated_at": "2026-12-07T21:48:29.086Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8190,14 +8190,14 @@
         18
       ],
       "depends_on": [],
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T21:36:41.175Z",
+      "updated_at": "2026-12-07T21:48:29.086Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь.",
         "При откате игрового времени эффект снова действует в своём интервале. До начала он ожидает, после окончания истекает."
@@ -8206,14 +8206,14 @@
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния.",
         "Пройти срок эффекта, вернуться в его интервал, отмотать до начала и снова продвинуть время. Сверить активный список и архив у мастера и игрока."
       ],
-      "next_role": "programmer",
-      "next_step": "Дождаться успешного Check для PR №544 и опубликовать принятый пакет из main с проверкой app.hexcrawl.ru.",
+      "next_role": null,
+      "next_step": null,
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": true,
-      "last_result_ref": "agent-work/results/20261208-reviewer-HX090-PR544-v50.json",
-      "next_handoff_ref": "agent-work/handoffs/20261208-HX090-PR544-effects-rewind-v50-owner.json",
-      "execution_state": "waiting_release_checks",
+      "last_result_ref": "agent-work/results/20261208-programmer-HX090-PR544-public.json",
+      "next_handoff_ref": null,
+      "execution_state": "published_score_update_completed",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8223,7 +8223,7 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX090-v43-calendar-and-status.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.2.md",
       "final_spec_version": "F1.2",
-      "next_stage_readiness": "waiting_required_ci",
+      "next_stage_readiness": null,
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
@@ -8239,7 +8239,7 @@
       ],
       "verification_ref": "agent-work/results/20261208-reviewer-HX090-PR544-v50.json",
       "workflow_run_id": 47923436501,
-      "private_stand_status": "ready_for_owner",
+      "private_stand_status": "owner_accepted",
       "private_acceptance_site": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
       "owner_acceptance_status": "accepted",
       "ui_preview_pending": false,
@@ -8247,11 +8247,11 @@
       "ui_implementation_evidence_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/effects-master-list-mobile.jpg",
       "reviewed_head_sha": "6bce8fcfafc28d170d9ae44a18638a365ee9651d",
       "private_acceptance_needed": true,
-      "private_acceptance_ref": "agent-work/evidence/HX-BL-090/20261207T120556Z-programmer-HX-BL-090/private-stand.json",
+      "private_acceptance_ref": "agent-work/handoffs/20261208-HX090-PR544-effects-rewind-v50-owner.json",
       "private_stand_version": 50,
       "f12_reviewed_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
       "f12_review_ref": "agent-work/evidence/HX-BL-090/20261207T142452Z-reviewer-HX-BL-090/verification.json",
-      "check_status": "pending",
+      "check_status": "success",
       "private_acceptance": {
         "pr": 544,
         "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
@@ -8293,7 +8293,14 @@
       },
       "private_stand_head_sha": "6bce8fcfafc28d170d9ae44a18638a365ee9651d",
       "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-08-PR544-v50-acceptance.json",
-      "release_approval_ref": "agent-work/decisions/owner-2026-12-08-PR544-v50-acceptance.json"
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-08-PR544-v50-acceptance.json",
+      "publication_authorized": true,
+      "publication_verified": true,
+      "release_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
+      "release_result_ref": "agent-work/results/20261208-programmer-HX090-PR544-public.json",
+      "score_update_status": "completed",
+      "score_update_result_ref": "agent-work/score/history.json",
+      "score_update_key": "HX-BL-090:c6e7eadf4fdcf808834508fc1d11633f0a40c2ec:1.3-rc8:score-neutral"
     },
     {
       "task_id": "HX-BL-091",
