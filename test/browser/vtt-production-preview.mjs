@@ -1370,12 +1370,17 @@ try {
   const invalid = await invalidContext.newPage();
   await invalid.goto(editorOrigin);
   await invalid.locator('.controls--transfer > button:not([disabled])').waitFor();
-  file.vttMaster.masterKey = randomBytes(24).toString('base64url');
-  await invalid.locator('input[type=file]').setInputFiles({name: 'unavailable-room.json',
-    mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file))});
-  await invalid.getByRole('alert').filter({hasText: /Сохранение не даёт доступа|This save does not grant access/}).waitFor();
-  assert.equal(new URL(invalid.url()).origin, editorOrigin, 'invalid authority leaves the map in the editor');
-  await invalid.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
+  const currentMap = {...ordinaryFile, ui:{...ordinaryFile.ui, selectedHex:{q:0,r:0}}};
+  const invalidBackup = {...file, vttMaster:{...file.vttMaster, masterKey:randomBytes(24).toString('base64url')}};
+  const importFile = invalid.locator('input[type=file]');
+  await importFile.setInputFiles({name:'current-map.json', mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(currentMap))});
+  await invalid.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
+  await importFile.setInputFiles({name:'unavailable-room.json', mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(invalidBackup))});
+  await invalid.getByRole('alert').filter({hasText:/Не удалось загрузить резерв игры|The game backup could not be loaded/}).waitFor();
+  assert.equal(new URL(invalid.url()).origin, editorOrigin);
+  await invalid.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
 
   await invalidContext.close();
 
