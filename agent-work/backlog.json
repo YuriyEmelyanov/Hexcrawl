@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T07:29:34Z",
+  "updated_at": "2026-12-07T09:42:19.939Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2775,22 +2775,22 @@
       ],
       "scope_questions": [],
       "next_role": "owner",
-      "next_step": "Провести личную приёмку PNG-легенды PR №542 на общем приватном стенде v40. Публичный выпуск требует отдельного разрешения.",
+      "next_step": "Получить отдельное разрешение владельца на публичный выпуск принятого PR №542 (03c9d6cf).",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "updated_at": "2026-12-07T07:03:41Z",
+      "updated_at": "2026-12-07T09:42:19.939Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-063-reserve-draft.md",
       "latest_analyst_reserve": {
         "status": "reserve_draft_saved",
         "result_ref": "agent-work/results/2026-12-03-analyst-reserve-HX063-map-legend-035723.json"
       },
       "last_result_ref": "agent-work/results/20261207T070019Z-programmer-HX-BL-063.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T070019Z-programmer-HX-BL-063-owner.json",
+      "next_handoff_ref": "agent-work/decisions/owner-2026-12-07-HX063-PR542-private-acceptance.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-D1.md",
       "draft_spec_version": "D1",
       "interview_ref": "agent-work/interviews/HX-BL-063/MAP-EXPORT-LEGEND/round-001.json",
-      "execution_state": "awaiting_owner_private_acceptance",
+      "execution_state": "awaiting_owner_release_approval",
       "ui_preview_ref": "agent-work/evidence/HX-BL-063/20261206T122638Z-business_analyst-HX-BL-063/export-legend-D1.jpg",
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md",
@@ -2802,8 +2802,8 @@
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
       "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47689607728",
-      "next_stage_readiness": "awaiting_owner_acceptance",
-      "private_stand_status": "ready_for_owner",
+      "next_stage_readiness": "awaiting_owner_release_approval",
+      "private_stand_status": "owner_accepted",
       "review_status": "accepted_scoped",
       "reviewed_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
       "review_findings": [],
@@ -2842,7 +2842,11 @@
           "В режиме игрока проверить, что скрытые объекты не появляются ни на PNG, ни в легенде."
         ],
         "public_release_authorized": false
-      }
+      },
+      "owner_acceptance_status": "accepted",
+      "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-07-HX063-PR542-private-acceptance.json",
+      "owner_accepted_sha": "03c9d6cf08a5a245ae2cff6d0e9744f8550c983f",
+      "owner_accepted_at": "2026-12-07T09:42:19.939Z"
     },
     {
       "task_id": "HX-BL-064",
