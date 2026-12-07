@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T14:27:34Z",
+  "updated_at": "2026-12-07T15:08:04Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8188,14 +8188,14 @@
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "programmer",
-      "next_step": "Обновить общий приватный стенд с v42 на независимо проверенную сборку PR №544 c9a49c7. Подтвердить версию и владельческий доступ, затем передать ссылку и сценарий личной приёмки.",
+      "next_role": "owner",
+      "next_step": "Личная приёмка PR №544 на общем приватном стенде v43, точный SHA c9a49c7. Публичный выпуск требует отдельного разрешения.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "last_result_ref": "agent-work/results/20261207T142452Z-reviewer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T142452Z-reviewer-HX-BL-090-programmer.json",
-      "execution_state": "ready_for_f12_private_stand_refresh",
+      "next_handoff_ref": "agent-work/handoffs/20261207T150446Z-programmer-HX-BL-090-owner.json",
+      "execution_state": "awaiting_owner_private_f12_review",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8205,7 +8205,7 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX090-v42-start-weather-effect-edit.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.2.md",
       "final_spec_version": "F1.2",
-      "next_stage_readiness": "ready",
+      "next_stage_readiness": "waiting_owner_acceptance",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
@@ -8233,7 +8233,46 @@
       "private_stand_version": 42,
       "f12_reviewed_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
       "f12_review_ref": "agent-work/evidence/HX-BL-090/20261207T142452Z-reviewer-HX-BL-090/verification.json",
-      "check_status": "success"
+      "check_status": "success",
+      "private_acceptance": {
+        "pr": 544,
+        "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+        "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+        "tree_sha": "930834d00635997cc412dff29ae80fb3cf9f639a",
+        "verified_at": "2026-12-07T15:08:04Z",
+        "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "site_version": 43,
+        "previous_version": 42,
+        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_4c80bae87a648191983fdc86c237c119",
+        "deployment_id": "appgdep_6b16cb9ea3788191925a9d46d1961f36",
+        "source_commit_sha": "dd092a0cc6861fa45a292706742aa2e772eb6afb",
+        "source_tree": "cdb79ab87bfaff2daaac26a4095703667a736e24",
+        "local_archive_sha256": "350015150bc8a037188057fcc196ebb4c4ef9b74e2a6b975721f648be267dccc",
+        "provider_archive_content_hash": "sha256:ba5d9022fa3d662767a2837b45679aa2443de1d06c9e767b36c2eefb4b5c1881",
+        "archive_observation": "Provider stores a tar with its own content hash. Recorded separately from the local tar.gz SHA.",
+        "deployment_status": "succeeded",
+        "access": "owner-only",
+        "access_revision": 21,
+        "review_ref": "agent-work/evidence/HX-BL-090/20261207T142452Z-reviewer-HX-BL-090/verification.json",
+        "required_ci": 47836891251,
+        "hosting_only_differences": [
+          ".openai/hosting.json",
+          "drizzle/0004_vtt_chat.sql",
+          "drizzle/meta/_journal.json"
+        ],
+        "checks": [
+          "TypeScript",
+          "Browser client and Worker build",
+          "Exact reviewed source tree except three retained hosting files",
+          "Sites version, source commit, live URL and owner allowlist"
+        ],
+        "scenario": [
+          "В новой VTT-игре укажите стартовый гекс. В старте нет выбора даты, в виджете по умолчанию есть дата, погода уже выбрана случайно и показана иконкой.",
+          "В «Виджетах» включите показ часов и проверьте управление временем. У погоды проверьте выбор и бросок, у эффекта — редактирование.",
+          "На телефоне прокрутите длинный список эффектов вниз, откройте редактирование нижнего эффекта и нажмите «Отмена». Положение списка и выбранная строка должны сохраниться. На компьютере то же можно проверить клавишей Escape."
+        ],
+        "publication_authorized": false
+      }
     },
     {
       "task_id": "HX-BL-091",
