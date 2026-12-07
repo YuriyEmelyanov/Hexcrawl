@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T12:07:43Z",
+  "updated_at": "2026-12-07T12:13:10Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7921,21 +7921,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T11:27:00Z",
+      "updated_at": "2026-12-07T12:13:10Z",
       "requirements": [
         "Создание и ручной перенос карточки, права редактирования, восстановление карточек и назначений в той же кампании."
       ],
       "acceptance_outline": [
         "После переподключения карта, карточки и назначения сохраняются, игрок редактирует свой лист."
       ],
-      "next_role": "reviewer",
-      "next_step": "После успешного GitHub Check независимо подтвердить HX085-REV01 и HX085-REV02 на новом SHA PR №545. При успешной проверке передать полный резерв потерянной комнаты по CARD-R07.",
+      "next_role": "programmer",
+      "next_step": "Исправить HX085-REV03 в PR №545: при смене личного доступа закрывать прежнюю форму и обновлять список даже при совпадении назначений. Воспроизвести перевыдачу поверх открытого черновика и повторное сохранение. После независимой перепроверки продолжить CARD-R07.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T112142Z-programmer-HX-BL-085.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T112142Z-programmer-HX-BL-085-reviewer.json",
-      "execution_state": "waiting_hero_access_corrections_review",
+      "last_result_ref": "agent-work/results/20261207T120805Z-reviewer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T120805Z-reviewer-HX-BL-085-programmer.json",
+      "execution_state": "ready_active_hero_form_correction",
       "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-D2.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003-resolved.json",
@@ -7944,7 +7944,7 @@
       "open_question_ids": [],
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-q04.json",
       "ui_preview_owner": "programmer",
-      "next_stage_readiness": "waiting_required_ci",
+      "next_stage_readiness": "ready",
       "implementation_scope": "Назначения мастером, персональная ссылка, редактирование назначенных карточек, кэш браузера и JSON доступа в живой комнате. Полный резерв потерянной комнаты — дальнейший срез.",
       "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.1.md",
       "final_spec_version": "F1.1",
@@ -7957,7 +7957,7 @@
       "head_sha": "61e97abfa8fae0c865f64d15bdb4696c530da174",
       "head_tree_sha": "774de72941d32bee0d971cada2c7186a09dd055f",
       "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
-      "review_status": "corrections_pending_review",
+      "review_status": "changes_requested",
       "workflow_run_id": 47810102056,
       "verification_ref": "agent-work/evidence/HX-BL-085/20261207T112142Z-programmer-HX-BL-085/verification.json",
       "master_slice_review_status": "accepted_scoped",
@@ -7967,8 +7967,8 @@
       "interview_completed": true,
       "live_access_verification_ref": "agent-work/evidence/HX-BL-085/20261207T101040Z-programmer-HX-BL-085/verification.json",
       "ui_implementation_evidence_ref": "agent-work/evidence/HX-BL-085/20261207T101040Z-programmer-HX-BL-085/assigned-heroes-mobile.jpg",
-      "live_access_reviewed_sha": "722a2d4d49cacd5b7131957eb4abc067936f31b1",
-      "live_access_review_ref": "agent-work/evidence/HX-BL-085/20261207T111355Z-reviewer-HX-BL-085/verification.json"
+      "live_access_reviewed_sha": "61e97abfa8fae0c865f64d15bdb4696c530da174",
+      "live_access_review_ref": "agent-work/evidence/HX-BL-085/20261207T120805Z-reviewer-HX-BL-085/verification.json"
     },
     {
       "task_id": "HX-BL-086",
