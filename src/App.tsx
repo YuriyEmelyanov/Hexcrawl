@@ -16035,7 +16035,7 @@ export function App() {
     : undefined;
   const selectedVttFields = selectedVttPoint?.fields;
   const openVttFields = selectedVttPoint?.openFields ?? [];
-  const [showVttEffects, setShowVttEffects] = useState(true);
+  const [showVttEffects, setShowVttEffects] = useState(false);
   const shownVttCalendar = !vttAsPlayer && pendingCalendar && pendingCalendar.key === vttKey
     ? pendingCalendar.calendar : readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
   const calendarLabels = VTT_CALENDAR_LABELS[language];
@@ -17076,21 +17076,21 @@ export function App() {
             </div>
           </div>
           {vttPlay && <div className="vtt-map-widgets">
+            {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
+              <VttEffectWidget key={vttKey} calendar={shownVttCalendar}
+                effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
+                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
             {confirmedVtt && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar}
             display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
             revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
-            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}
-            advance={vttAsPlayer ? undefined : sendVttAction}/>}
+            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/>}
             {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
               <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
                 format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
                 language={language} disabled={weatherBusy}
                 edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
-            {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
-              <VttEffectWidget key={vttKey} calendar={shownVttCalendar}
-                effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
-                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
+
           </div>}
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">

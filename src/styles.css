@@ -554,12 +554,14 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-calendar-control .vtt-calendar-editor {
   position: absolute;
   right: 0;
-  min-width: max-content;
+  inline-size: min(19rem, calc(100vw - 2rem));
+  box-sizing: border-box;
   padding: .45rem;
   border: 1px solid #52678b;
   border-radius: .65rem;
   background: #142035;
 }
+.vtt-calendar-destination { font-variant-numeric:tabular-nums; }
 .vtt-calendar-control .vtt-calendar-editor__actions { justify-content: flex-end; }
 .vtt-calendar-control .vtt-calendar-editor__actions button { padding: .3rem .5rem; }
 
@@ -570,8 +572,7 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-calendar-settings, .vtt-panel-section .vtt-weather-controls { min-width:0; margin:0; padding:0; border:0; }
 .vtt-calendar-settings legend { padding:0; margin-block-end:.25rem; }
 .vtt-calendar-settings label { display:inline-flex; gap:.2rem; align-items:center; margin-inline-end:.5rem; }
-.vtt-time-menu, .vtt-effect-popover { inline-size:min(19rem, calc(100vw - 2rem)); }
-.vtt-time-menu { max-block-size:min(26rem, 70vh); overflow:auto; }
+.vtt-effect-popover { inline-size:min(19rem, calc(100vw - 2rem)); }
 .vtt-time-fields fieldset { margin:0; min-inline-size:0; border:0; padding:.55rem; display:grid; gap:.4rem; }
 .vtt-time-fields fieldset label { display:grid; gap:.2rem; min-inline-size:0; }
 .vtt-time-fields input, .vtt-time-fields select {
@@ -579,7 +580,7 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   border:1px solid #52678b; border-radius:6px; font:inherit; color-scheme:dark;
 }
 .vtt-time-duration { display:grid; grid-template-columns:1fr 1fr; gap:.45rem; }
-.vtt-effect-widget { position:relative; justify-self:end; inline-size:10rem; min-inline-size:0; pointer-events:auto; }
+.vtt-effect-widget { position:relative; inline-size:max-content; min-inline-size:min(6.5rem, 100%); max-inline-size:100%; pointer-events:auto; }
 .vtt-effect-widget summary { list-style:none; cursor:pointer; }
 .vtt-effect-widget summary::-webkit-details-marker { display:none; }
 .vtt-effect-trigger {
@@ -611,22 +612,19 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-effect-row span { min-inline-size:0; overflow-wrap:anywhere; }
 .vtt-effect-row small { flex-shrink:0; color:#bfcee4; text-align:end; }
 .vtt-effect-row [data-vtt-effect-remaining] { display:block; }
-.vtt-map-widgets { position:absolute; top:max(4.1rem, calc(env(safe-area-inset-top) + 3.35rem)); right:max(1rem, env(safe-area-inset-right)); z-index:11; display:grid; justify-items:end; gap:.35rem; pointer-events:none; }
+.vtt-map-widgets { position:absolute; top:max(4.1rem, calc(env(safe-area-inset-top) + 3.35rem)); right:max(1rem, env(safe-area-inset-right)); z-index:11; display:flex; flex-direction:column; align-items:flex-end; gap:.35rem; pointer-events:none; }
 .vtt-room-card > .vtt-map-widgets { top:max(1rem, env(safe-area-inset-top)); }
 .vtt-map-widgets .vtt-calendar-control { pointer-events:auto; }
 .vtt-map-widgets .vtt-weather-widget { margin:0; padding:.35rem .5rem; color:#eef4ff; background:rgb(20 32 53 / .85); border:1px solid #52678b; border-radius:.55rem; font-size:.85rem; }
-.vtt-calendar-widget > .vtt-time-menu-toggle { min-inline-size:1.75rem; line-height:1; }
 .vtt-map-widgets .vtt-calendar-widget span:empty { display:none; }
 .vtt-calendar-widget > .vtt-calendar-hour { font-size:1.15rem; font-weight:700; }
 
-.vtt-map-widgets { justify-items:stretch; inline-size:6.5rem; }
-.vtt-map-widgets .vtt-calendar-widget {
-  inline-size:100%;
-  min-inline-size:3.1rem;
-  min-block-size:0;
+.vtt-map-widgets { inline-size:min(17rem, calc(100% - 2rem)); }
+.vtt-map-widgets > :is(.vtt-calendar-control, .vtt-calendar-widget, .vtt-weather-widget) {
+  inline-size:min(6.5rem, 100%);
+  box-sizing:border-box;
 }
-.vtt-map-widgets .vtt-calendar-widget:has(> :nth-child(2):not(:empty)) { min-inline-size:4rem; }
-.vtt-map-widgets .vtt-calendar-widget:has(> :nth-child(3):not(:empty)):has(> :nth-child(2):not(:empty)) { min-inline-size:4.65rem; }
+.vtt-map-widgets .vtt-calendar-control > .vtt-calendar-widget { inline-size:100%; min-block-size:0; }
 .vtt-map-widgets .vtt-weather-widget { display:grid; justify-items:center; gap:.1rem; text-align:center; }
 .vtt-map-widgets .vtt-weather-widget[hidden] { display:none; }
 .vtt-weather-control { pointer-events:auto; }
@@ -637,7 +635,6 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   position:absolute; right:0; z-index:1; min-inline-size:max-content; padding:.45rem;
   border:1px solid #52678b; border-radius:.55rem; background:#142035;
 }
-.vtt-widget-popover.vtt-time-menu { min-inline-size:0; z-index:3; }
 .vtt-calendar-control .vtt-calendar-editor { z-index:3; }
 .vtt-calendar-entry { inline-size:4.5rem; padding:.25rem; text-align:center; }
 .vtt-calendar-entry:focus::placeholder { opacity:0; }

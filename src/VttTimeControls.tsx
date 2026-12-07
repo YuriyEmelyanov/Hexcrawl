@@ -5,16 +5,15 @@ import {editVttEffect, type PublicVttEffect, type VttTimedEffect} from './vttTim
 type Language = 'ru' | 'en';
 export type SendTimeCommand = (kind: string, options: Record<string, unknown>) => Promise<boolean | undefined>;
 const vocabulary = {
-  ru:{advance:'Продвинуть время', amount:'Интервал', unit:'Единица времени', minutes:'Минуты', hours:'Часы', days:'Сутки',
-    apply:'Применить', save:'Сохранить', cancel:'Отмена', effect:'Название', effects:'Эффекты', close:'Закрыть эффекты',
+  ru:{unit:'Единица времени', minutes:'Минуты', hours:'Часы', days:'Сутки',
+    save:'Сохранить', cancel:'Отмена', effect:'Название', effects:'Эффекты', close:'Закрыть эффекты',
     duration:'Длительность', add:'Добавить', edit:'Редактировать', remaining:'Осталось', hourShort:'ч', minuteShort:'мин', expired:'Истёк', active:'Действует', remove:'Удалить', share:'Показать игрокам',
     restart:'Запустить заново', invalid:'Укажите положительный целый интервал в пределах календаря.'},
-  en:{advance:'Advance time', amount:'Interval', unit:'Time unit', minutes:'Minutes', hours:'Hours', days:'Days',
-    apply:'Apply', save:'Save', cancel:'Cancel', effect:'Name', effects:'Effects', close:'Close effects',
+  en:{unit:'Time unit', minutes:'Minutes', hours:'Hours', days:'Days',
+    save:'Save', cancel:'Cancel', effect:'Name', effects:'Effects', close:'Close effects',
     duration:'Duration', add:'Add', edit:'Edit', remaining:'Remaining', hourShort:'h', minuteShort:'min', expired:'Expired', active:'Active', remove:'Delete', share:'Show players',
     restart:'Restart', invalid:'Enter a positive whole interval within the calendar.'}
 };
-const allUnits: VttTimeUnit[] = ['minutes', 'hours', 'days'];
 const travelUnits: VttTimeUnit[] = ['hours', 'days'];
 const dateUnits: VttTimeUnit[] = ['days'];
 
@@ -29,38 +28,6 @@ function DurationFields({label, units, labels, amount, setAmount, unit, setUnit,
       {units.map(value => <option key={value} value={value}>{labels[value]}</option>)}
     </select></label>
   </div>;
-}
-
-export function VttAdvanceTime({calendar, language, disabled, send}: {
-  calendar: VttCalendar; language: Language; disabled: boolean; send: SendTimeCommand;
-}) {
-  const labels = vocabulary[language];
-  const [interval, setInterval] = useState('1');
-  const [unit, setUnit] = useState<VttTimeUnit>('hours');
-  const [invalid, setInvalid] = useState(false);
-  const units = calendar.mode === 'date' ? dateUnits : allUnits;
-  const selectedUnit = calendar.mode === 'date' ? 'days' : unit;
-  const next = advanceVttCalendar(calendar, Number(interval), selectedUnit);
-  const advance = async (amount: number, timeUnit: VttTimeUnit) => {
-    const valid = Boolean(advanceVttCalendar(calendar, amount, timeUnit));
-    setInvalid(!valid);
-    if (valid) await send('advance-calendar', {amount, unit:timeUnit});
-  };
-  return <form className="vtt-time-fields" onSubmit={event => {
-    event.preventDefault();
-    void advance(Number(interval), selectedUnit);
-  }}>
-    <fieldset disabled={disabled}>
-      <legend>{labels.advance}</legend>
-      {calendar.mode === 'date-time' && <button type="button" className="secondary"
-        onClick={() => void advance(1, 'hours')}>+1 {language === 'ru' ? 'час' : 'hour'}</button>}
-      <DurationFields label={labels.amount} units={units} labels={labels} amount={interval}
-        setAmount={setInterval} unit={selectedUnit} setUnit={setUnit}/>
-      {next && <output>{formatVttCalendar(next)}</output>}
-      {invalid && <span role="alert">{labels.invalid}</span>}
-      <button type="submit">{labels.apply}</button>
-    </fieldset>
-  </form>;
 }
 
 function effectDeadline(effect: VttTimedEffect) {

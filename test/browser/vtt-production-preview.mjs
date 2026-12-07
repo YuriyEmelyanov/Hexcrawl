@@ -63,7 +63,6 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const settings = master.locator('[data-vtt-section="widgets"]');
     const calendar = settings.locator('.vtt-calendar-settings');
     const controls = master.locator('.vtt-calendar-control');
-    const menu = controls.locator('[data-vtt-time-options]');
     const effects = master.locator('[data-vtt-effects]');
     const effectPopover = effects.locator('.vtt-effect-popover');
     assert.equal(await settings.locator('button').count(),0);
@@ -109,7 +108,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const initialWidths = await widgetWidths();
     assert.equal(initialWidths[0], initialWidths[1]);
     const switchEffects = settings.getByRole('checkbox', {name:/^(Эффекты|Effects)$/});
-    await switchEffects.uncheck();
+    assert.equal(await switchEffects.isChecked(),false);
     await effects.waitFor({state:'detached'});
     await switchEffects.check();
     const effectToggle = effects.getByRole('button', {name:/^(Эффекты|Effects)$/});
@@ -170,8 +169,13 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.ok(!await guest.locator('[data-vtt-calendar]').isVisible());
     assert.equal(await playerEffects.locator('li').count(), 1);
     await effectPopover.getByRole('button', {name:/^(Закрыть эффекты|Close effects)$/}).click();
-    await menu.click();
-    const advanced = await post('advance-calendar', () => controls.getByRole('button', {name:/^\+1 (час|hour)$/}).click());
+    const timePart = calendar.getByRole('checkbox', {name:/^(Время|Time)$/});
+    await post('set-calendar', () => timePart.click());
+    await controls.locator('.vtt-calendar-hour').click();
+    await timeEditor.getByRole('button', {name:/^(Время|Time) ▲$/}).click();
+    assert.match(await timeEditor.locator('output').textContent(), /01\.02\.0327.*00:30/);
+    const advanced = await saveManual();
+    await timeEditor.waitFor({state:'hidden'});
     assert.deepEqual(advanced.calendar.date, {year:327, month:2, day:1});
     assert.equal(advanced.calendar.time, '00:30');
     assert.equal(advanced.timedEffects.filter(effect => effect.expired).length,19);
@@ -179,13 +183,10 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await mkdir(evidenceDir, {recursive:true});
     await master.screenshot({path:join(evidenceDir, 'calendar-master-mobile.jpg'), quality:85});
     await master.setViewportSize({width:1120, height:720});
-    await menu.scrollIntoViewIfNeeded();
     await master.screenshot({path:join(evidenceDir, 'calendar-master-desktop.jpg'), quality:85});
     await guest.screenshot({path:join(evidenceDir, 'calendar-player-mobile.jpg'), quality:85});
-    await menu.click();
     const corrected = await manual('00:00');
     assert.equal(corrected.timedEffects.filter(effect => effect.expired).length,19);
-    await post('set-calendar', () => calendar.getByRole('checkbox', {name:/^(Время|Time)$/}).click());
     await guest.locator('[data-vtt-calendar]').waitFor();
     await master.setViewportSize({width:390, height:844});
     await master.locator('.vtt-calendar-hour').click();
@@ -280,7 +281,6 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       assert.equal(starting.weather.format,'icon');
       assert.ok(starting.weather.current);
       const controls = page.locator('.vtt-calendar-control');
-      const menu = controls.locator('[data-vtt-time-options]');
       const settings = page.locator('[data-vtt-section="widgets"]');
       const visibility = settings.locator('.vtt-calendar-settings');
       const time = visibility.getByRole('checkbox', {name:/^(Время|Time)$/});
@@ -309,9 +309,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       await post('set-calendar', () => time.click());
       await playerDate.locator('strong:not(:empty), [data-calendar-time]:not(:empty)').first().waitFor();
       await post('set-calendar', () => time.click());
-      await menu.click();
       assert.equal(await controls.getByRole('combobox',{name:/^(Режим календаря|Calendar mode)$/}).count(),0);
-      await menu.click();
       if (mode === 'off') await post('set-calendar', () =>
         visibility.getByRole('checkbox', {name:/^(Дата|Date)$/}).click());
       await page.locator('[data-vtt-start-pick]').click();
@@ -359,6 +357,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       assert.equal(initialized.calendar.time, '04:37');
       assert.ok(await time.isEnabled());
       const effects = page.locator('[data-vtt-effects]');
+      await settings.getByRole('checkbox', {name:/^(Эффекты|Effects)$/}).check();
       await effects.getByRole('button', {name:/^(Эффекты|Effects)$/}).click();
       await effects.getByRole('button', {name:/^(Добавить|Add)$/}).click();
       await effects.getByRole('textbox', {name:/^(Название|Name)$/}).fill('Свет');
