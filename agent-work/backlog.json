@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T11:04:51Z",
+  "updated_at": "2026-12-07T11:13:20Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8177,21 +8177,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T11:04:51Z",
+      "updated_at": "2026-12-07T11:13:20Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "programmer",
-      "next_step": "Исправить PR №544 по F1.1: управление временем в виджете, компактные эффекты с настройкой показа и часами/сутками. Проверить точный новый SHA на ПК и 390 px, затем передать на независимую приёмку.",
+      "next_role": "reviewer",
+      "next_step": "После успешного GitHub Check независимо проверить TIME-AC07–AC10 на точном SHA PR №544, включая список 20, город/дорогу не затрагивать, затем передать обновление общего приватного стенда.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T110116Z-business_analyst-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T110116Z-business_analyst-HX-BL-090-programmer.json",
-      "execution_state": "ready_pr544_owner_widget_corrections",
+      "last_result_ref": "agent-work/results/20261207T110524Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T110524Z-programmer-HX-BL-090-reviewer.json",
+      "execution_state": "awaiting_f11_review",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8201,21 +8201,21 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX090-PR544-widget-corrections.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.1.md",
       "final_spec_version": "F1.1",
-      "next_stage_readiness": "ready",
+      "next_stage_readiness": "waiting_required_ci",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
-      "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+      "head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-      "review_status": "accepted_scoped",
+      "review_status": "pending_f11",
       "reviewed_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
       "review_findings": [],
       "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/score-assessment.json",
       "resolved_review_findings": [
         "TIME-AC01-calendar-day-input-drift"
       ],
-      "verification_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json",
-      "workflow_run_id": 47704355592,
+      "verification_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/verification.json",
+      "workflow_run_id": 47807731601,
       "private_stand_status": "owner_changes_requested",
       "private_acceptance_site": {
         "pr": 544,
@@ -8256,7 +8256,9 @@
         "publication_authorized": false
       },
       "owner_acceptance_status": "changes_requested",
-      "ui_preview_pending": false
+      "ui_preview_pending": false,
+      "head_tree_sha": "321003151908232d78f37f2836c5aa54da6e5695",
+      "ui_implementation_evidence_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/effects-master-list-mobile.jpg"
     },
     {
       "task_id": "HX-BL-091",
