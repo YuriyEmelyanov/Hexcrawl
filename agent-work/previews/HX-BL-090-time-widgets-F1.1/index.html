@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HexCrawl VTT · Компактные виджеты F1.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eef3fd;background:#0d1320;font:15px system-ui,sans-serif}main{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100svh}
+aside{padding:1rem;border-right:1px solid #334059;background:#111a2a}details.settings{border-top:1px solid #344059;padding:.65rem 0}summary{cursor:pointer}fieldset{margin:.55rem 0;padding:.2rem 0;border:0}fieldset label{display:inline-flex;align-items:center;gap:.2rem;margin-inline-end:.35rem}
+.map{position:relative;min-height:33rem;isolation:isolate;background:#0e1725;overflow:hidden}
+.hex{position:absolute;width:73px;height:79px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);opacity:.88}
+.marker{position:absolute;top:48%;left:45%;border:2px solid #dad9ae;border-radius:50%;width:2rem;height:2rem;background:#43543d;box-shadow:0 0 0 3px #333d32}
+.widgets{position:absolute;display:grid;gap:.4rem;right:1rem;top:1rem;justify-items:end;z-index:2}
+.widget{width:8.5rem;min-height:3.05rem;text-align:center;background:rgba(29,30,27,.84);color:#f3eadb;border:1px solid #645e51;border-radius:.55rem;padding:.4rem .55rem;font:inherit}
+button{cursor:pointer}.widget strong,.widget span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.widget span{font-size:.79rem}
+.popover{position:absolute;right:0;margin-top:.35rem;width:min(19rem,calc(100vw - 2rem));background:#101b2d;border:1px solid #536584;border-radius:.65rem;box-shadow:0 12px 35px #080e19cc;overflow:hidden}
+.popover>header{display:flex;align-items:center;justify-content:space-between;padding:.55rem .7rem;gap:.4rem}
+.popover ul{list-style:none;margin:0;padding:0 .65rem;max-block-size:min(18rem,45svh);overflow:auto;overscroll-behavior:contain}
+.popover li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:.45rem 0;border-top:1px solid #334059}
+.popover li span{overflow-wrap:anywhere}.popover small{color:#bcc9dd}
+form{display:grid;gap:.5rem;padding:.65rem;border-top:1px solid #334059}form label{display:grid;gap:.2rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}input:not([type=checkbox]),select{width:100%;min-width:0;padding:.4rem;border:1px solid #536584;border-radius:.35rem;background:#0d1422;color:inherit;font:inherit}
+button.action{padding:.4rem .6rem;border:1px solid #5b79a7;border-radius:.4rem;background:#324d76;color:#f6f8fd;font:inherit}
+button.secondary{background:#16243a}.buttons{display:flex;gap:.45rem;justify-content:flex-end}
+[hidden]{display:none!important}
+@media(max-width:700px){main{display:flex;flex-direction:column-reverse}aside{border-right:0;border-top:1px solid #334059}.map{min-height:510px}}
+</style>
+<main>
+<aside>
+  <details class="settings" open><summary>Перемещение</summary><p><button class="action secondary">Перемещение</button></p></details>
+  <details class="settings" open><summary>Виджеты</summary>
+    <fieldset><legend>Дата и время</legend><label><input type="checkbox" checked> Дата</label><label><input type="checkbox"> Год</label><label><input type="checkbox" checked> Время</label></fieldset>
+    <fieldset><legend>Погода</legend><label><input type="checkbox" checked> Иконка</label><label><input type="checkbox" checked> Текст</label></fieldset>
+    <label><input id="effects-visible" type="checkbox" checked> Эффекты</label>
+  </details>
+</aside>
+<section class="map" aria-label="Карта VTT">
+  <div id="tiles" aria-hidden="true"></div><div class="marker" aria-hidden="true"></div>
+  <div class="widgets">
+    <div>
+      <button id="clock" class="widget" aria-expanded="false"><span>31 янв.</span><strong>23:30</strong></button>
+      <section id="clock-menu" class="popover" hidden>
+        <header><strong>Игровое время</strong><button id="advance" class="action">+1 час</button></header>
+        <form><label>Дата и время<input type="datetime-local" value="0327-01-31T23:30"></label><div class="buttons"><button type="button" class="action secondary" id="clock-close">Закрыть</button><button type="submit" class="action">Установить</button></div></form>
+      </section>
+    </div>
+    <div class="widget"><span>☁</span><strong>Облачно</strong></div>
+    <div id="effect-widget">
+      <button id="effects" class="widget" aria-expanded="false"><span id="effect-title">Свет</span><strong id="count">ещё 19</strong></button>
+      <section id="effect-menu" class="popover" hidden aria-label="Список эффектов">
+        <header><strong id="heading">Эффекты · 20</strong><button id="new-effect" class="action">Добавить</button><button id="effects-close" class="action secondary" aria-label="Закрыть эффекты">×</button></header>
+        <form id="new-form" hidden>
+          <label>Название<input id="effect-name" required maxlength="120" placeholder="Например, свет факела"></label>
+          <div class="fields"><label>Длительность<input id="effect-duration" type="number" required min="1" step="1" value="1"></label><label>Единица<select id="effect-unit"><option value="1">Часы</option><option value="24">Сутки</option></select></label></div>
+          <div class="buttons"><button type="button" id="cancel" class="action secondary">Отмена</button><button type="submit" class="action">Сохранить</button></div>
+        </form>
+        <ul id="effect-list"></ul>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+for(let row=0;row<8;row++){
+  for(let col=0;col<10;col++){
+    if((row-4)**2+(col-3)**2>19)continue;
+    const tile=document.createElement('div');
+    tile.className='hex';
+    tile.style.cssText='top:'+(24+row*57)+'px;left:'+(col*73+(row%2)*36)+'px;background:'+['#6a804e','#84945a','#4f764f','#9b8c59','#587b70'][(row*5+col+row*col)%5];
+    get('tiles').append(tile);
+  }
+}
+const names=['Свет','Привязка к убежищу','Следы отряда под старым каменным мостом','Защита от холода','Покров тумана','Травяной отвар','Чутьё следопыта','Обет молчания','Изнеможение','Резерв сил','Клеймо охотника','Сигнальный огонь','Пыльца древнего леса','Тёплая одежда','Насторожённость','Ночное зрение','Усталость','Дым вдали','Лекарственная повязка','Ветер в паруса'];
+const entries=names.map((name,i)=>({name,hours:i+1}));
+function render(){
+  entries.sort((a,b)=>a.hours-b.hours);
+  get('count').textContent='ещё '+(entries.length-1);
+  get('heading').textContent='Эффекты · '+entries.length;
+  get('effect-title').textContent=entries[0].name;
+  get('effect-list').replaceChildren(...entries.map(entry=>{
+    const li=document.createElement('li'),label=document.createElement('span'),time=document.createElement('small');
+    label.textContent=entry.name;time.textContent='через '+entry.hours+' ч';li.append(label,time);return li;
+  }));
+}
+function toggle(id,menu,open){get(menu).hidden=!open;get(id).setAttribute('aria-expanded',open);}
+get('effects').onclick=()=>{toggle('clock','clock-menu',false);toggle('effects','effect-menu',get('effect-menu').hidden);};
+get('clock').onclick=()=>{toggle('effects','effect-menu',false);toggle('clock','clock-menu',get('clock-menu').hidden);};
+get('clock-close').onclick=()=>toggle('clock','clock-menu',false);
+get('effects-close').onclick=()=>toggle('effects','effect-menu',false);
+get('effects-visible').onchange=e=>{get('effect-widget').hidden=!e.target.checked;toggle('effects','effect-menu',false);};
+get('new-effect').onclick=()=>{get('new-form').hidden=false;get('effect-name').focus();};
+get('cancel').onclick=()=>{get('new-form').hidden=true;};
+get('new-form').onsubmit=e=>{e.preventDefault();entries.push({name:get('effect-name').value,hours:Number(get('effect-duration').value)*Number(get('effect-unit').value)});e.target.reset();e.target.hidden=true;render();};
+render();
+</script>
+</html>
