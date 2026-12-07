@@ -6,6 +6,10 @@ In direct editing mode, wheel, touch movement, mouse drag and arrow-key navigati
 
 Navigation does not update React application state or rebuild forest, water, POI or terrain artwork. The wheel focal point uses the actual SVG bounds, including the centered position of small maps. Scale is clamped as before; wheel delta units are normalized. Import restores the live scale; JSON reads the latest scale, including queued input. PNG export clears navigation transforms and exports the complete original map at its original coordinates. Rotation continues to use the original artwork transform.
 
+The PNG includes a legend for the terrain, point markers and features drawn in the exported artwork. It uses the smaller output area of the right-side and bottom layouts, with the bottom layout winning a tie. The map keeps its original size in either layout.
+
+In a VTT room, players can download a PNG alongside their map JSON. The PNG covers the complete current player projection, including remembered terrain when it is visible in the room. The legend uses only that projection. Personal notes and movement previews are excluded from the PNG.
+
 `test/browser/navigation.smoke.mjs` loads a 400-hex forest, exercises actual wheel and mouse handlers, and checks unchanged SVG contents/dimensions, batching, focal point, panning, rotation, JSON and PNG export. It reports animation-frame and handler timings. With `NAV_BASELINE=dist-baseline` it compares the same interactions to the production version before this change. Frame timings are runner-specific and do not establish a device-independent frame rate.
 
 ## Large maps

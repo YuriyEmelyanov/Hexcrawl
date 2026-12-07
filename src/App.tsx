@@ -102,6 +102,8 @@ import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 import {forestFamily} from './rendering/forestStyle';
 import { MANUAL_BIOMES, manualBiome, type ManualBiomeId } from './rendering/manualBiomes';
+import {terrainNames} from './rendering/terrainNames';
+import { createMapPng, prepareRasterSnapshot, PngExportError, type PngExportFailure } from './rendering/mapPng';
 import { WATER_PALETTE } from './rendering/terrainStyle';
 import { validateKingdomLayers } from './modes/persistence';
 import { findKingdomOrigin, kingdomHexes, kingdomKeys, connectionPath, distance, type Kingdom, type GenerationMode } from './modes/kingdoms';
@@ -497,7 +499,6 @@ type ValidatedHexcrawlSaveData = HexcrawlSaveData & {
 
 const HEXCRAWL_SAVE_SCHEMA = 'hexcrawl-map';
 const HEXCRAWL_SAVE_VERSION = 10;
-const PNG_EXPORT_SCALE = 2;
 const EXPORT_FILE_PREFIX = 'hexcrawl-map';
 
 const SVG_EXPORT_STYLES = `
@@ -566,14 +567,8 @@ const SIZE_LABELS: Record<Language, Record<Region['sizeCategory'], string>> = {
   en: { tract: 'Tract', locality: 'Locality', small_region: 'Small region', region: 'Region', large_region: 'Large region', land: 'Land', vast_land: 'Vast land' }
 };
 
-const BIOME_LABELS_EN: Record<AutomaticBiomeId, string> = {
-  plain_deciduous_forest: 'Lowland deciduous forest', plain_mixed_forest: 'Lowland mixed forest', plain_coniferous_forest: 'Lowland coniferous forest', deciduous_forested_hills: 'Deciduous forested hills', mixed_forested_hills: 'Mixed forested hills', coniferous_forested_hills: 'Coniferous forested hills', open_hills: 'Open hills', coniferous_mountain_forest: 'Coniferous mountain forest', mixed_mountain_forest: 'Mixed mountain forest', deciduous_mountain_forest: 'Deciduous mountain forest', mountains: 'Mountains', open_plains: 'Open plains', swamp_forest: 'Swamp forest', swamp: 'Swamp', hilly_woodland: 'Hilly woodland', mountain_woodland: 'Mountain woodland', deciduous_woodland: 'Deciduous woodland', mixed_woodland: 'Mixed woodland', coniferous_woodland: 'Coniferous woodland', semi_desert: 'Semi-desert', dead_forest: 'Dead forest', dead_woodland: 'Dead woodland', dead_forested_hills: 'Dead forested hills', dead_mountain_forest: 'Dead mountain forest'
-};
-
 function getBiomeLabel(biomeId: BiomeId, language: Language): string {
-  const manual = manualBiome(biomeId);
-  if (manual) return manual[language];
-  return language === 'en' ? BIOME_LABELS_EN[biomeId as AutomaticBiomeId] : BIOMES[biomeId].label;
+  return terrainNames[biomeId][language];
 }
 
 function getPoiSvgHref(kind?: CentralPoiKind | PoiKind | WaterPoiKind, water = false): string {
@@ -586,30 +581,30 @@ function translateCoastNotice(message: string, language: Language): string {
 }
 
 const AUTOMATIC_BIOMES: Record<AutomaticBiomeId, Biome> = {
-  plain_deciduous_forest: { id: 'plain_deciduous_forest', label: 'Равнинный лиственный лес', color: '#7AAD43', primaryEmoji: '🌳', secondaryEmojis: [], wildWeight: 20, settledWeight: 11, heightLevel: 1 },
-  plain_mixed_forest: { id: 'plain_mixed_forest', label: 'Равнинный смешанный лес', color: '#4F8A3B', primaryEmoji: '🌳', secondaryEmojis: ['🌲'], wildWeight: 12, settledWeight: 5, heightLevel: 1 },
-  plain_coniferous_forest: { id: 'plain_coniferous_forest', label: 'Равнинный хвойный лес', color: '#2F7621', primaryEmoji: '🌲', secondaryEmojis: [], wildWeight: 6, settledWeight: 1, heightLevel: 1 },
-  deciduous_forested_hills: { id: 'deciduous_forested_hills', label: 'Лиственные лесистые холмы', color: '#8EBD52', primaryEmoji: '〰️', secondaryEmojis: ['🌳'], wildWeight: 7, settledWeight: 10, heightLevel: 2 },
-  mixed_forested_hills: { id: 'mixed_forested_hills', label: 'Смешанные лесистые холмы', color: '#74A33A', primaryEmoji: '〰️', secondaryEmojis: ['🌳', '🌲'], wildWeight: 5, settledWeight: 2, heightLevel: 2 },
-  coniferous_forested_hills: { id: 'coniferous_forested_hills', label: 'Хвойные лесистые холмы', color: '#488A21', primaryEmoji: '〰️', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 1, heightLevel: 2 },
-  open_hills: { id: 'open_hills', label: 'Открытые холмы', color: '#C3D263', primaryEmoji: '〰️', secondaryEmojis: [], wildWeight: 6, settledWeight: 9, heightLevel: 2 },
-  coniferous_mountain_forest: { id: 'coniferous_mountain_forest', label: 'Хвойный горный лес', color: '#667621', primaryEmoji: '⛰', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 0, heightLevel: 3 },
-  mixed_mountain_forest: { id: 'mixed_mountain_forest', label: 'Смешанный горный лес', color: '#74852B', primaryEmoji: '⛰', secondaryEmojis: ['🌳', '🌲'], wildWeight: 3, settledWeight: 0, heightLevel: 3 },
-  deciduous_mountain_forest: { id: 'deciduous_mountain_forest', label: 'Лиственный горный лес', color: '#879233', primaryEmoji: '⛰', secondaryEmojis: ['🌳'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
-  mountains: { id: 'mountains', label: 'Горы', color: '#B28000', primaryEmoji: '⛰', secondaryEmojis: [], wildWeight: 2, settledWeight: 0, heightLevel: 3 },
-  open_plains: { id: 'open_plains', label: 'Открытые равнины', color: '#C8EE8C', primaryEmoji: '🌱', secondaryEmojis: [], wildWeight: 14, settledWeight: 32, heightLevel: 1 },
-  swamp_forest: { id: 'swamp_forest', label: 'Заболоченный лес', color: '#ADDEA5', primaryEmoji: '💧', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 0, heightLevel: 1 },
-  swamp: { id: 'swamp', label: 'Болото', color: '#84CE94', primaryEmoji: '💧', secondaryEmojis: ['🌱'], wildWeight: 4, settledWeight: 0, heightLevel: 1 },
-  hilly_woodland: { id: 'hilly_woodland', label: 'Холмистое редколесье', color: '#D7F796', primaryEmoji: '〰️', secondaryEmojis: ['🌱', '🌳'], wildWeight: 2, settledWeight: 2, heightLevel: 2 },
-  mountain_woodland: { id: 'mountain_woodland', label: 'Горное редколесье', color: '#577621', primaryEmoji: '⛰', secondaryEmojis: ['🌱', '🌲'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
-  deciduous_woodland: { id: 'deciduous_woodland', label: 'Лиственное редколесье', color: '#879253', primaryEmoji: '🌱', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 19, heightLevel: 1 },
-  mixed_woodland: { id: 'mixed_woodland', label: 'Смешанное редколесье', color: '#4F9E45', primaryEmoji: '🌱', secondaryEmojis: ['🌳', '🌲'], wildWeight: 1, settledWeight: 7, heightLevel: 1 },
-  coniferous_woodland: { id: 'coniferous_woodland', label: 'Хвойное редколесье', color: '#488A40', primaryEmoji: '🌱', secondaryEmojis: ['🌲'], wildWeight: 1, settledWeight: 1, heightLevel: 1 },
-  semi_desert: { id: 'semi_desert', label: 'Полупустыня', color: '#E7F79C', primaryEmoji: '🪨', secondaryEmojis: ['🌱'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
-  dead_forest: { id: 'dead_forest', label: 'Мёртвый лес', color: '#8D8D8D', primaryEmoji: '🪾', secondaryEmojis: [], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
-  dead_woodland: { id: 'dead_woodland', label: 'Мёртвое редколесье', color: '#999999', primaryEmoji: '🌾', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
-  dead_forested_hills: { id: 'dead_forested_hills', label: 'Мёртвый лес на холмах', color: '#919191', primaryEmoji: '〰️', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 2 },
-  dead_mountain_forest: { id: 'dead_mountain_forest', label: 'Мёртвый горный лес', color: '#828282', primaryEmoji: '⛰', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 3 }
+  plain_deciduous_forest: { id: 'plain_deciduous_forest', label: terrainNames.plain_deciduous_forest.ru, color: '#7AAD43', primaryEmoji: '🌳', secondaryEmojis: [], wildWeight: 20, settledWeight: 11, heightLevel: 1 },
+  plain_mixed_forest: { id: 'plain_mixed_forest', label: terrainNames.plain_mixed_forest.ru, color: '#4F8A3B', primaryEmoji: '🌳', secondaryEmojis: ['🌲'], wildWeight: 12, settledWeight: 5, heightLevel: 1 },
+  plain_coniferous_forest: { id: 'plain_coniferous_forest', label: terrainNames.plain_coniferous_forest.ru, color: '#2F7621', primaryEmoji: '🌲', secondaryEmojis: [], wildWeight: 6, settledWeight: 1, heightLevel: 1 },
+  deciduous_forested_hills: { id: 'deciduous_forested_hills', label: terrainNames.deciduous_forested_hills.ru, color: '#8EBD52', primaryEmoji: '〰️', secondaryEmojis: ['🌳'], wildWeight: 7, settledWeight: 10, heightLevel: 2 },
+  mixed_forested_hills: { id: 'mixed_forested_hills', label: terrainNames.mixed_forested_hills.ru, color: '#74A33A', primaryEmoji: '〰️', secondaryEmojis: ['🌳', '🌲'], wildWeight: 5, settledWeight: 2, heightLevel: 2 },
+  coniferous_forested_hills: { id: 'coniferous_forested_hills', label: terrainNames.coniferous_forested_hills.ru, color: '#488A21', primaryEmoji: '〰️', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 1, heightLevel: 2 },
+  open_hills: { id: 'open_hills', label: terrainNames.open_hills.ru, color: '#C3D263', primaryEmoji: '〰️', secondaryEmojis: [], wildWeight: 6, settledWeight: 9, heightLevel: 2 },
+  coniferous_mountain_forest: { id: 'coniferous_mountain_forest', label: terrainNames.coniferous_mountain_forest.ru, color: '#667621', primaryEmoji: '⛰', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 0, heightLevel: 3 },
+  mixed_mountain_forest: { id: 'mixed_mountain_forest', label: terrainNames.mixed_mountain_forest.ru, color: '#74852B', primaryEmoji: '⛰', secondaryEmojis: ['🌳', '🌲'], wildWeight: 3, settledWeight: 0, heightLevel: 3 },
+  deciduous_mountain_forest: { id: 'deciduous_mountain_forest', label: terrainNames.deciduous_mountain_forest.ru, color: '#879233', primaryEmoji: '⛰', secondaryEmojis: ['🌳'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
+  mountains: { id: 'mountains', label: terrainNames.mountains.ru, color: '#B28000', primaryEmoji: '⛰', secondaryEmojis: [], wildWeight: 2, settledWeight: 0, heightLevel: 3 },
+  open_plains: { id: 'open_plains', label: terrainNames.open_plains.ru, color: '#C8EE8C', primaryEmoji: '🌱', secondaryEmojis: [], wildWeight: 14, settledWeight: 32, heightLevel: 1 },
+  swamp_forest: { id: 'swamp_forest', label: terrainNames.swamp_forest.ru, color: '#ADDEA5', primaryEmoji: '💧', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 0, heightLevel: 1 },
+  swamp: { id: 'swamp', label: terrainNames.swamp.ru, color: '#84CE94', primaryEmoji: '💧', secondaryEmojis: ['🌱'], wildWeight: 4, settledWeight: 0, heightLevel: 1 },
+  hilly_woodland: { id: 'hilly_woodland', label: terrainNames.hilly_woodland.ru, color: '#D7F796', primaryEmoji: '〰️', secondaryEmojis: ['🌱', '🌳'], wildWeight: 2, settledWeight: 2, heightLevel: 2 },
+  mountain_woodland: { id: 'mountain_woodland', label: terrainNames.mountain_woodland.ru, color: '#577621', primaryEmoji: '⛰', secondaryEmojis: ['🌱', '🌲'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
+  deciduous_woodland: { id: 'deciduous_woodland', label: terrainNames.deciduous_woodland.ru, color: '#879253', primaryEmoji: '🌱', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 19, heightLevel: 1 },
+  mixed_woodland: { id: 'mixed_woodland', label: terrainNames.mixed_woodland.ru, color: '#4F9E45', primaryEmoji: '🌱', secondaryEmojis: ['🌳', '🌲'], wildWeight: 1, settledWeight: 7, heightLevel: 1 },
+  coniferous_woodland: { id: 'coniferous_woodland', label: terrainNames.coniferous_woodland.ru, color: '#488A40', primaryEmoji: '🌱', secondaryEmojis: ['🌲'], wildWeight: 1, settledWeight: 1, heightLevel: 1 },
+  semi_desert: { id: 'semi_desert', label: terrainNames.semi_desert.ru, color: '#E7F79C', primaryEmoji: '🪨', secondaryEmojis: ['🌱'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
+  dead_forest: { id: 'dead_forest', label: terrainNames.dead_forest.ru, color: '#8D8D8D', primaryEmoji: '🪾', secondaryEmojis: [], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
+  dead_woodland: { id: 'dead_woodland', label: terrainNames.dead_woodland.ru, color: '#999999', primaryEmoji: '🌾', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
+  dead_forested_hills: { id: 'dead_forested_hills', label: terrainNames.dead_forested_hills.ru, color: '#919191', primaryEmoji: '〰️', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 2 },
+  dead_mountain_forest: { id: 'dead_mountain_forest', label: terrainNames.dead_mountain_forest.ru, color: '#828282', primaryEmoji: '⛰', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 3 }
 };
 const BIOMES: Record<BiomeId, Biome> = {
   ...AUTOMATIC_BIOMES,
@@ -2369,76 +2364,6 @@ function getTimestampForFilename(date = new Date()): string {
   return date.toISOString().replace(/[:.]/g, '-');
 }
 
-async function createExportSvgClone(svg: SVGSVGElement, includeScreenCandidates = false): Promise<SVGSVGElement> {
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  clone.querySelectorAll(includeScreenCandidates ? '[data-editor-only]:not([data-editor-only="candidate"])' : '[data-editor-only]')
-    .forEach(node => node.remove());
-  const viewBox = clone.viewBox.baseVal;
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', String(viewBox.width));
-  clone.setAttribute('height', String(viewBox.height));
-  clone.style.width = '';
-  clone.style.height = '';
-  clone.style.transform = '';
-  clone.style.willChange = '';
-
-  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-  style.textContent = SVG_EXPORT_STYLES;
-  clone.insertBefore(style, clone.firstChild);
-
-  const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  background.setAttribute('x', '0');
-  background.setAttribute('y', '0');
-  background.setAttribute('width', String(viewBox.width));
-  background.setAttribute('height', String(viewBox.height));
-  background.setAttribute('fill', '#0c1423');
-  clone.insertBefore(background, style.nextSibling);
-
-  shareExportEngravings(clone);
-  await inlineExportImageHrefs(clone);
-
-  return clone;
-}
-
-// The fine grid repeats full-size source PNGs thousands of times. Embed each
-// distinct engraving once and preserve its original position and transform.
-function shareExportEngravings(svg: SVGSVGElement): void {
-  const engravings = [...svg.querySelectorAll<SVGImageElement>('image.terrain-engraving')];
-  if (!engravings.length) return;
-  const namespace = 'http://www.w3.org/2000/svg';
-  const defs = document.createElementNS(namespace, 'defs');
-  svg.prepend(defs);
-  const references = new Map<string,string>();
-  for (const image of engravings) {
-    const href = image.getAttribute('href');
-    if (!href) continue;
-    let reference = references.get(href);
-    if (!reference) {
-      reference = `export-engraving-${references.size}`;
-      references.set(href,reference);
-      const source = document.createElementNS(namespace,'image');
-      source.setAttribute('id',reference);
-      source.setAttribute('href',href);
-      source.setAttribute('width','1');
-      source.setAttribute('height','1');
-      source.setAttribute('preserveAspectRatio','none');
-      defs.append(source);
-    }
-    const use = document.createElementNS(namespace,'use');
-    const x = image.getAttribute('x'), y = image.getAttribute('y');
-    const width = image.getAttribute('width'), height = image.getAttribute('height');
-    const placement = `translate(${x} ${y}) scale(${width} ${height})`;
-    const rotation = image.getAttribute('transform');
-    use.setAttribute('transform',rotation ? `${rotation} ${placement}` : placement);
-    use.setAttribute('href',`#${reference}`);
-    image.replaceWith(use);
-  }
-}
-
-type PngExportFailure = 'read-image' | 'load-image' | 'prepare-svg' | 'canvas' | 'create-png';
-class PngExportError extends Error {
-  constructor(readonly code: PngExportFailure, readonly asset?: string) { super(`PNG export: ${code}`); }
-}
 function pngExportErrorText(error: unknown, language: Language): string {
   const messages: Record<PngExportFailure, [string, string]> = {
     'read-image': ['Не удалось встроить изображение тайла в PNG-экспорт.', 'Could not embed a tile image in the PNG export.'],
@@ -2450,80 +2375,6 @@ function pngExportErrorText(error: unknown, language: Language): string {
   if (!(error instanceof PngExportError)) return UI_TEXT[language].pngExportError;
   const message = messages[error.code][language === 'ru' ? 0 : 1];
   return error.asset ? `${message} ${error.asset}. ${language === 'ru' ? 'Повторите выгрузку PNG.' : 'Retry the PNG export.'}` : message;
-}
-
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ''));
-    reader.onerror = () => reject(new PngExportError('read-image'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function inlineExportImageHrefs(svg: SVGSVGElement): Promise<void> {
-  const cache = new Map<string, Promise<string>>();
-  const images = Array.from(svg.querySelectorAll('image'));
-
-  await Promise.all(images.map(async (image) => {
-    const href = image.getAttribute('href') ?? image.getAttribute('xlink:href');
-    if (!href || href.startsWith('data:')) return;
-
-    const absoluteHref = new URL(href, window.location.href).toString();
-    let pendingDataUrl = cache.get(absoluteHref);
-    if (!pendingDataUrl) {
-      pendingDataUrl = fetch(absoluteHref).then(async (response) => {
-        if (!response.ok) throw new Error('Image request failed');
-        const blob = await response.blob();
-        if (href.startsWith('/terrain/engravings/')) {
-          const decoded = await createImageBitmap(blob);
-          decoded.close();
-        }
-        return blobToDataUrl(blob);
-      }).catch(() => {
-        throw new PngExportError('load-image',new URL(absoluteHref).pathname.split('/').pop());
-      });
-      cache.set(absoluteHref, pendingDataUrl);
-    }
-
-    const dataUrl = await pendingDataUrl;
-    image.setAttribute('href', dataUrl);
-    image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl);
-  }));
-}
-
-async function exportSvgToPng(svg: SVGSVGElement, filename: string, scale = PNG_EXPORT_SCALE): Promise<void> {
-  const clone = await createExportSvgClone(svg);
-  const viewBox = clone.viewBox.baseVal;
-  const svgText = new XMLSerializer().serializeToString(clone);
-  const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
-  const objectUrl = URL.createObjectURL(svgBlob);
-
-  try {
-    const image = new Image();
-    image.decoding = 'async';
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new PngExportError('prepare-svg'));
-      image.src = objectUrl;
-    });
-
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.ceil(viewBox.width * scale));
-    canvas.height = Math.max(1, Math.ceil(viewBox.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new PngExportError('canvas');
-    context.fillStyle = '#0c1423';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    const pngBlob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new PngExportError('create-png'))), 'image/png');
-    });
-    downloadBlob(pngBlob, filename);
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
 }
 
 function readTextFile(file: File): Promise<string> {
@@ -13870,7 +13721,12 @@ export function App() {
     finishNotesGroup();
     if (!mapSvgRef.current) return;
     try {
-      await exportSvgToPng(mapSvgRef.current, `${EXPORT_FILE_PREFIX}-${getTimestampForFilename()}.png`);
+      const png = await createMapPng(mapSvgRef.current, {
+        language,
+        styles: SVG_EXPORT_STYLES,
+        terrainLabel: id => terrainNames[id as BiomeId]?.[language] ?? id
+      });
+      downloadBlob(png, `${EXPORT_FILE_PREFIX}-${getTimestampForFilename()}.png`);
       trackGoal('export_png');
     } catch (error) {
       console.error('PNG export failed', error);
@@ -15260,7 +15116,7 @@ export function App() {
     const presentation = water ? undefined : crowsPoiPresentation(alias,kind);
     const typeLabel=presentation?.label ?? (waterKind?getWaterPoiLabel(waterKind,language):region?central?getCentralPoiLabel(region,language):getPoiLabelForHex(region,hex,language):t.poi);
     const label=finePoiLabel(typeLabel,named?.[language]);
-    return {label,image:getPoiSvgHref(presentation?.icon??kind,water)};
+    return {label,typeLabel,image:getPoiSvgHref(presentation?.icon??kind,water)};
   };
   const focusFine=()=>{const key=(automaticFineSceneRef.current??physicalGridRef.current)?.selectedCell;setTimeout(()=>{if(key)mapSvgRef.current?.querySelector<SVGGElement>(`[data-fine-key="${hexKey(key)}"]`)?.focus();},0);};
   const cancelFineDraft=(expected=fineDraft)=>{if(expected&&fineDraftRef.current!==expected)return false;fineDraftRef.current=null;setFineDraft(null);setFineExit(null);fineComposing.current=false;setEditError(null);focusFine();};
@@ -15546,6 +15402,7 @@ export function App() {
               return <g key={`${hex.kind}-${hex.key}`} data-editor-only={id ? undefined : 'candidate'}
                 onClick={event => mapHexClickRef.current(hex,event)}>
                 <polygon data-hex-key={hex.key} points={hexPoints(hex.x, hex.y, radius)} className={cls}
+                  data-legend-terrain={deepSea ? 'deep_sea' : id}
                   data-sea-depth={hex.kind === 'sea' && coastalGrowthEnabled ? deepSea ? 'deep' : 'coastal' : undefined}
                   data-growth-kind={hex.kind === 'candidate' ? marineCandidate ? 'marine' : 'land' : undefined}
                   style={art ? {fill:deepSea ? WATER_PALETTE.deepSea : art.color, stroke:'none'} : undefined}>
@@ -15740,7 +15597,7 @@ export function App() {
                 const icon = getPoiSvgHref(presentation?.icon ?? kind, !land);
                 const target = vttPoiVisibilityKey(owner, icon);
                 const visibility = vttObjectVisibility?.[target];
-                return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} pointerEvents="none"
+                return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} data-legend-label={title} pointerEvents="none"
                   data-vtt-poi-owner={vttPreview ? owner : undefined}
                   data-vtt-poi-target={vttPreview ? target : undefined}
                   data-vtt-object={visibility ? target : undefined} data-vtt-object-visibility={visibility}
@@ -15807,7 +15664,7 @@ export function App() {
     const viewport = mapViewportRef.current, svg = mapSvgRef.current, canvas = mapMotionCanvasRef.current;
     if (fineActive || !viewport || !svg || !canvas || !renderDetails || positionedHexes.hexes.length < 600) return;
     if (vttAsPlayer) return;
-    return installViewportRasterCache({ viewport, svg, canvas, scale: () => mapScaleRef.current, rotated: isMapRotated, originalHeight: positionedHexes.height, snapshot: source => createExportSvgClone(source, true), onNavigate: beginMapNavigation });
+    return installViewportRasterCache({ viewport, svg, canvas, scale: () => mapScaleRef.current, rotated: isMapRotated, originalHeight: positionedHexes.height, snapshot: source => prepareRasterSnapshot(source, SVG_EXPORT_STYLES), onNavigate: beginMapNavigation });
   }, [vttAsPlayer, fineActive, mapArtwork, renderDetails, positionedHexes, isMapRotated, engravingAttempts]);
 
   useEffect(() => {
