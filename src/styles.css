@@ -622,8 +622,17 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-effect-popover footer { display:flex; background:#142035; }
 .vtt-effect-popover .vtt-effect-resize {
   inline-size:2rem; block-size:1.75rem; padding:0; background:transparent;
-  border-color:transparent; color:#bfcee4; font-size:1rem;
+  border-color:transparent; color:#bfcee4;
   cursor:nesw-resize; touch-action:none;
+}
+.vtt-effect-resize::before {
+  content:"";
+  display:block;
+  inline-size:.75rem;
+  block-size:.75rem;
+  margin:auto;
+  background:repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 3px);
+  clip-path:polygon(0 0, 0 100%, 100% 100%);
 }
 .vtt-effect-popover .vtt-effect-resize:hover { background:#243653; }
 .vtt-effect-content { overflow:auto; overscroll-behavior:contain; touch-action:pan-y; }

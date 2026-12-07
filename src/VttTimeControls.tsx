@@ -174,7 +174,7 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
         </form>}
       </div>
       <footer><button ref={resizeHandle} type="button" className="vtt-effect-resize" title={labels.resize}
-        aria-label={labels.resize}>↙</button></footer>
+        aria-label={labels.resize}></button></footer>
     </section>}
   </div>;
 }
