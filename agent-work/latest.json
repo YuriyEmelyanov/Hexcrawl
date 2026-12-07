@@ -158,12 +158,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-07T13:38:31Z",
+      "checked_at": "2026-12-07T13:00:50Z",
       "is_enabled": true,
       "updated_at": "2026-12-07T12:22:05.298920+00:00"
     },
     "end": {
-      "checked_at": "2026-12-07T13:44:50Z",
+      "checked_at": "2026-12-07T13:45:46Z",
       "is_enabled": true,
       "updated_at": "2026-12-07T12:22:05.298920+00:00"
     },
@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-07T13:44:48Z",
+  "updated_at": "2026-12-07T13:45:46Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25165,7 +25165,7 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261207T120445Z-dispatch.json",
+  "latest_dispatch_result_ref": "agent-work/results/20261207T130020Z-dispatch.json",
   "latest_dispatch_started_at": "2026-12-07T12:04:45Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-085",
@@ -25240,5 +25240,18 @@
     "status": "awaiting_owner_acceptance",
     "evidence_ref": "agent-work/evidence/HX-BL-090/20261207T120556Z-programmer-HX-BL-090/private-stand.json"
   },
-  "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json"
+  "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
+  "latest_dispatch_completed_at": "2026-12-07T13:45:46Z",
+  "latest_dispatch_stop_reason": "next_programmer_stage_below_time_threshold",
+  "latest_dispatch_next": {
+    "task_id": "HX-BL-090",
+    "pr": 544,
+    "head_sha": "a7a938350e9e583c1458fd5b33362cd55a50d9da",
+    "role": "programmer",
+    "step": "В PR №544 исправить TIME-AC14: после отмены редактирования эффекта восстановить прежнюю позицию списка и видимость строки. Повторить мобильный сценарий, пройти независимую проверку, затем обновить общий приватный стенд.",
+    "handoff_ref": "agent-work/handoffs/20261207T133832Z-reviewer-HX-BL-090-programmer.json",
+    "checked_at": "2026-12-07T13:45:43Z",
+    "remaining_seconds": 877,
+    "min_remaining_seconds_exclusive": 1800
+  }
 }
