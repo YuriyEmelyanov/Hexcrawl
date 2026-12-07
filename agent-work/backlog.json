@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T07:14:01Z",
+  "updated_at": "2026-12-07T07:26:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7909,21 +7909,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T07:14:01Z",
+      "updated_at": "2026-12-07T07:26:50Z",
       "requirements": [
         "Создание и ручной перенос карточки, права редактирования, восстановление карточек и назначений в той же кампании."
       ],
       "acceptance_outline": [
         "После переподключения карта, карточки и назначения сохраняются, игрок редактирует свой лист."
       ],
-      "next_role": "programmer",
-      "next_step": "Реализовать согласованный начальный срез F1: мастер создаёт и редактирует карточки VTT, выгружает выбранные карточки и загружает их одним пакетом. Проверить на реальной карте. Подключение аккаунта, права игроков и перенос назначений между средами ждут CARD-Q04.",
+      "next_role": "reviewer",
+      "next_step": "После успешных обязательных проверок независимо проверить мастерские карточки и обычный перенос выбранных карточек на точном SHA PR №545. Назначения, вход и приватный резерв остаются в очереди по CARD-Q04.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T071253Z-business_analyst-HX-BL-085.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T071253Z-business_analyst-HX-BL-085-programmer.json",
-      "execution_state": "approved_master_slice_ready",
+      "last_result_ref": "agent-work/results/20261207T071454Z-programmer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T071454Z-programmer-HX-BL-085-reviewer.json",
+      "execution_state": "awaiting_required_checks_before_review",
       "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-D2.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003.json",
@@ -7934,13 +7934,22 @@
       ],
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
       "ui_preview_owner": "business_analyst",
-      "next_stage_readiness": "ready",
+      "next_stage_readiness": "waiting_required_github_checks",
       "implementation_scope": "Мастерские карточки и перенос выбранных карточек.",
       "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.md",
       "final_spec_version": "F1",
       "interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-002-resolved.json",
       "ui_preview_version": "D3",
-      "ui_preview_pending": false
+      "ui_preview_pending": false,
+      "pr": 545,
+      "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/545",
+      "branch": "codex/hx085-vtt-hero-cards",
+      "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
+      "head_tree_sha": "da77b70d265d81243956f148f6801354d84cf0c7",
+      "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+      "review_status": "pending",
+      "workflow_run_id": 47771428307,
+      "verification_ref": "agent-work/evidence/HX-BL-085/20261207T071454Z-programmer-HX-BL-085/verification.json"
     },
     {
       "task_id": "HX-BL-086",
