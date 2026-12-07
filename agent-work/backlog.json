@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T11:28:00Z",
+  "updated_at": "2026-12-07T11:36:33Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8172,28 +8172,28 @@
         18
       ],
       "depends_on": [],
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T11:13:20Z",
+      "updated_at": "2026-12-07T11:36:33Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "reviewer",
-      "next_step": "После успешного GitHub Check независимо проверить TIME-AC07–AC10 на точном SHA PR №544, включая список 20, город/дорогу не затрагивать, затем передать обновление общего приватного стенда.",
+      "next_role": "programmer",
+      "next_step": "Обновить общий приватный стенд точным проверенным коммитом PR №544 7eee249e1. Подтвердить версию и доступ владельца, затем передать прямую ссылку и сценарий личной приёмки.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T110524Z-programmer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T110524Z-programmer-HX-BL-090-reviewer.json",
-      "execution_state": "awaiting_f11_review",
+      "last_result_ref": "agent-work/results/20261207T112840Z-reviewer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T112840Z-reviewer-HX-BL-090-programmer.json",
+      "execution_state": "ready_private_stand_refresh_after_widget_feedback",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8203,20 +8203,20 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX090-PR544-widget-corrections.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.1.md",
       "final_spec_version": "F1.1",
-      "next_stage_readiness": "waiting_required_ci",
+      "next_stage_readiness": "ready",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
       "head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-      "review_status": "pending_f11",
+      "review_status": "accepted_f11_exact",
       "reviewed_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
       "review_findings": [],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/score-assessment.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/score-assessment.json",
       "resolved_review_findings": [
         "TIME-AC01-calendar-day-input-drift"
       ],
-      "verification_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/verification.json",
+      "verification_ref": "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/verification.json",
       "workflow_run_id": 47807731601,
       "private_stand_status": "owner_changes_requested",
       "private_acceptance_site": {
@@ -8260,7 +8260,9 @@
       "owner_acceptance_status": "changes_requested",
       "ui_preview_pending": false,
       "head_tree_sha": "321003151908232d78f37f2836c5aa54da6e5695",
-      "ui_implementation_evidence_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/effects-master-list-mobile.jpg"
+      "ui_implementation_evidence_ref": "agent-work/evidence/HX-BL-090/20261207T110524Z-programmer-HX-BL-090/effects-master-list-mobile.jpg",
+      "reviewed_head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+      "private_acceptance_needed": true
     },
     {
       "task_id": "HX-BL-091",
