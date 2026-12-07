@@ -2,7 +2,7 @@ import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, 
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {travelStepMs} from './room-playback.mjs';
-import {advanceVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
+import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {expireVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
 
@@ -60,6 +60,10 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
 // master credential or a rotating invitation as a client storage key.
 export async function withNotesRoomId(room, digestMap) {
   return room.notesRoomId ? room : {...room, notesRoomId: await digestMap(['vtt-notes', room.masterKey])};
+}
+
+export function initialiseRoomWidgets(room) {
+  return {...room, calendar:initialVttCalendar(), weather:{enabled:true, current:rollVttWeather(), format:'icon'}};
 }
 
 export function canOpenRoom({cells, state}) {
@@ -657,11 +661,11 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     return {...room, playerPath, retiredPlayerKeys, state: {...room.state, revision: room.state.revision + 1}};
   }
   if (action.kind === 'set-calendar' || action.kind === 'advance-calendar') {
-    if (!master || !room.state.position || action.revision !== room.state.revision) return null;
+    if (!master || (!room.state.position && !room.calendar) || action.revision !== room.state.revision) return null;
     let calendar = action.kind === 'advance-calendar'
       ? advanceVttCalendar(room.calendar, action.amount, action.unit) : readVttCalendar(action.calendar);
     if (!calendar) return null;
-    if (calendar.mode === 'off' && room.calendar && room.calendar.mode !== 'off') {
+    if (calendar.mode === 'off' && room.state.position && room.calendar && room.calendar.mode !== 'off') {
       calendar = {...room.calendar, parts:[], hidden:undefined};
     } else if (calendar.mode === 'date' && room.calendar?.mode === 'date-time') {
       calendar = {...calendar, keptTime:room.calendar.time, parts:calendar.parts?.filter(part => part !== 'time')};

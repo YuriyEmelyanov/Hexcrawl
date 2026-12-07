@@ -608,7 +608,8 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-effect-list li:last-child { border-bottom:0; }
 .vtt-effect-row { align-items:baseline; }
 .vtt-effect-row span { min-inline-size:0; overflow-wrap:anywhere; }
-.vtt-effect-row small { flex-shrink:0; color:#bfcee4; }
+.vtt-effect-row small { flex-shrink:0; color:#bfcee4; text-align:end; }
+.vtt-effect-row [data-vtt-effect-remaining] { display:block; }
 .vtt-map-widgets { position:absolute; top:max(4.1rem, calc(env(safe-area-inset-top) + 3.35rem)); right:max(1rem, env(safe-area-inset-right)); z-index:11; display:grid; justify-items:end; gap:.35rem; pointer-events:none; }
 .vtt-room-card > .vtt-map-widgets { top:max(1rem, env(safe-area-inset-top)); }
 .vtt-map-widgets .vtt-calendar-control { pointer-events:auto; }

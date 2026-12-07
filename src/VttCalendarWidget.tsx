@@ -1,6 +1,6 @@
 import {useEffect, useId, useRef, useState} from 'react';
-import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, VTT_CALENDAR_LABELS,
-  type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft} from './vttCalendar';
+import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, visibleVttCalendarParts, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES,
+  type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
 
 import {VttAdvanceTime, type SendTimeCommand} from './VttTimeControls';
 
@@ -65,9 +65,9 @@ function CalendarWheel({label, value, entry, error, disabled, step, change}: {
   </div>;
 }
 
-export function VttCalendarWidget({calendar, display, revision, language, disabled, save, advance}: {
+export function VttCalendarWidget({calendar, display, revision, language, disabled, positioned, save, advance}: {
   calendar?: VttCalendar; display?: VttCalendarDisplay; language: 'ru' | 'en'; disabled: boolean;
-  revision?:number; advance?: SendTimeCommand; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
+  revision?:number; positioned:boolean; advance?: SendTimeCommand; save?: (calendar: VttCalendar, revision?: number) => Promise<boolean | undefined>;
 }) {
   const [editor, setEditor] = useState<{part:'date' | 'year' | 'hour'; draft:VttCalendarDraft;
     entries:Partial<Record<Field,string>>; revision?:number}>();
@@ -91,6 +91,17 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
     setEditor({part, draft:part === 'hour' ? {...next, mode:'date-time'} : next,
       entries:{}, revision:editor?.revision ?? revision});
   };
+  const changeMode = async (mode: VttCalendarMode) => {
+    const next = calendarFromDraft({...vttCalendarDraft(calendar), mode}).calendar;
+    if (!next || !save) return;
+    if (next.mode === 'off' || !calendar || calendar.mode === 'off' || !visibleVttCalendarParts(calendar).length) {
+      await save(next, revision);
+      return;
+    }
+    const parts = visibleVttCalendarParts(calendar);
+    if (mode === 'date-time' && calendar.mode === 'date' && !parts.includes('time')) parts.push('time');
+    await save({...next, parts}, revision);
+  };
   if (!compact && !save) return null;
   if (!save) return <div className="vtt-calendar-widget" data-vtt-calendar role="status">
     {compact?.date && <span>{compact?.date}</span>}{compact?.year && <span>{compact?.year}</span>}
@@ -111,6 +122,14 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
       </button>}
     </div>
     {advanceOpen && advance && <div className="vtt-widget-popover vtt-time-menu">
+      <label>{ru ? 'Режим календаря' : 'Calendar mode'}
+        <select value={positioned && !compact ? 'off' : calendar?.mode ?? 'off'} disabled={disabled}
+          onChange={event => void changeMode(event.currentTarget.value as VttCalendarMode)}>
+          {VTT_CALENDAR_MODES.map(mode => <option key={mode} value={mode}>
+            {mode === 'off' && positioned ? (ru ? 'Скрыть дату и время' : 'Hide date and time') : labels[mode]}
+          </option>)}
+        </select>
+      </label>
       {!compact?.time && <button type="button" className="secondary"
         onClick={() => open('hour')}>{ru ? 'Установить время' : 'Set time'}</button>}
       {calendar && calendar.mode !== 'off' && <VttAdvanceTime calendar={calendar} language={language} disabled={disabled} send={advance}/>}

@@ -1,4 +1,4 @@
-import {advanceVttCalendar, VTT_TIME_UNITS, vttCalendarMinute, type VttCalendar, type VttTimeUnit} from './vttCalendar.ts';
+import {advanceVttCalendar, VTT_TIME_UNITS, vttCalendarMinute, vttDurationMinutes, type VttCalendar, type VttTimeUnit} from './vttCalendar.ts';
 
 export type PublicVttEffect = {id: string; name: string; expired: boolean};
 export type VttTimedEffect = PublicVttEffect & {
@@ -35,6 +35,22 @@ export function expireVttEffects(effects: VttTimedEffect[], calendar: VttCalenda
   return effects.map(effect => effect.expired || effect.endsAt > now ? effect : {...effect, expired:true});
 }
 
+export function editVttEffect(effect: VttTimedEffect, calendar: VttCalendar | undefined, name: unknown,
+  amount: unknown, unit: unknown): VttTimedEffect | undefined {
+  if (!validName(name)) return;
+  if (amount === effect.amount && unit === effect.unit) return {...effect, name:name.trim()};
+  if (unit !== 'hours' && unit !== 'days' || calendar?.mode === 'date' && unit !== 'days') return;
+  const duration = vttDurationMinutes(amount, unit);
+  if (duration === undefined || duration > maxMinute - minMinute) return;
+  const changed: VttTimedEffect = {...effect, name:name.trim(), amount:amount as number, unit};
+  if (effect.expired) return changed;
+  const startedAt = effect.endsAt - vttDurationMinutes(effect.amount, effect.unit)!;
+  const endsAt = startedAt + duration;
+  if (!Number.isSafeInteger(endsAt) || endsAt < minMinute || endsAt > maxMinute) return;
+  const now = vttCalendarMinute(calendar);
+  return {...changed, endsAt, expired:now !== undefined && endsAt <= now};
+}
+
 export function updateVttEffect(effects: VttTimedEffect[], calendar: VttCalendar | undefined, action: {
   operation?: string; id?: string; name?: unknown; amount?: unknown; unit?: unknown; shared?: unknown;
 }): VttTimedEffect[] | undefined {
@@ -50,6 +66,10 @@ export function updateVttEffect(effects: VttTimedEffect[], calendar: VttCalendar
   let next: VttTimedEffect;
   if (action.operation === 'share' && typeof action.shared === 'boolean') {
     next = {...effect, shared:action.shared};
+  } else if (action.operation === 'edit') {
+    const edited = editVttEffect(effect, calendar, action.name, action.amount, action.unit);
+    if (!edited) return;
+    next = edited;
   } else if (action.operation === 'restart' && effect.expired) {
     const endsAt = vttCalendarMinute(advanceVttCalendar(calendar, effect.amount, effect.unit));
     if (endsAt === undefined) return;

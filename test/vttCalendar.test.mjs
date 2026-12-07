@@ -201,3 +201,38 @@ test('date-only mode keeps the previous clock for daily advances and re-enabling
   assert.equal(restored.calendar.time, clock.time);
   assert.equal(restored.calendar.date.day, 18);
 });
+
+test('editing an effect keeps its identity, starting point, sharing and completed status', async () => {
+  const time = {...clock, time:'12:00'};
+  const placed = await action(makeRoom(), {kind:'place-party', position, calendar:time});
+  const add = {kind:'set-time-effect', operation:'add', name:'Light', amount:2, unit:'hours'};
+  const room = await action(placed, add);
+  const [effect] = room.timedEffects;
+  const shared = await action(room, {kind:'set-time-effect', operation:'share', id:effect.id, shared:true});
+  const ticked = await action(shared, {kind:'advance-calendar', amount:15, unit:'minutes'});
+  const edit = {kind:'set-time-effect', operation:'edit', id:effect.id, name:'Lantern', amount:3, unit:'hours'};
+  assert.equal(await action(ticked, edit, false), null);
+  assert.equal(await action(ticked, {...edit, revision:shared.state.revision}), null);
+  assert.equal(await action(ticked, {...edit, amount:0}), null);
+  const edited = await action(ticked, edit);
+  assert.deepEqual(edited.timedEffects[0], {
+    ...effect, name:'Lantern', amount:3, endsAt:effect.endsAt + 60, shared:true
+  });
+  assert.deepEqual(roomView(edited, false).timedEffects, [{id:effect.id, name:'Lantern', expired:false}]);
+  const later = await action(edited, {kind:'advance-calendar', amount:1, unit:'hours'});
+  const expired = await action(later, {...edit, amount:1});
+  assert.equal(expired.timedEffects[0].expired, true);
+  const deadline = expired.timedEffects[0].endsAt;
+  const archived = await action(expired, {...edit, amount:2, unit:'days'});
+  assert.equal(archived.timedEffects[0].endsAt, deadline);
+  assert.equal(archived.timedEffects[0].expired, true);
+  const resumed = restoreRoom(serialiseRoom(archived), poiPaths);
+  const restarted = await action(resumed, {kind:'set-time-effect', operation:'restart', id:effect.id});
+  assert.equal(restarted.timedEffects[0].endsAt, deadline + 15 + 2 * 1440);
+  assert.equal(restarted.timedEffects[0].expired, false);
+  const legacy = await action(placed, {...add, amount:45, unit:'minutes'});
+  const [old] = legacy.timedEffects;
+  const renamed = await action(legacy, {...edit, id:old.id, amount:45, unit:'minutes'});
+  assert.deepEqual(renamed.timedEffects[0], {...old, name:'Lantern'});
+  assert.equal(await action(legacy, {...edit, id:old.id, amount:46, unit:'minutes'}), null);
+});

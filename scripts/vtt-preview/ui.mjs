@@ -1,4 +1,4 @@
-import {calendarFromDraft, canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
+import {canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
@@ -34,8 +34,6 @@ const relocate = get('relocate');
 const relocationPanel = get('relocation');
 const confirmRelocation = get('confirm-relocation');
 let relocation;
-let calendarDraft;
-const startCalendar = get('start-calendar');
 const calendarSummary = get('calendar-summary');
 const publicEffects = get('public-effects');
 const effectSummary = publicEffects.querySelector('summary');
@@ -54,12 +52,6 @@ for (const input of calendarParts) input.addEventListener('change', () => {
   const calendar = toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart);
   if (calendar) void action('set-calendar', {calendar});
 });
-const calendarError = get('calendar-error');
-const calendarFields = [...startCalendar.querySelectorAll('[data-vtt-calendar-field]')];
-calendarFields.find(field => field.dataset.vttCalendarField === 'time').replaceChildren(
-  ...VTT_HOURS.map(hour => new Option(hour.label, hour.value)));
-
-const calendarModes = [...startCalendar.querySelectorAll('input[type=radio]')];
 const calendarLabels = VTT_CALENDAR_LABELS.ru;
 const join = get('join');
 const rotateLink = get('rotate-link');
@@ -434,7 +426,7 @@ function draw(next) {
     row.append(details);
     return row;
   }));
-  widgetSettings.hidden = !master || !next.position;
+  widgetSettings.hidden = !master;
   const visibleParts = visibleVttCalendarParts(calendar);
   for (const input of calendarParts) input.checked = visibleParts.includes(input.dataset.calendarPart);
   const weatherId = master ? next.weather?.current : next.weather;
@@ -477,7 +469,7 @@ function draw(next) {
     confirmRelocation.textContent = next.position ? 'Перенести сюда' : 'Начать здесь';
     relocate.setAttribute('aria-pressed', String(relocation !== undefined));
     relocationPanel.hidden = relocation === undefined;
-    drawCalendarDraft(next);
+    confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision;
     get('cancel-relocation').textContent = next.position ? 'Отмена' : calendarLabels.defer;
     get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
       : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
@@ -764,36 +756,7 @@ async function action(kind, details = {}) {
   }
 }
 
-function drawCalendarDraft(next) {
-  startCalendar.hidden = next.position !== null || relocation === undefined || !calendarDraft;
-  const pending = startCalendar.hidden ? undefined : calendarFromDraft(calendarDraft);
-  confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision ||
-    (!startCalendar.hidden && !pending?.calendar);
-  if (startCalendar.hidden) return;
-  get('calendar-date').hidden = calendarDraft.mode === 'off';
-  get('calendar-time').hidden = calendarDraft.mode !== 'date-time';
-  for (const field of calendarFields) {
-    const invalid = pending.error === (field.type === 'time' ? 'invalidTime' : 'invalidDate');
-    field.setAttribute('aria-invalid', String(invalid));
-    if (invalid) field.setAttribute('aria-describedby', calendarError.id);
-    else field.removeAttribute('aria-describedby');
-  }
-  calendarError.textContent = pending.error ? calendarLabels[pending.error] : '';
-  calendarError.hidden = !pending.error;
-}
-
-startCalendar.addEventListener('input', () => {
-  if (!view || !calendarDraft) return;
-  calendarDraft = {mode:calendarModes.find(control => control.checked)?.value ?? 'date-time',
-    ...Object.fromEntries(calendarFields.map(field => [field.dataset.vttCalendarField, field.value]))};
-  drawCalendarDraft(view);
-});
-
 relocate.addEventListener('click', () => {
-  if (view?.position === null && !calendarDraft) {
-    calendarDraft = randomVttCalendarDraft();
-    for (const field of calendarFields) field.value = calendarDraft[field.dataset.vttCalendarField];
-  }
   relocation = relocation === undefined ? null : undefined;
   movement.setAttribute('aria-pressed', 'false');
   if (view) draw(view);
@@ -803,9 +766,8 @@ get('cancel-relocation').addEventListener('click', () => {
   if (view) draw(view);
 });
 confirmRelocation.addEventListener('click', async () => {
-  const calendar = view?.position === null && calendarDraft ? calendarFromDraft(calendarDraft).calendar : undefined;
-  if (!pendingActions && relocation && relocation.revision === view?.revision && (view.position || calendar) &&
-      await action(view.position ? 'relocate-party' : 'place-party', {...relocation, ...(calendar && {calendar})})) {
+  if (!pendingActions && relocation && relocation.revision === view?.revision &&
+      await action(view.position ? 'relocate-party' : 'place-party', relocation)) {
     relocation = undefined;
     if (view) draw(view);
   }
