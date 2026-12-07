@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T14:05:29Z",
+  "updated_at": "2026-12-07T14:09:41Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7921,21 +7921,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T13:35:53Z",
+      "updated_at": "2026-12-07T14:09:41Z",
       "requirements": [
         "Создание и ручной перенос карточки, права редактирования, восстановление карточек и назначений в той же кампании."
       ],
       "acceptance_outline": [
         "После переподключения карта, карточки и назначения сохраняются, игрок редактирует свой лист."
       ],
-      "next_role": "reviewer",
-      "next_step": "После успешного GitHub Check независимо повторить HX085-REV04 на точном SHA PR №545. После приёмки передать реализацию CARD-R07 для полного резерва потерянной комнаты.",
+      "next_role": "programmer",
+      "next_step": "Реализовать CARD-R07 и CARD-AC04 в PR №545: полный приватный резерв переносит карту, карточки и назначения; при восстановлении потерянной комнаты личные ссылки выдаются заново, несовместимый резерв отклоняется атомарно.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T132652Z-programmer-HX-BL-085.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T132652Z-programmer-HX-BL-085-reviewer.json",
-      "execution_state": "awaiting_conflict_refresh_recheck",
+      "last_result_ref": "agent-work/results/20261207T140602Z-reviewer-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T140602Z-reviewer-HX-BL-085-programmer.json",
+      "execution_state": "ready_missing_room_master_backup",
       "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-D2.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003-resolved.json",
@@ -7944,7 +7944,7 @@
       "open_question_ids": [],
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-q04.json",
       "ui_preview_owner": "programmer",
-      "next_stage_readiness": "waiting_required_ci",
+      "next_stage_readiness": "ready",
       "implementation_scope": "Назначения мастером, персональная ссылка, редактирование назначенных карточек, кэш браузера и JSON доступа в живой комнате. Полный резерв потерянной комнаты — дальнейший срез.",
       "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.1.md",
       "final_spec_version": "F1.1",
@@ -7957,7 +7957,7 @@
       "head_sha": "064a9805de2efc79c033a08b65b7ed26024e9739",
       "head_tree_sha": "5e38469b1d1d209f20dbb2f0eb810c11de33f00c",
       "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
-      "review_status": "conflict_refresh_fix_pending_review",
+      "review_status": "live_access_accepted",
       "workflow_run_id": 47831495518,
       "verification_ref": "agent-work/evidence/HX-BL-085/20261207T132652Z-programmer-HX-BL-085/verification.json",
       "master_slice_review_status": "accepted_scoped",
@@ -7967,25 +7967,9 @@
       "interview_completed": true,
       "live_access_verification_ref": "agent-work/evidence/HX-BL-085/20261207T101040Z-programmer-HX-BL-085/verification.json",
       "ui_implementation_evidence_ref": "agent-work/evidence/HX-BL-085/20261207T101040Z-programmer-HX-BL-085/assigned-heroes-mobile.jpg",
-      "live_access_reviewed_sha": "4f68cdf7f932c5553698b18a5ebc6faf9d40fd65",
-      "live_access_review_ref": "agent-work/evidence/HX-BL-085/20261207T130317Z-reviewer-HX-BL-085/verification.json",
-      "review_findings": [
-        {
-          "id": "HX085-REV04",
-          "severity": "P2",
-          "status": "fixed_pending_review",
-          "file": "scripts/vtt-preview/hero-player-ui.mjs",
-          "line": 191,
-          "summary": "После ответа 409 на сохранение из старой формы задержанный GET восстановления может очистить уже принятый новый персональный доступ и его кэш.",
-          "steps": [
-            "Отправить сохранение карточки с прежним персональным доступом и получить 409.",
-            "Задержать GET, который следует за отказом.",
-            "В той же вкладке применить новый персональный доступ и дождаться карточек.",
-            "Вернуть ответ unauthorized старого GET. Проекция ошибочно удаляет новый доступ."
-          ],
-          "expected": "Устаревший ответ GET игнорируется по форме поколения и токену. Действующий новый доступ и его кеш сохраняются."
-        }
-      ],
+      "live_access_reviewed_sha": "064a9805de2efc79c033a08b65b7ed26024e9739",
+      "live_access_review_ref": "agent-work/evidence/HX-BL-085/20261207T140602Z-reviewer-HX-BL-085/verification.json",
+      "review_findings": [],
       "check_status": "success"
     },
     {
