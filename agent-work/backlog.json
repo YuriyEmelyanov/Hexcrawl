@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T09:49:40.959Z",
+  "updated_at": "2026-12-07T10:04:06Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8161,21 +8161,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T07:12:20Z",
+      "updated_at": "2026-12-07T10:04:06Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "programmer",
-      "next_step": "После личной приёмки PR №542 и освобождения общего приватного стенда выложить независимо проверенный коммит PR №544. Перед публичным выпуском подтвердить актуальную базу и получить отдельное разрешение владельца.",
+      "next_role": "owner",
+      "next_step": "Личная приёмка игрового времени PR №544 на общем приватном стенде v41. Перед публичным выпуском сверить актуальную базу и отдельное разрешение.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T070420Z-reviewer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T070420Z-reviewer-HX-BL-090-programmer.json",
-      "execution_state": "awaiting_shared_private_stand",
+      "last_result_ref": "agent-work/results/20261207T100201Z-programmer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T100201Z-programmer-HX-BL-090-owner.json",
+      "execution_state": "awaiting_owner_private_acceptance",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8185,7 +8185,7 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
       "final_spec_version": "F1",
-      "next_stage_readiness": "waiting_pr542_owner_acceptance",
+      "next_stage_readiness": "awaiting_owner_acceptance",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
@@ -8200,7 +8200,45 @@
       ],
       "verification_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json",
       "workflow_run_id": 47704355592,
-      "private_stand_status": "queued_behind_pr542"
+      "private_stand_status": "ready_for_owner",
+      "private_acceptance_site": {
+        "pr": 544,
+        "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+        "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+        "tree_sha": "099ecc7cb9f3adb49b3f5b415a7069722c5bed5b",
+        "verified_at": "2026-12-07T10:04:05Z",
+        "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "site_version": 41,
+        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_27db8919b8b08191b59516503b242abd",
+        "deployment_id": "appgdep_6b16847954308191969322173da7d04f",
+        "source_commit_sha": "6870e5b9da44cfc2d41ab1075e843e1b21c24b71",
+        "deployment_status": "succeeded",
+        "access": "owner-only",
+        "predecessor": {
+          "pr": 542,
+          "version": 40,
+          "release_ref": "agent-work/results/20261207-reviewer-HX063-PR542-release.json"
+        },
+        "hosting_only_differences": [
+          ".openai/hosting.json",
+          "drizzle/0004_vtt_chat.sql",
+          "drizzle/meta/_journal.json"
+        ],
+        "verification": {
+          "exact_code_tree": true,
+          "typescript": "passed",
+          "engraving_catalog": "passed",
+          "sites_build": "passed",
+          "github_required_run": 47704355592,
+          "independent_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json"
+        },
+        "scenario": [
+          "В VTT задайте 31 января, 23:30, и добавьте эффект «Свет» на 45 минут.",
+          "Скройте календарь и прибавьте 1 час. После возврата календаря должно быть 1 февраля, 00:30, а эффект должен истечь.",
+          "Переведите время назад. Эффект должен остаться истёкшим."
+        ],
+        "publication_authorized": false
+      }
     },
     {
       "task_id": "HX-BL-091",
