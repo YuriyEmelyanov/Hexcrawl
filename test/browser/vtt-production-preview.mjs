@@ -135,9 +135,32 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await master.screenshot({path:join(evidenceDir,'effects-master-form-mobile.jpg'),quality:85});
     await effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click();
     assert.equal(await effectPopover.locator('li').count(),20);
-    await effectPopover.locator('ul').evaluate(list => {list.scrollTop = list.scrollHeight;});
-    assert.ok(await effectPopover.locator('ul').evaluate(list => list.scrollTop > 0));
-    await effectPopover.locator('ul').evaluate(list => {list.scrollTop = 0;});
+    const editEffect = row => row.getByRole('button', {name:/^(Редактировать|Edit)$/}).click();
+    const effectName = () => effectPopover.getByRole('textbox', {name:/^(Название|Name)$/});
+    const longEffect = effectPopover.locator('li').filter({hasText:'Длинное название эффекта'});
+    const scrollList = effectPopover.locator('ul');
+    await scrollList.evaluate(list => {list.scrollTop = list.scrollHeight;});
+    await longEffect.getByRole('button', {name:/^(Редактировать|Edit)$/}).scrollIntoViewIfNeeded();
+    const beforeCancel = await scrollList.evaluate(list => list.scrollTop);
+    assert.ok(beforeCancel > 0);
+    for (const cancel of [
+      () => effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click(),
+      () => effectName().press('Escape')
+    ]) {
+      await editEffect(longEffect);
+      await effectName().fill('Правка с отменой');
+      await cancel();
+      await scrollList.waitFor();
+      assert.equal(await scrollList.evaluate(list => list.scrollTop), beforeCancel);
+      assert.ok(await longEffect.evaluate(row => {
+        const visible = row.closest('ul').getBoundingClientRect();
+        const bounds = row.getBoundingClientRect();
+        return bounds.top < visible.bottom && bounds.bottom > visible.top;
+      }));
+      assert.equal(await effectPopover.getByText('Правка с отменой', {exact:true}).count(), 0);
+    }
+    await master.screenshot({path:join(evidenceDir,'effects-scroll-after-cancel-mobile.jpg'),quality:85});
+    await scrollList.evaluate(list => {list.scrollTop = 0;});
     await master.screenshot({path:join(evidenceDir,'effects-master-list-mobile.jpg'),quality:85});
     const light = effectPopover.locator('li').filter({hasText:'Свет группы'});
     await post('set-time-effect', () => light.getByRole('checkbox').click());
@@ -184,33 +207,9 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await post('set-time-effect', () => light.getByRole('checkbox').click());
     await playerEffects.waitFor({state:'hidden'});
 
-    const editEffect = row => row.getByRole('button', {name:/^(Редактировать|Edit)$/}).click();
-    const effectName = () => effectPopover.getByRole('textbox', {name:/^(Название|Name)$/});
     const effectDuration = () => effectPopover.getByRole('spinbutton', {name:/^(Длительность|Duration)$/});
     const effectUnit = () => effectPopover.getByRole('combobox', {name:/^(Единица времени|Time unit)$/});
     const saveEffect = () => post('set-time-effect', () => effectPopover.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
-    const longEffect = effectPopover.locator('li').filter({hasText:'Длинное название эффекта'});
-    const scrollList = effectPopover.locator('ul');
-    await scrollList.evaluate(list => {list.scrollTop = list.scrollHeight;});
-    const beforeCancel = await scrollList.evaluate(list => list.scrollTop);
-    assert.ok(beforeCancel > 0);
-    for (const cancel of [
-      () => effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click(),
-      () => effectName().press('Escape')
-    ]) {
-      await editEffect(longEffect);
-      await effectName().fill('Правка с отменой');
-      await cancel();
-      await scrollList.waitFor();
-      assert.equal(await scrollList.evaluate(list => list.scrollTop), beforeCancel);
-      assert.ok(await longEffect.evaluate(row => {
-        const visible = row.closest('ul').getBoundingClientRect();
-        const bounds = row.getBoundingClientRect();
-        return bounds.top < visible.bottom && bounds.bottom > visible.top;
-      }));
-      assert.equal(await effectPopover.getByText('Правка с отменой', {exact:true}).count(), 0);
-    }
-    await master.screenshot({path:join(evidenceDir,'effects-scroll-after-cancel-mobile.jpg'),quality:85});
     await editEffect(longEffect);
     assert.equal(await effectUnit().inputValue(),'days');
     await effectName().fill('Свет над мостом');
