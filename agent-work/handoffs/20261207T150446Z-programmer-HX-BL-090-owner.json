@@ -1,0 +1,75 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "programmer",
+  "stage": "refresh_exact_private_stand_f12",
+  "run_id": "20261207T150446Z-programmer-HX-BL-090",
+  "launch_started_at": "2026-12-07T15:03:17Z",
+  "completed_at": "2026-12-07T15:08:04Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "status": "private_owner_acceptance_ready",
+  "summary": "Приватный стенд v43 обновлён до проверенной сборки PR №544 c9a49c7, подтверждён доступ только владельцу.",
+  "pr": 544,
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261207T150446Z-programmer-HX-BL-090/private-stand.json",
+  "private_acceptance": {
+    "pr": 544,
+    "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
+    "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+    "tree_sha": "930834d00635997cc412dff29ae80fb3cf9f639a",
+    "verified_at": "2026-12-07T15:08:04Z",
+    "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "site_version": 43,
+    "previous_version": 42,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_4c80bae87a648191983fdc86c237c119",
+    "deployment_id": "appgdep_6b16cb9ea3788191925a9d46d1961f36",
+    "source_commit_sha": "dd092a0cc6861fa45a292706742aa2e772eb6afb",
+    "source_tree": "cdb79ab87bfaff2daaac26a4095703667a736e24",
+    "local_archive_sha256": "350015150bc8a037188057fcc196ebb4c4ef9b74e2a6b975721f648be267dccc",
+    "provider_archive_content_hash": "sha256:ba5d9022fa3d662767a2837b45679aa2443de1d06c9e767b36c2eefb4b5c1881",
+    "archive_observation": "Provider stores a tar with its own content hash. Recorded separately from the local tar.gz SHA.",
+    "deployment_status": "succeeded",
+    "access": "owner-only",
+    "access_revision": 21,
+    "review_ref": "agent-work/evidence/HX-BL-090/20261207T142452Z-reviewer-HX-BL-090/verification.json",
+    "required_ci": 47836891251,
+    "hosting_only_differences": [
+      ".openai/hosting.json",
+      "drizzle/0004_vtt_chat.sql",
+      "drizzle/meta/_journal.json"
+    ],
+    "checks": [
+      "TypeScript",
+      "Browser client and Worker build",
+      "Exact reviewed source tree except three retained hosting files",
+      "Sites version, source commit, live URL and owner allowlist"
+    ],
+    "scenario": [
+      "В новой VTT-игре укажите стартовый гекс. В старте нет выбора даты, в виджете по умолчанию есть дата, погода уже выбрана случайно и показана иконкой.",
+      "В «Виджетах» включите показ часов и проверьте управление временем. У погоды проверьте выбор и бросок, у эффекта — редактирование.",
+      "На телефоне прокрутите длинный список эффектов вниз, откройте редактирование нижнего эффекта и нажмите «Отмена». Положение списка и выбранная строка должны сохраниться. На компьютере то же можно проверить клавишей Escape."
+    ],
+    "publication_authorized": false
+  },
+  "result_ref": "agent-work/results/20261207T150446Z-programmer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T15:05:07Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T14:30:04.658012+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T15:08:04Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T14:30:04.658012+00:00"
+    },
+    "restored": false
+  },
+  "next_role": "owner",
+  "next_step": "Личная приёмка PR №544 на общем приватном стенде v43, точный SHA c9a49c7. Публичный выпуск требует отдельного разрешения.",
+  "next_handoff_ref": "agent-work/handoffs/20261207T150446Z-programmer-HX-BL-090-owner.json",
+  "from": "programmer",
+  "to": "owner",
+  "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.2.md"
+}
