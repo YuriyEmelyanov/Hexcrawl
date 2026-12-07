@@ -42,7 +42,7 @@ export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,butt
   const merged=seaFixture(mode,true);merged.map.editorNames={'sea:7':{ru:'Северное море',en:'Northern Sea'},'sea:12':{ru:'Залив Туманов',en:'Misty Bay'}};
   await load(merged);await select('-2,2');await closeMenu();await ensureEdit();const old=await snapshot();await closeMenu();
   await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('sea');await page.locator('[data-water-finish]').click();assert.equal(await page.locator('[data-sea-merge], [data-water-confirm]').count(),0);
-  const joined=await snapshot();assert.equal(joined.map.seas[0].id,7);assert.deepEqual(joined.map.editorNames,{'sea:7':merged.map.editorNames['sea:7']});await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),old);await closeMenu();
+  const joined=await snapshot();assert.equal(joined.map.seas[0].id,7);assert.deepEqual(joined.map.seas.map(sea=>sea.id),[7,12]);assert.deepEqual(joined.map.editorNames,merged.map.editorNames);await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),old);await closeMenu();
  }
  // Existing road confirmation now names every authored label it removes. Use
  // an interior path so ROAD's independent open-exit rule is not being bypassed.

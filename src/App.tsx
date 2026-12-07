@@ -2328,7 +2328,6 @@ function prepareWaterMapEdit(map:MapSnapshot,edit:WaterEdit,options:WaterEditOpt
       continue;
     }
     const seaId=key.startsWith('sea:')?Number(key.slice(4)):undefined;
-    if(seaId!==undefined&&sea.mergedSeaIds.has(seaId))continue;
     const old=seaId===undefined?undefined:map.seas.find(s=>s.id===seaId);
     const into=old?sea.seas.filter(s=>s.hexKeys.some(k=>old.hexKeys.includes(k))).map(s=>s.id):undefined;
     losses.push({id:`editorName:${key}`,type:'name',key,value:into?{...name,seaInto:into}:name});

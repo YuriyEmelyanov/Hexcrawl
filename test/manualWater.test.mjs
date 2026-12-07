@@ -106,17 +106,13 @@ test('SEA02 expansion and split preserve one heir, largest overlap ties numeric,
  assert.throws(()=>prepareSeaIdentity({...before,nextSeaId:Number.MAX_SAFE_INTEGER},terrain),/sea_overflow/);
  assert.deepEqual(before,original);
 });
-test('SEA02 merge candidates follow split heirs before many-to-many allocation and names never imply identity equality',()=>{
- const row=r=>Array.from({length:5},(_,q)=>`${q},${r}`),a=row(0),b=row(3),names={'sea:7':{ru:'Север',en:'North'},'sea:12':{ru:'Север',en:'North'}};
- const before={hexTerrainByKey:new Map([...a,...b].map(k=>[k,sea])),seas:[{id:7,hexKeys:a},{id:12,hexKeys:b}],nextSeaId:20,editorNames:names};
+test('SEA02 a new water patch joins the lowest adjacent ID while preserving both seas',()=>{
+ const row=r=>Array.from({length:5},(_,q)=>`${q},${r}`),a=row(0),b=row(3);
+ const before={hexTerrainByKey:new Map([...a,...b].map(k=>[k,sea])),seas:[{id:12,hexKeys:b},{id:7,hexKeys:a}],nextSeaId:20,editorNames:{'sea:12':{ru:'Север',en:'North'}}};
  const joined=new Map([...before.hexTerrainByKey,['0,1',sea],['0,2',sea]]);
- const merge=prepareSeaIdentity(before,joined);
- assert.deepEqual(merge.choices,[]);assert.deepEqual(merge.unresolved,[]);
- assert.deepEqual(merge.removedSeaIds,[12]);assert.deepEqual([...merge.mergedSeaIds],[12]);
- assert.equal(merge.nextSeaId,20);assert.equal(merge.seas[0].id,7);
- assert.equal(prepareSeaIdentity({...before,editorNames:{'sea:12':names['sea:12']}},joined).seas[0].id,7);
- const crossed=new Map([...joined,['4,1',sea],['4,2',sea]]);crossed.delete('2,0');crossed.delete('2,3');
- const splitOnly=prepareSeaIdentity(before,crossed,{seaSplitKeep:{7:'0,0',12:'3,0'}});assert.equal(splitOnly.unresolved.length,0);assert.deepEqual(splitOnly.seas.map(s=>s.id),[7,12]);
- const many=prepareSeaIdentity(before,crossed,{seaSplitKeep:{7:'0,0',12:'0,0'}});
- assert.deepEqual(many.removedSeaIds,[12]);assert.deepEqual(many.seas.map(s=>s.id),[7,20]);assert.equal(many.nextSeaId,21);
+ const result=prepareSeaIdentity(before,joined);
+ assert.deepEqual(result.unresolved,[]);
+ assert.deepEqual(result.removedSeaIds,[]);
+ assert.equal(result.nextSeaId,20);
+ assert.deepEqual(result.seas,[{id:7,hexKeys:['0,0','0,1','0,2',...a.slice(1)]},{id:12,hexKeys:b}]);
 });

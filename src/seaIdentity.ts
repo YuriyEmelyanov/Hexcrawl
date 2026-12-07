@@ -80,65 +80,43 @@ export function extendCoastalSea(before: SeaMap, terrain: ReadonlyMap<string, Wa
   };
 }
 
-/** Retain already accepted boundaries during later terrain recomputation.
- * An explicit water edit that joins previously separate oceans uses SEA02. */
+/** Keep existing sea memberships and assign each connected patch of new
+ * water to the lowest ID it touches. */
 function seaParts(before: SeaMap & SeaIdentity, terrain: ReadonlyMap<string, WaterTerrain>): string[][] {
-  const next = components(terrain);
-  if (before.seas.length < 2) return next;
   const owners = seaOwners(before.seas);
-  const oceanBySea = new Map<number, string>();
-  for (const ocean of components(before.hexTerrainByKey)) {
-    for (const key of ocean) oceanBySea.set(owners.get(key)!, ocean[0]);
+  const groups = new Map<number, string[]>();
+  const fresh = [];
+  for (const [key, cell] of terrain) {
+    if (cell.terrainOverride !== 'sea') continue;
+    const owner = owners.get(key);
+    if (owner === undefined) {
+      fresh.push(key);
+    } else {
+      const group = groups.get(owner) ?? [];
+      group.push(key);
+      groups.set(owner, group);
+    }
   }
-  return next.flatMap(part => {
-    const survivingOwners = new Map(part.filter(key => owners.has(key)).map(key => [key, owners.get(key)!]));
-    const ids = new Set(survivingOwners.values());
-    const oceans = new Set([...ids].map(id => oceanBySea.get(id)));
-    if (ids.size === oceans.size) return [part];
-    return splitSharedOcean(part, survivingOwners, oceanBySea);
-  }).sort((a, b) => compareWaterHexes(a[0], b[0]));
+  const unowned: string[][] = [];
+  for (const patch of waterComponents(fresh)) {
+    let owner = Infinity;
+    for (const key of patch) {
+      for (const neighbor of waterNeighbors(key)) {
+        const adjacentOwner = owners.get(neighbor);
+        if (adjacentOwner !== undefined && terrain.get(neighbor)?.terrainOverride === 'sea') {
+          owner = Math.min(owner, adjacentOwner);
+        }
+      }
+    }
+    const group = groups.get(owner);
+    if (group) group.push(...patch);
+    else unowned.push(patch);
+  }
+  return [...unowned, ...[...groups.values()].flatMap(waterComponents)]
+    .sort((a,b) => compareWaterHexes(a[0], b[0]));
 }
 
-function splitSharedOcean(part: string[], owners: ReadonlyMap<string, number>, oceanBySea: ReadonlyMap<number, string>) {
-  const mergedInto = new Map<number, number>();
-  const representative = (id: number): number => {
-    while (mergedInto.has(id)) id = mergedInto.get(id)!;
-    return id;
-  };
-  const parts = new Map<number | undefined, string[]>();
-  const add = (owner: number | undefined, keys: string[]) => {
-    const group = owner === undefined ? undefined : representative(owner);
-    const existing = parts.get(group);
-    if (existing) existing.push(...keys);
-    else parts.set(group, keys);
-  };
-  const patches = waterComponents(part.filter(key => !owners.has(key))).map(keys => {
-    const contacts = new Map<string, Map<number, number>>();
-    for (const key of keys) for (const neighbor of waterNeighbors(key)) {
-      const id = owners.get(neighbor);
-      if (id === undefined) continue;
-      const ocean = oceanBySea.get(id)!;
-      const sides = contacts.get(ocean) ?? new Map<number, number>();
-      sides.set(id, (sides.get(id) ?? 0) + 1);
-      contacts.set(ocean, sides);
-    }
-    // One new patch can join old oceans. Include the sea at each contact in
-    // SEA02 while keeping the other names in that ocean outside the merge.
-    const candidates = [...contacts.values()].map(sides => mostSides(sides)!);
-    const first = candidates[0];
-    for (const id of candidates.slice(1)) {
-      const from = representative(id), into = representative(first);
-      if (from !== into) mergedInto.set(from, into);
-    }
-    return {keys, owner:first};
-  });
-  for (const [key, id] of owners) add(id, [key]);
-  for (const {keys, owner} of patches) add(owner, keys);
-  return [...parts.values()].flatMap(waterComponents);
-}
-
-/** SEA02: split heirs first, then merge candidates, then allocate in numeric order.
- * Staged defaults let the UI display a complete preview, never authorize a commit. */
+/** Assign split heirs before allocating new sea IDs in coordinate order. */
 export function prepareSeaIdentity(before:SeaMap,terrain:ReadonlyMap<string,WaterTerrain>,answers:SeaChoices={}) {
   const old=withLegacySeas(before),parts=seaParts(old,terrain),partSets=parts.map(c=>new Set(c));
   const named=(id:number)=>!!old.editorNames?.[`sea:${id}`];
@@ -159,15 +137,13 @@ export function prepareSeaIdentity(before:SeaMap,terrain:ReadonlyMap<string,Wate
     heirs.set(sea.id,parts[chosen][0]);
   }
   let nextSeaId=old.nextSeaId;
-  const mergedSeaIds=new Set<number>();
   const seas=parts.map(hexKeys=>{
     const key=hexKeys[0],ids=[...heirs].filter(([,k])=>k===key).map(([id])=>id).sort((a,b)=>a-b);
     let id=ids[0];
-    for(const mergedId of ids.slice(1))mergedSeaIds.add(mergedId);
     if(!ids.length){if(nextSeaId>=Number.MAX_SAFE_INTEGER)fail('overflow');id=nextSeaId++;}
     return {id,hexKeys};
   }).sort((a,b)=>a.id-b.id);
   for(const key of Object.keys(answers.seaSplitKeep??{}))if(!choices.some(c=>c.key===key))fail('split_choice',key);
   const live=new Set(seas.map(s=>s.id)),removedSeaIds=old.seas.filter(s=>!live.has(s.id)).map(s=>s.id).sort((a,b)=>a-b);
-  return {seas,nextSeaId,choices,unresolved,removedSeaIds,mergedSeaIds};
+  return {seas,nextSeaId,choices,unresolved,removedSeaIds};
 }

@@ -1063,10 +1063,10 @@ for(const mode of ['classic','mythic'])test(`SEA App named split/merge is one ex
  const named=stable(h.render()),count=h.render().undoHistory.length;
  h.render().startWaterDraft('sea');assert.equal(h.render().finishWaterDraft(),true);
  const joined=stable(h.render());
- assert.deepEqual(joined.map.editorNames,{'sea:7':merge.map.editorNames['sea:7']});assert.equal(joined.map.seas.length,1);assert.equal(joined.map.seas[0].id,7);assert.equal(joined.map.nextSeaId,20);assert.equal(h.render().undoHistory.length,count+1);assert.deepEqual(joined.generation,named.generation);assertUndoRedo(h,named,joined);
+ assert.deepEqual(joined.map.editorNames,merge.map.editorNames);assert.equal(joined.map.seas.length,2);assert.equal(joined.map.seas[0].id,7);assert.equal(joined.map.nextSeaId,20);assert.equal(h.render().undoHistory.length,count+1);assert.deepEqual(joined.generation,named.generation);assertUndoRedo(h,named,joined);
 });
 
-test('SEA-ADJ a manual bridge merges only the affected seas in distinct oceans', async () => {
+test('SEA-ADJ a manual bridge preserves all existing seas', async () => {
   const fixture = adjacentSeaGrowthFixture();
   const water = {terrainOverride:'sea'};
   fixture.map.seas[0].hexKeys.push('-2,3');
@@ -1082,11 +1082,14 @@ test('SEA-ADJ a manual bridge merges only the affected seas in distinct oceans',
   assert.equal(h.render().undoHistory.length,history+1);
   const after = stable(h.render());
   assert.deepEqual(after.map.seas[0],before.map.seas[0]);
-  assert.deepEqual(after.map.seas.map(sea=>sea.id),[7,12]);
+  assert.deepEqual(after.map.seas.map(sea=>sea.id),[7,12,17]);
+  assert.deepEqual(after.map.seas[2],before.map.seas[2]);
+  assert.deepEqual(after.map.seas[1].hexKeys.filter(key=>key!=='3,1'),before.map.seas[1].hexKeys);
   assert.ok(after.map.seas[1].hexKeys.includes('3,1'));
   assert.deepEqual(after.map.editorNames,{
     'sea:7':before.map.editorNames['sea:7'],
-    'sea:12':before.map.editorNames['sea:12']
+    'sea:12':before.map.editorNames['sea:12'],
+    'sea:17':before.map.editorNames['sea:17']
   });
   assert.equal(after.map.nextSeaId,before.map.nextSeaId);
   assert.deepEqual(after.generation,before.generation);
