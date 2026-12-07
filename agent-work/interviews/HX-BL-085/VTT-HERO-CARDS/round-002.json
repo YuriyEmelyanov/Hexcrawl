@@ -37,7 +37,11 @@
         "reason": "Даёт персональные права без требования нового аккаунта для обычного гостя."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "id": "B",
+        "effect": "Доступ по аккаунту. Вход нужен для редактирования. Поставщик и условия восстановления уточняются.",
+        "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json"
+      }
     },
     {
       "question_id": "CARD-Q02",
@@ -63,7 +67,11 @@
         "reason": "Меньше действий в интерфейсе для обычного переноса одного героя. Вариант B экономит время при переносе группы."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "id": "B",
+        "effect": "Версионированный JSON с одной или несколькими выбранными карточками. Двух героев можно перенести одним файлом.",
+        "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json"
+      }
     },
     {
       "question_id": "CARD-Q03",
@@ -90,7 +98,11 @@
         "reason": "Повторный вход и перенос карточек покрываются без изменения сценария восстановления карты. Вариант B нужен, если важно автоматически восстановить назначения после утраты комнаты."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": {
+        "id": "B",
+        "effect": "Отдельный приватный резерв мастера дополнительно переносит назначения. После восстановления мастер выдаёт новые приглашения.",
+        "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json"
+      }
     }
   ],
   "presented_in_chat_at": null,
@@ -105,17 +117,46 @@
         "CARD-R06",
         "CARD-AC06"
       ]
+    },
+    {
+      "id": "CARD-Q01",
+      "answer": "B",
+      "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
+      "requirement_refs": [
+        "CARD-R02",
+        "CARD-R03",
+        "CARD-AC01",
+        "CARD-AC02",
+        "CARD-AC03"
+      ]
+    },
+    {
+      "id": "CARD-Q02",
+      "answer": "B",
+      "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
+      "requirement_refs": [
+        "CARD-R01",
+        "CARD-R06",
+        "CARD-AC06"
+      ]
+    },
+    {
+      "id": "CARD-Q03",
+      "answer": "B",
+      "decision_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
+      "requirement_refs": [
+        "CARD-R04",
+        "CARD-R05",
+        "CARD-R06",
+        "CARD-AC04"
+      ]
     }
   ],
-  "open_question_ids": [
-    "CARD-Q01",
-    "CARD-Q02",
-    "CARD-Q03"
-  ],
+  "open_question_ids": [],
   "new_question_ids": [],
-  "status": "draft_not_presented",
-  "next_role": "owner",
-  "next_step": "Согласовать персональное право редактирования, перенос одной или нескольких карточек в файле и объём приватного восстановления. Затем оформить чистовую спецификацию.",
+  "status": "answered",
+  "next_role": "business_analyst",
+  "next_step": "Подготовить чистовую спецификацию карточек героев по ответам B/B/B. Учесть несколько героев у одного игрока, перенос выбранных карточек одним файлом и восстановление назначений из приватного резерва. Минимизировать ручные действия мастера.",
   "created_at": "2026-12-06T19:32:27Z",
   "supersedes": "round-001",
   "revised_question_ids": [
@@ -123,5 +164,6 @@
     "CARD-Q03"
   ],
   "ui_preview_status": "ui_preview_pending",
-  "ui_preview_owner": "business_analyst"
+  "ui_preview_owner": "business_analyst",
+  "answered_at": "2026-12-07T06:51:42.777Z"
 }
