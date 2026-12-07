@@ -158,16 +158,18 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-07T07:29:24Z",
+      "checked_at": "2026-12-07T06:58:41Z",
       "is_enabled": true,
       "updated_at": "2026-12-07T06:52:13.716822+00:00"
     },
     "end": {
-      "checked_at": "2026-12-07T07:29:35Z",
+      "checked_at": "2026-12-07T07:30:45Z",
       "is_enabled": true,
       "updated_at": "2026-12-07T06:52:13.716822+00:00"
     },
-    "restored": false
+    "restored": false,
+    "owner_resume_ref": "agent-work/decisions/owner-2026-12-07-team-resume-after-pause.json",
+    "errors": []
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_accepted_exact_sha",
@@ -764,7 +766,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-07T07:29:34Z",
+  "updated_at": "2026-12-07T07:30:45Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25143,38 +25145,20 @@
   "last_dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch_started_at": "2026-12-06T20:04:46Z",
   "last_dispatch_completed_at": "2026-12-06T20:37:01Z",
-  "dispatch_stop_reason": "owner_requested_pause_after_previous_run",
+  "dispatch_stop_reason": "waiting_on_required_checks_and_owner_gates_after_available_reserves",
   "dispatch_next": {
-    "task_id": "HX-BL-090",
-    "pr": 544,
+    "task_id": "HX-BL-085",
+    "pr": 545,
+    "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
     "role": "reviewer",
-    "step": "После возобновления команды независимо проверить PR №544 на точном коммите; обязательные проверки GitHub успешно завершились.",
-    "handoff_ref": "agent-work/handoffs/20261206T212718Z-programmer-HX-BL-090-reviewer.json",
-    "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
-    "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-    "state": "open",
-    "ci_run_id": 47704355592,
-    "jobs": [
-      [
-        "world-random",
-        "completed",
-        "success"
-      ],
-      [
-        "browser",
-        "completed",
-        "success"
-      ],
-      [
-        "check",
-        "completed",
-        "success"
-      ],
-      [
-        "engraved-map-comparison",
-        "completed",
-        "skipped"
-      ]
+    "step": "После успешных обязательных проверок независимо проверить мастерские карточки и обычный перенос выбранных карточек на точном SHA PR №545. Назначения, вход и приватный резерв остаются в очереди по CARD-Q04.",
+    "handoff_ref": "agent-work/handoffs/20261207T071454Z-programmer-HX-BL-085-reviewer.json",
+    "checked_at": "2026-12-07T07:30:45Z",
+    "remaining_seconds": 1652,
+    "min_remaining_seconds_exclusive": 1200,
+    "blocking_jobs": [
+      "check",
+      "browser"
     ]
   },
   "team_active_stage": null,
@@ -25184,39 +25168,21 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261206T220650Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-06T22:06:50Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261207T065817Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-07T06:58:17Z",
   "dispatch_next_regular": {
-    "task_id": "HX-BL-090",
-    "pr": 544,
+    "task_id": "HX-BL-085",
+    "pr": 545,
+    "head_sha": "ab4c4150387183149d98a47e2a909f5dc14040e0",
     "role": "reviewer",
-    "step": "После возобновления команды независимо проверить PR №544 на точном коммите; обязательные проверки GitHub успешно завершились.",
-    "handoff_ref": "agent-work/handoffs/20261206T212718Z-programmer-HX-BL-090-reviewer.json",
-    "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
-    "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-    "state": "open",
-    "ci_run_id": 47704355592,
-    "jobs": [
-      [
-        "world-random",
-        "completed",
-        "success"
-      ],
-      [
-        "browser",
-        "completed",
-        "success"
-      ],
-      [
-        "check",
-        "completed",
-        "success"
-      ],
-      [
-        "engraved-map-comparison",
-        "completed",
-        "skipped"
-      ]
+    "step": "После успешных обязательных проверок независимо проверить мастерские карточки и обычный перенос выбранных карточек на точном SHA PR №545. Назначения, вход и приватный резерв остаются в очереди по CARD-Q04.",
+    "handoff_ref": "agent-work/handoffs/20261207T071454Z-programmer-HX-BL-085-reviewer.json",
+    "checked_at": "2026-12-07T07:30:45Z",
+    "remaining_seconds": 1652,
+    "min_remaining_seconds_exclusive": 1200,
+    "blocking_jobs": [
+      "check",
+      "browser"
     ]
   },
   "previous_superseded_owner_pause": {
