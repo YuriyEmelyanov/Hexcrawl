@@ -190,6 +190,27 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const effectUnit = () => effectPopover.getByRole('combobox', {name:/^(Единица времени|Time unit)$/});
     const saveEffect = () => post('set-time-effect', () => effectPopover.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
     const longEffect = effectPopover.locator('li').filter({hasText:'Длинное название эффекта'});
+    const scrollList = effectPopover.locator('ul');
+    await scrollList.evaluate(list => {list.scrollTop = list.scrollHeight;});
+    const beforeCancel = await scrollList.evaluate(list => list.scrollTop);
+    assert.ok(beforeCancel > 0);
+    for (const cancel of [
+      () => effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click(),
+      () => effectName().press('Escape')
+    ]) {
+      await editEffect(longEffect);
+      await effectName().fill('Правка с отменой');
+      await cancel();
+      await scrollList.waitFor();
+      assert.equal(await scrollList.evaluate(list => list.scrollTop), beforeCancel);
+      assert.ok(await longEffect.evaluate(row => {
+        const visible = row.closest('ul').getBoundingClientRect();
+        const bounds = row.getBoundingClientRect();
+        return bounds.top < visible.bottom && bounds.bottom > visible.top;
+      }));
+      assert.equal(await effectPopover.getByText('Правка с отменой', {exact:true}).count(), 0);
+    }
+    await master.screenshot({path:join(evidenceDir,'effects-scroll-after-cancel-mobile.jpg'),quality:85});
     await editEffect(longEffect);
     assert.equal(await effectUnit().inputValue(),'days');
     await effectName().fill('Свет над мостом');
@@ -1941,7 +1962,7 @@ try {
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
     sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
     hiddenCalendarEffectExpiryAndPlayerVisibility: true, explicitCalendarInitializationAndMinuteInput: true,
-    calendarWheelDatesSynchronizeWithTypedValues:true, compactEffectsListAndWidgetWidths:true, immediateDateAndWeatherBeforeParty:true, editEffectsKeepsAccessAndExpiry:true, from: '0,1', to: '0,0'};
+    calendarWheelDatesSynchronizeWithTypedValues:true, compactEffectsListAndWidgetWidths:true, immediateDateAndWeatherBeforeParty:true, editEffectsKeepsAccessAndExpiry:true, effectScrollPreservedAfterCancel:true, from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 } finally {

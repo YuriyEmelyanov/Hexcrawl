@@ -1,4 +1,4 @@
-import {useId, useRef, useState} from 'react';
+import {useId, useLayoutEffect, useRef, useState} from 'react';
 import {advanceVttCalendar, formatVttCalendar, vttCalendarMinute, type VttCalendar, type VttTimeUnit} from './vttCalendar';
 import {editVttEffect, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 
@@ -87,6 +87,8 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const effectList = useRef<HTMLUListElement>(null);
+  const listScrollTop = useRef<number>();
   const [open, setOpen] = useState(false);
   const [editor, setEditor] = useState<{effect?: VttTimedEffect; revision?: number}>();
   const [name, setName] = useState('');
@@ -100,18 +102,29 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
   const allowedUnits = calendar?.mode === 'date' ? dateUnits : travelUnits;
   const fixedAmount = Boolean(editor?.effect && !allowedUnits.includes(unit));
   const units = fixedAmount ? [unit, ...allowedUnits] : allowedUnits;
+  useLayoutEffect(() => {
+    if (editor || !effectList.current || listScrollTop.current === undefined) return;
+    effectList.current.scrollTop = listScrollTop.current;
+    listScrollTop.current = undefined;
+  }, [editor]);
   const openForm = (effect?: VttTimedEffect) => {
+    listScrollTop.current = effectList.current?.scrollTop;
     setName(effect?.name ?? '');
     setAmount(String(effect?.amount ?? 1));
     setUnit(effect?.unit ?? allowedUnits[0]);
     setInvalid(false);
     setEditor({effect, revision});
   };
-  const close = () => {setOpen(false); setEditor(undefined); trigger.current?.focus();};
+  const close = () => {
+    listScrollTop.current = undefined;
+    setOpen(false);
+    setEditor(undefined);
+    trigger.current?.focus();
+  };
   const leaveForm = () => {
     setEditor(undefined);
     setInvalid(false);
-    requestAnimationFrame(() => (addButton.current ?? trigger.current)?.focus());
+    requestAnimationFrame(() => (addButton.current ?? trigger.current)?.focus({preventScroll:true}));
   };
   if (!send && !effects.length) return null;
 
@@ -154,7 +167,7 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
           </div>
         </fieldset>
       </form>}
-      {!editor && ordered.length > 0 && <ul className="vtt-effect-list" tabIndex={0}>
+      {!editor && ordered.length > 0 && <ul ref={effectList} className="vtt-effect-list" tabIndex={0}>
         {ordered.map(effect => {
           const detail = send && 'endsAt' in effect ? effect as VttTimedEffect : undefined;
           return <li key={effect.id}>
