@@ -1806,6 +1806,37 @@ try {
       assert.equal(await alena.evaluate(() => performance.timeOrigin),timeOrigin,'the renewed link applies in the open room document');
       assert.equal(new URL(alena.url()).hash,'');
       assert.equal(await ren(alena).count(),0);
+
+      await mira(alena).click();
+      const description = alena.locator('#assigned-hero-description');
+      await description.fill('Черновик прежней формы');
+      const currentToken = new URLSearchParams(new URL(renewedLink).hash.slice(1)).get('hero-access');
+      const heroState = /\/state\?view=heroes$/;
+      const discardOldPoll = route => {
+        const request = route.request();
+        return request.method() === 'GET' && request.headers()['x-vtt-hero-access'] === currentToken
+          ? route.abort() : route.continue();
+      };
+      await alena.route(heroState, discardOldPoll);
+      try {
+        await assignments.getByRole('button',{name:/Заменить личную ссылку|Replace personal link/}).click();
+        const replacement = await link.inputValue();
+        assert.notEqual(replacement,renewedLink);
+        await alena.goto(replacement);
+        await alena.locator('#assigned-hero-form').waitFor({state:'hidden'});
+        assert.equal(await alena.evaluate(() => performance.timeOrigin),timeOrigin);
+        await mira(alena).click();
+        assert.equal(await description.inputValue(),'Стража у моста');
+        await description.fill('Запись после замены ссылки');
+        const savedAgain = alena.waitForResponse(response => heroState.test(response.url()) &&
+          response.request().method() === 'POST');
+        await alena.getByRole('button',{name:'Сохранить героя'}).click();
+        assert.equal((await savedAgain).status(),200);
+        assert.equal((await readMaster()).heroCards.find(card => card.name === 'Мира').description,
+          'Запись после замены ссылки');
+      } finally {
+        await alena.unroute(heroState, discardOldPoll);
+      }
     } finally {
       await Promise.all([alenaDevice.close(), otherDevice.close(), borisDevice.close()]);
     }
@@ -1829,7 +1860,7 @@ try {
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
-    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true, accessSwitchClosesPreviousForm:true,
     from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

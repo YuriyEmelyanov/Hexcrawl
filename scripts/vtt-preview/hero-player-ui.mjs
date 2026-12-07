@@ -69,7 +69,7 @@ export function setupHeroAccess(path, headers, fragment) {
     return action ? data.view : data;
   }
 
-  function applyProjection(data) {
+  function applyProjection(data, resetDraft = false) {
     if (!data.authorized) {
       const attempted = token;
       token = undefined;
@@ -84,11 +84,12 @@ export function setupHeroAccess(path, headers, fragment) {
     if (data.revision < revision) return;
     revision = data.revision;
     authorized = true;
+    if (resetDraft) currentCard = undefined;
     if (currentCard && !data.cards.some(card => card.id === currentCard.id)) {
       currentCard = undefined;
       notify('Назначение этой карточки изменилось.');
     }
-    if (JSON.stringify(cards) !== JSON.stringify(data.cards) || exportButton.hidden) {
+    if (resetDraft || JSON.stringify(cards) !== JSON.stringify(data.cards) || exportButton.hidden) {
       cards = data.cards;
       renderCards();
     }
@@ -105,11 +106,11 @@ export function setupHeroAccess(path, headers, fragment) {
         else notify('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.');
         return;
       }
-      if (token !== access) currentCard = undefined;
+      const switchedAccess = token !== access;
       token = access;
       revision = -1;
       notify('');
-      applyProjection(data);
+      applyProjection(data, switchedAccess);
       cacheAccess(access);
     } catch {
       if (attempt === generation) notify('Не удалось проверить доступ к героям. Повторите вход.');
