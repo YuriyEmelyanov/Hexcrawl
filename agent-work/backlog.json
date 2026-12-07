@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T07:03:41Z",
+  "updated_at": "2026-12-07T07:12:20Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8130,28 +8130,28 @@
         18
       ],
       "depends_on": [],
-      "status": "Согласована",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T21:31:41Z",
+      "updated_at": "2026-12-07T07:12:20Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "reviewer",
-      "next_step": "Повторно проверить точный коммит PR №544 после успешных обязательных проверок GitHub. Проверить даты при смене месяца и года, неверные поля и исходные исправления часов и минут.",
+      "next_role": "programmer",
+      "next_step": "После личной приёмки PR №542 и освобождения общего приватного стенда выложить независимо проверенный коммит PR №544. Перед публичным выпуском подтвердить актуальную базу и получить отдельное разрешение владельца.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261206T212718Z-programmer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261206T212718Z-programmer-HX-BL-090-reviewer.json",
-      "execution_state": "awaiting_required_checks_before_review",
+      "last_result_ref": "agent-work/results/20261207T070420Z-reviewer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T070420Z-reviewer-HX-BL-090-programmer.json",
+      "execution_state": "awaiting_shared_private_stand",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8161,21 +8161,22 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
       "final_spec_version": "F1",
-      "next_stage_readiness": "waiting_required_github_checks",
+      "next_stage_readiness": "waiting_pr542_owner_acceptance",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
       "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-      "review_status": "pending",
-      "reviewed_sha": null,
+      "review_status": "accepted_scoped",
+      "reviewed_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
       "review_findings": [],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261206T212247Z-reviewer-HX-BL-090/score-assessment.json",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/score-assessment.json",
       "resolved_review_findings": [
         "TIME-AC01-calendar-day-input-drift"
       ],
-      "verification_ref": "agent-work/evidence/HX-BL-090/20261206T212718Z-programmer-HX-BL-090/verification.json",
-      "workflow_run_id": 47704355592
+      "verification_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json",
+      "workflow_run_id": 47704355592,
+      "private_stand_status": "queued_behind_pr542"
     },
     {
       "task_id": "HX-BL-091",
