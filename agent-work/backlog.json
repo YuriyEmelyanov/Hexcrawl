@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T06:29:01.924Z",
+  "updated_at": "2026-12-07T06:39:57.864Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -2831,11 +2831,11 @@
         "При продолжении моря вдоль берега генератор создаёт остров, отделённый от материка морским проливом. Проверить на сгенерированной карте Classic без ручной правки воды.",
         "При продолжении открытого моря генератор создаёт группу из двух или более отдельных островов, разделённых морем. Проверить на сгенерированной карте Classic без ручной правки воды."
       ],
-      "next_step": "Личная приёмка PR №543 на приватном стенде v39, коммит defb66c9. Гекс (3,1) получает ID 12, моря 7, 12 и 17 сохраняются. Выпуск согласовать отдельно.",
+      "next_step": null,
       "ready_for_development": true,
       "implementation_authorized": true,
-      "release_authorized": false,
-      "updated_at": "2026-12-07T06:29:01.924Z",
+      "release_authorized": true,
+      "updated_at": "2026-12-07T06:39:57.864Z",
       "estimated_map_share": 0.2,
       "additional_score_forecasts_l1": [
         {
@@ -2921,7 +2921,7 @@
         "source_sha": "d8d8fe78637d6e514f6bfc3db908a4a4ababecfe",
         "prepared_by_run": "2026-11-24T2100-strategist-HX064"
       },
-      "next_role": "owner",
+      "next_role": null,
       "approval_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
       "approved_at": "2026-11-24T18:05:42.625Z",
       "execution_state": "awaiting_owner_private_acceptance",
@@ -2959,7 +2959,7 @@
       "map_preview_version": "D3",
       "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
       "current_release_scope": "Прибрежное продолжение Classic 5–6 миль с автоматическими островами по аналогии с озёрами и штатными случайными POI. Рабочий размер Авто 51–60. Морской кандидат при любом прибрежном соседе. На островном краю продолжение водой или сушей. Глубокое море и пустой морской старт в следующих этапах.",
-      "next_handoff_ref": "agent-work/handoffs/20261207-HX-BL-064-PR543-v39-owner.json",
+      "next_handoff_ref": null,
       "deferred_question_ids": [
         "MARINE-Q02"
       ],
@@ -2978,12 +2978,12 @@
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
       "final_spec_ref": "agent-work/specs/HX-BL-064-adjacent-sea-identity-F1.md",
       "final_spec_version": "ADJACENT-SEA F1",
-      "publication_authorized": false,
+      "publication_authorized": true,
       "ui_preview_responsible": "programmer",
       "branch": "codex/hx064-adjacent-seas",
       "pr": 543,
       "head_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
-      "last_result_ref": "agent-work/results/20261206T185944Z-programmer-HX-BL-064.json",
+      "last_result_ref": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
       "latest_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
       "reviewed_sha": "6204a546588ff6b1a5f6f1d75a1d653fb709deec",
       "review_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
@@ -3025,14 +3025,14 @@
       "open_findings": [],
       "latest_programmer_result_ref": "agent-work/results/20261203T194046Z-programmer-HX064-coastal-delete.json",
       "technical_acceptance_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
-      "publication_verified": false,
+      "publication_verified": true,
       "publication_approval_ref": "agent-work/decisions/owner-2026-12-04-HX064-approve-PR531-main-production.json",
       "published_at": "2026-12-03T21:28:50.493599+00:00",
       "merge_sha": "33200307dc420073663916f02db59dd684916fb8",
-      "release_sha": "33200307dc420073663916f02db59dd684916fb8",
-      "release_result_ref": "agent-work/results/20261203T212452Z-programmer-HX064-release-PR531.json",
+      "release_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+      "release_result_ref": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
       "score_update_status": "completed",
-      "score_update_result_ref": "agent-work/results/20261203T212452Z-reviewer-HX064-PR531-score.json",
+      "score_update_result_ref": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
       "sea_identity_followup": {
         "status": "ready_for_development",
         "draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
@@ -3088,7 +3088,9 @@
       "private_stand_version": 39,
       "private_stand_evidence_ref": "agent-work/evidence/HX-BL-064/20261207-PR543-private-stand-v39.json",
       "owner_acceptance_status": "awaiting_owner_acceptance",
-      "private_stand_head_sha": "defb66c9ec1f3ac408087a84a898a38e3681a67c"
+      "private_stand_head_sha": "defb66c9ec1f3ac408087a84a898a38e3681a67c",
+      "score_update_delta": 0,
+      "score_update_completed_at": "2026-12-07T06:39:57.864Z"
     },
     {
       "task_id": "HX-BL-065",
