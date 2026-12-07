@@ -55,13 +55,13 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "reviewer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-085",
   "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
   "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261207T140602Z-reviewer-HX-BL-085.json",
+  "result_path": "agent-work/results/20261207T141007Z-programmer-HX-BL-085.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Реализовать CARD-R07 и CARD-AC04 в PR №545: полный приватный резерв переносит карту, карточки и назначения; при восстановлении потерянной комнаты личные ссылки выдаются заново, несовместимый резерв отклоняется атомарно.",
+  "next_step": "После GitHub Check независимо проверить CARD-R07, CARD-AC04 и CARD-AC07 на точном SHA PR №545. После технической приёмки поставить пакет в очередь общего приватного стенда.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
@@ -158,12 +158,12 @@
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
-      "checked_at": "2026-12-07T14:06:00Z",
+      "checked_at": "2026-12-07T14:10:05Z",
       "is_enabled": true,
       "updated_at": "2026-12-07T13:47:11.858687+00:00"
     },
     "end": {
-      "checked_at": "2026-12-07T14:09:41Z",
+      "checked_at": "2026-12-07T14:24:31Z",
       "is_enabled": true,
       "updated_at": "2026-12-07T13:47:11.858687+00:00"
     },
@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-07T14:10:07Z",
+  "updated_at": "2026-12-07T14:24:30Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1383,7 +1383,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261207T140602Z-reviewer-HX-BL-085-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261207T141007Z-programmer-HX-BL-085-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -24750,9 +24750,9 @@
   },
   "team_last_stage": {
     "task_id": "HX-BL-085",
-    "role": "reviewer",
-    "stage": "independently_recheck_hero_conflict_refresh",
-    "result_ref": "agent-work/results/20261207T140602Z-reviewer-HX-BL-085.json"
+    "role": "programmer",
+    "stage": "implement_card_r07_private_backup_and_lost_room_recovery",
+    "result_ref": "agent-work/results/20261207T141007Z-programmer-HX-BL-085.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25158,12 +25158,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "task_id": "HX-BL-085",
-    "role": "programmer",
-    "stage": "implement_card_r07_private_backup_and_lost_room_recovery",
-    "claim_ref": "agent-work/claims/20261207T141007Z-programmer-HX-BL-085.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
