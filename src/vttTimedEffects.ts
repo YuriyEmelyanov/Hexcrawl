@@ -1,12 +1,11 @@
 import {advanceVttCalendar, VTT_TIME_UNITS, vttCalendarMinute, vttDurationMinutes, type VttCalendar, type VttTimeUnit} from './vttCalendar.ts';
 
-export type PublicVttEffect = {id: string; name: string; expired: boolean};
-export type VttTimedEffect = PublicVttEffect & {
-  amount: number;
-  unit: VttTimeUnit;
-  endsAt: number;
-  shared: boolean;
-};
+export type PublicVttEffect = {id: string; name: string; expired: boolean; indefinite?: true};
+export type VttEffectUnit = VttTimeUnit | 'indefinite';
+export type VttTimedEffect = PublicVttEffect & {shared: boolean} & (
+  {amount: number; unit: VttTimeUnit; endsAt: number} |
+  {amount: null; unit: 'indefinite'; endsAt: null}
+);
 
 const minMinute = vttCalendarMinute({mode:'date', date:{year:0, month:1, day:1}})!;
 const maxMinute = vttCalendarMinute({mode:'date-time', date:{year:10_000, month:12, day:31}, time:'23:59'})!;
@@ -18,11 +17,11 @@ export function readVttTimedEffects(value: unknown): VttTimedEffect[] | undefine
   const ids = new Set<string>();
   for (const row of value) {
     if (!row || typeof row.id !== 'string' || !/^[\da-f-]{36}$/.test(row.id) || ids.has(row.id) ||
-        !validName(row.name) || !Number.isSafeInteger(row.amount) || row.amount <= 0 ||
-        !VTT_TIME_UNITS.includes(row.unit) || !Number.isSafeInteger(row.endsAt) ||
-        row.endsAt < minMinute || row.endsAt > maxMinute ||
-        typeof row.shared !== 'boolean' || typeof row.expired !== 'boolean') return;
+        !validName(row.name) || typeof row.shared !== 'boolean' || typeof row.expired !== 'boolean') return;
     const {id, name, amount, unit, endsAt, shared, expired} = row;
+    if (unit === 'indefinite' ? amount !== null || endsAt !== null :
+      !Number.isSafeInteger(amount) || amount <= 0 || !VTT_TIME_UNITS.includes(unit) ||
+      !Number.isSafeInteger(endsAt) || endsAt < minMinute || endsAt > maxMinute) return;
     ids.add(id);
     effects.push({id, name, amount, unit, endsAt, shared, expired});
   }
@@ -32,16 +31,21 @@ export function readVttTimedEffects(value: unknown): VttTimedEffect[] | undefine
 export function expireVttEffects(effects: VttTimedEffect[], calendar: VttCalendar | undefined): VttTimedEffect[] {
   const now = vttCalendarMinute(calendar);
   if (now === undefined) return effects;
-  return effects.map(effect => effect.expired || effect.endsAt > now ? effect : {...effect, expired:true});
+  return effects.map(effect => effect.expired || effect.endsAt === null || effect.endsAt > now ? effect : {...effect, expired:true});
 }
 
 export function editVttEffect(effect: VttTimedEffect, calendar: VttCalendar | undefined, name: unknown,
   amount: unknown, unit: unknown): VttTimedEffect | undefined {
   if (!validName(name)) return;
+  if (unit === 'indefinite') return {...effect, name:name.trim(), amount:null, unit, endsAt:null};
   if (amount === effect.amount && unit === effect.unit) return {...effect, name:name.trim()};
   if (unit !== 'hours' && unit !== 'days' || calendar?.mode === 'date' && unit !== 'days') return;
   const duration = vttDurationMinutes(amount, unit);
   if (duration === undefined || duration > maxMinute - minMinute) return;
+  if (effect.unit === 'indefinite') {
+    const endsAt = vttCalendarMinute(advanceVttCalendar(calendar, amount, unit));
+    return endsAt === undefined ? undefined : {...effect, name:name.trim(), amount:amount as number, unit, endsAt};
+  }
   const changed: VttTimedEffect = {...effect, name:name.trim(), amount:amount as number, unit};
   if (effect.expired) return changed;
   const startedAt = effect.endsAt - vttDurationMinutes(effect.amount, effect.unit)!;
@@ -56,10 +60,11 @@ export function updateVttEffect(effects: VttTimedEffect[], calendar: VttCalendar
 }): VttTimedEffect[] | undefined {
   if (action.operation === 'add') {
     if (!validName(action.name)) return;
+    const base = {id:crypto.randomUUID(), name:action.name.trim(), shared:false, expired:false};
+    if (action.unit === 'indefinite') return [...effects, {...base, amount:null, unit:'indefinite', endsAt:null}];
     const endsAt = vttCalendarMinute(advanceVttCalendar(calendar, action.amount, action.unit));
     if (endsAt === undefined) return;
-    return [...effects, {id:crypto.randomUUID(), name:action.name.trim(), amount:action.amount as number,
-      unit:action.unit as VttTimeUnit, endsAt, shared:false, expired:false}];
+    return [...effects, {...base, amount:action.amount as number, unit:action.unit as VttTimeUnit, endsAt}];
   }
   const effect = effects.find(item => item.id === action.id);
   if (!effect) return;
@@ -72,13 +77,19 @@ export function updateVttEffect(effects: VttTimedEffect[], calendar: VttCalendar
     if (!edited) return;
     next = edited;
   } else if (action.operation === 'restart' && effect.expired) {
-    const endsAt = vttCalendarMinute(advanceVttCalendar(calendar, effect.amount, effect.unit));
-    if (endsAt === undefined) return;
-    next = {...effect, endsAt, expired:false};
+    if (effect.unit === 'indefinite') next = {...effect, expired:false};
+    else {
+      const endsAt = vttCalendarMinute(advanceVttCalendar(calendar, effect.amount, effect.unit));
+      if (endsAt === undefined) return;
+      next = {...effect, endsAt, expired:false};
+    }
   } else return;
   return effects.map(item => item === effect ? next : item);
 }
 
 export function projectVttEffects(effects: VttTimedEffect[]): PublicVttEffect[] {
-  return effects.filter(effect => effect.shared).map(({id, name, expired}) => ({id, name, expired}));
+  return effects.filter(effect => effect.shared)
+    .sort((a, b) => Number(a.expired) - Number(b.expired) ||
+      (a.endsAt ?? Infinity) - (b.endsAt ?? Infinity))
+    .map(({id, name, expired, unit}) => ({id, name, expired, ...(unit === 'indefinite' && {indefinite:true as const})}));
 }

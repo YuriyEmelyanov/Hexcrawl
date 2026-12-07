@@ -412,14 +412,14 @@ function draw(next) {
   const active = effects.filter(effect => !effect.expired);
   effectSummary.children[0].textContent = active[0]?.name ?? 'Эффекты';
   effectSummary.children[1].hidden = active.length < 2;
-  effectSummary.children[1].textContent = 'ещё ' + (active.length - 1);
+  effectSummary.children[1].textContent = '+' + (active.length - 1);
   publicEffects.querySelector('header strong').textContent = 'Эффекты · ' + effects.length;
   effectList.replaceChildren(...[...active, ...effects.filter(effect => effect.expired)].map(effect => {
     const row = document.createElement('li');
     const label = document.createElement('span');
     label.textContent = effect.name;
     const status = document.createElement('small');
-    status.textContent = effect.expired ? 'Истёк' : 'Действует';
+    status.textContent = effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует';
     const details = document.createElement('div');
     details.className = 'vtt-effect-row';
     details.append(label, status);

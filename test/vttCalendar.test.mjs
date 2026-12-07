@@ -243,3 +243,16 @@ test('editing an effect keeps its identity, starting point, sharing and complete
   assert.deepEqual(renamed.timedEffects[0], {...old, name:'Lantern'});
   assert.equal(await action(legacy, {...edit, id:old.id, amount:46, unit:'minutes'}), null);
 });
+
+test('indefinite effects survive time advances, restore and sharing, and can receive a deadline', async () => {
+  const placed = await action(makeRoom(), {kind:'place-party', position, calendar:clock});
+  const room = await action(placed, {kind:'set-time-effect', operation:'add', name:'Marked', unit:'indefinite'});
+  const [{id}] = room.timedEffects;
+  const shared = await action(room, {kind:'set-time-effect', operation:'share', id, shared:true});
+  const advanced = await action(restoreRoom(serialiseRoom(shared), poiPaths), {kind:'advance-calendar', amount:30, unit:'days'});
+  assert.equal(advanced.timedEffects[0].endsAt, null);
+  assert.deepEqual(roomView(advanced, false).timedEffects, [{id, name:'Marked', expired:false, indefinite:true}]);
+  const timed = await action(advanced, {kind:'set-time-effect', operation:'edit', id, name:'Marked', amount:2, unit:'hours'});
+  const expired = await action(timed, {kind:'advance-calendar', amount:2, unit:'hours'});
+  assert.equal(expired.timedEffects[0].expired, true);
+});

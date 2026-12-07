@@ -80,9 +80,16 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
         await controls.getByRole('button', {name:/^(Дата|Date):/}).click();
         await timeEditor.getByRole('textbox', {name:/^(День|Day)$/}).fill('31');
         await timeEditor.getByRole('textbox', {name:/^(Месяц|Month)$/}).fill('1');
+        assert.equal(await timeEditor.getByRole('textbox', {name:/^(Год|Year)$/}).count(),0);
+        await saveManual();
+        await timeEditor.waitFor({state:'hidden'});
+        const year = calendar.getByRole('checkbox', {name:/^(Год|Year)$/});
+        await post('set-calendar', () => year.check());
+        await controls.getByRole('button', {name:/^(Год|Year):/}).click();
         await timeEditor.getByRole('textbox', {name:/^(Год|Year)$/}).fill('327');
         await saveManual();
         await timeEditor.waitFor({state:'hidden'});
+        await post('set-calendar', () => year.uncheck());
       }
       const hourButton = controls.locator('.vtt-calendar-hour');
       if (await hourButton.count()) await hourButton.click();
@@ -91,15 +98,11 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
         await hourButton.click();
       }
       const [hour, minute] = time.split(':');
-      await timeEditor.getByRole('textbox', {name:/^(Время|Time)$/}).fill(hour);
+      await timeEditor.getByRole('textbox', {name:/^(Часы|Hours)$/}).fill(hour);
       await timeEditor.getByRole('textbox', {name:/^(Минуты|Minutes)$/}).fill(minute);
       return saveManual();
     };
     await manual('23:30', true);
-    for (const label of [/^(Дата|Date)$/, /^(Время|Time)$/]) {
-      const part = calendar.getByRole('checkbox', {name:label});
-      if (await part.isChecked()) await post('set-calendar', () => part.click());
-    }
     await post('set-weather', () => settings.locator('[data-vtt-weather-part="text"]').click());
     const weather = master.locator('[data-vtt-weather]');
     await weather.waitFor();
@@ -107,11 +110,17 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
       .map(async widget => (await widget.boundingBox()).width));
     const initialWidths = await widgetWidths();
     assert.equal(initialWidths[0], initialWidths[1]);
+    for (const [index, selector] of ['[data-vtt-calendar]', '[data-vtt-weather]'].entries()) {
+      const guestWidget = guest.locator(selector);
+      await guestWidget.waitFor();
+      assert.equal((await guestWidget.boundingBox()).width, initialWidths[index]);
+    }
     const switchEffects = settings.getByRole('checkbox', {name:/^(Эффекты|Effects)$/});
     assert.equal(await switchEffects.isChecked(),false);
     await effects.waitFor({state:'detached'});
     await switchEffects.check();
     const effectToggle = effects.getByRole('button', {name:/^(Эффекты|Effects)$/});
+    assert.equal((await effectToggle.boundingBox()).width, initialWidths[0]);
     await effectToggle.click();
     const create = async (name, unit = 'hours') => {
       await effectPopover.getByRole('button', {name:/^(Добавить|Add)$/}).click();
@@ -161,6 +170,10 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await master.screenshot({path:join(evidenceDir,'effects-scroll-after-cancel-mobile.jpg'),quality:85});
     await scrollList.evaluate(list => {list.scrollTop = 0;});
     await master.screenshot({path:join(evidenceDir,'effects-master-list-mobile.jpg'),quality:85});
+    for (const label of [/^(Дата|Date)$/, /^(Время|Time)$/]) {
+      const part = calendar.getByRole('checkbox', {name:label});
+      if (await part.isChecked()) await post('set-calendar', () => part.click());
+    }
     const light = effectPopover.locator('li').filter({hasText:'Свет группы'});
     await post('set-time-effect', () => light.getByRole('checkbox').click());
     const playerEffects = guest.locator('#public-effects');
@@ -172,8 +185,12 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const timePart = calendar.getByRole('checkbox', {name:/^(Время|Time)$/});
     await post('set-calendar', () => timePart.click());
     await controls.locator('.vtt-calendar-hour').click();
-    await timeEditor.getByRole('button', {name:/^(Время|Time) ▲$/}).click();
-    assert.match(await timeEditor.locator('output').textContent(), /01\.02\.0327.*00:30/);
+    await timeEditor.getByRole('button', {name:/^(Часы|Hours) ▼$/}).click();
+    assert.match(await timeEditor.locator('output').textContent(), /^−1 (ч|h)$/);
+    const laterHour = timeEditor.getByRole('button', {name:/^(Часы|Hours) ▲$/});
+    await laterHour.click();
+    await laterHour.click();
+    assert.match(await timeEditor.locator('output').textContent(), /^\+1 (ч|h)$/);
     const advanced = await saveManual();
     await timeEditor.waitFor({state:'hidden'});
     assert.deepEqual(advanced.calendar.date, {year:327, month:2, day:1});
@@ -245,6 +262,12 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const restarted = (await post('set-time-effect', () =>
       expiredEffect.getByRole('button', {name:/^(Запустить заново|Restart)$/}).click())).timedEffects.find(effect => effect.id === changed.id);
     assert.equal(restarted.expired,false);
+    const permanent = await create('Бессрочная метка', 'indefinite');
+    assert.equal(permanent.timedEffects.find(effect => effect.name === 'Бессрочная метка').endsAt,null);
+    const marker = effectPopover.locator('li').filter({hasText:'Бессрочная метка'});
+    await post('set-time-effect', () => marker.getByRole('checkbox').check());
+    await playerEffects.getByText('Бессрочно', {exact:true}).waitFor();
+    assert.ok((await playerEffects.boundingBox()).y < (await guest.locator('[data-vtt-calendar]').boundingBox()).y);
     assert.equal(restarted.shared,true);
     assert.equal(restarted.amount,2);
     assert.equal(await guest.locator('#position').textContent(), '0,1');
@@ -344,14 +367,21 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
         await controls.getByRole('button', {name:/^(Дата|Date):/}).click();
         await editor.getByRole('textbox', {name:/^(День|Day)$/}).fill('15');
         await editor.getByRole('textbox', {name:/^(Месяц|Month)$/}).fill('1');
+        assert.equal(await editor.getByRole('textbox', {name:/^(Год|Year)$/}).count(),0);
+        await saveCalendar();
+        await editor.waitFor({state:'hidden'});
+        const year = visibility.getByRole('checkbox', {name:/^(Год|Year)$/});
+        await post('set-calendar', () => year.check());
+        await controls.getByRole('button', {name:/^(Год|Year):/}).click();
         await editor.getByRole('textbox', {name:/^(Год|Year)$/}).fill('327');
         await saveCalendar();
         await editor.waitFor({state:'hidden'});
+        await post('set-calendar', () => year.uncheck());
       }
       if (mode === 'date') await page.screenshot({path:join(evidenceDir, 'calendar-date-only-before-clock.jpg'), quality:85});
       await post('set-calendar', () => time.click());
       await controls.locator('.vtt-calendar-hour').click();
-      await editor.getByRole('textbox',{name:/^(Время|Time)$/}).fill('04');
+      await editor.getByRole('textbox',{name:/^(Часы|Hours)$/}).fill('04');
       await editor.getByRole('textbox',{name:/^(Минуты|Minutes)$/}).fill('37');
       const initialized = await saveCalendar();
       assert.equal(initialized.calendar.time, '04:37');
