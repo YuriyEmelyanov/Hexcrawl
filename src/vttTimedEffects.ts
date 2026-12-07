@@ -63,6 +63,7 @@ export function updateVttEffect(effects: VttTimedEffect[], calendar: VttCalendar
   }
   const effect = effects.find(item => item.id === action.id);
   if (!effect) return;
+  if (action.operation === 'remove') return effects.filter(item => item !== effect);
   let next: VttTimedEffect;
   if (action.operation === 'share' && typeof action.shared === 'boolean') {
     next = {...effect, shared:action.shared};

@@ -230,6 +230,13 @@ test('editing an effect keeps its identity, starting point, sharing and complete
   const restarted = await action(resumed, {kind:'set-time-effect', operation:'restart', id:effect.id});
   assert.equal(restarted.timedEffects[0].endsAt, deadline + 15 + 2 * 1440);
   assert.equal(restarted.timedEffects[0].expired, false);
+  for (const candidate of [resumed, restarted]) {
+    const remove = {kind:'set-time-effect', operation:'remove', id:effect.id};
+    assert.equal(await action(candidate, remove, false), null);
+    const removed = await action(candidate, remove);
+    assert.deepEqual(roomView(removed, false).timedEffects ?? [], []);
+    assert.deepEqual(restoreRoom(serialiseRoom(removed), poiPaths).timedEffects ?? [], []);
+  }
   const legacy = await action(placed, {...add, amount:45, unit:'minutes'});
   const [old] = legacy.timedEffects;
   const renamed = await action(legacy, {...edit, id:old.id, amount:45, unit:'minutes'});

@@ -88,8 +88,8 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
       const hourButton = controls.locator('.vtt-calendar-hour');
       if (await hourButton.count()) await hourButton.click();
       else {
-        await menu.click();
-        await controls.getByRole('button', {name:/^(Установить время|Set time)$/}).click();
+        await post('set-calendar', () => calendar.getByRole('checkbox', {name:/^(Время|Time)$/}).click());
+        await hourButton.click();
       }
       const [hour, minute] = time.split(':');
       await timeEditor.getByRole('textbox', {name:/^(Время|Time)$/}).fill(hour);
@@ -310,21 +310,25 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       await playerDate.locator('strong:not(:empty), [data-calendar-time]:not(:empty)').first().waitFor();
       await post('set-calendar', () => time.click());
       await menu.click();
-      await post('set-calendar', () => controls.getByRole('combobox',{name:/^(Режим календаря|Calendar mode)$/}).selectOption(mode));
+      assert.equal(await controls.getByRole('combobox',{name:/^(Режим календаря|Calendar mode)$/}).count(),0);
       await menu.click();
+      if (mode === 'off') await post('set-calendar', () =>
+        visibility.getByRole('checkbox', {name:/^(Дата|Date)$/}).click());
       await page.locator('[data-vtt-start-pick]').click();
       await page.locator('polygon.hex[data-hex-key="0,1"]:not(.candidate)').first().click();
       assert.equal(await page.locator('[data-vtt-calendar-draft]').count(),0);
       const started = await post('place-party', () => page.locator('[data-vtt-start-confirm]').click());
-      assert.equal(started.calendar.mode, mode);
-      if (mode === 'date') assert.equal(started.calendar.keptTime,starting.calendar.time);
+      assert.equal(started.calendar.mode,'date-time');
+      assert.deepEqual(started.calendar.parts, mode === 'off' ? [] : ['date']);
+      assert.equal(started.calendar.time,starting.calendar.time);
       assert.deepEqual(started.weather,starting.weather);
       assert.equal(started.mapMode, mode === 'off' ? 'crows' : 'classic');
       await guest.reload();
       await guest.locator('[data-vtt-weather] .vtt-weather-icon').waitFor();
       assert.deepEqual((await readMaster()).weather,starting.weather);
-      assert.equal(await time.isDisabled(),mode === 'off');
-      assert.equal(await visibility.locator('input:disabled').count(), mode === 'off' ? 3 : 0);
+      await time.waitFor();
+      assert.equal(await time.isEnabled(),true);
+      assert.equal(await visibility.locator('input:disabled').count(),0);
       await weather.click();
       const otherWeather = starting.weather.current === 'rain' ? 'clear' : 'rain';
       const chosen = await post('set-weather', () => page.locator('[data-vtt-weather-value]').selectOption(otherWeather));
@@ -346,10 +350,9 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
         await saveCalendar();
         await editor.waitFor({state:'hidden'});
       }
-      await menu.click();
-      assert.equal(await controls.locator('option[value="minutes"]').count(), 0);
       if (mode === 'date') await page.screenshot({path:join(evidenceDir, 'calendar-date-only-before-clock.jpg'), quality:85});
-      await controls.getByRole('button', {name:/^(Установить время|Set time)$/}).click();
+      await post('set-calendar', () => time.click());
+      await controls.locator('.vtt-calendar-hour').click();
       await editor.getByRole('textbox',{name:/^(Время|Time)$/}).fill('04');
       await editor.getByRole('textbox',{name:/^(Минуты|Minutes)$/}).fill('37');
       const initialized = await saveCalendar();

@@ -12972,6 +12972,7 @@ export function App() {
     }
   };
   const [vttCommandBusy, setVttCommandBusy] = useState(false);
+  const [pendingCalendar, setPendingCalendar] = useState<{key: typeof vttKey; calendar: VttCalendar}>();
   const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit'>(false);
   const vttCommand = useRef(false);
   const acceptVttView = (key: string, view: LiveRoomView) => {
@@ -16035,7 +16036,8 @@ export function App() {
   const selectedVttFields = selectedVttPoint?.fields;
   const openVttFields = selectedVttPoint?.openFields ?? [];
   const [showVttEffects, setShowVttEffects] = useState(true);
-  const shownVttCalendar = readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
+  const shownVttCalendar = !vttAsPlayer && pendingCalendar && pendingCalendar.key === vttKey
+    ? pendingCalendar.calendar : readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
   const calendarLabels = VTT_CALENDAR_LABELS[language];
   const vttWeather = confirmedVtt?.weather;
   const projectedWeather = playerProjection?.weather;
@@ -16229,7 +16231,9 @@ export function App() {
               disabled={vttCommandBusy || !canToggleVttCalendarPart(shownVttCalendar, part)}
               onChange={() => {
                 const calendar = toggleVttCalendarPart(shownVttCalendar, part);
-                if (calendar) void sendVttAction('set-calendar', {calendar});
+                if (!calendar || vttCommand.current) return;
+                setPendingCalendar({key:vttKey, calendar});
+                void sendVttAction('set-calendar', {calendar}).finally(() => setPendingCalendar(undefined));
               }}/>
             {part === 'date' ? (language === 'ru' ? 'Дата' : 'Date') : calendarLabels[part]}
           </label>)}
@@ -17074,7 +17078,7 @@ export function App() {
           {vttPlay && <div className="vtt-map-widgets">
             {confirmedVtt && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar}
             display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
-            revision={confirmedVtt.revision} positioned={Boolean(confirmedVtt.position)}
+            revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
             save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}
             advance={vttAsPlayer ? undefined : sendVttAction}/>}

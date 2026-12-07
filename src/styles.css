@@ -526,9 +526,9 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   padding: .35rem;
   box-sizing: border-box;
   text-align: center;
-  color: #f3eadb;
-  background: rgb(29 30 27 / .69);
-  border: 1px solid rgb(226 209 171 / .35);
+  color: #eef4ff;
+  background: rgb(20 32 53 / .85);
+  border: 1px solid #52678b;
   border-radius: .65rem;
   font-variant-numeric: tabular-nums;
 }
@@ -556,9 +556,9 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   right: 0;
   min-width: max-content;
   padding: .45rem;
-  border: 1px solid rgb(226 209 171 / .35);
+  border: 1px solid #52678b;
   border-radius: .65rem;
-  background: rgb(29 30 27 / .96);
+  background: #142035;
 }
 .vtt-calendar-control .vtt-calendar-editor__actions { justify-content: flex-end; }
 .vtt-calendar-control .vtt-calendar-editor__actions button { padding: .3rem .5rem; }
@@ -579,15 +579,16 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   border:1px solid #52678b; border-radius:6px; font:inherit; color-scheme:dark;
 }
 .vtt-time-duration { display:grid; grid-template-columns:1fr 1fr; gap:.45rem; }
-.vtt-effect-widget { position:relative; min-inline-size:0; pointer-events:auto; }
+.vtt-effect-widget { position:relative; justify-self:end; inline-size:10rem; min-inline-size:0; pointer-events:auto; }
 .vtt-effect-widget summary { list-style:none; cursor:pointer; }
 .vtt-effect-widget summary::-webkit-details-marker { display:none; }
 .vtt-effect-trigger {
-  display:grid; gap:.1rem; place-items:center; inline-size:100%; min-inline-size:0;
-  padding:.35rem .45rem; border:1px solid rgb(226 209 171 / .35); border-radius:.55rem;
-  background:rgb(29 30 27 / .75); color:#f3eadb; font:inherit; font-size:.85rem;
+  display:flex; gap:.25rem; align-items:center; justify-content:center; inline-size:100%; min-inline-size:0;
+  padding:.35rem .45rem; border:1px solid #52678b; border-radius:.55rem;
+  background:rgb(20 32 53 / .85); color:#eef4ff; font:inherit; font-size:.85rem;
 }
-.vtt-effect-trigger span { max-inline-size:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vtt-effect-trigger small { flex:none; white-space:nowrap; }
+.vtt-effect-trigger span { min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .vtt-effect-popover {
   position:absolute; z-index:2; inset-inline-end:0; margin-block-start:.35rem;
   background:#142035; color:#eef4ff; border:1px solid #52678b; border-radius:.6rem;
@@ -613,7 +614,7 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-map-widgets { position:absolute; top:max(4.1rem, calc(env(safe-area-inset-top) + 3.35rem)); right:max(1rem, env(safe-area-inset-right)); z-index:11; display:grid; justify-items:end; gap:.35rem; pointer-events:none; }
 .vtt-room-card > .vtt-map-widgets { top:max(1rem, env(safe-area-inset-top)); }
 .vtt-map-widgets .vtt-calendar-control { pointer-events:auto; }
-.vtt-map-widgets .vtt-weather-widget { margin:0; padding:.35rem .5rem; color:#f3eadb; background:rgb(29 30 27 / .69); border:1px solid rgb(226 209 171 / .35); border-radius:.55rem; font-size:.85rem; }
+.vtt-map-widgets .vtt-weather-widget { margin:0; padding:.35rem .5rem; color:#eef4ff; background:rgb(20 32 53 / .85); border:1px solid #52678b; border-radius:.55rem; font-size:.85rem; }
 .vtt-calendar-widget > .vtt-time-menu-toggle { min-inline-size:1.75rem; line-height:1; }
 .vtt-map-widgets .vtt-calendar-widget span:empty { display:none; }
 .vtt-calendar-widget > .vtt-calendar-hour { font-size:1.15rem; font-weight:700; }
@@ -634,7 +635,7 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-weather-icon { line-height:1.15; font-size:1.5rem; }
 .vtt-widget-popover {
   position:absolute; right:0; z-index:1; min-inline-size:max-content; padding:.45rem;
-  border:1px solid rgb(226 209 171 / .35); border-radius:.55rem; background:rgb(29 30 27 / .96);
+  border:1px solid #52678b; border-radius:.55rem; background:#142035;
 }
 .vtt-widget-popover.vtt-time-menu { min-inline-size:0; z-index:3; }
 .vtt-calendar-control .vtt-calendar-editor { z-index:3; }
