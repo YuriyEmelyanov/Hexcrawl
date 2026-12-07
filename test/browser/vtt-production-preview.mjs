@@ -132,8 +132,13 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
       return saveManual();
     };
     await manual('23:30', true);
-    await post('set-weather', () => settings.locator('[data-vtt-weather-part="text"]').click());
+    const formattedWeather = await post('set-weather', () => settings.locator('[data-vtt-weather-part="text"]').click());
     await weather.waitFor();
+    if (formattedWeather.weather.current !== 'clear') {
+      await weather.click();
+      await post('set-weather', () => master.locator('[data-vtt-weather-value]').selectOption('clear'));
+      await weather.click();
+    }
     assert.ok((await calendarCard.boundingBox()).height > singleRowHeight);
     assert.ok((await weather.boundingBox()).height > singleRowHeight);
     const widgetWidths = async () => Promise.all([controls.locator('[data-vtt-calendar]'),weather]
@@ -234,10 +239,18 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await effectPopover.getByRole('button', {name:/^(Закрыть эффекты|Close effects)$/}).click();
     const timePart = calendar.getByRole('checkbox', {name:/^(Время|Time)$/});
     await post('set-calendar', () => timePart.click());
-    await controls.locator('.vtt-calendar-hour').click();
-    await timeEditor.getByRole('button', {name:/^(Часы|Hours) −$/}).click();
-    assert.match(await timeEditor.locator('output').textContent(), /^−1 (ч|h)$/);
+    const earlierHour = timeEditor.getByRole('button', {name:/^(Часы|Hours) −$/});
     const laterHour = timeEditor.getByRole('button', {name:/^(Часы|Hours) \+$/});
+    const shiftHour = async button => {
+      await controls.locator('.vtt-calendar-hour').click();
+      await button.click();
+      const saved = await saveManual();
+      await timeEditor.waitFor({state:'hidden'});
+      return saved;
+    };
+    await controls.locator('.vtt-calendar-hour').click();
+    await earlierHour.click();
+    assert.match(await timeEditor.locator('output').textContent(), /^−1 (ч|h)$/);
     await laterHour.click();
     await laterHour.click();
     assert.match(await timeEditor.locator('output').textContent(), /^\+1 (ч|h)$/);
@@ -257,7 +270,30 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     await master.screenshot({path:join(evidenceDir, 'calendar-master-desktop.jpg'), quality:85});
     await guest.screenshot({path:join(evidenceDir, 'calendar-player-mobile.jpg'), quality:85});
     const corrected = await manual('00:00');
-    assert.equal(corrected.timedEffects.filter(effect => effect.expired).length,19);
+    assert.equal(corrected.timedEffects.filter(effect => effect.expired).length, 0,
+      'rewinding into the effects’ lifetimes makes them active again');
+    assert.equal(corrected.timedEffects.length, advanced.timedEffects.length);
+    await playerEffects.locator('[data-vtt-active-effects]').getByText('Свет группы', {exact:true}).waitFor();
+    assert.equal(await playerEffects.locator('[data-vtt-active-effects] > li').count(), 1);
+    await guestArchive.waitFor({state:'hidden'});
+    await effectToggle.click();
+    assert.equal(await effectPopover.locator('[data-vtt-active-effects] > li').count(), 20);
+    await masterArchive.waitFor({state:'hidden'});
+    await effectPopover.getByRole('button', {name:/^(Закрыть эффекты|Close effects)$/}).click();
+    const beforeStart = await shiftHour(earlierHour);
+    assert.deepEqual(beforeStart.calendar.date, {year:327, month:1, day:31});
+    assert.equal(beforeStart.calendar.time, '23:00');
+    assert.equal(beforeStart.timedEffects.filter(effect => effect.pending).length, 20);
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    await guestArchive.locator('summary').click();
+    await guestArchive.getByText('Ещё не действует', {exact:true}).waitFor();
+    assert.equal(await playerEffects.locator('[data-vtt-active-effects] > li').count(), 0);
+
+    const afterStart = await shiftHour(laterHour);
+    assert.equal(afterStart.calendar.time, '00:00');
+    assert.ok(afterStart.timedEffects.every(effect => !effect.pending && !effect.expired));
+    await guestArchive.waitFor({state:'hidden'});
+    await playerEffects.locator('[data-vtt-active-effects]').getByText('Свет группы', {exact:true}).waitFor();
     await guest.locator('[data-vtt-calendar]').waitFor();
     await master.setViewportSize({width:390, height:844});
     await master.locator('.vtt-calendar-hour').click();
@@ -269,9 +305,14 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.ok(await editor.getByRole('status').isVisible());
     assert.ok(await save.isDisabled());
     await master.screenshot({path:join(evidenceDir, 'calendar-minute-validation-mobile.jpg'), quality:85});
-    await minute.fill('10');
+    await minute.fill('40');
     assert.equal(await minute.getAttribute('aria-invalid'), 'false');
-    assert.equal((await post('set-calendar', () => save.click())).calendar.time, '00:10');
+    const advancedAgain = await post('set-calendar', () => save.click());
+    assert.equal(advancedAgain.calendar.time, '00:40');
+    assert.equal(advancedAgain.timedEffects.filter(effect => effect.expired).length, 19,
+      'advancing past the same deadline expires the effects again');
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    assert.equal(await guestArchive.getAttribute('open'), null);
     await guest.reload();
     await playerEffects.locator(':scope > summary').click();
     await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
@@ -298,7 +339,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     const activeEffect = activeEdit.timedEffects.find(effect => effect.name === 'Свет над мостом');
     assert.equal(activeEffect.expired,false);
     const renamed = effectPopover.locator('li').filter({hasText:'Свет над мостом'});
-    assert.match(await renamed.locator('[data-vtt-effect-remaining]').textContent(),/2 ч 20 мин|2 h 20 min/);
+    assert.match(await renamed.locator('[data-vtt-effect-remaining]').textContent(),/1 ч 50 мин|1 h 50 min/);
     await editEffect(renamed);
     await effectName().fill('Несохранённое имя');
     await effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click();

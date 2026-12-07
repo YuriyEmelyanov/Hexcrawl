@@ -131,7 +131,7 @@ test('calendar advancement carries whole intervals through year zero, leap days 
   for (const bad of [0, -1, 1.5, '1', Infinity]) assert.equal(advanceVttCalendar(clock, bad, 'hours'), undefined);
 });
 
-test('a hidden clock advances once, elapsed effects stay expired and guest fields follow explicit sharing', async () => {
+test('rewinding a hidden clock restores active effects and keeps private effects private', async () => {
   const midnight = {...clock, date:{year:327, month:1, day:31}, time:'23:30', parts:[]};
   const setup = await action(makeRoom(), {kind:'place-party', position, calendar:midnight});
   const add = {kind:'set-time-effect', operation:'add', name:'Light', amount:45, unit:'minutes'};
@@ -154,11 +154,22 @@ test('a hidden clock advances once, elapsed effects stay expired and guest field
   const rewound = await action(expired, {kind:'set-calendar', calendar:{...expired.calendar, time:'00:00', parts:['time']}});
   assert.deepEqual(roomView(rewound, false).calendarDisplay, {time:'00:00'});
   const loaded = restoreRoom(serialiseRoom(rewound), poiPaths);
-  assert.ok(loaded.timedEffects.every(effect => effect.expired));
-  const restarted = await action(loaded, {kind:'set-time-effect', operation:'restart', id:light.id});
-  assert.equal(restarted.timedEffects[0].expired, false);
-  assert.equal(restarted.timedEffects[1].expired, true);
-  const privateAgain = await action(restarted, {kind:'set-time-effect', operation:'share', id:light.id, shared:false});
+  assert.deepEqual(loaded.timedEffects, shared.timedEffects);
+  assert.deepEqual(roomView(loaded, false).timedEffects, [{id:light.id, name:'Light', expired:false}]);
+  const beforeStart = await action(loaded, {kind:'set-calendar', calendar:{...midnight, time:'23:29'}});
+  assert.deepEqual(roomView(beforeStart, false).timedEffects, [{id:light.id, name:'Light', expired:false, pending:true}]);
+  const atStart = await action(beforeStart, {kind:'advance-calendar', amount:1, unit:'minutes'});
+  assert.deepEqual(atStart.timedEffects, shared.timedEffects);
+  const atDeadline = await action(atStart, {kind:'advance-calendar', amount:45, unit:'minutes'});
+  assert.deepEqual(atDeadline.timedEffects, expired.timedEffects);
+
+  const legacySnapshot = serialiseRoom(expired);
+  legacySnapshot.timedEffects = legacySnapshot.timedEffects.map(({startsAt, ...legacy}) => legacy);
+  const legacyRoom = restoreRoom(legacySnapshot, poiPaths);
+  const legacyRewind = await action(legacyRoom, {kind:'set-calendar', calendar:rewound.calendar});
+  assert.ok(legacyRewind.timedEffects.every(effect => !effect.expired && !effect.pending));
+
+  const privateAgain = await action(loaded, {kind:'set-time-effect', operation:'share', id:light.id, shared:false});
   assert.equal(roomView(privateAgain, false).timedEffects, undefined);
 });
 
@@ -175,7 +186,7 @@ test('master backups round-trip timed effects and older map backups preserve liv
     const restore = snapshot => applyMasterBackup(edited,
       {snapshot, save:map, expectedRevision:edited.state.revision, policy}, digestMap, poiPaths);
     assert.deepEqual((await restore(saved)).room.timedEffects, live.timedEffects);
-    assert.deepEqual((await restore(oldSnapshot)).room.timedEffects, changed.timedEffects);
+    assert.deepEqual((await restore(oldSnapshot)).room.timedEffects, live.timedEffects);
   }
 });
 
@@ -226,6 +237,9 @@ test('editing an effect keeps its identity, starting point, sharing and complete
   const archived = await action(expired, {...edit, amount:2, unit:'days'});
   assert.equal(archived.timedEffects[0].endsAt, deadline);
   assert.equal(archived.timedEffects[0].expired, true);
+  const earlier = await action(archived, {kind:'set-calendar', calendar:{...time, time:'12:45'}});
+  assert.equal(earlier.timedEffects[0].expired, false);
+  assert.equal(earlier.timedEffects[0].pending, undefined);
   const resumed = restoreRoom(serialiseRoom(archived), poiPaths);
   const restarted = await action(resumed, {kind:'set-time-effect', operation:'restart', id:effect.id});
   assert.equal(restarted.timedEffects[0].endsAt, deadline + 15 + 2 * 1440);
@@ -251,6 +265,9 @@ test('indefinite effects survive time advances, restore and sharing, and can rec
   const shared = await action(room, {kind:'set-time-effect', operation:'share', id, shared:true});
   const advanced = await action(restoreRoom(serialiseRoom(shared), poiPaths), {kind:'advance-calendar', amount:30, unit:'days'});
   assert.equal(advanced.timedEffects[0].endsAt, null);
+  const beforeStart = await action(advanced, {kind:'set-calendar', calendar:{...clock, time:'08:34'}});
+  assert.deepEqual(roomView(beforeStart, false).timedEffects,
+    [{id, name:'Marked', expired:false, pending:true, indefinite:true}]);
   assert.deepEqual(roomView(advanced, false).timedEffects, [{id, name:'Marked', expired:false, indefinite:true}]);
   const timed = await action(advanced, {kind:'set-time-effect', operation:'edit', id, name:'Marked', amount:2, unit:'hours'});
   const expired = await action(timed, {kind:'advance-calendar', amount:2, unit:'hours'});

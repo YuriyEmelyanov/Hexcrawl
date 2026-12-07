@@ -3,7 +3,7 @@ import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityK
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {travelStepMs} from './room-playback.mjs';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
-import {expireVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
+import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
 
 const key = ({q, r}) => `${q},${r}`;
@@ -502,7 +502,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const calendar = confirmed.calendar === undefined ? room.calendar : readVttCalendar(confirmed.calendar);
   if (confirmed.calendar !== undefined && !calendar) return {status:400, code:'invalid-backup'};
   const timedEffects = confirmed.timedEffects === undefined
-    ? room.timedEffects && expireVttEffects(room.timedEffects, calendar)
+    ? room.timedEffects
     : readVttTimedEffects(confirmed.timedEffects);
   if (confirmed.timedEffects !== undefined && !timedEffects) return {status:400, code:'invalid-backup'};
   if (recovery.version !== 1 || typeof seal !== 'string' || seal !== await backupSeal(room, confirmed, digestMap) ||
@@ -672,7 +672,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap})
     } else if (calendar.mode === 'date' && room.calendar?.mode === 'date') {
       calendar = {...calendar, keptTime:room.calendar.keptTime};
     }
-    const timedEffects = room.timedEffects && expireVttEffects(room.timedEffects, calendar);
+    const timedEffects = room.timedEffects && syncVttEffects(room.timedEffects, calendar);
     return {...room, calendar, ...(timedEffects && {timedEffects}), state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-time-effect') {
@@ -791,7 +791,8 @@ export function restoreRoom(snapshot, poiPaths) {
     ? {...replay, previous:Array.isArray(replay.previous) ? replay.previous : undefined} : undefined;
   const calendar = readVttCalendar(snapshot.calendar);
   if (snapshot.calendar !== undefined && !calendar) throw new Error('Invalid saved VTT calendar');
-  const timedEffects = readVttTimedEffects(snapshot.timedEffects);
+  const storedEffects = readVttTimedEffects(snapshot.timedEffects);
+  const timedEffects = storedEffects && syncVttEffects(storedEffects, calendar);
   if (snapshot.timedEffects !== undefined && !timedEffects) throw new Error('Invalid saved VTT effects');
   const room = {state, cells, history, notesRoomId, fieldPermissions, ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(timedEffects && {timedEffects}),

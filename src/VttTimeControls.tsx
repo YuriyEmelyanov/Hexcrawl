@@ -8,11 +8,11 @@ export type SendTimeCommand = (kind: string, options: Record<string, unknown>) =
 const vocabulary = {
   ru:{unit:'Единица времени', minutes:'Минуты', hours:'Часы', days:'Сутки', indefinite:'Бессрочно',
     save:'Сохранить', cancel:'Отмена', effect:'Название', effects:'Эффекты', archive:'Архив', resize:'Изменить размер окна эффектов', close:'Закрыть эффекты',
-    duration:'Длительность', add:'Добавить', edit:'Редактировать', remaining:'Осталось', hourShort:'ч', minuteShort:'мин', expired:'Истёк', active:'Действует', remove:'Удалить', share:'Показать игрокам',
+    duration:'Длительность', add:'Добавить', edit:'Редактировать', remaining:'Осталось', hourShort:'ч', minuteShort:'мин', expired:'Истёк', pending:'Ещё не действует', active:'Действует', remove:'Удалить', share:'Показать игрокам',
     restart:'Запустить заново', invalid:'Укажите положительный целый интервал в пределах календаря.'},
   en:{unit:'Time unit', minutes:'Minutes', hours:'Hours', days:'Days', indefinite:'Indefinite',
     save:'Save', cancel:'Cancel', effect:'Name', effects:'Effects', archive:'Archive', resize:'Resize effects window', close:'Close effects',
-    duration:'Duration', add:'Add', edit:'Edit', remaining:'Remaining', hourShort:'h', minuteShort:'min', expired:'Expired', active:'Active', remove:'Delete', share:'Show players',
+    duration:'Duration', add:'Add', edit:'Edit', remaining:'Remaining', hourShort:'h', minuteShort:'min', expired:'Expired', pending:'Not yet active', active:'Active', remove:'Delete', share:'Show players',
     restart:'Restart', invalid:'Enter a positive whole interval within the calendar.'}
 };
 const travelUnits: VttEffectUnit[] = ['hours', 'days', 'indefinite'];
@@ -65,10 +65,9 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
   const [amount, setAmount] = useState('1');
   const [unit, setUnit] = useState<VttEffectUnit>('hours');
   const [invalid, setInvalid] = useState(false);
-  const ordered = [...effects].sort((a, b) => Number(a.expired) - Number(b.expired) ||
-    ('endsAt' in a && 'endsAt' in b ? Number(a.endsAt ?? Infinity) - Number(b.endsAt ?? Infinity) : 0));
-  const active = ordered.filter(effect => !effect.expired);
-  const archived = ordered.filter(effect => effect.expired);
+  const ordered = [...effects].sort((a, b) => ('endsAt' in a && 'endsAt' in b ? Number(a.endsAt ?? Infinity) - Number(b.endsAt ?? Infinity) : 0));
+  const active = ordered.filter(effect => !effect.expired && !effect.pending);
+  const archived = ordered.filter(effect => effect.expired || effect.pending);
   const first = active[0];
   const canAdd = Boolean(send);
   const showWidget = canAdd || effects.length > 0;
@@ -106,8 +105,8 @@ export function VttEffectWidget({effects = [], calendar, language, revision, dis
     const detail = send && 'endsAt' in effect ? effect as VttTimedEffect : undefined;
     return <li key={effect.id}>
       <div className="vtt-effect-row"><span>{effect.name}</span>
-        <small>{effect.expired ? labels.expired : (detail?.unit === 'indefinite' || effect.indefinite) ? labels.indefinite : detail ? effectDeadline(detail) : labels.active}
-          {detail && detail.endsAt !== null && !effect.expired && <span data-vtt-effect-remaining>{effectRemaining(detail, calendar, labels)}</span>}
+        <small>{effect.pending ? labels.pending : effect.expired ? labels.expired : (detail?.unit === 'indefinite' || effect.indefinite) ? labels.indefinite : detail ? effectDeadline(detail) : labels.active}
+          {detail && detail.endsAt !== null && !effect.expired && !effect.pending && <span data-vtt-effect-remaining>{effectRemaining(detail, calendar, labels)}</span>}
         </small>
       </div>
       {detail && send && <div className="vtt-effect-actions">
