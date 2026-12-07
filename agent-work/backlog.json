@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T13:38:01Z",
+  "updated_at": "2026-12-07T13:44:48Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8197,21 +8197,21 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T13:26:11Z",
+      "updated_at": "2026-12-07T13:44:48Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "reviewer",
-      "next_step": "После успешного GitHub Check независимо проверить PR №544 по F1.2 TIME-AC11–14 на точном SHA и передать на обновление общего приватного стенда.",
+      "next_role": "programmer",
+      "next_step": "В PR №544 исправить TIME-AC14: после отмены редактирования эффекта восстановить прежнюю позицию списка и видимость строки. Повторить мобильный сценарий, пройти независимую проверку, затем обновить общий приватный стенд.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261207T130954Z-programmer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T130954Z-programmer-HX-BL-090-reviewer.json",
-      "execution_state": "awaiting_f12_required_ci",
+      "last_result_ref": "agent-work/results/20261207T133832Z-reviewer-HX-BL-090.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T133832Z-reviewer-HX-BL-090-programmer.json",
+      "execution_state": "v42_f12_review_changes_requested",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
@@ -8221,16 +8221,50 @@
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX090-v42-start-weather-effect-edit.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.2.md",
       "final_spec_version": "F1.2",
-      "next_stage_readiness": "waiting_required_ci",
+      "next_stage_readiness": "ready",
       "pr": 544,
       "implementation_pr": 544,
       "branch": "codex/hx090-vtt-game-time",
       "head_sha": "a7a938350e9e583c1458fd5b33362cd55a50d9da",
       "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
-      "review_status": "f12_pending_independent_check",
+      "review_status": "f12_changes_requested",
       "reviewed_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
-      "review_findings": [],
-      "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/score-assessment.json",
+      "review_findings": [
+        {
+          "id": "TIME-AC14-effects-list-scroll-on-cancel",
+          "severity": "P3",
+          "status": "open",
+          "criterion": "TIME-AC14",
+          "file": "src/VttTimeControls.tsx",
+          "line": 157,
+          "summary": "Отмена редактирования эффекта в конце прокрученного списка возвращает список вверх, и мастер теряет выбранную строку.",
+          "reproduction": [
+            "В Classic при 390 × 844 открыть список эффектов и прокрутить к длинной записи внизу.",
+            "Нажать «Редактировать», изменить название и нажать «Отмена».",
+            "До правки scrollTop 1309, строка видима. После возврата scrollTop 0, строка вне видимой области."
+          ],
+          "expected": "После отмены список остаётся в прежней видимой области, выбранная запись доступна, данные эффекта сохранены.",
+          "measurement": {
+            "scroll_top_before": 1309,
+            "scroll_top_after": 0,
+            "row_visible_before": true,
+            "row_visible_after": false,
+            "calendar_width": 104,
+            "weather_width": 104
+          },
+          "screenshots": [
+            {
+              "path": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/classic-mobile-before-edit.jpg",
+              "sha256": "a3819a7335fd6704cfe0b411209d616e2b298051bd77297051856695343d4878"
+            },
+            {
+              "path": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/classic-mobile-after-cancel.jpg",
+              "sha256": "efd0d41f4b5d71535730238b0ee79d759ecfa86fc47434587b86afb970138f0c"
+            }
+          ]
+        }
+      ],
+      "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/score-assessment.json",
       "resolved_review_findings": [
         "TIME-AC01-calendar-day-input-drift"
       ],
@@ -8245,7 +8279,10 @@
       "reviewed_head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
       "private_acceptance_needed": true,
       "private_acceptance_ref": "agent-work/evidence/HX-BL-090/20261207T120556Z-programmer-HX-BL-090/private-stand.json",
-      "private_stand_version": 42
+      "private_stand_version": 42,
+      "f12_reviewed_sha": "a7a938350e9e583c1458fd5b33362cd55a50d9da",
+      "f12_review_ref": "agent-work/evidence/HX-BL-090/20261207T133832Z-reviewer-HX-BL-090/verification.json",
+      "check_status": "success"
     },
     {
       "task_id": "HX-BL-091",
