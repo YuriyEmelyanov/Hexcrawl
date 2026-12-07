@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T10:25:50Z",
+  "updated_at": "2026-12-07T10:56:02.056Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8177,28 +8177,28 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T10:04:06Z",
+      "updated_at": "2026-12-07T10:56:02.056Z",
       "requirements": [
         "Продвижение времени, полночь, сроки эффектов, ручная корректировка. Использовать текущий календарь."
       ],
       "acceptance_outline": [
         "Продвинуть время через полночь, проверить окончание эффекта и восстановление состояния."
       ],
-      "next_role": "owner",
-      "next_step": "Личная приёмка игрового времени PR №544 на общем приватном стенде v41. Перед публичным выпуском сверить актуальную базу и отдельное разрешение.",
+      "next_role": "business_analyst",
+      "next_step": "Доработать спецификацию PR №544 по замечаниям владельца. Показать компактный мобильный макет добавления и списка из 20 эффектов, затем передать на исправление в тот же PR.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "last_result_ref": "agent-work/results/20261207T100201Z-programmer-HX-BL-090.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207T100201Z-programmer-HX-BL-090-owner.json",
-      "execution_state": "awaiting_owner_private_acceptance",
+      "next_handoff_ref": "agent-work/decisions/owner-2026-12-07-HX090-PR544-widget-corrections.json",
+      "execution_state": "owner_feedback_spec_revision",
       "draft_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-D1.md",
       "draft_spec_version": "D1",
       "current_interview_ref": "agent-work/interviews/HX-BL-090/VTT-TIME-ADVANCE/round-001-resolved.json",
       "ui_preview_status": "shown_draft",
       "ui_preview_ref": "agent-work/previews/HX-BL-090-time-advance-D1/index.html",
       "open_question_ids": [],
-      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX090-PR544-widget-corrections.json",
       "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
       "final_spec_version": "F1",
       "next_stage_readiness": "awaiting_owner_acceptance",
@@ -8216,7 +8216,7 @@
       ],
       "verification_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json",
       "workflow_run_id": 47704355592,
-      "private_stand_status": "ready_for_owner",
+      "private_stand_status": "owner_changes_requested",
       "private_acceptance_site": {
         "pr": 544,
         "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
@@ -8254,7 +8254,8 @@
           "Переведите время назад. Эффект должен остаться истёкшим."
         ],
         "publication_authorized": false
-      }
+      },
+      "owner_acceptance_status": "changes_requested"
     },
     {
       "task_id": "HX-BL-091",
