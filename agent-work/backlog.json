@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07T07:12:20Z",
+  "updated_at": "2026-12-07T07:14:01Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7902,40 +7902,45 @@
         19
       ],
       "depends_on": [],
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-07T06:51:42.777Z",
+      "updated_at": "2026-12-07T07:14:01Z",
       "requirements": [
         "Создание и ручной перенос карточки, права редактирования, восстановление карточек и назначений в той же кампании."
       ],
       "acceptance_outline": [
         "После переподключения карта, карточки и назначения сохраняются, игрок редактирует свой лист."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Подготовить чистовую спецификацию карточек героев по ответам B/B/B. Учесть несколько героев у одного игрока, перенос выбранных карточек одним файлом и восстановление назначений из приватного резерва. Минимизировать ручные действия мастера.",
-      "ready_for_development": false,
-      "implementation_authorized": false,
+      "next_role": "programmer",
+      "next_step": "Реализовать согласованный начальный срез F1: мастер создаёт и редактирует карточки VTT, выгружает выбранные карточки и загружает их одним пакетом. Проверить на реальной карте. Подключение аккаунта, права игроков и перенос назначений между средами ждут CARD-Q04.",
+      "ready_for_development": true,
+      "implementation_authorized": true,
       "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261206T193128Z-business_analyst-HX-BL-085.json",
-      "next_handoff_ref": "agent-work/handoffs/20261207-HX085-owner-answers-analyst.json",
-      "execution_state": "draft_awaiting_scope",
+      "last_result_ref": "agent-work/results/20261207T071253Z-business_analyst-HX-BL-085.json",
+      "next_handoff_ref": "agent-work/handoffs/20261207T071253Z-business_analyst-HX-BL-085-programmer.json",
+      "execution_state": "approved_master_slice_ready",
       "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-D2.md",
       "draft_spec_version": "D2",
-      "current_interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-002.json",
-      "ui_preview_status": "ui_preview_pending",
-      "ui_preview_ref": "agent-work/previews/HX-BL-085-hero-cards-D1/index.html",
+      "current_interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003.json",
+      "ui_preview_status": "presented_proposal",
+      "ui_preview_ref": "agent-work/previews/HX-BL-085-hero-cards-D3/index.html",
       "open_question_ids": [
-        "CARD-Q01",
-        "CARD-Q02",
-        "CARD-Q03"
+        "CARD-Q04"
       ],
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-answers.json",
-      "ui_preview_owner": "business_analyst"
+      "ui_preview_owner": "business_analyst",
+      "next_stage_readiness": "ready",
+      "implementation_scope": "Мастерские карточки и перенос выбранных карточек.",
+      "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.md",
+      "final_spec_version": "F1",
+      "interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-002-resolved.json",
+      "ui_preview_version": "D3",
+      "ui_preview_pending": false
     },
     {
       "task_id": "HX-BL-086",
