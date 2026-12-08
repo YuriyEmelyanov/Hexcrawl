@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-08T05:06:04Z",
+  "updated_at": "2026-12-08T05:06:34Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24920,9 +24920,9 @@
     "result_ref": "agent-work/results/20261206T135755Z-dispatch.json"
   },
   "latest_completed_run_automation_end": {
-    "checked_at": "2026-12-08T04:09:43Z",
+    "checked_at": "2026-12-08T05:06:34Z",
     "is_enabled": true,
-    "updated_at": "2026-12-07T21:39:48.136121+00:00",
+    "updated_at": "2026-12-08T04:10:43.514416+00:00",
     "error": null
   },
   "latest_reconciled_publications": {
@@ -25169,8 +25169,8 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261208T035806Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-08T03:58:06.898194Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261208T050207Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-08T05:02:07.672524Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-085",
     "pr": 545,
@@ -25247,13 +25247,13 @@
     "handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
-  "latest_dispatch_completed_at": "2026-12-08T04:09:43Z",
+  "latest_dispatch_completed_at": "2026-12-08T05:06:34Z",
   "latest_dispatch_stop_reason": "waiting_owner_or_host_after_material_reserve",
   "latest_dispatch_next": {
     "state": "waiting_owner_or_host",
-    "pr545": "Owner tests exact PR545 on v51; a later public release requires separate owner permission and independent acceptance of the exact release package.",
-    "pr540": "Use an authorized available host with genuine background Worker scheduler and independent D1 read without room requests.",
-    "reserve": "Re-evaluate on material new inputs."
+    "pr545": "Владельцу принять PR №545 на приватном стенде v51.",
+    "pr540": "Подтвердить фоновый вызов Worker и чтение БД без запросов комнаты в доступной среде точного пакета.",
+    "reserve": "Сверить новые материалы для оставшихся черновиков."
   },
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T040144Z-programmer-HX-BL-085.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
@@ -25387,41 +25387,40 @@
   },
   "latest_dispatch_stages": [
     {
-      "task_id": "HX-BL-085",
-      "role": "programmer",
-      "status": "private_owner_acceptance_ready",
-      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
-      "version": 51,
-      "result_ref": "agent-work/results/20261208T040144Z-programmer-HX-BL-085.json",
-      "handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json",
-      "evidence_ref": "agent-work/evidence/HX-BL-085/20261208T040144Z-programmer-HX-BL-085/private-stand.json"
-    },
-    {
-      "task_id": "HX-BL-080",
+      "task_id": "HX-BL-097",
       "role": "business_analyst",
-      "status": "reserve_draft_revised",
-      "revision": "R3",
-      "result_ref": "agent-work/results/20261208T040554Z-business_analyst-HX-BL-080.json",
-      "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
-      "summary": "Разделил пересчёт эффектов при откате игровых часов и сохранение подтверждённых действий вылазки, добавил проверки позднего входа и восстановления приватной копии."
-    },
-    {
-      "task_id": "HX-BL-096",
-      "role": "business_analyst",
-      "status": "reserve_draft_revised",
-      "revision": "R5",
-      "result_ref": "agent-work/results/20261208T040735Z-business_analyst-HX-BL-096.json",
-      "draft_ref": "agent-work/specs/HX-BL-096-reserve-draft.md",
-      "summary": "Исправил устаревшее правило в черновике лагеря. При возврате часов эффекты вновь активны в своём интервале, принятый лагерь и расход припаса остаются однократными."
-    },
-    {
-      "task_id": "HX-BL-092",
-      "role": "business_analyst",
+      "stage": "reserve_miasma_one_outcome_per_rest_after_clock_correction",
+      "run_id": "20261208T050422Z-business_analyst-HX-BL-097",
       "status": "reserve_draft_revised",
       "revision": "R4",
-      "result_ref": "agent-work/results/20261208T040849Z-business_analyst-HX-BL-092.json",
-      "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
-      "summary": "Добавил приёмку повторного перехода через полночь после исправления часов и последствия для остатка пути, встреч и двух вариантов DAY-Q04."
+      "result_ref": "agent-work/results/20261208T050422Z-business_analyst-HX-BL-097.json",
+      "draft_ref": "agent-work/specs/HX-BL-097-reserve-draft.md",
+      "summary": "Добавил приёмку миазмы при ручном возврате часов. Меняется активность эффекта с часовым сроком, одна запись отдыха, её расход и подтверждённое последствие сохраняются.",
+      "start_remaining_ms": 3465672
+    },
+    {
+      "task_id": "HX-BL-100",
+      "role": "business_analyst",
+      "stage": "reserve_magic_effect_interval_vs_original_application",
+      "run_id": "20261208T050508Z-business_analyst-HX-BL-100",
+      "status": "reserve_draft_revised",
+      "revision": "R5",
+      "result_ref": "agent-work/results/20261208T050508Z-business_analyst-HX-BL-100.json",
+      "draft_ref": "agent-work/specs/HX-BL-100-reserve-draft.md",
+      "summary": "Развёл правку архивного эффекта и возврат часов в его интервал. Добавил проверку тех же целей, ID и единственного броска при переводе часов.",
+      "start_remaining_ms": 3419672
+    },
+    {
+      "task_id": "HX-BL-103",
+      "role": "business_analyst",
+      "stage": "reserve_village_paid_order_eligibility_vs_committed_delivery",
+      "run_id": "20261208T050549Z-business_analyst-HX-BL-103",
+      "status": "reserve_draft_revised",
+      "revision": "R4",
+      "result_ref": "agent-work/results/20261208T050549Z-business_analyst-HX-BL-103.json",
+      "draft_ref": "agent-work/specs/HX-BL-103-reserve-draft.md",
+      "summary": "Добавил развилку для срока оплаченного заказа при ручном возврате даты и проверку, что подтверждённая выдача и оплата остаются однократными.",
+      "start_remaining_ms": 3378672
     }
   ]
 }
