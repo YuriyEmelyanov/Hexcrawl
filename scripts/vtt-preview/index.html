@@ -24,21 +24,6 @@
       <button id="relocate" class="secondary" type="button" aria-pressed="false" disabled>Перенести отряд</button>
       <div id="relocation" hidden>
         <p id="relocation-destination" role="status">Выберите гекс на карте.</p>
-        <fieldset id="start-calendar" class="vtt-calendar" data-vtt-calendar-draft hidden>
-          <legend>Дата и время</legend>
-          <div class="vtt-calendar__modes">
-            <label><input type="radio" name="start-calendar-mode" value="date-time" checked>Дата и время</label>
-            <label><input type="radio" name="start-calendar-mode" value="date">Только дата</label>
-            <label><input type="radio" name="start-calendar-mode" value="off">Без даты и времени</label>
-          </div>
-          <div id="calendar-date" class="vtt-calendar__date">
-            <label>День<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="day"></label>
-            <label>Месяц<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="month"></label>
-            <label>Год<input type="text" inputmode="numeric" maxlength="5" data-vtt-calendar-field="year"></label>
-          </div>
-          <label id="calendar-time" class="vtt-calendar__time">Время<select data-vtt-calendar-field="time"></select></label>
-          <p id="calendar-error" role="status" hidden></p>
-        </fieldset>
         <button id="confirm-relocation" type="button" disabled>Перенести сюда</button>
         <button id="cancel-relocation" class="secondary" type="button">Отмена</button>
       </div>
@@ -72,6 +57,7 @@
     </details>
     <details id="player-archive-actions" hidden>
       <summary>Карта игрока</summary>
+      <button id="export-player-png" class="secondary" type="button" disabled>Выгрузить PNG</button>
       <button id="export-player-archive" class="secondary" type="button" disabled>Выгрузить JSON</button>
       <label for="import-player-archive">Открыть JSON игрока</label>
       <input id="import-player-archive" type="file" accept="application/json,.json">
@@ -115,6 +101,21 @@
         <select id="weather-value" aria-label="Выбрать погоду" disabled><option value="" disabled>Выбрать погоду</option></select>
         <button id="weather-roll" type="button" class="secondary" disabled>Бросить</button>
       </div>
+    </details>
+    <details id="public-effects" class="vtt-effect-widget" aria-label="Эффекты" hidden>
+      <summary class="vtt-effect-trigger"><span>Эффекты</span><small hidden></small></summary>
+      <section class="vtt-effect-popover" aria-label="Эффекты">
+        <header><strong>Эффекты</strong><button id="close-public-effects" class="secondary" type="button" aria-label="Закрыть эффекты">×</button></header>
+        <div class="vtt-effect-content" tabindex="0">
+          <ul class="vtt-effect-list" data-vtt-active-effects hidden></ul>
+          <details class="vtt-effect-archive" hidden>
+            <summary>Архив</summary>
+            <ul class="vtt-effect-list" data-vtt-archived-effects></ul>
+          </details>
+        </div>
+        <footer><button id="resize-public-effects" type="button" class="vtt-effect-resize"
+          title="Изменить размер окна эффектов" aria-label="Изменить размер окна эффектов"></button></footer>
+      </section>
     </details>
   </div>
   </section>

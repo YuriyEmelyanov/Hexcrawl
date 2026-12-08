@@ -27,8 +27,11 @@ for (const [from, to] of [
   await copyFile(new URL(from, base), new URL(to, client));
 }
 for (const [from, to] of [
+  ['src/rendering/mapPng.ts', 'map-png.mjs'],
+  ['src/rendering/terrainNames.ts', 'terrain-names.mjs'],
   ['src/vttPlayerArchive.ts', 'vtt-player-archive.mjs'],
   ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],
+  ['src/vttEffectResize.ts', 'vtt-effect-resize.mjs'],
   ['src/vttCalendar.ts', 'vtt-calendar.mjs'],
   ['src/vttHeroAccess.ts', 'vtt-hero-access.mjs'],
   ['src/vttWeather.ts', 'vtt-weather.mjs'],

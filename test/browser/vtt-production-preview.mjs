@@ -44,6 +44,518 @@ async function reservePort() {
   return port;
 }
 
+async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite, waitPosition}) {
+  const context = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390, height:844}});
+  const master = await context.newPage();
+  const guest = await context.newPage();
+  try {
+    await master.goto(editorOrigin);
+    await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await master.locator('input[type=file]').setInputFiles({name:'calendar-map.json',
+      mimeType:'application/json', buffer:Buffer.from(JSON.stringify(fixture))});
+    await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    await openRoom(master);
+    const link = await invite(master).getAttribute('href');
+    await guest.goto(link);
+    await Promise.all([waitPosition(master, '0,1'), waitPosition(guest, '0,1')]);
+    await master.bringToFront();
+
+    const settings = master.locator('[data-vtt-section="widgets"]');
+    const calendar = settings.locator('.vtt-calendar-settings');
+    const controls = master.locator('.vtt-calendar-control');
+    const effects = master.locator('[data-vtt-effects]');
+    const effectPopover = effects.locator('.vtt-effect-popover');
+    assert.equal(await settings.locator('button').count(),0);
+    const post = async (kind, interact) => {
+      const [response] = await Promise.all([master.waitForResponse(response =>
+        new URL(response.url()).pathname === '/state' && response.request().method() === 'POST' &&
+        response.request().postDataJSON()?.kind === kind), interact()]);
+      assert.equal(response.status(), 200, 'master applied ' + kind);
+      return (await response.json()).view;
+    };
+    const calendarCard = controls.locator('[data-vtt-calendar]');
+    const weather = master.locator('[data-vtt-weather]');
+    const singleRowHeight = (await calendarCard.boundingBox()).height;
+    assert.equal((await weather.boundingBox()).height, singleRowHeight);
+    const timeEditor = controls.locator('.vtt-calendar-editor');
+    const verifyCompactEditor = async (count, screenshot) => {
+      const fields = timeEditor.locator('.vtt-calendar-stepper');
+      assert.equal(await fields.count(), count);
+      assert.equal(await timeEditor.getByRole('textbox').count(), count);
+      const box = await timeEditor.boundingBox();
+      const {width} = master.viewportSize();
+      assert.ok(box.x >= 0 && box.x + box.width <= width, 'the calendar editor fits the viewport');
+      assert.ok(box.width <= (count === 1 ? 165 : 285), 'the editor fits its fields');
+      assert.ok(box.height <= 125, 'the fields and footer fit without stacked duplicate controls');
+      for (const control of await timeEditor.locator('input, button').all()) {
+        await control.click({trial:true, timeout:3000});
+      }
+      const output = await timeEditor.locator('output').boundingBox();
+      const submit = await timeEditor.getByRole('button', {name:/^(Сохранить|Save)$/}).boundingBox();
+      assert.ok(output.y >= submit.y && output.y + output.height <= submit.y + submit.height, 'the delta shares the action row');
+      await mkdir(evidenceDir, {recursive:true});
+      await timeEditor.screenshot({path:join(evidenceDir, screenshot)});
+    };
+    const saveManual = () => post('set-calendar', () => timeEditor.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
+    const manual = async (time, setup = false) => {
+      if (setup) {
+        await master.setViewportSize({width:320, height:760});
+        await controls.getByRole('button', {name:/^(Дата|Date):/}).click();
+        await verifyCompactEditor(2, 'calendar-date-editor-320.png');
+        await timeEditor.getByRole('textbox', {name:/^(День|Day)$/}).fill('31');
+        await timeEditor.getByRole('textbox', {name:/^(Месяц|Month)$/}).fill('1');
+        assert.equal(await timeEditor.getByRole('textbox', {name:/^(Год|Year)$/}).count(),0);
+        await saveManual();
+        await timeEditor.waitFor({state:'hidden'});
+        const year = calendar.getByRole('checkbox', {name:/^(Год|Year)$/});
+        await post('set-calendar', () => year.check());
+        await controls.getByRole('button', {name:/^(Год|Year):/}).click();
+        await verifyCompactEditor(1, 'calendar-year-editor-320.png');
+        await timeEditor.getByRole('textbox', {name:/^(Год|Year)$/}).fill('327');
+        await saveManual();
+        await timeEditor.waitFor({state:'hidden'});
+        await post('set-calendar', () => year.uncheck());
+      }
+      const hourButton = controls.locator('.vtt-calendar-hour');
+      if (await hourButton.count()) await hourButton.click();
+      else {
+        await post('set-calendar', () => calendar.getByRole('checkbox', {name:/^(Время|Time)$/}).click());
+        await hourButton.click();
+      }
+      if (setup) {
+        await verifyCompactEditor(2, 'calendar-time-editor-320.png');
+        await master.setViewportSize({width:390, height:844});
+      }
+      const [hour, minute] = time.split(':');
+      await timeEditor.getByRole('textbox', {name:/^(Часы|Hours)$/}).fill(hour);
+      await timeEditor.getByRole('textbox', {name:/^(Минуты|Minutes)$/}).fill(minute);
+      return saveManual();
+    };
+    await manual('23:30', true);
+    const formattedWeather = await post('set-weather', () => settings.locator('[data-vtt-weather-part="text"]').click());
+    await weather.waitFor();
+    if (formattedWeather.weather.current !== 'clear') {
+      await weather.click();
+      await post('set-weather', () => master.locator('[data-vtt-weather-value]').selectOption('clear'));
+      await weather.click();
+    }
+    assert.ok((await calendarCard.boundingBox()).height > singleRowHeight);
+    assert.ok((await weather.boundingBox()).height > singleRowHeight);
+    const widgetWidths = async () => Promise.all([controls.locator('[data-vtt-calendar]'),weather]
+      .map(async widget => (await widget.boundingBox()).width));
+    const initialWidths = await widgetWidths();
+    assert.equal(initialWidths[0], initialWidths[1]);
+    for (const [index, selector] of ['[data-vtt-calendar]', '[data-vtt-weather]'].entries()) {
+      const guestWidget = guest.locator(selector);
+      await guestWidget.waitFor();
+      const masterBox = await [calendarCard, weather][index].boundingBox();
+      await guest.waitForFunction(({selector, height}) =>
+        document.querySelector(selector)?.getBoundingClientRect().height === height,
+      {selector, height:masterBox.height});
+      const guestBox = await guestWidget.boundingBox();
+      assert.equal(guestBox.width, initialWidths[index]);
+      assert.equal(guestBox.height, masterBox.height);
+    }
+    const switchEffects = settings.getByRole('checkbox', {name:/^(Эффекты|Effects)$/});
+    assert.equal(await switchEffects.isChecked(),false);
+    await effects.waitFor({state:'detached'});
+    await switchEffects.check();
+    const effectToggle = effects.getByRole('button', {name:/^(Эффекты|Effects)$/});
+    assert.equal((await effectToggle.boundingBox()).width, initialWidths[0]);
+    assert.equal((await effectToggle.boundingBox()).height, singleRowHeight);
+    await effectToggle.click();
+    const create = async (name, unit = 'hours') => {
+      await effectPopover.getByRole('button', {name:/^(Добавить|Add)$/}).click();
+      await effectPopover.getByRole('textbox', {name:/^(Название|Name)$/}).fill(name);
+      assert.equal(await effectPopover.locator('option[value="minutes"]').count(),0);
+      await effectPopover.getByRole('combobox', {name:/^(Единица времени|Time unit)$/}).selectOption(unit);
+      const applied = await post('set-time-effect', () => effectPopover.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
+      await effectPopover.getByRole('textbox', {name:/^(Название|Name)$/}).waitFor({state:'hidden'});
+      return applied;
+    };
+    for (const name of ['Свет группы','Скрытый эффект', ...Array.from({length:17}, (_, i) => 'Срок ' + (i + 1))]) {
+      await create(name);
+    }
+    await create('Длинное название эффекта для проверки прокрутки и размера виджетов '.repeat(2).slice(0,120),'days');
+    assert.equal(await effectPopover.locator('li').count(),20);
+    assert.deepEqual(await widgetWidths(),initialWidths);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await switchEffects.uncheck();
+      assert.equal(await effects.count(), 0, 'unchecking removes the effects widget');
+      assert.equal(await calendarCard.count(), 1);
+      await switchEffects.check();
+      assert.equal(await effects.count(), 1, 'checking mounts one effects widget');
+      assert.equal(await effectPopover.count(), 0, 'the reopened widget starts closed');
+      await effectToggle.click();
+      assert.equal(await effectPopover.locator('li').count(), 20, 'hiding the widget preserves effects');
+    }
+    assert.ok(await effectPopover.locator('.vtt-effect-content').evaluate(list => list.scrollHeight > list.clientHeight));
+    await effectPopover.getByRole('button', {name:/^(Добавить|Add)$/}).click();
+    await mkdir(evidenceDir, {recursive:true});
+    await master.screenshot({path:join(evidenceDir,'effects-master-form-mobile.jpg'),quality:85});
+    await effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click();
+    assert.equal(await effectPopover.locator('li').count(),20);
+    const editEffect = row => row.getByRole('button', {name:/^(Редактировать|Edit)$/}).click();
+    const effectName = () => effectPopover.getByRole('textbox', {name:/^(Название|Name)$/});
+    const longEffect = effectPopover.locator('li').filter({hasText:'Длинное название эффекта'});
+    const scrollList = effectPopover.locator('.vtt-effect-content');
+    await scrollList.evaluate(list => {list.scrollTop = list.scrollHeight;});
+    await longEffect.getByRole('button', {name:/^(Редактировать|Edit)$/}).scrollIntoViewIfNeeded();
+    const beforeCancel = await scrollList.evaluate(list => list.scrollTop);
+    assert.ok(beforeCancel > 0);
+    for (const cancel of [
+      () => effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click(),
+      () => effectName().press('Escape')
+    ]) {
+      await editEffect(longEffect);
+      await effectName().fill('Правка с отменой');
+      await cancel();
+      await scrollList.waitFor();
+      assert.equal(await scrollList.evaluate(list => list.scrollTop), beforeCancel);
+      assert.ok(await longEffect.evaluate(row => {
+        const visible = row.closest('.vtt-effect-content').getBoundingClientRect();
+        const bounds = row.getBoundingClientRect();
+        return bounds.top < visible.bottom && bounds.bottom > visible.top;
+      }));
+      assert.equal(await effectPopover.getByText('Правка с отменой', {exact:true}).count(), 0);
+    }
+    await master.screenshot({path:join(evidenceDir,'effects-scroll-after-cancel-mobile.jpg'),quality:85});
+    await scrollList.evaluate(list => {list.scrollTop = 0;});
+    await master.screenshot({path:join(evidenceDir,'effects-master-list-mobile.jpg'),quality:85});
+    for (const label of [/^(Дата|Date)$/, /^(Время|Time)$/]) {
+      const part = calendar.getByRole('checkbox', {name:label});
+      if (await part.isChecked()) await post('set-calendar', () => part.click());
+    }
+    const light = effectPopover.locator('li').filter({hasText:'Свет группы'});
+    await post('set-time-effect', () => light.getByRole('checkbox').click());
+    const playerEffects = guest.locator('#public-effects');
+    const guestArchive = playerEffects.locator('.vtt-effect-archive');
+    const masterArchive = effectPopover.locator('.vtt-effect-archive');
+    await guestArchive.waitFor({state:'hidden'});
+    await playerEffects.locator(':scope > summary').getByText('Свет группы', {exact:true}).waitFor();
+    await playerEffects.locator(':scope > summary').click();
+    assert.ok(!await guest.locator('[data-vtt-calendar]').isVisible());
+    assert.equal(await playerEffects.locator('li').count(), 1);
+    await effectPopover.getByRole('button', {name:/^(Закрыть эффекты|Close effects)$/}).click();
+    const timePart = calendar.getByRole('checkbox', {name:/^(Время|Time)$/});
+    await post('set-calendar', () => timePart.click());
+    const earlierHour = timeEditor.getByRole('button', {name:/^(Часы|Hours) −$/});
+    const laterHour = timeEditor.getByRole('button', {name:/^(Часы|Hours) \+$/});
+    const shiftHour = async button => {
+      await controls.locator('.vtt-calendar-hour').click();
+      await button.click();
+      const saved = await saveManual();
+      await timeEditor.waitFor({state:'hidden'});
+      return saved;
+    };
+    await controls.locator('.vtt-calendar-hour').click();
+    await earlierHour.click();
+    assert.match(await timeEditor.locator('output').textContent(), /^−1 (ч|h)$/);
+    await laterHour.click();
+    await laterHour.click();
+    assert.match(await timeEditor.locator('output').textContent(), /^\+1 (ч|h)$/);
+    const advanced = await saveManual();
+    await timeEditor.waitFor({state:'hidden'});
+    assert.deepEqual(advanced.calendar.date, {year:327, month:2, day:1});
+    assert.equal(advanced.calendar.time, '00:30');
+    assert.equal(advanced.timedEffects.filter(effect => effect.expired).length,19);
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    assert.equal(await guestArchive.getAttribute('open'), null);
+    assert.ok(!await guestArchive.getByText('Истёк', {exact:true}).isVisible());
+    await guestArchive.locator('summary').click();
+    await guestArchive.getByText('Истёк', {exact:true}).waitFor();
+    await mkdir(evidenceDir, {recursive:true});
+    await master.screenshot({path:join(evidenceDir, 'calendar-master-mobile.jpg'), quality:85});
+    await master.setViewportSize({width:1120, height:720});
+    await master.screenshot({path:join(evidenceDir, 'calendar-master-desktop.jpg'), quality:85});
+    await guest.screenshot({path:join(evidenceDir, 'calendar-player-mobile.jpg'), quality:85});
+    const corrected = await manual('00:00');
+    assert.equal(corrected.timedEffects.filter(effect => effect.expired).length, 0,
+      'rewinding into the effects’ lifetimes makes them active again');
+    assert.equal(corrected.timedEffects.length, advanced.timedEffects.length);
+    await playerEffects.locator('[data-vtt-active-effects]').getByText('Свет группы', {exact:true}).waitFor();
+    assert.equal(await playerEffects.locator('[data-vtt-active-effects] > li').count(), 1);
+    await guestArchive.waitFor({state:'hidden'});
+    await effectToggle.click();
+    assert.equal(await effectPopover.locator('[data-vtt-active-effects] > li').count(), 20);
+    await masterArchive.waitFor({state:'hidden'});
+    await effectPopover.getByRole('button', {name:/^(Закрыть эффекты|Close effects)$/}).click();
+    const beforeStart = await shiftHour(earlierHour);
+    assert.deepEqual(beforeStart.calendar.date, {year:327, month:1, day:31});
+    assert.equal(beforeStart.calendar.time, '23:00');
+    assert.equal(beforeStart.timedEffects.filter(effect => effect.pending).length, 20);
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    await guestArchive.locator('summary').click();
+    await guestArchive.getByText('Ещё не действует', {exact:true}).waitFor();
+    assert.equal(await playerEffects.locator('[data-vtt-active-effects] > li').count(), 0);
+
+    const afterStart = await shiftHour(laterHour);
+    assert.equal(afterStart.calendar.time, '00:00');
+    assert.ok(afterStart.timedEffects.every(effect => !effect.pending && !effect.expired));
+    await guestArchive.waitFor({state:'hidden'});
+    await playerEffects.locator('[data-vtt-active-effects]').getByText('Свет группы', {exact:true}).waitFor();
+    await guest.locator('[data-vtt-calendar]').waitFor();
+    await master.setViewportSize({width:390, height:844});
+    await master.locator('.vtt-calendar-hour').click();
+    const editor = master.locator('.vtt-calendar-editor');
+    const minute = editor.getByRole('textbox', {name:/^(Минуты|Minutes)$/});
+    const save = editor.getByRole('button', {name:/^(Сохранить|Save)$/});
+    await minute.fill('1e1');
+    assert.equal(await minute.getAttribute('aria-invalid'), 'true');
+    assert.ok(await editor.getByRole('status').isVisible());
+    assert.ok(await save.isDisabled());
+    await master.screenshot({path:join(evidenceDir, 'calendar-minute-validation-mobile.jpg'), quality:85});
+    await minute.fill('40');
+    assert.equal(await minute.getAttribute('aria-invalid'), 'false');
+    const advancedAgain = await post('set-calendar', () => save.click());
+    assert.equal(advancedAgain.calendar.time, '00:40');
+    assert.equal(advancedAgain.timedEffects.filter(effect => effect.expired).length, 19,
+      'advancing past the same deadline expires the effects again');
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    assert.equal(await guestArchive.getAttribute('open'), null);
+    await guest.reload();
+    await playerEffects.locator(':scope > summary').click();
+    await guestArchive.getByText('Архив · 1', {exact:true}).waitFor();
+    assert.equal(await guestArchive.getAttribute('open'), null);
+    await effectToggle.click();
+    assert.equal(await masterArchive.getAttribute('open'), null);
+    assert.equal(await effectPopover.locator('[data-vtt-active-effects] > li').count(), 1);
+    assert.ok(!await light.isVisible());
+    await masterArchive.locator('summary').click();
+    assert.equal(await masterArchive.locator('li:visible').count(), 19);
+    await post('set-time-effect', () => light.getByRole('checkbox').click());
+    await playerEffects.waitFor({state:'hidden'});
+
+    const effectDuration = () => effectPopover.getByRole('spinbutton', {name:/^(Длительность|Duration)$/});
+    const effectUnit = () => effectPopover.getByRole('combobox', {name:/^(Единица времени|Time unit)$/});
+    const saveEffect = () => post('set-time-effect', () => effectPopover.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
+    await editEffect(longEffect);
+    assert.equal(await effectUnit().inputValue(),'days');
+    await effectName().fill('Свет над мостом');
+    await effectUnit().selectOption('hours');
+    await effectDuration().fill('3');
+    await master.screenshot({path:join(evidenceDir,'effects-edit-mobile.jpg'),quality:85});
+    const activeEdit = await saveEffect();
+    const activeEffect = activeEdit.timedEffects.find(effect => effect.name === 'Свет над мостом');
+    assert.equal(activeEffect.expired,false);
+    const renamed = effectPopover.locator('li').filter({hasText:'Свет над мостом'});
+    assert.match(await renamed.locator('[data-vtt-effect-remaining]').textContent(),/1 ч 50 мин|1 h 50 min/);
+    await editEffect(renamed);
+    await effectName().fill('Несохранённое имя');
+    await effectPopover.getByRole('button', {name:/^(Отмена|Cancel)$/}).click();
+    await renamed.waitFor();
+    assert.deepEqual(await widgetWidths(), initialWidths);
+
+    const shared = await post('set-time-effect', () => light.getByRole('checkbox').click());
+    const oldLight = shared.timedEffects.find(effect => effect.name === 'Свет группы');
+    await editEffect(light);
+    await effectName().fill('Истёкший свет');
+    await effectUnit().selectOption('days');
+    await effectDuration().fill('2');
+    const changed = (await saveEffect()).timedEffects.find(effect => effect.id === oldLight.id);
+    assert.deepEqual(changed, {...oldLight, name:'Истёкший свет', amount:2, unit:'days'});
+    await playerEffects.locator(':scope > summary').waitFor();
+    if (await playerEffects.getAttribute('open') === null) await playerEffects.locator(':scope > summary').click();
+    if (await guestArchive.getAttribute('open') === null) await guestArchive.locator('summary').click();
+    await guestArchive.getByText('Истёкший свет',{exact:true}).waitFor();
+    await guestArchive.getByText('Истёк',{exact:true}).waitFor();
+    assert.equal(await playerEffects.locator('[data-vtt-effect-remaining]').count(),0);
+    const expiredEffect = effectPopover.locator('li').filter({hasText:'Истёкший свет'});
+    const restarted = (await post('set-time-effect', () =>
+      expiredEffect.getByRole('button', {name:/^(Запустить заново|Restart)$/}).click())).timedEffects.find(effect => effect.id === changed.id);
+    assert.equal(restarted.expired,false);
+    await guestArchive.waitFor({state:'hidden'});
+    await playerEffects.locator('[data-vtt-active-effects]').getByText('Истёкший свет',{exact:true}).waitFor();
+    const permanent = await create('Бессрочная метка', 'indefinite');
+    assert.equal(permanent.timedEffects.find(effect => effect.name === 'Бессрочная метка').endsAt,null);
+    const marker = effectPopover.locator('li').filter({hasText:'Бессрочная метка'});
+    const published = await post('set-time-effect', () => marker.getByRole('checkbox').click());
+    assert.equal(published.timedEffects.find(effect => effect.name === 'Бессрочная метка').shared,true);
+    await playerEffects.getByText('Бессрочно', {exact:true}).waitFor();
+    assert.ok((await playerEffects.boundingBox()).y < (await guest.locator('[data-vtt-calendar]').boundingBox()).y);
+    assert.equal(restarted.shared,true);
+    assert.equal(restarted.amount,2);
+    const masterHandle = effectPopover.locator('.vtt-effect-resize');
+    await masterHandle.scrollIntoViewIfNeeded();
+    const beforeResize = await effectPopover.boundingBox();
+    const handle = await masterHandle.boundingBox();
+    await master.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await master.mouse.down();
+    await master.mouse.move(handle.x + handle.width / 2 - 30, handle.y + handle.height / 2 - 50, {steps:5});
+    await master.mouse.up();
+    const resized = await effectPopover.boundingBox();
+    assert.ok(resized.width > beforeResize.width && resized.height < beforeResize.height);
+    assert.ok(resized.x >= 0);
+    await effectToggle.click();
+    await effectToggle.click();
+    assert.equal((await effectPopover.boundingBox()).width, resized.width);
+    assert.equal(await masterArchive.getAttribute('open'), null);
+    const guestPanel = playerEffects.locator('.vtt-effect-popover');
+    const guestHandle = guestPanel.locator('.vtt-effect-resize');
+    const guestBefore = await guestPanel.boundingBox();
+    await guestHandle.press('ArrowLeft');
+    await guestHandle.press('ArrowDown');
+    const guestAfter = await guestPanel.boundingBox();
+    assert.ok(guestAfter.width > guestBefore.width && guestAfter.height > guestBefore.height);
+    assert.equal(await guest.locator('#position').textContent(), '0,1');
+  } finally {
+    await context.close();
+  }
+}
+
+async function verifyCalendarInitialization({browser, editorOrigin, fixture, gameEntry}) {
+  for (const mode of ['date', 'off']) {
+    const context = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:1120, height:720}});
+    try {
+      const page = await context.newPage();
+      await page.goto(editorOrigin);
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      const startingMap = mode === 'off' ? {...fixture, ui:{...fixture.ui, crowsEnabled:true}} : fixture;
+      await page.locator('input[type=file]').setInputFiles({name:'calendar-start.json', mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify(startingMap))});
+      await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+      const creation = page.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
+        response.request().method() === 'POST');
+      await gameEntry(page).click();
+      const opened = await creation;
+      const {masterPath} = await opened.json();
+      const readMaster = async () => (await context.request.get(new URL('/state', opened.url()).href,
+        {headers:{authorization:'Bearer ' + masterPath.slice('/master#'.length)}})).json();
+      await page.locator('[data-vtt-start-pick]').waitFor();
+      const starting = await readMaster();
+      assert.equal(starting.position,null);
+      assert.equal(starting.calendar.mode,'date-time');
+      assert.match(starting.calendar.time,/^\d{2}:00$/);
+      assert.deepEqual(starting.calendar.parts,['date']);
+      assert.equal(starting.weather.enabled,true);
+      assert.equal(starting.weather.format,'icon');
+      assert.ok(starting.weather.current);
+      const controls = page.locator('.vtt-calendar-control');
+      const settings = page.locator('[data-vtt-section="widgets"]');
+      const visibility = settings.locator('.vtt-calendar-settings');
+      const time = visibility.getByRole('checkbox', {name:/^(Время|Time)$/});
+      const weather = page.locator('[data-vtt-weather]');
+      await weather.locator('.vtt-weather-icon').waitFor();
+      assert.equal(await weather.locator('span:not(.vtt-weather-icon)').count(),0);
+      assert.equal(await controls.locator('.vtt-calendar-hour').count(),0);
+      assert.equal(await time.isEnabled(),true);
+      const guest = await context.newPage();
+      await guest.goto(await page.getByRole('link', {name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
+      await guest.locator('[data-vtt-weather] .vtt-weather-icon').waitFor();
+      assert.equal(await guest.locator('[data-vtt-weather] span:not(.vtt-weather-icon)').count(),0);
+      const playerDate = guest.locator('[data-vtt-calendar]');
+      await playerDate.waitFor();
+      assert.equal((await playerDate.locator(':scope > *').allTextContents()).filter(Boolean).length,1);
+      await mkdir(evidenceDir,{recursive:true});
+      await page.setViewportSize({width:390,height:844});
+      await page.screenshot({path:join(evidenceDir,'date-and-weather-before-start-mobile.jpg'),quality:85});
+      const post = async (kind, interact) => {
+        const [response] = await Promise.all([page.waitForResponse(response =>
+          new URL(response.url()).pathname === '/state' && response.request().method() === 'POST' &&
+          response.request().postDataJSON()?.kind === kind), interact()]);
+        assert.equal(response.status(), 200, 'calendar setup applied ' + kind);
+        return (await response.json()).view;
+      };
+      await post('set-calendar', () => time.click());
+      await playerDate.locator('strong:not(:empty), [data-calendar-time]:not(:empty)').first().waitFor();
+      await post('set-calendar', () => time.click());
+      assert.equal(await controls.getByRole('combobox',{name:/^(Режим календаря|Calendar mode)$/}).count(),0);
+      if (mode === 'off') await post('set-calendar', () =>
+        visibility.getByRole('checkbox', {name:/^(Дата|Date)$/}).click());
+      await page.locator('[data-vtt-start-pick]').click();
+      await page.locator('polygon.hex[data-hex-key="0,1"]:not(.candidate)').first().click();
+      assert.equal(await page.locator('[data-vtt-calendar-draft]').count(),0);
+      const started = await post('place-party', () => page.locator('[data-vtt-start-confirm]').click());
+      assert.equal(started.calendar.mode,'date-time');
+      assert.deepEqual(started.calendar.parts, mode === 'off' ? [] : ['date']);
+      assert.equal(started.calendar.time,starting.calendar.time);
+      assert.deepEqual(started.weather,starting.weather);
+      assert.equal(started.mapMode, mode === 'off' ? 'crows' : 'classic');
+      await guest.reload();
+      await guest.locator('[data-vtt-weather] .vtt-weather-icon').waitFor();
+      assert.deepEqual((await readMaster()).weather,starting.weather);
+      await time.waitFor();
+      assert.equal(await time.isEnabled(),true);
+      assert.equal(await visibility.locator('input:disabled').count(),0);
+      await weather.click();
+      const otherWeather = starting.weather.current === 'rain' ? 'clear' : 'rain';
+      const chosen = await post('set-weather', () => page.locator('[data-vtt-weather-value]').selectOption(otherWeather));
+      assert.equal(chosen.weather.current,otherWeather);
+      const rolled = await post('set-weather', () => page.locator('[data-vtt-weather-roll]').click());
+      assert.ok(rolled.weather.current);
+      await weather.click();
+      const disabledWeather = await post('set-weather', () => settings.locator('[data-vtt-weather-part="icon"]').click());
+      assert.equal(disabledWeather.weather.enabled,false);
+      await guest.reload();
+      assert.equal((await readMaster()).weather.enabled,false);
+      const editor = controls.locator('.vtt-calendar-editor');
+      const saveCalendar = () => post('set-calendar', () => editor.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
+      if (mode === 'date') {
+        await controls.getByRole('button', {name:/^(Дата|Date):/}).click();
+        await editor.getByRole('textbox', {name:/^(День|Day)$/}).fill('15');
+        await editor.getByRole('textbox', {name:/^(Месяц|Month)$/}).fill('1');
+        assert.equal(await editor.getByRole('textbox', {name:/^(Год|Year)$/}).count(),0);
+        await saveCalendar();
+        await editor.waitFor({state:'hidden'});
+        const year = visibility.getByRole('checkbox', {name:/^(Год|Year)$/});
+        await post('set-calendar', () => year.check());
+        await controls.getByRole('button', {name:/^(Год|Year):/}).click();
+        await editor.getByRole('textbox', {name:/^(Год|Year)$/}).fill('327');
+        await saveCalendar();
+        await editor.waitFor({state:'hidden'});
+        await post('set-calendar', () => year.uncheck());
+      }
+      if (mode === 'date') await page.screenshot({path:join(evidenceDir, 'calendar-date-only-before-clock.jpg'), quality:85});
+      await post('set-calendar', () => time.click());
+      await controls.locator('.vtt-calendar-hour').click();
+      await editor.getByRole('textbox',{name:/^(Часы|Hours)$/}).fill('04');
+      await editor.getByRole('textbox',{name:/^(Минуты|Minutes)$/}).fill('37');
+      const initialized = await saveCalendar();
+      assert.equal(initialized.calendar.time, '04:37');
+      assert.ok(await time.isEnabled());
+      const effects = page.locator('[data-vtt-effects]');
+      await settings.getByRole('checkbox', {name:/^(Эффекты|Effects)$/}).check();
+      await effects.getByRole('button', {name:/^(Эффекты|Effects)$/}).click();
+      await effects.getByRole('button', {name:/^(Добавить|Add)$/}).click();
+      await effects.getByRole('textbox', {name:/^(Название|Name)$/}).fill('Свет');
+      assert.equal(await effects.locator('option[value="minutes"]').count(),0);
+      const added = await post('set-time-effect', () => effects.getByRole('button', {name:/^(Сохранить|Save)$/}).click());
+      assert.equal(added.timedEffects[0].unit, 'hours');
+      assert.equal(added.timedEffects[0].amount, 1);
+      await effects.getByRole('button', {name:/^(Закрыть эффекты|Close effects)$/}).click();
+      if (mode === 'date') {
+        const openDate = () => page.locator('.vtt-calendar-widget').getByRole('button', {name:/^(Дата|Date):/}).click();
+        await openDate();
+        const wheel = page.locator('.vtt-calendar-editor');
+        const day = wheel.getByRole('textbox', {name:/^(День|Day)$/});
+        const month = wheel.getByRole('textbox', {name:/^(Месяц|Month)$/});
+        const save = wheel.getByRole('button', {name:/^(Сохранить|Save)$/});
+        const nextMonth = wheel.getByRole('button', {name:/^(Месяц|Month) \+$/});
+        await day.fill('31');
+        await nextMonth.click();
+        assert.equal(await day.inputValue(), '28');
+        await page.screenshot({path:join(evidenceDir, 'calendar-wheel-synchronized.jpg'), quality:85});
+        assert.deepEqual((await post('set-calendar', () => save.click())).calendar.date, {year:327, month:2, day:28});
+        await wheel.waitFor({state:'hidden'});
+        await openDate();
+        await month.fill('2');
+        await wheel.getByRole('button', {name:/^(День|Day) \+$/}).click();
+        assert.equal(await month.inputValue(), '03');
+        assert.deepEqual((await post('set-calendar', () => save.click())).calendar.date, {year:327, month:3, day:1});
+        await wheel.waitFor({state:'hidden'});
+        await openDate();
+        await day.fill('99');
+        await nextMonth.click();
+        assert.equal(await day.inputValue(), '99');
+        assert.equal(await day.getAttribute('aria-invalid'), 'true');
+        assert.ok(await save.isDisabled());
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 function runBuild(env) {
   return new Promise((resolveBuild, reject) => {
     const child = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], {
@@ -148,7 +660,7 @@ try {
   ]);
 
   browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
-    headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
+    downloadsPath: temporary, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
   const masterContext = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 1120, height: 720}});
   const playerContext = await browser.newContext({ignoreHTTPSErrors: true, viewport: {width: 420, height: 700}});
   const editor = await masterContext.newPage();
@@ -185,6 +697,31 @@ try {
   assert.equal(new URL(master.url()).origin, editorOrigin);
   const playerLink = await invite(master).getAttribute('href');
   assert.equal(new URL(playerLink).origin, playerOrigin);
+  const installPngCapture = page => page.addInitScript(() => {
+    const serialize = XMLSerializer.prototype.serializeToString;
+    XMLSerializer.prototype.serializeToString = function (node) {
+      const legend = node.querySelector?.('[data-map-legend]');
+      if (legend) {
+        const title = legend.querySelector('text');
+        const text = document.createElement('canvas').getContext('2d');
+        text.font = `${title.getAttribute('font-weight')} ${title.getAttribute('font-size')}px system-ui, sans-serif`;
+        window.exportedMap = {
+          labels: [...legend.querySelectorAll('[data-legend-entry]')].map(entry => entry.dataset.legendEntry),
+          cells: [...node.querySelectorAll('[data-cell]')].map(entry => entry.dataset.cell),
+          pois: [...node.querySelectorAll('[data-poi]')].map(entry => entry.dataset.poi),
+          drafts: node.querySelectorAll('[data-proposal]').length,
+          notes: node.textContent.includes('Под плитой') || node.textContent.includes('У входа разбита ступень'),
+          titleFits: text.measureText(title.textContent).width + 2 * Number(title.getAttribute('x')) <=
+            Number(legend.querySelector('rect').getAttribute('width')),
+          trailSamples: [...legend.querySelectorAll('[data-legend-entry="Тропа"] line')].map(line => ({
+            dash: line.getAttribute('stroke-dasharray'), opacity: line.getAttribute('opacity')
+          }))
+        };
+      }
+      return serialize.call(this, node);
+    };
+  });
+  await installPngCapture(player);
   await player.goto(playerLink);
   const waitPosition = (page, expected) => page.waitForFunction(position =>
     (document.querySelector('[data-vtt-position]')?.textContent ??
@@ -236,6 +773,60 @@ try {
     return guest;
   };
   const guestMonastery = page => page.locator('[data-poi="0,1"][data-vtt-note-id]');
+  async function downloadGuestPng(page) {
+    const section = page.locator('#player-archive-actions');
+    if (await section.getAttribute('open') === null) await section.locator('summary').click();
+    const [file] = await Promise.all([
+      page.waitForEvent('download'), page.locator('#export-player-png').click()
+    ]);
+    assert.equal(file.suggestedFilename(), 'hexcrawl-player-map.png');
+    const png = await readFile(await file.path());
+    assert.deepEqual([...png.subarray(0,8)], [137,80,78,71,13,10,26,10]);
+    const result = await page.evaluate(() => window.exportedMap);
+    const visible = await page.locator('#map [data-cell]').evaluateAll(nodes => nodes.map(node => node.dataset.cell));
+    assert.deepEqual(result.cells, visible);
+    assert.ok(result.titleFits, 'the full legend title fits in the selected panel');
+    assert.equal(result.drafts, 0);
+    assert.equal(result.notes, false);
+    return {png, result};
+  }
+  const compactMap = structuredClone(fixture);
+  compactMap.ui.isMapRotated = true;
+  const start = {q: 0, r: 0}, beside = {q: 1, r: 0};
+  compactMap.map.regions = [{...compactMap.map.regions[0], hexes: [start, beside], heightLevel: 1, biomeId: 'mountains'}];
+  compactMap.map.terrainByHexKey = {};
+  compactMap.map.biomeOverrideByHexKey = {'1,0':'desert'};
+  const fordKey = 'road:1:0,0_1,0';
+  const compactRoom = await masterContext.request.post(roomOrigin + '/open', {
+    headers: {origin: editorOrigin}, data: {save: compactMap, position: start, pois: [],
+      routes: [{kind:'trail', width:2.25, points:[[-4,0],[4,0]], solid:true, faded:true, visibilityKey:fordKey, crossing:[0,0]}],
+      marks: [{kind:'ford', x:0, y:0, visibilityKey:fordKey}]}
+  });
+  assert.equal(compactRoom.status(), 200);
+  const {masterPath: compactMasterPath} = await compactRoom.json();
+  const compactAuth = {origin: editorOrigin, authorization: 'Bearer ' + compactMasterPath.slice('/master#'.length)};
+  const compactState = await masterContext.request.get(roomOrigin + '/state', {headers: compactAuth});
+  assert.equal(compactState.status(), 200);
+  const {revision: compactRevision, playerUrl: compactUrl} = await compactState.json();
+  const compactGuest = await playerContext.newPage();
+  try {
+    await compactGuest.setViewportSize({width:390,height:844});
+    await installPngCapture(compactGuest);
+    await compactGuest.goto(compactUrl);
+    await compactGuest.locator('#map [data-route-kind="trail"]').waitFor({state:'attached'});
+    const ford = await downloadGuestPng(compactGuest);
+    assert.ok(ford.result.labels.includes('Брод'));
+    assert.deepEqual(ford.result.trailSamples, [{dash:'none',opacity:'0.42'}]);
+    const hide = await masterContext.request.post(roomOrigin + '/state', {headers: compactAuth,
+      data: {kind:'set-object-visibility', revision:compactRevision, visibility:'hide', targets:['hex:1,0',fordKey]}});
+    assert.equal(hide.status(), 200);
+    await compactGuest.locator('#map [data-cell="1,0"]').waitFor({state:'detached'});
+    const narrow = await downloadGuestPng(compactGuest);
+    assert.deepEqual(narrow.result.labels, ['Горы']);
+  } finally {
+    await compactGuest.close();
+    await master.bringToFront();
+  }
   await chooseObjects.click();
   await pickMonastery();
   const [showReply] = await Promise.all([
@@ -273,6 +864,11 @@ try {
     assert.ok(!JSON.stringify(await assertPrivate(second)).includes('Другая личная запись'));
     await master.locator('[data-vtt-visibility-hide]').click();
     await guestMonastery(player).waitFor({state:'detached'});
+    await player.setViewportSize({width:390,height:844});
+    const hiddenPng = await downloadGuestPng(player);
+    assert.ok(hiddenPng.result.labels.includes('Пустыня'));
+    assert.ok(!hiddenPng.result.labels.includes('Монастырь') && !hiddenPng.result.pois.includes('0,1'));
+    await player.setViewportSize({width:420,height:700});
     assert.equal(await player.locator('#point-title').textContent(), 'Личная заметка');
     assert.equal(await note.inputValue(), 'У входа разбита ступень');
     assert.equal(await second.locator('#personal-note').inputValue(), 'Другая личная запись');
@@ -289,7 +885,10 @@ try {
     await player.screenshot({path: join(evidenceDir, 'personal-notes-player.jpg'), quality: 82});
     await player.setViewportSize({width:420,height:700});
     // The same known-map JSON must open on both surfaces without writing a live turn.
-    await player.locator('#player-archive-actions summary').click();
+    const shownPng = await downloadGuestPng(player);
+    assert.ok(shownPng.result.labels.includes('Пустыня'));
+    assert.ok(shownPng.result.labels.includes('Монастырь') && shownPng.result.pois.includes('0,1'));
+    if (process.env.HX063_PLAYER_PNG) await writeFile(process.env.HX063_PLAYER_PNG, shownPng.png);
     const [playerDownload] = await Promise.all([
       player.waitForEvent('download'), player.locator('#export-player-archive').click()
     ]);
@@ -1888,7 +2487,21 @@ try {
       await Promise.all([alenaDevice.close(), otherDevice.close(), borisDevice.close()]);
     }
 
+    const setRoomState = async action => {
+      const current = await readMaster();
+      const response = await heroTransfer.request.post(roomOrigin + '/state', {
+        headers, data:{...action, revision:current.revision}
+      });
+      assert.equal(response.status(),200);
+      return (await response.json()).view;
+    };
+    const savedCalendar = {mode:'date-time', date:{year:327,month:12,day:7}, time:'16:45', parts:['date','time']};
+    await setRoomState({kind:'set-calendar', calendar:savedCalendar});
+    await setRoomState({kind:'set-time-effect', operation:'add', name:'Свет в резерве', amount:1, unit:'hours'});
+
     const source = await readMaster();
+    assert.equal(source.calendar.time,savedCalendar.time);
+    assert.equal(source.timedEffects[0].name,'Свет в резерве');
     const sourceInvite = await invite(mobileMaster).getAttribute('href');
     const priorToken = invitation => new URLSearchParams(new URL(invitation).hash.slice(1)).get('hero-access');
     const oldPersonalToken = priorToken(await link.inputValue());
@@ -1938,6 +2551,8 @@ try {
     const recovered = await (await heroTransfer.request.get(roomOrigin + '/state',{headers:newHeaders})).json();
     assert.deepEqual(recovered.heroCards,source.heroCards);
     assert.deepEqual(recovered.heroAssignments,source.heroAssignments);
+    assert.deepEqual(recovered.calendar,source.calendar);
+    assert.deepEqual(recovered.timedEffects,source.timedEffects);
     assert.deepEqual(recovered.heroPlayers,source.heroPlayers.map(player => ({...player,hasAccess:false})));
     assert.equal((await heroTransfer.request.get(roomOrigin + '/state',{headers})).status(),404);
 
@@ -1970,6 +2585,8 @@ try {
     await heroTransfer.close();
   }
 
+  await verifyGameTime({browser, editorOrigin, fixture, openRoom, invite, waitPosition});
+  await verifyCalendarInitialization({browser, editorOrigin, fixture, gameEntry});
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
     productionEntry: true, confirmedMove: true, roomRestart: true, samePlayerLink: true,
     authorisedProjectionAfterRestart: true, publicBundleSecretFree: true, isolatedRooms: true,
@@ -1987,7 +2604,9 @@ try {
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
     sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true, accessSwitchClosesPreviousForm:true, staleConflictRefreshKeepsNewAccess:true, privateBackupRestoresHeroAssignments:true, rejectedBackupPreservesGame:true,
-    from: '0,1', to: '0,0'};
+    lostRoomBackupRestoresCalendarAndEffects:true,
+    hiddenCalendarEffectExpiryAndPlayerVisibility: true, explicitCalendarInitializationAndMinuteInput: true,
+    calendarWheelDatesSynchronizeWithTypedValues:true, compactEffectsListAndWidgetWidths:true, immediateDateAndWeatherBeforeParty:true, editEffectsKeepsAccessAndExpiry:true, effectScrollPreservedAfterCancel:true, from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));
 } finally {

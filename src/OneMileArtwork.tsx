@@ -12,7 +12,7 @@ import type {SmallLakeView} from './smallLakeShore';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 type Paint=ReadonlyMap<string,readonly WorldPoint[]>;
 type Props={nativeRiverPaint?:Paint;nativeRoadPaint?:Paint;smallLakes?:readonly SmallLakeView[];smallLakeDraft?:SmallLakeView;smallLakeDraftCells?:readonly DetailCell[];rapids:readonly {key:string;x1:number;y1:number;x2:number;y2:number}[];waterfalls:readonly {key:string;x:number;y:number}[];crossings:readonly FineCrossing[];state:Detail1State;cells:readonly OneMileCell[];candidates:readonly FineCandidate[];offset:WorldPoint;rotation?:string;rotated:boolean;revision:number;coordinates:boolean;
- poi:(p:DetailPoiFootprint)=>{label:string;image:string};geography?:(smallLakeRiverMask:string|undefined)=>ReactNode;interactive?:boolean;
+ poi:(p:DetailPoiFootprint)=>{label:string;image:string;typeLabel:string};geography?:(smallLakeRiverMask:string|undefined)=>ReactNode;interactive?:boolean;
  rivers:readonly {key:string;riverId?:number;edgeKey?:string;x1:number;y1:number;x2:number;y2:number;width:number;fullness:number}[];
  roads:readonly FineRoad[];
  onHover:(cell:DetailCell|null)=>void;onPick:(cell:DetailCell,candidate:boolean,revision:number,event?:MouseEvent<SVGGElement>)=>void;busy:boolean};
@@ -72,7 +72,7 @@ export function OneMileArtwork(p:Props){
    const key=fineCellKey(cell),id=terrain.get(key)!,c=center(cell),points=polygon(cell),clip=`${clipPrefix}-${key}`;
    const texture=textures.get(key),art=engravingFor(id)!;
    return <g key={key} data-fine-key={key} data-fine-terrain={id} role={p.interactive===false?undefined:"button"} tabIndex={p.interactive===false?-1:0} aria-label={key} aria-disabled={p.busy} onMouseEnter={()=>p.onHover(cell)} onMouseLeave={()=>p.onHover(null)} onFocus={()=>p.onHover(cell)} onBlur={()=>p.onHover(null)} onClick={e=>{e.stopPropagation();if(e.detail>1)return;if(!p.busy)p.onPick(cell,false,p.revision,e);}} onKeyDown={e=>activate(e,cell,false)}>
-    <polygon points={points} fill={art.color}/>
+    <polygon points={points} fill={art.color} data-legend-terrain={id}/>
     {texture&&<><defs><clipPath id={clip}><polygon points={points}/></clipPath></defs>
       <image className="terrain-blend" href={texture} clipPath={`url(#${clip})`}
         x={c.x-factor/2} y={c.y-radius} width={factor} height={radius*2} preserveAspectRatio="none" pointerEvents="none"/></>}
@@ -94,7 +94,7 @@ export function OneMileArtwork(p:Props){
       {lake.cells.map(cell=>{
         const key=fineCellKey(cell),c=center(cell);
         return <g key={key}>
-          <polygon data-small-lake-shore-cell={key} points={polygon(cell)} fill={engravingFor('lake')!.color}/>
+          <polygon data-small-lake-shore-cell={key} data-legend-terrain="lake" points={polygon(cell)} fill={engravingFor('lake')!.color}/>
           <Engraving id="lake" x={c.x} y={c.y} radius={radius} rotated={p.rotated}/>
         </g>;
       })}
@@ -108,12 +108,12 @@ export function OneMileArtwork(p:Props){
     : <line key={r.key} data-river-fullness={r.fullness} x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} className="river-polyline" strokeWidth={fineRiverStrokeWidth(r.fullness)}/>)}</g>
   <g className="roads-layer" pointerEvents="none">{p.roads.map(r=>{const plan=fineRoadPresentation(r,p.crossings,p.rivers);return <g key={r.key} data-fine-road={r.key}>
    {p.nativeRoadPaint?.has(r.key)&&(!plan.crossings.length||plan.crossings.every(c=>c.kind==='bridge'))
-    ? <polyline points={svgPoints(p.nativeRoadPaint.get(r.key)!)} fill="none" stroke="#8b6a3f" strokeWidth={r.kind==='trail'?2.25/6:3/6} strokeDasharray={r.kind==='trail'?`${4.04145/6} ${4.04145/6}`:undefined}/>
-    : plan.pieces.map((part,i)=><line key={i} {...part} stroke="#8b6a3f" strokeWidth={r.kind==='trail'?2.25/6:3/6} strokeDasharray={r.kind==='trail'?`${4.04145/6} ${4.04145/6}`:undefined} strokeLinecap="butt"/>)}
+    ? <polyline points={svgPoints(p.nativeRoadPaint.get(r.key)!)} data-route-kind={r.kind} fill="none" stroke="#8b6a3f" strokeWidth={r.kind==='trail'?2.25/6:3/6} strokeDasharray={r.kind==='trail'?`${4.04145/6} ${4.04145/6}`:undefined}/>
+    : plan.pieces.map((part,i)=><line key={i} {...part} data-route-kind={r.kind} stroke="#8b6a3f" strokeWidth={r.kind==='trail'?2.25/6:3/6} strokeDasharray={r.kind==='trail'?`${4.04145/6} ${4.04145/6}`:undefined} strokeLinecap="butt"/>)}
    {plan.rails.map(rail=><polyline key={rail.key} points={rail.points} fill="none" stroke="#4f3922" strokeWidth={1.1/6}/>)}
    {plan.crossings.map(c=><g key={c.key} data-fine-crossing={c.key} data-crossing-kind={c.kind}><title>{c.kind}</title></g>)}
   </g>;})}</g>
-  <g mask={riverMask} pointerEvents="none">{p.rapids.map(m=><line key={m.key} x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} className="river-rapid-mark" style={{strokeWidth:.2}}/>)}{p.waterfalls.map(w=><image transform={p.rotated?`rotate(-90 ${w.x} ${w.y})`:undefined} key={w.key} href="/waterfall-color.svg" x={w.x-1.3} y={w.y-1.3} width={2.6} height={2.6}/>)}</g>
+  <g mask={riverMask} pointerEvents="none">{p.rapids.map(m=><line key={m.key} x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} className="river-rapid-mark" style={{strokeWidth:.2}}/>)}{p.waterfalls.map(w=><image className="river-waterfall" transform={p.rotated?`rotate(-90 ${w.x} ${w.y})`:undefined} key={w.key} href="/waterfall-color.svg" x={w.x-1.3} y={w.y-1.3} width={2.6} height={2.6}/>)}</g>
 
   </>}
   <g data-fine-grid pointerEvents="none"><ColorHexGrid cells={p.cells.map(row=>center(row.cell))} radius={radius} viewMagnification={6}/></g>
@@ -129,7 +129,7 @@ export function OneMileArtwork(p:Props){
     {markers.map(({cell,position:c})=>{
       const key=fineCellKey(cell);
       const terrainKind=terrain.get(key);
-      return <g key={key} data-engraved-poi={key}>
+      return <g key={key} data-engraved-poi={key} data-legend-label={v.typeLabel}>
         <circle cx={c.x} cy={c.y} r={radius*.425} fill={terrainKind?engravingFor(terrainKind)!.poiColor:'#d8cfad'}
           stroke="#f4ecd5" strokeOpacity={0.75} strokeWidth={1/6}/>
         <image transform={p.rotated?`rotate(-90 ${c.x} ${c.y})`:undefined} className="poi-marker" href={v.image}

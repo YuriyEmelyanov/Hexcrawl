@@ -1,6 +1,9 @@
 import {setupHeroAccess} from '/hero-player-ui.mjs';
-import {calendarFromDraft, compactVttCalendar, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_HOURS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
+import {bindVttEffectResize} from './vtt-effect-resize.mjs';
+import {canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS, visibleVttCalendarParts, toggleVttCalendarPart} from '/vtt-calendar.mjs';
 import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-player-archive.mjs';
+import {createMapPng} from '/map-png.mjs';
+import {terrainNames} from '/terrain-names.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
 import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
@@ -35,20 +38,34 @@ const relocate = get('relocate');
 const relocationPanel = get('relocation');
 const confirmRelocation = get('confirm-relocation');
 let relocation;
-let calendarDraft;
-const startCalendar = get('start-calendar');
 const calendarSummary = get('calendar-summary');
+const publicEffects = get('public-effects');
+const effectSummary = publicEffects.querySelector('summary');
+const effectList = publicEffects.querySelector('[data-vtt-active-effects]');
+const effectArchive = publicEffects.querySelector('.vtt-effect-archive');
+const archivedEffectList = effectArchive.querySelector('[data-vtt-archived-effects]');
+const resetPublicEffects = () => {
+  publicEffects.open = false;
+  effectArchive.open = false;
+};
+const closePublicEffects = () => {
+  resetPublicEffects();
+  effectSummary.focus();
+};
+bindVttEffectResize(get('resize-public-effects'));
+get('close-public-effects').addEventListener('click', closePublicEffects);
+publicEffects.addEventListener('toggle', () => {
+  if (!publicEffects.open) effectArchive.open = false;
+});
+publicEffects.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && publicEffects.open) closePublicEffects();
+});
 const widgetSettings = get('widget-settings');
 const calendarParts = [...widgetSettings.querySelectorAll('[data-calendar-part]')];
 for (const input of calendarParts) input.addEventListener('change', () => {
-  void action('set-calendar', {calendar:toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart)});
+  const calendar = toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart);
+  if (calendar) void action('set-calendar', {calendar});
 });
-const calendarError = get('calendar-error');
-const calendarFields = [...startCalendar.querySelectorAll('[data-vtt-calendar-field]')];
-calendarFields.find(field => field.dataset.vttCalendarField === 'time').replaceChildren(
-  ...VTT_HOURS.map(hour => new Option(hour.label, hour.value)));
-
-const calendarModes = [...startCalendar.querySelectorAll('input[type=radio]')];
 const calendarLabels = VTT_CALENDAR_LABELS.ru;
 const join = get('join');
 const rotateLink = get('rotate-link');
@@ -97,6 +114,9 @@ const notesCard = get('point-card');
 const noteInput = get('personal-note');
 const noteList = get('note-list');
 const exportArchive = get('export-player-archive');
+const exportPng = get('export-player-png');
+const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+if (language === 'en') exportPng.textContent = 'Export PNG';
 const archiveStatus = get('player-archive-message');
 const archiveDialog = get('player-archive-dialog');
 get('player-archive-actions').hidden = master;
@@ -137,16 +157,37 @@ function saveArchiveNotes(archive) {
   }
 }
 
+exportPng.addEventListener('click', async () => {
+  if (master || !connected || !view?.cells.length) return;
+  // Capture only the guest's current frame, with the same artwork and no draft route.
+  const snapshot = {...view, proposal:null, proposedRoute:undefined};
+  const {defs, layer} = drawRoomMap(snapshot, {prefix:'player-png-'});
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', playerArchiveFrame(snapshot, toPixel, HEX_SIZE + 12).join(' '));
+  svg.append(defs, layer);
+  try {
+    const png = await createMapPng(svg, {language, terrainLabel:id => terrainNames[id]?.[language] ?? id});
+    downloadPlayerMap(png, 'hexcrawl-player-map.png');
+    archiveStatus.hidden = true;
+  } catch {
+    showArchiveMessage(language === 'ru' ? 'Не удалось выгрузить PNG.' : 'Could not export PNG.');
+  }
+});
+
+function downloadPlayerMap(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 exportArchive.addEventListener('click', () => {
   if (master || !view || !connected) return;
   try {
     const saved = makePlayerArchive(view, readPersonalNotes(noteScope));
-    const url = URL.createObjectURL(new Blob([JSON.stringify(saved)], {type:'application/json'}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'hexcrawl-player-map.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadPlayerMap(new Blob([JSON.stringify(saved)], {type:'application/json'}), 'hexcrawl-player-map.json');
     archiveStatus.hidden = true;
   } catch {
     showArchiveMessage('Не удалось выгрузить JSON игрока.');
@@ -386,6 +427,19 @@ function previousTravelPlaying() {
   return Boolean(masterTravelFrame) || performance.now() < confirmAvailableAt;
 }
 
+function effectRow(effect) {
+  const row = document.createElement('li');
+  const name = document.createElement('span');
+  name.textContent = effect.name;
+  const status = document.createElement('small');
+  status.textContent = effect.pending ? 'Ещё не действует' : effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует';
+  const details = document.createElement('div');
+  details.className = 'vtt-effect-row';
+  details.append(name, status);
+  row.append(details);
+  return row;
+}
+
 function draw(next) {
   const resetCamera = !view || view.rotated !== next.rotated;
   lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
@@ -393,17 +447,34 @@ function draw(next) {
   if (!master) {
     noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? location.pathname) + ':';
     exportArchive.disabled = !connected;
+    exportPng.disabled = !connected || !next.cells.length;
     refreshPersonalNotes();
   }
   map.dataset.visibilityMode = next.visibilityMode ?? 'current';
   position.value = next.position ? key(next.position) : '—';
   const calendar = readVttCalendar(next.calendar);
-  const compactCalendar = calendar && compactVttCalendar(calendar, 'ru');
+  const compactCalendar = next.calendarDisplay ? compactVttCalendarDisplay(next.calendarDisplay, 'ru')
+    : calendar && compactVttCalendar(calendar, 'ru');
   calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
   calendarSummary.children[1].textContent = compactCalendar?.year ?? '';
   calendarSummary.children[2].textContent = compactCalendar?.time ?? '';
   calendarSummary.hidden = !compactCalendar;
-  widgetSettings.hidden = !master || !next.position;
+  const effects = master ? [] : next.timedEffects ?? [];
+  publicEffects.hidden = !effects.length;
+  if (!effects.length) resetPublicEffects();
+  const active = effects.filter(effect => !effect.expired && !effect.pending);
+  const archived = effects.filter(effect => effect.expired || effect.pending);
+  effectSummary.children[0].textContent = active[0]?.name ?? 'Эффекты';
+  effectSummary.children[1].hidden = active.length < 2;
+  effectSummary.children[1].textContent = '+' + (active.length - 1);
+  publicEffects.querySelector('header strong').textContent = active.length ? 'Эффекты · ' + active.length : 'Эффекты';
+  effectList.hidden = !active.length;
+  effectList.replaceChildren(...active.map(effectRow));
+  effectArchive.hidden = !archived.length;
+  if (!archived.length) effectArchive.open = false;
+  effectArchive.querySelector('summary').textContent = 'Архив · ' + archived.length;
+  archivedEffectList.replaceChildren(...archived.map(effectRow));
+  widgetSettings.hidden = !master;
   const visibleParts = visibleVttCalendarParts(calendar);
   for (const input of calendarParts) input.checked = visibleParts.includes(input.dataset.calendarPart);
   const weatherId = master ? next.weather?.current : next.weather;
@@ -446,7 +517,7 @@ function draw(next) {
     confirmRelocation.textContent = next.position ? 'Перенести сюда' : 'Начать здесь';
     relocate.setAttribute('aria-pressed', String(relocation !== undefined));
     relocationPanel.hidden = relocation === undefined;
-    drawCalendarDraft(next);
+    confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision;
     get('cancel-relocation').textContent = next.position ? 'Отмена' : calendarLabels.defer;
     get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
       : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
@@ -645,9 +716,9 @@ async function applyRoomView(next) {
     }
     draw(next);
     if (master) {
-      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, weather} = next;
+      const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, timedEffects, weather} = next;
       const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode,
-        ...(calendar && {calendar}), ...(weather && {weather})};
+        ...(calendar && {calendar}), ...(timedEffects && {timedEffects}), ...(weather && {weather})};
       const cache = await masterCache;
       if (!cache) {
         saveWarning.hidden = false;
@@ -673,9 +744,12 @@ function hidePlayerView(message) {
   connected = false;
   view = undefined;
   exportArchive.disabled = true;
+  exportPng.disabled = true;
   refreshPersonalNotes();
   position.value = '—';
   calendarSummary.hidden = true;
+  publicEffects.hidden = true;
+  resetPublicEffects();
   widgetSettings.hidden = true;
   weather.hidden = true;
   weatherEditor.hidden = true;
@@ -692,7 +766,11 @@ function showRevoked() {
 
 function updateProgress() {
   const widgetSettingsDisabled = !master || !connected || Boolean(pendingActions);
-  for (const input of [...calendarParts, ...weatherParts]) input.disabled = widgetSettingsDisabled;
+  const calendar = readVttCalendar(view?.calendar);
+  for (const input of calendarParts) {
+    input.disabled = widgetSettingsDisabled || !canToggleVttCalendarPart(calendar, input.dataset.calendarPart);
+  }
+  for (const input of weatherParts) input.disabled = widgetSettingsDisabled;
   weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
   const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
   const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
@@ -728,36 +806,7 @@ async function action(kind, details = {}) {
   }
 }
 
-function drawCalendarDraft(next) {
-  startCalendar.hidden = next.position !== null || relocation === undefined || !calendarDraft;
-  const pending = startCalendar.hidden ? undefined : calendarFromDraft(calendarDraft);
-  confirmRelocation.disabled = !connected || !relocation || relocation.revision !== next.revision ||
-    (!startCalendar.hidden && !pending?.calendar);
-  if (startCalendar.hidden) return;
-  get('calendar-date').hidden = calendarDraft.mode === 'off';
-  get('calendar-time').hidden = calendarDraft.mode !== 'date-time';
-  for (const field of calendarFields) {
-    const invalid = pending.error === (field.type === 'time' ? 'invalidTime' : 'invalidDate');
-    field.setAttribute('aria-invalid', String(invalid));
-    if (invalid) field.setAttribute('aria-describedby', calendarError.id);
-    else field.removeAttribute('aria-describedby');
-  }
-  calendarError.textContent = pending.error ? calendarLabels[pending.error] : '';
-  calendarError.hidden = !pending.error;
-}
-
-startCalendar.addEventListener('input', () => {
-  if (!view || !calendarDraft) return;
-  calendarDraft = {mode:calendarModes.find(control => control.checked)?.value ?? 'date-time',
-    ...Object.fromEntries(calendarFields.map(field => [field.dataset.vttCalendarField, field.value]))};
-  drawCalendarDraft(view);
-});
-
 relocate.addEventListener('click', () => {
-  if (view?.position === null && !calendarDraft) {
-    calendarDraft = randomVttCalendarDraft();
-    for (const field of calendarFields) field.value = calendarDraft[field.dataset.vttCalendarField];
-  }
   relocation = relocation === undefined ? null : undefined;
   movement.setAttribute('aria-pressed', 'false');
   if (view) draw(view);
@@ -767,9 +816,8 @@ get('cancel-relocation').addEventListener('click', () => {
   if (view) draw(view);
 });
 confirmRelocation.addEventListener('click', async () => {
-  const calendar = view?.position === null && calendarDraft ? calendarFromDraft(calendarDraft).calendar : undefined;
-  if (!pendingActions && relocation && relocation.revision === view?.revision && (view.position || calendar) &&
-      await action(view.position ? 'relocate-party' : 'place-party', {...relocation, ...(calendar && {calendar})})) {
+  if (!pendingActions && relocation && relocation.revision === view?.revision &&
+      await action(view.position ? 'relocate-party' : 'place-party', relocation)) {
     relocation = undefined;
     if (view) draw(view);
   }

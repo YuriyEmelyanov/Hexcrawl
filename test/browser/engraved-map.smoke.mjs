@@ -200,6 +200,9 @@ try {
   await fine.waitFor({timeout:120000});
   assert.equal(await fineArt.getAttribute('data-engraving'),fineBiome);
   await page.screenshot({path:fileURLToPath(new URL('terrain-v2-hx060-classic-1-mile-desktop.png',output))});
+  // The fresh recovery tab starts in English. Compare PNGs in the same
+  // language so the localized legend is identical on both exports.
+  await button('Switch to English').click();
   const finePng=await download('PNG');
   assert.equal(finePng.subarray(1,4).toString(),'PNG');
   await fs.writeFile(new URL('terrain-v2-hx060-classic-1-mile-export.png',output),finePng);

@@ -4,7 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {assignedHeroView} from './hero-access.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
@@ -46,8 +46,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const assets = new Map(await Promise.all([
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
+    ['/map-png.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/mapPng.ts'],
+    ['/terrain-names.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/terrainNames.ts'],
+    ['/poi/v2/manifest.json', 'application/json; charset=utf-8', '../../public/poi/v2/manifest.json'],
     ['/vtt-player-archive.mjs', 'text/javascript; charset=utf-8', '../../src/vttPlayerArchive.ts'],
     ['/vtt-map-cache.mjs', 'text/javascript; charset=utf-8', '../../src/vttMapCache.ts'],
+    ['/vtt-effect-resize.mjs', 'text/javascript; charset=utf-8', '../../src/vttEffectResize.ts'],
     ['/vtt-calendar.mjs', 'text/javascript; charset=utf-8', '../../src/vttCalendar.ts'],
     ['/vtt-hero-access.mjs', 'text/javascript; charset=utf-8', '../../src/vttHeroAccess.ts'],
     ['/vtt-weather.mjs', 'text/javascript; charset=utf-8', '../../src/vttWeather.ts'],
@@ -273,7 +277,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
             const now = Date.now();
             const remaining = new Map([...rooms].filter(([, value]) => activeRoom(value) || value.activationExpiresAt > now));
             if (maxRooms !== undefined && remaining.size >= maxRooms) return json(res, 503, {error: 'Room capacity reached'});
-            room = await withNotesRoomId({...candidate, masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
+            room = await withNotesRoomId({...(recovering ? candidate : initialiseRoomWidgets(candidate)), masterKey: randomBytes(24).toString('base64url'), playerPath: newPlayerPath(), retiredPlayerKeys: [],
               activationExpiresAt: deferActivation === true ? now + roomLaunchLifetimeMs : undefined}, digestMap);
             await saveRooms(remaining.set(room.masterKey, room));
           } else {

@@ -94,8 +94,26 @@ try {
   assert.equal(await capital.evaluate(node => node.getCTM().b), 0, 'POI remains upright after rotation');
 
   const markerBoxes = await page.locator('image.poi-marker[href$="/capital.svg"], image.poi-marker[href$="/water/shipwreck.svg"]').evaluateAll(nodes => nodes.map(node => ({ x: +node.getAttribute('x'), y: +node.getAttribute('y'), width: +node.getAttribute('width'), height: +node.getAttribute('height') })));
+  await page.evaluate(() => {
+    const serialize = XMLSerializer.prototype.serializeToString;
+    XMLSerializer.prototype.serializeToString = function (node) {
+      const legend = node.querySelector?.('[data-map-legend]');
+      if (legend) window.exportedLegend = {
+        placement: legend.dataset.mapLegend,
+        labels: [...legend.querySelectorAll('[data-legend-entry]')].map(entry => entry.dataset.legendEntry)
+      };
+      return serialize.call(this, node);
+    };
+  });
   imageFetches.length = 0;
   const png = await download('PNG');
+  const legend = await page.evaluate(() => window.exportedLegend);
+  assert.ok(['bottom', 'right'].includes(legend.placement));
+  assert.equal(new Set(legend.labels).size, legend.labels.length);
+  for (const label of ['Равнинный лиственный лес', 'Столица', 'Озеро', 'Море', 'Кораблекрушение']) {
+    assert.ok(legend.labels.includes(label), `Missing legend entry: ${label}`);
+  }
+  if (process.env.HX063_EDITOR_PNG) await fs.writeFile(process.env.HX063_EDITOR_PNG, png);
   assert.equal(new Set(imageFetches).size, imageFetches.length, 'Each repeated tile or icon is fetched once per export');
   const darkPixelCounts = await page.evaluate(async ({ data, boxes }) => {
     const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
@@ -114,6 +132,9 @@ try {
   assert.deepEqual(savedAfter.map.waterPoiByHexKey, savedMap.map.waterPoiByHexKey);
   await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
   assert.equal(await page.locator('.hex-coordinate-toggle').getByText('Coordinates',{exact:true}).count(),1);
+  await download('PNG');
+  const englishLegend = await page.evaluate(() => window.exportedLegend.labels);
+  assert.ok(englishLegend.includes('Lowland deciduous forest') && englishLegend.includes('Shipwreck'));
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
   for (const width of [390, 320]) {
@@ -160,6 +181,23 @@ try {
   await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   if (process.env.POI_QA_SCREENSHOT) await page.locator('.controls--display').screenshot({ path: process.env.POI_QA_SCREENSHOT });
+  const riverMap = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url)));
+  const fineMap = page.locator('[data-fine-world]');
+  const waterfall = fineMap.locator('image[href="/waterfall-color.svg"]');
+  for (const state of ['on','off']) {
+    riverMap.map.riverFeatures.waterfalls = [{vertexKey:'-169.741,-182',state}];
+    await page.locator('input[type=file]').setInputFiles({name:'waterfall-map.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(riverMap))});
+    await page.waitForFunction(() => !document.querySelector('.controls--transfer > button').disabled);
+    if (await page.locator('[data-fine-step]').inputValue() !== '1') {
+      await page.locator('[data-fine-step]').selectOption('1');
+    }
+    await fineMap.waitFor();
+    await waterfall.waitFor({state:state==='on'?'attached':'detached'});
+    await download('PNG');
+    const rows = await page.evaluate(() => window.exportedLegend.labels.filter(label => label === 'Waterfall'));
+    assert.deepEqual(rows,state==='on'?['Waterfall']:[],'export includes a waterfall entry only while its artwork is drawn');
+  }
   assert.deepEqual(errors, []);
   console.log('POI display passed: 39 SVGs, one SVG presentation, old save, upright rotation, PNG pixels, JSON preservation, RU/EN, 320/390px controls.');
 } finally {
