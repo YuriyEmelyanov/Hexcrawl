@@ -764,7 +764,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-08T04:09:04Z",
+  "updated_at": "2026-12-08T04:09:43Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24920,9 +24920,10 @@
     "result_ref": "agent-work/results/20261206T135755Z-dispatch.json"
   },
   "latest_completed_run_automation_end": {
-    "checked_at": "2026-12-07T12:20:15Z",
+    "checked_at": "2026-12-08T04:09:43Z",
     "is_enabled": true,
-    "updated_at": "2026-12-07T11:38:30.891103+00:00"
+    "updated_at": "2026-12-07T21:39:48.136121+00:00",
+    "error": null
   },
   "latest_reconciled_publications": {
     "532": {
@@ -25168,8 +25169,8 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261207T160418Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-07T16:04:18Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261208T035806Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-08T03:58:06.898194Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-085",
     "pr": 545,
@@ -25246,27 +25247,13 @@
     "handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
-  "latest_dispatch_completed_at": "2026-12-07T16:17:56Z",
-  "latest_dispatch_stop_reason": "no_ready_standard_stage_or_distinct_remaining_reserve",
+  "latest_dispatch_completed_at": "2026-12-08T04:09:43Z",
+  "latest_dispatch_stop_reason": "waiting_owner_or_host_after_material_reserve",
   "latest_dispatch_next": {
-    "state": "waiting_owner_or_authorized_host",
-    "ready_standard_stage": null,
-    "first_owner_step": {
-      "pr": 544,
-      "version": 43,
-      "head_sha": "c9a49c736e98fd26981e14d263b18ce0d16e8e1a",
-      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
-    },
-    "next_after_private_slot": {
-      "pr": 545,
-      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062"
-    },
-    "parallel_host_gate": {
-      "pr": 540,
-      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
-      "needs": "Authorized exact candidate deployment with real background Worker invocation and independent D1 read"
-    },
-    "next_reserve_condition": "Fresh source, release evidence or a clarified decision that materially advances another draft."
+    "state": "waiting_owner_or_host",
+    "pr545": "Owner tests exact PR545 on v51; a later public release requires separate owner permission and independent acceptance of the exact release package.",
+    "pr540": "Use an authorized available host with genuine background Worker scheduler and independent D1 read without room requests.",
+    "reserve": "Re-evaluate on material new inputs."
   },
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T040144Z-programmer-HX-BL-085.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
@@ -25397,5 +25384,44 @@
     "method": "Игровое время и сроки эффектов относятся к ведению экспедиции L2. В PR №544 нет изменений зачётных критериев L1. Сверены независимое заключение, дерево main, успешный CI и доказательство побайтового совпадения публичной сборки.",
     "key": "HX-BL-090:c6e7eadf4fdcf808834508fc1d11633f0a40c2ec:1.3-rc8:score-neutral",
     "idempotency_key": "HX-BL-090:c6e7eadf4fdcf808834508fc1d11633f0a40c2ec:1.3-rc8:score-neutral"
-  }
+  },
+  "latest_dispatch_stages": [
+    {
+      "task_id": "HX-BL-085",
+      "role": "programmer",
+      "status": "private_owner_acceptance_ready",
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+      "version": 51,
+      "result_ref": "agent-work/results/20261208T040144Z-programmer-HX-BL-085.json",
+      "handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-085/20261208T040144Z-programmer-HX-BL-085/private-stand.json"
+    },
+    {
+      "task_id": "HX-BL-080",
+      "role": "business_analyst",
+      "status": "reserve_draft_revised",
+      "revision": "R3",
+      "result_ref": "agent-work/results/20261208T040554Z-business_analyst-HX-BL-080.json",
+      "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+      "summary": "Разделил пересчёт эффектов при откате игровых часов и сохранение подтверждённых действий вылазки, добавил проверки позднего входа и восстановления приватной копии."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "role": "business_analyst",
+      "status": "reserve_draft_revised",
+      "revision": "R5",
+      "result_ref": "agent-work/results/20261208T040735Z-business_analyst-HX-BL-096.json",
+      "draft_ref": "agent-work/specs/HX-BL-096-reserve-draft.md",
+      "summary": "Исправил устаревшее правило в черновике лагеря. При возврате часов эффекты вновь активны в своём интервале, принятый лагерь и расход припаса остаются однократными."
+    },
+    {
+      "task_id": "HX-BL-092",
+      "role": "business_analyst",
+      "status": "reserve_draft_revised",
+      "revision": "R4",
+      "result_ref": "agent-work/results/20261208T040849Z-business_analyst-HX-BL-092.json",
+      "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
+      "summary": "Добавил приёмку повторного перехода через полночь после исправления часов и последствия для остатка пути, встреч и двух вариантов DAY-Q04."
+    }
+  ]
 }
