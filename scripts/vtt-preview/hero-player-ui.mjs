@@ -1,6 +1,7 @@
-import {heroAccessFile, isHeroAccessToken, readHeroAccessFile} from '/vtt-hero-access.mjs';
-
-export function setupHeroAccess(path, headers, fragment) {
+export function setupHeroAccess(path, headers, fragment, {
+  heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
+  request: requestRoom, selfRegistration = false, roomIdentity
+}) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
   const fileInput = get('hero-access-file');
@@ -9,32 +10,123 @@ export function setupHeroAccess(path, headers, fragment) {
   const cardsList = get('assigned-heroes');
   const name = get('assigned-hero-name');
   const description = get('assigned-hero-description');
+  const identity = get('hero-player-name');
+  const createButton = get('create-assigned-hero');
+  const saveButton = get('save-assigned-hero');
+  const cancelButton = get('cancel-assigned-hero');
+  const controllers = get('assigned-hero-controllers');
+  const shareForm = get('assigned-hero-share');
+  const sharePlayer = get('assigned-hero-share-player');
+  const shareButton = get('share-assigned-hero');
   const status = get('hero-player-status');
-  const cacheKey = 'hex-vtt-hero-access:v1:' + path;
+  const cachePrefix = 'hex-vtt-hero-access:v1:';
+  const legacyCacheKey = cachePrefix + path;
+  const cacheKey = selfRegistration && roomIdentity ? cachePrefix + 'host:' + roomIdentity : legacyCacheKey;
+  const pendingKey = cacheKey + ':pending';
+  const registrationKey = cacheKey + ':registration';
   let token;
+  let pending;
+  let replacePending;
+  let registration;
+  let pendingCheck = 0;
   let authorized = false;
   let cards = [];
+  let player;
+  let players = [];
+  let assignments = {};
   let currentCard;
+  let newCardId;
   let busy = false;
   let generation = 0;
   let revision = -1;
   const notify = message => {status.textContent = message; status.hidden = !message;};
 
-  function readCache() {
-    try {return localStorage.getItem(cacheKey);} catch {return null;}
+  function readCache(key = cacheKey) {
+    try {return localStorage.getItem(key);} catch {return null;}
+  }
+
+  function readCachedAccess() {
+    const saved = readCache();
+    return isHeroAccessToken(saved) ? saved : readCache(legacyCacheKey);
   }
 
   function cacheAccess(value) {
     try {
-      if (value) localStorage.setItem(cacheKey, value);
-      else localStorage.removeItem(cacheKey);
+      localStorage.setItem(cacheKey, value);
+      if (cacheKey !== legacyCacheKey && localStorage.getItem(legacyCacheKey) === value) {
+        localStorage.removeItem(legacyCacheKey);
+      }
     } catch {
-      if (value) notify('Браузер не сохранил доступ. Сохраните JSON для повторного входа.');
+      notify('Браузер не сохранил доступ. Сохраните JSON для повторного входа.');
     }
+  }
+
+  function forgetCachedAccess(access) {
+    try {
+      for (const key of new Set([cacheKey, legacyCacheKey])) {
+        if (localStorage.getItem(key) === access) localStorage.removeItem(key);
+      }
+    } catch {
+      // The room still rejects the invalid access key.
+    }
+  }
+
+  function rememberPending(access) {
+    pending = access;
+    try {
+      if (access) sessionStorage.setItem(pendingKey, access);
+      else sessionStorage.removeItem(pendingKey);
+    } catch {
+      // The current page can still retry while open.
+    }
+  }
+
+  function clearRegistration(access) {
+    if (registration === access) registration = undefined;
+    try {
+      if (localStorage.getItem(registrationKey) === access) localStorage.removeItem(registrationKey);
+    } catch {
+      // Registration still works within the current page.
+    }
+  }
+
+  async function prepareRegistration() {
+    const {token: fresh} = await newHeroAccess();
+    const prepare = () => {
+      const cached = readCachedAccess();
+      if (isHeroAccessToken(cached)) return {access:cached, registered:true};
+      const inFlight = readCache(registrationKey);
+      if (isHeroAccessToken(inFlight)) return {access:inFlight, registered:false};
+      try {localStorage.setItem(registrationKey, fresh);} catch {
+        // Use the same in-memory token for retries if storage is unavailable.
+      }
+      return {access:fresh, registered:false};
+    };
+    return navigator.locks ? navigator.locks.request(registrationKey, prepare) : prepare();
+  }
+
+  function renderSharing() {
+    const controlling = selfRegistration && currentCard && player && assignments[currentCard.id];
+    const names = controlling ? players.filter(entry => controlling.includes(entry.id)).map(entry => entry.name) : [];
+    controllers.hidden = names.length === 0;
+    controllers.textContent = names.length ? 'Управляют: ' + names.join(', ') : '';
+    const candidates = controlling ? players.filter(entry => !controlling.includes(entry.id)) : [];
+    const selected = sharePlayer.value;
+    sharePlayer.replaceChildren(new Option('Выберите игрока', ''),
+      ...candidates.map(entry => new Option(entry.name, entry.id)));
+    sharePlayer.value = candidates.some(entry => entry.id === selected) ? selected : '';
+    shareForm.hidden = candidates.length === 0;
+    sharePlayer.disabled = busy;
+    shareButton.disabled = busy || !sharePlayer.value;
   }
 
   function renderCards() {
     exportButton.hidden = !authorized;
+    fileInput.disabled = busy;
+    identity.hidden = !player;
+    identity.textContent = player ? 'Вы: ' + player.name : '';
+    createButton.hidden = !selfRegistration || !authorized || Boolean(newCardId);
+    createButton.disabled = busy;
     cardsList.replaceChildren(...cards.map(card => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -43,6 +135,7 @@ export function setupHeroAccess(path, headers, fragment) {
       button.disabled = busy;
       button.setAttribute('aria-pressed', String(currentCard?.id === card.id));
       button.addEventListener('click', () => {
+        newCardId = undefined;
         currentCard = card;
         name.value = card.name;
         description.value = card.description;
@@ -51,19 +144,29 @@ export function setupHeroAccess(path, headers, fragment) {
       });
       return button;
     }));
-    get('assigned-heroes-empty').hidden = !authorized || cards.length > 0;
-    form.hidden = !currentCard;
-    if (!currentCard) name.value = description.value = '';
+    get('assigned-heroes-empty').hidden = !authorized || selfRegistration || cards.length > 0;
+    form.hidden = !currentCard && !newCardId;
+    if (form.hidden) name.value = description.value = '';
+    name.disabled = description.disabled = saveButton.disabled = busy;
+    saveButton.textContent = newCardId ? 'Создать героя' : 'Сохранить героя';
+    cancelButton.hidden = !newCardId;
+    cancelButton.disabled = busy;
+    renderSharing();
   }
 
   async function request(access, action) {
-    const response = await fetch('/state?view=heroes', {
+    const response = await requestRoom('/state?view=heroes', {
       headers:{...headers, 'x-vtt-hero-access':access, ...(action && {'content-type':'application/json'})},
       ...(action && {method:'POST', body:JSON.stringify(action)}),
       signal:AbortSignal.timeout(4500)
     });
-    if (response.status === 404) return {authorized:false, cards:[], revision:0};
-    if (response.status === 409 && action) return null;
+    if (response.status === 404 && !selfRegistration) return {authorized:false, cards:[], revision:0};
+    if (response.status === 409 && action) {
+      if (action.kind === 'register-hero-player' && (await response.json()).code === 'room-changed') {
+        throw new Error('Hero registration is waiting for another room update');
+      }
+      return null;
+    }
     if (!response.ok) throw new Error('Hero access unavailable');
     const data = await response.json();
     return action ? data.view : data;
@@ -73,10 +176,14 @@ export function setupHeroAccess(path, headers, fragment) {
     if (!data.authorized) {
       const attempted = token;
       token = undefined;
-      if (readCache() === attempted) cacheAccess(null);
+      forgetCachedAccess(attempted);
       authorized = false;
       cards = [];
+      player = undefined;
+      players = [];
+      assignments = {};
       currentCard = undefined;
+      newCardId = undefined;
       renderCards();
       notify('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.');
       return;
@@ -84,26 +191,43 @@ export function setupHeroAccess(path, headers, fragment) {
     if (data.revision < revision) return;
     revision = data.revision;
     authorized = true;
-    if (resetDraft) currentCard = undefined;
+    if (resetDraft) {
+      currentCard = undefined;
+      newCardId = undefined;
+    }
     if (currentCard && !data.cards.some(card => card.id === currentCard.id)) {
       currentCard = undefined;
       notify('Назначение этой карточки изменилось.');
     }
-    if (resetDraft || JSON.stringify(cards) !== JSON.stringify(data.cards) || exportButton.hidden) {
-      cards = data.cards;
-      renderCards();
-    }
+    const nextPlayers = data.players ?? [];
+    const nextAssignments = data.assignments ?? {};
+    const changed = resetDraft || exportButton.hidden || JSON.stringify(cards) !== JSON.stringify(data.cards) ||
+      JSON.stringify(player) !== JSON.stringify(data.player) || JSON.stringify(players) !== JSON.stringify(nextPlayers) ||
+      JSON.stringify(assignments) !== JSON.stringify(nextAssignments);
+    cards = data.cards;
+    player = data.player;
+    players = nextPlayers;
+    assignments = nextAssignments;
+    if (changed) renderCards();
   }
 
-  async function connect(access) {
+  async function connect(access, replaceInvalid = false) {
     const attempt = ++generation;
+    pendingCheck = attempt;
+    rememberPending(access);
+    replacePending = replaceInvalid;
     try {
       const data = await request(access);
       if (attempt !== generation) return;
+      rememberPending(undefined);
       if (!data.authorized) {
-        if (access === readCache()) cacheAccess(null);
+        forgetCachedAccess(access);
         if (access === token) applyProjection(data);
         else notify('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.');
+        if (replaceInvalid) {
+          clearRegistration(access);
+          void startRegistration();
+        }
         return;
       }
       const switchedAccess = token !== access;
@@ -112,18 +236,72 @@ export function setupHeroAccess(path, headers, fragment) {
       notify('');
       applyProjection(data, switchedAccess);
       cacheAccess(access);
+      if (registration) clearRegistration(registration);
     } catch {
-      if (attempt === generation) notify('Не удалось проверить доступ к героям. Повторите вход.');
+      if (attempt === generation) notify('Не удалось проверить доступ к героям. Ожидаем подключения.');
+    } finally {
+      if (pendingCheck === attempt) pendingCheck = 0;
+    }
+  }
+
+  async function register(access) {
+    const attempt = ++generation;
+    pendingCheck = attempt;
+    try {
+      const data = await request(access, {kind:'register-hero-player'});
+      if (attempt !== generation) return;
+      if (!data?.authorized) {
+        clearRegistration(access);
+        notify('Не удалось получить доступ к созданию героев.');
+        return;
+      }
+      token = access;
+      revision = -1;
+      notify('');
+      applyProjection(data, true);
+      cacheAccess(access);
+      clearRegistration(access);
+    } catch {
+      if (attempt === generation) notify('Ожидаем подключения к игре…');
+    } finally {
+      if (pendingCheck === attempt) pendingCheck = 0;
+    }
+  }
+
+  async function startRegistration() {
+    const attempt = generation;
+    try {
+      const {access, registered} = await prepareRegistration();
+      if (attempt !== generation) return;
+      if (registered) {
+        token = access;
+        void connect(access, true);
+      } else {
+        registration = access;
+        void register(access);
+      }
+    } catch {
+      if (attempt === generation) notify('Не удалось получить доступ к созданию героев.');
     }
   }
 
   function readInvitation(hash) {
-    const invitation = new URLSearchParams(hash).get('hero-access');
-    if (invitation !== null) history.replaceState(history.state, '', location.pathname + location.search);
-    return invitation;
+    const {token, remainingHash} = readVttHeroInvitation(hash);
+    if (token !== null) {
+      const url = new URL(location.href);
+      url.hash = remainingHash;
+      history.replaceState(history.state, '', url.href);
+    }
+    return token;
   }
   const invitation = readInvitation(fragment);
-  const cached = readCache();
+  const cached = readCachedAccess();
+  try {
+    const savedPending = sessionStorage.getItem(pendingKey);
+    if (isHeroAccessToken(savedPending)) pending = savedPending;
+  } catch {
+    // The verified token and link still work if session storage is disabled.
+  }
   panel.hidden = false;
   // Reissued invitations can navigate within the existing room document.
   window.addEventListener('hashchange', () => {
@@ -133,12 +311,18 @@ export function setupHeroAccess(path, headers, fragment) {
     if (isHeroAccessToken(next)) void connect(next);
     else notify('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.');
   });
-  const access = isHeroAccessToken(invitation) ? invitation : cached;
-  if (isHeroAccessToken(access)) {
+  const access = isHeroAccessToken(invitation) ? invitation : pending ?? cached;
+  if (invitation !== null && !isHeroAccessToken(invitation)) {
+    rememberPending(undefined);
+    panel.open = true;
+    notify('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.');
+  } else if (isHeroAccessToken(access)) {
     panel.open = true;
     // Retry a failed first network read in the same tab. Persist only verified access.
     token = access;
-    void connect(access);
+    void connect(access, selfRegistration && invitation === null && access === cached);
+  } else if (selfRegistration && invitation === null) {
+    void startRegistration();
   }
 
   fileInput.addEventListener('change', async () => {
@@ -168,41 +352,89 @@ export function setupHeroAccess(path, headers, fragment) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!authorized || !token || !currentCard || busy) return;
+  createButton.addEventListener('click', () => {
+    if (!authorized || busy || newCardId) return;
+    newCardId = crypto.randomUUID();
+    currentCard = undefined;
+    name.value = description.value = '';
+    notify('');
+    renderCards();
+    name.focus();
+  });
+
+  cancelButton.addEventListener('click', () => {
+    newCardId = undefined;
+    notify('');
+    renderCards();
+    createButton.focus();
+  });
+
+  async function submitAction(action, apply, conflict, unavailable) {
+    if (!authorized || !token || busy) return;
     const access = token;
     const attempt = ++generation;
-    const action = {kind:'edit-assigned-hero', id:currentCard.id, cardRevision:currentCard.revision,
-      card:{name:name.value, description:description.value}};
     busy = true;
-    fileInput.disabled = true;
-    get('save-assigned-hero').disabled = true;
     renderCards();
     try {
       const data = await request(access, action);
       if (attempt !== generation) return;
-      if (data) {
-        currentCard = undefined;
-        notify('');
-        applyProjection(data);
-      } else {
-        notify('Карточка изменилась или доступ отозван. Выберите её снова, чтобы открыть сохранённую версию.');
-        const projection = await request(access);
-        if (attempt === generation && access === token) applyProjection(projection);
+      if (data?.authorized) apply(data);
+      else if (data) applyProjection(data);
+      else {
+        notify(conflict);
+        const fresh = await request(access);
+        if (attempt !== generation || access !== token) return;
+        // The host may have saved the action before the first response was lost.
+        const created = action.kind === 'create-player-hero' && fresh.cards.some(card => card.id === action.id);
+        const granted = action.kind === 'grant-hero-control' && fresh.assignments?.[action.id]?.includes(action.playerId);
+        if (fresh.authorized && (created || granted)) apply(fresh);
+        else applyProjection(fresh);
       }
     } catch {
-      if (attempt === generation) notify('Не удалось сохранить карточку. Введённый текст остался в форме.');
+      if (attempt === generation) notify(unavailable);
     } finally {
       busy = false;
-      fileInput.disabled = false;
-      get('save-assigned-hero').disabled = false;
       renderCards();
     }
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!currentCard && !newCardId) return;
+    const card = {name:name.value, description:description.value};
+    const creating = Boolean(newCardId);
+    const action = creating ? {kind:'create-player-hero', id:newCardId, card}
+      : {kind:'edit-assigned-hero', id:currentCard.id, cardRevision:currentCard.revision, card};
+    void submitAction(action, data => {
+      newCardId = undefined;
+      currentCard = creating ? data.cards.find(entry => entry.id === action.id) : undefined;
+      if (currentCard) {
+        name.value = currentCard.name;
+        description.value = currentCard.description;
+      }
+      notify('');
+      applyProjection(data);
+    }, creating ? 'Не удалось создать героя.'
+      : 'Карточка изменилась или доступ отозван. Выберите её снова, чтобы открыть сохранённую версию.',
+    'Не удалось сохранить карточку. Введённый текст остался в форме.');
+  });
+
+  sharePlayer.addEventListener('change', () => {shareButton.disabled = busy || !sharePlayer.value;});
+  shareForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!currentCard || !sharePlayer.value) return;
+    void submitAction({kind:'grant-hero-control', id:currentCard.id, playerId:sharePlayer.value}, data => {
+      notify('');
+      applyProjection(data);
+    }, 'Не удалось выдать доступ. Проверьте текущий список управляющих.', 'Не удалось выдать доступ к герою.');
   });
 
   async function followAssignments() {
-    if (token && !busy) {
+    if (pending && !busy && !pendingCheck) {
+      await connect(pending, replacePending);
+    } else if (registration && !busy && !pendingCheck) {
+      await register(registration);
+    } else if (token && !busy && !pendingCheck) {
       const attempt = generation;
       const access = token;
       try {

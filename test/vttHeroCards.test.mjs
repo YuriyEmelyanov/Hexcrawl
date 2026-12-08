@@ -4,11 +4,27 @@ import {createHash} from 'node:crypto';
 import {nextRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {masterHeroAccess, readStoredHeroAccess} from '../scripts/vtt-preview/hero-access.mjs';
 import {applyHeroCardAction, heroCardBundle, readHeroCardBundle, readStoredHeroCards} from '../src/vttHeroCards.ts';
+import {linkWithVttHeroAccess, readVttHeroInvitation} from '../src/vttHeroAccess.ts';
 
 const first = '33333333-3333-4333-8333-333333333333';
 const batch = '22222222-2222-4222-8222-222222222222';
 const mira = {name:'Мира', description:'Следопыт\nМост выше по реке'};
 const ren = {name:'Рен', description:'Проводник'};
+
+test('a personal hero link preserves browser-only room credentials when created and consumed', () => {
+  const hostKey = 'a'.repeat(64);
+  const token = 'b'.repeat(64);
+  const href = 'https://app.hexcrawl.ru/vtt-play.html#room=AbCdEfGhIjKlMnOpQrStUv&host=' + hostKey;
+  const personal = new URL(linkWithVttHeroAccess(href, token));
+  const consumed = readVttHeroInvitation(personal.hash.slice(1));
+  assert.equal(personal.search, '');
+  assert.equal(consumed.token, token);
+  personal.hash = consumed.remainingHash;
+  assert.equal(personal.href, href);
+
+  const legacy = new URL(linkWithVttHeroAccess('https://app.hexcrawl.ru/play/AbCdEfGhIjKlMnOpQrStUv', token));
+  assert.deepEqual(readVttHeroInvitation(legacy.hash.slice(1)), {token, remainingHash:''});
+});
 
 test('portable hero cards contain only the selected field values', () => {
   const file = heroCardBundle([{...mira,id:first,revision:3,assignment:'private-account'}, ren]);

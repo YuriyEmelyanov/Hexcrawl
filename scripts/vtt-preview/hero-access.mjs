@@ -10,6 +10,8 @@ function playerName(value) {
   return name && name.length <= 60 ? name : null;
 }
 
+export const heroControllers = value => Array.isArray(value) ? value : value === undefined ? [] : [value];
+
 export function readStoredHeroAccess(value, cards) {
   if (value === undefined) return undefined;
   if (!Array.isArray(value?.players) || value.players.length > maxPlayers ||
@@ -29,7 +31,11 @@ export function readStoredHeroAccess(value, cards) {
   }
   const cardIds = new Set(cards.map(card => card.id));
   const entries = Object.entries(value.assignments);
-  if (!entries.every(([id, playerId]) => cardIds.has(id) && ids.has(playerId))) return null;
+  if (!entries.every(([id, assigned]) => {
+    const controllers = heroControllers(assigned);
+    return cardIds.has(id) && controllers.length > 0 && controllers.length <= ids.size &&
+      new Set(controllers).size === controllers.length && controllers.every(playerId => ids.has(playerId));
+  })) return null;
   return {revision, players, assignments:Object.fromEntries(entries)};
 }
 
@@ -41,19 +47,55 @@ export function masterHeroAccess(access = emptyAccess) {
   };
 }
 
-export async function assignedHeroView(room, token, digestToken) {
-  const {players, assignments} = room.heroAccess ?? emptyAccess;
-  const digest = players.length && isHeroAccessToken(token) && await digestToken(token);
-  const player = digest && players.find(entry => entry.digest === digest);
-  return {
-    authorized:Boolean(player),
-    revision:room.state.revision,
-    cards:player ? (room.heroCards ?? []).filter(card => assignments[card.id] === player.id) : []
-  };
+export async function findHeroPlayer(access = emptyAccess, token, digestToken) {
+  if (!access.players.length || !isHeroAccessToken(token)) return;
+  const digest = await digestToken(token);
+  return access.players.find(player => player.digest === digest);
+}
+
+export async function assignedHeroView(room, token, digestToken, sharedControl = false) {
+  const access = room.heroAccess ?? emptyAccess;
+  const player = await findHeroPlayer(access, token, digestToken);
+  const cards = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
+  const view = {authorized:Boolean(player), revision:room.state.revision, cards};
+  if (!player || !sharedControl) return view;
+  return {...view, player:{id:player.id, name:player.name},
+    players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
+    assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
+}
+
+export function controlsHero(access = emptyAccess, cardId, playerId) {
+  return typeof cardId === 'string' && Object.hasOwn(access.assignments, cardId) &&
+    heroControllers(access.assignments[cardId]).includes(playerId);
+}
+
+export async function registerHeroPlayer(access = emptyAccess, token, digestToken) {
+  if (!isHeroAccessToken(token)) return null;
+  const digest = await digestToken(token);
+  if (access.players.some(player => player.digest === digest)) return access;
+  if (access.players.length >= maxPlayers) return null;
+  const names = new Set(access.players.map(player => player.name));
+  let number = access.players.length + 1;
+  while (names.has(`Игрок ${number}`)) number++;
+  return {...access, players:[...access.players, {id:crypto.randomUUID(), name:`Игрок ${number}`, digest}]};
+}
+
+function assignControllers(access, id, playerIds) {
+  const assignments = {...access.assignments};
+  if (playerIds.length === 0) delete assignments[id];
+  else assignments[id] = playerIds.length === 1 ? playerIds[0] : playerIds;
+  return {...access, assignments};
+}
+
+export function grantHeroControl(access = emptyAccess, cardId, playerId) {
+  if (!access.players.some(player => player.id === playerId && player.digest !== null)) return null;
+  if (controlsHero(access, cardId, playerId)) return access;
+  const controllers = Object.hasOwn(access.assignments, cardId) ? heroControllers(access.assignments[cardId]) : [];
+  return assignControllers(access, cardId, [...controllers, playerId]);
 }
 
 export function changeHeroAccess(access = emptyAccess, cards, action) {
-  const {players, assignments} = access;
+  const {players} = access;
   const {id} = action;
   if (typeof id !== 'string') return null;
   if (action.kind === 'add-hero-player') {
@@ -62,12 +104,10 @@ export function changeHeroAccess(access = emptyAccess, cards, action) {
     return {...access, players:[...players, {id, name, digest:null}]};
   }
   if (action.kind === 'assign-hero') {
-    if (!cards.some(card => card.id === id) ||
-        (action.playerId !== null && !players.some(player => player.id === action.playerId))) return null;
-    const next = {...assignments};
-    if (action.playerId === null) delete next[id];
-    else next[id] = action.playerId;
-    return {...access, assignments:next};
+    const next = action.playerIds === undefined ? action.playerId === null ? [] : [action.playerId] : action.playerIds;
+    if (!cards.some(card => card.id === id) || !Array.isArray(next) || next.length > players.length ||
+        new Set(next).size !== next.length || !next.every(playerId => players.some(player => player.id === playerId))) return null;
+    return assignControllers(access, id, next);
   }
   if (!players.some(player => player.id === id) ||
       (action.digest !== null && (!isHeroAccessToken(action.digest) ||

@@ -46,6 +46,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const assets = new Map(await Promise.all([
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
+    ['/room-view.mjs', 'text/javascript; charset=utf-8', './room-view.mjs'],
     ['/map-png.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/mapPng.ts'],
     ['/terrain-names.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/terrainNames.ts'],
     ['/poi/v2/manifest.json', 'application/json; charset=utf-8', '../../public/poi/v2/manifest.json'],

@@ -19,6 +19,7 @@ export async function startEditorPreview({storagePath, roomPort = 0, editorPort 
   try {
     editor = await createServer({
       define: {
+        __HEXCRAWL_STATIC_VTT__: 'false',
         __HEXCRAWL_VTT_PREVIEW_URL__: JSON.stringify(base)
       },
       server: {host: '127.0.0.1', port: editorPort, strictPort: true}

@@ -1,7 +1,8 @@
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
-import {assignedHeroView, changeHeroAccess, masterHeroAccess, readStoredHeroAccess} from './hero-access.mjs';
+import {changeHeroAccess, controlsHero, findHeroPlayer, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
+  registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
@@ -697,25 +698,48 @@ function nextWeather(previous, action) {
   return null;
 }
 
-export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken}) {
+function saveHeroAccess(room, access, heroCards = room.heroCards) {
+  if (!access) return null;
+  if (access === room.heroAccess && heroCards === room.heroCards) return room;
+  const revision = room.heroAccess?.revision ?? 0;
+  if (revision >= Number.MAX_SAFE_INTEGER) return null;
+  return {...room, heroCards, heroAccess:{...access, revision:revision + 1}, state:nextPlaybackRevision(room.state)};
+}
+
+export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
   if (['add-hero-player', 'assign-hero', 'set-hero-access'].includes(action.kind)) {
     const revision = room.heroAccess?.revision ?? 0;
     // Older clients still send the room revision. Current clients compare
     // assignment and invitation changes independently of map and card edits.
     const matches = action.accessRevision === undefined ? action.revision === room.state.revision
       : action.accessRevision === revision;
-    if (!master || !matches || revision >= Number.MAX_SAFE_INTEGER) return null;
-    const access = changeHeroAccess(room.heroAccess, room.heroCards ?? [], action);
-    return access ? {...room, heroAccess:{...access, revision:revision + 1},
-      state:nextPlaybackRevision(room.state)} : null;
+    if (!master || !matches || (!sharedHeroControl && action.playerIds !== undefined)) return null;
+    return saveHeroAccess(room, changeHeroAccess(room.heroAccess, room.heroCards ?? [], action));
   }
-  if (action.kind === 'edit-assigned-hero') {
-    if (master) return null;
-    const {cards} = await assignedHeroView(room, heroAccessToken, digestMap);
-    if (!cards.some(card => card.id === action.id)) return null;
-    const heroCards = applyHeroCardAction(room.heroCards, {...action, kind:'edit-hero'});
-    if (!heroCards) return null;
-    return heroCards === room.heroCards ? room : {...room, heroCards, state:nextPlaybackRevision(room.state)};
+  if (action.kind === 'register-hero-player') {
+    if (master || !sharedHeroControl) return null;
+    return saveHeroAccess(room, await registerHeroPlayer(room.heroAccess, heroAccessToken, digestMap));
+  }
+  if (['edit-assigned-hero', 'create-player-hero', 'grant-hero-control'].includes(action.kind)) {
+    if (master || (!sharedHeroControl && action.kind !== 'edit-assigned-hero')) return null;
+    const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
+    if (!player) return null;
+    const canControl = controlsHero(room.heroAccess, action.id, player.id);
+    if (action.kind === 'create-player-hero') {
+      const current = room.heroCards ?? [];
+      const cards = applyHeroCardAction(current, {...action, kind:'create-hero'});
+      if (!cards) return null;
+      // The card ID makes a retried creation safe without granting access to an existing card.
+      if (cards === current) return canControl ? room : null;
+      return saveHeroAccess(room, grantHeroControl(room.heroAccess, action.id, player.id), cards);
+    }
+    if (!canControl) return null;
+    if (action.kind === 'grant-hero-control') {
+      return saveHeroAccess(room, grantHeroControl(room.heroAccess, action.id, action.playerId));
+    }
+    const cards = applyHeroCardAction(room.heroCards ?? [], {...action, kind:'edit-hero'});
+    if (!cards) return null;
+    return cards === room.heroCards ? room : {...room, heroCards:cards, state:nextPlaybackRevision(room.state)};
   }
   if (['create-hero', 'edit-hero', 'import-heroes'].includes(action.kind)) {
     if (!master || action.revision !== room.state.revision) return null;

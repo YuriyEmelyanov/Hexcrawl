@@ -39,12 +39,22 @@
     </section>
     <details id="player-heroes" class="vtt-panel-section" hidden>
       <summary>Мои герои</summary>
+      <p id="hero-player-name" hidden></p>
       <div id="assigned-heroes" class="controls" aria-label="Карточки героев"></div>
       <p id="assigned-heroes-empty" hidden>Мастер ещё не назначил героев.</p>
+      <button id="create-assigned-hero" class="secondary" type="button" hidden>Создать героя</button>
       <form id="assigned-hero-form" class="vtt-hero-card" hidden>
         <label>Имя<input id="assigned-hero-name" required maxlength="80"></label>
         <label>Описание<textarea id="assigned-hero-description" maxlength="4000" rows="4"></textarea></label>
-        <button id="save-assigned-hero" type="submit">Сохранить героя</button>
+        <div class="controls">
+          <button id="save-assigned-hero" type="submit">Сохранить героя</button>
+          <button id="cancel-assigned-hero" class="secondary" type="button" hidden>Отмена</button>
+        </div>
+      </form>
+      <p id="assigned-hero-controllers" hidden></p>
+      <form id="assigned-hero-share" class="vtt-hero-card" hidden>
+        <label>Кому дать доступ<select id="assigned-hero-share-player" required></select></label>
+        <button id="share-assigned-hero" class="secondary" type="submit">Дать доступ</button>
       </form>
       <button id="hero-access-export" class="secondary" type="button" hidden>Сохранить JSON доступа</button>
       <label for="hero-access-file">Открыть JSON доступа</label>

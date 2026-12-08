@@ -2,7 +2,7 @@ import {useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
-import {newHeroAccess, type HeroAccessManagement, type HeroAssignments, type HeroPlayer} from './vttHeroAccess';
+import {linkWithVttHeroAccess, newHeroAccess, type HeroAccessManagement, type HeroAssignments, type HeroPlayer} from './vttHeroAccess';
 
 type SharedProps = {
   cards: HeroCard[];
@@ -16,10 +16,11 @@ type ManagementProps = {
   assignments: HeroAssignments;
   accessRevision?: number;
   playerUrl?: string;
+  sharedControl?: boolean;
   action: (kind: HeroAccessManagement['kind'], options: Omit<HeroAccessManagement, 'kind'>) => Promise<boolean | undefined>;
 };
 
-export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision}:
+export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision, sharedControl}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & {action: SharedProps['action'] & ManagementProps['action']}) {
   const ru = language === 'ru';
   const [draft, setDraft] = useState<{id: string; revision?: number; name: string; description: string}>();
@@ -60,17 +61,17 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         : 'Unable to save the hero. Check the card and connection.'}</small>}
     </form>}
     <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
-      players={players} assignments={assignments} playerUrl={playerUrl}
+      players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
       action={(kind, options) => action(kind, {...options, accessRevision})}/>
   </details>;
 }
 
-function HeroAssignmentsPanel({cards, language, disabled, action, players, assignments, playerUrl}:
+function HeroAssignmentsPanel({cards, language, disabled, action, players, assignments, playerUrl, sharedControl}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'accessRevision'>) {
   const ru = language === 'ru';
   const [name, setName] = useState('');
   const [selected, setSelected] = useState('');
-  const [pendingAssignment, setPendingAssignment] = useState<{id: string; playerId: string | null}>();
+  const [pendingAssignment, setPendingAssignment] = useState<{id: string; playerIds: string[]}>();
   const [issued, setIssued] = useState<{id: string; base: string; url: string}>();
   const [working, setWorking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -119,17 +120,24 @@ function HeroAssignmentsPanel({cards, language, disabled, action, players, assig
       </label>
       {player && <fieldset className="vtt-hero-card">
         <legend>{ru ? 'Карточки игрока' : 'Player’s cards'}</legend>
-        {cards.map(card => <label className="vtt-hero-card__selection" key={card.id}>
-          <input type="checkbox" checked={(pendingAssignment?.id === card.id ? pendingAssignment.playerId : assignments[card.id]) === player.id}
-            disabled={blocked}
-            onChange={event => {
-              const playerId = event.currentTarget.checked ? player.id : null;
-              setPendingAssignment({id:card.id, playerId});
-              void run(() => action('assign-hero', {id:card.id, playerId})).finally(() => setPendingAssignment(undefined));
-            }}/>
-          {card.name}{assignments[card.id] && assignments[card.id] !== player.id &&
-            ' · ' + players.find(item => item.id === assignments[card.id])?.name}
-        </label>)}
+        {cards.map(card => {
+          const assignment = assignments[card.id];
+          const savedPlayerIds = typeof assignment === 'string' ? [assignment] : assignment ?? [];
+          const playerIds = pendingAssignment?.id === card.id ? pendingAssignment.playerIds : savedPlayerIds;
+          const others = playerIds.filter(id => id !== player.id);
+          const otherNames = players.filter(item => others.includes(item.id)).map(item => item.name).join(', ');
+          return <label className="vtt-hero-card__selection" key={card.id}>
+            <input type="checkbox" checked={playerIds.includes(player.id)} disabled={blocked}
+              onChange={event => {
+                const playerId = event.currentTarget.checked ? player.id : null;
+                const nextPlayerIds = [...(sharedControl ? others : []), ...(playerId ? [playerId] : [])];
+                setPendingAssignment({id:card.id, playerIds:nextPlayerIds});
+                const change = sharedControl ? {playerIds:nextPlayerIds} : {playerId};
+                void run(() => action('assign-hero', {id:card.id, ...change})).finally(() => setPendingAssignment(undefined));
+              }}/>
+            {card.name}{otherNames && ' · ' + otherNames}
+          </label>;
+        })}
         <div className="controls">
           <button type="button" disabled={blocked || !playerUrl}
             onClick={() => {
@@ -137,10 +145,8 @@ function HeroAssignmentsPanel({cards, language, disabled, action, players, assig
               setIssued(undefined);
               void run(async () => {
                 const {token, digest} = await newHeroAccess();
-                const url = new URL(playerUrl);
-                url.hash = 'hero-access=' + token;
                 const saved = await action('set-hero-access', {id:player.id, digest});
-                if (saved) setIssued({id:player.id, base:playerUrl, url:url.href});
+                if (saved) setIssued({id:player.id, base:playerUrl, url:linkWithVttHeroAccess(playerUrl, token)});
                 return saved;
               });
             }}>{player.hasAccess ? (ru ? 'Заменить личную ссылку' : 'Replace personal link')

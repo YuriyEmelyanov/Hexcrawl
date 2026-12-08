@@ -48,6 +48,7 @@ import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {fetchVttRoom, listenForVttGuests, staticVtt} from './vttStaticRoom';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -12787,6 +12788,10 @@ export function App() {
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
+  const activePlayerPath = vttView?.playerPath;
+  useEffect(() => {
+    if (vttKey && activePlayerPath) return listenForVttGuests(activePlayerPath, vttKey);
+  }, [vttKey, activePlayerPath]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
   const vttRoomRevision = vttView?.revision;
   const [vttConfirmReady, setVttConfirmReady] = useState<{key: string; revision: number}>();
@@ -12867,7 +12872,7 @@ export function App() {
     let retry: ReturnType<typeof setTimeout>;
     const refresh = async () => {
       try {
-        const reply = await fetch(url, {headers: {authorization: 'Bearer ' + vttKey},
+        const reply = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + vttKey},
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])});
         if (!reply.ok) throw new Error('Room unavailable');
         const view = await reply.json() as LiveRoomView;
@@ -13025,7 +13030,7 @@ export function App() {
     {verifyOnly, editRevision, editBase, editId, signal}: {
       verifyOnly?: boolean; editRevision?: number; editBase?: string; editId?: string; signal?: AbortSignal;
     } = {}) =>
-    fetch(new URL('/open', url), {
+    fetchVttRoom(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
       signal: signal ?? (editRevision !== undefined || verifyOnly ? AbortSignal.timeout(8000) : undefined),
@@ -13043,7 +13048,7 @@ export function App() {
     const {save} = edit;
     assertHexcrawlSaveData(save);
     const resolveEdit = {revision:edit.before.revision, ...(edit.hasReceipt ? {id:edit.id} : {legacyMapVersion:await vttMapVersion(save)})};
-    const response = await fetch(new URL('/open', url), {
+    const response = await fetchVttRoom(new URL('/open', url), {
       method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
       signal:AbortSignal.timeout(8000), body:JSON.stringify({resolveEdit})
     });
@@ -13059,7 +13064,7 @@ export function App() {
   };
 
   const checkVttRoom = async (url: string, key: string) => {
-    const response = await fetch(new URL('/open', url), {
+    const response = await fetchVttRoom(new URL('/open', url), {
       method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
     }).catch(() => undefined);
     if (response?.status === 204) return 'active';
@@ -13099,7 +13104,7 @@ export function App() {
     launch && (status === 'active' || status === 'unavailable' || !confirmed) ? launch : confirmed;
 
   const activateVttRoom = async (url: string, masterKey: string) => {
-    const reply = await fetch(new URL('/activate', url), {method: 'POST',
+    const reply = await fetchVttRoom(new URL('/activate', url), {method: 'POST',
       headers: {authorization: 'Bearer ' + masterKey}, signal: AbortSignal.timeout(5000)});
     if (!reply.ok) throw new Error('Unable to activate room');
   };
@@ -13111,7 +13116,7 @@ export function App() {
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
-      const reply = await fetch(new URL('/state', vttPreview.url), {method: 'POST',
+      const reply = await fetchVttRoom(new URL('/state', vttPreview.url), {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify({kind, revision: vttView.revision, ...options}),
         signal: AbortSignal.timeout(5000)});
@@ -13123,7 +13128,7 @@ export function App() {
       if (activeVttKey.current !== vttKey) return;
       if (kind === 'place-party') {
         // A lost response can follow a committed start, including one made in another tab.
-        const current = await fetch(new URL('/state', vttPreview.url), {
+        const current = await fetchVttRoom(new URL('/state', vttPreview.url), {
           headers:{authorization:'Bearer ' + vttKey}, signal:AbortSignal.timeout(2500)
         }).then(async response => response.ok ? await response.json() as LiveRoomView : undefined).catch(() => undefined);
         if (current && activeVttKey.current === vttKey) {
@@ -13426,7 +13431,7 @@ export function App() {
       if (unclaimedKey) {
         // Only unactivated creations are eligible for deletion. The server
         // expires them if the reply or this best-effort cancellation is lost.
-        void fetch(new URL('/open', vttPreview.url), {method:'DELETE',
+        void fetchVttRoom(new URL('/open', vttPreview.url), {method:'DELETE',
           headers:{authorization:'Bearer ' + unclaimedKey}, keepalive:true}).catch(() => {});
         void discardVttLaunchDraft(vttPreview.url, unclaimedKey).catch(() => {});
       }
@@ -13447,7 +13452,7 @@ export function App() {
     try {
       const url = new URL('/open', vttPreview.url);
       url.searchParams.set('backup', '1');
-      const response = await fetch(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
+      const response = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
       if (!response.ok) throw new Error('Room snapshot unavailable');
       const snapshot: unknown = await response.json();
       if (!isVttSnapshot(snapshot)) throw new Error('Invalid room snapshot');
@@ -13467,7 +13472,7 @@ export function App() {
     if (!vttPreview) throw new Error('VTT unavailable');
     const url = new URL('/open', vttPreview.url);
     url.searchParams.set('document', '1');
-    const response = await fetch(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
+    const response = await fetchVttRoom(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
     if ([400, 401, 403, 404].includes(response.status)) return null;
     if (!response.ok) throw new Error('Master room unavailable');
     const value = await response.json() as VttMasterDocument;
@@ -13485,7 +13490,7 @@ export function App() {
   const recoverImportedVtt = async (url: string, save: HexcrawlSaveData, layer: VttMasterSave,
     isCurrent: () => boolean) => {
     const endpoint = new URL('/open?recover=1', url);
-    const response = await fetch(endpoint, {
+    const response = await fetchVttRoom(endpoint, {
       method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
       body:JSON.stringify({save, snapshot:layer.snapshot, deferActivation:true}), signal:AbortSignal.timeout(12000)
     });
@@ -13518,7 +13523,7 @@ export function App() {
       }
       return {save:aligned, prepared, layer:{version:1 as const, masterKey, snapshot}, snapshot};
     } catch (error) {
-      void fetch(new URL('/open', url), {method:'DELETE', headers:{authorization:'Bearer ' + masterKey}, keepalive:true})
+      void fetchVttRoom(new URL('/open', url), {method:'DELETE', headers:{authorization:'Bearer ' + masterKey}, keepalive:true})
         .catch(() => {});
       throw error;
     }
@@ -13611,7 +13616,7 @@ export function App() {
     vttCommand.current = true;
     setVttRestoreMessage(undefined);
     try {
-      const response = await fetch(new URL('/open', vttPreview.url), {
+    const response = await fetchVttRoom(new URL('/open', vttPreview.url), {
         method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
         body:JSON.stringify({restoreBackup:{save:choice.save, snapshot:choice.layer.snapshot,
           expectedRevision:choice.revision, policy:vttRestorePolicy}}),
@@ -15764,7 +15769,7 @@ export function App() {
     setVttProjectionError(false);
     const loadProjection = async () => {
       try {
-        const response = await fetch(url, {headers: {authorization: 'Bearer ' + vttKey}, cache: 'no-store',
+        const response = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + vttKey}, cache: 'no-store',
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])});
         if (!response.ok) throw new Error('View unavailable');
         const view = await response.json() as PlayerProjection;
@@ -16186,7 +16191,7 @@ export function App() {
       {!vttAsPlayer && vttView && <>
         <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
           players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-          accessRevision={vttView.heroAccessRevision}
+          accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>
         <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
