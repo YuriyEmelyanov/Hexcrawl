@@ -48,6 +48,7 @@ import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {fetchVttRoom, listenForVttGuests, staticVtt} from './vttStaticRoom';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -99,6 +100,9 @@ import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engrav
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
+import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import type {HeroCard} from './vttHeroCards';
+import type {HeroAssignments, HeroPlayer} from './vttHeroAccess';
 import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
 import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
@@ -12747,7 +12751,7 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
@@ -12761,7 +12765,8 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -12783,6 +12788,10 @@ export function App() {
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
+  const activePlayerPath = vttView?.playerPath;
+  useEffect(() => {
+    if (vttKey && activePlayerPath) return listenForVttGuests(activePlayerPath, vttKey);
+  }, [vttKey, activePlayerPath]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
   const vttRoomRevision = vttView?.revision;
   const [vttConfirmReady, setVttConfirmReady] = useState<{key: string; revision: number}>();
@@ -12863,7 +12872,7 @@ export function App() {
     let retry: ReturnType<typeof setTimeout>;
     const refresh = async () => {
       try {
-        const reply = await fetch(url, {headers: {authorization: 'Bearer ' + vttKey},
+        const reply = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + vttKey},
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])});
         if (!reply.ok) throw new Error('Room unavailable');
         const view = await reply.json() as LiveRoomView;
@@ -13021,7 +13030,7 @@ export function App() {
     {verifyOnly, editRevision, editBase, editId, signal}: {
       verifyOnly?: boolean; editRevision?: number; editBase?: string; editId?: string; signal?: AbortSignal;
     } = {}) =>
-    fetch(new URL('/open', url), {
+    fetchVttRoom(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
       signal: signal ?? (editRevision !== undefined || verifyOnly ? AbortSignal.timeout(8000) : undefined),
@@ -13039,7 +13048,7 @@ export function App() {
     const {save} = edit;
     assertHexcrawlSaveData(save);
     const resolveEdit = {revision:edit.before.revision, ...(edit.hasReceipt ? {id:edit.id} : {legacyMapVersion:await vttMapVersion(save)})};
-    const response = await fetch(new URL('/open', url), {
+    const response = await fetchVttRoom(new URL('/open', url), {
       method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
       signal:AbortSignal.timeout(8000), body:JSON.stringify({resolveEdit})
     });
@@ -13055,7 +13064,7 @@ export function App() {
   };
 
   const checkVttRoom = async (url: string, key: string) => {
-    const response = await fetch(new URL('/open', url), {
+    const response = await fetchVttRoom(new URL('/open', url), {
       method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
     }).catch(() => undefined);
     if (response?.status === 204) return 'active';
@@ -13095,19 +13104,19 @@ export function App() {
     launch && (status === 'active' || status === 'unavailable' || !confirmed) ? launch : confirmed;
 
   const activateVttRoom = async (url: string, masterKey: string) => {
-    const reply = await fetch(new URL('/activate', url), {method: 'POST',
+    const reply = await fetchVttRoom(new URL('/activate', url), {method: 'POST',
       headers: {authorization: 'Bearer ' + masterKey}, signal: AbortSignal.timeout(5000)});
     if (!reply.ok) throw new Error('Unable to activate room');
   };
 
   const sendVttAction = async (kind: string, options = {}) => {
-    if (!vttPreview || !vttKey || !vttView || !vttConnected || vttCommand.current) return;
+    if (!vttPreview || !vttKey || activeVttKey.current !== vttKey || !vttView || !vttConnected || vttCommand.current) return;
     if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
     vttCommand.current = true;
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
-      const reply = await fetch(new URL('/state', vttPreview.url), {method: 'POST',
+      const reply = await fetchVttRoom(new URL('/state', vttPreview.url), {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify({kind, revision: vttView.revision, ...options}),
         signal: AbortSignal.timeout(5000)});
@@ -13119,7 +13128,7 @@ export function App() {
       if (activeVttKey.current !== vttKey) return;
       if (kind === 'place-party') {
         // A lost response can follow a committed start, including one made in another tab.
-        const current = await fetch(new URL('/state', vttPreview.url), {
+        const current = await fetchVttRoom(new URL('/state', vttPreview.url), {
           headers:{authorization:'Bearer ' + vttKey}, signal:AbortSignal.timeout(2500)
         }).then(async response => response.ok ? await response.json() as LiveRoomView : undefined).catch(() => undefined);
         if (current && activeVttKey.current === vttKey) {
@@ -13422,7 +13431,7 @@ export function App() {
       if (unclaimedKey) {
         // Only unactivated creations are eligible for deletion. The server
         // expires them if the reply or this best-effort cancellation is lost.
-        void fetch(new URL('/open', vttPreview.url), {method:'DELETE',
+        void fetchVttRoom(new URL('/open', vttPreview.url), {method:'DELETE',
           headers:{authorization:'Bearer ' + unclaimedKey}, keepalive:true}).catch(() => {});
         void discardVttLaunchDraft(vttPreview.url, unclaimedKey).catch(() => {});
       }
@@ -13443,7 +13452,7 @@ export function App() {
     try {
       const url = new URL('/open', vttPreview.url);
       url.searchParams.set('backup', '1');
-      const response = await fetch(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
+      const response = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
       if (!response.ok) throw new Error('Room snapshot unavailable');
       const snapshot: unknown = await response.json();
       if (!isVttSnapshot(snapshot)) throw new Error('Invalid room snapshot');
@@ -13463,7 +13472,7 @@ export function App() {
     if (!vttPreview) throw new Error('VTT unavailable');
     const url = new URL('/open', vttPreview.url);
     url.searchParams.set('document', '1');
-    const response = await fetch(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
+    const response = await fetchVttRoom(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
     if ([400, 401, 403, 404].includes(response.status)) return null;
     if (!response.ok) throw new Error('Master room unavailable');
     const value = await response.json() as VttMasterDocument;
@@ -13476,6 +13485,48 @@ export function App() {
     const candidate = live.save ?? {...fallback, ui:{...fallback.ui, isMapRotated:live.snapshot.rotated}};
     if (await vttMapVersion(candidate) !== live.snapshot.mapVersion) throw new Error('Current master map unavailable');
     return candidate;
+  };
+
+  const recoverImportedVtt = async (url: string, save: HexcrawlSaveData, layer: VttMasterSave,
+    isCurrent: () => boolean) => {
+    const endpoint = new URL('/open?recover=1', url);
+    const response = await fetchVttRoom(endpoint, {
+      method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
+      body:JSON.stringify({save, snapshot:layer.snapshot, deferActivation:true}), signal:AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error('Backup could not be opened');
+    const receipt: unknown = await response.json();
+    if (!isRecord(receipt)) throw new Error('Unexpected recovery response');
+    if (receipt.roomExists === true) {
+      const live = await readLiveMasterDocument(layer.masterKey).catch(() => undefined);
+      if (live === undefined) return {pendingLive:true as const};
+      if (!live) throw new Error('Room no longer available');
+      const currentSave = await mapForLiveMaster(live, save);
+      assertHexcrawlSaveData(currentSave);
+      return {save:currentSave, prepared:prepareSavedDocument(currentSave), layer, snapshot:live.snapshot, live};
+    }
+    const masterKey = typeof receipt.masterPath === 'string' ? /^\/master#([\w-]{32})$/.exec(receipt.masterPath)?.[1] : undefined;
+    if (!masterKey || masterKey === layer.masterKey) throw new Error('Unexpected recovery room');
+    try {
+      if (!isVttSnapshot(receipt.snapshot) || typeof receipt.activationExpiresAt !== 'number' ||
+          receipt.activationExpiresAt <= Date.now()) throw new Error('Invalid recovery room');
+      const snapshot = receipt.snapshot;
+      const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
+      if (await vttMapVersion(aligned) !== snapshot.mapVersion) throw new Error('Recovery map differs');
+      assertHexcrawlSaveData(aligned);
+      const prepared = prepareSavedDocument(aligned);
+      if (!isCurrent()) throw new Error('Editor document changed');
+      try {
+        await activateVttRoom(url, masterKey);
+      } catch (error) {
+        if (await checkVttRoom(url, masterKey) !== 'active') throw error;
+      }
+      return {save:aligned, prepared, layer:{version:1 as const, masterKey, snapshot}, snapshot};
+    } catch (error) {
+      void fetchVttRoom(new URL('/open', url), {method:'DELETE', headers:{authorization:'Bearer ' + masterKey}, keepalive:true})
+        .catch(() => {});
+      throw error;
+    }
   };
 
   const resumeImportedVtt = async () => {
@@ -13565,7 +13616,7 @@ export function App() {
     vttCommand.current = true;
     setVttRestoreMessage(undefined);
     try {
-      const response = await fetch(new URL('/open', vttPreview.url), {
+    const response = await fetchVttRoom(new URL('/open', vttPreview.url), {
         method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
         body:JSON.stringify({restoreBackup:{save:choice.save, snapshot:choice.layer.snapshot,
           expectedRevision:choice.revision, policy:vttRestorePolicy}}),
@@ -13930,6 +13981,36 @@ export function App() {
       assertHexcrawlSaveData(parsed);
       stage='preparation';
       const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
+      if (vttPreview && isRecord(vttMaster) && isRecord(vttMaster.snapshot) &&
+          ('recovery' in vttMaster.snapshot || 'backupSeal' in vttMaster.snapshot)) {
+        if (!isVttMasterSave(vttMaster)) {
+          setVttLaunchStatus('backup-not-applied');
+          return;
+        }
+        const revision = documentRevision.current;
+        const isCurrent = () => importInFlight.current && documentRevision.current === revision;
+        const nativeSave = vttNativeSave(save);
+        const prepared = await recoverImportedVtt(vttPreview.url, nativeSave, vttMaster, isCurrent).catch(() => undefined);
+        if (!isCurrent()) return;
+        if (!prepared) {
+          setVttLaunchStatus('backup-not-applied');
+          return;
+        }
+        if (!prepared.pendingLive) {
+          applySavedDocument(prepared.prepared, true);
+          await detachVttEditorRoom();
+          const appliedRevision = documentRevision.current;
+          await finishImportedVtt(prepared.save, prepared.layer, prepared.snapshot,
+            () => importInFlight.current && documentRevision.current === appliedRevision);
+          if (prepared.live && activeVttKey.current === vttMaster.masterKey &&
+              prepared.snapshot.revision > vttMaster.snapshot.revision) {
+            setVttBackupChoice({save:nativeSave, layer:vttMaster, revision:prepared.snapshot.revision,
+              hasLiveDocument:!!prepared.live.save});
+          }
+          trackGoal('import_json');
+          return;
+        }
+      }
       applySavedDocument(prepareSavedDocument(save), true);
       await detachVttEditorRoom();
       trackGoal('import_json');
@@ -15688,7 +15769,7 @@ export function App() {
     setVttProjectionError(false);
     const loadProjection = async () => {
       try {
-        const response = await fetch(url, {headers: {authorization: 'Bearer ' + vttKey}, cache: 'no-store',
+        const response = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + vttKey}, cache: 'no-store',
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])});
         if (!response.ok) throw new Error('View unavailable');
         const view = await response.json() as PlayerProjection;
@@ -16107,6 +16188,21 @@ export function App() {
           {language === 'ru' ? 'Эффекты' : 'Effects'}
         </label>
       </details>}
+      {!vttAsPlayer && vttView && <>
+        <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
+          players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
+          accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
+          disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>
+        <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
+          disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
+          <div className="controls">
+            <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
+              onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
+            <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
+              onClick={handleImportJsonClick}>{t.importJson}</button>
+          </div>
+        </VttHeroCardFiles>
+      </>}
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
@@ -16981,6 +17077,9 @@ export function App() {
             {vttLaunchStatus === 'invalid-save' && <p role="alert">{language === 'ru'
               ? 'Сохранение не даёт доступа к комнате. Карта открыта в редакторе.'
               : 'This save does not grant access to the room. The map is open in the editor.'}</p>}
+            {vttLaunchStatus === 'backup-not-applied' && <p role="alert">{language === 'ru'
+              ? 'Не удалось загрузить резерв игры. Текущая игра сохранена.'
+              : 'The game backup could not be loaded. Your current game is intact.'}</p>}
             {vttLaunchStatus === 'restore-unavailable' && <p role="alert">{language === 'ru'
               ? 'Живая комната недоступна. Карта открыта в редакторе.'
               : 'The live room is unavailable. The map is open in the editor.'}</p>}

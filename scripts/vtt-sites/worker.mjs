@@ -1,5 +1,6 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
+import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {decodeRoomSnapshot} from './room-snapshot.mjs';
@@ -124,10 +125,15 @@ async function openRoom(request, env, url) {
     return emptyReply();
   }
   if (request.method !== 'POST') return json(404, {error: 'Unavailable'});
+  const recovering = url.searchParams.get('recover') === '1';
+  const sourceKey = recovering ? masterKeyFrom(request) : undefined;
   let input, candidate;
   try {
-    input = await readJson(request, maxMapBytes);
-    if (Object.hasOwn(input, 'restoreBackup')) {
+    input = await readJson(request, recovering ? 16 * 1024 * 1024 : maxMapBytes);
+    if (recovering) {
+      if (!sourceKey || input.deferActivation !== true) return json(400, {code:'invalid-backup'});
+      candidate = await recoverMasterBackup(sourceKey, input, digestMap, poiPaths);
+    } else if (Object.hasOwn(input, 'restoreBackup')) {
       const current = await access(request, db, true, ['authorSave', 'detachedMasterRecords']);
       if (!current) return json(404, {error:'Room unavailable'});
       const applied = await applyMasterBackup(current.room, input.restoreBackup, digestMap, poiPaths);
@@ -140,9 +146,9 @@ async function openRoom(request, env, url) {
       }
     }
 
-    if (input.resolveEdit !== undefined) {
+    if (!recovering && input.resolveEdit !== undefined) {
       if (!isEditRecovery(input.resolveEdit)) return json(400, {error: 'Invalid edit recovery'});
-    } else {
+    } else if (!recovering) {
       if (input.editRevision !== undefined && (!Number.isSafeInteger(input.editRevision) ||
           input.resume !== true || input.verifyOnly === true || !isEditId(input.editId) ||
           !isRoomMapVersion(input.editBase))) return json(400, {error: 'Invalid map revision'});
@@ -151,10 +157,13 @@ async function openRoom(request, env, url) {
       candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
     }
   } catch {
-    return json(400, {error: 'Invalid map'});
+    return json(400, recovering ? {code:'invalid-backup'} : {error:'Invalid map'});
   }
 
-  if (input.resume === true || input.resolveEdit !== undefined) {
+  if (recovering && await db.prepare('SELECT 1 FROM vtt_rooms WHERE master_key = ?').bind(sourceKey).first()) {
+    return json(200, {roomExists:true});
+  }
+  if (!recovering && (input.resume === true || input.resolveEdit !== undefined)) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const reopen = input.resolveEdit === undefined && input.editRevision === undefined && input.verifyOnly !== true;
       const current = await access(request, db, true, reopen ? ['authorSave', 'pointDescriptions'] : ['detachedMasterRecords', 'pointDescriptions']);
@@ -195,7 +204,7 @@ async function openRoom(request, env, url) {
   }
 
   if (!canOpenRoom(candidate)) return json(400, {error: 'Select an existing hex'});
-  const room = await withNotesRoomId({...initialiseRoomWidgets(candidate), masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
+  const room = await withNotesRoomId({...(recovering ? candidate : initialiseRoomWidgets(candidate)), masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
   const now = Date.now();
   const pack = await packMasterStorage(serialiseRoom(room));
   const deferred = input.deferActivation === true;
@@ -211,7 +220,8 @@ async function openRoom(request, env, url) {
   ]);
   if (result.meta.changes !== 1) return json(503, {error: 'Room storage unavailable'});
   return json(200, {masterPath: '/master#' + room.masterKey, mapVersion:roomMapVersion(room),
-    ...(input.deferActivation === true ? {activationExpiresAt: now + roomLaunchLifetimeMs} : {})});
+    ...(input.deferActivation === true ? {activationExpiresAt: now + roomLaunchLifetimeMs} : {}),
+    ...(recovering && {snapshot:confirmedRoomSnapshot(room)})});
 }
 
 async function activateRoom(request, db, origin) {
@@ -240,11 +250,15 @@ async function guestView(db, room, origin) {
 }
 
 async function roomState(request, db, origin) {
+  const projection = new URL(request.url).searchParams.get('view');
+  const playerView = projection === 'player';
+  const heroView = projection === 'heroes';
+  const heroAccessToken = heroView ? request.headers.get('x-vtt-hero-access') : undefined;
   if (request.method === 'GET') {
-    const playerView = new URL(request.url).searchParams.get('view') === 'player';
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
-      const current = await access(request, db, false, playerView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
+      const current = await access(request, db, false, playerView || heroView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
       if (!current) return roomUnavailable(request, db);
+      if (heroView && !current.master) return json(200, await assignedHeroView(current.room, heroAccessToken, digestMap));
       const after = request.headers.get('x-vtt-travel-after');
       const replay = !current.master && guestTravelReplay(current.room, after);
       if (replay) {
@@ -301,9 +315,10 @@ async function roomState(request, db, origin) {
     const current = await access(request, db, false, ['detachedMasterRecords', 'pointDescriptions']);
     if (!current) return roomUnavailable(request, db);
     const {room, master} = current;
-    const next = await nextRoom(room, action, master, {newPlayerPath, digestMap});
+    const next = await nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken});
     if (!next) return json(409, {error: 'Action not applied'});
-    const view = master ? roomView(next, true, origin) : await guestView(db, next, origin);
+    const view = master ? roomView(next, true, origin)
+      : heroView ? await assignedHeroView(next, heroAccessToken, digestMap) : await guestView(db, next, origin);
     if (view && await updateRoom(db, room, next)) return json(200, {ok: true, view});
   }
   return json(409, {error: 'Room changed'});

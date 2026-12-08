@@ -719,3 +719,28 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-widget-settings-row > legend { padding:0; margin:0 0 .15rem; font-size:.85rem; }
 .vtt-widget-settings-row > label { display:inline-flex; gap:.25rem; align-items:center; margin:0 .5rem .15rem 0; }
 .vtt-widget-settings-row > select { max-width:100%; padding:.22rem .35rem; }
+
+.vtt-hero-card {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.vtt-hero-card label:not(.vtt-hero-card__selection) {
+  display: grid;
+  gap: 4px;
+}
+
+.vtt-hero-card input:not([type="checkbox"]),
+.vtt-hero-card textarea,
+[data-vtt-section="files"] input[type="file"] {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.vtt-hero-card__selection {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

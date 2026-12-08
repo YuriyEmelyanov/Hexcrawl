@@ -1,0 +1,291 @@
+import {
+  activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, confirmedMasterBackup, confirmedMasterView,
+  confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
+  initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
+  nextRoom, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
+  roomView, serialiseRoom, travelFrameView, withNotesRoomId
+} from '../vtt-preview/room-model.mjs';
+import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
+import {travelResponse} from '../vtt-preview/room-playback.mjs';
+import {createLocalVttRoomStore} from './room-store.mjs';
+
+const playerPathPattern = /^\/play\/[\w-]{22}$/;
+const maxWriteAttempts = 3;
+const maxDocumentBytes = 16 * 1024 * 1024;
+const encoder = new TextEncoder();
+const token = size => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(size))))
+  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const newPlayerPath = () => '/play/' + token(16);
+const keyFrom = request => request.headers.get('authorization')?.match(/^Bearer ([\w-]{32})$/)?.[1];
+const active = row => row && row.activationExpiresAt === undefined;
+const headers = {'cache-control': 'no-store'};
+const answer = (status, data) => data === undefined ? new Response(null, {status, headers}) : Response.json(data, {status, headers});
+const missing = revoked => answer(404, {error: 'Room unavailable', ...(revoked && {revoked:true})});
+const changed = () => answer(409, {code: 'room-changed', error: 'Room changed'});
+
+async function digestMap(value) {
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(JSON.stringify(value)));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function readJson(request, limit) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new TypeError('Missing body');
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) return JSON.parse(text + decoder.decode());
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        throw new TypeError('Request too large');
+      }
+      text += decoder.decode(value, {stream:true});
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function builtInPoiPaths() {
+  const response = await fetch(new URL('./poi/v2/manifest.json', document.baseURI));
+  if (!response.ok) throw new Error('Point-of-interest artwork is unavailable');
+  const catalog = await response.json();
+  const files = [catalog.fallback, ...Object.values(catalog.land), ...Object.values(catalog.water)].map(icon => icon.file);
+  // Knave uses these two built-in symbols outside the generic export catalog.
+  return new Set([...files, 'land/natural_place.svg', 'land/structure.svg'].map(file => '/poi/v2/' + file));
+}
+
+export function createLocalVttRoomService({makePlayerUrl, store = createLocalVttRoomStore(), poiPaths} = {}) {
+  let cached;
+  let artwork;
+
+  function getPoiPaths() {
+    if (poiPaths) return poiPaths;
+    artwork ??= builtInPoiPaths().catch(error => {
+      artwork = undefined;
+      throw error;
+    });
+    return artwork;
+  }
+
+  async function stored(row) {
+    if (!active(row)) return null;
+    if (cached?.writeId !== row.writeId) {
+      const room = Promise.resolve(getPoiPaths()).then(paths => withNotesRoomId(restoreRoom(row.snapshot, paths), digestMap))
+        .then(restored => needsPointDescriptions(restored) ? hydratePointDescriptions(restored) : restored)
+        .catch(error => {
+          if (cached?.room === room) cached = undefined;
+          throw error;
+        });
+      cached = {writeId:row.writeId, room};
+    }
+    return cached.room;
+  }
+
+  async function isInviteRevoked(playerPath) {
+    return playerPathPattern.test(playerPath) && Boolean(await store.revoked(await digestMap(playerPath)));
+  }
+
+  function playerView(room) {
+    const view = roomView(room, false);
+    return needsPointDescriptions(room, view) ? roomView(hydratePointDescriptions(room), false) : view;
+  }
+
+  async function masterView(room) {
+    const view = roomView(room, true);
+    if (room.playerPath && makePlayerUrl) view.playerUrl = await makePlayerUrl(room.playerPath, room.masterKey);
+    return view;
+  }
+
+  async function createRoom(input, candidate, recovering) {
+    if (!canOpenRoom(candidate)) return answer(400, {error: 'Select an existing hex'});
+    const expiry = input.deferActivation === true ? Date.now() + roomLaunchLifetimeMs : undefined;
+    const room = await withNotesRoomId({
+      ...(recovering ? candidate : initialiseRoomWidgets(candidate)), masterKey: token(24), playerPath: newPlayerPath(),
+      retiredPlayerKeys: [], activationExpiresAt: expiry
+    }, digestMap);
+    await store.create(serialiseRoom(room));
+    return answer(200, {
+      masterPath: '/master#' + room.masterKey, revision: room.state.revision, mapVersion: roomMapVersion(room),
+      ...(expiry && {activationExpiresAt: expiry}), ...(recovering && {snapshot: confirmedRoomSnapshot(room)})
+    });
+  }
+
+  async function resumeRoom(key, input, candidate) {
+    if (!key) return missing();
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const row = await store.master(key);
+      const room = await stored(row);
+      if (!room) return missing();
+      const masterPath = '/master#' + room.masterKey;
+      if (Object.hasOwn(input, 'restoreBackup')) {
+        const applied = await applyMasterBackup(room, input.restoreBackup, digestMap, await getPoiPaths());
+        if (!applied.room) return answer(applied.status, {code:applied.code});
+        if (await store.update(row, serialiseRoom(applied.room))) return answer(200, currentMasterDocument(applied.room));
+        continue;
+      }
+      if (input.resolveEdit !== undefined) {
+        const resolved = resolveRoomEdit(room, input.resolveEdit);
+        if (!resolved) return changed();
+        if (resolved.room !== room && !await store.update(row, serialiseRoom(resolved.room))) continue;
+        return answer(200, {masterPath, applied: resolved.applied, view: await masterView(resolved.room)});
+      }
+      if (input.editRevision !== undefined) {
+        if (input.editBase !== roomMapVersion(room)) return answer(409, {code:'map-changed', error:'Room map changed'});
+        const edited = editedRoom(room, candidate, input.editRevision, input.editId);
+        if (!edited) return changed();
+        if (!await store.update(row, serialiseRoom(edited))) continue;
+        return answer(200, {masterPath, view: await masterView(edited)});
+      }
+      const legacyMatch = room.mapDigest !== candidate.mapDigest &&
+        room.mapDigest === await digestMap([candidate.state.mapMode, room.state.rotated, input.save.map]);
+      if (room.mapDigest !== candidate.mapDigest && !legacyMatch) {
+        return answer(409, {code:'different-map', error:'The room belongs to another map'});
+      }
+      if (input.verifyOnly === true) {
+        return answer(200, {masterPath, snapshot: confirmedMasterView(room),
+          artworkUpgradeNeeded: legacyMatch || candidate.crossingArtworkVersion > room.crossingArtworkVersion});
+      }
+      const reopened = reopenedRoom(room, candidate, legacyMatch);
+      if (reopened === room || await store.update(row, serialiseRoom(reopened))) {
+        return answer(200, {masterPath, revision:reopened.state.revision, mapVersion:roomMapVersion(reopened)});
+      }
+    }
+    return changed();
+  }
+
+  async function openRoom(request, url, key) {
+    if (request.method === 'HEAD') {
+      const row = key && await store.header(key);
+      return answer(active(row) ? 204 : row?.activationExpiresAt > Date.now() ? 202 : 404);
+    }
+    if (request.method === 'GET') {
+      const room = key && await stored(await store.master(key));
+      if (!room) return missing();
+      return answer(200, url.searchParams.get('backup') === '1' ? await confirmedMasterBackup(room, digestMap)
+        : url.searchParams.get('document') === '1' ? currentMasterDocument(room) : confirmedRoomSnapshot(room));
+    }
+    if (request.method === 'DELETE') {
+      if (!key) return missing();
+      const row = await store.header(key);
+      if (row && !active(row)) await store.update(row, null);
+      return answer(204);
+    }
+    if (request.method !== 'POST') return missing();
+
+    const recovering = url.searchParams.get('recover') === '1';
+    const paths = await getPoiPaths();
+    let input, candidate;
+    try {
+      input = await readJson(request, maxDocumentBytes);
+      if (!input || typeof input !== 'object') throw new TypeError('Invalid map');
+      if (recovering) {
+        if (!key || input.deferActivation !== true) return answer(400, {code:'invalid-backup'});
+        candidate = await recoverMasterBackup(key, input, digestMap, paths);
+      } else if (input.resolveEdit !== undefined) {
+        if (!isEditRecovery(input.resolveEdit)) return answer(400, {error:'Invalid edit recovery'});
+      } else if (!Object.hasOwn(input, 'restoreBackup')) {
+        if (input.editRevision !== undefined && (!Number.isSafeInteger(input.editRevision) || input.resume !== true ||
+            input.verifyOnly === true || !isEditId(input.editId) || !isRoomMapVersion(input.editBase))) {
+          return answer(400, {error:'Invalid map revision'});
+        }
+        if (input.verifyOnly === true && input.resume !== true) return answer(400, {error:'A room is required'});
+        candidate = candidateRoom(input, paths);
+        candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
+      }
+    } catch {
+      return answer(400, recovering ? {code:'invalid-backup'} : {error:'Invalid map'});
+    }
+    if (recovering && active(await store.header(key))) return answer(200, {roomExists:true});
+    if (!recovering && (input.resume === true || input.resolveEdit !== undefined || Object.hasOwn(input, 'restoreBackup'))) {
+      return resumeRoom(key, input, candidate);
+    }
+    return createRoom(input, candidate, recovering);
+  }
+
+  async function activateRoom(request, key) {
+    if (request.method !== 'POST' || !key) return missing();
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const row = await store.master(key);
+      if (active(row)) return answer(204);
+      if (!row || row.activationExpiresAt <= Date.now()) return missing();
+      if (await store.update(row, {...row.snapshot, activationExpiresAt: undefined})) return answer(204);
+    }
+    return changed();
+  }
+
+  function playTravel(playerPath, {routeId, frames}) {
+    const latest = async () => {
+      const room = await stored(await store.guest(playerPath));
+      const travel = room && activeTravel(room);
+      if (!travel || (travel.revision !== routeId && !travel.previousRevisions?.some(entry => entry.revision === routeId))) return null;
+      return {room, travel, revision: room.state.revision};
+    };
+    const project = (frame, final, {room, travel, revision}) => {
+      if (final && travel.revision === routeId) return playerView(room);
+      const current = travel.revision === routeId;
+      const projectedRevision = current ? revision : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
+      return playerView(travelFrameView(frame, current, room, projectedRevision));
+    };
+    return travelResponse(frames, project, latest);
+  }
+
+  async function roomState(request, url, key, playerPath) {
+    if (!key && !playerPathPattern.test(playerPath ?? '')) return missing();
+    if (!['GET', 'POST'].includes(request.method)) return answer(405, {error:'Method unavailable'});
+    const lookup = key ? () => store.master(key) : () => store.guest(playerPath);
+    const mode = url.searchParams.get('view');
+    const checkingHeroes = !key && mode === 'heroes';
+    const heroAccessToken = checkingHeroes ? request.headers.get('x-vtt-hero-access') : undefined;
+    const view = room => checkingHeroes ? assignedHeroView(room, heroAccessToken, digestMap, true)
+      : key && mode !== 'player' ? masterView(room) : playerView(room);
+    let action;
+    if (request.method === 'POST') {
+      try {
+        action = await readJson(request, maxRoomActionBytes);
+        if (!action || typeof action !== 'object') throw new TypeError('Invalid action');
+      } catch {
+        return answer(400, {error:'Invalid action'});
+      }
+    }
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const row = await lookup();
+      const room = await stored(row);
+      if (!room) return missing(!key && await isInviteRevoked(playerPath));
+      if (!action) {
+        const after = !key && !checkingHeroes && request.headers.get('x-vtt-travel-after');
+        if (after === String(room.state.revision)) return answer(304);
+        const replay = guestTravelReplay(room, after);
+        return replay ? playTravel(playerPath, replay) : answer(200, await view(room));
+      }
+      const next = await nextRoom(room, action, Boolean(key), {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl:true});
+      if (!next) return answer(409, {error:'Action not applied'});
+      if (next === room || await store.update(row, serialiseRoom(next))) return answer(200, {ok:true, view:await view(next)});
+    }
+    return changed();
+  }
+
+  return {
+    isInviteRevoked,
+    async request(request) {
+      const url = new URL(request.url);
+      const playerPath = request.headers.get('x-preview-room');
+      const key = playerPath === null ? keyFrom(request) : undefined;
+      if (globalThis.location && url.origin !== location.origin) return missing();
+      request.signal.throwIfAborted();
+      try {
+        if (url.pathname === '/state') return await roomState(request, url, key, playerPath);
+        if (playerPath !== null) return missing();
+        if (url.pathname === '/open') return await openRoom(request, url, key);
+        if (url.pathname === '/activate') return await activateRoom(request, key);
+        return missing();
+      } catch {
+        return answer(503, {error:'Room storage unavailable'});
+      }
+    }
+  };
+}

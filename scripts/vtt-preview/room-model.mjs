@@ -1,7 +1,10 @@
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
+import {changeHeroAccess, controlsHero, findHeroPlayer, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
+  registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
+import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
@@ -299,7 +302,7 @@ export function roomView(room, master, linkOrigin) {
         visibilityFrames: [...travelFrames(room, travel)].map(frame => Object.fromEntries(
           Object.entries(masterVisibility(frame.room)).filter(([k, status]) => status !== visibility[k])))
       })};
-    return {...view, ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
+    return {...view, heroCards:room.heroCards ?? [], ...masterHeroAccess(room.heroAccess), ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
       playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
@@ -389,7 +392,13 @@ export async function confirmedMasterBackup(room, digestMap) {
       artwork: {cells: [...room.cells.values()], pois: compactPointDescriptions([...room.pois.values()].flat(), room.authorSave),
         routes: room.routes, marks: room.marks, masterLines: room.masterLines,
         crossingArtworkVersion: room.crossingArtworkVersion},
-      detachedRecords: room.detachedMasterRecords ?? []
+      detachedRecords: room.detachedMasterRecords ?? [],
+      heroes: {
+        version:1,
+        cards:room.heroCards ?? [],
+        players:(room.heroAccess?.players ?? []).map(({id, name}) => ({id, name})),
+        assignments:room.heroAccess?.assignments ?? {}
+      }
     }
   };
   return {...snapshot, backupSeal: await backupSeal(room, snapshot, digestMap)};
@@ -398,6 +407,50 @@ export async function confirmedMasterBackup(room, digestMap) {
 // Binds the confirmed state to its room and protects against accidental
 // truncation or edits to a backup. Access still requires current master authority.
 const backupSeal = (room, snapshot, digestMap) => digestMap(['vtt-master-backup-v1', room.masterKey, snapshot]);
+
+async function readMasterBackup(masterKey, request, digestMap) {
+  const {snapshot, save} = request ?? {};
+  if (!/^[\w-]{32}$/.test(masterKey) || snapshot?.schema !== 1 || snapshot.recovery?.version !== 1 ||
+      save?.schema !== 'hexcrawl-map' || !save.map || readMapMode(save) !== snapshot.mapMode ||
+      !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) return;
+  const {backupSeal:seal, ...confirmed} = snapshot;
+  if (typeof seal !== 'string' || seal !== await backupSeal({masterKey}, confirmed, digestMap) ||
+      confirmed.recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return;
+  return confirmed;
+}
+
+function recoveryHeroState(heroes) {
+  if (heroes === undefined) return {};
+  if (heroes?.version !== 1 || !Array.isArray(heroes.players) || heroes.players.some(player =>
+    !player || typeof player !== 'object' || Object.hasOwn(player, 'digest'))) throw new Error('Invalid saved hero access');
+  const heroCards = readStoredHeroCards(heroes.cards);
+  if (!heroCards) throw new Error('Invalid saved hero cards');
+  const heroAccess = readStoredHeroAccess({revision:0,
+    players:heroes.players.map(({id, name}) => ({id, name, digest:null})), assignments:heroes.assignments}, heroCards);
+  if (!heroAccess) throw new Error('Invalid saved hero assignments');
+  return {heroCards, heroAccess};
+}
+
+export async function recoverMasterBackup(masterKey, request, digestMap, poiPaths) {
+  const confirmed = await readMasterBackup(masterKey, request, digestMap);
+  if (!confirmed) throw new Error('Invalid master backup');
+  const {recovery} = confirmed;
+  if (recovery.detachedRecords !== undefined && !Array.isArray(recovery.detachedRecords)) throw new Error('Invalid saved master records');
+  const heroState = recoveryHeroState(recovery.heroes);
+  const {position, rotated, mapMode} = confirmed;
+  const state = {position, rotated, mapMode, revision:0, proposal:null};
+  const save = canonicalMasterMap({...request.save, ui:{...request.save.ui, isMapRotated:rotated}});
+  const {cells, pois, routes, marks, masterLines, crossingArtworkVersion} = recovery.artwork;
+  // The opening path allocates new room and invitation keys before storing this room.
+  return hydratePointDescriptions(restoreRoom({
+    cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState,
+    state, history:confirmed.history, masterKey, playerPath:null,
+    mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
+    visibilityMode:confirmed.visibilityMode,
+    mapMemory:recovery.mapMemory, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
+    authorSave:save, detachedMasterRecords:recovery.detachedRecords ?? []
+  }, poiPaths), save);
+}
 
 export function currentMasterDocument(room) {
   return {
@@ -493,11 +546,10 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
 export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const {snapshot, save, expectedRevision, policy} = request ?? {};
   if (expectedRevision !== room.state.revision) return {status:409, code:'room-changed'};
-  if (!['replace-all', 'keep-newer'].includes(policy) || !snapshot?.recovery || save?.schema !== 'hexcrawl-map' ||
-      !Number.isSafeInteger(snapshot.revision) || snapshot.revision >= expectedRevision || snapshot.mapMode !== room.state.mapMode || readMapMode(save) !== snapshot.mapMode) {
-    return {status:400, code:'invalid-backup'};
-  }
-  const {backupSeal: seal, ...confirmed} = snapshot;
+  if (!['replace-all', 'keep-newer'].includes(policy) || snapshot?.revision >= expectedRevision ||
+      snapshot?.mapMode !== room.state.mapMode) return {status:400, code:'invalid-backup'};
+  const confirmed = await readMasterBackup(room.masterKey, request, digestMap);
+  if (!confirmed) return {status:400, code:'invalid-backup'};
   const {recovery} = confirmed;
   const calendar = confirmed.calendar === undefined ? room.calendar : readVttCalendar(confirmed.calendar);
   if (confirmed.calendar !== undefined && !calendar) return {status:400, code:'invalid-backup'};
@@ -505,8 +557,6 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     ? room.timedEffects
     : readVttTimedEffects(confirmed.timedEffects);
   if (confirmed.timedEffects !== undefined && !timedEffects) return {status:400, code:'invalid-backup'};
-  if (recovery.version !== 1 || typeof seal !== 'string' || seal !== await backupSeal(room, confirmed, digestMap) ||
-      recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return {status:400, code:'invalid-backup'};
   if (policy === 'keep-newer' && !room.authorSave) return {status:409, code:'master-document-unavailable'};
 
   const state = {position:confirmed.position, revision:room.state.revision + 1, rotated:confirmed.rotated,
@@ -514,7 +564,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
-    weather:confirmed.weather ?? room.weather,
+    weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess,
     visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths), save);
   let map = save.map;
   let detachedMasterRecords = recovery.detachedRecords ?? [];
@@ -648,7 +698,55 @@ function nextWeather(previous, action) {
   return null;
 }
 
-export async function nextRoom(room, action, master, {newPlayerPath, digestMap}) {
+function saveHeroAccess(room, access, heroCards = room.heroCards) {
+  if (!access) return null;
+  if (access === room.heroAccess && heroCards === room.heroCards) return room;
+  const revision = room.heroAccess?.revision ?? 0;
+  if (revision >= Number.MAX_SAFE_INTEGER) return null;
+  return {...room, heroCards, heroAccess:{...access, revision:revision + 1}, state:nextPlaybackRevision(room.state)};
+}
+
+export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
+  if (['add-hero-player', 'assign-hero', 'set-hero-access'].includes(action.kind)) {
+    const revision = room.heroAccess?.revision ?? 0;
+    // Older clients still send the room revision. Current clients compare
+    // assignment and invitation changes independently of map and card edits.
+    const matches = action.accessRevision === undefined ? action.revision === room.state.revision
+      : action.accessRevision === revision;
+    if (!master || !matches || (!sharedHeroControl && action.playerIds !== undefined)) return null;
+    return saveHeroAccess(room, changeHeroAccess(room.heroAccess, room.heroCards ?? [], action));
+  }
+  if (action.kind === 'register-hero-player') {
+    if (master || !sharedHeroControl) return null;
+    return saveHeroAccess(room, await registerHeroPlayer(room.heroAccess, heroAccessToken, digestMap));
+  }
+  if (['edit-assigned-hero', 'create-player-hero', 'grant-hero-control'].includes(action.kind)) {
+    if (master || (!sharedHeroControl && action.kind !== 'edit-assigned-hero')) return null;
+    const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
+    if (!player) return null;
+    const canControl = controlsHero(room.heroAccess, action.id, player.id);
+    if (action.kind === 'create-player-hero') {
+      const current = room.heroCards ?? [];
+      const cards = applyHeroCardAction(current, {...action, kind:'create-hero'});
+      if (!cards) return null;
+      // The card ID makes a retried creation safe without granting access to an existing card.
+      if (cards === current) return canControl ? room : null;
+      return saveHeroAccess(room, grantHeroControl(room.heroAccess, action.id, player.id), cards);
+    }
+    if (!canControl) return null;
+    if (action.kind === 'grant-hero-control') {
+      return saveHeroAccess(room, grantHeroControl(room.heroAccess, action.id, action.playerId));
+    }
+    const cards = applyHeroCardAction(room.heroCards ?? [], {...action, kind:'edit-hero'});
+    if (!cards) return null;
+    return cards === room.heroCards ? room : {...room, heroCards:cards, state:nextPlaybackRevision(room.state)};
+  }
+  if (['create-hero', 'edit-hero', 'import-heroes'].includes(action.kind)) {
+    if (!master || action.revision !== room.state.revision) return null;
+    const heroCards = applyHeroCardAction(room.heroCards ?? [], action);
+    if (!heroCards) return null;
+    return heroCards === room.heroCards ? room : {...room, heroCards, state:nextPlaybackRevision(room.state)};
+  }
   if (action.kind === 'set-weather') {
     if (!master || action.revision !== room.state.revision) return null;
     const weather = nextWeather(room.weather, action);
@@ -789,12 +887,16 @@ export function restoreRoom(snapshot, poiPaths) {
   const replay = snapshot.travelMemory;
   const travelMemory = replay && Number.isSafeInteger(replay.startedAt) && replay.undo?.cells && replay.undo?.areas
     ? {...replay, previous:Array.isArray(replay.previous) ? replay.previous : undefined} : undefined;
+  const heroCards = snapshot.heroCards === undefined ? [] : readStoredHeroCards(snapshot.heroCards);
+  if (!heroCards) throw new Error('Invalid saved VTT hero cards');
+  const heroAccess = readStoredHeroAccess(snapshot.heroAccess, heroCards);
+  if (heroAccess === null) throw new Error('Invalid saved VTT hero assignments');
   const calendar = readVttCalendar(snapshot.calendar);
   if (snapshot.calendar !== undefined && !calendar) throw new Error('Invalid saved VTT calendar');
   const storedEffects = readVttTimedEffects(snapshot.timedEffects);
   const timedEffects = storedEffects && syncVttEffects(storedEffects, calendar);
   if (snapshot.timedEffects !== undefined && !timedEffects) throw new Error('Invalid saved VTT effects');
-  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(timedEffects && {timedEffects}),
     ...(snapshot.weather && {weather:snapshot.weather}),
     visibilityMode: snapshot.visibilityMode === 'remembered' ? 'remembered' : 'current',

@@ -1969,12 +1969,17 @@ try {
   const invalid = await invalidContext.newPage();
   await invalid.goto(editorOrigin);
   await invalid.locator('.controls--transfer > button:not([disabled])').waitFor();
-  file.vttMaster.masterKey = randomBytes(24).toString('base64url');
-  await invalid.locator('input[type=file]').setInputFiles({name: 'unavailable-room.json',
-    mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file))});
-  await invalid.getByRole('alert').filter({hasText: /Сохранение не даёт доступа|This save does not grant access/}).waitFor();
-  assert.equal(new URL(invalid.url()).origin, editorOrigin, 'invalid authority leaves the map in the editor');
-  await invalid.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
+  const currentMap = {...ordinaryFile, ui:{...ordinaryFile.ui, selectedHex:{q:0,r:0}}};
+  const invalidBackup = {...file, vttMaster:{...file.vttMaster, masterKey:randomBytes(24).toString('base64url')}};
+  const importFile = invalid.locator('input[type=file]');
+  await importFile.setInputFiles({name:'current-map.json', mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(currentMap))});
+  await invalid.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
+  await importFile.setInputFiles({name:'unavailable-room.json', mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(invalidBackup))});
+  await invalid.getByRole('alert').filter({hasText:/Не удалось загрузить резерв игры|The game backup could not be loaded/}).waitFor();
+  assert.equal(new URL(invalid.url()).origin, editorOrigin);
+  await invalid.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
 
   await invalidContext.close();
 
@@ -2187,6 +2192,399 @@ try {
     await Promise.all([identityMaster.close(), identityGuest.close()]);
   }
 
+  const heroTransfer = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:812}, isMobile:true});
+  try {
+    const mobileMaster = await heroTransfer.newPage();
+    await mobileMaster.goto(editorOrigin);
+    await mobileMaster.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await mobileMaster.locator('input[type=file]').setInputFiles({name:'hero-campaign.json', mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(fixture))});
+    await mobileMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    const created = mobileMaster.waitForResponse(response =>
+      new URL(response.url()).pathname === '/open' && response.request().method() === 'POST');
+    await openRoom(mobileMaster);
+    const opened = await (await created).json();
+    const headers = {authorization:'Bearer ' + opened.masterPath.slice('/master#'.length)};
+    const readMaster = async () => (await heroTransfer.request.get(roomOrigin + '/state', {headers})).json();
+    const heroes = mobileMaster.locator('[data-vtt-section="heroes"]');
+    await heroes.locator(':scope > summary').click();
+    const addHero = heroes.getByRole('button', {name:/^(Добавить героя|Add hero)$/});
+    const saveHero = heroes.getByRole('button', {name:/^(Сохранить героя|Save hero)$/});
+    const heroName = heroes.getByRole('textbox', {name:/^(Имя|Name)$/});
+    const heroDescription = heroes.getByRole('textbox', {name:/^(Описание|Description)$/});
+    for (const [name, description] of [['Мира','Следопыт'],['Рен','Проводник']]) {
+      await addHero.click();
+      await heroName.fill(name);
+      await heroDescription.fill(description);
+      await saveHero.click();
+      await heroes.getByRole('button',{name,exact:true}).waitFor();
+    }
+    await heroes.getByRole('button',{name:'Мира',exact:true}).click();
+    await heroDescription.fill('Следопыт\nМост выше по реке');
+    await saveHero.click();
+    await heroDescription.waitFor({state:'detached'});
+    const original = (await readMaster()).heroCards;
+    assert.equal(original[0].description,'Следопыт\nМост выше по реке');
+    assert.equal(original.length,2);
+
+    const files = mobileMaster.locator('[data-vtt-section="files"]');
+    await files.locator('summary').click();
+    await files.getByRole('checkbox',{name:'Мира',exact:true}).check();
+    await files.getByRole('checkbox',{name:'Рен',exact:true}).check();
+    const download = mobileMaster.waitForEvent('download');
+    await files.getByRole('button',{name:/^(Выгрузить карточки|Export hero cards)$/}).click();
+    const bytes = await readFile(await (await download).path());
+    const packageData = JSON.parse(bytes);
+    assert.deepEqual(packageData,{schema:'hexcrawl-hero-cards',version:1,cards:original.map(({name,description}) => ({name,description}))});
+    await mkdir(evidenceDir,{recursive:true});
+    await mobileMaster.screenshot({path:join(evidenceDir,'hero-cards-mobile.jpg'),quality:82,fullPage:true});
+    const importInput = files.locator('input[type=file]');
+    await importInput.setInputFiles({name:'invalid.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({...packageData,cards:[...packageData.cards,{name:'',description:'Bad'}]}))});
+    await files.getByRole('alert').waitFor();
+    assert.deepEqual((await readMaster()).heroCards,original);
+    const oldLink = await invite(mobileMaster).getAttribute('href');
+    const playerPath = new URL(oldLink).pathname;
+    const playerResponse = await playerContext.request.get(playerOrigin + '/state',{headers:{'x-preview-room':playerPath}});
+    assert.ok(playerResponse.ok());
+    const playerView = await playerResponse.json();
+    assert.equal(playerView.heroCards,undefined);
+    assert.equal(JSON.stringify(playerView).includes(original[0].id),false);
+    await reopen(mobileMaster);
+    assert.equal(await invite(mobileMaster).getAttribute('href'),oldLink);
+    await heroes.locator(':scope > summary').waitFor();
+    await heroes.locator(':scope > summary').click();
+    await heroes.getByRole('button',{name:'Мира',exact:true}).click();
+    assert.equal(await heroDescription.inputValue(),original[0].description);
+
+    const destination = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:1120,height:720}});
+    try {
+      const target = await destination.newPage();
+      await target.goto(editorOrigin);
+      await target.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await target.locator('input[type=file]').setInputFiles({name:'other-hero-campaign.json',mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify(fixture))});
+      await target.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+      await openRoom(target);
+      const targetFiles = target.locator('[data-vtt-section="files"]');
+      await targetFiles.locator('summary').click();
+      const applied = target.waitForResponse(response => new URL(response.url()).pathname === '/state' &&
+        response.request().method() === 'POST' && response.request().postDataJSON()?.kind === 'import-heroes');
+      await targetFiles.locator('input[type=file]').setInputFiles({name:'hexcrawl-heroes.json',mimeType:'application/json',buffer:bytes});
+      const {view} = await (await applied).json();
+      assert.deepEqual(view.heroCards.map(({name,description}) => ({name,description})), packageData.cards);
+      assert.ok(view.heroCards.every(card => !original.some(source => source.id === card.id)));
+      assert.deepEqual((await readMaster()).heroCards,original);
+      await targetFiles.getByRole('checkbox',{name:'Мира'}).check();
+      await targetFiles.getByRole('checkbox',{name:'Рен'}).check();
+      await target.screenshot({path:join(evidenceDir,'hero-card-batch-import.jpg'),quality:82});
+    } finally {
+      await destination.close();
+    }
+    const assignments = heroes.locator('details');
+    await assignments.locator('summary').click();
+    const addPlayer = assignments.getByRole('button',{name:/Добавить игрока|Add player/});
+    const playerName = assignments.getByRole('textbox',{name:/Имя игрока|Player name/});
+    const playerChoice = assignments.getByRole('combobox');
+    const issue = assignments.getByRole('button',{name:/Выдать личную ссылку|Issue personal link/});
+    const link = assignments.getByRole('textbox',{name:/Личная ссылка игрока|Personal player link/});
+    const addParticipant = async name => {
+      await playerName.fill(name);
+      await addPlayer.click();
+      await playerChoice.getByRole('option',{name,exact:true}).waitFor({state:'attached'});
+      return playerChoice.getByRole('option',{name,exact:true}).getAttribute('value');
+    };
+    await addHero.click();
+    await heroName.fill('Тор');
+    await heroDescription.fill('Смотритель');
+    await saveHero.click();
+    await heroes.getByRole('button',{name:'Тор',exact:true}).waitFor();
+
+    const alenaId = await addParticipant('Алёна');
+    await assignments.getByRole('checkbox',{name:'Мира',exact:true}).check();
+    await assignments.getByRole('checkbox',{name:'Рен',exact:true}).check();
+    await issue.click();
+    const alenaLink = await link.inputValue();
+    const borisId = await addParticipant('Борис');
+    await assignments.getByRole('checkbox',{name:'Тор',exact:true}).check();
+    await issue.click();
+    const borisLink = await link.inputValue();
+
+    const alenaDevice = await browser.newContext({ignoreHTTPSErrors:true, viewport:{width:390,height:812}, isMobile:true});
+    const otherDevice = await browser.newContext({ignoreHTTPSErrors:true});
+    const borisDevice = await browser.newContext({ignoreHTTPSErrors:true});
+    try {
+      const alena = await alenaDevice.newPage();
+      const other = await otherDevice.newPage();
+      const boris = await borisDevice.newPage();
+      await Promise.all([alena.goto(alenaLink), other.goto(oldLink), boris.goto(borisLink)]);
+      const heroesOf = page => page.locator('#player-heroes');
+      const mira = page => heroesOf(page).getByRole('button',{name:'Мира',exact:true});
+      const ren = page => heroesOf(page).getByRole('button',{name:'Рен',exact:true});
+      await mira(alena).waitFor();
+      await ren(alena).waitFor();
+      await heroesOf(boris).getByRole('button',{name:'Тор',exact:true}).waitFor();
+      assert.equal(await heroesOf(alena).getByRole('button',{name:'Тор',exact:true}).count(),0);
+      assert.equal(await mira(boris).count(),0);
+      assert.equal(new URL(alena.url()).hash,'');
+      await heroesOf(other).locator('summary').click();
+      assert.equal(await mira(other).count(),0);
+
+      await mira(alena).click();
+      await alena.locator('#assigned-hero-description').fill('Дозор до рассвета');
+      const saved = alena.waitForResponse(response => new URL(response.url()).searchParams.get('view') === 'heroes' &&
+        response.request().method() === 'POST' && response.ok());
+      await alena.getByRole('button',{name:'Сохранить героя'}).click();
+      await saved;
+      assert.equal((await readMaster()).heroCards.find(card => card.name === 'Мира').description,'Дозор до рассвета');
+      const downloaded = alena.waitForEvent('download');
+      await alena.getByRole('button',{name:'Сохранить JSON доступа'}).click();
+      const accessBytes = await readFile(await (await downloaded).path());
+      const accessData = JSON.parse(accessBytes);
+      assert.deepEqual(Object.keys(accessData).sort(),['path','schema','token','version']);
+      assert.equal(accessData.path,playerPath);
+      await alena.goto(oldLink);
+      await mira(alena).waitFor();
+      await mira(alena).click();
+      assert.equal(await alena.locator('#assigned-hero-description').inputValue(),'Дозор до рассвета');
+      await other.locator('#hero-access-file').setInputFiles({name:'card-package.json',mimeType:'application/json',buffer:bytes});
+      await other.getByText('Выберите JSON доступа к героям этой комнаты.').waitFor();
+      await other.locator('#hero-access-file').setInputFiles({name:'access.json',mimeType:'application/json',buffer:accessBytes});
+      await mira(other).waitFor();
+      await ren(other).waitFor();
+      await alena.screenshot({path:join(evidenceDir,'assigned-heroes-mobile.jpg'),quality:82,fullPage:true});
+
+      await ren(alena).click();
+      await alena.locator('#assigned-hero-description').fill('Несохранённый черновик');
+      await playerChoice.selectOption(borisId);
+      let releasePoll, signalPoll;
+      const held = new Promise(resolve => {releasePoll = resolve;});
+      const waiting = new Promise(resolve => {signalPoll = resolve;});
+      const pauseMasterPoll = async route => {
+        if (route.request().method() !== 'GET') return route.continue();
+        signalPoll();
+        await held;
+        // The editor can cancel its outstanding poll while the check is paused.
+        await route.continue().catch(error => {
+          if (!/already handled|closed/i.test(error.message)) throw error;
+        });
+      };
+      await mobileMaster.route('**/state',pauseMasterPoll);
+      try {
+        await waiting;
+        await mira(other).click();
+        await other.locator('#assigned-hero-description').fill('Стража у моста');
+        const editOtherHero = other.waitForResponse(response =>
+          new URL(response.url()).searchParams.get('view') === 'heroes' &&
+          response.request().method() === 'POST' && response.ok());
+        await other.getByRole('button',{name:'Сохранить героя'}).click();
+        await editOtherHero;
+        const applied = mobileMaster.waitForResponse(response =>
+          response.request().postDataJSON()?.kind === 'assign-hero');
+        await assignments.getByRole('checkbox',{name:/^Рен/}).check();
+        assert.equal((await applied).status(),200,'an unrelated card edit cannot invalidate a master assignment');
+      } finally {
+        releasePoll();
+        await mobileMaster.unroute('**/state',pauseMasterPoll);
+      }
+      await ren(boris).waitFor();
+      await ren(alena).waitFor({state:'detached'});
+      await alena.locator('#assigned-hero-form').waitFor({state:'hidden'});
+      assert.equal((await readMaster()).heroCards.find(card => card.name === 'Рен').description,'Проводник');
+      await playerChoice.selectOption(alenaId);
+      await assignments.getByRole('button',{name:/Отозвать доступ|Revoke access/}).click();
+      await mira(alena).waitFor({state:'detached'});
+      await mira(other).waitFor({state:'detached'});
+      assert.match(await alena.locator('#hero-player-status').textContent(),/Доступ к героям недействителен/);
+      await invite(mobileMaster).waitFor();
+      const current = await readMaster();
+      assert.equal(JSON.stringify(current).includes(accessData.token),false);
+      assert.equal(current.heroPlayers.find(player => player.id === alenaId).hasAccess,false);
+      assert.equal(current.heroAssignments[original[1].id],borisId);
+      await issue.click();
+      const renewedLink = await link.inputValue();
+      assert.notEqual(renewedLink,alenaLink);
+      const timeOrigin = await alena.evaluate(() => performance.timeOrigin);
+      await alena.goto(renewedLink);
+      await mira(alena).waitFor();
+      assert.equal(await alena.evaluate(() => performance.timeOrigin),timeOrigin,'the renewed link applies in the open room document');
+      assert.equal(new URL(alena.url()).hash,'');
+      assert.equal(await ren(alena).count(),0);
+
+      await mira(alena).click();
+      const description = alena.locator('#assigned-hero-description');
+      await description.fill('Черновик прежней формы');
+      const currentToken = new URLSearchParams(new URL(renewedLink).hash.slice(1)).get('hero-access');
+      const heroState = /\/state\?view=heroes$/;
+      const discardOldPoll = route => {
+        const request = route.request();
+        return request.method() === 'GET' && request.headers()['x-vtt-hero-access'] === currentToken
+          ? route.abort() : route.continue();
+      };
+      await alena.route(heroState, discardOldPoll);
+      try {
+        await assignments.getByRole('button',{name:/Заменить личную ссылку|Replace personal link/}).click();
+        const replacement = await link.inputValue();
+        assert.notEqual(replacement,renewedLink);
+        await alena.goto(replacement);
+        await alena.locator('#assigned-hero-form').waitFor({state:'hidden'});
+        assert.equal(await alena.evaluate(() => performance.timeOrigin),timeOrigin);
+        await mira(alena).click();
+        assert.equal(await description.inputValue(),'Стража у моста');
+        await description.fill('Запись после замены ссылки');
+        const savedAgain = alena.waitForResponse(response => heroState.test(response.url()) &&
+          response.request().method() === 'POST');
+        await alena.getByRole('button',{name:'Сохранить героя'}).click();
+        assert.equal((await savedAgain).status(),200);
+        assert.equal((await readMaster()).heroCards.find(card => card.name === 'Мира').description,
+          'Запись после замены ссылки');
+      } finally {
+        await alena.unroute(heroState, discardOldPoll);
+      }
+
+      // A rejected edit fetches the latest assignment. Hold that fetch while
+      // the master replaces the link and the same player tab accepts it.
+      const obsoleteToken = new URLSearchParams(new URL(await link.inputValue()).hash.slice(1)).get('hero-access');
+      let conflicted = false;
+      let resumeRefresh;
+      const holdRefresh = new Promise(resolve => {resumeRefresh = resolve;});
+      const isObsoleteRefresh = request => conflicted && heroState.test(request.url()) && request.method() === 'GET' &&
+        request.headers()['x-vtt-hero-access'] === obsoleteToken;
+      const delayConflictRefresh = async route => {
+        const request = route.request();
+        if (request.headers()['x-vtt-hero-access'] === obsoleteToken && request.method() === 'POST') {
+          conflicted = true;
+          await route.fulfill({status:409, json:{code:'card-changed'}});
+          return;
+        }
+        if (isObsoleteRefresh(request)) await holdRefresh;
+        await route.continue();
+      };
+      await alena.route(heroState, delayConflictRefresh);
+      try {
+        await mira(alena).click();
+        await description.fill('Устаревшая правка перед заменой');
+        const oldRequest = alena.waitForRequest(isObsoleteRefresh);
+        await alena.getByRole('button',{name:'Сохранить героя'}).click();
+        await oldRequest;
+        await assignments.getByRole('button',{name:/Заменить личную ссылку|Replace personal link/}).click();
+        await alena.goto(await link.inputValue());
+        await alena.locator('#assigned-hero-form').waitFor({state:'hidden'});
+        const staleResponse = alena.waitForResponse(response => isObsoleteRefresh(response.request()));
+        resumeRefresh();
+        assert.equal((await (await staleResponse).json()).authorized,false);
+        await alena.waitForFunction(() => !document.getElementById('save-assigned-hero').disabled);
+        assert.equal(await mira(alena).count(),1,'the old conflict refresh must preserve the new access');
+        await alena.reload();
+        await mira(alena).waitFor();
+        await mira(alena).click();
+        assert.equal(await description.inputValue(),'Запись после замены ссылки');
+      } finally {
+        resumeRefresh();
+        await alena.unroute(heroState, delayConflictRefresh);
+      }
+    } finally {
+      await Promise.all([alenaDevice.close(), otherDevice.close(), borisDevice.close()]);
+    }
+
+    const setRoomState = async action => {
+      const current = await readMaster();
+      const response = await heroTransfer.request.post(roomOrigin + '/state', {
+        headers, data:{...action, revision:current.revision}
+      });
+      assert.equal(response.status(),200);
+      return (await response.json()).view;
+    };
+    const savedCalendar = {mode:'date-time', date:{year:327,month:12,day:7}, time:'16:45', parts:['date','time']};
+    await setRoomState({kind:'set-calendar', calendar:savedCalendar});
+    await setRoomState({kind:'set-time-effect', operation:'add', name:'Свет в резерве', amount:1, unit:'hours'});
+
+    const source = await readMaster();
+    assert.equal(source.calendar.time,savedCalendar.time);
+    assert.equal(source.timedEffects[0].name,'Свет в резерве');
+    const sourceInvite = await invite(mobileMaster).getAttribute('href');
+    const priorToken = invitation => new URLSearchParams(new URL(invitation).hash.slice(1)).get('hero-access');
+    const oldPersonalToken = priorToken(await link.inputValue());
+    const upload = file => mobileMaster.locator('input[type=file][accept="application/json,.json"]').setInputFiles({
+      name:'private-campaign.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(file))
+    });
+    await tools(mobileMaster).click();
+    await mobileMaster.locator('.export-menu summary').click();
+    const [backupDownload] = await Promise.all([mobileMaster.waitForEvent('download'),
+      mobileMaster.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
+    const backupFile = JSON.parse(await buffer(await backupDownload.createReadStream()));
+    const backupHeroes = backupFile.vttMaster.snapshot.recovery.heroes;
+    assert.deepEqual(backupHeroes.cards, source.heroCards);
+    assert.deepEqual(backupHeroes.assignments, source.heroAssignments);
+    assert.deepEqual(backupHeroes.players, source.heroPlayers.map(({id,name}) => ({id,name})));
+    assert.equal(JSON.stringify(backupHeroes).includes(oldPersonalToken), false);
+
+    const invalidBackup = structuredClone(backupFile);
+    invalidBackup.vttMaster.snapshot.recovery.heroes.cards[0].name = 'Недопустимая правка';
+    await upload(invalidBackup);
+    await mobileMaster.getByRole('alert').filter({hasText:/Не удалось загрузить резерв игры|The game backup could not be loaded/}).waitFor();
+    await openRoom(mobileMaster);
+    assert.equal(await invite(mobileMaster).getAttribute('href'), sourceInvite);
+    assert.deepEqual(await readMaster(), source);
+
+    // Stop and reload the test service with only this synthetic room removed.
+    await tools(mobileMaster).click();
+    await service.close();
+    const storage = JSON.parse(await readFile(storagePath,'utf8'));
+    assert.equal(storage.version,2);
+    const sourceKey = headers.authorization.slice('Bearer '.length);
+    const otherRooms = storage.rooms.filter(room => room.masterKey !== sourceKey);
+    assert.equal(otherRooms.length,storage.rooms.length - 1);
+    await writeFile(storagePath,JSON.stringify({...storage,rooms:otherRooms}));
+    service = await startRoom();
+
+    const reopening = mobileMaster.waitForResponse(response =>
+      new URL(response.url()).searchParams.get('recover') === '1' && response.request().method() === 'POST');
+    await upload(backupFile);
+    const {masterPath,snapshot} = await (await reopening).json();
+    assert.notEqual(masterPath, opened.masterPath);
+    assert.deepEqual(snapshot.position,source.position);
+    await invite(mobileMaster).waitFor();
+    const newInvite = await invite(mobileMaster).getAttribute('href');
+    assert.notEqual(newInvite,sourceInvite);
+    const newHeaders = {authorization:'Bearer ' + masterPath.slice('/master#'.length)};
+    const recovered = await (await heroTransfer.request.get(roomOrigin + '/state',{headers:newHeaders})).json();
+    assert.deepEqual(recovered.heroCards,source.heroCards);
+    assert.deepEqual(recovered.heroAssignments,source.heroAssignments);
+    assert.deepEqual(recovered.calendar,source.calendar);
+    assert.deepEqual(recovered.timedEffects,source.timedEffects);
+    assert.deepEqual(recovered.heroPlayers,source.heroPlayers.map(player => ({...player,hasAccess:false})));
+    assert.equal((await heroTransfer.request.get(roomOrigin + '/state',{headers})).status(),404);
+
+    const viewByToken = async access => {
+      const response = await heroTransfer.request.get(playerOrigin + '/state?view=heroes', {
+        headers:{'x-preview-room':new URL(newInvite).pathname,'x-vtt-hero-access':access}
+      });
+      assert.equal(response.status(),200);
+      return response.json();
+    };
+    assert.deepEqual((await viewByToken(oldPersonalToken)).cards, []);
+    assert.equal((await viewByToken(oldPersonalToken)).authorized,false);
+
+    const ownerSection = mobileMaster.locator('[data-vtt-section="heroes"]');
+    if (await ownerSection.getAttribute('open') === null) await ownerSection.locator(':scope > summary').click();
+    if (await assignments.getAttribute('open') === null) await assignments.locator('summary').click();
+    for (const id of [alenaId,borisId]) {
+      await playerChoice.selectOption(id);
+      await issue.click();
+      const personal = await link.inputValue();
+      assert.equal(new URL(personal).pathname,new URL(newInvite).pathname);
+      const view = await viewByToken(priorToken(personal));
+      assert.equal(view.authorized,true);
+      assert.deepEqual(view.cards,source.heroCards.filter(card => source.heroAssignments[card.id] === id));
+    }
+    await mkdir(evidenceDir,{recursive:true});
+    await assignments.locator('summary').click();
+    await mobileMaster.screenshot({path:join(evidenceDir,'private-backup-restored-heroes-mobile.jpg'),quality:85});
+  } finally {
+    await heroTransfer.close();
+  }
+
   await verifyGameTime({browser, editorOrigin, fixture, openRoom, invite, waitPosition});
   await verifyCalendarInitialization({browser, editorOrigin, fixture, gameEntry});
   const result = {mode: 'production-https', editorOrigin: true, separateMasterAndPlayerOrigins: true,
@@ -2205,7 +2603,8 @@ try {
     staleEditorCannotOverwriteMap: true, rejectedEditKeepsRoomAccessible: true, lostRejectionUsesCompactRecovery: true,
     pendingEditOfflineReadOnly: true, olderSavePreservesLatestTurn: true,
     restoreBothMasterPolicies: true, restoreCancellationAndRevisionConflict: true,
-    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true,
+    sameSlotReplacementHasNewIdentity: true, originalInvitationForTwoPlayers: true, invalidSaveKeepsMap: true, masterHeroCardsAndPortableBundle:true, personalHeroLinkCacheAndJson:true, heroReassignmentAndRevocation:true, heroAccessIndependentOfCardRevision:true, reissuedLinkInSameTab:true, accessSwitchClosesPreviousForm:true, staleConflictRefreshKeepsNewAccess:true, privateBackupRestoresHeroAssignments:true, rejectedBackupPreservesGame:true,
+    lostRoomBackupRestoresCalendarAndEffects:true,
     hiddenCalendarEffectExpiryAndPlayerVisibility: true, explicitCalendarInitializationAndMinuteInput: true,
     calendarWheelDatesSynchronizeWithTypedValues:true, compactEffectsListAndWidgetWidths:true, immediateDateAndWeatherBeforeParty:true, editEffectsKeepsAccessAndExpiry:true, effectScrollPreservedAfterCancel:true, from: '0,1', to: '0,0'};
   await writeFile(join(evidenceDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
