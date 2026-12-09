@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-08T06:25:50.628Z",
+  "updated_at": "2026-12-09T06:22:32Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7424,29 +7424,30 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-06T20:31:25Z",
+      "updated_at": "2026-12-09T06:22:32Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
       "next_role": "programmer",
-      "next_step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
-      "next_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json",
+      "next_step": "Перенести чат, броски, профили участников и сообщения о ходе из PR №540 на текущий WebRTC в main. Проверить новый пакет и передать его на независимую проверку.",
+      "next_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261206T202720Z-reviewer-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
         "agent-work/decisions/owner-2026-12-04-HX079-movement-chat.json",
         "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
-        "agent-work/decisions/owner-2026-12-06-HX079-temporary-d1-delivery.json"
+        "agent-work/decisions/owner-2026-12-06-HX079-temporary-d1-delivery.json",
+        "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json"
       ],
       "draft_spec_version": "D2",
       "final_spec_ref": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
       "final_spec_version": "F1.2",
-      "execution_blocker": "clear_boundary_owner_decision_and_idle_cleanup_capability",
+      "execution_blocker": null,
       "latest_analyst_reserve": {
         "status": "reserve_draft_updated",
         "updated_at": "2026-12-05T11:31:27Z",
@@ -7456,19 +7457,14 @@
         "next_step": "При штатном анализе HX-BL-079 перенести CHAT-AC06H–I и CHAT-AC03G в приёмку. Запустить после подтверждения временного транспорта и приватной среды."
       },
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
-      "latest_result_ref": "agent-work/results/20261204T234023Z-business_analyst-HX-BL-079.json",
+      "latest_result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "awaiting_hosted_cleanup_proof",
+      "execution_state": "manual_webrtc_migration_in_progress",
       "pr": 540,
       "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
       "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
-      "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47691465939",
       "head_tree_sha": "2aa2993d20446670f70220cd982b7f41d7be6c60",
-      "review_status": "accepted_scoped",
-      "reviewed_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
-      "review_result_ref": "agent-work/results/20261206T113511Z-reviewer-HX-BL-079.json",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/score-assessment.json",
+      "review_status": "pending_webrtc_candidate",
       "review_findings": [],
       "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
       "idle_retention_question_id": "CHAT-RET-Q01",
@@ -7488,11 +7484,18 @@
       "open_question_ids": [],
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-06-chat-legend-cards-time-marine.json",
       "hosting_release_gate": {
-        "status": "unverified",
-        "check": "CHAT-LEAVE-AC03 & AC05",
-        "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T163703Z-business_analyst-HX-BL-079/presence-and-cleanup-platform.json"
+        "status": "superseded_by_webrtc_scope",
+        "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+        "previous_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
       },
-      "next_stage_readiness": "waiting_hosting_scheduler_and_private_slot"
+      "next_stage_readiness": "manual_in_progress",
+      "target_base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+      "legacy_review": {
+        "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+        "result_ref": "agent-work/results/20261206T113511Z-reviewer-HX-BL-079.json",
+        "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/score-assessment.json",
+        "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47691465939"
+      }
     },
     {
       "task_id": "HX-BL-080",
@@ -7515,7 +7518,7 @@
         "Одна фича — один PR — одна публикация на прод. Исходные 20 разделов служат картой покрытия."
       ],
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-09T06:22:32Z",
       "start_authorized": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -7523,7 +7526,7 @@
       "ready_for_development": false,
       "next_role": null,
       "execution_state": "tracked_by_features",
-      "next_step": "Выполнять дочерние фичи по прямым зависимостям. Первая в очереди — HX-BL-079, PR №540.",
+      "next_step": "Выполнять дочерние фичи по прямым зависимостям. Первая в очереди — ручная миграция HX-BL-079 (PR №540) на WebRTC.",
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX080-crows-stages.json",
@@ -7928,28 +7931,28 @@
         19
       ],
       "depends_on": [],
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-08T06:25:50.628Z",
+      "updated_at": "2026-12-09T06:22:32Z",
       "requirements": [
         "Создание и ручной перенос карточки, права редактирования, восстановление карточек и назначений в той же кампании."
       ],
       "acceptance_outline": [
         "После переподключения карта, карточки и назначения сохраняются, игрок редактирует свой лист."
       ],
-      "next_role": "owner",
-      "next_step": "Принять карточки, назначения и совместную работу с календарём, эффектами и PNG на приватном стенде v52 по сценарию. Для публичного выпуска требуется отдельное решение по проверенному пакету.",
+      "next_role": "reviewer",
+      "next_step": "Учесть выпущенный SHA в оценке, когда команда вернётся к штатной работе.",
       "ready_for_development": true,
       "implementation_authorized": true,
-      "release_authorized": false,
-      "last_result_ref": "agent-work/results/20261208T040144Z-programmer-HX-BL-085.json",
-      "next_handoff_ref": "agent-work/handoffs/20261208T061535Z-programmer-HX-BL-085-owner.json",
-      "execution_state": "private_owner_acceptance_ready",
+      "release_authorized": true,
+      "last_result_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json",
+      "next_handoff_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json",
+      "execution_state": "published_score_update_pending",
       "draft_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-D2.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-085/VTT-HERO-CARDS/round-003-resolved.json",
@@ -7958,7 +7961,7 @@
       "open_question_ids": [],
       "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-07-HX085-card-q04.json",
       "ui_preview_owner": "programmer",
-      "next_stage_readiness": "waiting_owner_acceptance",
+      "next_stage_readiness": "score_update_pending",
       "implementation_scope": "Карточки, назначения и личный доступ, перенос JSON и полный приватный резерв потерянной комнаты.",
       "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.1.md",
       "final_spec_version": "F1.1",
@@ -7968,9 +7971,9 @@
       "pr": 545,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/545",
       "branch": "codex/hx085-vtt-hero-cards",
-      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
-      "head_tree_sha": "3eca6d030ec52dbf3032b1c3f6be054ad3921405",
-      "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+      "head_sha": "3450f0a672b45b83bfcf642f42e898492a63b97f",
+      "head_tree_sha": "f188fa914e17ba0e77ee040e6e346d569454f7f4",
+      "base_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
       "review_status": "accepted_scoped",
       "workflow_run_id": 47841067444,
       "verification_ref": "agent-work/evidence/HX-BL-085/20261207T141007Z-programmer-HX-BL-085/verification.json",
@@ -7986,12 +7989,20 @@
       "review_findings": [],
       "check_status": "success",
       "reviewed_head_sha": "cd43169ce3c9d0d9089407cd613e28241ab4b58c",
-      "private_stand_status": "awaiting_owner_acceptance",
+      "private_stand_status": "released",
       "private_stand_version": 52,
       "private_stand_head_sha": "cd43169ce3c9d0d9089407cd613e28241ab4b58c",
       "private_acceptance_ref": "agent-work/handoffs/20261208T061535Z-programmer-HX-BL-085-owner.json",
       "integrated_base_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
-      "integrated_review_ref": "agent-work/evidence/HX-BL-085/20261208T061535Z-programmer-HX-BL-085/independent-review.json"
+      "integrated_review_ref": "agent-work/evidence/HX-BL-085/20261208T061535Z-programmer-HX-BL-085/independent-review.json",
+      "publication_authorized": true,
+      "publication_verified": true,
+      "release_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+      "release_result_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json",
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-08-PR545-release.json",
+      "score_update_status": "pending",
+      "release_tree_sha": "f188fa914e17ba0e77ee040e6e346d569454f7f4",
+      "release_code_review_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/545#issuecomment-7521566041"
     },
     {
       "task_id": "HX-BL-086",
@@ -8386,7 +8397,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-09T06:22:32Z",
       "requirements": [
         "Темп, запас пути, EN, нагрузка, транспорт, дороги и переправы. Спецификация определяет пересчёт при смене темпа, ранении или пересадке посреди дня."
       ],
@@ -8394,22 +8405,26 @@
         "Пройти сухой маршрут и переправу, изменить условия посреди дня, исправить ход и восстановить состояние."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-089, HX-BL-090, HX-BL-091 и подготовить спецификацию фичи.",
+      "next_step": "После готовности HX-BL-088, HX-BL-089, HX-BL-090 и HX-BL-091 подготовить спецификацию. Учесть ответ DAY-Q04 A и сверить DAY-Q01–Q03.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
-      "reserve_last_result_ref": "agent-work/results/20261208T040849Z-business_analyst-HX-BL-092.json",
+      "reserve_last_result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
       "latest_analyst_reserve": {
-        "status": "reserve_draft_revised",
-        "revision": "R4",
+        "status": "owner_answer_recorded",
+        "revision": "R5",
         "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
-        "result_ref": "agent-work/results/20261208T040849Z-business_analyst-HX-BL-092.json",
-        "updated_at": "2026-12-08T04:08:57Z",
-        "next_step": "После готовности зависимостей включить DAY-AC08 в штатную проработку DAY-Q04."
+        "result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
+        "updated_at": "2026-12-09T06:22:32Z",
+        "next_step": "Перенести DAY-Q04 A и DAY-AC08 в штатную спецификацию после готовности зависимостей."
       },
-      "reserve_draft_version": "R4",
-      "reserve_material_input_ref": "agent-work/results/20261208-reviewer-HX090-PR544-v50.json"
+      "reserve_draft_version": "R5",
+      "reserve_material_input_ref": "agent-work/results/20261208-reviewer-HX090-PR544-v50.json",
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-09-HX092-DAY-Q04.json",
+      "reserve_resolved_question_ids": [
+        "DAY-Q04"
+      ]
     },
     {
       "task_id": "HX-BL-093",

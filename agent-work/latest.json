@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "date": "2026-12-02",
-  "branch": "agent/hx078-vtt-f31",
+  "date": "2026-12-09",
+  "branch": "agent/hx079-chat-transport",
   "plan_json": "agent-work/proposals/2026-11-09-HX-BL-051-OVERVIEW1.json",
   "plan_md": null,
   "strategy_branch": "main",
@@ -29,7 +29,7 @@
   "run_id": "20261206T103314Z-reviewer-HX-BL-079",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "published_score_update_completed",
+  "status": "manual_webrtc_migration_in_progress",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -54,25 +54,25 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "reviewer",
+  "current_role": "programmer",
   "next_role": "programmer",
-  "current_task_id": "HX-BL-090",
-  "spec_path": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
-  "spec_version": "F3.1",
-  "result_path": "agent-work/results/20261207T142452Z-reviewer-HX-BL-090.json",
+  "current_task_id": "HX-BL-079",
+  "spec_path": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
+  "spec_version": "F1.2",
+  "result_path": "agent-work/results/20261209-team-journal-reconciliation.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Обновить общий приватный стенд с v42 на независимо проверенную сборку PR №544 c9a49c7. Подтвердить версию и владельческий доступ, затем передать ссылку и сценарий личной приёмки.",
+  "next_step": "Перенести чат, броски, профили участников и сообщения о ходе из PR №540 на текущий WebRTC в main. Проверить новый пакет и передать его на независимую проверку.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
-  "branch_name": "agent/hx078-vtt-f31",
-  "pr": 541,
-  "head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+  "branch_name": "agent/hx079-chat-transport",
+  "pr": 540,
+  "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
   "tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
   "checks_status": "success",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47658618409",
-  "review_verdict": "accepted_scoped",
+  "review_verdict": "pending_webrtc_candidate",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -83,62 +83,52 @@
     "result_ref": "agent-work/results/2026-11-25T1957-reviewer-PR517-surface.json"
   },
   "release_result": {
-    "task_id": "HX-BL-070",
-    "linked_task_id": "HX-BL-071",
+    "schema_version": 1,
+    "task_id": "HX-BL-085",
     "role": "programmer",
-    "run_id": "20261204T115159Z-programmer-HX070-HX071-public-6fd4e35",
-    "claim_ref": "agent-work/claims/20261204T115159Z-programmer-HX070-HX071-public-6fd4e35.json",
-    "claim_generation": 2812,
-    "started_at": "2026-12-04T11:51:59Z",
-    "completed_at": "2026-12-04T11:55:46Z",
-    "status": "published_score_update_completed",
-    "pr": 529,
-    "covered_pr": 530,
-    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
-    "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
-    "accepted_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
-    "base_sha": "33200307dc420073663916f02db59dd684916fb8",
-    "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
-    "release_tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
-    "site_source_sha": "6d143ef8df9febd8a32dded9ee6e42ad61cda98e",
-    "site_source_tree_sha": "d752f771f28b5d727b179544349cbe77fe243a28",
-    "site_project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
-    "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_0b8aa7f7ab608191a1692d0954f0b2b8",
-    "site_version_number": 9,
-    "site_deployment_id": "appgdep_6b12a9ec89c481919cd4f32da7638ef1",
-    "previous_site_deployment_id": "appgdep_6b11df053a4c819198c320f4bce718f9",
-    "published_at": "2026-12-04T11:54:28.107458+00:00",
-    "app_url": "https://app.hexcrawl.ru",
-    "approval_ref": "agent-work/decisions/owner-2026-12-04-publish-pr529-530-6fd4e35.json",
+    "status": "published_verified",
+    "pr": 545,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/545",
+    "head_sha": "3450f0a672b45b83bfcf642f42e898492a63b97f",
+    "base_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
+    "release_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "main_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "merged_at": "2026-12-08T15:41:42Z",
+    "approval_ref": "agent-work/decisions/owner-2026-12-08-PR545-release.json",
     "published": true,
     "publication_verified": true,
-    "publication_authorized": true,
-    "score_update_status": "completed",
-    "score_assessment_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-score-assessment.json",
-    "technical_acceptance_ref": "agent-work/results/20261204T112702Z-reviewer-HX070-river-names.json",
-    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511",
-    "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
-    "evidence_commit": "616415d69a2ca1cdeda660506fc0ddd6e585e780",
-    "automation_health": {
-      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
-      "start": {
-        "checked_at": "2026-12-04T11:51:17Z",
-        "is_enabled": true,
-        "status": "checked"
-      },
-      "end": {
-        "checked_at": "2026-12-04T11:55:45Z",
-        "is_enabled": true,
-        "status": "checked"
-      },
-      "restored": false,
-      "errors": []
+    "site": {
+      "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+      "version": 23,
+      "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_60f86ca3b02881918895aaf603899883",
+      "deployment_id": "appgdep_6b1825faca348191aad613a98ed62195",
+      "source_sha": "b1a452e8bd65e3cc24e166e9c197b8e86df8167a",
+      "published_at": "2026-12-08T15:45:12.113527+00:00",
+      "status": "succeeded",
+      "url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site"
     },
-    "next_role": null,
-    "next_step": null,
-    "next_handoff_ref": null,
-    "score_update_result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json"
+    "github_pages": {
+      "status": "deployed",
+      "run_id": 48096702349,
+      "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48096702349",
+      "conclusion": "success",
+      "domain": "app.hexcrawl.ru",
+      "domain_cutover_status": "dns_propagating",
+      "domain_check": {
+        "checked_at": "2026-12-09T06:22:32Z",
+        "google_cname": "yuriyemelyanov.github.io.",
+        "cloudflare_cname": "custom-domains.chatgpt.site.",
+        "editor_http_status": 200,
+        "player_http_status": 200,
+        "observed_runtime": "Ответы редактора и игрока совпали по именам JS-ресурсов с Sites v23. Переход домена на GitHub Pages ещё не подтверждён."
+      }
+    },
+    "score_update_status": "pending",
+    "score_update_role": "reviewer",
+    "summary": "Карточки героев и WebRTC опубликованы. Приёмка версии v52, ожидавшаяся в старой передаче, закрыта выпуском.",
+    "head_tree_sha": "f188fa914e17ba0e77ee040e6e346d569454f7f4",
+    "release_tree_sha": "f188fa914e17ba0e77ee040e6e346d569454f7f4",
+    "code_review_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/545#issuecomment-7521566041"
   },
   "score_update_status": "completed",
   "score_update_task_id": "HX-BL-090",
@@ -150,7 +140,7 @@
   "score_update_delta": 0,
   "score_history_path": "agent-work/score/history.json",
   "next_task_proposal_ref": "agent-work/backlog.json#HX-BL-074",
-  "next_task_id": "HX-BL-070",
+  "next_task_id": "HX-BL-079",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "independent_recheck_late_chat_stream_response",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
@@ -764,7 +754,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-08T05:06:34Z",
+  "updated_at": "2026-12-09T06:22:32Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1383,7 +1373,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261207T142452Z-reviewer-HX-BL-090-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -1513,7 +1503,7 @@
   },
   "release_risk_review_handoff": "agent-work/handoffs/2026-11-09-HX-BL-044-CLASSIFY1-RIV011.json",
   "previous_queue_next_step": "Уточнить совместимость E4 по HX023-E4-SPEC-01: определить однозначный исход старого импорта с hex=neighborHex и последующего v5 round-trip; обновить миграционные требования/AC05, затем вернуть программисту PR481.",
-  "actual_main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "actual_main_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
   "future_head_sha": null,
   "future_tree_sha": null,
   "current_package_release_approval": "agent-work/decisions/owner-2026-11-27-publish-PR520-e860943.json",
@@ -2387,15 +2377,7 @@
       }
     ]
   },
-  "schedule_actual": {
-    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": false,
-    "timing_mode": "exact_schedule",
-    "timezone": "Europe/Moscow",
-    "ical": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261208T070000\nRRULE:FREQ=HOURLY\nEND:VEVENT",
-    "checked_at": "2026-12-08T05:32:52.037248+00:00",
-    "next_run_time": "2026-12-08T09:00:00+03:00"
-  },
+  "schedule_actual": "paused",
   "owner_resume": {
     "decision_id": "owner-2026-12-07-team-resume-after-pause",
     "decision_ref": "agent-work/decisions/owner-2026-12-07-team-resume-after-pause.json",
@@ -2431,7 +2413,7 @@
       }
     }
   },
-  "release_result_ref": "agent-work/results/20261204T115159Z-programmer-HX070-HX071-public-6fd4e35.json",
+  "release_result_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json",
   "process_analysis_ref": "agent-work/proposals/2026-10-31-development-process-review.md",
   "process_analysis_status": "recommendations_only_not_implemented",
   "previous_score_update_result_ref": "agent-work/results/2026-10-29-strategist-score-HX-BL-023-E1-8f7d172.json",
@@ -5310,7 +5292,7 @@
       }
     }
   ],
-  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
   "active_claim_scope": null,
   "other_active_claims": [
     {
@@ -7830,7 +7812,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261205T100231Z-programmer-HX-BL-068-owner.json",
+  "next_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -20187,7 +20169,7 @@
   "integration_review_completed": false,
   "integration_review_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
   "integration_review_sha": null,
-  "main_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "main_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
   "latest_HX_BL_078_integration_review": {
     "task_id": "HX-BL-078",
     "stage_id": "VTT-FIRST",
@@ -24703,7 +24685,7 @@
     "deployed_version": 11,
     "latest_version_number": 11
   },
-  "private_stand_live_sha": "cd43169ce3c9d0d9089407cd613e28241ab4b58c",
+  "private_stand_live_sha": "21d5bd3494dc4c370f6144d152b03a795f10c829",
   "release_approval_ref": "agent-work/decisions/owner-2026-12-04-publish-pr529-530-6fd4e35.json",
   "latest_PR529_530_score": {
     "result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
@@ -24767,7 +24749,7 @@
     "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T121945Z-programmer-HX-BL-068/private-stand.json",
     "condition": "awaiting_owner_private_acceptance"
   },
-  "current_head_sha": "a0f6d7cb43562c78bc3251dc42348515cdd5924e",
+  "current_head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
   "current_task_head_sha": "a0f6d7cb43562c78bc3251dc42348515cdd5924e",
   "next_stage_time_gate": {
     "launch_started_at": "2026-12-06T09:59:46Z",
@@ -25297,22 +25279,21 @@
   "private_stand_current": {
     "task_id": "HX-BL-085",
     "pr": 545,
-    "head_sha": "cd43169ce3c9d0d9089407cd613e28241ab4b58c",
-    "base_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
-    "version": 52,
+    "version": 55,
     "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "status": "awaiting_owner_acceptance",
-    "evidence_ref": "agent-work/evidence/HX-BL-085/20261208T061535Z-programmer-HX-BL-085/private-stand.json",
-    "handoff_ref": "agent-work/handoffs/20261208T061535Z-programmer-HX-BL-085-owner.json"
+    "status": "released",
+    "deployment_id": "appgdep_6b18113958f4819199e0a76dd85ca778",
+    "site_source_sha": "21d5bd3494dc4c370f6144d152b03a795f10c829",
+    "release_result_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
   "latest_dispatch_completed_at": "2026-12-08T05:06:34Z",
   "latest_dispatch_stop_reason": "waiting_owner_or_host_after_material_reserve",
   "latest_dispatch_next": {
-    "state": "waiting_owner_or_host",
-    "pr545": "Владельцу принять интегрированный PR №545 на приватном стенде v52 по обновлённому сценарию.",
-    "pr540": "Подтвердить фоновый вызов Worker и чтение БД без запросов комнаты в доступной среде точного пакета.",
-    "reserve": "Сверить новые материалы для оставшихся черновиков."
+    "state": "scheduled_team_paused_manual_work",
+    "pr545": "Карточки героев и WebRTC опубликованы.",
+    "pr540": "Перенести чат, броски, профили участников и сообщения о ходе из PR №540 на текущий WebRTC в main. Проверить новый пакет и передать его на независимую проверку.",
+    "handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json"
   },
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
@@ -25328,10 +25309,11 @@
     "base_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
     "version": 52,
     "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "status": "deployed_waiting_owner",
+    "status": "closed_by_publication",
     "evidence_ref": "agent-work/evidence/HX-BL-085/20261208T061535Z-programmer-HX-BL-085/private-stand.json",
     "handoff_ref": "agent-work/handoffs/20261208T061535Z-programmer-HX-BL-085-owner.json",
-    "completed_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json"
+    "completed_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json",
+    "release_result_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json"
   },
   "latest_hx085_independent_result_ref": "agent-work/results/20261207T152503Z-reviewer-HX-BL-085.json",
   "latest_team_analyst_reserve": {
@@ -25497,5 +25479,139 @@
     "reserve_draft_version": "R5",
     "run_id": "20261208T055951Z-business_analyst-HX-BL-086",
     "recorded_at": "2026-12-08T06:00:22.109Z"
+  },
+  "latest_PR545_publication": {
+    "schema_version": 1,
+    "task_id": "HX-BL-085",
+    "role": "programmer",
+    "status": "published_verified",
+    "pr": 545,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/545",
+    "head_sha": "3450f0a672b45b83bfcf642f42e898492a63b97f",
+    "base_sha": "c6e7eadf4fdcf808834508fc1d11633f0a40c2ec",
+    "release_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "main_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "merged_at": "2026-12-08T15:41:42Z",
+    "approval_ref": "agent-work/decisions/owner-2026-12-08-PR545-release.json",
+    "published": true,
+    "publication_verified": true,
+    "site": {
+      "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+      "version": 23,
+      "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_60f86ca3b02881918895aaf603899883",
+      "deployment_id": "appgdep_6b1825faca348191aad613a98ed62195",
+      "source_sha": "b1a452e8bd65e3cc24e166e9c197b8e86df8167a",
+      "published_at": "2026-12-08T15:45:12.113527+00:00",
+      "status": "succeeded",
+      "url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site"
+    },
+    "github_pages": {
+      "status": "deployed",
+      "run_id": 48096702349,
+      "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48096702349",
+      "conclusion": "success",
+      "domain": "app.hexcrawl.ru",
+      "domain_cutover_status": "dns_propagating",
+      "domain_check": {
+        "checked_at": "2026-12-09T06:22:32Z",
+        "google_cname": "yuriyemelyanov.github.io.",
+        "cloudflare_cname": "custom-domains.chatgpt.site.",
+        "editor_http_status": 200,
+        "player_http_status": 200,
+        "observed_runtime": "Ответы редактора и игрока совпали по именам JS-ресурсов с Sites v23. Переход домена на GitHub Pages ещё не подтверждён."
+      }
+    },
+    "score_update_status": "pending",
+    "score_update_role": "reviewer",
+    "summary": "Карточки героев и WebRTC опубликованы. Приёмка версии v52, ожидавшаяся в старой передаче, закрыта выпуском.",
+    "head_tree_sha": "f188fa914e17ba0e77ee040e6e346d569454f7f4",
+    "release_tree_sha": "f188fa914e17ba0e77ee040e6e346d569454f7f4",
+    "code_review_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/545#issuecomment-7521566041"
+  },
+  "latest_owner_crows_day_answer": {
+    "schema_version": 1,
+    "decision_id": "owner-2026-12-09-HX092-DAY-Q04",
+    "type": "owner_interview_answer",
+    "status": "resolved",
+    "source": "Прямой ответ владельца в чате HexCrawl от 9 декабря 2026 года",
+    "owner_quote": "Вопрос по crows A. Обнови записи в журнале команд. Pr540 Переделай на текущую архитектуру.",
+    "recorded_at": "2026-12-09T06:22:32Z",
+    "task_id": "HX-BL-092",
+    "question_id": "DAY-Q04",
+    "alias": "CROWS-DAY-Q04",
+    "answer": "A",
+    "interpretation": "Мастер открывает новый дорожный день отдельной командой во всех режимах календаря. Наступление полуночи, ручной перевод часов и смена даты сохраняют текущий дорожный день, его остаток пути и принятые переходы.",
+    "scope": "Решение для черновика и будущей штатной спецификации. DAY-Q01–Q03 остаются для штатного анализа после готовности зависимостей.",
+    "draft_spec_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
+    "draft_spec_version": "R5"
+  },
+  "latest_owner_PR540_webrtc_decision": {
+    "schema_version": 1,
+    "decision_id": "owner-2026-12-09-HX079-PR540-webrtc-migration",
+    "type": "owner_scope_change",
+    "status": "approved",
+    "source": "Прямое поручение владельца в чате HexCrawl от 9 декабря 2026 года",
+    "owner_quote": "Вопрос по crows A. Обнови записи в журнале команд. Pr540 Переделай на текущую архитектуру.",
+    "recorded_at": "2026-12-09T06:22:32Z",
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "previous_candidate_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+    "supersedes_in_scope": [
+      "agent-work/decisions/owner-2026-12-06-HX079-temporary-d1-delivery.json",
+      "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
+    ],
+    "requirements": [
+      "Использовать существующий WebRTC VTT и браузерное хранение. Сборка должна работать как статический сайт GitHub Pages без Worker, D1 и TURN.",
+      "Перенести согласованные пользовательские сценарии HX-BL-079. Сохранить общую историю сообщений и бросков в рамках действующей игровой сессии, локальные черновики и историю, а также атрибуцию подтверждённого маршрута.",
+      "Согласовать проверяемые критерии очистки, привязанные к сроку жизни новой сессии. Проверить мастера и двух гостей, повторное подключение и отсутствие дубликатов."
+    ],
+    "implementation_authorized": true,
+    "release_authorized": false,
+    "schedule_status": "paused",
+    "next_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json"
+  },
+  "latest_team_journal_reconciliation": {
+    "schema_version": 1,
+    "status": "journal_reconciled",
+    "mode": "manual",
+    "recorded_at": "2026-12-09T06:22:32Z",
+    "result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
+    "owner_quote": "Вопрос по crows A. Обнови записи в журнале команд. Pr540 Переделай на текущую архитектуру.",
+    "owner_decisions_needed": [],
+    "automation_health": {
+      "checked_at": "2026-12-09T06:22:32Z",
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "is_enabled": false,
+      "schedule_status": "paused",
+      "last_run_id": "2c11a973-d7a8-832a-ac15-b9ab00b4d9d2",
+      "previous_automation": {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "is_enabled": false,
+        "schedule_status": "paused"
+      }
+    },
+    "changes": [
+      {
+        "task_id": "HX-BL-092",
+        "question_id": "DAY-Q04",
+        "answer": "A",
+        "decision_ref": "agent-work/decisions/owner-2026-12-09-HX092-DAY-Q04.json",
+        "draft_spec_ref": "agent-work/specs/HX-BL-092-reserve-draft.md"
+      },
+      {
+        "task_id": "HX-BL-085",
+        "pr": 545,
+        "status": "published_verified",
+        "result_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json"
+      },
+      {
+        "task_id": "HX-BL-079",
+        "pr": 540,
+        "status": "manual_webrtc_migration_in_progress",
+        "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+        "next_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json"
+      }
+    ]
   }
 }

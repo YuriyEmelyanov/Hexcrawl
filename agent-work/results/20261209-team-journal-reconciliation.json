@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "status": "journal_reconciled",
+  "mode": "manual",
+  "recorded_at": "2026-12-09T06:22:32Z",
+  "result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
+  "owner_quote": "Вопрос по crows A. Обнови записи в журнале команд. Pr540 Переделай на текущую архитектуру.",
+  "owner_decisions_needed": [],
+  "automation_health": {
+    "checked_at": "2026-12-09T06:22:32Z",
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "is_enabled": false,
+    "schedule_status": "paused",
+    "last_run_id": "2c11a973-d7a8-832a-ac15-b9ab00b4d9d2",
+    "previous_automation": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": false,
+      "schedule_status": "paused"
+    }
+  },
+  "changes": [
+    {
+      "task_id": "HX-BL-092",
+      "question_id": "DAY-Q04",
+      "answer": "A",
+      "decision_ref": "agent-work/decisions/owner-2026-12-09-HX092-DAY-Q04.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-092-reserve-draft.md"
+    },
+    {
+      "task_id": "HX-BL-085",
+      "pr": 545,
+      "status": "published_verified",
+      "result_ref": "agent-work/results/20261208-programmer-HX085-PR545-public.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "status": "manual_webrtc_migration_in_progress",
+      "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+      "next_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json"
+    }
+  ]
+}
