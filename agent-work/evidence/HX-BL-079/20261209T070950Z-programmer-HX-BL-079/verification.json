@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "run_id": "20261209T070950Z-programmer-HX-BL-079",
+  "pr": 540,
+  "recorded_at": "2026-12-09T07:18:46Z",
+  "previous_head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+  "head_tree_sha": "ef618ffd0efab196c11a95317d6594c1c420bb60",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
+  "review_evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
+  "matched_local_tree": true,
+  "checks": {
+    "focused_node": "10/10 passed",
+    "typescript": "passed",
+    "vite_production_build": "passed",
+    "chromium_static": "passed with simulated WebRTC, local signaling, master in two tabs and three guest contexts",
+    "github_check": {
+      "id": 48250595994,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48250595994",
+      "status": "in_progress"
+    },
+    "local_npm_check": "in_progress"
+  },
+  "verification": [
+    "Отправка из второй вкладки мастера и один результат 2dF-1 во всех вкладках.",
+    "Автор предложения в обеих вкладках мастера, одно подтверждённое перемещение во всех вкладках.",
+    "Вернувшийся гость получает недоставленное сообщение после закрытия первой мастерской вкладки.",
+    "Обычная работа профилей, бросков, карточек, сохранений, ссылок и переподключения. Отдельно проверены истечение срока, отсутствие старой истории для нового гостя, повтор запроса и отсутствие HTTP API комнаты."
+  ],
+  "screenshot_ref": "agent-work/evidence/HX-BL-079/20261209T070950Z-programmer-HX-BL-079/guest-after-handover.png",
+  "screenshot_sha256": "203a5eb2d18890df5ba180a4435f6984c529be8cf5145237c69dec2dccca9435",
+  "open_product_question": "CHAT-RTC-Q01",
+  "private_stand_version": 56,
+  "private_stand_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "release_authorized": false
+}
