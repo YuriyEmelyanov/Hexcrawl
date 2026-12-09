@@ -1,22 +1,31 @@
 import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
 import {createVttDiceTray} from './vttDiceTray.ts';
+import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttChatEvent.ts';
 
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
-  formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number;
+  formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
   count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[]};
-type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string};
+type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string;
+  delivery?:'queued'|'accepted'|'unknown'};
 type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]};
 type ClientIdentity = {key:string; client:string};
 type RoomRequest = (url:URL, init?:RequestInit) => Promise<Response>;
+type ChatAction = {kind:'message'|'gm-message'; text:string} | {kind:'roll'|'gm-roll'; formula:string};
+type QueuedChat = {action:ChatAction; requestId:string; at:number; startedAt:number; uncertainStream?:string;
+  delivered?:(response:Response)=>void|Promise<void>};
 const colors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
 
 function chatStream(cursor: string) {
   return cursor.slice(0, cursor.lastIndexOf(':'));
+}
+
+function rollsDice(action: ChatAction) {
+  return 'formula' in action || parseInlineChatDice(action.text).length > 0;
 }
 
 export function hasUnrecoveredChatGap(after: string | undefined, latest: string, relayGap: boolean, events: CachedChatEvent[]) {
@@ -58,11 +67,13 @@ function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
   const legacy = new Map<string, CachedChatEvent>();
   const streams = new Map<string, Map<number, CachedChatEvent>>();
   const confirmedKeys = new Set<string>();
+  const confirmedIds = new Set<string>();
   for (const event of events) {
     if (event.localId) {
       local.set(event.localId, event);
       continue;
     }
+    if (event.eventId) confirmedIds.add(event.eventId);
     const legacyKey = `${event.at}:${event.sequence}`;
     if (!event.stream) {
       if (!confirmedKeys.has(legacyKey)) legacy.set(legacyKey, event);
@@ -82,7 +93,8 @@ function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
   const streamIds = new Set([...order, ...streams.keys()]);
   const roomEvents = [...legacy.values(), ...Array.from(streamIds).flatMap(id =>
     Array.from(streams.get(id)?.values() ?? []).sort((a, b) => a.sequence - b.sequence))];
-  const localRolls = [...local.values()].sort((a, b) => a.at - b.at);
+  const localRolls = [...local.values()].filter(event => !event.eventId || !confirmedIds.has(event.eventId))
+    .sort((a, b) => a.at - b.at);
   const history: CachedChatEvent[] = [];
   let nextLocal = 0;
   for (const event of roomEvents) {
@@ -107,7 +119,8 @@ export async function chatClientIdentity(scope: string): Promise<ClientIdentity>
 }
 
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
-  identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest) {
+  identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
+  transportReady?: () => boolean) {
   const ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
@@ -147,11 +160,18 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const abort = new AbortController();
   let active = true;
   let connected = false;
+  let canQueue = false;
+  let canReplay = false;
   let busy = false;
+  let replaying = false;
   let storageFailed = false;
   let notice = '';
   let gap = false;
   let timer: ReturnType<typeof setTimeout>;
+  let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+  // Only this open guest tab can send the queue. Persist the author's readable
+  // history below, never the requests that would replay after a page reload.
+  const outbox = new Map<string, QueuedChat>();
   let cache: ChatCache = {events:[]};
   let draftRecord: string | null = null;
   let key = '';
@@ -185,15 +205,16 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }, {signal:abort.signal});
 
   const url = new URL('/state?view=chat', origin);
-  const request = (target: URL, payload?: object) => roomRequest(target, {
+  const request = (target: URL, payload?: object, requestId: string | undefined = payload ? crypto.randomUUID() : undefined) => roomRequest(target, {
     headers:{...headers, 'x-vtt-chat-client':client, ...(payload && {'content-type':'application/json'})},
-    ...(payload && {method:'POST', body:JSON.stringify({...payload, requestId:crypto.randomUUID()})}),
+    ...(payload && {method:'POST', body:JSON.stringify({...payload, requestId})}),
     signal:abort.signal, cache:'no-store'
   });
   const actor = (who: ChatProfile | undefined, role?: string) =>
     who?.name || (role === 'system' ? label('Отряд','Party') : (who?.role ?? role) === 'master'
       ? label('Ведущий','GM') : label('Игрок','Player') + (who?.number ? ' ' + who.number : ''));
   const draftKey = () => key + ':draft';
+  const canSend = () => connected && (transportReady?.() ?? true);
 
   function save() {
     // Delivery coverage includes events that the rolling history can evict.
@@ -231,11 +252,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const selfReady = visibility.value === 'self' && Boolean(key);
     const messageIsRoll = looksLikeDice(input.value);
     const inlineRoll = selfReady && parseInlineChatDice(input.value).length > 0;
-    diceTray?.setRollAvailable(!busy && (connected || selfReady));
-    sendButton.disabled = busy || (!connected && !(selfReady && (messageIsRoll || inlineRoll)));
+    const ready = canSend();
+    diceTray?.setRollAvailable(!busy && (ready || canQueue || selfReady));
+    sendButton.disabled = busy || (!ready && !canQueue && !(selfReady && (messageIsRoll || inlineRoll)));
     sendButton.textContent = messageIsRoll ? label('Бросить','Roll') : label('Отправить','Send');
-    profileButton.disabled = busy || !connected;
-    status.textContent = [busy ? label('Отправка…','Sending…') : notice || (!connected ? label('Чат недоступен','Chat unavailable') : ''),
+    profileButton.disabled = busy || !ready;
+    const offline = canQueue ? label('Мастер не в сети','GM is offline') : label('Чат недоступен','Chat unavailable');
+    status.textContent = [busy ? label('Отправка…','Sending…') : notice || (!ready ? offline : ''),
       gap ? label('Часть событий пропущена','Some events were missed') : '',
       storageFailed ? label('История доступна только в этой вкладке','History is available only in this tab') : ''].filter(Boolean).join(' · ');
   }
@@ -287,17 +310,28 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     row.append(text.slice(start));
   }
   function render() {
-    const rows = cache.events.map(event => {
+    const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
+    const visibleIds = new Set<string>();
+    const rows = cache.events.flatMap(event => {
+      if (event.eventId) {
+        if (visibleIds.has(event.eventId) || event.localId && confirmedIds.has(event.eventId)) return [];
+        visibleIds.add(event.eventId);
+      }
       const row = document.createElement('li');
       const author = document.createElement('strong');
       author.textContent = actor(event.author,event.role);
       if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
       row.append(author, ': ');
-      if (event.kind === 'roll') row.append(rollText(event));
+      if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
       else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
       else appendMessage(row, event);
       const audience = audienceText(event);
       if (audience) row.append(' · ' + audience);
+      if (event.delivery === 'queued') {
+        row.append(' · ' + (event.eventId && outbox.has(event.eventId)
+          ? label('Ожидает мастера','Waiting for the GM') : label('Не доставлено','Not delivered')));
+      }
+      if (event.delivery === 'unknown') row.append(' · ' + label('Доставка не подтверждена','Delivery unconfirmed'));
       return row;
     });
     log.replaceChildren(...rows);
@@ -310,18 +344,29 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const after = cache.cursor;
       if (after) target.searchParams.set('after',after);
       const response = await request(target);
+      if (response.status === 404) {
+        canQueue = canReplay = false;
+        outbox.clear();
+        scheduleExpiry();
+        render();
+      }
       if (!response.ok) throw Error();
-      const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile; proposalAuthor?:ChatProfile};
+      const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile;
+        proposalAuthor?:ChatProfile; guestChatReplay?:boolean};
       if (!active) return;
       connected = true;
+      canReplay = !master && next.guestChatReplay === true;
+      canQueue ||= canReplay;
       let availableEvents = cache.events;
       if (cache.cursor !== next.cursor) {
         const stream = chatStream(next.cursor);
         const receivedAt = Date.now();
         cache.cursor = next.cursor;
+        for (const event of next.events) if (event.eventId) outbox.delete(event.eventId);
         cache.events = [...cache.events, ...next.events.map(event => ({...event, stream, receivedAt}))];
         cache.streams = observedStreams(cache).slice(-150);
         availableEvents = save();
+        scheduleExpiry();
         render();
       }
       gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, availableEvents);
@@ -337,23 +382,112 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       proposal.hidden = !next.proposalAuthor;
       proposal.textContent = next.proposalAuthor ? label('Маршрут предложил: ','Route proposed by: ') + actor(next.proposalAuthor) : '';
       proposal.style.color = next.proposalAuthor?.color ?? '';
+      if (canReplay && outbox.size) void replayChat();
     } catch { connected = false; }
     if (!active) return;
     statusUpdate();
     timer = setTimeout(poll, 800);
   }
-  async function send(payload: object, accepted?: (response: Response) => void | Promise<void>) {
-    if (!connected || busy) return;
+
+  function age(entry: QueuedChat) {
+    return Math.max(0, Date.now() - entry.at, Math.floor(performance.now() - entry.startedAt));
+  }
+  function scheduleExpiry() {
+    clearTimeout(expiryTimer);
+    if (!outbox.size) return;
+    const remaining = Math.min(...Array.from(outbox.values(), entry => guestChatRetentionMs - age(entry)));
+    expiryTimer = setTimeout(() => {
+      for (const [id, entry] of outbox) if (age(entry) >= guestChatRetentionMs) outbox.delete(id);
+      render();
+      scheduleExpiry();
+    }, Math.max(remaining, 1));
+  }
+  async function queueChat(entry: QueuedChat) {
+    const eventId = await guestChatEventId(client, entry.requestId);
+    if (!active) return;
+    if (age(entry) < guestChatRetentionMs) {
+      if (outbox.size === guestChatCapacity) outbox.delete(outbox.keys().next().value!);
+      outbox.set(eventId, entry);
+    }
+    cache.events.push({...entry.action, kind:'text' in entry.action ? 'message' : 'roll', role:'player',
+      visibility:entry.action.kind.startsWith('gm-') ? 'gm' : 'public', author:signedProfile,
+      sequence:0, localId:eventId, eventId, at:entry.at, delivery:'queued'});
+    save();
+    render();
+    scheduleExpiry();
+  }
+  async function replayChat() {
+    if (replaying) return;
+    replaying = true;
+    try {
+      for (const [id, entry] of outbox) {
+        if (!active || !canReplay || !canSend()) break;
+        const queuedAgeMs = age(entry);
+        if (queuedAgeMs >= guestChatRetentionMs) { outbox.delete(id); continue; }
+        const stream = chatStream(cache.cursor ?? '');
+        // A restarted authority cannot prove that a roll with a lost ACK was
+        // never accepted. Retry rolls only against the same receipt stream.
+        if (entry.uncertainStream !== undefined && entry.uncertainStream !== stream) {
+          outbox.delete(id);
+          const local = cache.events.find(event => event.localId === id);
+          if (local) { local.delivery = 'unknown'; save(); }
+          continue;
+        }
+        const response = await request(url, {kind:'guest-chat-replay', queuedAgeMs, action:entry.action}, entry.requestId)
+          .catch(error => {
+            if (rollsDice(entry.action)) entry.uncertainStream = stream;
+            throw error;
+          });
+        if (!active) return;
+        if (response.status === 404) {
+          canQueue = canReplay = false;
+          outbox.clear();
+          break;
+        }
+        if (!response.ok && response.status !== 400) { connected = false; break; }
+        outbox.delete(id);
+        if (response.ok) {
+          const local = cache.events.find(event => event.localId === id);
+          if (local) { local.delivery = 'accepted'; save(); }
+          await entry.delivered?.(response);
+        }
+      }
+    } catch { connected = false; }
+    finally {
+      replaying = false;
+      if (active) { scheduleExpiry(); render(); statusUpdate(); }
+    }
+  }
+
+  async function send(payload: object, accepted?: (response: Response) => void | Promise<void>,
+    deferred?: {action:ChatAction; queued:()=>void; delivered?:QueuedChat['delivered']}) {
+    const entry:QueuedChat|false|undefined = canQueue && deferred && {action:deferred.action, requestId:crypto.randomUUID(),
+      at:Date.now(), startedAt:performance.now(), delivered:deferred.delivered};
+    if (busy || (!canSend() && !entry)) return;
     busy = true;
     notice = '';
     statusUpdate();
+    let response:Response | undefined;
+    const stream = chatStream(cache.cursor ?? '');
+    const defer = async (item: QueuedChat) => {
+      connected = false;
+      await queueChat(item);
+      if (active) deferred?.queued();
+    };
     try {
-      const response = await request(url,payload);
+      if (entry && !canSend()) { await defer(entry); return; }
+      response = await request(url,payload,entry ? entry.requestId : undefined);
+      if (!active) return;
       if (response.ok) await accepted?.(response);
+      else if (entry && response.status === 503) await defer(entry);
       else notice = response.status === 400 ? label('Проверьте введённое значение','Check the entered value')
         : label('Действие не подтверждено','Action not confirmed');
     } catch {
-      notice = label('Результат неизвестен. Проверьте ленту.','Result unknown. Check the feed.');
+      if (active && entry && !response) {
+        if (rollsDice(entry.action)) entry.uncertainStream = stream;
+        await defer(entry);
+      }
+      else notice = label('Результат неизвестен. Проверьте ленту.','Result unknown. Check the feed.');
     } finally { busy = false; statusUpdate(); }
   }
   function submit(form: HTMLFormElement, action: () => void) {
@@ -391,13 +525,18 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       return;
     }
     if (fromTray) diceResult.textContent = '';
-    await send({kind:audience === 'gm' ? 'gm-roll' : 'roll', formula:dice.formula}, async response => {
-      if (fromTray) {
-        const reply: {roll?:DiceRoll} = await response.json();
-        diceResult.textContent = reply.roll ? rollText(reply.roll) : label('Результат в чате', 'Result in chat');
-      }
+    const action:ChatAction = {kind:audience === 'gm' ? 'gm-roll' : 'roll', formula:dice.formula};
+    const showResult = fromTray ? async (response: Response) => {
+      const reply: {roll?:DiceRoll} = await response.json();
+      diceResult.textContent = reply.roll ? rollText(reply.roll) : label('Результат в чате', 'Result in chat');
+    } : undefined;
+    await send(action, async response => {
+      await showResult?.(response);
       accepted?.();
-    });
+    }, {action, delivered:showResult, queued:() => {
+      if (fromTray) diceResult.textContent = label('Ожидает мастера','Waiting for the GM');
+      accepted?.();
+    }});
     if (fromTray && notice) diceResult.textContent = notice;
   }
 
@@ -405,10 +544,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   visibility.addEventListener('change', () => { diceVisibility.value = visibility.value; statusUpdate(); });
   diceVisibility.addEventListener('change', () => { visibility.value = diceVisibility.value; statusUpdate(); });
   submit(message, () => {
-    const text = input.value;
+    const original = input.value;
+    const text = original.trim();
+    if (!text) return;
     const submittedDraft = draftRecord;
     const clearDraft = () => {
-      if (draftRecord === submittedDraft && input.value === text) input.value = '';
+      if (draftRecord === submittedDraft && input.value === original) input.value = '';
       try {
         if (localStorage.getItem(draftKey()) === submittedDraft) {
           localStorage.setItem(draftKey(), JSON.stringify({text:'', id:crypto.randomUUID()}));
@@ -434,8 +575,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       return;
     }
     // Older hosts reject the private action instead of exposing its text.
-    const kind = inline.length && visibility.value === 'gm' ? 'gm-message' : 'message';
-    void send({kind, text}, clearDraft);
+    const action:ChatAction = {kind:inline.length && visibility.value === 'gm' ? 'gm-message' : 'message', text};
+    void send(action, clearDraft, {action, queued:clearDraft});
   });
   submit(profile,()=>void send({kind:'profile',name:name.value,color:color.value}));
   statusUpdate();
@@ -469,6 +610,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     active = false;
     abort.abort();
     clearTimeout(timer);
+    clearTimeout(expiryTimer);
+    outbox.clear();
     diceToggle?.removeEventListener('click', toggleDice);
     setDiceOpen(false);
     diceTray?.remove();

@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {candidateRoom, confirmedMasterBackup, withNotesRoomId} from '../scripts/vtt-preview/room-model.mjs';
+import {createChatRelay} from '../scripts/vtt-static/chat-relay.mjs';
 import {createLocalVttRoomService} from '../scripts/vtt-static/room-service.mjs';
 
 const save = JSON.parse(readFileSync(new URL('./fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
@@ -30,8 +31,8 @@ function memoryRoomStore() {
   };
 }
 
-function service(store) {
-  const authority = createLocalVttRoomService({store, poiPaths,
+function service(store, chat) {
+  const authority = createLocalVttRoomService({store, poiPaths, chat,
     makePlayerUrl: async path => 'https://test.example/vtt-play.html#room=' + path.slice(6)});
   const request = (path, {method = 'GET', key, invite, body, after, heroToken, chatClient} = {}) => authority.request(new Request('https://test.example' + path, {
     method,
@@ -179,8 +180,66 @@ test('local VTT returns a tray roll result to its requester and keeps its privat
     assert.equal(events[0].total, result.roll.total);
   }
   assert.deepEqual((await feed(other)).events, []);
-  assert.deepEqual(await (await request(chatPath, {...sender, method:'POST',
-    body:{kind:'message', text:'Обычное сообщение', requestId:crypto.randomUUID()}})).json(), {ok:true});
+  const publicMessage = await (await request(chatPath, {...sender, method:'POST',
+    body:{kind:'message', text:'Обычное сообщение', requestId:crypto.randomUUID()}})).json();
+  assert.equal(publicMessage.ok, true);
+  assert.match(publicMessage.eventId, /^[0-9a-f]{64}$/);
+});
+
+test('guest replay acknowledgement and authorized feeds use the same opaque event identity', async () => {
+  let time = 200_000;
+  const store = memoryRoomStore();
+  const createRequest = () => service(store, createChatRelay({now: () => time, periodic:false}));
+  const request = createRequest();
+  const {key} = await openRoom(request);
+  const master = {key, chatClient:crypto.randomUUID()};
+  const invite = (await (await request('/state', master)).json()).playerPath;
+  const sender = {invite, chatClient:crypto.randomUUID()};
+  const other = {invite, chatClient:crypto.randomUUID()};
+  const path = '/state?view=chat';
+  const action = {kind:'guest-chat-replay', requestId:crypto.randomUUID(), queuedAgeMs:60_000,
+    action:{kind:'gm-message', text:'Приватный отложенный 1d17'}};
+  const post = (side, body) => request(path, {...side, method:'POST', body});
+  const expectedId = createHash('sha256')
+    .update('hexcrawl:chat-event:v1:' + sender.chatClient + ':' + action.requestId).digest('hex');
+  const reply = await post(sender, action);
+  assert.equal(reply.status, 200);
+  assert.deepEqual(await reply.json(), {ok:true, eventId:expectedId});
+  assert.deepEqual(await (await post(sender, action)).json(), {ok:true, eventId:expectedId});
+  for (const recipient of [master, sender]) {
+    const {events, guestChatReplay} = await (await request(path, recipient)).json();
+    assert.equal(guestChatReplay, recipient === sender ? true : undefined);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].eventId,expectedId);
+    assert.equal(events[0].at,140_000);
+  }
+  assert.deepEqual((await (await request(path, other)).json()).events, []);
+  assert.equal((await post(master, action)).status, 400);
+  assert.equal((await post(sender, {...action, queuedAgeMs:120_000})).status, 400);
+  assert.equal((await post(sender, {...action, action:{kind:'profile', name:'Руна', color:'#9fcbff'}})).status, 400);
+  assert.equal((await post(sender, {...action.action, requestId:crypto.randomUUID(), queuedAgeMs:10})).status, 400);
+  const readHeader = store.header;
+  store.header = roomKey => {
+    time += 1;
+    return readHeader(roomKey);
+  };
+  const elapsed = await post(sender, {...action, requestId:crypto.randomUUID(), queuedAgeMs:119_999});
+  assert.equal(elapsed.status, 400);
+  store.header = readHeader;
+  assert.doesNotMatch(JSON.stringify((await store.master(key)).snapshot), /Приватный отложенный/);
+  const resumed = createRequest();
+  assert.deepEqual((await (await resumed(path, master)).json()).events, []);
+  const otherRoom = await openRoom(request);
+  const otherInvite = (await (await request('/state', {key:otherRoom.key})).json()).playerPath;
+  assert.deepEqual((await (await request(path, {...sender, invite:otherInvite})).json()).events, []);
+  const rotated = await request('/state', {...master, method:'POST', body:{kind:'rotate-player-link', expectedPlayerPath:invite}});
+  assert.equal(rotated.status, 200);
+  const newPath = (await rotated.json()).view.playerPath;
+  const rejected = await post(sender, {...action, requestId:crypto.randomUUID()});
+  assert.equal(rejected.status, 404);
+  assert.equal((await rejected.json()).revoked, true);
+  const view = await (await request(path, {...sender, invite:newPath})).json();
+  assert.deepEqual(view.events.map(event => event.eventId), [expectedId]);
 });
 
 test('shared-link players create and share one private sheet with recoverable access', async () => {

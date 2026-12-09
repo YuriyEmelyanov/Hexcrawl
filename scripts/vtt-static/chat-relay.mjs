@@ -1,9 +1,10 @@
 import {parseChatDice, parseInlineChatDice, rollChatDice} from '../../src/vttDice.ts';
+import {guestChatCapacity, guestChatRetentionMs, isGuestChatReplayAge} from '../../src/vttChatEvent.ts';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const capacity = 100;
+const capacity = guestChatCapacity;
 
-export const chatRetentionMs = 120_000;
+export const chatRetentionMs = guestChatRetentionMs;
 export const chatColors = ['#9fcbff', '#ffd080', '#9be1bd', '#f2a9ce', '#d3c0ff', '#ffae96'];
 export const isChatClient = value => typeof value === 'string' && uuid.test(value);
 
@@ -117,27 +118,34 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const currentStream = instance === buffer.instance && generation === streamGeneration && extra === undefined &&
       /^\d+$/.test(raw ?? '') && Number.isSafeInteger(seen) && seen <= latest;
     const after = currentStream ? seen : 0;
-    const first = feed[0]?.sequence ?? latest + 1;
     const events = feed.filter(event => event.sequence > after).map(({guestSteps, ...event}) =>
       player && event.kind === 'movement' ? {...event, steps: guestSteps} : event);
-    return {cursor: token, events, gap: Boolean(cursor) && (!currentStream || after < first - 1)};
+    return {cursor: token, events, gap: Boolean(cursor) && (!currentStream || events.length < latest - after)};
+  }
+
+  function appendRecent(feed, entry) {
+    feed.push(entry);
+    if (feed.length <= capacity) return;
+    // Delivery order stays sequential even if a replay was created earlier.
+    let oldest = 0;
+    for (let index = 1; index < feed.length; index++) {
+      if (feed[index].at < feed[oldest].at) oldest = index;
+    }
+    feed.splice(oldest, 1);
   }
 
   function appendAuthorFeed(feed, entry) {
-    feed.events.push({...entry, sequence: ++feed.sequence});
-    if (feed.events.length > capacity) feed.events.shift();
+    appendRecent(feed.events, {...entry, sequence: ++feed.sequence});
   }
 
-  function append(buffer, event, current, privateAuthor) {
-    const entry = {...event, at: current, sequence: ++buffer.sequence};
+  function append(buffer, event, createdAt, privateAuthor) {
+    const entry = {...event, at: createdAt, sequence: ++buffer.sequence};
     buffer.version++;
-    buffer.events.push(entry);
-    if (buffer.events.length > capacity) buffer.events.shift();
+    appendRecent(buffer.events, entry);
     // Master-only activity cannot advance another player's feed or evict its history.
     if (event.visibility !== 'gm') {
       const guestEntry = {...entry, sequence: ++buffer.guestSequence};
-      buffer.guestEvents.push(guestEntry);
-      if (buffer.guestEvents.length > capacity) buffer.guestEvents.shift();
+      appendRecent(buffer.guestEvents, guestEntry);
       for (const feed of buffer.authorFeeds.values()) appendAuthorFeed(feed, guestEntry);
     } else if (privateAuthor) {
       let feed = buffer.authorFeeds.get(privateAuthor);
@@ -158,10 +166,14 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     }
   }
 
-  function accept(room, role, input, author, client) {
+  function accept(room, role, input, author, client, {eventId, receivedAt} = {}) {
     if ((role !== 'master' && role !== 'player') || !isChatClient(client) || !isChatClient(input?.requestId)) return null;
-    const buffer = bufferFor(room);
+    const queuedAge = input.queuedAgeMs;
+    if (queuedAge !== undefined && (role !== 'player' || !isGuestChatReplayAge(queuedAge))) return null;
     const current = now();
+    const queuedElapsed = queuedAge === undefined ? 0 : queuedAge + Math.max(0, current - (receivedAt ?? current));
+    if (queuedElapsed >= chatRetentionMs) return null;
+    const buffer = bufferFor(room);
     sweepBuffer(buffer, current);
     const id = client.toLowerCase();
     const key = `${role}:${id}:${input.requestId.toLowerCase()}`;
@@ -190,7 +202,8 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
       payload = {kind: 'roll', visibility, ...result, ...legacy};
     } else return null;
 
-    const event = append(buffer, {...payload, role, ...(author && {author: {...author}})}, current,
+    const event = append(buffer, {...payload, role, ...(eventId && {eventId}), ...(author && {author: {...author}})},
+      current - queuedElapsed,
       privateAction && role === 'player' ? id : undefined);
     buffer.receipts.set(key, {at: current, sequence: event.sequence});
     return event;
@@ -236,5 +249,5 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     cleanup = undefined;
   }
 
-  return {view, accept, profile, movement, version, snapshot, restore, clear, dispose};
+  return {now, view, accept, profile, movement, version, snapshot, restore, clear, dispose};
 }
