@@ -3,8 +3,8 @@
   "decision_id": "owner-2026-12-09-team-pause-after-current-run",
   "decision_ref": "agent-work/decisions/owner-2026-12-09-team-pause-after-current-run.json",
   "type": "owner_pause",
-  "status": "active",
-  "active": true,
+  "status": "resumed",
+  "active": false,
   "owner_quote": "Завершай текущий запуск, нсли есть и ставь команду на паузу.",
   "source": "Прямое поручение владельца в рабочем чате 9 декабря 2026 года",
   "recorded_at": "2026-12-09T12:13:41Z",
@@ -18,9 +18,9 @@
   "running_scheduled_executions": 0,
   "scope": "Команда HexCrawl",
   "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-  "is_enabled": false,
-  "resume_requires_owner_instruction": true,
-  "do_not_auto_restore": true,
+  "is_enabled": true,
+  "resume_requires_owner_instruction": false,
+  "do_not_auto_restore": false,
   "automation_verification": [
     {
       "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
@@ -46,5 +46,7 @@
     "claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
     "status": "completion_unconfirmed_slot_preserved"
   },
-  "supersedes": "agent-work/decisions/owner-2026-12-08-team-pause.json"
+  "supersedes": "agent-work/decisions/owner-2026-12-08-team-pause.json",
+  "resumed_by": "agent-work/decisions/owner-2026-12-09-team-resume-after-pause.json",
+  "resumed_at": "2026-12-09T20:15:36.101233+00:00"
 }
