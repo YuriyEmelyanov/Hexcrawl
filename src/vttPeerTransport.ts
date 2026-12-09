@@ -535,6 +535,8 @@ export class VttP2pGuest {
 
   constructor(private invite: string, private hostPublicKey: string) {}
 
+  get connected() { return !this.closed && !this.revoked && this.channel?.ready === true; }
+
   async request(request: Request) {
     if (this.revoked) return availableResponse(404, true);
     if (this.closed || !invitationPattern.test(this.invite) || !publicKeyPattern.test(this.hostPublicKey)) return availableResponse(404);

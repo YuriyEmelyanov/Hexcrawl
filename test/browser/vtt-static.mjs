@@ -95,13 +95,14 @@ async function saveChatProfile(page) {
   await form.locator('button').click();
 }
 
-async function assertChatExcludedFromExport(page, section, button) {
+async function assertChatExcludedFromExport(page, section, button, extraMessages = []) {
   await openTab(page, 'settings');
   if (!await section.evaluate(element => element.open)) await section.locator(':scope > summary').click();
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
   const json = JSON.stringify(JSON.parse(await readFile(await download.path(), 'utf8')));
   assert.ok(!json.includes(firstChatMessage), 'the archive does not include chat history');
   assert.ok(!json.includes(playerChatName), 'chat profile data is separate from the archive');
+  for (const message of extraMessages) assert.ok(!json.includes(message), 'the archive does not include offline chat');
   await openTab(page, 'hexcrawl');
 }
 
@@ -236,6 +237,60 @@ async function waitForUnavailableInvite(page, navigate, loopback) {
   await page.clock.fastForward(25000);
   await guestProgress(page, unavailableInvite).waitFor({timeout:5000});
   assert.ok(await page.locator('#movement').isDisabled());
+}
+
+async function changeGuestRoom(guest, invitation) {
+  const previousDocument = await guest.evaluate(() => {
+    const marker = crypto.randomUUID();
+    document.documentElement.dataset.vttTestDocument = marker;
+    return marker;
+  });
+  await guest.goto(invitation);
+  await guest.waitForFunction(marker => document.documentElement.dataset.vttTestDocument !== marker, previousDocument);
+}
+
+async function closeLastMaster(master, guest) {
+  await master.close();
+  // WebRTC can report the closed channel before the guest starts signaling again.
+  await guest.clock.fastForward(25000);
+  await guestProgress(guest, 'Связь с комнатой потеряна').waitFor();
+}
+
+async function queueWhileMasterIsAway(guest) {
+  const expired = 'Сообщение, для которого истечёт окно догрузки';
+  const replayed = 'Сообщение после закрытия вкладки мастера';
+  assert.ok(await chat(guest).locator('[data-message] button').isEnabled(),
+    'a connected guest can still submit messages after the last master tab closes');
+  const beforeExpired = await guest.evaluate(() => Date.now());
+  await sendChat(guest, expired);
+  await guest.clock.fastForward(61000);
+  const beforeReplayed = await guest.evaluate(() => Date.now());
+  await sendChat(guest, replayed);
+  await guest.clock.fastForward(60000);
+  assert.equal(await chatRow(guest, expired).count(), 1);
+  assert.equal(await chatRow(guest, replayed).count(), 1);
+  return {expired, replayed, beforeExpired, beforeReplayed};
+}
+
+async function verifyChatAfterMasterReturns(master, guest, other, pending) {
+  const {expired, replayed, beforeExpired, beforeReplayed} = pending;
+  const participants = [master, guest, other];
+  await Promise.all(participants.map(page => setChatOpen(page, true)));
+  await Promise.all(participants.map(page => chatRow(page, replayed).waitFor()));
+  const now = await guest.evaluate(() => Date.now());
+  assert.ok(now - beforeExpired >= 120000, 'the expired message is outside the replay window');
+  assert.ok(now - beforeReplayed >= 60000 && now - beforeReplayed < 120000,
+    'the eligible message arrived after at least 60 seconds and before 120 seconds');
+  const confirmed = 'Подтверждена связь с вновь открытой комнатой';
+  await sendChat(guest, confirmed);
+  await Promise.all(participants.map(page => chatRow(page, confirmed).waitFor()));
+  for (const page of participants) assert.equal(await chatRow(page, replayed).count(), 1);
+  assert.equal(await chatRow(guest, expired).count(), 1, 'the author keeps the expired row locally');
+  for (const page of [master, other]) assert.equal(await chatRow(page, expired).count(), 0);
+  const files = master.locator('[data-vtt-section=files]');
+  await assertChatExcludedFromExport(master, files, files.getByRole('button', {name:/^(JSON игры мастера|Master game JSON)$/}), [expired, replayed]);
+  await assertChatExcludedFromExport(guest, guest.locator('#player-archive-actions'), guest.locator('#export-player-archive'), [expired, replayed]);
+  return {expiredAgeMs:now-beforeExpired, replayedAgeMs:now-beforeReplayed};
 }
 
 async function openPlayerHeroes(page) {
@@ -446,6 +501,7 @@ try {
   master = secondMaster;
   guest = await guestContext.newPage();
   pages.push(guest);
+  if (!liveRelays) await guest.clock.install();
   await guest.goto(invitation);
   await waitPosition(guest, '0,0');
   await setChatOpen(guest, true);
@@ -476,9 +532,7 @@ try {
   await master.waitForFunction(oldLink => Array.from(document.querySelectorAll('a')).some(link =>
     link.href.includes('/vtt-play.html#room=') && link.href !== oldLink), invitation);
   const rotated = await playerLink(master).getAttribute('href');
-  const previousGuestDocument = await guest.evaluate(() => performance.timeOrigin);
-  await guest.goto(rotated);
-  await guest.waitForFunction(previous => performance.timeOrigin !== previous, previousGuestDocument);
+  await changeGuestRoom(guest, rotated);
   await waitPosition(guest, '0,1');
   await setChatOpen(guest, true);
   await chatRow(guest, firstChatMessage).waitFor();
@@ -499,7 +553,9 @@ try {
       waitForUnavailableInvite(fresh, () => fresh.goto(invitation), loopback)
     ]);
 
-    await master.close();
+    await setChatOpen(guest, true);
+    await closeLastMaster(master, guest);
+    const pending = await queueWhileMasterIsAway(guest);
     const waitingGuest = await (await newContext()).newPage();
     pages.push(waitingGuest);
     await waitingGuest.clock.install();
@@ -510,6 +566,10 @@ try {
     });
     const returningMaster = await masterContext.newPage();
     pages.push(returningMaster);
+    // Signed WebRTC signaling rejects clocks that differ by more than 90 seconds.
+    const guestTime = new Date(await guest.evaluate(() => Date.now()));
+    await waitingGuest.clock.setSystemTime(guestTime);
+    await returningMaster.clock.install({time:guestTime});
     await returningMaster.goto(origin);
     await clickVttEntry(returningMaster, vttEntry(returningMaster));
     await waitPosition(returningMaster, '0,1');
@@ -517,6 +577,60 @@ try {
     await waitPosition(waitingGuest, '0,1');
     assert.ok(await waitingGuest.locator('#movement').isEnabled());
     assert.equal(guestNavigations, 0);
+    const measured = await verifyChatAfterMasterReturns(returningMaster, guest, waitingGuest, pending);
+    const anotherMaster = await masterContext.newPage();
+    pages.push(anotherMaster);
+    await anotherMaster.goto(origin);
+    await clickVttEntry(anotherMaster, vttEntry(anotherMaster));
+    await setChatOpen(anotherMaster, true);
+    await chatRow(anotherMaster, pending.replayed).waitFor();
+    assert.equal(await chatRow(anotherMaster, pending.replayed).count(), 1);
+    assert.equal(await chatRow(anotherMaster, pending.expired).count(), 0);
+    console.log('AC05 offline chat replay:', measured, 'author=1 master=1 other=1 expiredRemote=0');
+
+    const differentMaster = await (await newContext()).newPage();
+    pages.push(differentMaster);
+    await differentMaster.clock.install({time: new Date(await guest.evaluate(() => Date.now()))});
+    await differentMaster.goto(origin);
+    await differentMaster.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await differentMaster.locator('input[type=file]').setInputFiles({name:'different-map.json', mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(fixture))});
+    await differentMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    await clickVttEntry(differentMaster, vttEntry(differentMaster));
+    const differentInvite = await openInvite(differentMaster);
+    assert.notEqual(differentInvite, rotated);
+
+    await anotherMaster.close();
+    await waitingGuest.close();
+    await setChatOpen(guest, true);
+    await closeLastMaster(returningMaster, guest);
+    const abandoned = 'Сообщение из закрытой комнаты';
+    await sendChat(guest, abandoned);
+    const closedAt = Date.now();
+    await changeGuestRoom(guest, differentInvite);
+    await waitPosition(guest, '0,1');
+    await Promise.all([guest, differentMaster].map(page => setChatOpen(page, true)));
+    const inDifferentRoom = 'Контрольное сообщение в другой комнате';
+    await sendChat(guest, inDifferentRoom);
+    await chatRow(differentMaster, inDifferentRoom).waitFor();
+    assert.equal(await chatRow(differentMaster, abandoned).count(), 0);
+    assert.equal(await chatRow(guest, abandoned).count(), 0);
+
+    const reopenedMaster = await masterContext.newPage();
+    pages.push(reopenedMaster);
+    await reopenedMaster.goto(origin);
+    await clickVttEntry(reopenedMaster, vttEntry(reopenedMaster));
+    await changeGuestRoom(guest, rotated);
+    await waitPosition(guest, '0,1');
+    await Promise.all([guest, reopenedMaster].map(page => setChatOpen(page, true)));
+    const reopenedGuest = 'Контрольное сообщение после закрытия всех вкладок';
+    await sendChat(guest, reopenedGuest);
+    await chatRow(reopenedMaster, reopenedGuest).waitFor();
+    const reopenAgeMs = Date.now() - closedAt;
+    assert.ok(reopenAgeMs < 120000, 'the pending queue vanished before TTL because its document closed');
+    assert.equal(await chatRow(reopenedMaster, abandoned).count(), 0);
+    assert.equal(await chatRow(guest, abandoned).count(), 1, 'a room-scoped local history row survives reopening');
+    console.log('AC05 restored-room isolation:', {reopenAgeMs, reopenedMasterRows:0, localAuthorRows:1});
   }
 
   assert.deepEqual(errors, []);

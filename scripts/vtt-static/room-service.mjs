@@ -9,11 +9,13 @@ import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {createChatRelay, isChatClient} from './chat-relay.mjs';
 import {createLocalVttRoomStore} from './room-store.mjs';
+import {guestChatEventId, isGuestChatReplayAge} from '../../src/vttChatEvent.ts';
 
 const playerPathPattern = /^\/play\/[\w-]{22}$/;
 const maxWriteAttempts = 3;
 const maxDocumentBytes = 16 * 1024 * 1024;
 const maxChatActionBytes = 4096;
+const guestChatKinds = new Set(['message', 'gm-message', 'roll', 'gm-roll']);
 const encoder = new TextEncoder();
 const token = size => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(size))))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -239,6 +241,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
   }
 
   async function roomChat(request, url, lookup, key, playerPath) {
+    const receivedAt = request.method === 'POST' ? chat.now() : undefined;
     const client = request.headers.get('x-vtt-chat-client');
     if (!isChatClient(client)) return answer(400, {error:'Invalid chat client'});
     const role = key ? 'master' : 'player';
@@ -257,7 +260,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         ? proposal.profile : undefined;
       const result = chat.view(roomKey, after, role, client);
       if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
-      return answer(200, {...result, profile, proposalAuthor});
+      return answer(200, {...result, profile, proposalAuthor, ...(role === 'player' && {guestChatClock:chat.now()})});
     }
 
     let action;
@@ -266,17 +269,33 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     } catch {
       return answer(400, {error:'Invalid chat action'});
     }
-    if (request.signal.aborted || !ownsChat(roomKey)) return answer(503, {error:'Chat unavailable'});
     if (!action || !isChatClient(action.requestId)) return answer(400, {error:'Invalid chat action'});
+    if (action.kind === 'guest-chat-replay') {
+      const {action:queued, requestId, queuedAgeMs, replayDeadline} = action;
+      if (role !== 'player' || !guestChatKinds.has(queued?.kind) || !isGuestChatReplayAge(queuedAgeMs) ||
+          !Number.isSafeInteger(replayDeadline)) {
+        return answer(400, {error:'Invalid queued chat action'});
+      }
+      action = {...queued, requestId, queuedAgeMs, replayDeadline};
+    } else if (Object.hasOwn(action, 'queuedAgeMs') || Object.hasOwn(action, 'replayDeadline')) {
+      return answer(400, {error:'Invalid chat action'});
+    }
+    let eventId;
+    if (role === 'player' && guestChatKinds.has(action.kind)) {
+      eventId = await guestChatEventId(client, action.requestId);
+      const currentRoom = await store.header(roomKey);
+      if (!active(currentRoom) || currentRoom.playerPath !== playerPath) return missing(await isInviteRevoked(playerPath));
+    }
+    if (request.signal.aborted || !ownsChat(roomKey)) return answer(503, {error:'Chat unavailable'});
     const profile = chat.profile(roomKey, role, client);
     if (!profile) return answer(409, {error:'Chat profile unavailable'});
     const accepted = action.kind === 'profile'
       ? role === 'player' && chat.profile(roomKey, role, client, action)
-      : chat.accept(roomKey, role, action, profile, client);
+      : chat.accept(roomKey, role, action, profile, client, {eventId, receivedAt});
     if (!accepted) return answer(400, {error:'Invalid chat action'});
     shareChatSnapshot(roomKey);
     const roll = accepted.kind === 'roll' && {formula:accepted.formula, groups:accepted.groups, total:accepted.total};
-    return answer(200, {ok:true, ...(roll && {roll})});
+    return answer(200, {ok:true, ...(eventId && {eventId}), ...(roll && {roll})});
   }
 
   function recordProposal(roomKey, next, action, master) {

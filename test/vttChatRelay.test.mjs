@@ -170,6 +170,52 @@ test('only the last 100 events can replay while an evicted duplicate keeps its a
   assert.deepEqual(relay.view(room, view.cursor).events, []);
 });
 
+test('queued guest messages keep their original history deadline and receipt across handover', () => {
+  let time = 100_000;
+  const options = {now: () => time, periodic:false};
+  const relay = createChatRelay(options);
+  const successor = createChatRelay(options);
+  const player = relay.profile(room, 'player', firstGuest);
+  relay.profile(room, 'player', secondGuest);
+  const before = relay.view(room, undefined, 'player', secondGuest).cursor;
+  relay.accept(room, 'master', message('Now'), {role:'master'}, master);
+  const queued = {...message('During the outage'), queuedAgeMs:60_000};
+  const accepted = relay.accept(room, 'player', queued, player, firstGuest);
+  assert.equal(accepted.at, 40_000);
+  relay.accept(room, 'master', message('After the delayed delivery'), {role:'master'}, master);
+  successor.restore(room, relay.snapshot(room));
+  for (const [role, client] of [['master', master], ['player', firstGuest], ['player', secondGuest]]) {
+    assert.deepEqual(successor.view(room, undefined, role, client).events.map(event => event.text),
+      ['Now', queued.text, 'After the delayed delivery']);
+  }
+  assert.equal(successor.accept(room, 'player', queued, player, firstGuest).sequence, accepted.sequence);
+  time = 159_999;
+  assert.equal(successor.view(room).events.filter(event => event.text === queued.text).length, 1);
+  time = 160_000;
+  assert.equal(successor.accept(room, 'player', {...queued, queuedAgeMs:120_000}, player, firstGuest), null);
+  const after = successor.view(room, before, 'player', secondGuest);
+  assert.equal(after.gap, true);
+  assert.deepEqual(after.events.map(event => event.sequence), [1, 3]);
+  assert.deepEqual(successor.view(room, after.cursor, 'player', secondGuest).events, []);
+  for (const queuedAgeMs of [-1, 0.1, null, '60000']) {
+    assert.equal(successor.accept(room, 'player', {...message('Invalid age'), queuedAgeMs}, player, firstGuest), null);
+  }
+  assert.equal(successor.accept(room, 'master', queued, {role:'master'}, master), null);
+});
+
+test('an older replay cannot displace the 100 newer guest messages', () => {
+  const now = 100_000;
+  const relay = createChatRelay({now:() => now, periodic:false});
+  const player = relay.profile(room, 'player', firstGuest);
+  for (let i = 0; i < 100; i++) relay.accept(room, 'master', message(String(i)), {role:'master'}, master);
+  const before = relay.view(room, undefined, 'player', firstGuest);
+  relay.accept(room, 'player', {...message('An older message'), queuedAgeMs:60_000}, player, firstGuest);
+  const after = relay.view(room, before.cursor, 'player', firstGuest);
+  assert.deepEqual(after.events, []);
+  assert.equal(after.gap, true);
+  assert.deepEqual(relay.view(room, undefined, 'player', firstGuest).events, before.events);
+});
+
 test('the idle timer expires events and receipts at the history deadline', t => {
   t.mock.timers.enable({apis: ['setInterval']});
   let time = 0;

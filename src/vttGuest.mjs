@@ -168,7 +168,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const chatHost = document.createElement('div');
   chatHost.className = 'vtt-chat-host';
   createPlayerTabs().append(chatHost);
-  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request);
+  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request,
+    () => guest.connected);
 
   window.addEventListener('pagehide', event => {
     if (!event.persisted) {
