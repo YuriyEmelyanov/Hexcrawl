@@ -1,3 +1,4 @@
+import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
@@ -221,6 +222,52 @@ function localArtwork(room, position) {
   const marks = marksAt(room.marks.filter(automatic), position);
   const routes = routesAt(room.routes.filter(automatic), position, marks);
   return {pois, marks, routes};
+}
+
+export function chatMovement(before, after) {
+  const stepsTaken = before.state.proposedRoute ?? [before.state.proposal];
+  const positions = [before.state.position, ...routePositions(before.state.position, stepsTaken)];
+  const map = before.authorSave?.map;
+  const sectionKey = (object, id, section) => object + ':' + id + ':' + section.replace(/\./g, 'd').replace(/\|/g, '_');
+  const roadsBySegment = new Map();
+  for (const road of map?.roads ?? []) {
+    for (const part of road.segments) {
+      const segment = normalizeRoadSegmentKey(part.from, part.to);
+      if (!roadsBySegment.has(segment)) roadsBySegment.set(segment, []);
+      roadsBySegment.get(segment).push({kind:part.kind, id:road.id, visibility:sectionKey('road', road.id, segment)});
+    }
+  }
+  const riversByEdge = new Map();
+  for (const river of map?.rivers ?? []) {
+    for (let i = 1; i < river.vertexPath.length; i++) {
+      const edge = getRiverEdgeKey(river.vertexPath[i - 1], river.vertexPath[i]);
+      if (!riversByEdge.has(edge)) riversByEdge.set(edge, []);
+      riversByEdge.get(edge).push({id:river.id, visibility:sectionKey('river', river.id, edge)});
+    }
+  }
+  const shown = shownTargets(after);
+  const steps = stepsTaken.map((direction, index) => {
+    const from = positions[index], to = positions[index+1];
+    const segment = normalizeRoadSegmentKey(from, to);
+    const edge = getSharedHexEdgeVertexKeys(from, to)?.sort().join('|');
+    const roads = roadsBySegment.get(segment) ?? [];
+    const rivers = riversByEdge.get(edge) ?? [];
+    const visible = new Set([from,to].flatMap(position => {
+      const {routes, marks} = localArtwork(after, position);
+      return [...routes,...marks].map(item => item.visibilityKey);
+    }));
+    const allowed = item => shown.has(item.visibility) || visible.has(item.visibility);
+    const describe = guest => {
+      const road = roads.find(item => !guest || allowed(item));
+      const river = rivers.find(item => !guest || allowed(item));
+      const crossing = road && river && (map?.crossings ?? []).find(item =>
+        item.roadId === road.id && item.roadSegmentKey === segment &&
+        item.riverId === river.id && item.riverEdgeKey === edge);
+      return {from,to,direction,...(road && {road:road.kind}),...(river && {river:true}),...(crossing && {crossing:crossing.kind})};
+    };
+    return [describe(false), describe(true)];
+  });
+  return {master:steps.map(pair=>pair[0]), guest:steps.map(pair=>pair[1])};
 }
 
 function shownTargets(room) {
@@ -817,8 +864,10 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       room.state.position, refresh, retain);
   }
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
-  const state = applyAction(room.cells, room.state, action, master);
-  if (!state) return null;
+  const changedState = applyAction(room.cells, room.state, action, master);
+  if (!changedState) return null;
+  const state = {...changedState, proposalRevision: changedState.proposal === null ? undefined
+    : action.kind === 'propose' || action.kind === 'propose-route' ? changedState.revision : room.state.proposalRevision};
   if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state};
   const calendar = action.kind === 'place-party' && action.calendar !== undefined ? readVttCalendar(action.calendar) : undefined;
   if (action.kind === 'place-party' && action.calendar !== undefined && !calendar) return null;

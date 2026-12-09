@@ -1,5 +1,5 @@
 import {
-  activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, confirmedMasterBackup, confirmedMasterView,
+  activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, chatMovement, confirmedMasterBackup, confirmedMasterView,
   confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
   initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
   nextRoom, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
@@ -7,11 +7,13 @@ import {
 } from '../vtt-preview/room-model.mjs';
 import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
+import {createChatRelay, isChatClient} from './chat-relay.mjs';
 import {createLocalVttRoomStore} from './room-store.mjs';
 
 const playerPathPattern = /^\/play\/[\w-]{22}$/;
 const maxWriteAttempts = 3;
 const maxDocumentBytes = 16 * 1024 * 1024;
+const maxChatActionBytes = 4096;
 const encoder = new TextEncoder();
 const token = size => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(size))))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -59,9 +61,11 @@ async function builtInPoiPaths() {
   return new Set([...files, 'land/natural_place.svg', 'land/structure.svg'].map(file => '/poi/v2/' + file));
 }
 
-export function createLocalVttRoomService({makePlayerUrl, store = createLocalVttRoomStore(), poiPaths} = {}) {
+export function createLocalVttRoomService({makePlayerUrl, store = createLocalVttRoomStore(), poiPaths,
+  chat = createChatRelay(), ownsChat = () => true, shareChatUpdate} = {}) {
   let cached;
   let artwork;
+  const proposalAuthors = new Map();
 
   function getPoiPaths() {
     if (poiPaths) return poiPaths;
@@ -234,11 +238,115 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     return travelResponse(frames, project, latest);
   }
 
+  async function roomChat(request, url, lookup, key, playerPath) {
+    const client = request.headers.get('x-vtt-chat-client');
+    if (!isChatClient(client)) return answer(400, {error:'Invalid chat client'});
+    const role = key ? 'master' : 'player';
+    const room = await stored(await lookup());
+    if (!room) return missing(!key && await isInviteRevoked(playerPath));
+    const roomKey = room.masterKey;
+    if (request.signal.aborted || !ownsChat(roomKey)) return answer(503, {error:'Chat unavailable'});
+    if (request.method === 'GET') {
+      const after = url.searchParams.get('after');
+      if (after && after.length > 128) return answer(400, {error:'Invalid chat cursor'});
+      const version = chat.version(roomKey);
+      const profile = chat.profile(roomKey, role, client);
+      if (!profile) return answer(409, {error:'Chat profile unavailable'});
+      const proposal = proposalAuthors.get(roomKey);
+      const proposalAuthor = proposal && room.state.proposal !== null && proposal.revision === room.state.proposalRevision
+        ? proposal.profile : undefined;
+      const result = chat.view(roomKey, after, role, client);
+      if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
+      return answer(200, {...result, profile, proposalAuthor});
+    }
+
+    let action;
+    try {
+      action = await readJson(request, maxChatActionBytes);
+    } catch {
+      return answer(400, {error:'Invalid chat action'});
+    }
+    if (request.signal.aborted || !ownsChat(roomKey)) return answer(503, {error:'Chat unavailable'});
+    if (!action || !isChatClient(action.requestId)) return answer(400, {error:'Invalid chat action'});
+    const profile = chat.profile(roomKey, role, client);
+    if (!profile) return answer(409, {error:'Chat profile unavailable'});
+    const accepted = action.kind === 'profile'
+      ? role === 'player' && chat.profile(roomKey, role, client, action)
+      : chat.accept(roomKey, role, action, profile, client);
+    if (!accepted) return answer(400, {error:'Invalid chat action'});
+    shareChatSnapshot(roomKey);
+    const roll = accepted.kind === 'roll' && {formula:accepted.formula, groups:accepted.groups, total:accepted.total};
+    return answer(200, {ok:true, ...(roll && {roll})});
+  }
+
+  function recordProposal(roomKey, next, action, master) {
+    if (next.state.proposal === null) proposalAuthors.delete(roomKey);
+    if (action.kind === 'propose' || action.kind === 'propose-route') {
+      const profile = master ? chat.profile(roomKey, 'master') : isChatClient(action.chatClient)
+        ? chat.profile(roomKey, 'player', action.chatClient) : undefined;
+      if (profile) proposalAuthors.set(roomKey, {revision:next.state.proposalRevision, profile});
+      else proposalAuthors.delete(roomKey);
+    }
+  }
+
+  function shareChatSnapshot(roomKey) {
+    if (!shareChatUpdate || !ownsChat(roomKey)) return;
+    shareChatUpdate(roomKey, {kind:'chat-snapshot', backup:chat.snapshot(roomKey), proposal:proposalAuthors.get(roomKey)});
+  }
+
+  function receiveChatUpdate(roomKey, update) {
+    if (!update) return;
+    if (update.kind === 'chat-snapshot') {
+      if (ownsChat(roomKey)) return;
+      chat.restore(roomKey, update.backup);
+      if (update.proposal) proposalAuthors.set(roomKey, update.proposal);
+      else proposalAuthors.delete(roomKey);
+      return;
+    }
+    if (!ownsChat(roomKey)) return;
+    if (update.kind === 'chat-snapshot-request') {
+      shareChatSnapshot(roomKey);
+    }
+    if (update.kind === 'movement' && Array.isArray(update.steps?.master) && Array.isArray(update.steps.guest)) {
+      chat.movement(roomKey, update.steps.master, update.steps.guest);
+      shareChatSnapshot(roomKey);
+    }
+    if (update.kind === 'proposal' && Number.isSafeInteger(update.revision) &&
+      update.revision > (proposalAuthors.get(roomKey)?.revision ?? -1)) {
+      proposalAuthors.set(roomKey, {revision:update.revision, profile:chat.profile(roomKey, 'master')});
+      shareChatSnapshot(roomKey);
+    }
+  }
+
+  function recordChatAction(room, next, action, master) {
+    const roomKey = room.masterKey;
+    const local = ownsChat(roomKey);
+    if (local) {
+      const previous = proposalAuthors.get(roomKey);
+      recordProposal(roomKey, next, action, master);
+      if (action.kind !== 'confirm' && previous !== proposalAuthors.get(roomKey)) shareChatSnapshot(roomKey);
+    }
+    else if (master && (action.kind === 'propose' || action.kind === 'propose-route')) {
+      shareChatUpdate?.(roomKey, {kind:'proposal', revision:next.state.proposalRevision});
+    }
+    if (action.kind === 'confirm') {
+      // The room write has committed. Chat delivery must not change its result.
+      try {
+        const update = {kind:'movement', steps:chatMovement(room, next)};
+        if (local) receiveChatUpdate(roomKey, update);
+        else shareChatUpdate?.(roomKey, update);
+      } catch {
+        // A missing artwork record or a closed host tab cannot invalidate a move.
+      }
+    }
+  }
+
   async function roomState(request, url, key, playerPath) {
     if (!key && !playerPathPattern.test(playerPath ?? '')) return missing();
     if (!['GET', 'POST'].includes(request.method)) return answer(405, {error:'Method unavailable'});
     const lookup = key ? () => store.master(key) : () => store.guest(playerPath);
     const mode = url.searchParams.get('view');
+    if (mode === 'chat') return roomChat(request, url, lookup, key, playerPath);
     const checkingHeroes = !key && mode === 'heroes';
     const heroAccessToken = checkingHeroes ? request.headers.get('x-vtt-hero-access') : undefined;
     const view = room => checkingHeroes ? assignedHeroView(room, heroAccessToken, digestMap, true)
@@ -264,13 +372,22 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       }
       const next = await nextRoom(room, action, Boolean(key), {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl:true});
       if (!next) return answer(409, {error:'Action not applied'});
-      if (next === room || await store.update(row, serialiseRoom(next))) return answer(200, {ok:true, view:await view(next)});
+      if (next === room) return answer(200, {ok:true, view:await view(next)});
+      if (await store.update(row, serialiseRoom(next))) {
+        recordChatAction(room, next, action, Boolean(key));
+        return answer(200, {ok:true, view:await view(next)});
+      }
     }
     return changed();
   }
 
   return {
     isInviteRevoked,
+    receiveChatUpdate,
+    clearChat(roomKey) {
+      proposalAuthors.delete(roomKey);
+      chat.clear(roomKey);
+    },
     async request(request) {
       const url = new URL(request.url);
       const playerPath = request.headers.get('x-preview-room');

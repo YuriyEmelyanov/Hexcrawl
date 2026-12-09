@@ -421,7 +421,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       const {masterPath} = await opened.json();
       const readMaster = async () => (await context.request.get(new URL('/state', opened.url()).href,
         {headers:{authorization:'Bearer ' + masterPath.slice('/master#'.length)}})).json();
-      await page.locator('[data-vtt-start-pick]').waitFor();
+      await page.locator('[data-vtt-start] [role=status]').waitFor();
       const starting = await readMaster();
       assert.equal(starting.position,null);
       assert.equal(starting.calendar.mode,'date-time');
@@ -462,7 +462,7 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       assert.equal(await controls.getByRole('combobox',{name:/^(Режим календаря|Calendar mode)$/}).count(),0);
       if (mode === 'off') await post('set-calendar', () =>
         visibility.getByRole('checkbox', {name:/^(Дата|Date)$/}).click());
-      await page.locator('[data-vtt-start-pick]').click();
+      await page.locator('[data-vtt-start] [role=status]').waitFor();
       await page.locator('polygon.hex[data-hex-key="0,1"]:not(.candidate)').first().click();
       assert.equal(await page.locator('[data-vtt-calendar-draft]').count(),0);
       const started = await post('place-party', () => page.locator('[data-vtt-start-confirm]').click());

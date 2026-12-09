@@ -20,7 +20,8 @@ const decoder = new TextDecoder();
 
 type Signal = {kind: 'offer' | 'answer'; attempt: string; sdp: string};
 type InviteSecret = {topic: string; key: CryptoKey};
-type RequestPacket = {view: string; method: string; body: string | null; travelAfter: string | null; heroAccess: string | null};
+type RequestPacket = {view: string; method: string; body: string | null; travelAfter: string | null; heroAccess: string | null;
+  chatAfter: string | null; chatClient: string | null};
 type GuestHandler = (request: Request) => Promise<Response>;
 
 const digest = (label: string, value: string) => crypto.subtle.digest('SHA-256', encoder.encode(`${label}\n${value}`));
@@ -238,7 +239,7 @@ class Packets {
 
 function guestRequest(invite: string, value: Partial<RequestPacket> | null, signal: AbortSignal): Request | null {
   if (!value || (value.method !== 'GET' && value.method !== 'POST') ||
-    (value.view !== '' && value.view !== 'player' && value.view !== 'heroes') ||
+    (value.view !== '' && value.view !== 'player' && value.view !== 'heroes' && value.view !== 'chat') ||
     (value.method === 'POST' && (typeof value.body !== 'string' || encoder.encode(value.body).length > requestSize))) return null;
   const url = new URL('/state', window.location.origin);
   if (value.view) url.searchParams.set('view', value.view);
@@ -247,6 +248,12 @@ function guestRequest(invite: string, value: Partial<RequestPacket> | null, sign
   if (typeof value.travelAfter === 'string' && /^\d{1,16}$/.test(value.travelAfter)) headers.set('x-vtt-travel-after', value.travelAfter);
   if (value.view === 'heroes' && typeof value.heroAccess === 'string' && publicKeyPattern.test(value.heroAccess)) {
     headers.set('x-vtt-hero-access', value.heroAccess);
+  }
+  if (value.view === 'chat') {
+    if (typeof value.chatAfter === 'string' && value.chatAfter.length <= 128) url.searchParams.set('after', value.chatAfter);
+    if (typeof value.chatClient === 'string' && /^[\da-f-]{36}$/i.test(value.chatClient)) {
+      headers.set('x-vtt-chat-client', value.chatClient);
+    }
   }
   return new Request(url, {method: value.method, headers, body: value.method === 'POST' ? value.body : null, signal});
 }
@@ -537,7 +544,8 @@ export class VttP2pGuest {
     if (body && encoder.encode(body).length > requestSize) return availableResponse(413);
     if (request.signal.aborted) throw new Error('VTT request cancelled');
     const fields = {view: url.searchParams.get('view') ?? '', method: request.method, body,
-      travelAfter: request.headers.get('x-vtt-travel-after'), heroAccess: request.headers.get('x-vtt-hero-access')};
+      travelAfter: request.headers.get('x-vtt-travel-after'), heroAccess: request.headers.get('x-vtt-hero-access'),
+      chatAfter:url.searchParams.get('after'), chatClient:request.headers.get('x-vtt-chat-client')};
     const channel = this.channel?.ready ? this.channel : await this.open();
     if (this.revoked) return availableResponse(404, true);
     return channel.request(request, fields);

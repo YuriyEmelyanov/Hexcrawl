@@ -17,6 +17,120 @@ import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, w
 import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart} from './vttWeather.ts';
 import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
+import {chatClientIdentity, mountVttChat} from './vttChat.ts';
+import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS} from './vttTabs.ts';
+
+function makePanelIcon(pathData) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(namespace, 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.setAttribute('focusable', 'false');
+  const path = document.createElementNS(namespace, 'path');
+  path.setAttribute('d', pathData);
+  icon.append(path);
+  return icon;
+}
+
+function createPlayerTabs() {
+  const room = document.querySelector('.vtt-room-card');
+  const sidebar = room.querySelector('.side-panel');
+  const controls = sidebar.querySelector('.vtt-game-controls');
+  sidebar.id = 'vtt-side-panel';
+  room.classList.add('vtt-has-panel-header');
+  room.dataset.vttPanelRoot = '';
+
+  const header = document.createElement('div');
+  header.className = 'vtt-panel-header';
+  const collapse = document.createElement('button');
+  collapse.type = 'button';
+  collapse.className = 'side-panel-toggle';
+  collapse.setAttribute('aria-controls', sidebar.id);
+  const desktopArrow = document.createElement('span');
+  desktopArrow.className = 'side-panel-toggle__desktop';
+  desktopArrow.setAttribute('aria-hidden', 'true');
+  const mobileArrow = document.createElement('span');
+  mobileArrow.className = 'side-panel-toggle__mobile';
+  mobileArrow.setAttribute('aria-hidden', 'true');
+  collapse.append(desktopArrow, mobileArrow);
+  function setCollapsed(value) {
+    room.classList.toggle('is-panel-collapsed', value);
+    collapse.setAttribute('aria-expanded', String(!value));
+    const label = value ? 'Развернуть панель' : 'Свернуть панель';
+    collapse.setAttribute('aria-label', label);
+    collapse.title = label;
+    desktopArrow.textContent = value ? '›' : '‹';
+    mobileArrow.textContent = value ? '⌃' : '⌄';
+  }
+  collapse.addEventListener('click', () => setCollapsed(!room.classList.contains('is-panel-collapsed')));
+  setCollapsed(false);
+
+  const diceToggle = document.createElement('button');
+  diceToggle.type = 'button';
+  diceToggle.dataset.vttDiceToggle = '';
+  diceToggle.setAttribute('aria-label', 'Кубики');
+  diceToggle.setAttribute('aria-expanded', 'false');
+  diceToggle.title = 'Кубики';
+  diceToggle.append(makePanelIcon(VTT_DICE_ICON_PATH));
+  diceToggle.addEventListener('click', () => setCollapsed(false));
+  const diceHost = document.createElement('div');
+  diceHost.id = 'vtt-dice-panel';
+  diceHost.dataset.vttDiceHost = '';
+  diceHost.hidden = true;
+  diceToggle.setAttribute('aria-controls', diceHost.id);
+  controls.before(diceHost);
+
+  const list = document.createElement('div');
+  list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-label', 'Панель игры');
+  list.className = 'vtt-tab-bar';
+  const movement = controls.querySelector('#movement').closest('section');
+  const heroes = controls.querySelector('#player-heroes');
+  const contents = {
+    hexcrawl: [movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
+    chat: [],
+    characters: [heroes],
+    settings: [controls.querySelector('#player-archive-actions')],
+  };
+  header.append(collapse, list, diceToggle);
+  room.prepend(header);
+  const tabs = VTT_TABS.map(key => {
+    const tab = document.createElement('button');
+    const panel = document.createElement('div');
+    tab.type = 'button';
+    tab.id = 'vtt-tab-' + key;
+    tab.dataset.vttTab = key;
+    tab.setAttribute('aria-label', VTT_TAB_LABELS.ru[key]);
+    tab.title = VTT_TAB_LABELS.ru[key];
+    tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
+    tab.setAttribute('role', 'tab');
+    panel.id = 'vtt-panel-' + key;
+    panel.className = 'vtt-tab-panel';
+    panel.setAttribute('role', 'tabpanel');
+    tab.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.append(...contents[key]);
+    list.append(tab);
+    controls.append(panel);
+    tab.addEventListener('click', () => {
+      select(key);
+      setCollapsed(false);
+    });
+    return {key, tab, panel};
+  });
+  function select(key) {
+    for (const entry of tabs) {
+      const active = entry.key === key;
+      entry.tab.setAttribute('aria-selected', String(active));
+      entry.tab.tabIndex = active ? 0 : -1;
+      entry.panel.hidden = !active;
+    }
+  }
+  list.addEventListener('keydown', event => navigateVttTabs(list, event));
+  select('hexcrawl');
+  heroes.open = true;
+  return controls.querySelector('#vtt-panel-chat');
+}
 
 const fragment = new URLSearchParams(location.hash.slice(1));
 const invite = fragment.get('room');
@@ -38,10 +152,29 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const template = new DOMParser().parseFromString(roomMarkup, 'text/html');
   loading.replaceWith(...Array.from(template.body.children).filter(element => element.tagName !== 'SCRIPT'));
   guest = new VttP2pGuest(invite, host);
-  const request = (path, options) => guest.request(new Request(new URL(path, location.origin), options));
+  const roomPath = '/play/' + invite;
+  const chatIdentity = chatClientIdentity(host);
+  const request = async (path, options) => {
+    const url = new URL(path, location.origin);
+    if (url.pathname === '/state' && !url.search && options?.method === 'POST' && typeof options.body === 'string') {
+      const body = JSON.parse(options.body);
+      if (body.kind === 'propose' || body.kind === 'propose-route') {
+        const identity = await chatIdentity.catch(() => undefined);
+        if (identity) options = {...options, body: JSON.stringify({...body, chatClient: identity.client})};
+      }
+    }
+    return guest.request(new Request(url, options));
+  };
+  const chatHost = document.createElement('div');
+  chatHost.className = 'vtt-chat-host';
+  createPlayerTabs().append(chatHost);
+  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request);
 
   window.addEventListener('pagehide', event => {
-    if (!event.persisted) guest.close();
+    if (!event.persisted) {
+      disposeChat();
+      guest.close();
+    }
   });
 
   setupRoomView({
@@ -52,7 +185,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
     heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host}, catalog,
-    roomPath: '/play/' + invite, master: false, request,
+    roomPath, master: false, request,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',
       unavailable: 'Не удалось подключиться по этой ссылке. Проверьте, что мастер открыл игру, или попросите новую ссылку.'

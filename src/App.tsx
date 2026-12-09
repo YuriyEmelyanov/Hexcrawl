@@ -48,7 +48,9 @@ import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
-import {fetchVttRoom, listenForVttGuests, staticVtt} from './vttStaticRoom';
+import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
+import {chatClientIdentity, mountVttChat} from './vttChat';
+import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, type VttTab} from './vttTabs';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -12778,10 +12780,14 @@ export function App() {
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
-  const [vttStartRequest, setVttStartRequest] = useState(false);
+  const [vttTab, setVttTab] = useState<VttTab>('hexcrawl');
+  useEffect(() => {
+    if (!vttPlay) setVttTab('hexcrawl');
+  }, [vttPlay]);
+  const [vttStartDeferred, setVttStartDeferred] = useState(false);
   const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
   const clearVttStart = () => {
-    setVttStartRequest(false);
+    setVttStartDeferred(false);
     setVttStartChoice(undefined);
   };
   const [vttSelectionMode, setVttSelectionMode] = useState(false);
@@ -12790,8 +12796,16 @@ export function App() {
   const [vttView, setVttView] = useState<LiveRoomView>();
   const activePlayerPath = vttView?.playerPath;
   useEffect(() => {
-    if (vttKey && activePlayerPath) return listenForVttGuests(activePlayerPath, vttKey);
+    if (vttKey) return listenForVttGuests(activePlayerPath, vttKey);
   }, [vttKey, activePlayerPath]);
+  useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
+  const vttChatHost = useRef<HTMLDivElement>(null);
+  const vttChatOrigin = vttPreview?.url;
+  useEffect(() => {
+    if (!staticVtt || !vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !vttChatHost.current) return;
+    return mountVttChat(vttChatHost.current, vttChatOrigin, {authorization:'Bearer ' + vttKey},
+      chatClientIdentity(vttKey), language, true, fetchVttRoom);
+  }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
   const vttRoomRevision = vttView?.revision;
   const [vttConfirmReady, setVttConfirmReady] = useState<{key: string; revision: number}>();
@@ -12847,6 +12861,7 @@ export function App() {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
       clearVttStart();
+      setVttTab('hexcrawl');
       setVttPreviewRequested(false);
       setVttProjection(undefined);
       setVttProjectionError(false);
@@ -15754,6 +15769,11 @@ export function App() {
     [engravingAttempts, visibleEngravingFailures]);
   const vttMapOutdated = Boolean(vttView && vttView.mapVersion !== vttCachedRoom.current?.mapVersion);
   const vttReady = vttConnected && !vttMapOutdated;
+  const vttNeedsStart = vttPlay && vttReady && !vttAsPlayer && vttView?.position === null;
+  const vttStartRequest = vttNeedsStart && !vttStartDeferred && vttTab === 'hexcrawl';
+  useEffect(() => {
+    if (vttNeedsStart) setIsSidePanelCollapsed(false);
+  }, [vttNeedsStart]);
   const playerProjection = vttReady && vttProjection?.key === vttKey &&
     vttProjection?.view.revision === vttView?.revision ? vttProjection?.view : undefined;
   const projectionRevision = vttView?.revision;
@@ -15983,6 +16003,28 @@ export function App() {
   const calendarParts = visibleVttCalendarParts(shownVttCalendar);
   const weatherParts = visibleVttWeatherParts(vttWeather);
   const weatherOnMap = vttAsPlayer ? projectedWeather : vttWeather?.enabled ? vttWeather.current : undefined;
+  const vttTabs = staticVtt && !vttAsPlayer;
+  const showVttPanelTabs = vttTabs && vttPlay && Boolean(vttKey || vttOffline);
+  const sidePanelToggle = (
+    <button
+      type="button"
+      className="side-panel-toggle"
+      onClick={() => {if(poiDraftRef.current||regionDraftRef.current||finishPathDrafts())setIsSidePanelCollapsed((value) => !value);}}
+      aria-expanded={!isSidePanelCollapsed}
+      aria-controls="side-panel-controls side-panel-info"
+      aria-label={sidePanelToggleLabel}
+      title={sidePanelToggleLabel}
+    >
+      <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed ? '›' : '‹'}</span>
+      <span className="side-panel-toggle__mobile" aria-hidden="true">{isSidePanelCollapsed ? '⌃' : '⌄'}</span>
+      <span className="visually-hidden">{sidePanelToggleLabel}</span>
+    </button>
+  );
+  const vttTabPanel = (tab: VttTab) => ({
+    className: 'vtt-tab-panel',
+    id: 'vtt-panel-' + tab,
+    ...(vttTabs && {role: 'tabpanel', 'aria-labelledby': 'vtt-tab-' + tab, hidden: vttTab !== tab}),
+  });
   const vttControls = vttPlay && (vttKey || vttOffline) && (
     <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       {confirmedVtt && <output hidden data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output>}
@@ -15998,6 +16040,7 @@ export function App() {
       {vttImportIsOlder && <p data-vtt-import-notice role="status">{language === 'ru'
         ? 'Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.'
         : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
+      <div {...vttTabPanel('hexcrawl')}>
       {vttBackupChoice && vttBackupChoice.layer.masterKey === vttKey && <fieldset className="control-block vtt-backup-choice" data-vtt-backup-choice>
         <legend>{language === 'ru' ? 'Применить старое сохранение' : 'Apply older save'}</legend>
         <label><input type="radio" name="vtt-restore-policy" checked={vttRestorePolicy === 'replace-all'}
@@ -16030,7 +16073,7 @@ export function App() {
       {vttReady && !vttAsPlayer && <section className="vtt-panel-section" data-vtt-section="movement">
         <h3>{language === 'ru' ? 'Перемещение' : 'Movement'}</h3>
       {vttView?.position === null && !vttAsPlayer && <div className="control-block" data-vtt-start>
-        {vttStartRequest ? <>
+        {!vttStartDeferred ? <>
           <p role="status">{vttStartHex
             ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
             : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</p>
@@ -16039,14 +16082,17 @@ export function App() {
               onClick={async () => {
                 if (vttStartHex && await sendVttAction('place-party', {position:vttStartHex})) clearVttStart();
               }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
-            <button type="button" className="secondary" data-vtt-start-cancel onClick={clearVttStart}>
+            <button type="button" className="secondary" data-vtt-start-cancel disabled={vttCommandBusy} onClick={() => {
+              setVttStartChoice(undefined);
+              setVttStartDeferred(true);
+            }}>
               {calendarLabels.defer}
             </button>
           </div>
         </> : <button type="button" data-vtt-start-pick disabled={!vttReady || vttCommandBusy} onClick={() => {
           setVttSelectionMode(false);
           clearVttSelection();
-          setVttStartRequest(true);
+          setVttStartDeferred(false);
         }}>{language === 'ru' ? 'Выбрать стартовый гекс' : 'Choose starting hex'}</button>}
       </div>}
       {vttParty && <><div className="controls"><button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
@@ -16112,7 +16158,10 @@ export function App() {
       </button>
       {!vttAsPlayer && <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
         disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
-          clearVttStart();
+          if (vttNeedsStart) {
+            setVttStartChoice(undefined);
+            setVttStartDeferred(true);
+          }
           setVttSelectionMode(active => !active);
           setVttRelocation(undefined);
           setVttRouteMode(false);
@@ -16159,6 +16208,31 @@ export function App() {
         </button>}
       </section>}
       </details>}
+      </div>
+      {vttTabs && <div {...vttTabPanel('chat')}><div ref={vttChatHost} className="vtt-chat-host"/></div>}
+      <div {...vttTabPanel('characters')}>
+      {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
+        players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
+        accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
+        disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
+      </div>
+      <div {...vttTabPanel('settings')}>
+      {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
+        <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
+        {vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
+          {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
+        </a>}
+        {vttView && <div className="control-block controls">
+          <button type="button" className="secondary" disabled={vttCommandBusy}
+            onClick={() => void sendVttAction('rotate-player-link', {expectedPlayerPath: vttView.playerPath})}>
+            {language === 'ru' ? (vttView.playerPath ? 'Обновить ссылку' : 'Открыть доступ') : (vttView.playerPath ? 'Renew link' : 'Open access')}
+          </button>
+          {vttView.playerPath && <button type="button" className="secondary" disabled={vttCommandBusy}
+            onClick={() => void sendVttAction('close-player-access', {expectedPlayerPath: vttView.playerPath})}>
+            {language === 'ru' ? 'Закрыть доступ' : 'Close access'}
+          </button>}
+        </div>}
+      </details>}
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="widgets">
         <summary>{language === 'ru' ? 'Виджеты' : 'Widgets'}</summary>
         <fieldset className="vtt-calendar-settings vtt-widget-settings-row">
@@ -16188,12 +16262,7 @@ export function App() {
           {language === 'ru' ? 'Эффекты' : 'Effects'}
         </label>
       </details>}
-      {!vttAsPlayer && vttView && <>
-        <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
-          players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-          accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
-          disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>
-        <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
+      {!vttAsPlayer && vttView && <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
           <div className="controls">
             <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
@@ -16201,24 +16270,8 @@ export function App() {
             <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
               onClick={handleImportJsonClick}>{t.importJson}</button>
           </div>
-        </VttHeroCardFiles>
-      </>}
-      {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
-        <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
-      {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
-        {language === 'ru' ? 'Ссылка игроков' : 'Player link'}
-      </a>}
-      {vttReady && vttView && <div className="control-block controls">
-        <button type="button" className="secondary" disabled={vttCommandBusy}
-          onClick={() => void sendVttAction('rotate-player-link', {expectedPlayerPath: vttView.playerPath})}>
-          {language === 'ru' ? (vttView.playerPath ? 'Обновить ссылку' : 'Открыть доступ') : (vttView.playerPath ? 'Renew link' : 'Open access')}
-        </button>
-        {vttView.playerPath && <button type="button" className="secondary" disabled={vttCommandBusy}
-          onClick={() => void sendVttAction('close-player-access', {expectedPlayerPath: vttView.playerPath})}>
-          {language === 'ru' ? 'Закрыть доступ' : 'Close access'}
-        </button>}
-      </div>}
-      </details>}
+        </VttHeroCardFiles>}
+      </div>
     </section>
   );
   return (
@@ -16260,20 +16313,24 @@ export function App() {
       {knaveExitRequest&&<div className="poi-exit-backdrop" data-knave-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="knave-exit-title"><h2 id="knave-exit-title">{language==='ru'?'Есть несохранённые свойства':'Unsaved properties'}</h2><p>{language==='ru'?'Сохранить, отбросить или остаться здесь?':'Save, discard, or stay here?'}</p>{knaveError&&<p role="alert">{knaveError}</p>}<button type="button" onClick={()=>resolveKnaveExit('finish')}>{language==='ru'?'Сохранить':'Save'}</button><button type="button" onClick={()=>resolveKnaveExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolveKnaveExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       {poiExitRequest&&<div className="poi-exit-backdrop" data-poi-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="poi-exit-title"><h2 id="poi-exit-title">{language==='ru'?'Есть незавершённый перенос':'Point move in progress'}</h2><p>{language==='ru'?'Завершить перенос, отбросить его или остаться здесь?':'Finish the move, discard it,or stay here?'}</p><button type="button" disabled={!poiPreview?.plan} onClick={()=>resolvePoiExit('finish')}>{language==='ru'?'Завершить перенос':'Finish move'}</button><button type="button" onClick={()=>resolvePoiExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolvePoiExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       <section className="content">
-        <div className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}`} style={mapCardStyle}>
-          <button
-            type="button"
-            className="side-panel-toggle"
-            onClick={() => {if(poiDraftRef.current||regionDraftRef.current||finishPathDrafts())setIsSidePanelCollapsed((value) => !value);}}
-            aria-expanded={!isSidePanelCollapsed}
-            aria-controls="side-panel-controls side-panel-info"
-            aria-label={sidePanelToggleLabel}
-            title={sidePanelToggleLabel}
-          >
-            <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed ? '›' : '‹'}</span>
-            <span className="side-panel-toggle__mobile" aria-hidden="true">{isSidePanelCollapsed ? '⌃' : '⌄'}</span>
-            <span className="visually-hidden">{sidePanelToggleLabel}</span>
-          </button>
+        <div className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}${showVttPanelTabs ? ' vtt-has-panel-header' : ''}`} data-vtt-panel-root={showVttPanelTabs || undefined} style={mapCardStyle}>
+          {showVttPanelTabs ? <div className="vtt-panel-header">
+            {sidePanelToggle}
+            <div role="tablist" className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}
+              onKeyDown={event => navigateVttTabs(event.currentTarget, event)}>
+              {VTT_TABS.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
+                aria-controls={'vtt-panel-' + tab} aria-selected={vttTab === tab} tabIndex={vttTab === tab ? 0 : -1}
+                aria-label={VTT_TAB_LABELS[language][tab]} title={VTT_TAB_LABELS[language][tab]}
+                onClick={() => {setVttTab(tab); setIsSidePanelCollapsed(false);}}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_TAB_ICON_PATHS[tab]}/></svg>
+              </button>)}
+            </div>
+            <button type="button" data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"
+              aria-label={language === 'ru' ? 'Кубики' : 'Dice'} title={language === 'ru' ? 'Кубики' : 'Dice'}
+              onClick={() => setIsSidePanelCollapsed(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_DICE_ICON_PATH}/></svg>
+            </button>
+          </div> : sidePanelToggle}
           <div className={`header-links${isHeaderLinksCollapsed ? ' is-collapsed' : ''}`} aria-label="Social links">
             <button
               type="button"
@@ -16333,6 +16390,7 @@ export function App() {
           </div>
           <div className="side-panel">
           <div id="side-panel-controls" ref={mapToolbarRef} className="map-toolbar" aria-label={t.controlsLabel}>
+            {showVttPanelTabs && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
             {vttControls}
             <div style={{display: vttPlay ? 'none' : 'contents'}}>
             {regions.length === 0 ? (
@@ -16838,7 +16896,7 @@ export function App() {
               if (!vttPlay) return;
               event.preventDefault();
               event.stopPropagation();
-              if (vttStartRequest && vttView?.position === null && !vttAsPlayer) {
+              if (vttStartRequest) {
                 const start = pickExistingVttHex(event);
                 if (start) {
                   setVttStartChoice(start);

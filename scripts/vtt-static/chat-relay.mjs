@@ -1,0 +1,240 @@
+import {parseChatDice, parseInlineChatDice, rollChatDice} from '../../src/vttDice.ts';
+
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const capacity = 100;
+
+export const chatRetentionMs = 120_000;
+export const chatColors = ['#9fcbff', '#ffd080', '#9be1bd', '#f2a9ce', '#d3c0ff', '#ffae96'];
+export const isChatClient = value => typeof value === 'string' && uuid.test(value);
+
+/** Chat lives in the master's browser. Only player profiles can persist through the optional callbacks.
+ * `readProfiles(room)` and `saveProfiles(room, records)` use ordered `{client, name, color}` records.
+ */
+export function createChatRelay({now = Date.now, random, epoch = crypto.randomUUID(), periodic = true,
+    readProfiles, saveProfiles} = {}) {
+  const buffers = new Map();
+  let cleanup;
+
+  function loadProfiles(room) {
+    const guests = new Map();
+    try {
+      const records = readProfiles?.(room);
+      if (!Array.isArray(records)) return guests;
+      for (const record of records.slice(0, capacity)) {
+        if (!isChatClient(record?.client) || typeof record.name !== 'string' || record.name.length > 32 ||
+            !chatColors.includes(record.color)) continue;
+        const client = record.client.toLowerCase();
+        if (!guests.has(client)) guests.set(client, {role: 'player', number: guests.size + 1,
+          name: record.name, color: record.color});
+      }
+    } catch { /* The active room still has profiles when storage is disabled. */ }
+    return guests;
+  }
+
+  function persistProfiles(room, guests) {
+    if (!saveProfiles) return;
+    try {
+      saveProfiles(room, Array.from(guests, ([client, {name, color}]) => ({client, name, color})));
+    } catch { /* Keep the active profile in memory if storage is unavailable. */ }
+  }
+
+  function bufferFor(room) {
+    let buffer = buffers.get(room);
+    if (!buffer) {
+      buffer = {instance: epoch, generation: crypto.randomUUID(), version: 0, sequence: 0, events: [],
+        guestSequence: 0, guestEvents: [], authorFeeds: new Map(), guests: loadProfiles(room), receipts: new Map()};
+      buffers.set(room, buffer);
+    }
+    return buffer;
+  }
+
+  function sweepBuffer(buffer, current) {
+    const cutoff = current - chatRetentionMs;
+    buffer.events = buffer.events.filter(event => event.at > cutoff);
+    buffer.guestEvents = buffer.guestEvents.filter(event => event.at > cutoff);
+    for (const feed of buffer.authorFeeds.values()) feed.events = feed.events.filter(event => event.at > cutoff);
+    for (const [key, receipt] of buffer.receipts) {
+      if (receipt.at > cutoff) break;
+      buffer.receipts.delete(key);
+    }
+  }
+
+  function sweep() {
+    const current = now();
+    let pending = false;
+    for (const buffer of buffers.values()) {
+      sweepBuffer(buffer, current);
+      pending ||= buffer.events.length > 0 || buffer.guestEvents.length > 0 || buffer.receipts.size > 0 ||
+        Array.from(buffer.authorFeeds.values()).some(feed => feed.events.length > 0);
+    }
+    if (!pending) {
+      clearInterval(cleanup);
+      cleanup = undefined;
+    }
+  }
+
+  function profile(room, role, client, update) {
+    if (role === 'master') return update === undefined ? {role} : null;
+    if (role !== 'player' || !isChatClient(client)) return null;
+    if (update !== undefined && (!update || typeof update.name !== 'string' ||
+        update.name.trim().length > 32 || !chatColors.includes(update.color))) return null;
+
+    const buffer = bufferFor(room);
+    const guests = buffer.guests;
+    const id = client.toLowerCase();
+    let player = guests.get(id);
+    if (!player) {
+      if (guests.size >= capacity) return null;
+      const number = guests.size + 1;
+      player = {role, number, name: '', color: chatColors[(number - 1) % chatColors.length]};
+      guests.set(id, player);
+      buffer.version++;
+      if (update === undefined) persistProfiles(room, guests);
+    }
+    if (update === undefined) return player;
+    const next = {...player, name: update.name.trim(), color: update.color};
+    guests.set(id, next);
+    buffer.version++;
+    persistProfiles(room, guests);
+    return next;
+  }
+
+  function view(room, cursor, role = 'master', client) {
+    const buffer = bufferFor(room);
+    sweepBuffer(buffer, now());
+    const player = role === 'player';
+    const id = player && isChatClient(client) ? client.toLowerCase() : undefined;
+    const authorFeed = buffer.authorFeeds.get(id);
+    const latest = player ? authorFeed?.sequence ?? buffer.guestSequence : buffer.sequence;
+    const streamGeneration = player ? `${buffer.generation}-player` : buffer.generation;
+    const feed = player ? authorFeed?.events ?? buffer.guestEvents : buffer.events;
+    const token = `${buffer.instance}:${streamGeneration}:${latest}`;
+
+    if (player && !buffer.guests.has(id)) return {cursor: token, events: [], gap: Boolean(cursor)};
+
+    const [instance, generation, raw, extra] = typeof cursor === 'string' ? cursor.split(':') : [];
+    const seen = Number(raw);
+    const currentStream = instance === buffer.instance && generation === streamGeneration && extra === undefined &&
+      /^\d+$/.test(raw ?? '') && Number.isSafeInteger(seen) && seen <= latest;
+    const after = currentStream ? seen : 0;
+    const first = feed[0]?.sequence ?? latest + 1;
+    const events = feed.filter(event => event.sequence > after).map(({guestSteps, ...event}) =>
+      player && event.kind === 'movement' ? {...event, steps: guestSteps} : event);
+    return {cursor: token, events, gap: Boolean(cursor) && (!currentStream || after < first - 1)};
+  }
+
+  function appendAuthorFeed(feed, entry) {
+    feed.events.push({...entry, sequence: ++feed.sequence});
+    if (feed.events.length > capacity) feed.events.shift();
+  }
+
+  function append(buffer, event, current, privateAuthor) {
+    const entry = {...event, at: current, sequence: ++buffer.sequence};
+    buffer.version++;
+    buffer.events.push(entry);
+    if (buffer.events.length > capacity) buffer.events.shift();
+    // Master-only activity cannot advance another player's feed or evict its history.
+    if (event.visibility !== 'gm') {
+      const guestEntry = {...entry, sequence: ++buffer.guestSequence};
+      buffer.guestEvents.push(guestEntry);
+      if (buffer.guestEvents.length > capacity) buffer.guestEvents.shift();
+      for (const feed of buffer.authorFeeds.values()) appendAuthorFeed(feed, guestEntry);
+    } else if (privateAuthor) {
+      let feed = buffer.authorFeeds.get(privateAuthor);
+      if (!feed) {
+        feed = {sequence: buffer.guestSequence, events: [...buffer.guestEvents]};
+        buffer.authorFeeds.set(privateAuthor, feed);
+      }
+      appendAuthorFeed(feed, entry);
+    }
+    scheduleCleanup();
+    return entry;
+  }
+
+  function scheduleCleanup() {
+    if (periodic && cleanup === undefined) {
+      cleanup = setInterval(sweep, 1000);
+      cleanup?.unref?.();
+    }
+  }
+
+  function accept(room, role, input, author, client) {
+    if ((role !== 'master' && role !== 'player') || !isChatClient(client) || !isChatClient(input?.requestId)) return null;
+    const buffer = bufferFor(room);
+    const current = now();
+    sweepBuffer(buffer, current);
+    const id = client.toLowerCase();
+    const key = `${role}:${id}:${input.requestId.toLowerCase()}`;
+    const receipt = buffer.receipts.get(key);
+    if (receipt) return buffer.events.find(event => event.sequence === receipt.sequence) ?? {sequence: receipt.sequence};
+
+    let payload;
+    const privateAction = input.kind === 'gm-message' || input.kind === 'gm-roll';
+    if (privateAction && role === 'player' && !buffer.guests.has(id)) return null;
+    if ((input.kind === 'message' || input.kind === 'gm-message') && typeof input.text === 'string') {
+      const text = input.text.trim();
+      const visibility = privateAction ? 'gm' : 'public';
+      if (!text || text.length > 1000 || (input.visibility !== undefined && input.visibility !== visibility)) return null;
+      const rolls = parseInlineChatDice(text).map(({start, end, dice}) => ({start, end, ...rollChatDice(dice, random)}));
+      if (privateAction && !rolls.length) return null;
+      payload = {kind: 'message', text, ...(rolls.length && {rolls}), ...(privateAction && {visibility})};
+    } else if (input.kind === 'roll' || input.kind === 'gm-roll') {
+      const visibility = input.kind === 'gm-roll' ? 'gm' : 'public';
+      const dice = parseChatDice(input.formula);
+      if (!dice || (input.visibility !== undefined && input.visibility !== visibility)) return null;
+      const result = rollChatDice(dice, random);
+      const [group] = dice.groups;
+      const legacy = dice.groups.length === 1 && group.sign === 1 && !group.keep
+        ? {count: group.count, sides: group.sides, faces: result.groups[0].faces, modifier: dice.modifier}
+        : undefined;
+      payload = {kind: 'roll', visibility, ...result, ...legacy};
+    } else return null;
+
+    const event = append(buffer, {...payload, role, ...(author && {author: {...author}})}, current,
+      privateAction && role === 'player' ? id : undefined);
+    buffer.receipts.set(key, {at: current, sequence: event.sequence});
+    return event;
+  }
+
+  function movement(room, steps, guestSteps = []) {
+    const buffer = bufferFor(room);
+    const current = now();
+    sweepBuffer(buffer, current);
+    return append(buffer, {kind: 'movement', role: 'system', steps, guestSteps}, current);
+  }
+
+  function clear(room) {
+    buffers.delete(room);
+    sweep();
+  }
+
+  function version(room) {
+    return buffers.get(room)?.version;
+  }
+
+  function snapshot(room) {
+    const buffer = buffers.get(room);
+    if (!buffer) return undefined;
+    sweepBuffer(buffer, now());
+    return structuredClone(buffer);
+  }
+
+  function restore(room, backup) {
+    if (!backup) return;
+    const previous = buffers.get(room);
+    if (previous?.generation === backup.generation && previous.version >= backup.version) return;
+    const buffer = structuredClone(backup);
+    buffer.authorFeeds ??= new Map();
+    sweepBuffer(buffer, now());
+    buffers.set(room, buffer);
+    if (buffer.events.length || buffer.guestEvents.length || buffer.receipts.size || buffer.authorFeeds.size) scheduleCleanup();
+  }
+
+  function dispose() {
+    buffers.clear();
+    clearInterval(cleanup);
+    cleanup = undefined;
+  }
+
+  return {view, accept, profile, movement, version, snapshot, restore, clear, dispose};
+}

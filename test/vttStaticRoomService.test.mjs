@@ -33,12 +33,14 @@ function memoryRoomStore() {
 function service(store) {
   const authority = createLocalVttRoomService({store, poiPaths,
     makePlayerUrl: async path => 'https://test.example/vtt-play.html#room=' + path.slice(6)});
-  return (path, {method = 'GET', key, invite, body, after, heroToken} = {}) => authority.request(new Request('https://test.example' + path, {
+  const request = (path, {method = 'GET', key, invite, body, after, heroToken, chatClient} = {}) => authority.request(new Request('https://test.example' + path, {
     method,
     body: body === undefined ? undefined : JSON.stringify(body),
     headers: {...(key && {authorization:'Bearer ' + key}), ...(invite && {'x-preview-room':invite}),
-      ...(after !== undefined && {'x-vtt-travel-after':String(after)}), ...(heroToken && {'x-vtt-hero-access':heroToken})}
+      ...(after !== undefined && {'x-vtt-travel-after':String(after)}), ...(heroToken && {'x-vtt-hero-access':heroToken}),
+      ...(chatClient && {'x-vtt-chat-client':chatClient})}
   }));
+  return Object.assign(request, {clearChat:authority.clearChat});
 }
 
 async function openRoom(request, body = openInput) {
@@ -110,6 +112,75 @@ test('local VTT imports a valid legacy master backup and keeps the existing room
   assert.equal((await request('/open?backup=1', {key})).status, 200);
   assert.equal((await request('/state', {invite:legacy.playerPath})).status, 404);
   assert.deepEqual((await (await request('/open?document=1', {key})).json()).snapshot.position, position);
+});
+
+test('local VTT records confirmed travel once, projects visible geography, and clears the transient feed', async () => {
+  const request = service(memoryRoomStore());
+  const {key} = await openRoom(request, {...openInput, routes:[
+    {kind:'road', width:2, points:[[0, 0], [24.249, 42]], visibilityKey:'road:1:0,0_0,1'},
+    {kind:'river', width:2, points:[[0, 28], [24.249, 14]], visibilityKey:'river:1:0,28_24d249,14'}
+  ]});
+  const master = {key, chatClient:crypto.randomUUID()};
+  const invite = (await (await request('/state', master)).json()).playerPath;
+  const player = {invite, chatClient:crypto.randomUUID()};
+  const chat = async (side, cursor) =>
+    (await request('/state?view=chat' + (cursor ? '&after=' + encodeURIComponent(cursor) : ''), side)).json();
+  const act = (side, body) => request('/state', {...side, method:'POST', body});
+  const masterStart = await chat(master);
+  const playerStart = await chat(player);
+  const status = await act(master, {kind:'set-object-visibility', revision:0, visibility:'hide', targets:['river:1:0,28_24d249,14']});
+  assert.equal(status.status, 200);
+  const proposed = await act(player, {kind:'propose-route', revision:1, route:[2], chatClient:player.chatClient});
+  assert.equal(proposed.status, 200);
+  assert.equal((await chat(master, masterStart.cursor)).proposalAuthor.number, 1);
+  const confirm = {kind:'confirm', revision:2};
+  const confirmations = await Promise.all([act(master, confirm), act(master, confirm)]);
+  assert.deepEqual(confirmations.map(response => response.status).sort(), [200, 409]);
+  const masterFeed = await chat(master, masterStart.cursor);
+  assert.deepEqual(masterFeed.events.map(event => event.steps), [[{
+    from:{q:0,r:1}, to:{q:0,r:0}, direction:2, road:'road', river:true, crossing:'bridge'
+  }]]);
+  const guestFeed = await chat(player, playerStart.cursor);
+  assert.deepEqual(guestFeed.events.map(event => event.steps), [[{
+    from:{q:0,r:1}, to:{q:0,r:0}, direction:2, road:'road'
+  }]]);
+  const newPlayer = {...player, chatClient:crypto.randomUUID()};
+  const initialFeed = await chat(newPlayer);
+  assert.equal(initialFeed.gap, false);
+  assert.equal(initialFeed.profile.number, 2);
+  assert.deepEqual(initialFeed.events, guestFeed.events);
+  assert.deepEqual((await chat(newPlayer, initialFeed.cursor)).events, []);
+  assert.equal((await request('/state?view=chat', {invite:'/play/' + 'X'.repeat(22), chatClient:player.chatClient})).status, 404);
+  assert.equal((await chat(master, masterFeed.cursor)).events.length, 0);
+  request.clearChat(key);
+  assert.deepEqual((await chat(master, masterStart.cursor)).events, []);
+});
+
+test('local VTT returns a tray roll result to its requester and keeps its private feed restricted', async () => {
+  const request = service(memoryRoomStore());
+  const {key} = await openRoom(request);
+  const master = {key, chatClient:crypto.randomUUID()};
+  const invite = (await (await request('/state', master)).json()).playerPath;
+  const sender = {invite, chatClient:crypto.randomUUID()};
+  const other = {invite, chatClient:crypto.randomUUID()};
+  const chatPath = '/state?view=chat';
+  const action = {kind:'gm-roll', formula:'1d17', requestId:crypto.randomUUID()};
+  const send = async () => (await request(chatPath, {...sender, method:'POST', body:action})).json();
+  const result = await send();
+  assert.equal(result.ok, true);
+  assert.equal(result.roll.formula, '1d17');
+  assert.ok(result.roll.total >= 1 && result.roll.total <= 17);
+  assert.deepEqual(await send(), result);
+
+  const feed = async side => (await request(chatPath, side)).json();
+  for (const recipient of [master, sender]) {
+    const {events} = await feed(recipient);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].total, result.roll.total);
+  }
+  assert.deepEqual((await feed(other)).events, []);
+  assert.deepEqual(await (await request(chatPath, {...sender, method:'POST',
+    body:{kind:'message', text:'Обычное сообщение', requestId:crypto.randomUUID()}})).json(), {ok:true});
 });
 
 test('shared-link players create and share one private sheet with recoverable access', async () => {
