@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {chatColors, chatReceiptRetentionMs, createChatRelay} from '../scripts/vtt-static/chat-relay.mjs';
+import {chatColors, chatRetentionMs, createChatRelay} from '../scripts/vtt-static/chat-relay.mjs';
 import {parseChatDice, rollChatDice} from '../src/vttDice.ts';
 
 const room = 'first-room';
@@ -106,22 +106,34 @@ test('only the last 100 events can replay while an evicted duplicate keeps its a
   assert.deepEqual(relay.view(room, view.cursor).events, []);
 });
 
-test('the idle timer expires request receipts but retains events for players who join later', t => {
+test('the idle timer expires events and receipts at the history deadline', t => {
   t.mock.timers.enable({apis: ['setInterval']});
   let time = 0;
   const relay = createChatRelay({now: () => time});
   t.after(() => relay.dispose());
-  const before = relay.view(room).cursor;
-  const input = message('Still available in this session');
-  relay.accept(room, 'master', input, {role: 'master'}, master);
-  time = chatReceiptRetentionMs;
-  t.mock.timers.tick(chatReceiptRetentionMs);
-  // Move the injected clock back so request-time expiry alone could not remove the receipt.
-  time = 0;
-  assert.equal(relay.snapshot(room).receipts.size, 0);
-  assert.equal(relay.view(room, before).gap, false);
   relay.profile(room, 'player', firstGuest);
-  assert.deepEqual(relay.view(room, undefined, 'player', firstGuest).events.map(event => event.text), [input.text]);
+  const before = relay.view(room, undefined, 'player', firstGuest).cursor;
+  const input = message('Available before expiry');
+  relay.accept(room, 'master', input, {role: 'master'}, master);
+  relay.movement(room, [{from: {q: 0, r: 0}, to: {q: 1, r: 0}}]);
+  time = chatRetentionMs - 1;
+  relay.profile(room, 'player', secondGuest);
+  assert.deepEqual(relay.view(room, undefined, 'player', secondGuest).events.map(event => event.kind), ['message', 'movement']);
+  time = chatRetentionMs;
+  t.mock.timers.tick(chatRetentionMs);
+  // Move the clock back to prove the idle timer has already pruned the buffers.
+  time = 0;
+  const snapshot = relay.snapshot(room);
+  assert.equal(snapshot.receipts.size, 0);
+  assert.deepEqual(snapshot.events, []);
+  assert.deepEqual(snapshot.guestEvents, []);
+  const returningGuest = relay.view(room, before, 'player', firstGuest);
+  assert.equal(returningGuest.gap, true);
+  assert.deepEqual(returningGuest.events, []);
+  const lateGuest = crypto.randomUUID();
+  relay.profile(room, 'player', lateGuest);
+  assert.deepEqual(relay.view(room, undefined, 'player', lateGuest).events, []);
+  assert.equal(relay.view(room, undefined, 'player', lateGuest).gap, false);
 });
 
 test('only guest profiles persist across host sessions when storage is available', () => {
@@ -165,8 +177,9 @@ test('master tab handover keeps the guest cursor and recent receipts in memory',
   successor.profile(room, 'player', secondGuest);
   assert.deepEqual(successor.view(room, undefined, 'player', secondGuest).events.map(event => event.text), [input.text]);
 
-  time = chatReceiptRetentionMs;
-  assert.deepEqual(successor.view(room, initial, 'player', firstGuest).events.map(event => event.text), [input.text]);
+  time = chatRetentionMs;
+  assert.deepEqual(successor.view(room, initial, 'player', firstGuest).events, []);
+  assert.equal(successor.view(room, initial, 'player', firstGuest).gap, true);
   successor.clear(room);
   successor.profile(room, 'player', firstGuest);
   const next = message('New session');

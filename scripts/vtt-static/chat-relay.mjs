@@ -3,7 +3,7 @@ import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const capacity = 100;
 
-export const chatReceiptRetentionMs = 120_000;
+export const chatRetentionMs = 120_000;
 export const chatColors = ['#9fcbff', '#ffd080', '#9be1bd', '#f2a9ce', '#d3c0ff', '#ffae96'];
 export const isChatClient = value => typeof value === 'string' && uuid.test(value);
 
@@ -48,8 +48,10 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     return buffer;
   }
 
-  function sweepReceipts(buffer, current) {
-    const cutoff = current - chatReceiptRetentionMs;
+  function sweepBuffer(buffer, current) {
+    const cutoff = current - chatRetentionMs;
+    buffer.events = buffer.events.filter(event => event.at > cutoff);
+    buffer.guestEvents = buffer.guestEvents.filter(event => event.at > cutoff);
     for (const [key, receipt] of buffer.receipts) {
       if (receipt.at > cutoff) break;
       buffer.receipts.delete(key);
@@ -60,8 +62,8 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const current = now();
     let pending = false;
     for (const buffer of buffers.values()) {
-      sweepReceipts(buffer, current);
-      pending ||= buffer.receipts.size > 0;
+      sweepBuffer(buffer, current);
+      pending ||= buffer.events.length > 0 || buffer.guestEvents.length > 0 || buffer.receipts.size > 0;
     }
     if (!pending) {
       clearInterval(cleanup);
@@ -97,6 +99,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
 
   function view(room, cursor, role = 'master', client) {
     const buffer = bufferFor(room);
+    sweepBuffer(buffer, now());
     const player = role === 'player';
     const latest = player ? buffer.guestSequence : buffer.sequence;
     const streamGeneration = player ? `${buffer.generation}-player` : buffer.generation;
@@ -127,6 +130,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
       buffer.guestEvents.push({...entry, sequence: ++buffer.guestSequence});
       if (buffer.guestEvents.length > capacity) buffer.guestEvents.shift();
     }
+    scheduleCleanup();
     return entry;
   }
 
@@ -141,7 +145,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     if ((role !== 'master' && role !== 'player') || !isChatClient(client) || !isChatClient(input?.requestId)) return null;
     const buffer = bufferFor(room);
     const current = now();
-    sweepReceipts(buffer, current);
+    sweepBuffer(buffer, current);
     const key = `${role}:${client.toLowerCase()}:${input.requestId.toLowerCase()}`;
     const receipt = buffer.receipts.get(key);
     if (receipt) return buffer.events.find(event => event.sequence === receipt.sequence) ?? {sequence: receipt.sequence};
@@ -165,13 +169,14 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
 
     const event = append(buffer, {...payload, role, ...(author && {author: {...author}})}, current);
     buffer.receipts.set(key, {at: current, sequence: event.sequence});
-    scheduleCleanup();
     return event;
   }
 
   function movement(room, steps, guestSteps = []) {
     const buffer = bufferFor(room);
-    return append(buffer, {kind: 'movement', role: 'system', steps, guestSteps}, now());
+    const current = now();
+    sweepBuffer(buffer, current);
+    return append(buffer, {kind: 'movement', role: 'system', steps, guestSteps}, current);
   }
 
   function clear(room) {
@@ -186,7 +191,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
   function snapshot(room) {
     const buffer = buffers.get(room);
     if (!buffer) return undefined;
-    sweepReceipts(buffer, now());
+    sweepBuffer(buffer, now());
     return structuredClone(buffer);
   }
 
@@ -195,9 +200,9 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const previous = buffers.get(room);
     if (previous?.generation === backup.generation && previous.version >= backup.version) return;
     const buffer = structuredClone(backup);
-    sweepReceipts(buffer, now());
+    sweepBuffer(buffer, now());
     buffers.set(room, buffer);
-    if (buffer.receipts.size) scheduleCleanup();
+    if (buffer.events.length || buffer.guestEvents.length || buffer.receipts.size) scheduleCleanup();
   }
 
   function dispose() {
