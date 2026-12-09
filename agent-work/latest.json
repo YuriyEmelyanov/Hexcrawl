@@ -25291,11 +25291,11 @@
     "site_source_sha": "6ef7197f5749d59d147e418f873a54ade9876c19",
     "archive_hash": "sha256:69acee527102357e491c47edfbab29d91fbfc59c179bf55d0ddabf36e4fc4848",
     "all_static_build_files_matched": true,
-    "status": "awaiting_acceptance",
+    "status": "accepted_and_released",
     "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
     "handoff_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
     "independent_review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
-    "release_authorized": false,
+    "release_authorized": true,
     "immutable_stand_artifact_product_sha": "1f2f160bbd0eabe35f93a4bf0b40a1a236c90014",
     "compare_to_stand_build": {
       "all_build_files_byte_identical": true,
@@ -25364,7 +25364,11 @@
           "steps": {}
         }
       }
-    }
+    },
+    "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "release_pr": 540,
+    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-09-PR540-v59-release.json",
+    "release_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
   "latest_dispatch_completed_at": "2026-12-09T12:04:24Z",
@@ -25982,93 +25986,132 @@
   "latest_product_publication": {
     "schema_version": 1,
     "task_id": "HX-BL-079",
-    "role": "programmer",
-    "status": "scoped_publication_verified",
-    "pr": 547,
-    "source_pr": 546,
-    "source_pr_status": "closed_after_release",
-    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/547",
-    "head_sha": "882950b8a8e02f32243f3cf2ae34a0c1f258ee74",
-    "head_tree_sha": "9c7f8f3f7fe03452162c16de0350a45c81db77b1",
-    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
-    "release_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
-    "release_tree_sha": "9c7f8f3f7fe03452162c16de0350a45c81db77b1",
-    "main_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
-    "approval_ref": "agent-work/decisions/owner-2026-12-09-PR546-v58-release.json",
-    "independent_review_ref": "agent-work/results/20261209-reviewer-HX079-PR546-v58-public.json",
-    "previous_private_version": 58,
-    "published": true,
-    "publication_verified": true,
+    "pr": 540,
+    "scope": "F1.4 CHAT-RTC-AC05",
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+    "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+    "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+    "head_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+    "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "release_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+    "main_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "approval_ref": "agent-work/decisions/owner-2026-12-09-PR540-v59-release.json",
+    "independent_review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
+    "private_stand_version": 59,
+    "private_stand_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
     "public_url": "https://app.hexcrawl.ru",
-    "site": {
-      "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
-      "version": 24,
-      "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_ed4fe2657c308191a44b2c30c0541b24",
-      "deployment_id": "appgdep_6b195af1d6c08191beeae5f46ee11111",
-      "source_sha": "388ffe87a588841d6fafb6c5a57083c160c5bc95",
-      "published_at": "2026-12-09T13:43:26.122399+00:00",
-      "status": "succeeded",
-      "url": "https://hexcrawl-vtt-release-1.peppyhull9.chatgpt.site",
-      "archive_sha256": "fa7e427eeb52f06a9c11e9014e12b29499b95c2b37ae634bfac4feda2d969411"
-    },
     "github_pages": {
+      "run_id": 48388201439,
       "status": "deployed",
-      "run_id": 48315032760,
-      "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48315032760",
       "conclusion": "success",
       "domain": "app.hexcrawl.ru",
+      "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48388201439",
+      "attempt": 2,
       "checks": [
         {
           "name": "build",
+          "id": 148612540453,
           "status": "completed",
-          "conclusion": "success",
-          "steps": []
+          "conclusion": "success"
         },
         {
           "name": "deploy",
+          "id": 148625486920,
           "status": "completed",
-          "conclusion": "success",
-          "steps": []
+          "conclusion": "success"
         }
       ],
-      "domain_verification": {
+      "previous_attempt": {
+        "attempt": 1,
+        "job_id": 148604382580,
+        "status": "failure",
+        "failure_step": "Verify generation in the production build",
+        "error": "Timeout 30000 ms waiting for [data-fine-step]:enabled in openRecoveredFine (test/browser/engraved-map.smoke.mjs:237). Node test suite passed 589/589. The unchanged browser test passed in the exact accepted PR CI."
+      }
+    },
+    "domain_verification": {
+      "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "verified": true,
+      "pages": {
         "/": {
           "status": 200,
-          "script": "/assets/editor-BDp-4T3v.js",
-          "expected": "editor-BDp-4T3v.js",
-          "via": {
-            "final_url": "https://app.hexcrawl.ru/?release=f2d1ee5",
-            "github": true,
-            "cache": "MISS",
-            "server": "envoy"
-          },
-          "exact": true,
-          "asset_status": 200,
-          "sha256": "5c78b50229d91bd3f89daa0c64f0fef67857082a62e7d671efb082a2105b099f"
+          "final_url": "https://app.hexcrawl.ru/?release=6c435bfa8c30-1796846936770149639",
+          "github_request": true,
+          "asset": "editor-BM6QxnV0.js",
+          "expected": "editor-BM6QxnV0.js",
+          "match": true
         },
         "/vtt-play.html": {
           "status": 200,
-          "script": "/assets/player-D0yVvj3C.js",
-          "expected": "player-D0yVvj3C.js",
-          "via": {
-            "final_url": "https://app.hexcrawl.ru/vtt-play.html?release=f2d1ee5",
-            "github": true,
-            "cache": "MISS",
-            "server": "envoy"
-          },
-          "exact": true,
-          "asset_status": 200,
-          "sha256": "6c620a9f3de0005d8d0efb4d9f9cbc15696fb87d45a6b5b79bf1b2525db2d827"
+          "final_url": "https://app.hexcrawl.ru/vtt-play.html?release=6c435bfa8c30-1796846936770149639",
+          "github_request": true,
+          "asset": "player-D_5nC4vw.js",
+          "expected": "player-D_5nC4vw.js",
+          "match": true
+        }
+      },
+      "assets": {
+        "editor-BM6QxnV0.js": {
+          "status": 200,
+          "final_url": "https://app.hexcrawl.ru/assets/editor-BM6QxnV0.js?release=6c435bfa8c30-1796846936770149639",
+          "github_request": true,
+          "sha256": "eff602d7c393cc6c38e5d6752d8ebdeba650a12473e0eb8aed82ba9d06266056",
+          "expected_sha256": "eff602d7c393cc6c38e5d6752d8ebdeba650a12473e0eb8aed82ba9d06266056",
+          "match": true
+        },
+        "player-D_5nC4vw.js": {
+          "status": 200,
+          "final_url": "https://app.hexcrawl.ru/assets/player-D_5nC4vw.js?release=6c435bfa8c30-1796846936770149639",
+          "github_request": true,
+          "sha256": "5627b08b28288f6902b6edc094d24e92ac32d3189f8c6f6bc192dbc161713aaf",
+          "expected_sha256": "5627b08b28288f6902b6edc094d24e92ac32d3189f8c6f6bc192dbc161713aaf",
+          "match": true
+        },
+        "chat-relay-Cmyy2ata.js": {
+          "status": 200,
+          "final_url": "https://app.hexcrawl.ru/assets/chat-relay-Cmyy2ata.js?release=6c435bfa8c30-1796846936770149639",
+          "github_request": true,
+          "sha256": "f40f64676545318ec2837a3593054e80b39c536a77069f010b1880dcfb4899e5",
+          "expected_sha256": "f40f64676545318ec2837a3593054e80b39c536a77069f010b1880dcfb4899e5",
+          "match": true
         }
       }
     },
-    "publication_checkpoint_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v58/publication-checkpoint.json",
-    "verified_at": "2026-12-09T14:07:27.313Z",
-    "score_assessment_ref": "agent-work/results/20261209-reviewer-HX079-PR547-v58-score.json",
-    "score_update_status": "completed_for_scoped_release",
-    "open_scope": "CHAT-RTC-AC05 after the last GM tab closes",
-    "remaining_task_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
-    "remaining_pr": 540
+    "verified_at": "2026-12-09T20:09:32.863Z",
+    "role": "programmer",
+    "status": "publication_verified",
+    "published": true,
+    "publication_verified": true,
+    "run_id": "20261209T193359Z-programmer-HX-BL-079-release",
+    "launch_started_at": "2026-12-09T19:33:59Z",
+    "completed_at": "2026-12-09T20:09:32.863Z",
+    "claim_ref": "agent-work/claims/20261209T193359Z-programmer-HX-BL-079-release.json",
+    "automation_health": {
+      "start": {
+        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+        "status": "paused",
+        "enabled": false,
+        "checked_at": "2026-12-09T19:35:33.996Z",
+        "listed": [
+          [
+            "Automation_fa23ada24c3481919a8d3c29ea9712da",
+            "Команда HexCrawl",
+            false
+          ]
+        ]
+      },
+      "end": {
+        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+        "status": "paused",
+        "enabled": false,
+        "checked_at": "2026-12-09T20:09:27.646Z"
+      }
+    },
+    "score_update_status": "pending",
+    "next_role": "reviewer",
+    "next_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v59-reviewer.json",
+    "next_step": "Независимо сверить выкладку и применить подтверждённое свидетельство S04-C03 по модели 1.3-rc8.",
+    "score_assessment_ref": null
   },
   "latest_v58_score_review_ref": "agent-work/results/20261209-reviewer-HX079-PR547-v58-score.json",
   "manual_pr540_resume": {
@@ -26078,7 +26121,7 @@
     "generation": 3695,
     "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
     "expected_pr_head": "bd37ceaf9cedd654bc64271453302a38d32e375a",
-    "status": "awaiting_owner_acceptance_and_release_permission",
+    "status": "accepted_and_released",
     "scope": "F1.4 CHAT-RTC-R04/AC05",
     "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
     "head_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
@@ -26089,7 +26132,24 @@
     "completed_at": "2026-12-09T15:23:18.617Z",
     "slot_released": true,
     "ci_status": "success",
-    "release_authorized": false,
-    "slot_release_commit": "766262d717a4c15bf5ba265899a8e1bd4a25e409"
+    "release_authorized": true,
+    "slot_release_commit": "766262d717a4c15bf5ba265899a8e1bd4a25e409",
+    "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "publication_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json"
+  },
+  "manual_pr540_release": {
+    "run_id": "20261209T193359Z-programmer-HX-BL-079-release",
+    "launch_started_at": "2026-12-09T19:33:59Z",
+    "status": "published_score_pending",
+    "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+    "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "release_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+    "publication_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json",
+    "private_stand_version": 59,
+    "score_update_status": "pending",
+    "score_update_result_ref": null,
+    "next_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v59-reviewer.json",
+    "last_claim_release_ref": "4310058d176b14263dcf47281ffd64da88d34173",
+    "updated_at": "2026-12-09T20:10:10.349Z"
   }
 }
