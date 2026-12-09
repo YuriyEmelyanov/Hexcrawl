@@ -249,11 +249,9 @@ async function changeGuestRoom(guest, invitation) {
   await guest.waitForFunction(marker => document.documentElement.dataset.vttTestDocument !== marker, previousDocument);
 }
 
-async function closeLastMaster(master, guest, loopback) {
-  const reconnecting = loopback.waitForRelay(guest.context());
+async function closeLastMaster(master, guest) {
   await master.close();
-  await guest.clock.fastForward(25000);
-  await reconnecting;
+  // WebRTC can report the closed channel before the guest starts signaling again.
   await guest.clock.fastForward(25000);
   await guestProgress(guest, 'Связь с комнатой потеряна').waitFor();
 }
@@ -556,7 +554,7 @@ try {
     ]);
 
     await setChatOpen(guest, true);
-    await closeLastMaster(master, guest, loopback);
+    await closeLastMaster(master, guest);
     const pending = await queueWhileMasterIsAway(guest);
     const waitingGuest = await (await newContext()).newPage();
     pages.push(waitingGuest);
@@ -605,7 +603,7 @@ try {
     await anotherMaster.close();
     await waitingGuest.close();
     await setChatOpen(guest, true);
-    await closeLastMaster(returningMaster, guest, loopback);
+    await closeLastMaster(returningMaster, guest);
     const abandoned = 'Сообщение из закрытой комнаты';
     await sendChat(guest, abandoned);
     const closedAt = Date.now();
