@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "scope": "F1.4 CHAT-RTC-AC05",
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+  "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+  "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+  "head_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+  "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+  "release_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+  "main_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+  "approval_ref": "agent-work/decisions/owner-2026-12-09-PR540-v59-release.json",
+  "independent_review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
+  "private_stand_version": 59,
+  "private_stand_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
+  "public_url": "https://app.hexcrawl.ru",
+  "github_pages": {
+    "run_id": 48388201439,
+    "status": "deployed",
+    "conclusion": "success",
+    "domain": "app.hexcrawl.ru",
+    "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48388201439",
+    "attempt": 2,
+    "checks": [
+      {
+        "name": "build",
+        "id": 148612540453,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "id": 148625486920,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "previous_attempt": {
+      "attempt": 1,
+      "job_id": 148604382580,
+      "status": "failure",
+      "failure_step": "Verify generation in the production build",
+      "error": "Timeout 30000 ms waiting for [data-fine-step]:enabled in openRecoveredFine (test/browser/engraved-map.smoke.mjs:237). Node test suite passed 589/589. The unchanged browser test passed in the exact accepted PR CI."
+    }
+  },
+  "domain_verification": {
+    "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "verified": true,
+    "pages": {
+      "/": {
+        "status": 200,
+        "final_url": "https://app.hexcrawl.ru/?release=6c435bfa8c30-1796846936770149639",
+        "github_request": true,
+        "asset": "editor-BM6QxnV0.js",
+        "expected": "editor-BM6QxnV0.js",
+        "match": true
+      },
+      "/vtt-play.html": {
+        "status": 200,
+        "final_url": "https://app.hexcrawl.ru/vtt-play.html?release=6c435bfa8c30-1796846936770149639",
+        "github_request": true,
+        "asset": "player-D_5nC4vw.js",
+        "expected": "player-D_5nC4vw.js",
+        "match": true
+      }
+    },
+    "assets": {
+      "editor-BM6QxnV0.js": {
+        "status": 200,
+        "final_url": "https://app.hexcrawl.ru/assets/editor-BM6QxnV0.js?release=6c435bfa8c30-1796846936770149639",
+        "github_request": true,
+        "sha256": "eff602d7c393cc6c38e5d6752d8ebdeba650a12473e0eb8aed82ba9d06266056",
+        "expected_sha256": "eff602d7c393cc6c38e5d6752d8ebdeba650a12473e0eb8aed82ba9d06266056",
+        "match": true
+      },
+      "player-D_5nC4vw.js": {
+        "status": 200,
+        "final_url": "https://app.hexcrawl.ru/assets/player-D_5nC4vw.js?release=6c435bfa8c30-1796846936770149639",
+        "github_request": true,
+        "sha256": "5627b08b28288f6902b6edc094d24e92ac32d3189f8c6f6bc192dbc161713aaf",
+        "expected_sha256": "5627b08b28288f6902b6edc094d24e92ac32d3189f8c6f6bc192dbc161713aaf",
+        "match": true
+      },
+      "chat-relay-Cmyy2ata.js": {
+        "status": 200,
+        "final_url": "https://app.hexcrawl.ru/assets/chat-relay-Cmyy2ata.js?release=6c435bfa8c30-1796846936770149639",
+        "github_request": true,
+        "sha256": "f40f64676545318ec2837a3593054e80b39c536a77069f010b1880dcfb4899e5",
+        "expected_sha256": "f40f64676545318ec2837a3593054e80b39c536a77069f010b1880dcfb4899e5",
+        "match": true
+      }
+    }
+  },
+  "verified_at": "2026-12-09T20:09:32.863Z",
+  "from": "programmer",
+  "to": "reviewer",
+  "publication_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json",
+  "status": "public_release_verified_score_ready",
+  "spec_version": "F1.4",
+  "criterion_id": "S04-C03",
+  "score_model_version": "1.3-rc8",
+  "next_step": "Независимо сверить выкладку и применить подтверждённое свидетельство S04-C03 по модели 1.3-rc8."
+}

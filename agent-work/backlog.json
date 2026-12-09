@@ -7396,7 +7396,7 @@
     {
       "task_id": "HX-BL-079",
       "title": "VTT · Чат с игроками и броски кубов",
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-03-HX079-vtt-chat-dice.json"
@@ -7424,18 +7424,18 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-09T15:23:18.617Z",
+      "updated_at": "2026-12-09T20:09:32.863Z",
       "start_authorized": true,
       "implementation_authorized": true,
-      "release_authorized": false,
-      "publication_authorized": false,
+      "release_authorized": true,
+      "publication_authorized": true,
       "ready_for_development": true,
-      "next_role": null,
-      "next_step": "Владелец проверяет сценарий AC05 на приватном стенде v59 и отдельно разрешает выпуск точной сборки.",
-      "next_handoff_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
+      "next_role": "reviewer",
+      "next_step": "Независимо сверить выкладку и применить подтверждённое свидетельство S04-C03 по модели 1.3-rc8.",
+      "next_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v59-reviewer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261209T144626Z-programmer-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
@@ -7458,9 +7458,9 @@
         "next_step": "При штатном анализе HX-BL-079 перенести CHAT-AC06H–I и CHAT-AC03G в приёмку. Запустить после подтверждения временного транспорта и приватной среды."
       },
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
-      "latest_result_ref": "agent-work/results/20261209T144626Z-programmer-HX-BL-079.json",
+      "latest_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "awaiting_owner_acceptance_and_release_permission",
+      "execution_state": "published_score_pending",
       "pr": 540,
       "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
       "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
@@ -7514,7 +7514,7 @@
         "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
         "previous_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
       },
-      "next_stage_readiness": "awaiting_owner_acceptance_and_release_permission",
+      "next_stage_readiness": "ready_for_post_release_score_review",
       "target_base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
       "legacy_review": {
         "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
@@ -7527,12 +7527,12 @@
       "workflow_run_id": 48332182405,
       "stand_deployed": true,
       "previous_candidate_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
-      "private_stand_status": "awaiting_acceptance",
+      "private_stand_status": "accepted_and_released",
       "private_stand_version": 59,
       "private_stand_head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
       "private_stand_evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
       "private_acceptance_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
-      "owner_acceptance_status": "pending",
+      "owner_acceptance_status": "accepted_via_independent_check",
       "current_scope_spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.4.md",
       "current_scope_spec_version": "F1.4",
       "reviewed_head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
@@ -7553,7 +7553,15 @@
         "score_update_result_ref": "agent-work/results/20261209-reviewer-HX079-PR547-v58-score.json",
         "open_scope": "CHAT-RTC-AC05",
         "published_at": "2026-12-09T14:07:27.313Z"
-      }
+      },
+      "published": true,
+      "release_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "release_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+      "release_result_ref": "agent-work/results/20261209-programmer-HX079-PR540-v59-public.json",
+      "publication_approval_ref": "agent-work/decisions/owner-2026-12-09-PR540-v59-release.json",
+      "publication_verified": true,
+      "public_url": "https://app.hexcrawl.ru",
+      "score_update_status": "pending"
     },
     {
       "task_id": "HX-BL-080",
