@@ -10,7 +10,7 @@
   "independent_local_sha": "109f0a937116070d9d8fc7aea7ab918341a268bf",
   "role": "reviewer",
   "stage": "independent_exact_AC05_private_stand_acceptance",
-  "status": "accepted_for_private_stand",
+  "status": "independent_exact_acceptance_passed",
   "reviewer": "independent reviewer agent",
   "implementation_involvement": false,
   "completed_at": "2026-12-09T15:09:24Z",
@@ -73,7 +73,7 @@
     "superseded": true
   },
   "native_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48332182405",
-  "native_ci_at_review": "in_progress",
+  "native_ci_at_review": "success",
   "release_authorized": false,
   "immutable_stand_artifact_product_sha": "1f2f160bbd0eabe35f93a4bf0b40a1a236c90014",
   "compare_to_stand_build": {
@@ -98,5 +98,55 @@
     "run_id": 48330203515,
     "static_vtt": "The page showed a disconnected GM; the test waited for redundant signaling before it could exercise replay.",
     "change": "The new fixture waits for the user's offline status; runtime files did not change."
+  },
+  "native_ci": {
+    "run_id": 48332182405,
+    "job_id": 148403602586,
+    "conclusion": "success",
+    "checked_out_merge_sha": "281dd1f11f9ccd5c3b8789d1f8379c4176069cbf",
+    "transport": "native_webrtc",
+    "live_clock_replay": {
+      "age_ms": 71069,
+      "author_rows": 1,
+      "gm_rows": 1,
+      "other_rows": 1
+    },
+    "expiry": {
+      "age_ms": 132104,
+      "author_rows": 1,
+      "remote_rows": 0
+    },
+    "reopen_after_all_tabs_closed": {
+      "age_ms": 14892,
+      "author_rows": 1,
+      "remote_rows": 0
+    },
+    "log_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48332182405/job/148403602586",
+    "steps": {
+      "browser": {
+        "id": 148403602586,
+        "conclusion": "success",
+        "steps": {
+          "Verify static VTT with two players": "success",
+          "Verify VTT production build over HTTPS": "success",
+          "Verify VTT room recovery and supported map modes": "success"
+        }
+      },
+      "world-random": {
+        "id": 148403603120,
+        "conclusion": "success",
+        "steps": {}
+      },
+      "check": {
+        "id": 148403603608,
+        "conclusion": "success",
+        "steps": {}
+      },
+      "engraved-map-comparison": {
+        "id": 148403606168,
+        "conclusion": "skipped",
+        "steps": {}
+      }
+    }
   }
 }
