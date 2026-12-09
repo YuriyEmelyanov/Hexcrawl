@@ -249,12 +249,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     if (request.method === 'GET') {
       const after = url.searchParams.get('after');
       if (after && after.length > 128) return answer(400, {error:'Invalid chat cursor'});
+      const version = chat.version(roomKey);
       const profile = chat.profile(roomKey, role, client);
       if (!profile) return answer(409, {error:'Chat profile unavailable'});
       const proposal = proposalAuthors.get(roomKey);
       const proposalAuthor = proposal && room.state.proposal !== null && proposal.revision === room.state.proposalRevision
         ? proposal.profile : undefined;
-      return answer(200, {...chat.view(roomKey, after, role, client), profile, proposalAuthor});
+      const result = chat.view(roomKey, after, role, client);
+      if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
+      return answer(200, {...result, profile, proposalAuthor});
     }
 
     let action;
@@ -270,6 +273,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const accepted = action.kind === 'profile'
       ? role === 'player' && chat.profile(roomKey, role, client, action)
       : chat.accept(roomKey, role, action, profile, client);
+    if (accepted) shareChatSnapshot(roomKey);
     return accepted ? answer(200, {ok:true}) : answer(400, {error:'Invalid chat action'});
   }
 
@@ -283,21 +287,43 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     }
   }
 
+  function shareChatSnapshot(roomKey) {
+    if (!shareChatUpdate || !ownsChat(roomKey)) return;
+    shareChatUpdate(roomKey, {kind:'chat-snapshot', backup:chat.snapshot(roomKey), proposal:proposalAuthors.get(roomKey)});
+  }
+
   function receiveChatUpdate(roomKey, update) {
-    if (!ownsChat(roomKey)) return;
-    if (update?.kind === 'movement' && Array.isArray(update.steps?.master) && Array.isArray(update.steps.guest)) {
-      chat.movement(roomKey, update.steps.master, update.steps.guest);
+    if (!update) return;
+    if (update.kind === 'chat-snapshot') {
+      if (ownsChat(roomKey)) return;
+      chat.restore(roomKey, update.backup);
+      if (update.proposal) proposalAuthors.set(roomKey, update.proposal);
+      else proposalAuthors.delete(roomKey);
+      return;
     }
-    if (update?.kind === 'proposal' && Number.isSafeInteger(update.revision) &&
+    if (!ownsChat(roomKey)) return;
+    if (update.kind === 'chat-snapshot-request') {
+      shareChatSnapshot(roomKey);
+    }
+    if (update.kind === 'movement' && Array.isArray(update.steps?.master) && Array.isArray(update.steps.guest)) {
+      chat.movement(roomKey, update.steps.master, update.steps.guest);
+      shareChatSnapshot(roomKey);
+    }
+    if (update.kind === 'proposal' && Number.isSafeInteger(update.revision) &&
       update.revision > (proposalAuthors.get(roomKey)?.revision ?? -1)) {
       proposalAuthors.set(roomKey, {revision:update.revision, profile:chat.profile(roomKey, 'master')});
+      shareChatSnapshot(roomKey);
     }
   }
 
   function recordChatAction(room, next, action, master) {
     const roomKey = room.masterKey;
     const local = ownsChat(roomKey);
-    if (local) recordProposal(roomKey, next, action, master);
+    if (local) {
+      const previous = proposalAuthors.get(roomKey);
+      recordProposal(roomKey, next, action, master);
+      if (action.kind !== 'confirm' && previous !== proposalAuthors.get(roomKey)) shareChatSnapshot(roomKey);
+    }
     else if (master && (action.kind === 'propose' || action.kind === 'propose-route')) {
       shareChatUpdate?.(roomKey, {kind:'proposal', revision:next.state.proposalRevision});
     }

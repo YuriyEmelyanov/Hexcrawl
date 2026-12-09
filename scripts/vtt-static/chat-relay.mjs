@@ -57,7 +57,7 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = cry
   function bufferFor(room) {
     let buffer = buffers.get(room);
     if (!buffer) {
-      buffer = {generation: crypto.randomUUID(), sequence: 0, events: [], guests: loadProfiles(room),
+      buffer = {instance: epoch, generation: crypto.randomUUID(), version: 0, sequence: 0, events: [], guests: loadProfiles(room),
         joinedAt: new Map(), receipts: new Map()};
       buffers.set(room, buffer);
     }
@@ -92,7 +92,8 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = cry
     if (update !== undefined && (!update || typeof update.name !== 'string' ||
         update.name.trim().length > 32 || !chatColors.includes(update.color))) return null;
 
-    const guests = bufferFor(room).guests;
+    const buffer = bufferFor(room);
+    const guests = buffer.guests;
     const id = client.toLowerCase();
     let player = guests.get(id);
     if (!player) {
@@ -100,11 +101,13 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = cry
       const number = guests.size + 1;
       player = {role, number, name: '', color: chatColors[(number - 1) % chatColors.length]};
       guests.set(id, player);
+      buffer.version++;
       if (update === undefined) persistProfiles(room, guests);
     }
     if (update === undefined) return player;
     const next = {...player, name: update.name.trim(), color: update.color};
     guests.set(id, next);
+    buffer.version++;
     persistProfiles(room, guests);
     return next;
   }
@@ -113,20 +116,21 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = cry
     const buffer = bufferFor(room);
     sweepBuffer(buffer, now());
     const latest = buffer.sequence;
-    const token = `${epoch}:${buffer.generation}:${latest}`;
+    const token = `${buffer.instance}:${buffer.generation}:${latest}`;
 
     // An invite permits live participation. It does not grant retrospective access to the feed.
     const id = role === 'player' && isChatClient(client) ? client.toLowerCase() : undefined;
     if (role === 'player' && !buffer.guests.has(id)) return {cursor: token, events: [], gap: Boolean(cursor)};
     if (id && !buffer.joinedAt.has(id)) {
       buffer.joinedAt.set(id, latest);
+      buffer.version++;
       return {cursor: token, events: [], gap: Boolean(cursor)};
     }
     if (!cursor) return {cursor: token, events: [], gap: false};
 
     const [instance, generation, raw, extra] = typeof cursor === 'string' ? cursor.split(':') : [];
     const seen = Number(raw);
-    if (instance !== epoch || generation !== buffer.generation || extra !== undefined ||
+    if (instance !== buffer.instance || generation !== buffer.generation || extra !== undefined ||
         !/^\d+$/.test(raw ?? '') || !Number.isSafeInteger(seen) || seen > latest) {
       return {cursor: token, events: [], gap: true};
     }
@@ -139,13 +143,18 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = cry
 
   function append(buffer, event, current) {
     const entry = {...event, at: current, sequence: ++buffer.sequence};
+    buffer.version++;
     buffer.events.push(entry);
     if (buffer.events.length > capacity) buffer.events.shift();
+    scheduleCleanup();
+    return entry;
+  }
+
+  function scheduleCleanup() {
     if (periodic && cleanup === undefined) {
       cleanup = setInterval(sweep, 1000);
       cleanup?.unref?.();
     }
-    return entry;
   }
 
   function accept(room, role, input, author, client) {
@@ -188,11 +197,32 @@ export function createChatRelay({now = Date.now, random = randomInt, epoch = cry
     sweep();
   }
 
+  function version(room) {
+    return buffers.get(room)?.version;
+  }
+
+  function snapshot(room) {
+    const buffer = buffers.get(room);
+    if (!buffer) return undefined;
+    sweepBuffer(buffer, now());
+    return structuredClone(buffer);
+  }
+
+  function restore(room, backup) {
+    if (!backup) return;
+    const previous = buffers.get(room);
+    if (previous?.generation === backup.generation && previous.version >= backup.version) return;
+    const buffer = structuredClone(backup);
+    sweepBuffer(buffer, now());
+    buffers.set(room, buffer);
+    if (buffer.events.length || buffer.receipts.size) scheduleCleanup();
+  }
+
   function dispose() {
     buffers.clear();
     clearInterval(cleanup);
     cleanup = undefined;
   }
 
-  return {view, accept, profile, movement, clear, dispose};
+  return {view, accept, profile, movement, version, snapshot, restore, clear, dispose};
 }

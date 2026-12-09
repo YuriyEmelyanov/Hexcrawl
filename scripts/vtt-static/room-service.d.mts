@@ -9,7 +9,11 @@ type RoomSnapshot = {
 
 type RoomHeader = RoomSnapshot & {writeId: string};
 type StoredRoom = RoomHeader & {snapshot: RoomSnapshot};
-type ChatUpdate = {kind: 'movement'; steps: {master: unknown[]; guest: unknown[]}} | {kind: 'proposal'; revision: number};
+export type ChatUpdate =
+  | {kind: 'movement'; steps: {master: unknown[]; guest: unknown[]}}
+  | {kind: 'proposal'; revision: number}
+  | {kind: 'chat-snapshot-request'}
+  | {kind: 'chat-snapshot'; backup?: object; proposal?: object};
 type RoomStore = {
   header(masterKey: string): Promise<RoomHeader | null>;
   master(masterKey: string): Promise<StoredRoom | null>;

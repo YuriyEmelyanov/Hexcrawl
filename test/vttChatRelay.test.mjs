@@ -103,3 +103,30 @@ test('only guest profiles persist across host sessions when storage is available
   assert.equal(view.gap, true);
   assert.deepEqual(view.events, []);
 });
+
+test('master tab handover keeps the guest cursor and recent receipts in memory', () => {
+  let time = 0;
+  const options = {now: () => time, periodic: false};
+  const original = createChatRelay(options);
+  const successor = createChatRelay(options);
+  const author = {role: 'master'};
+  original.profile(room, 'player', firstGuest);
+  const initial = original.view(room, undefined, 'player', firstGuest).cursor;
+  const input = message('Missed during reconnect');
+  const accepted = original.accept(room, 'master', input, author, master);
+  successor.restore(room, original.snapshot(room));
+  original.clear(room);
+
+  const replay = successor.view(room, initial, 'player', firstGuest);
+  assert.equal(replay.gap, false);
+  assert.deepEqual(replay.events, [accepted]);
+  assert.deepEqual(successor.accept(room, 'master', input, author, master), accepted);
+  assert.deepEqual(successor.view(room, replay.cursor, 'player', firstGuest).events, []);
+  successor.profile(room, 'player', secondGuest);
+  assert.deepEqual(successor.view(room, initial, 'player', secondGuest).events, []);
+
+  time = chatRetentionMs;
+  const expired = successor.view(room, initial, 'player', firstGuest);
+  assert.equal(expired.gap, true);
+  assert.deepEqual(expired.events, []);
+});

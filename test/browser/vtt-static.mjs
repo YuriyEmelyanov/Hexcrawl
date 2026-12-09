@@ -182,7 +182,8 @@ try {
     return context;
   };
   const [masterContext, guestContext, otherContext] = await Promise.all([newContext(), newContext(), newContext()]);
-  const [master, initialGuest, other] = await Promise.all([masterContext.newPage(), guestContext.newPage(), otherContext.newPage()]);
+  const [initialMaster, initialGuest, other] = await Promise.all([masterContext.newPage(), guestContext.newPage(), otherContext.newPage()]);
+  let master = initialMaster;
   let guest = initialGuest;
   pages = [master, guest, other];
   await other.setViewportSize({width:390, height:844});
@@ -240,25 +241,60 @@ try {
   assert.equal(await playerLink(secondMaster).getAttribute('href'), invitation);
   await clickVttNeighbor(secondMaster, 2);
   await setChatOpen(master, true);
+  await setChatOpen(secondMaster, true);
+  const secondTabMessage = 'Сообщение из второй вкладки мастера';
+  await sendChat(secondMaster, secondTabMessage);
+  await chat(secondMaster).locator('[data-roll] input[name=formula]').fill('2dF-1');
+  await chat(secondMaster).locator('[data-roll] button[type=submit], [data-roll] button:not([type])').click();
+  const rolls = [];
+  for (const page of [master, secondMaster, guest, other]) {
+    await setChatOpen(page, true);
+    await chatRow(page, secondTabMessage).waitFor();
+    assert.equal(await chatRow(page, secondTabMessage).count(), 1);
+    const row = chatRow(page, /2dF-1/);
+    await row.waitFor();
+    assert.equal(await row.count(), 1);
+    const result = (await row.textContent()).match(/2dF-1:\s*.+/u);
+    assert.ok(result);
+    rolls.push(result[0]);
+  }
+  assert.equal(new Set(rolls).size, 1, 'all tabs see the same roll from the second master tab');
   const proposalAuthor = chat(master).locator('[data-chat-proposal-author]');
   await proposalAuthor.filter({hasText:/Ведущий|GM/}).waitFor();
   await secondMaster.getByRole('button', {name:/Отменить ход|Cancel move/}).click();
   await proposalAuthor.waitFor({state:'hidden'});
 
+  await Promise.all([guest, other].map(page => setChatOpen(page, false)));
   await clickVttNeighbor(guest, 2);
   const firstMove = /\(0, 1\) → \(0, 0\)/;
   await proposalAuthor.filter({hasText:playerChatName}).waitFor();
+  await chat(secondMaster).locator('[data-chat-proposal-author]').filter({hasText:playerChatName}).waitFor();
   assert.equal(await chatRow(master, firstMove).count(), 0, 'a movement proposal is not a confirmed move');
-  await setChatOpen(master, false);
+  await Promise.all([master, secondMaster].map(page => setChatOpen(page, false)));
   await secondMaster.getByRole('button', {name:/Подтвердить ход|Confirm move/}).click();
   await Promise.all([master, secondMaster, guest, other].map(page => waitPosition(page, '0,0')));
-  for (const page of [master, guest, other]) {
+  for (const page of [master, secondMaster, guest, other]) {
     await setChatOpen(page, true);
     await chatRow(page, firstMove).waitFor();
     assert.equal(await chatRow(page, firstMove).count(), 1);
     await setChatOpen(page, false);
   }
-  await secondMaster.close();
+  const missedDuringHandover = 'Сообщение до смены вкладки мастера';
+  await guest.close();
+  await setChatOpen(master, true);
+  await sendChat(master, missedDuringHandover);
+  await setChatOpen(other, true);
+  await chatRow(other, missedDuringHandover).waitFor();
+  await master.close();
+  master = secondMaster;
+  guest = await guestContext.newPage();
+  pages.push(guest);
+  await guest.goto(invitation);
+  await waitPosition(guest, '0,0');
+  await setChatOpen(guest, true);
+  await chatRow(guest, missedDuringHandover).waitFor();
+  assert.equal(await chatRow(guest, missedDuringHandover).count(), 1);
+  await setChatOpen(guest, false);
 
   await master.reload();
   await clickVttEntry(master, vttEntry(master));
