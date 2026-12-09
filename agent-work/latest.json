@@ -23602,44 +23602,38 @@
   },
   "last_dispatch_sequence": [
     {
-      "task_id": "HX-BL-065",
+      "role": "reviewer",
+      "task_id": "HX-BL-079",
+      "stage": "independent_acceptance_webrtc_transport",
+      "status": "changes_requested",
+      "run_id": "20261209T065832Z-reviewer-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T065832Z-reviewer-HX-BL-079.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
+      "released_at": "2026-12-09T07:07:25Z",
+      "start_remaining_ms": 3414288
+    },
+    {
       "role": "business_analyst",
-      "result_ref": "agent-work/results/20261204T140645Z-analyst-HX065-delta.json"
+      "task_id": "HX-BL-079",
+      "stage": "webrtc_chat_session_lifecycle_specification",
+      "status": "scoped_specification_ready",
+      "run_id": "20261209T070751Z-business_analyst-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T070751Z-business_analyst-HX-BL-079.json",
+      "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
+      "released_at": "2026-12-09T07:09:24Z",
+      "start_remaining_ms": 2855288
     },
     {
-      "task_id": "HX-BL-068",
-      "role": "business_analyst",
-      "result_ref": "agent-work/results/20261204T140805Z-analyst-HX068-F3.json"
-    },
-    {
-      "task_id": "HX-BL-068",
       "role": "programmer",
-      "result_ref": "agent-work/results/20261204T140925Z-programmer-HX068-F3-ui.json"
-    },
-    {
-      "task_id": "HX-BL-075",
-      "role": "business_analyst",
-      "result_ref": "agent-work/results/20261204T141908Z-analyst-HX075-names-F1.json"
-    },
-    {
-      "task_id": "HX-BL-068",
-      "role": "programmer",
-      "result_ref": "agent-work/results/20261204T142041Z-programmer-HX068-browser-recheck.json"
-    },
-    {
-      "task_id": "HX-BL-075",
-      "role": "programmer",
-      "result_ref": "agent-work/results/20261204T142638Z-programmer-HX075-names-F1.json"
-    },
-    {
-      "task_id": "HX-BL-082",
-      "role": "business_analyst",
-      "result_ref": "agent-work/results/20261204T143123Z-analyst-HX082-date-F1.json"
-    },
-    {
-      "task_id": "HX-BL-082",
-      "role": "programmer",
-      "result_ref": "agent-work/results/20261204T143329Z-programmer-HX082-start-integration.json"
+      "task_id": "HX-BL-079",
+      "stage": "fix_same_room_master_tabs_and_reconnect",
+      "status": "fixes_implemented_ci_blocked",
+      "run_id": "20261209T070950Z-programmer-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T070950Z-programmer-HX-BL-079/verification.json",
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+      "released_at": "2026-12-09T07:48:42Z",
+      "start_remaining_ms": 2736288
     }
   ],
   "publication_approval_ref": "agent-work/decisions/owner-2026-12-02-HX078-approve-PR524-main-production.json",
@@ -24923,23 +24917,24 @@
     "result_ref": "agent-work/results/20261205T153907Z-reviewer-HX-BL-084.json"
   },
   "last_run_time_gate": {
-    "task_id": "HX-BL-066",
-    "role": "business_analyst",
-    "stage": "analyst_reserve",
-    "required_ms_strictly_greater_than": 1200000,
-    "remaining_ms": 1159000,
-    "step": "Следующий резерв при прежних условиях — дополнение HX-BL-066. При новом согласовании брать готовый штатный этап первым.",
+    "task_id": "HX-BL-079",
+    "role": "reviewer",
+    "stage": "independent_exact_scoped_f13_review",
+    "remaining_ms": 372288,
+    "threshold_ms": 1200000,
+    "checked_at": "2026-12-09T07:49:14Z",
     "reason": "time_gate",
-    "checked_at": "2026-12-06T14:38:36Z",
-    "launch_started_at": "2026-12-06T13:57:55Z",
-    "result_ref": "agent-work/results/20261206T135755Z-dispatch.json"
+    "next_handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json",
+    "launch_started_at": "2026-12-09T06:55:26.288510Z",
+    "result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
+    "required_ms_strictly_greater_than": 1200000
   },
   "latest_completed_run_automation_end": {
-    "checked_at": "2026-12-09T07:44:15Z",
-    "status": "checked",
+    "checked_at": "2026-12-09T07:49:42Z",
     "is_enabled": true,
+    "updated_at": "2026-12-09T07:46:45.850140+00:00",
     "schedule_status": "active",
-    "updated_at": "2026-12-09T06:42:45.038053+00:00"
+    "error": null
   },
   "latest_reconciled_publications": {
     "532": {
@@ -25087,81 +25082,40 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
+    "result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
+    "started_at": "2026-12-09T06:55:26.288510Z",
+    "completed_at": "2026-12-09T07:50:24Z",
     "next": {
-      "task_id": "HX-BL-090",
-      "pr": 544,
-      "role": "programmer",
-      "step": "Исправить и повторно проверить PR №544 по TIME-R01/TIME-AC02. В новой комнате без заданных часов переключатель показа не должен создавать полдень или случайное время. Минутные эффекты должны стать доступны после ручной установки часов. Повторить сценарий ранее скрытых часов.",
-      "handoff_ref": "agent-work/handoffs/20261206T203320Z-reviewer-HX-BL-090-programmer.json",
-      "threshold_checked_at": "2026-12-06T20:36:38Z",
-      "min_remaining_seconds_exclusive": 1800,
-      "observed_remaining_seconds": 1688
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "pr": 540,
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+      "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
     },
-    "pr_checks": [
-      {
-        "pr": 544,
-        "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
-        "run_id": 47696721933,
-        "jobs": [
-          {
-            "name": "browser",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "check",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "world-random",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "engraved-map-comparison",
-            "status": "completed",
-            "conclusion": "skipped"
-          }
-        ]
+    "automation_health": {
+      "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "start": {
+        "status": "checked",
+        "checked_after_utc": "2026-12-09T06:55:45Z",
+        "checked_before_utc": "2026-12-09T06:57:38Z",
+        "is_enabled": true,
+        "updated_at": "2026-12-09T06:42:45.038053+00:00",
+        "schedule_status": "active"
       },
-      {
-        "pr": 540,
-        "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
-        "run_id": 47691465939,
-        "jobs": [
-          {
-            "name": "check",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "browser",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "world-random",
-            "status": "completed",
-            "conclusion": "success"
-          },
-          {
-            "name": "engraved-map-comparison",
-            "status": "completed",
-            "conclusion": "skipped"
-          }
-        ]
-      }
-    ],
-    "stage_count": 4,
-    "supplementary_evidence": [
-      "agent-work/evidence/HX-BL-090/20261206T203320Z-reviewer-HX-BL-090/supplementary-minute-input.json"
-    ]
+      "end": {
+        "checked_at": "2026-12-09T07:49:42Z",
+        "is_enabled": true,
+        "updated_at": "2026-12-09T07:46:45.850140+00:00",
+        "schedule_status": "active",
+        "error": null
+      },
+      "restoration_performed": false,
+      "pause_performed": false
+    }
   },
-  "last_dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
-  "last_dispatch_started_at": "2026-12-06T20:04:46Z",
-  "last_dispatch_completed_at": "2026-12-06T20:37:01Z",
+  "last_dispatch_result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
+  "last_dispatch_started_at": "2026-12-09T06:55:26.288510Z",
+  "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "waiting_on_required_ci_and_owner_after_available_reserves",
   "dispatch_next": {
     "task_id": "HX-BL-085",
@@ -25864,5 +25818,53 @@
     "result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
     "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T070950Z-programmer-HX-BL-079/verification.json",
     "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
+  },
+  "latest_completed_dispatch": {
+    "result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
+    "started_at": "2026-12-09T06:55:26.288510Z",
+    "completed_at": "2026-12-09T07:50:24Z",
+    "stages": [
+      {
+        "role": "reviewer",
+        "task_id": "HX-BL-079",
+        "stage": "independent_acceptance_webrtc_transport",
+        "status": "changes_requested",
+        "run_id": "20261209T065832Z-reviewer-HX-BL-079",
+        "result_ref": "agent-work/results/20261209T065832Z-reviewer-HX-BL-079.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
+        "released_at": "2026-12-09T07:07:25Z",
+        "start_remaining_ms": 3414288
+      },
+      {
+        "role": "business_analyst",
+        "task_id": "HX-BL-079",
+        "stage": "webrtc_chat_session_lifecycle_specification",
+        "status": "scoped_specification_ready",
+        "run_id": "20261209T070751Z-business_analyst-HX-BL-079",
+        "result_ref": "agent-work/results/20261209T070751Z-business_analyst-HX-BL-079.json",
+        "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
+        "released_at": "2026-12-09T07:09:24Z",
+        "start_remaining_ms": 2855288
+      },
+      {
+        "role": "programmer",
+        "task_id": "HX-BL-079",
+        "stage": "fix_same_room_master_tabs_and_reconnect",
+        "status": "fixes_implemented_ci_blocked",
+        "run_id": "20261209T070950Z-programmer-HX-BL-079",
+        "result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T070950Z-programmer-HX-BL-079/verification.json",
+        "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+        "released_at": "2026-12-09T07:48:42Z",
+        "start_remaining_ms": 2736288
+      }
+    ],
+    "next": {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "pr": 540,
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+      "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
+    }
   }
 }
