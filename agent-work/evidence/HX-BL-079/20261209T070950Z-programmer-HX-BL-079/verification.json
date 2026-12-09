@@ -19,9 +19,37 @@
     "github_check": {
       "id": 48250595994,
       "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48250595994",
-      "status": "in_progress"
+      "status": "in_progress",
+      "first_attempt": {
+        "status": "cancelled",
+        "successful_steps": [
+          "Check",
+          "world-random",
+          "local map browser suite",
+          "Verify static VTT with two players (native WebRTC)",
+          "Verify VTT production build over HTTPS"
+        ],
+        "cancelled_step": "Verify VTT room recovery and supported map modes",
+        "browser_job_id": 148119727311,
+        "configured_browser_timeout_minutes": 15,
+        "step_log": "The operation was canceled."
+      },
+      "retry": {
+        "status": "in_progress",
+        "attempt": 2,
+        "same_head": true
+      }
     },
-    "local_npm_check": "in_progress"
+    "local_npm_check": {
+      "status": "passed",
+      "tests": 581
+    },
+    "room_recovery_fallback": {
+      "status": "passed",
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "browser": "Chromium 158.0.8127.0",
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
+    }
   },
   "verification": [
     "Отправка из второй вкладки мастера и один результат 2dF-1 во всех вкладках.",
