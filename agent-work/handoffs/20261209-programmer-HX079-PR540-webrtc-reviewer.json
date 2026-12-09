@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "from": "programmer",
+  "to": "reviewer",
+  "stage": "independent_acceptance_webrtc_transport",
+  "status": "candidate_awaiting_independent_acceptance",
+  "mode": "manual",
+  "recorded_at": "2026-12-09T06:27:34Z",
+  "pr": 540,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+  "branch": "agent/hx079-chat-transport",
+  "head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+  "head_tree_sha": "d3d370ff8417520ae133c3ee1ddbef0d8f7c87b8",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "legacy_head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+  "scope_decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+  "scope": "Чат, броски, профили участников и сообщения о подтверждённом маршруте перенесены в статический VTT на существующем WebRTC. Worker, D1 и TURN для этой версии не требуются.",
+  "result_ref": "agent-work/results/20261209-programmer-HX079-PR540-webrtc-candidate.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
+  "verification": {
+    "typescript": "passed",
+    "classic_dependency_check": "passed",
+    "vite_production_build": "passed",
+    "focused_core": {
+      "status": "passed",
+      "tests": 9
+    },
+    "chromium_mock_rtc": {
+      "status": "passed",
+      "guest_contexts": 3
+    },
+    "native_rtc": {
+      "status": "not_verified",
+      "reason": "Подключение с native ICE в текущей песочнице не получило кандидатов."
+    },
+    "full_local_suite": {
+      "status": "running_at_handoff"
+    },
+    "github_check": {
+      "run_id": 48243857532,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48243857532",
+      "status": "in_progress",
+      "confirmed_at": "2026-12-09T06:27:34Z"
+    }
+  },
+  "release_authorized": false,
+  "stand_deployed": false,
+  "schedule_status": "paused",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №540 на точном SHA 772221a. Проверить статическую сборку, доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check."
+}

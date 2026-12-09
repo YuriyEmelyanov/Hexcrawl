@@ -29,7 +29,7 @@
   "run_id": "20261206T103314Z-reviewer-HX-BL-079",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "manual_webrtc_migration_in_progress",
+  "status": "candidate_awaiting_independent_acceptance",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -55,24 +55,24 @@
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
   "current_role": "programmer",
-  "next_role": "programmer",
+  "next_role": "reviewer",
   "current_task_id": "HX-BL-079",
   "spec_path": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
   "spec_version": "F1.2",
-  "result_path": "agent-work/results/20261209-team-journal-reconciliation.json",
+  "result_path": "agent-work/results/20261209-programmer-HX079-PR540-webrtc-candidate.json",
   "handoff_commit_sha": "ef1ac5c3ccfee30b637705d0bc09470c9a378475",
-  "next_step": "Перенести чат, броски, профили участников и сообщения о ходе из PR №540 на текущий WebRTC в main. Проверить новый пакет и передать его на независимую проверку.",
+  "next_step": "Независимо проверить PR №540 на точном SHA 772221a. Проверить статическую сборку, доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check.",
   "owner_decisions_needed": [],
   "release_approval": false,
   "historical_plan_status": "План23.10 сохранён как история; его блокировки и предложенный процесс заменены decisions24.10 в approvals/process/budget и текущим handoff.",
   "evidence_path": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
   "branch_name": "agent/hx079-chat-transport",
   "pr": 540,
-  "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
-  "tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
-  "checks_status": "success",
-  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47658618409",
-  "review_verdict": "pending_webrtc_candidate",
+  "head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+  "tree_sha": "d3d370ff8417520ae133c3ee1ddbef0d8f7c87b8",
+  "checks_status": "in_progress",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48243857532",
+  "review_verdict": "pending",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -144,7 +144,7 @@
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": "independent_recheck_late_chat_stream_response",
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
-  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
   "automation_health": {
     "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
     "start": {
@@ -754,7 +754,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-09T06:24:35Z",
+  "updated_at": "2026-12-09T06:27:34Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -1373,7 +1373,7 @@
   "historical_unverified_weight": 70,
   "historical_score_model_version": "1.1",
   "score_update_awarded_points": 0,
-  "handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
+  "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
   "previous_feedback_handoff": {
     "task_id": "HX-FB-001",
     "register": "agent-work/feedback.json",
@@ -5960,7 +5960,7 @@
     "canonical_interrupted_claim_preserved": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json"
   },
   "recovery_resolution_ref": "agent-work/claims/2026-11-08-developer-HX-BL-041-MYTH-CARD1-recovery.json",
-  "result_ref": "agent-work/results/20261205T100231Z-programmer-HX-BL-068.json",
+  "result_ref": "agent-work/results/20261209-programmer-HX079-PR540-webrtc-candidate.json",
   "latest_PR493_recovery": {
     "status": "accepted_source_free_core_unpublished",
     "head_sha": "2f11a4b608a7ed66f5786b3a0e151362f82d0ad8",
@@ -7812,7 +7812,7 @@
   "release_readiness": "sites_validation_pending",
   "bounded_feature_accepted": false,
   "current_package_score_update_status": "not_due_unpublished",
-  "next_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
   "open_validation_findings": [],
   "previous_execution_routing": {
     "status": "ready_for_business_analyst_claim",
@@ -15679,7 +15679,7 @@
     "completed_at": "2026-11-21T22:55:44.882Z",
     "execution_running": false
   },
-  "head_tree_sha": "e78acb2ac85a20f6790d72dae3695416fd4e59db",
+  "head_tree_sha": "d3d370ff8417520ae133c3ee1ddbef0d8f7c87b8",
   "latest_independent_run": "2026-11-21-manual-HX-BL-058-final",
   "latest_HX_BL_063_intake": {
     "task_id": "HX-BL-063",
@@ -24749,8 +24749,8 @@
     "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T121945Z-programmer-HX-BL-068/private-stand.json",
     "condition": "awaiting_owner_private_acceptance"
   },
-  "current_head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
-  "current_task_head_sha": "a0f6d7cb43562c78bc3251dc42348515cdd5924e",
+  "current_head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+  "current_task_head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
   "next_stage_time_gate": {
     "launch_started_at": "2026-12-06T09:59:46Z",
     "checked_at": "2026-12-06T10:36:12Z",
@@ -25183,30 +25183,15 @@
   "latest_dispatch_result_ref": "agent-work/results/20261208T050207Z-dispatch.json",
   "latest_dispatch_started_at": "2026-12-08T05:02:07.672524Z",
   "dispatch_next_regular": {
-    "task_id": "HX-BL-085",
-    "pr": 545,
-    "head_sha": "4f68cdf7f932c5553698b18a5ebc6faf9d40fd65",
+    "task_id": "HX-BL-079",
+    "pr": 540,
     "role": "reviewer",
-    "step": "После успешного GitHub Check независимо подтвердить HX085-REV03 на точном SHA PR №545. Затем передать реализацию полного резерва потерянной комнаты CARD-R07.",
-    "handoff_ref": "agent-work/handoffs/20261207T121332Z-programmer-HX-BL-085-reviewer.json",
-    "checked_at": "2026-12-07T12:20:15Z",
-    "remaining_seconds": 2670,
-    "min_remaining_seconds_exclusive": 1200,
-    "workflow": {
-      "id": 47818260387,
-      "name": "Check",
-      "status": "in_progress",
-      "conclusion": null,
-      "run_number": 780,
-      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47818260387/jobs",
-      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47818260387/logs",
-      "workflow_id": 363737317
-    },
-    "blocking_jobs": [
-      "world-random",
-      "browser",
-      "check"
-    ]
+    "step": "Независимо проверить PR №540 на точном SHA 772221a. Проверить статическую сборку, доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check.",
+    "status": "candidate_awaiting_independent_acceptance",
+    "head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
+    "result_ref": "agent-work/results/20261209-programmer-HX079-PR540-webrtc-candidate.json"
   },
   "previous_superseded_owner_pause": {
     "id": "owner-decision-2026-10-31-team-pause",
@@ -25290,10 +25275,10 @@
   "latest_dispatch_completed_at": "2026-12-08T05:06:34Z",
   "latest_dispatch_stop_reason": "waiting_owner_or_host_after_material_reserve",
   "latest_dispatch_next": {
-    "state": "scheduled_team_paused_manual_work",
-    "pr545": "Карточки героев и WebRTC опубликованы.",
-    "pr540": "Перенести чат, броски, профили участников и сообщения о ходе из PR №540 на текущий WebRTC в main. Проверить новый пакет и передать его на независимую проверку.",
-    "handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json"
+    "state": "scheduled_team_paused_candidate_awaiting_review",
+    "pr540": "Независимо проверить PR №540 на точном SHA 772221a. Проверить статическую сборку, доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check.",
+    "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
+    "result_ref": "agent-work/results/20261209-programmer-HX079-PR540-webrtc-candidate.json"
   },
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
@@ -25620,5 +25605,57 @@
       }
     ],
     "corrected_at": "2026-12-09T06:24:35Z"
+  },
+  "latest_PR540_webrtc_candidate": {
+    "schema_version": 1,
+    "task_id": "HX-BL-079",
+    "role": "programmer",
+    "stage": "migrate_chat_dice_to_current_webrtc",
+    "mode": "manual",
+    "status": "candidate_awaiting_independent_acceptance",
+    "recorded_at": "2026-12-09T06:27:34Z",
+    "pr": 540,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+    "branch": "agent/hx079-chat-transport",
+    "head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+    "head_tree_sha": "d3d370ff8417520ae133c3ee1ddbef0d8f7c87b8",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "legacy_head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+    "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+    "previous_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
+    "summary": "Чат, броски, профили участников и сообщения о подтверждённом маршруте перенесены в статический VTT на существующем WebRTC. Worker, D1 и TURN для этой версии не требуются.",
+    "verification": {
+      "typescript": "passed",
+      "classic_dependency_check": "passed",
+      "vite_production_build": "passed",
+      "focused_core": {
+        "status": "passed",
+        "tests": 9
+      },
+      "chromium_mock_rtc": {
+        "status": "passed",
+        "guest_contexts": 3
+      },
+      "native_rtc": {
+        "status": "not_verified",
+        "reason": "Подключение с native ICE в текущей песочнице не получило кандидатов."
+      },
+      "full_local_suite": {
+        "status": "running_at_handoff"
+      },
+      "github_check": {
+        "run_id": 48243857532,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48243857532",
+        "status": "in_progress",
+        "confirmed_at": "2026-12-09T06:27:34Z"
+      }
+    },
+    "stand_deployed": false,
+    "published": false,
+    "release_authorized": false,
+    "schedule_status": "paused",
+    "next_role": "reviewer",
+    "next_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
+    "next_step": "Независимо проверить PR №540 на точном SHA 772221a. Проверить статическую сборку, доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check."
   }
 }
