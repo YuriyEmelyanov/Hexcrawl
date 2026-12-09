@@ -49,13 +49,36 @@
     }
   },
   "release_authorized": false,
-  "stand_deployed": false,
+  "stand_deployed": true,
   "schedule_status": "paused",
   "next_role": "reviewer",
-  "next_step": "Независимо проверить PR №540 на точном SHA 238b4b1, включая исправление истории перемещений при работе мастера из второй вкладки. Проверить доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check.",
+  "next_step": "Независимо проверить PR №540 на точном SHA 238b4b1 на приватном стенде v56. Проверить реальный WebRTC, чат, броски, профили, подтверждённый маршрут из второй вкладки мастера, переподключение и итог GitHub Check. Приёмка владельца на v56 открыта.",
   "supersedes_candidate_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
   "review_followup": {
     "found_in_review": "Действие мастера во второй вкладке не добавляло запись о подтверждённом переходе в общую историю.",
     "resolution": "Вкладки мастера одного origin передают действие вкладке, управляющей сеансом WebRTC. Она публикует запись участникам."
-  }
+  },
+  "private_stand": {
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+    "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version": 56,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_eedf294d41988191999e3e9ae852326e",
+    "deployment_id": "appgdep_6b18f76156ac8191a9556ac14c70a10f",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "site_source_sha": "e3926493643f7633dbc12a85ba445167c0cecd5b",
+    "archive_hash": "sha256:8ea8af201e5bd9ce9b79a1d0cc63aefbb43584e7b2eb1f6fedc776cf42f75491",
+    "previous_version": 55,
+    "status": "awaiting_acceptance",
+    "deployed_at": "2026-12-09T06:38:35.892704+00:00",
+    "access": "owner_only",
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json",
+    "reviewer_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json"
+  },
+  "stand_evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json",
+  "private_owner_acceptance_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json"
 }
