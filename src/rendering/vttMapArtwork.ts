@@ -81,7 +81,7 @@ export function createRoomArtwork(
       const k = key(cell);
       const points = hexPoints(x, y, HEX_SIZE);
       const group = shape('g', {});
-      group.append(shape('polygon', {points, 'data-cell': k, fill: cell.color}));
+      group.append(shape('polygon', {points, 'data-cell': k, 'data-legend-terrain': cell.id, fill: cell.color}));
       const texture = textures.get(k);
       if (texture) {
         const id = prefix + 'hex-clip-' + k;

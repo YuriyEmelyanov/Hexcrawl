@@ -32,6 +32,7 @@
 | Устойчивые имена морей, JSON v9 | [sea-names.md](sea-names.md) |
 | Топонимы | [toponym-generation.md](toponym-generation.md) |
 | Навигация/отрисовка | [map-navigation.md](map-navigation.md), [rendering-performance.md](rendering-performance.md) |
+| Подключение VTT и перенос комнат | [vtt-static.md](vtt-static.md) |
 
 ## История и референсы
 

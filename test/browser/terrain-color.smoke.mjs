@@ -1,3 +1,4 @@
+import {adjacentSeaGrowthFixture} from '../helpers/sea-fixture.mjs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
@@ -347,6 +348,22 @@ try {
   await fs.writeFile(evidence('HX084-export.png'), coastPng);
   await importMap(shown);
   assert.deepEqual(JSON.parse(await download('JSON')).map, shown.map);
+  const sharedOcean = adjacentSeaGrowthFixture();
+  await importMap(sharedOcean);
+  const tie = svg.locator('polygon[data-hex-key="-2,3"][data-growth-kind="marine"]');
+  await tie.click();
+  const acceptedWater = svg.locator('polygon[data-hex-key="-2,3"][data-sea-depth]');
+  await acceptedWater.waitFor({state:'visible'});
+  const joined = JSON.parse(await download('JSON'));
+  assert.deepEqual(joined.map.seas.map(sea => sea.id), [7,12]);
+  assert.deepEqual(joined.map.editorNames, sharedOcean.map.editorNames);
+  assert.deepEqual(joined.map.seas.find(sea => sea.id === 12).hexKeys, sharedOcean.map.seas[1].hexKeys);
+  assert.ok(joined.map.seas.find(sea => sea.id === 7).hexKeys.includes('-2,3'));
+  assert.equal(joined.map.nextSeaId, sharedOcean.map.nextSeaId);
+  await importMap(joined);
+  assert.deepEqual(JSON.parse(await download('JSON')).map, joined.map);
+  await page.screenshot({path: fileURLToPath(evidence('HX064-same-ocean-two-seas.png'))});
+  console.log('HX-BL-064 two named seas remain distinct after coastal growth and JSON reload.');
   assert.deepEqual(errors,[]);
   console.log('HX-BL-084: seven fills, coastal/deep distinction, remaining engravings and POIs, desktop/mobile, PNG layers and JSON passed.');
   console.log('Terrain v2: engraved catalogue, stable artwork, old/Mythic saves, water colours, lake/island pixels, rotation, map expansion, PNG exports passed.');

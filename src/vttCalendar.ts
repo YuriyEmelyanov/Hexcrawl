@@ -5,7 +5,8 @@ export const VTT_CALENDAR_PARTS = ['date', 'year', 'time'] as const;
 export type VttCalendarPart = typeof VTT_CALENDAR_PARTS[number];
 
 type GameDate = {year: number; month: number; day: number};
-export type VttCalendar = {mode: 'off'} | {mode: 'date'; date: GameDate; hidden?: true; parts?: VttCalendarPart[]} |
+export type VttCalendarDisplay = {day?: number; month?: number; year?: number; time?: string};
+export type VttCalendar = {mode: 'off'} | {mode: 'date'; date: GameDate; keptTime?: string; hidden?: true; parts?: VttCalendarPart[]} |
   {mode: 'date-time'; date: GameDate; time: string; hidden?: true; parts?: VttCalendarPart[]};
 export type VttCalendarDraft = {mode: VttCalendarMode; year: string; month: string; day: string; time: string};
 
@@ -45,7 +46,10 @@ export function readVttCalendar(value: unknown): VttCalendar | undefined {
   const parts = value.parts;
   if (parts !== undefined && (!Array.isArray(parts) || parts.some(part => !VTT_CALENDAR_PARTS.includes(part)))) return;
   const display = {...(value.hidden === true && {hidden:true as const}), ...(parts && {parts:[...new Set(parts)]})};
-  if (value.mode === 'date') return {mode:'date', date, ...display};
+  if (value.mode === 'date') {
+    if (value.keptTime !== undefined && !validTime(value.keptTime)) return;
+    return {mode:'date', date, ...(value.keptTime && {keptTime:value.keptTime}), ...display};
+  }
   if (value.mode === 'date-time' && validTime(value.time)) return {mode:'date-time', date, time:value.time, ...display};
 }
 
@@ -59,6 +63,11 @@ export function randomVttCalendarDraft(random = Math.random): VttCalendarDraft {
   }
   const time = twoDigits(Math.floor(random() * 24)) + ':00';
   return {mode:'date-time', year:String(year), month:twoDigits(month), day:twoDigits(day), time};
+}
+
+export function initialVttCalendar(): VttCalendar {
+  const {year, month, day, time} = randomVttCalendarDraft();
+  return {mode:'date-time', date:{year:Number(year), month:Number(month), day:Number(day)}, time, parts:['date']};
 }
 
 export function calendarFromDraft(draft: VttCalendarDraft): {calendar?: VttCalendar; error?: 'invalidDate' | 'invalidTime'} {
@@ -85,35 +94,88 @@ export function visibleVttCalendarParts(calendar: VttCalendar | undefined): VttC
     .filter(part => part !== 'time' || calendar.mode === 'date-time') as VttCalendarPart[];
 }
 
+export function canToggleVttCalendarPart(calendar: VttCalendar | undefined, part: VttCalendarPart): boolean {
+  return Boolean(calendar && calendar.mode !== 'off' &&
+    (part !== 'time' || calendar.mode === 'date-time' || calendar.keptTime));
+}
+
 export function toggleVttCalendarPart(calendar: VttCalendar | undefined, part: VttCalendarPart): VttCalendar | undefined {
-  const values = calendar && calendar.mode !== 'off' ? calendar : calendarFromDraft(randomVttCalendarDraft()).calendar;
-  if (!values || values.mode === 'off') return;
+  if (!calendar || calendar.mode === 'off' || !canToggleVttCalendarPart(calendar, part)) return;
   const visible = visibleVttCalendarParts(calendar);
   const parts = visible.includes(part) ? visible.filter(value => value !== part) : [...visible, part];
-  const next = values.mode === 'date' && part === 'time'
-    ? {...values, mode:'date-time' as const, time:'12:00'} : values;
-  return {...next, parts, hidden:undefined};
+  if (calendar.mode === 'date' && part === 'time' && calendar.keptTime) {
+    return {mode:'date-time', date:calendar.date, time:calendar.keptTime, parts};
+  }
+  return {...calendar, parts, hidden:undefined};
 }
 
 export function compactVttCalendar(calendar: VttCalendar, language: 'ru' | 'en') {
-  if (calendar.mode === 'off' || calendar.hidden) return;
+  return compactVttCalendarDisplay(projectVttCalendar(calendar), language);
+}
+
+export function projectVttCalendar(calendar: VttCalendar | undefined): VttCalendarDisplay | undefined {
+  if (!calendar || calendar.mode === 'off') return;
   const parts = visibleVttCalendarParts(calendar);
   if (!parts.length) return;
   const {day, month, year} = calendar.date;
-  const stamp = new Date(0);
-  stamp.setUTCFullYear(year, month - 1, day);
   return {
-    date: parts.includes('date') ? new Intl.DateTimeFormat(language, {day:'numeric', month:'short', timeZone:'UTC'}).format(stamp) : undefined,
-    year: parts.includes('year') ? String(year) : undefined,
-    time: calendar.mode === 'date-time' && parts.includes('time') ? formatVttHour(Number(calendar.time.slice(0, 2))) : undefined
+    ...(parts.includes('date') && {day, month}),
+    ...(parts.includes('year') && {year}),
+    ...(calendar.mode === 'date-time' && parts.includes('time') && {time:calendar.time})
   };
+}
+
+export function compactVttCalendarDisplay(display: VttCalendarDisplay | undefined, language: 'ru' | 'en') {
+  if (!display) return;
+  const {day, month, year, time} = display;
+  const stamp = new Date(0);
+  if (day !== undefined && month !== undefined) stamp.setUTCFullYear(2000, month - 1, day);
+  return {
+    date: day !== undefined && month !== undefined
+      ? new Intl.DateTimeFormat(language, {day:'numeric', month:'short', timeZone:'UTC'}).format(stamp) : undefined,
+    year: year === undefined ? undefined : String(year),
+    time: time?.endsWith(':00') ? formatVttHour(Number(time.slice(0, 2))) : time
+  };
+}
+
+export const VTT_TIME_UNITS = ['minutes', 'hours', 'days'] as const;
+export type VttTimeUnit = typeof VTT_TIME_UNITS[number];
+const minutesPerUnit: Record<VttTimeUnit, number> = {minutes:1, hours:60, days:1440};
+
+export function vttDurationMinutes(amount: unknown, unit: unknown): number | undefined {
+  if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount <= 0 ||
+      !VTT_TIME_UNITS.includes(unit as VttTimeUnit)) return;
+  const minutes = amount * minutesPerUnit[unit as VttTimeUnit];
+  return Number.isSafeInteger(minutes) ? minutes : undefined;
+}
+
+export function vttCalendarMinute(calendar: VttCalendar | undefined): number | undefined {
+  if (!calendar || calendar.mode === 'off') return;
+  const stamp = new Date(0);
+  const {year, month, day} = calendar.date;
+  stamp.setUTCFullYear(year, month - 1, day);
+  const time = calendar.mode === 'date-time' ? calendar.time : calendar.keptTime ?? '00:00';
+  const [hour, minute] = time.split(':').map(Number);
+  stamp.setUTCHours(hour, minute);
+  return stamp.getTime() / 60_000;
+}
+
+export function advanceVttCalendar(calendar: VttCalendar | undefined, amount: unknown, unit: unknown): VttCalendar | undefined {
+  const duration = vttDurationMinutes(amount, unit);
+  if (!calendar || calendar.mode === 'off' || duration === undefined || (calendar.mode === 'date' && unit !== 'days')) return;
+  const minute = vttCalendarMinute(calendar)! + duration;
+  const stamp = new Date(minute * 60_000);
+  const date = readGameDate({year:stamp.getUTCFullYear(), month:stamp.getUTCMonth() + 1, day:stamp.getUTCDate()});
+  if (!date) return;
+  return calendar.mode === 'date' ? {...calendar, date}
+    : {...calendar, date, time:twoDigits(stamp.getUTCHours()) + ':' + twoDigits(stamp.getUTCMinutes())};
 }
 
 export function vttCalendarDraft(calendar: VttCalendar | undefined): VttCalendarDraft {
   if (!calendar || calendar.mode === 'off') return randomVttCalendarDraft();
   const {year, month, day} = calendar.date;
   return {mode:calendar.mode, year:String(year), month:twoDigits(month), day:twoDigits(day),
-    time:calendar.mode === 'date-time' ? calendar.time : '12:00'};
+    time:calendar.mode === 'date-time' ? calendar.time : calendar.keptTime ?? '12:00'};
 }
 
 export function stepVttCalendarDraft(draft: VttCalendarDraft, field: 'day' | 'month' | 'year' | 'hour' | 'minute', increment: number): VttCalendarDraft {
@@ -122,7 +184,7 @@ export function stepVttCalendarDraft(draft: VttCalendarDraft, field: 'day' | 'mo
     const [hour, minute] = draft.time.split(':').map(Number);
     const wrap = (value: number, size: number) => ((value % size) + size) % size;
     return {...draft, time:twoDigits(field === 'hour' ? wrap(hour + increment, 24) : hour) + ':' +
-      twoDigits(field === 'minute' ? wrap(minute + increment, 60) : 0)};
+      twoDigits(field === 'minute' ? wrap(minute + increment, 60) : minute)};
   }
   const stamp = new Date(0);
   stamp.setUTCFullYear(year, month - 1, field === 'day' ? day + increment : 1);
@@ -137,7 +199,3 @@ export function stepVttCalendarDraft(draft: VttCalendarDraft, field: 'day' | 'mo
 export function formatVttHour(hour: number) {
   return `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`;
 }
-
-export const VTT_HOURS = Array.from({length:24}, (_, hour) => ({
-  value:twoDigits(hour) + ':00', label:formatVttHour(hour)
-}));

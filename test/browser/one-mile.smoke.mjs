@@ -110,6 +110,10 @@ try{
  await page.evaluate(()=>window.__oneSvg=null);const [classicPng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);await fs.copyFile(await classicPng.path(),new URL('classic42-automatic.png',out));
  const classicExport=await page.evaluate(()=>{const el=new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml').querySelector('[data-fine-world]');return {rivers:[...el.querySelectorAll('[data-refined-river]')].map(n=>[n.getAttribute('data-refined-river'),n.getAttribute('data-source-edge'),n.getAttribute('points'),n.getAttribute('stroke-width')]),roads:[...el.querySelectorAll('[data-refined-road]')].map(n=>[n.getAttribute('data-refined-road'),[...n.querySelectorAll('line,polyline')].map(p=>['x1','y1','x2','y2','points','opacity','stroke-width','stroke-dasharray'].map(k=>p.getAttribute(k)))])};});
  assert.deepEqual(classicExport,classicVisible,'screen and PNG use one complete scene');
+ const routeLabels=await page.evaluate(()=>[...new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml')
+  .querySelectorAll('[data-map-legend] [data-legend-entry]')].map(entry=>entry.getAttribute('data-legend-entry'))
+  .filter(label=>label==='Road'||label==='Trail').sort());
+ assert.deepEqual(routeLabels,['Road','Trail'],'the one-mile PNG legend includes the visible road and trail once each');
  await step.selectOption('6');
  const roundTripSvg=page.locator('svg[data-render-phase]');
  assert.equal(await roundTripSvg.evaluate(coastTexture,lakeKey),coarseCoast,'Returning to 6 miles keeps the original visible lake blend');

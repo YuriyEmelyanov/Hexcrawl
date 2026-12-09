@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepareWaterGeometry,connectedWaterBody,waterComponents} from '../src/manualWater.ts';
-import {migrateSeas,validateSeaIdentity,prepareSeaIdentity} from '../src/seaIdentity.ts';
+import {coastalSeaSource,extendCoastalSea,migrateSeas,validateSeaIdentity,prepareSeaIdentity} from '../src/seaIdentity.ts';
 const key=h=>`${h.q},${h.r}`;
 const cells=()=>Array.from({length:7},(_,i)=>Array.from({length:5},(_,j)=>({q:i-3,r:j-2}))).flat();
 const region=(id=1,hexes=cells())=>({id,hexes,centerHex:hexes[0],anchorHex:hexes[1],finalSize:hexes.length,biomeId:'open_plains',heightLevel:1});
@@ -63,7 +63,7 @@ test('E6 unchanged legacy disconnected lake is preserved; touching it and ID ove
  const e=doc();e.nextLakeId=Number.MAX_SAFE_INTEGER;assert.throws(()=>prepareWaterGeometry(e,{target:'lake',hexKeys:['0,0']}),/lake_overflow/);assert.equal(e.hexTerrainByKey.size,0);
 });
 
-test('SEA01 legacy metadata is numeric-order deterministic and v9 exactly covers sea-only edge components',()=>{
+test('SEA01 legacy metadata is numeric-order deterministic and v9 exactly covers sea terrain with connected memberships',()=>{
  const terrain=new Map([['10,0',sea],['-2,0',sea],['-1,0',sea],['0,0',lake(1)],['1,0',sea],['2,1',sea]]);
  const expected={seas:[{id:1,hexKeys:['-2,0','-1,0']},{id:2,hexKeys:['1,0']},{id:3,hexKeys:['2,1']},{id:4,hexKeys:['10,0']}],nextSeaId:5};
  assert.deepEqual(migrateSeas(terrain),expected);assert.deepEqual(migrateSeas(new Map([...terrain].reverse())),expected);
@@ -72,6 +72,26 @@ test('SEA01 legacy metadata is numeric-order deterministic and v9 exactly covers
   const bad=structuredClone(expected);mutate(bad);assert.throws(()=>validateSeaIdentity(terrain,bad.seas,bad.nextSeaId));
  }
 });
+test('SEA-ADJ exact memberships survive contact and later edits', () => {
+ const before = {
+  hexTerrainByKey: new Map([['-1,0',sea],['1,0',sea],['0,1',sea]]),
+  seas: [{id:9,hexKeys:['-1,0']},{id:10,hexKeys:['0,1','1,0']}],
+  nextSeaId:20
+ };
+ assert.equal(coastalSeaSource(new Map([['-1,0',9],['1,0',10]]),'0,0'),9);
+ assert.equal(coastalSeaSource(new Map([['1,0',10],['0,1',10],['-1,0',9]]),'0,0'),10);
+ const terrain = new Map([...before.hexTerrainByKey,['0,0',sea]]);
+ const result = extendCoastalSea(before,terrain,9);
+ assert.deepEqual(result,{seas:[{id:9,hexKeys:['-1,0','0,0']},{id:10,hexKeys:['0,1','1,0']}],nextSeaId:20});
+ validateSeaIdentity(terrain,result.seas,result.nextSeaId);
+ assert.equal(extendCoastalSea(before, new Map([...terrain,['50,0',sea]]),9),null,'a remote cell cannot acquire this ID');
+ const accepted = {...result, hexTerrainByKey:terrain};
+ assert.deepEqual(prepareSeaIdentity(accepted,terrain).seas,result.seas);
+ const outside = new Map([...terrain,['-2,0',sea]]);
+ assert.deepEqual(prepareSeaIdentity(accepted,outside).seas,
+  [{id:9,hexKeys:['-2,0','-1,0','0,0']},{id:10,hexKeys:['0,1','1,0']}]);
+});
+
 test('SEA02 expansion and split preserve one heir, largest overlap ties numeric, and allocation is detached',()=>{
  const before={hexTerrainByKey:new Map(['-2,0','-1,0','0,0','1,0','2,0'].map(k=>[k,sea])),seas:[{id:7,hexKeys:['-2,0','-1,0','0,0','1,0','2,0']}],nextSeaId:20,editorNames:{'sea:7':{ru:'Северное море',en:'Northern Sea'}}};
  const original=structuredClone(before),expanded=new Map([...before.hexTerrainByKey,['3,0',sea]]);
@@ -86,16 +106,13 @@ test('SEA02 expansion and split preserve one heir, largest overlap ties numeric,
  assert.throws(()=>prepareSeaIdentity({...before,nextSeaId:Number.MAX_SAFE_INTEGER},terrain),/sea_overflow/);
  assert.deepEqual(before,original);
 });
-test('SEA02 merge candidates follow split heirs before many-to-many allocation and names never imply identity equality',()=>{
- const row=r=>Array.from({length:5},(_,q)=>`${q},${r}`),a=row(0),b=row(3),names={'sea:7':{ru:'Север',en:'North'},'sea:12':{ru:'Север',en:'North'}};
- const before={hexTerrainByKey:new Map([...a,...b].map(k=>[k,sea])),seas:[{id:7,hexKeys:a},{id:12,hexKeys:b}],nextSeaId:20,editorNames:names};
+test('SEA02 a new water patch joins the lowest adjacent ID while preserving both seas',()=>{
+ const row=r=>Array.from({length:5},(_,q)=>`${q},${r}`),a=row(0),b=row(3);
+ const before={hexTerrainByKey:new Map([...a,...b].map(k=>[k,sea])),seas:[{id:12,hexKeys:b},{id:7,hexKeys:a}],nextSeaId:20,editorNames:{'sea:12':{ru:'Север',en:'North'}}};
  const joined=new Map([...before.hexTerrainByKey,['0,1',sea],['0,2',sea]]);
- assert.equal(prepareSeaIdentity(before,joined).unresolved[0].type,'merge');
- const merge=prepareSeaIdentity(before,joined,{seaMergeKeep:{'0,0':12}});assert.deepEqual(merge.removedSeaIds,[7]);assert.equal(merge.nextSeaId,20);assert.equal(merge.seas[0].id,12);
- assert.equal(prepareSeaIdentity({...before,editorNames:{'sea:12':names['sea:12']}},joined).seas[0].id,12);
- const crossed=new Map([...joined,['4,1',sea],['4,2',sea]]);crossed.delete('2,0');crossed.delete('2,3');
- const splitOnly=prepareSeaIdentity(before,crossed,{seaSplitKeep:{7:'0,0',12:'3,0'}});assert.equal(splitOnly.unresolved.length,0);assert.deepEqual(splitOnly.seas.map(s=>s.id),[7,12]);
- const many=prepareSeaIdentity(before,crossed,{seaSplitKeep:{7:'0,0',12:'0,0'},seaMergeKeep:{'0,0':12}});
- assert.deepEqual(many.removedSeaIds,[7]);assert.deepEqual(many.seas.map(s=>s.id),[12,20]);assert.equal(many.nextSeaId,21);
- assert.throws(()=>prepareSeaIdentity(before,crossed,{seaSplitKeep:{7:'0,0',12:'3,0'},seaMergeKeep:{'0,0':7}}),/sea_merge_choice/);
+ const result=prepareSeaIdentity(before,joined);
+ assert.deepEqual(result.unresolved,[]);
+ assert.deepEqual(result.removedSeaIds,[]);
+ assert.equal(result.nextSeaId,20);
+ assert.deepEqual(result.seas,[{id:7,hexKeys:['0,0','0,1','0,2',...a.slice(1)]},{id:12,hexKeys:b}]);
 });

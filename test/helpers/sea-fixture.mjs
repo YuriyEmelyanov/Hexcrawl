@@ -12,3 +12,16 @@ export function seaFixture(mode='classic',merge=false){
  data.map.waterPoiByHexKey={};
  return data;
 }
+
+export function adjacentSeaGrowthFixture() {
+ const fixture = seaFixture('classic', true);
+ fixture.map.editorNames = {
+  'sea:7': {ru:'Западное море', en:'Western Sea'},
+  'sea:12': {ru:'Восточное море', en:'Eastern Sea'}
+ };
+ const region = fixture.map.regions[0];
+ // The freed side makes -2,3 a marine candidate in the ordinary editor.
+ region.hexes = region.hexes.filter(hex => hex.q !== -2 || hex.r !== 2);
+ region.finalSize = region.hexes.length;
+ return fixture;
+}

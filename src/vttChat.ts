@@ -4,7 +4,9 @@ type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolea
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   count?:number; sides?:number|'F'; faces?:number[]; modifier?:number; total?:number; steps?:Step[]};
 type CachedChatEvent = ChatEvent & {stream?:string};
-type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]; historyVersion?:string | null};
+type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]};
+type ClientIdentity = {key:string; client:string};
+type RoomRequest = (url:URL, init?:RequestInit) => Promise<Response>;
 const colors = ['#9fcbff','#ffd080','#9be1bd','#f2a9ce','#d3c0ff','#ffae96'];
 
 function chatStream(cursor: string) {
@@ -71,51 +73,20 @@ function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
     Array.from(streams.get(id)?.values() ?? []).sort((a, b) => a.sequence - b.sequence))].slice(-150);
 }
 
-export async function chatClientIdentity(scope: string) {
+export async function chatClientIdentity(scope: string): Promise<ClientIdentity> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope));
   const key = 'hexcrawl-chat:' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
   let client: string = crypto.randomUUID();
   try {
-    client = localStorage.getItem(key + ':client') || client;
+    const stored = localStorage.getItem(key + ':client');
+    if (stored && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(stored)) client = stored;
     localStorage.setItem(key + ':client', client);
   } catch { /* The current tab can still use its identity. */ }
   return {key, client};
 }
 
-export function connectVttChatPresence(origin: string, headers: Record<string,string>) {
-  const url = new URL('/chat', origin);
-  let tab: string | undefined;
-  let heartbeat: ReturnType<typeof setInterval> | undefined;
-  const update = (kind: 'presence' | 'leave', id: string) => {
-    void fetch(url, {method:'POST', keepalive:kind === 'leave', cache:'no-store',
-      headers:{...headers, 'x-vtt-chat-tab':id, 'content-type':'application/json'},
-      body:JSON.stringify({kind})}).catch(() => {});
-  };
-  const start = () => {
-    if (tab) return;
-    const id = crypto.randomUUID();
-    tab = id;
-    update('presence', id);
-    heartbeat = setInterval(() => update('presence', id), 25_000);
-  };
-  const leave = () => {
-    if (tab) update('leave', tab);
-    tab = undefined;
-    clearInterval(heartbeat);
-  };
-  window.addEventListener('pagehide', leave);
-  window.addEventListener('pageshow', start);
-  start();
-  return {tab:() => tab, dispose() {
-    window.removeEventListener('pagehide', leave);
-    window.removeEventListener('pageshow', start);
-    leave();
-  }};
-}
-
-export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>, scope: string,
-  language: 'ru'|'en', master: boolean, clientOverride?: string,
-  sharedPresence?: ReturnType<typeof connectVttChatPresence>) {
+export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
+  identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest) {
   const ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
@@ -154,47 +125,23 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let notice = '';
   let gap = false;
   let timer: ReturnType<typeof setTimeout>;
-  let feedAbort: AbortController | undefined;
-  let historyVersion: string | null = null;
   let cache: ChatCache = {events:[]};
   let draftRecord: string | null = null;
   let key = '';
   let client = '';
   let signedProfile: ChatProfile | undefined;
-  const url = new URL('/chat', origin);
-  const presence = sharedPresence ?? connectVttChatPresence(origin, headers);
-  const request = (target: URL, payload?: object, signal = abort.signal) => {
-    const tab = presence.tab();
-    if (!tab) return Promise.reject(new Error('Room connection is inactive'));
-    return fetch(target, {
-      headers:{...headers, 'x-vtt-chat-client':client, 'x-vtt-chat-tab':tab, ...(payload && {'content-type':'application/json'})},
-      ...(payload && {method:'POST', body:JSON.stringify(payload)}), signal, cache:'no-store'
-    });
-  };
+  const url = new URL('/state?view=chat', origin);
+  const request = (target: URL, payload?: object) => roomRequest(target, {
+    headers:{...headers, 'x-vtt-chat-client':client, ...(payload && {'content-type':'application/json'})},
+    ...(payload && {method:'POST', body:JSON.stringify({...payload, requestId:crypto.randomUUID()})}),
+    signal:abort.signal, cache:'no-store'
+  });
   const actor = (who: ChatProfile | undefined, role?: string) =>
     who?.name || (role === 'system' ? label('Отряд','Party') : (who?.role ?? role) === 'master'
       ? label('Ведущий','GM') : label('Игрок','Player') + (who?.number ? ' ' + who.number : ''));
-  const resetKey = () => key + ':history-reset';
   const draftKey = () => key + ':draft';
 
-  function syncHistoryReset() {
-    if (!key) return false;
-    try {
-      const storedVersion = localStorage.getItem(resetKey());
-      if (storedVersion === historyVersion) return false;
-      historyVersion = storedVersion;
-      cache = {events:[]};
-      gap = false;
-      render();
-      return true;
-    } catch {
-      storageFailed = true;
-      return false;
-    }
-  }
-
   function save() {
-    syncHistoryReset();
     // Delivery coverage includes events that the rolling history can evict.
     let availableEvents = cache.events;
     cache.events = cache.events.slice(-150);
@@ -202,7 +149,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) as ChatCache : null;
       let resumeCursor = cache.cursor;
-      if (stored && Array.isArray(stored.events) && (stored.historyVersion ?? null) === historyVersion) {
+      if (stored && Array.isArray(stored.events)) {
         const order = mergeStreamOrder(observedStreams(stored), observedStreams(cache));
         availableEvents = [...stored.events, ...availableEvents];
         cache.events = mergeChatHistory(availableEvents, order);
@@ -219,7 +166,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }
       // The shared snapshot can resume a new mount. An active tab keeps its
       // own cursor so the relay can tell it which part of its feed was missed.
-      localStorage.setItem(key,JSON.stringify({...cache, cursor:resumeCursor, historyVersion}));
+      localStorage.setItem(key,JSON.stringify({...cache, cursor:resumeCursor}));
     } catch { storageFailed = true; }
     return availableEvents;
   }
@@ -255,23 +202,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }
   async function poll() {
     if (!active) return;
-    syncHistoryReset();
-    const version = historyVersion;
-    const controller = new AbortController();
-    feedAbort = controller;
     try {
       const target = new URL(url);
       const after = cache.cursor;
       if (after) target.searchParams.set('after',after);
-      const response = await request(target, undefined, AbortSignal.any([abort.signal, controller.signal]));
+      const response = await request(target);
       if (!response.ok) throw Error();
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile; proposalAuthor?:ChatProfile};
-      if (!active || controller.signal.aborted) return;
-      syncHistoryReset();
-      if (version !== historyVersion) {
-        restartFeed();
-        return;
-      }
+      if (!active) return;
       connected = true;
       let availableEvents = cache.events;
       if (cache.cursor !== next.cursor) {
@@ -280,10 +218,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         cache.events = [...cache.events, ...next.events.map(event => ({...event, stream}))];
         cache.streams = observedStreams(cache).slice(-150);
         availableEvents = save();
-        if (version !== historyVersion) {
-          restartFeed();
-          return;
-        }
         render();
       }
       gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, availableEvents);
@@ -299,8 +233,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       proposal.hidden = !next.proposalAuthor;
       proposal.textContent = next.proposalAuthor ? label('Маршрут предложил: ','Route proposed by: ') + actor(next.proposalAuthor) : '';
       proposal.style.color = next.proposalAuthor?.color ?? '';
-    } catch { if (!controller.signal.aborted) connected = false; }
-    if (!active || controller.signal.aborted) return;
+    } catch { connected = false; }
+    if (!active) return;
     statusUpdate();
     timer = setTimeout(poll, 800);
   }
@@ -347,26 +281,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     button.onclick = () => void send({kind:'roll',formula:value});
     get('[data-quick]').append(button);
   }
-  function restartFeed() {
-    clearTimeout(timer);
-    feedAbort?.abort();
-    void poll();
-  }
-
-  function onStorage(event: StorageEvent) {
-    if (key && event.key === resetKey() && syncHistoryReset()) restartFeed();
-  }
-  window.addEventListener('storage', onStorage);
-
   statusUpdate();
-  void chatClientIdentity(scope).then(identity=>{
+  void identity.then(({key: identityKey, client: identityClient})=>{
     if (!active) return;
-    key = identity.key; client = clientOverride ?? identity.client;
+    key = identityKey; client = identityClient;
     try {
-      historyVersion = localStorage.getItem(resetKey());
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) : null;
-      if (Array.isArray(stored?.events) && (stored.historyVersion ?? null) === historyVersion) {
+      if (Array.isArray(stored?.events)) {
         cache = {events:stored.events, cursor:stored.cursor, streams:observedStreams(stored)};
       }
       if (draftRecord !== null) {
@@ -387,10 +309,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
   return () => {
     active = false;
-    if (!sharedPresence) presence.dispose();
     abort.abort();
     clearTimeout(timer);
-    window.removeEventListener('storage', onStorage);
     panel.remove();
   };
 }

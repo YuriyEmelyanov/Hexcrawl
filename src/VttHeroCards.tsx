@@ -1,0 +1,230 @@
+import {useRef, useState, type ChangeEvent, type ReactNode} from 'react';
+import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
+  type HeroCard, type HeroCardAction} from './vttHeroCards';
+
+import {linkWithVttHeroAccess, newHeroAccess, type HeroAccessManagement, type HeroAssignments, type HeroPlayer} from './vttHeroAccess';
+
+type SharedProps = {
+  cards: HeroCard[];
+  language: 'ru' | 'en';
+  disabled: boolean;
+  action: (kind: HeroCardAction['kind'], options: Omit<HeroCardAction, 'kind'>) => Promise<boolean | undefined>;
+};
+
+type ManagementProps = {
+  players: HeroPlayer[];
+  assignments: HeroAssignments;
+  accessRevision?: number;
+  playerUrl?: string;
+  sharedControl?: boolean;
+  action: (kind: HeroAccessManagement['kind'], options: Omit<HeroAccessManagement, 'kind'>) => Promise<boolean | undefined>;
+};
+
+export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision, sharedControl}:
+  Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & {action: SharedProps['action'] & ManagementProps['action']}) {
+  const ru = language === 'ru';
+  const [draft, setDraft] = useState<{id: string; revision?: number; name: string; description: string}>();
+  const [failed, setFailed] = useState(false);
+  return <details className="vtt-panel-section" data-vtt-section="heroes">
+    <summary>{ru ? 'Герои' : 'Heroes'}</summary>
+    <div className="controls">
+      {cards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
+        aria-pressed={draft?.id === card.id} onClick={() => {setDraft(card); setFailed(false);}}>{card.name}</button>)}
+      <button type="button" disabled={disabled} onClick={() => {
+        setDraft({id:crypto.randomUUID(), name:'', description:''});
+        setFailed(false);
+      }}>{ru ? 'Добавить героя' : 'Add hero'}</button>
+    </div>
+    {draft && <form className="vtt-hero-card" onSubmit={async event => {
+      event.preventDefault();
+      const card = readHeroCardFields(draft);
+      if (!card || disabled) return;
+      const saved = await action(draft.revision === undefined ? 'create-hero' : 'edit-hero',
+        {id:draft.id, card, cardRevision:draft.revision});
+      setFailed(!saved);
+      if (saved) setDraft(undefined);
+    }}>
+      <label>{ru ? 'Имя' : 'Name'}
+        <input required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
+          onChange={event => setDraft({...draft, name:event.currentTarget.value})}/>
+      </label>
+      <label>{ru ? 'Описание' : 'Description'}
+        <textarea rows={3} maxLength={heroCardDescriptionLength} value={draft.description} disabled={disabled}
+          onChange={event => setDraft({...draft, description:event.currentTarget.value})}/>
+      </label>
+      <div className="controls">
+        <button type="submit" disabled={disabled || !draft.name.trim()}>{ru ? 'Сохранить героя' : 'Save hero'}</button>
+        <button type="button" className="secondary" disabled={disabled}
+          onClick={() => {setDraft(undefined); setFailed(false);}}>{ru ? 'Отмена' : 'Cancel'}</button>
+      </div>
+      {failed && <small role="alert">{ru ? 'Не удалось сохранить героя. Сверьте карточку и подключение.'
+        : 'Unable to save the hero. Check the card and connection.'}</small>}
+    </form>}
+    <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
+      players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
+      action={(kind, options) => action(kind, {...options, accessRevision})}/>
+  </details>;
+}
+
+function HeroAssignmentsPanel({cards, language, disabled, action, players, assignments, playerUrl, sharedControl}:
+  Omit<SharedProps, 'action'> & Omit<ManagementProps, 'accessRevision'>) {
+  const ru = language === 'ru';
+  const [name, setName] = useState('');
+  const [selected, setSelected] = useState('');
+  const [pendingAssignment, setPendingAssignment] = useState<{id: string; playerIds: string[]}>();
+  const [issued, setIssued] = useState<{id: string; base: string; url: string}>();
+  const [working, setWorking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const player = players.find(item => item.id === selected);
+  const blocked = disabled || working;
+  const run = async (operation: () => Promise<boolean | undefined>) => {
+    setWorking(true);
+    setFailed(false);
+    try {
+      const applied = await operation();
+      setFailed(!applied);
+      return applied;
+    } catch {
+      setFailed(true);
+    } finally {
+      setWorking(false);
+    }
+  };
+  return <details className="vtt-hero-card">
+    <summary>{ru ? 'Назначения игрокам' : 'Player assignments'}</summary>
+    <form className="controls" onSubmit={event => {
+      event.preventDefault();
+      if (blocked || !name.trim()) return;
+      const id = crypto.randomUUID();
+      void run(async () => {
+        const saved = await action('add-hero-player', {id, name});
+        if (saved) {
+          setSelected(id);
+          setName('');
+        }
+        return saved;
+      });
+    }}>
+      <label>{ru ? 'Имя игрока' : 'Player name'}
+        <input required maxLength={60} value={name} disabled={blocked}
+          onChange={event => setName(event.currentTarget.value)}/>
+      </label>
+      <button type="submit" disabled={blocked || !name.trim()}>{ru ? 'Добавить игрока' : 'Add player'}</button>
+    </form>
+    {players.length > 0 && <>
+      <label>{ru ? 'Игрок' : 'Player'}
+        <select value={selected} disabled={blocked} onChange={event => setSelected(event.currentTarget.value)}>
+          <option value="">{ru ? 'Выбрать игрока' : 'Select player'}</option>
+          {players.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>
+      {player && <fieldset className="vtt-hero-card">
+        <legend>{ru ? 'Карточки игрока' : 'Player’s cards'}</legend>
+        {cards.map(card => {
+          const assignment = assignments[card.id];
+          const savedPlayerIds = typeof assignment === 'string' ? [assignment] : assignment ?? [];
+          const playerIds = pendingAssignment?.id === card.id ? pendingAssignment.playerIds : savedPlayerIds;
+          const others = playerIds.filter(id => id !== player.id);
+          const otherNames = players.filter(item => others.includes(item.id)).map(item => item.name).join(', ');
+          return <label className="vtt-hero-card__selection" key={card.id}>
+            <input type="checkbox" checked={playerIds.includes(player.id)} disabled={blocked}
+              onChange={event => {
+                const playerId = event.currentTarget.checked ? player.id : null;
+                const nextPlayerIds = [...(sharedControl ? others : []), ...(playerId ? [playerId] : [])];
+                setPendingAssignment({id:card.id, playerIds:nextPlayerIds});
+                const change = sharedControl ? {playerIds:nextPlayerIds} : {playerId};
+                void run(() => action('assign-hero', {id:card.id, ...change})).finally(() => setPendingAssignment(undefined));
+              }}/>
+            {card.name}{otherNames && ' · ' + otherNames}
+          </label>;
+        })}
+        <div className="controls">
+          <button type="button" disabled={blocked || !playerUrl}
+            onClick={() => {
+              if (!playerUrl) return;
+              setIssued(undefined);
+              void run(async () => {
+                const {token, digest} = await newHeroAccess();
+                const saved = await action('set-hero-access', {id:player.id, digest});
+                if (saved) setIssued({id:player.id, base:playerUrl, url:linkWithVttHeroAccess(playerUrl, token)});
+                return saved;
+              });
+            }}>{player.hasAccess ? (ru ? 'Заменить личную ссылку' : 'Replace personal link')
+              : (ru ? 'Выдать личную ссылку' : 'Issue personal link')}</button>
+          {player.hasAccess && <button type="button" className="secondary" disabled={blocked}
+            onClick={() => {
+              setIssued(undefined);
+              void run(() => action('set-hero-access', {id:player.id, digest:null}));
+            }}>{ru ? 'Отозвать доступ' : 'Revoke access'}</button>}
+        </div>
+        {issued?.id === player.id && issued.base === playerUrl && player.hasAccess && <label>
+          {ru ? 'Личная ссылка игрока' : 'Personal player link'}
+          <input type="text" readOnly value={issued.url} onFocus={event => event.currentTarget.select()}/>
+        </label>}
+      </fieldset>}
+    </>}
+    {failed && <small role="alert">{ru ? 'Изменение не сохранено. Сверьте назначения и подключение.'
+      : 'Unable to save the change. Check assignments and connection.'}</small>}
+  </details>;
+}
+
+export function VttHeroCardFiles({cards, language, disabled, action, download, children}: SharedProps & {
+  download: (blob: Blob, filename: string) => void;
+  children: ReactNode;
+}) {
+  const ru = language === 'ru';
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const chosen = cards.filter(card => selected.includes(card.id));
+  const [error, setError] = useState<'invalid' | 'failed'>();
+  const pending = useRef<{id: string; bundle: ReturnType<typeof heroCardBundle>}>();
+  const importCards = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file || disabled) return;
+    let bundle;
+    try {
+      bundle = file.size <= heroCardFileBytes && readHeroCardBundle(JSON.parse(await file.text()));
+    } catch {
+      bundle = null;
+    }
+    if (!bundle) {
+      setError('invalid');
+      return;
+    }
+    const previous = pending.current;
+    const id = previous && JSON.stringify(previous.bundle) === JSON.stringify(bundle) ? previous.id : crypto.randomUUID();
+    pending.current = {id, bundle};
+    if (await action('import-heroes', {id, bundle})) {
+      pending.current = undefined;
+      setError(undefined);
+    } else setError('failed');
+  };
+  return <details className="vtt-panel-section" data-vtt-section="files" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{ru ? 'Файлы карты' : 'Map files'}</summary>
+    {children}
+    <fieldset className="vtt-hero-card">
+      <legend>{ru ? 'Карточки героев' : 'Hero cards'}</legend>
+      {cards.map(card => <label className="vtt-hero-card__selection" key={card.id}>
+        <input type="checkbox" checked={selected.includes(card.id)} onChange={event => {
+          const checked = event.currentTarget.checked;
+          setSelected(current => checked ? [...current, card.id] : current.filter(id => id !== card.id));
+        }}/>{card.name}
+      </label>)}
+      <div className="controls">
+        <button type="button" className="secondary" disabled={!chosen.length || disabled} onClick={() =>
+          download(new Blob([JSON.stringify(heroCardBundle(chosen))], {type:'application/json'}), 'hexcrawl-heroes.json')}>
+          {ru ? 'Выгрузить карточки' : 'Export hero cards'}
+        </button>
+        <label>{ru ? 'Загрузить карточки' : 'Import hero cards'}
+          {open && <input type="file" disabled={disabled} accept="application/json,.json" onChange={event => void importCards(event)}/>}
+        </label>
+      </div>
+      {error && <small role="alert">{error === 'invalid'
+        ? (ru ? 'Файл карточек повреждён, слишком большой или имеет неподдерживаемую версию.'
+          : 'The hero cards file is invalid, too large, or uses an unsupported version.')
+        : (ru ? 'Не удалось применить файл. Сверьте карточки и подключение.'
+          : 'Unable to apply the file. Check the hero cards and connection.')}</small>}
+    </fieldset>
+  </details>;
+}

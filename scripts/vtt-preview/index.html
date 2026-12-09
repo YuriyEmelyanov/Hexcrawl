@@ -24,21 +24,6 @@
       <button id="relocate" class="secondary" type="button" aria-pressed="false" disabled>Перенести отряд</button>
       <div id="relocation" hidden>
         <p id="relocation-destination" role="status">Выберите гекс на карте.</p>
-        <fieldset id="start-calendar" class="vtt-calendar" data-vtt-calendar-draft hidden>
-          <legend>Дата и время</legend>
-          <div class="vtt-calendar__modes">
-            <label><input type="radio" name="start-calendar-mode" value="date-time" checked>Дата и время</label>
-            <label><input type="radio" name="start-calendar-mode" value="date">Только дата</label>
-            <label><input type="radio" name="start-calendar-mode" value="off">Без даты и времени</label>
-          </div>
-          <div id="calendar-date" class="vtt-calendar__date">
-            <label>День<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="day"></label>
-            <label>Месяц<input type="text" inputmode="numeric" maxlength="2" data-vtt-calendar-field="month"></label>
-            <label>Год<input type="text" inputmode="numeric" maxlength="5" data-vtt-calendar-field="year"></label>
-          </div>
-          <label id="calendar-time" class="vtt-calendar__time">Время<select data-vtt-calendar-field="time"></select></label>
-          <p id="calendar-error" role="status" hidden></p>
-        </fieldset>
         <button id="confirm-relocation" type="button" disabled>Перенести сюда</button>
         <button id="cancel-relocation" class="secondary" type="button">Отмена</button>
       </div>
@@ -52,12 +37,37 @@
       <button class="secondary" id="delete-note" type="button" hidden>Удалить заметку</button>
       <p id="note-status" role="status" hidden>Не удалось сохранить заметку в браузере.</p>
     </section>
+    <details id="player-heroes" class="vtt-panel-section" hidden>
+      <summary>Мои герои</summary>
+      <p id="hero-player-name" hidden></p>
+      <div id="assigned-heroes" class="controls" aria-label="Карточки героев"></div>
+      <p id="assigned-heroes-empty" hidden>Мастер ещё не назначил героев.</p>
+      <button id="create-assigned-hero" class="secondary" type="button" hidden>Создать героя</button>
+      <form id="assigned-hero-form" class="vtt-hero-card" hidden>
+        <label>Имя<input id="assigned-hero-name" required maxlength="80"></label>
+        <label>Описание<textarea id="assigned-hero-description" maxlength="4000" rows="4"></textarea></label>
+        <div class="controls">
+          <button id="save-assigned-hero" type="submit">Сохранить героя</button>
+          <button id="cancel-assigned-hero" class="secondary" type="button" hidden>Отмена</button>
+        </div>
+      </form>
+      <p id="assigned-hero-controllers" hidden></p>
+      <form id="assigned-hero-share" class="vtt-hero-card" hidden>
+        <label>Кому дать доступ<select id="assigned-hero-share-player" required></select></label>
+        <button id="share-assigned-hero" class="secondary" type="submit">Дать доступ</button>
+      </form>
+      <button id="hero-access-export" class="secondary" type="button" hidden>Сохранить JSON доступа</button>
+      <label for="hero-access-file">Открыть JSON доступа</label>
+      <input id="hero-access-file" type="file" accept="application/json,.json">
+      <p id="hero-player-status" role="status" hidden></p>
+    </details>
     <details id="personal-notes" hidden>
       <summary>Мои заметки</summary>
       <ul id="note-list"></ul>
     </details>
     <details id="player-archive-actions" hidden>
       <summary>Карта игрока</summary>
+      <button id="export-player-png" class="secondary" type="button" disabled>Выгрузить PNG</button>
       <button id="export-player-archive" class="secondary" type="button" disabled>Выгрузить JSON</button>
       <label for="import-player-archive">Открыть JSON игрока</label>
       <input id="import-player-archive" type="file" accept="application/json,.json">
@@ -92,7 +102,6 @@
   <div class="map-viewport">
     <svg id="map" tabindex="0" role="img" aria-label="Карта гекскроула"></svg>
   </div>
-  <div id="vtt-chat-host" class="vtt-chat-host"></div>
   <div class="vtt-map-widgets">
     <div id="calendar-summary" class="vtt-calendar-widget" data-vtt-calendar role="status" hidden><span></span><span data-calendar-year></span><strong></strong></div>
     <div class="vtt-weather-widget" id="weather" data-vtt-weather role="status" hidden></div>
@@ -102,6 +111,21 @@
         <select id="weather-value" aria-label="Выбрать погоду" disabled><option value="" disabled>Выбрать погоду</option></select>
         <button id="weather-roll" type="button" class="secondary" disabled>Бросить</button>
       </div>
+    </details>
+    <details id="public-effects" class="vtt-effect-widget" aria-label="Эффекты" hidden>
+      <summary class="vtt-effect-trigger"><span>Эффекты</span><small hidden></small></summary>
+      <section class="vtt-effect-popover" aria-label="Эффекты">
+        <header><strong>Эффекты</strong><button id="close-public-effects" class="secondary" type="button" aria-label="Закрыть эффекты">×</button></header>
+        <div class="vtt-effect-content" tabindex="0">
+          <ul class="vtt-effect-list" data-vtt-active-effects hidden></ul>
+          <details class="vtt-effect-archive" hidden>
+            <summary>Архив</summary>
+            <ul class="vtt-effect-list" data-vtt-archived-effects></ul>
+          </details>
+        </div>
+        <footer><button id="resize-public-effects" type="button" class="vtt-effect-resize"
+          title="Изменить размер окна эффектов" aria-label="Изменить размер окна эффектов"></button></footer>
+      </section>
     </details>
   </div>
   </section>

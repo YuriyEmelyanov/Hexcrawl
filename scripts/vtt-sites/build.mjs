@@ -18,7 +18,9 @@ const client = new URL('dist/client/', base);
 await mkdir(client, {recursive: true});
 for (const [from, to] of [
   ['scripts/vtt-preview/index.html', 'vtt-room.page'],
+  ['scripts/vtt-preview/hero-player-ui.mjs', 'hero-player-ui.mjs'],
   ['scripts/vtt-preview/ui.mjs', 'ui.mjs'],
+  ['scripts/vtt-preview/room-view.mjs', 'room-view.mjs'],
   ['scripts/vtt-preview/style.css', 'style.css'],
   ['src/styles.css', 'vtt-app.css'],
   ['src/rendering/engravingCatalog.json', 'engraving-catalog.json']
@@ -26,10 +28,13 @@ for (const [from, to] of [
   await copyFile(new URL(from, base), new URL(to, client));
 }
 for (const [from, to] of [
+  ['src/rendering/mapPng.ts', 'map-png.mjs'],
+  ['src/rendering/terrainNames.ts', 'terrain-names.mjs'],
   ['src/vttPlayerArchive.ts', 'vtt-player-archive.mjs'],
   ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],
-  ['src/vttChat.ts', 'vtt-chat.mjs'],
+  ['src/vttEffectResize.ts', 'vtt-effect-resize.mjs'],
   ['src/vttCalendar.ts', 'vtt-calendar.mjs'],
+  ['src/vttHeroAccess.ts', 'vtt-hero-access.mjs'],
   ['src/vttWeather.ts', 'vtt-weather.mjs'],
   ['src/rendering/baseHexArtwork.ts', 'base-hex-artwork.mjs'],
   ['src/rendering/vttMapArtwork.ts', 'vtt-map-artwork.mjs'],

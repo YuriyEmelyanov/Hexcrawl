@@ -1,4 +1,4 @@
-import {compactVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
+import {compactVttCalendarDisplay, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
@@ -81,44 +81,6 @@ const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|
 const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
 const mapTools = page => page.getByRole('button', {name: /^(Создание карты|Map tools)$/});
 
-async function verifyRollingChatHistory(page, sibling) {
-  const chat = page.locator('.vtt-chat');
-  const pattern = '**/chat?after=*';
-  const {key, cache} = await page.evaluate(() => {
-    const key = Object.keys(localStorage).find(key => /^hexcrawl-chat:[a-f0-9]{64}$/.test(key));
-    return {key, cache:JSON.parse(localStorage.getItem(key))};
-  });
-  const parts = cache.cursor.split(':');
-  const sequence = Number(parts.pop());
-  const stream = parts.join(':');
-  const received = sequence + 1;
-  const latest = sequence + 151;
-  const eventAt = sequence => ({sequence, stream, at:sequence, role:'master', kind:'message', text:'Событие ' + sequence});
-  const caughtUp = page.waitForResponse(response =>
-    new URL(response.url()).searchParams.get('after') === stream + ':' + latest);
-  await sibling.route(pattern, route => route.abort());
-  await page.route(pattern, async route => {
-    const after = new URL(route.request().url()).searchParams.get('after');
-    if (after === cache.cursor) {
-      const newer = {...cache, cursor:stream + ':' + latest,
-        events:Array.from({length:150}, (_, i) => eventAt(received + i + 1))};
-      await sibling.evaluate(({key, newer}) => localStorage.setItem(key, JSON.stringify(newer)), {key, newer});
-      await route.fulfill({json:{cursor:stream + ':' + received, events:[eventAt(received)], gap:false}});
-    } else if (after === stream + ':' + received || after === stream + ':' + latest) {
-      await route.fulfill({json:{cursor:stream + ':' + latest, events:[], gap:after === stream + ':' + received}});
-    } else await route.continue();
-  });
-  try {
-    await caughtUp;
-    assert.equal(await chat.locator('li').count(), 150);
-    assert.equal(await chat.locator('[role=status]').textContent(), '',
-      'evicting a delivered event from the 150-item history does not report it as missed');
-  } finally {
-    await page.unroute(pattern);
-    await sibling.unroute(pattern);
-  }
-}
-
 // The inline panel proves entry and cache ownership. The older room view is
 // opened explicitly here to compare the stored guest artwork with its paired
 // master projection, including snapshots written before the editor mode.
@@ -189,177 +151,6 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       page.waitForFunction(expected => document.querySelector('#position').value === expected, q)));
     await Promise.all([first.goto(playerUrl), second.goto(playerUrl)]);
     await waitPosition('0,1');
-    if (mode === 'classic') {
-      const sibling = await first.context().newPage();
-      const chat = page => page.locator('.vtt-chat');
-      const chatInput = page => chat(page).getByRole('textbox', {name:'Сообщение'});
-      const openChat = async page => {
-        await chat(page).locator('summary').click();
-        await chat(page).locator('[data-message] button:enabled').waitFor();
-      };
-      try {
-        await sibling.goto(playerUrl);
-        await Promise.all([first, sibling, second].map(openChat));
-        assert.equal(await first.getByRole('button', {name:'Очистить здесь'}).count(), 0);
-        await first.waitForFunction(() => {
-          const entry = Object.entries(localStorage).find(([key]) => /^hexcrawl-chat:[a-f0-9]{64}$/.test(key));
-          return entry && JSON.parse(entry[1]).cursor;
-        });
-        await sibling.route('**/chat?after=*', route => route.abort());
-        await chatInput(sibling).fill('Черновик в другой вкладке');
-        await chatInput(second).fill('Сверяем дорогу перед перезагрузкой');
-        await chatInput(second).press('Enter');
-        await chat(first).locator('li').filter({hasText:'Сверяем дорогу перед перезагрузкой'}).waitFor();
-        await first.reload();
-        await openChat(first);
-        assert.equal(await chatInput(first).inputValue(), 'Черновик в другой вкладке');
-        assert.equal(await chat(first).locator('li').filter({hasText:'Сверяем дорогу перед перезагрузкой'}).count(), 1);
-
-        const laterMessage = 'Сообщение с более ранним временем';
-        await first.route('**/chat?after=*', async route => {
-          const response = await route.fetch();
-          if (!response.ok()) return route.fulfill({response});
-          const feed = await response.json();
-          for (const event of feed.events) {
-            if (event.text === laterMessage) event.at -= 60_000;
-          }
-          await route.fulfill({response, json:feed});
-        });
-        const received = chat(first).locator('li').filter({hasText:/Сверяем дорогу перед перезагрузкой|Сообщение с более ранним временем/});
-        await chatInput(second).fill(laterMessage);
-        await chatInput(second).press('Enter');
-        await received.filter({hasText:laterMessage}).waitFor();
-        for (const afterReload of [false, true]) {
-          if (afterReload) {
-            await first.reload();
-            await openChat(first);
-          }
-          assert.deepEqual((await received.allTextContents()).map(row => row.split(': ').at(-1)),
-            ['Сверяем дорогу перед перезагрузкой', laterMessage], 'chat history follows the relay sequence despite clock skew');
-        }
-        await first.unroute('**/chat?after=*');
-
-        await sibling.unroute('**/chat?after=*');
-        await chat(sibling).locator('[data-message] button:enabled').waitFor();
-        const sendFromOtherBrowser = async text => {
-          await chatInput(second).fill(text);
-          await chatInput(second).press('Enter');
-        };
-        const beforeGap = 'Начало общего диапазона';
-        const recoveredMessage = 'Событие восстановлено из общего кэша';
-        const afterGap = 'Конец общего диапазона';
-        const sampledRange = Promise.withResolvers();
-        const releaseRange = Promise.withResolvers();
-        const nextRange = Promise.withResolvers();
-        let heldCursor;
-        let resumedCursor;
-        await first.route('**/chat?after=*', async route => {
-          const response = await route.fetch();
-          if (!response.ok()) return route.fulfill({response});
-          const feed = await response.json();
-          const requested = new URL(route.request().url()).searchParams.get('after');
-          if (feed.events.some(event => event.text === beforeGap) && !heldCursor) {
-            heldCursor = feed.cursor;
-            sampledRange.resolve();
-            await releaseRange.promise;
-          } else if (heldCursor && requested === heldCursor) {
-            // The relay has expired one event which the sibling already saved.
-            feed.events = feed.events.filter(event => event.text !== recoveredMessage);
-            feed.gap = true;
-            resumedCursor = feed.cursor;
-          } else if (resumedCursor && requested === resumedCursor) nextRange.resolve();
-          await route.fulfill({response, json:feed});
-        });
-        const rangeTimeout = setTimeout(() => {
-          sampledRange.reject(new Error('Initial chat range was not sampled'));
-          nextRange.reject(new Error('Resumed chat range did not advance'));
-        }, 20_000);
-        const rangeProgress = Promise.all([sampledRange.promise, nextRange.promise]);
-        rangeProgress.catch(() => {});
-        try {
-          await Promise.all([sendFromOtherBrowser(beforeGap), sampledRange.promise]);
-          await sendFromOtherBrowser(recoveredMessage);
-          await chat(sibling).locator('li').filter({hasText:recoveredMessage}).waitFor();
-          await sendFromOtherBrowser(afterGap);
-          await chat(sibling).locator('li').filter({hasText:afterGap}).waitFor();
-          releaseRange.resolve();
-          await rangeProgress;
-          const rangeRows = chat(first).locator('li').filter({hasText:/Начало общего диапазона|Событие восстановлено из общего кэша|Конец общего диапазона/});
-          assert.deepEqual((await rangeRows.allTextContents()).map(row => row.split(': ').at(-1)),
-            [beforeGap, recoveredMessage, afterGap]);
-          assert.equal(await chat(first).locator('[role=status]').textContent(), '',
-            'a proven complete same-stream cache suppresses a relay gap warning');
-        } finally {
-          clearTimeout(rangeTimeout);
-          releaseRange.resolve();
-          await first.unroute('**/chat?after=*');
-        }
-        // The rolling-history scenario advances a synthetic cursor past the live relay.
-        // Use another browser context so the restart scenario keeps its real cursor.
-        const rolling = await browser.newContext({viewport:{width:900,height:600}});
-        try {
-          const [rollingPage, rollingSibling] = await Promise.all([rolling.newPage(), rolling.newPage()]);
-          await Promise.all([rollingPage, rollingSibling].map(page => page.goto(playerUrl)));
-          await Promise.all([rollingPage, rollingSibling].map(openChat));
-          await rollingPage.waitForFunction(() => {
-            const entry = Object.entries(localStorage).find(([key]) => /^hexcrawl-chat:[a-f0-9]{64}$/.test(key));
-            return entry && JSON.parse(entry[1]).cursor;
-          });
-          await verifyRollingChatHistory(rollingPage, rollingSibling);
-        } finally {
-          await rolling.close();
-        }
-        await sibling.route('**/chat?after=*', route => route.abort());
-        const beforeRestart = 'Сообщение до перезапуска чата';
-        const afterRestart = 'Сообщение после перезапуска чата';
-        const missedMessage = 'Событие в недоставленном ответе';
-        const olderSample = Promise.withResolvers();
-        const deliverOlderSample = Promise.withResolvers();
-        await first.route('**/chat?after=*', async route => {
-          const response = await route.fetch();
-          if (response.ok() && (await response.json()).events.some(event => event.text === beforeRestart)) {
-            olderSample.resolve();
-            await deliverOlderSample.promise;
-          }
-          await route.fulfill({response});
-        });
-        const sampleTimeout = setTimeout(() => olderSample.reject(new Error('Previous relay response was not sampled')), 20_000);
-        try {
-          await Promise.all([sendFromOtherBrowser(beforeRestart), olderSample.promise]);
-          const missedAccepted = second.waitForResponse(response => new URL(response.url()).pathname === '/chat' &&
-            response.request().method() === 'POST' && response.request().postDataJSON()?.text === missedMessage && response.ok());
-          await sendFromOtherBrowser(missedMessage);
-          await missedAccepted;
-          await preview.restartRoom();
-          await sibling.unroute('**/chat?after=*');
-          await chat(sibling).getByRole('status').filter({hasText:'Часть событий пропущена'}).waitFor();
-          await sendFromOtherBrowser(afterRestart);
-          await chat(sibling).locator('li').filter({hasText:afterRestart}).waitFor();
-        } finally {
-          clearTimeout(sampleTimeout);
-          deliverOlderSample.resolve();
-        }
-        await chat(first).getByRole('status').filter({hasText:'Часть событий пропущена'}).waitFor();
-        const restartRows = chat(first).locator('li').filter({hasText:/Сообщение (до|после) перезапуска чата/});
-        for (const afterReload of [false, true]) {
-          if (afterReload) {
-            await first.reload();
-            await openChat(first);
-          }
-          await restartRows.filter({hasText:beforeRestart}).waitFor();
-          await restartRows.filter({hasText:afterRestart}).waitFor();
-          assert.equal(await chat(first).locator('li').filter({hasText:missedMessage}).count(), 0);
-          assert.deepEqual((await restartRows.allTextContents()).map(row => row.split(': ').at(-1)),
-            [beforeRestart, afterRestart], 'an older polled relay stream stays before the new stream');
-        }
-        await first.unroute('**/chat?after=*');
-      } finally {
-        await sibling.close();
-        for (const page of [first, second]) {
-          if (await chat(page).getAttribute('open') !== null) await chat(page).locator('summary').click();
-        }
-      }
-    }
     for (const page of pages) assert.ok((await page.locator('#role').textContent()).includes(label));
     const firstCells = await first.locator('[data-cell]').count();
     const allCells = await master.locator('[data-cell]').count();
@@ -424,16 +215,19 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const before = await snapshotPlayer();
     const fogBefore = await verifyMasterFog();
     assert.equal(fogBefore.seen, 0, 'a new room has no previously seen hexes outside current vision');
-    assert.deepEqual(Object.keys(before).sort(), ['calendar', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois', 'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode']);
-    const calendar = readVttCalendar(before.calendar);
+    assert.deepEqual(Object.keys(before).sort(), ['calendarDisplay', 'cells', 'mapMode', 'marks', 'notesRoomId', 'pois',
+      'position', 'proposal', 'revision', 'rotated', 'routes', 'visibilityMode', 'weather', 'weatherFormat']);
+    assert.equal(before.weatherFormat, 'icon');
+    const calendar = readVttCalendar((await snapshotMaster()).calendar);
     assert.equal(calendar?.mode, 'date-time');
     assert.match(calendar.time, /:00$/);
-    assert.deepEqual((await snapshotMaster()).calendar, calendar);
+    assert.deepEqual(before.calendarDisplay, projectVttCalendar(calendar));
+    assert.deepEqual(before.calendarDisplay, {day: calendar.date.day, month: calendar.date.month});
     for (const page of pages) {
       const widget = page.locator('[data-vtt-calendar]');
-      const compact = compactVttCalendar(calendar, await page.locator('html').getAttribute('lang') === 'en' ? 'en' : 'ru');
+      const compact = compactVttCalendarDisplay(before.calendarDisplay, await page.locator('html').getAttribute('lang') === 'en' ? 'en' : 'ru');
       assert.equal(await widget.locator('span').first().textContent(), compact.date);
-      assert.equal(await widget.locator('strong').textContent(), compact.time);
+      assert.equal(await widget.locator('strong').textContent(), compact.time ?? '');
     }
     assert.match(before.notesRoomId, /^[0-9a-f]{64}$/);
     assert.equal(before.visibilityMode, 'current');
@@ -614,13 +408,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     }
     await master.locator('#confirm').click();
     await waitPosition('0,0');
-    await Promise.all(pages.map(async page => {
-      await page.locator('[data-proposal]').waitFor({state: 'detached'});
-      await page.waitForFunction(() => {
-        const author = document.querySelector('[data-chat-proposal-author]');
-        return author?.hasAttribute('hidden') && author.textContent === '';
-      });
-    }));
+    await Promise.all(pages.map(page => page.locator('[data-proposal]').waitFor({state: 'detached'})));
     const after = await snapshotPlayer();
     assert.equal(after.notesRoomId, before.notesRoomId);
     const fogAfter = await verifyMasterFog();

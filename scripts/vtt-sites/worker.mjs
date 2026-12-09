@@ -1,6 +1,6 @@
-import {chatTransaction, sweepExpiredChat} from './chat-storage.mjs';
-import {applyMasterBackup, authorForProposal, currentMasterDocument, candidateRoom, chatMovement, isRouteProposal, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
+import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {decodeRoomSnapshot} from './room-snapshot.mjs';
@@ -125,10 +125,15 @@ async function openRoom(request, env, url) {
     return emptyReply();
   }
   if (request.method !== 'POST') return json(404, {error: 'Unavailable'});
+  const recovering = url.searchParams.get('recover') === '1';
+  const sourceKey = recovering ? masterKeyFrom(request) : undefined;
   let input, candidate;
   try {
-    input = await readJson(request, maxMapBytes);
-    if (Object.hasOwn(input, 'restoreBackup')) {
+    input = await readJson(request, recovering ? 16 * 1024 * 1024 : maxMapBytes);
+    if (recovering) {
+      if (!sourceKey || input.deferActivation !== true) return json(400, {code:'invalid-backup'});
+      candidate = await recoverMasterBackup(sourceKey, input, digestMap, poiPaths);
+    } else if (Object.hasOwn(input, 'restoreBackup')) {
       const current = await access(request, db, true, ['authorSave', 'detachedMasterRecords']);
       if (!current) return json(404, {error:'Room unavailable'});
       const applied = await applyMasterBackup(current.room, input.restoreBackup, digestMap, poiPaths);
@@ -141,9 +146,9 @@ async function openRoom(request, env, url) {
       }
     }
 
-    if (input.resolveEdit !== undefined) {
+    if (!recovering && input.resolveEdit !== undefined) {
       if (!isEditRecovery(input.resolveEdit)) return json(400, {error: 'Invalid edit recovery'});
-    } else {
+    } else if (!recovering) {
       if (input.editRevision !== undefined && (!Number.isSafeInteger(input.editRevision) ||
           input.resume !== true || input.verifyOnly === true || !isEditId(input.editId) ||
           !isRoomMapVersion(input.editBase))) return json(400, {error: 'Invalid map revision'});
@@ -152,10 +157,13 @@ async function openRoom(request, env, url) {
       candidate.mapDigest = await digestMap([candidate.state.mapMode, input.save.map]);
     }
   } catch {
-    return json(400, {error: 'Invalid map'});
+    return json(400, recovering ? {code:'invalid-backup'} : {error:'Invalid map'});
   }
 
-  if (input.resume === true || input.resolveEdit !== undefined) {
+  if (recovering && await db.prepare('SELECT 1 FROM vtt_rooms WHERE master_key = ?').bind(sourceKey).first()) {
+    return json(200, {roomExists:true});
+  }
+  if (!recovering && (input.resume === true || input.resolveEdit !== undefined)) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const reopen = input.resolveEdit === undefined && input.editRevision === undefined && input.verifyOnly !== true;
       const current = await access(request, db, true, reopen ? ['authorSave', 'pointDescriptions'] : ['detachedMasterRecords', 'pointDescriptions']);
@@ -196,7 +204,7 @@ async function openRoom(request, env, url) {
   }
 
   if (!canOpenRoom(candidate)) return json(400, {error: 'Select an existing hex'});
-  const room = await withNotesRoomId({...candidate, masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
+  const room = await withNotesRoomId({...(recovering ? candidate : initialiseRoomWidgets(candidate)), masterKey: token(24), playerPath: newPlayerPath(), retiredPlayerKeys: []}, digestMap);
   const now = Date.now();
   const pack = await packMasterStorage(serialiseRoom(room));
   const deferred = input.deferActivation === true;
@@ -212,7 +220,8 @@ async function openRoom(request, env, url) {
   ]);
   if (result.meta.changes !== 1) return json(503, {error: 'Room storage unavailable'});
   return json(200, {masterPath: '/master#' + room.masterKey, mapVersion:roomMapVersion(room),
-    ...(input.deferActivation === true ? {activationExpiresAt: now + roomLaunchLifetimeMs} : {})});
+    ...(input.deferActivation === true ? {activationExpiresAt: now + roomLaunchLifetimeMs} : {}),
+    ...(recovering && {snapshot:confirmedRoomSnapshot(room)})});
 }
 
 async function activateRoom(request, db, origin) {
@@ -240,53 +249,16 @@ async function guestView(db, room, origin) {
   return hydrated && roomView(hydratePointDescriptions(hydrated), false, origin);
 }
 
-async function roomChat(request, db, url) {
-  const current = await access(request, db);
-  if (!current) return roomUnavailable(request, db);
-  const {room, master} = current;
-  const role = master ? 'master' : 'player';
-  const client = request.headers.get('x-vtt-chat-client');
-  const key = room.notesRoomId;
-  const tab = request.headers.get('x-vtt-chat-tab');
-  const guestPath = master ? undefined : room.playerPath;
-  const authority = master ? 'master' : await digestMap(guestPath);
-  if (request.method === 'GET') {
-    const result = await chatTransaction(db, key, (relay, proposalAuthor) => {
-      if (tab && !relay.presence(key, tab, authority)) return null;
-      const feed = relay.view(key, url.searchParams.get('after'), role);
-      const profile = relay.profile(key, role, client);
-      return {value:{...feed, profile, attributedProposal:proposalAuthor}, proposalAuthor};
-    }, guestPath);
-    const latest = await access(request, db);
-    if (!latest) return roomUnavailable(request, db);
-    if (!result) return json(409, {error:'Chat connection unavailable'});
-    const {attributedProposal, ...feed} = result;
-    return json(200, {...feed, proposalAuthor:authorForProposal(latest.room, attributedProposal)});
-  }
-  if (request.method !== 'POST') return json(405, {error:'Method unavailable'});
-  if (request.headers.get('origin') !== url.origin) return json(403, {error:'Origin unavailable'});
-  let input;
-  try { input = await readJson(request, 8192); } catch { return json(400, {error:'Invalid chat event'}); }
-  if (!(await access(request, db))) return roomUnavailable(request, db);
-  const result = await chatTransaction(db, key, (relay, proposalAuthor) => {
-    if (input?.kind === 'presence' || input?.kind === 'leave') {
-      return relay.presence(key, tab, authority, input.kind) ? {value:{ok:true}} : null;
-    }
-    if (tab && !relay.presence(key, tab, authority)) return null;
-    const profile = relay.profile(key, role, client, input?.kind === 'profile' ? input : undefined);
-    if (!profile) return null;
-    const value = input?.kind === 'profile' ? {profile} : {event:relay.accept(key, role, input, profile)};
-    return 'event' in value && !value.event ? null : {value, proposalAuthor};
-  }, guestPath);
-  return result ? json(200, result) : json(400, {error:'Invalid chat event'});
-}
-
 async function roomState(request, db, origin) {
+  const projection = new URL(request.url).searchParams.get('view');
+  const playerView = projection === 'player';
+  const heroView = projection === 'heroes';
+  const heroAccessToken = heroView ? request.headers.get('x-vtt-hero-access') : undefined;
   if (request.method === 'GET') {
-    const playerView = new URL(request.url).searchParams.get('view') === 'player';
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
-      const current = await access(request, db, false, playerView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
+      const current = await access(request, db, false, playerView || heroView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
       if (!current) return roomUnavailable(request, db);
+      if (heroView && !current.master) return json(200, await assignedHeroView(current.room, heroAccessToken, digestMap));
       const after = request.headers.get('x-vtt-travel-after');
       const replay = !current.master && guestTravelReplay(current.room, after);
       if (replay) {
@@ -295,6 +267,8 @@ async function roomState(request, db, origin) {
           const row = await db.prepare("SELECT revision, json_extract(snapshot, '$.visibilityMode') AS mode, " +
             "json_extract(snapshot, '$.visibilityOverrides') AS visibilityOverrides, " +
             "json_extract(snapshot, '$.fieldPermissions') AS fieldPermissions, " +
+            "json_extract(snapshot, '$.calendar') AS calendar, " +
+            "json_extract(snapshot, '$.timedEffects') AS timedEffects, " +
             "json_extract(snapshot, '$.state.confirmedTravel.revision') AS routeId, " +
             "json_extract(snapshot, '$.state.confirmedTravel.throughRevision') AS throughRevision, " +
             "(SELECT json_extract(value, '$.throughRevision') " +
@@ -314,7 +288,9 @@ async function roomState(request, db, origin) {
           const permissions = {
             visibilityMode:current.mode,
             visibilityOverrides:JSON.parse(current.visibilityOverrides ?? 'null'),
-            fieldPermissions:JSON.parse(current.fieldPermissions ?? 'null')
+            fieldPermissions:JSON.parse(current.fieldPermissions ?? 'null'),
+            calendar:JSON.parse(current.calendar ?? 'null'),
+            timedEffects:JSON.parse(current.timedEffects ?? 'null')
           };
           const revision = isCurrentRoute ? current.revision : current.replayThroughRevision;
           return guestView(db, travelFrameView(frame, isCurrentRoute, permissions, revision), origin);
@@ -339,36 +315,11 @@ async function roomState(request, db, origin) {
     const current = await access(request, db, false, ['detachedMasterRecords', 'pointDescriptions']);
     if (!current) return roomUnavailable(request, db);
     const {room, master} = current;
-    const next = await nextRoom(room, action, master, {newPlayerPath, digestMap});
+    const next = await nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken});
     if (!next) return json(409, {error: 'Action not applied'});
-    const view = master ? roomView(next, true, origin) : await guestView(db, next, origin);
-    if (view && await updateRoom(db, room, next)) {
-      try {
-        const key = room.notesRoomId;
-        if (room.playerPath && room.playerPath !== next.playerPath) {
-          const authority = await digestMap(room.playerPath);
-          await chatTransaction(db, key, relay => {
-            relay.revokePresence(key, authority);
-            return {value:true};
-          });
-        }
-        if (action.kind === 'confirm') {
-          const withMap = room.masterParts?.authorSave ? await hydrateMasterStorage(db, next, ['authorSave']) : room;
-          const movement = chatMovement({...room, authorSave:withMap?.authorSave}, next);
-          await chatTransaction(db, key, relay => ({value:relay.movement(key, movement.master, movement.guest)}));
-        } else if (isRouteProposal(action.kind)) {
-          await chatTransaction(db, key, (relay, previous) => {
-            const revision = next.state.proposalRevision;
-            if (previous?.revision > revision) return {value:true};
-            const profile = relay.profile(key, master ? 'master' : 'player', request.headers.get('x-vtt-chat-client'));
-            return {value:true, proposalAuthor:{revision, profile}};
-          });
-        }
-      } catch {
-        // Chat delivery does not invalidate a committed room action.
-      }
-      return json(200, {ok: true, view});
-    }
+    const view = master ? roomView(next, true, origin)
+      : heroView ? await assignedHeroView(next, heroAccessToken, digestMap) : await guestView(db, next, origin);
+    if (view && await updateRoom(db, room, next)) return json(200, {ok: true, view});
   }
   return json(409, {error: 'Room changed'});
 }
@@ -387,13 +338,9 @@ async function roomPage(env, url) {
 }
 
 export default {
-  async scheduled(_controller, env) {
-    await sweepExpiredChat(env.DB);
-  },
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/chat') return await roomChat(request, env.DB, url);
       if (url.pathname === '/open') return await openRoom(request, env, url);
       if (url.pathname === '/activate') return await activateRoom(request, env.DB, url.origin);
       if (url.pathname === '/state') return await roomState(request, env.DB, url.origin);

@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - name: Check Classic core dependencies
+        run: node scripts/check-classic-core.mjs
       - run: npm run check
 
   browser:
@@ -60,6 +62,9 @@ jobs:
         env:
           # Bounded same-input native6 acceptance against the published parent.
           ONE_MILE_NATIVE6_BASELINE: ${{ github.head_ref == 'agent/hx-bl-058-base-scale-f1' && github.event.pull_request.base.sha || github.event.pull_request.number == 505 && '7c0eb9f3c9baabc01d63356845c1372df9fc9da5' || github.event.pull_request.number == 504 && 'b7d0a5637ac5980efc8b91ed425dd7bab5577c8f' || github.event.pull_request.number == 503 && 'd41911b8d7c2248f115b182923350dc8d08c0a48' || '' }}
+      - name: Verify static VTT with two players
+        if: success() || failure()
+        run: node test/browser/vtt-static.mjs
       - name: Verify VTT production build over HTTPS
         if: success() || failure()
         run: npm run test:browser:vtt-production

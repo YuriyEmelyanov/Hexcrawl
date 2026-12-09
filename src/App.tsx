@@ -1,6 +1,7 @@
-import {connectVttChatPresence, mountVttChat} from './vttChat';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
+import {VttEffectWidget} from './VttTimeControls';
+import {readVttTimedEffects, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
   hexHasRoadSegment, SECONDARY_POI_KIND_ORDER, assignPoiKindsForRegion
@@ -20,7 +21,7 @@ import { chooseRegionCenter, getRegionSizeCategory, regionCenterCandidates } fro
 export { chooseRegionCenter, getRegionSizeCategory } from './regionFootprint';
 import { createRegionTrialProgress } from './regionTrials';
 import { createClassicRegionCommand } from './classicRegionCommand';
-import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionConstructionProposal } from './regionConstruction';
+import { createRegionCommand, type CoastalPreference, type GenerationOptions, type RegionAttemptRules, type RegionConstructionProposal } from './regionConstruction';
 import { createClassicRegionRules } from './classicRegionRules';
 import { actualHexKeys, assignWaterPoiLayer, getRegionByHexKey, missingNoteHexKeys,
   type RiverSlopeDirection, type RiverSlopeInfo, type BiomeLandType, type CentralPoiKind,
@@ -45,8 +46,10 @@ import { CROWS_BUILDINGS, CROWS_SETTLEMENTS, EMPTY_CROWS_SETTLEMENTS, isCrowsSet
 import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
-import {calendarFromDraft, randomVttCalendarDraft, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_MODES, VTT_HOURS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDraft, type VttCalendarMode} from './vttCalendar';
+import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
+import {chatClientIdentity, mountVttChat} from './vttChat';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -75,7 +78,7 @@ import knaveCatalogData from './tags/knaveCatalogData';
 import {emptyKnaveContent,fillKnaveContent,rerollKnaveContent,validateKnaveCatalog,knaveResultText,type KnaveCatalog,type KnaveFacts} from './tags/knave';
 import {knaveLossValue,dropKnaveLoss,newKnaveLayer,setKnaveDifficulty,type Difficulty,type Discovery,validateKnaveLayer,remapKnavePois,knaveLosses,type KnaveLayer,type KnaveContext} from './knaveClassic';
 import {detachCapital,hasCentralPoi,preparePoiMove,poiLocatorKey,type PoiLocator,assertPoiEditorNames,poiNameLocators,renamePoiEditorName,PoiMoveError,type EditorNames} from './manualPois';
-import {migrateSeas,prepareSeaIdentity,withLegacySeas,type SeaRecord,type SeaChoices} from './seaIdentity';
+import {coastalSeaSource,extendCoastalSea,migrateSeas,prepareSeaIdentity,withLegacySeas,type SeaRecord,type SeaChoices} from './seaIdentity';
 import {parseWaterHex,prepareWaterGeometry,connectedWaterBody,waterKindAt,WaterEditError,compareWaterHexes,type WaterEdit,type WaterKind} from './manualWater';
 import {prepareRegionGeometry,prepareRegionPoiIdentity,RegionEditError,type RegionEdit} from './manualRegions';
 import { nextRegionId, prepareRegionSplits, regionNumber, type SplitRegionNumber } from './regionSplit';
@@ -98,11 +101,16 @@ import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engrav
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
+import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import type {HeroCard} from './vttHeroCards';
+import type {HeroAssignments, HeroPlayer} from './vttHeroAccess';
 import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
 import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 import {forestFamily} from './rendering/forestStyle';
 import { MANUAL_BIOMES, manualBiome, type ManualBiomeId } from './rendering/manualBiomes';
+import {terrainNames} from './rendering/terrainNames';
+import { createMapPng, prepareRasterSnapshot, PngExportError, type PngExportFailure } from './rendering/mapPng';
 import { WATER_PALETTE } from './rendering/terrainStyle';
 import { validateKingdomLayers } from './modes/persistence';
 import { findKingdomOrigin, kingdomHexes, kingdomKeys, connectionPath, distance, type Kingdom, type GenerationMode } from './modes/kingdoms';
@@ -348,46 +356,6 @@ type Biome = {
 
 const drawRoomMap = createRoomArtwork(vttGeometry, terrainTextures, engravingFor);
 
-type CalendarFieldsProps = {
-  draft: VttCalendarDraft;
-  language: 'ru' | 'en';
-  disabled: boolean;
-  error?: 'invalidDate' | 'invalidTime';
-  onChange: (draft: VttCalendarDraft) => void;
-};
-
-function VttCalendarFields({draft, language, disabled, error, onChange}: CalendarFieldsProps) {
-  const labels = VTT_CALENDAR_LABELS[language];
-  const dateFields = ['day', 'month', 'year'] as const;
-  return <fieldset className="vtt-calendar" disabled={disabled} data-vtt-calendar-draft>
-    <legend>{labels.calendar}</legend>
-    <div className="vtt-calendar__modes">
-      {VTT_CALENDAR_MODES.map(mode => <label key={mode}>
-        <input type="radio" name="start-calendar-mode" value={mode} checked={draft.mode === mode}
-          onChange={event => onChange({...draft, mode:event.target.value as VttCalendarMode})} />
-        {labels[mode]}
-      </label>)}
-    </div>
-    {draft.mode !== 'off' && <div className="vtt-calendar__date">
-      {dateFields.map(field => <label key={field}>
-        {labels[field]}
-        <input type="text" inputMode="numeric" maxLength={field === 'year' ? 5 : 2} value={draft[field]}
-          data-vtt-calendar-field={field} aria-invalid={error === 'invalidDate'}
-          aria-describedby={error === 'invalidDate' ? 'vtt-calendar-error' : undefined}
-          onChange={event => onChange({...draft, [field]:event.target.value})} />
-      </label>)}
-    </div>}
-    {draft.mode === 'date-time' && <label className="vtt-calendar__time">
-      {labels.time}
-      <select value={draft.time} data-vtt-calendar-field="time"
-        onChange={event => onChange({...draft, time:event.target.value})}>
-        {VTT_HOURS.map(hour => <option key={hour.value} value={hour.value}>{hour.label}</option>)}
-      </select>
-    </label>}
-    {error && <p id="vtt-calendar-error" role="status">{labels[error]}</p>}
-  </fieldset>;
-}
-
 function VttPlayerArtwork({view, transform}: {view?: RoomArtwork; transform: string}) {
   const group = useRef<SVGGElement>(null);
   useEffect(() => {
@@ -408,14 +376,15 @@ const vttPoiVisibilityKey = (owner: string, icon: string | null) =>
   `poi:${owner}:${icon?.slice(icon.lastIndexOf('/') + 1).replace(/\.svg$/, '')}`;
 
 type VttVisibilityMode = 'current' | 'remembered';
-type VttRoomSnapshot = {calendar?: VttCalendar; weather?: VttWeatherState; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
+type VttRoomSnapshot = {calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; visibilityMode?: VttVisibilityMode; schema: 1; position: AxialHex | null; revision: number; rotated: boolean; mapMode: string; history: string[]; mapVersion?: string; recovery?: Record<string, unknown>; backupSeal?: string};
 type VttRestorePolicy = 'replace-all' | 'keep-newer';
 type VttDetachedRecord = {kind: string; key: string; value: string | {ru: string; en: string}; pointIds?: string[]};
 type VttMasterDocument = {snapshot: VttRoomSnapshot; save?: HexcrawlSaveData; detachedRecords?: VttDetachedRecord[]};
 type VttMasterSave = {version: 1; masterKey: string; snapshot: VttRoomSnapshot};
 
-function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, weather}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
-  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar}), ...(weather && {weather})};
+function confirmedVttSnapshot({position, revision, rotated, mapMode, history, visibilityMode, calendar, timedEffects, weather}: Omit<VttRoomSnapshot, 'schema'>): VttRoomSnapshot {
+  return {schema:1, position, revision, rotated, mapMode, history, visibilityMode, ...(calendar && {calendar}),
+    ...(timedEffects && {timedEffects}), ...(weather && {weather})};
 }
 
 function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
@@ -427,6 +396,7 @@ function isVttSnapshot(value: unknown): value is VttRoomSnapshot {
     ['classic', 'knave', 'crows', 'mythic'].includes(value.mapMode) &&
     (value.visibilityMode === undefined || value.visibilityMode === 'current' || value.visibilityMode === 'remembered') &&
     (value.calendar === undefined || Boolean(readVttCalendar(value.calendar))) &&
+    (value.timedEffects === undefined || Boolean(readVttTimedEffects(value.timedEffects))) &&
     (value.weather === undefined || isVttWeatherState(value.weather)) &&
     Array.isArray(value.history) && value.history.every(key => typeof key === 'string');
 }
@@ -498,7 +468,6 @@ type ValidatedHexcrawlSaveData = HexcrawlSaveData & {
 
 const HEXCRAWL_SAVE_SCHEMA = 'hexcrawl-map';
 const HEXCRAWL_SAVE_VERSION = 10;
-const PNG_EXPORT_SCALE = 2;
 const EXPORT_FILE_PREFIX = 'hexcrawl-map';
 
 const SVG_EXPORT_STYLES = `
@@ -567,14 +536,8 @@ const SIZE_LABELS: Record<Language, Record<Region['sizeCategory'], string>> = {
   en: { tract: 'Tract', locality: 'Locality', small_region: 'Small region', region: 'Region', large_region: 'Large region', land: 'Land', vast_land: 'Vast land' }
 };
 
-const BIOME_LABELS_EN: Record<AutomaticBiomeId, string> = {
-  plain_deciduous_forest: 'Lowland deciduous forest', plain_mixed_forest: 'Lowland mixed forest', plain_coniferous_forest: 'Lowland coniferous forest', deciduous_forested_hills: 'Deciduous forested hills', mixed_forested_hills: 'Mixed forested hills', coniferous_forested_hills: 'Coniferous forested hills', open_hills: 'Open hills', coniferous_mountain_forest: 'Coniferous mountain forest', mixed_mountain_forest: 'Mixed mountain forest', deciduous_mountain_forest: 'Deciduous mountain forest', mountains: 'Mountains', open_plains: 'Open plains', swamp_forest: 'Swamp forest', swamp: 'Swamp', hilly_woodland: 'Hilly woodland', mountain_woodland: 'Mountain woodland', deciduous_woodland: 'Deciduous woodland', mixed_woodland: 'Mixed woodland', coniferous_woodland: 'Coniferous woodland', semi_desert: 'Semi-desert', dead_forest: 'Dead forest', dead_woodland: 'Dead woodland', dead_forested_hills: 'Dead forested hills', dead_mountain_forest: 'Dead mountain forest'
-};
-
 function getBiomeLabel(biomeId: BiomeId, language: Language): string {
-  const manual = manualBiome(biomeId);
-  if (manual) return manual[language];
-  return language === 'en' ? BIOME_LABELS_EN[biomeId as AutomaticBiomeId] : BIOMES[biomeId].label;
+  return terrainNames[biomeId][language];
 }
 
 function getPoiSvgHref(kind?: CentralPoiKind | PoiKind | WaterPoiKind, water = false): string {
@@ -587,30 +550,30 @@ function translateCoastNotice(message: string, language: Language): string {
 }
 
 const AUTOMATIC_BIOMES: Record<AutomaticBiomeId, Biome> = {
-  plain_deciduous_forest: { id: 'plain_deciduous_forest', label: 'Равнинный лиственный лес', color: '#7AAD43', primaryEmoji: '🌳', secondaryEmojis: [], wildWeight: 20, settledWeight: 11, heightLevel: 1 },
-  plain_mixed_forest: { id: 'plain_mixed_forest', label: 'Равнинный смешанный лес', color: '#4F8A3B', primaryEmoji: '🌳', secondaryEmojis: ['🌲'], wildWeight: 12, settledWeight: 5, heightLevel: 1 },
-  plain_coniferous_forest: { id: 'plain_coniferous_forest', label: 'Равнинный хвойный лес', color: '#2F7621', primaryEmoji: '🌲', secondaryEmojis: [], wildWeight: 6, settledWeight: 1, heightLevel: 1 },
-  deciduous_forested_hills: { id: 'deciduous_forested_hills', label: 'Лиственные лесистые холмы', color: '#8EBD52', primaryEmoji: '〰️', secondaryEmojis: ['🌳'], wildWeight: 7, settledWeight: 10, heightLevel: 2 },
-  mixed_forested_hills: { id: 'mixed_forested_hills', label: 'Смешанные лесистые холмы', color: '#74A33A', primaryEmoji: '〰️', secondaryEmojis: ['🌳', '🌲'], wildWeight: 5, settledWeight: 2, heightLevel: 2 },
-  coniferous_forested_hills: { id: 'coniferous_forested_hills', label: 'Хвойные лесистые холмы', color: '#488A21', primaryEmoji: '〰️', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 1, heightLevel: 2 },
-  open_hills: { id: 'open_hills', label: 'Открытые холмы', color: '#C3D263', primaryEmoji: '〰️', secondaryEmojis: [], wildWeight: 6, settledWeight: 9, heightLevel: 2 },
-  coniferous_mountain_forest: { id: 'coniferous_mountain_forest', label: 'Хвойный горный лес', color: '#667621', primaryEmoji: '⛰', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 0, heightLevel: 3 },
-  mixed_mountain_forest: { id: 'mixed_mountain_forest', label: 'Смешанный горный лес', color: '#74852B', primaryEmoji: '⛰', secondaryEmojis: ['🌳', '🌲'], wildWeight: 3, settledWeight: 0, heightLevel: 3 },
-  deciduous_mountain_forest: { id: 'deciduous_mountain_forest', label: 'Лиственный горный лес', color: '#879233', primaryEmoji: '⛰', secondaryEmojis: ['🌳'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
-  mountains: { id: 'mountains', label: 'Горы', color: '#B28000', primaryEmoji: '⛰', secondaryEmojis: [], wildWeight: 2, settledWeight: 0, heightLevel: 3 },
-  open_plains: { id: 'open_plains', label: 'Открытые равнины', color: '#C8EE8C', primaryEmoji: '🌱', secondaryEmojis: [], wildWeight: 14, settledWeight: 32, heightLevel: 1 },
-  swamp_forest: { id: 'swamp_forest', label: 'Заболоченный лес', color: '#ADDEA5', primaryEmoji: '💧', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 0, heightLevel: 1 },
-  swamp: { id: 'swamp', label: 'Болото', color: '#84CE94', primaryEmoji: '💧', secondaryEmojis: ['🌱'], wildWeight: 4, settledWeight: 0, heightLevel: 1 },
-  hilly_woodland: { id: 'hilly_woodland', label: 'Холмистое редколесье', color: '#D7F796', primaryEmoji: '〰️', secondaryEmojis: ['🌱', '🌳'], wildWeight: 2, settledWeight: 2, heightLevel: 2 },
-  mountain_woodland: { id: 'mountain_woodland', label: 'Горное редколесье', color: '#577621', primaryEmoji: '⛰', secondaryEmojis: ['🌱', '🌲'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
-  deciduous_woodland: { id: 'deciduous_woodland', label: 'Лиственное редколесье', color: '#879253', primaryEmoji: '🌱', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 19, heightLevel: 1 },
-  mixed_woodland: { id: 'mixed_woodland', label: 'Смешанное редколесье', color: '#4F9E45', primaryEmoji: '🌱', secondaryEmojis: ['🌳', '🌲'], wildWeight: 1, settledWeight: 7, heightLevel: 1 },
-  coniferous_woodland: { id: 'coniferous_woodland', label: 'Хвойное редколесье', color: '#488A40', primaryEmoji: '🌱', secondaryEmojis: ['🌲'], wildWeight: 1, settledWeight: 1, heightLevel: 1 },
-  semi_desert: { id: 'semi_desert', label: 'Полупустыня', color: '#E7F79C', primaryEmoji: '🪨', secondaryEmojis: ['🌱'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
-  dead_forest: { id: 'dead_forest', label: 'Мёртвый лес', color: '#8D8D8D', primaryEmoji: '🪾', secondaryEmojis: [], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
-  dead_woodland: { id: 'dead_woodland', label: 'Мёртвое редколесье', color: '#999999', primaryEmoji: '🌾', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
-  dead_forested_hills: { id: 'dead_forested_hills', label: 'Мёртвый лес на холмах', color: '#919191', primaryEmoji: '〰️', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 2 },
-  dead_mountain_forest: { id: 'dead_mountain_forest', label: 'Мёртвый горный лес', color: '#828282', primaryEmoji: '⛰', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 3 }
+  plain_deciduous_forest: { id: 'plain_deciduous_forest', label: terrainNames.plain_deciduous_forest.ru, color: '#7AAD43', primaryEmoji: '🌳', secondaryEmojis: [], wildWeight: 20, settledWeight: 11, heightLevel: 1 },
+  plain_mixed_forest: { id: 'plain_mixed_forest', label: terrainNames.plain_mixed_forest.ru, color: '#4F8A3B', primaryEmoji: '🌳', secondaryEmojis: ['🌲'], wildWeight: 12, settledWeight: 5, heightLevel: 1 },
+  plain_coniferous_forest: { id: 'plain_coniferous_forest', label: terrainNames.plain_coniferous_forest.ru, color: '#2F7621', primaryEmoji: '🌲', secondaryEmojis: [], wildWeight: 6, settledWeight: 1, heightLevel: 1 },
+  deciduous_forested_hills: { id: 'deciduous_forested_hills', label: terrainNames.deciduous_forested_hills.ru, color: '#8EBD52', primaryEmoji: '〰️', secondaryEmojis: ['🌳'], wildWeight: 7, settledWeight: 10, heightLevel: 2 },
+  mixed_forested_hills: { id: 'mixed_forested_hills', label: terrainNames.mixed_forested_hills.ru, color: '#74A33A', primaryEmoji: '〰️', secondaryEmojis: ['🌳', '🌲'], wildWeight: 5, settledWeight: 2, heightLevel: 2 },
+  coniferous_forested_hills: { id: 'coniferous_forested_hills', label: terrainNames.coniferous_forested_hills.ru, color: '#488A21', primaryEmoji: '〰️', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 1, heightLevel: 2 },
+  open_hills: { id: 'open_hills', label: terrainNames.open_hills.ru, color: '#C3D263', primaryEmoji: '〰️', secondaryEmojis: [], wildWeight: 6, settledWeight: 9, heightLevel: 2 },
+  coniferous_mountain_forest: { id: 'coniferous_mountain_forest', label: terrainNames.coniferous_mountain_forest.ru, color: '#667621', primaryEmoji: '⛰', secondaryEmojis: ['🌲'], wildWeight: 4, settledWeight: 0, heightLevel: 3 },
+  mixed_mountain_forest: { id: 'mixed_mountain_forest', label: terrainNames.mixed_mountain_forest.ru, color: '#74852B', primaryEmoji: '⛰', secondaryEmojis: ['🌳', '🌲'], wildWeight: 3, settledWeight: 0, heightLevel: 3 },
+  deciduous_mountain_forest: { id: 'deciduous_mountain_forest', label: terrainNames.deciduous_mountain_forest.ru, color: '#879233', primaryEmoji: '⛰', secondaryEmojis: ['🌳'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
+  mountains: { id: 'mountains', label: terrainNames.mountains.ru, color: '#B28000', primaryEmoji: '⛰', secondaryEmojis: [], wildWeight: 2, settledWeight: 0, heightLevel: 3 },
+  open_plains: { id: 'open_plains', label: terrainNames.open_plains.ru, color: '#C8EE8C', primaryEmoji: '🌱', secondaryEmojis: [], wildWeight: 14, settledWeight: 32, heightLevel: 1 },
+  swamp_forest: { id: 'swamp_forest', label: terrainNames.swamp_forest.ru, color: '#ADDEA5', primaryEmoji: '💧', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 0, heightLevel: 1 },
+  swamp: { id: 'swamp', label: terrainNames.swamp.ru, color: '#84CE94', primaryEmoji: '💧', secondaryEmojis: ['🌱'], wildWeight: 4, settledWeight: 0, heightLevel: 1 },
+  hilly_woodland: { id: 'hilly_woodland', label: terrainNames.hilly_woodland.ru, color: '#D7F796', primaryEmoji: '〰️', secondaryEmojis: ['🌱', '🌳'], wildWeight: 2, settledWeight: 2, heightLevel: 2 },
+  mountain_woodland: { id: 'mountain_woodland', label: terrainNames.mountain_woodland.ru, color: '#577621', primaryEmoji: '⛰', secondaryEmojis: ['🌱', '🌲'], wildWeight: 1, settledWeight: 0, heightLevel: 3 },
+  deciduous_woodland: { id: 'deciduous_woodland', label: terrainNames.deciduous_woodland.ru, color: '#879253', primaryEmoji: '🌱', secondaryEmojis: ['🌳'], wildWeight: 3, settledWeight: 19, heightLevel: 1 },
+  mixed_woodland: { id: 'mixed_woodland', label: terrainNames.mixed_woodland.ru, color: '#4F9E45', primaryEmoji: '🌱', secondaryEmojis: ['🌳', '🌲'], wildWeight: 1, settledWeight: 7, heightLevel: 1 },
+  coniferous_woodland: { id: 'coniferous_woodland', label: terrainNames.coniferous_woodland.ru, color: '#488A40', primaryEmoji: '🌱', secondaryEmojis: ['🌲'], wildWeight: 1, settledWeight: 1, heightLevel: 1 },
+  semi_desert: { id: 'semi_desert', label: terrainNames.semi_desert.ru, color: '#E7F79C', primaryEmoji: '🪨', secondaryEmojis: ['🌱'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
+  dead_forest: { id: 'dead_forest', label: terrainNames.dead_forest.ru, color: '#8D8D8D', primaryEmoji: '🪾', secondaryEmojis: [], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
+  dead_woodland: { id: 'dead_woodland', label: terrainNames.dead_woodland.ru, color: '#999999', primaryEmoji: '🌾', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 1 },
+  dead_forested_hills: { id: 'dead_forested_hills', label: terrainNames.dead_forested_hills.ru, color: '#919191', primaryEmoji: '〰️', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 2 },
+  dead_mountain_forest: { id: 'dead_mountain_forest', label: terrainNames.dead_mountain_forest.ru, color: '#828282', primaryEmoji: '⛰', secondaryEmojis: ['🪾'], wildWeight: 1, settledWeight: 0, heightLevel: 3 }
 };
 const BIOMES: Record<BiomeId, Biome> = {
   ...AUTOMATIC_BIOMES,
@@ -2323,7 +2286,16 @@ function prepareWaterMapEdit(map:MapSnapshot,edit:WaterEdit,options:WaterEditOpt
   const sea=prepareSeaIdentity(map,candidate.hexTerrainByKey,options);
   candidate={...candidate,seas:sea.seas,nextSeaId:sea.nextSeaId};
   const livePoi=editorNameLocators(candidate),authored:EditorNames={};
-  for(const [key,name]of Object.entries(map.editorNames??{})){if(livePoi.has(key))authored[key]=name;else {const seaId=key.startsWith('sea:')?Number(key.slice(4)):undefined;const old=seaId===undefined?undefined:map.seas.find(s=>s.id===seaId);const into=old?sea.seas.filter(s=>s.hexKeys.some(k=>old.hexKeys.includes(k))).map(s=>s.id):undefined;losses.push({id:`editorName:${key}`,type:'name',key,value:into?{...name,seaInto:into}:name});}}
+  for(const [key,name]of Object.entries(map.editorNames??{})){
+    if(livePoi.has(key)){
+      authored[key]=name;
+      continue;
+    }
+    const seaId=key.startsWith('sea:')?Number(key.slice(4)):undefined;
+    const old=seaId===undefined?undefined:map.seas.find(s=>s.id===seaId);
+    const into=old?sea.seas.filter(s=>s.hexKeys.some(k=>old.hexKeys.includes(k))).map(s=>s.id):undefined;
+    losses.push({id:`editorName:${key}`,type:'name',key,value:into?{...name,seaInto:into}:name});
+  }
   for(const [key,mode] of Object.entries(map.poiDiscovery??{})){
     if(!livePoi.has(key))losses.push({id:`discovery:${key}`,type:'discovery',key,value:mode});
   }
@@ -2361,76 +2333,6 @@ function getTimestampForFilename(date = new Date()): string {
   return date.toISOString().replace(/[:.]/g, '-');
 }
 
-async function createExportSvgClone(svg: SVGSVGElement, includeScreenCandidates = false): Promise<SVGSVGElement> {
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  clone.querySelectorAll(includeScreenCandidates ? '[data-editor-only]:not([data-editor-only="candidate"])' : '[data-editor-only]')
-    .forEach(node => node.remove());
-  const viewBox = clone.viewBox.baseVal;
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', String(viewBox.width));
-  clone.setAttribute('height', String(viewBox.height));
-  clone.style.width = '';
-  clone.style.height = '';
-  clone.style.transform = '';
-  clone.style.willChange = '';
-
-  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-  style.textContent = SVG_EXPORT_STYLES;
-  clone.insertBefore(style, clone.firstChild);
-
-  const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  background.setAttribute('x', '0');
-  background.setAttribute('y', '0');
-  background.setAttribute('width', String(viewBox.width));
-  background.setAttribute('height', String(viewBox.height));
-  background.setAttribute('fill', '#0c1423');
-  clone.insertBefore(background, style.nextSibling);
-
-  shareExportEngravings(clone);
-  await inlineExportImageHrefs(clone);
-
-  return clone;
-}
-
-// The fine grid repeats full-size source PNGs thousands of times. Embed each
-// distinct engraving once and preserve its original position and transform.
-function shareExportEngravings(svg: SVGSVGElement): void {
-  const engravings = [...svg.querySelectorAll<SVGImageElement>('image.terrain-engraving')];
-  if (!engravings.length) return;
-  const namespace = 'http://www.w3.org/2000/svg';
-  const defs = document.createElementNS(namespace, 'defs');
-  svg.prepend(defs);
-  const references = new Map<string,string>();
-  for (const image of engravings) {
-    const href = image.getAttribute('href');
-    if (!href) continue;
-    let reference = references.get(href);
-    if (!reference) {
-      reference = `export-engraving-${references.size}`;
-      references.set(href,reference);
-      const source = document.createElementNS(namespace,'image');
-      source.setAttribute('id',reference);
-      source.setAttribute('href',href);
-      source.setAttribute('width','1');
-      source.setAttribute('height','1');
-      source.setAttribute('preserveAspectRatio','none');
-      defs.append(source);
-    }
-    const use = document.createElementNS(namespace,'use');
-    const x = image.getAttribute('x'), y = image.getAttribute('y');
-    const width = image.getAttribute('width'), height = image.getAttribute('height');
-    const placement = `translate(${x} ${y}) scale(${width} ${height})`;
-    const rotation = image.getAttribute('transform');
-    use.setAttribute('transform',rotation ? `${rotation} ${placement}` : placement);
-    use.setAttribute('href',`#${reference}`);
-    image.replaceWith(use);
-  }
-}
-
-type PngExportFailure = 'read-image' | 'load-image' | 'prepare-svg' | 'canvas' | 'create-png';
-class PngExportError extends Error {
-  constructor(readonly code: PngExportFailure, readonly asset?: string) { super(`PNG export: ${code}`); }
-}
 function pngExportErrorText(error: unknown, language: Language): string {
   const messages: Record<PngExportFailure, [string, string]> = {
     'read-image': ['Не удалось встроить изображение тайла в PNG-экспорт.', 'Could not embed a tile image in the PNG export.'],
@@ -2442,80 +2344,6 @@ function pngExportErrorText(error: unknown, language: Language): string {
   if (!(error instanceof PngExportError)) return UI_TEXT[language].pngExportError;
   const message = messages[error.code][language === 'ru' ? 0 : 1];
   return error.asset ? `${message} ${error.asset}. ${language === 'ru' ? 'Повторите выгрузку PNG.' : 'Retry the PNG export.'}` : message;
-}
-
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ''));
-    reader.onerror = () => reject(new PngExportError('read-image'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function inlineExportImageHrefs(svg: SVGSVGElement): Promise<void> {
-  const cache = new Map<string, Promise<string>>();
-  const images = Array.from(svg.querySelectorAll('image'));
-
-  await Promise.all(images.map(async (image) => {
-    const href = image.getAttribute('href') ?? image.getAttribute('xlink:href');
-    if (!href || href.startsWith('data:')) return;
-
-    const absoluteHref = new URL(href, window.location.href).toString();
-    let pendingDataUrl = cache.get(absoluteHref);
-    if (!pendingDataUrl) {
-      pendingDataUrl = fetch(absoluteHref).then(async (response) => {
-        if (!response.ok) throw new Error('Image request failed');
-        const blob = await response.blob();
-        if (href.startsWith('/terrain/engravings/')) {
-          const decoded = await createImageBitmap(blob);
-          decoded.close();
-        }
-        return blobToDataUrl(blob);
-      }).catch(() => {
-        throw new PngExportError('load-image',new URL(absoluteHref).pathname.split('/').pop());
-      });
-      cache.set(absoluteHref, pendingDataUrl);
-    }
-
-    const dataUrl = await pendingDataUrl;
-    image.setAttribute('href', dataUrl);
-    image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl);
-  }));
-}
-
-async function exportSvgToPng(svg: SVGSVGElement, filename: string, scale = PNG_EXPORT_SCALE): Promise<void> {
-  const clone = await createExportSvgClone(svg);
-  const viewBox = clone.viewBox.baseVal;
-  const svgText = new XMLSerializer().serializeToString(clone);
-  const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
-  const objectUrl = URL.createObjectURL(svgBlob);
-
-  try {
-    const image = new Image();
-    image.decoding = 'async';
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new PngExportError('prepare-svg'));
-      image.src = objectUrl;
-    });
-
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.ceil(viewBox.width * scale));
-    canvas.height = Math.max(1, Math.ceil(viewBox.height * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new PngExportError('canvas');
-    context.fillStyle = '#0c1423';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    const pngBlob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new PngExportError('create-png'))), 'image/png');
-    });
-    downloadBlob(pngBlob, filename);
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
 }
 
 function readTextFile(file: File): Promise<string> {
@@ -3525,11 +3353,8 @@ function prepareCoastalGrowth(
   category: Exclude<Region['sizeCategory'], 'tract'>, riverLand?: AxialHex
 ): MapSnapshot | null {
   const seaAt = new Map(before.seas.flatMap(sea => sea.hexKeys.map(key => [key, sea.id] as const)));
-  const sourceSeas = new Set(getHexNeighbors(riverLand ?? anchor).map(hexKey).flatMap(key => {
-    const id = seaAt.get(key);
-    return id === undefined ? [] : [id];
-  }));
-  if (sourceSeas.size !== 1) return null;
+  const sourceSeaId = coastalSeaSource(seaAt, hexKey(riverLand ?? anchor));
+  if (sourceSeaId === undefined) return null;
 
   const riverLandKey = riverLand ? hexKey(riverLand) : undefined;
   const occupied = actualHexKeys(before);
@@ -3552,10 +3377,6 @@ function prepareCoastalGrowth(
   const frontier = new Map<string, AxialHex>();
   const skippedClosures = new Set<string>();
   const canBuild = (hex: AxialHex) =>
-    !getHexNeighbors(hex).some(neighbor => {
-      const id = seaAt.get(hexKey(neighbor));
-      return id !== undefined && !sourceSeas.has(id);
-    }) &&
     (roadExits.has(hexKey(hex)) || !candidateTouchesRoadEndpoint(hex, roadEndpointKeys))
     && !getHexCornerPoints(hex).some(vertex => riverVertices.has(vertex.key));
   if (!riverLand && !occupied.has(hexKey(anchor)) &&
@@ -3603,7 +3424,7 @@ function prepareCoastalGrowth(
     }
     if (water.has(key)) neighbors.forEach(offer);
   }
-  if (riverLand && ![...water].some(key => getHexNeighbors(parseHexKey(key)).some(hex => sourceSeas.has(seaAt.get(hexKey(hex)) ?? -1)))) return null;
+  if (riverLand && ![...water].some(key => getHexNeighbors(parseHexKey(key)).some(hex => seaAt.get(hexKey(hex)) === sourceSeaId))) return null;
   if (additions.size < min || getConnectedSeaComponent([hexKey(anchor)], water).size !== water.size) return null;
 
   const ocean = new Map(before.hexTerrainByKey);
@@ -3639,8 +3460,8 @@ function prepareCoastalGrowth(
     if (shape === requiredPeninsula) peninsula = islandMap.regions[islandMap.regions.length-1];
   }
   const regions = islandMap.regions;
-  const sea = prepareSeaIdentity(before, hexTerrainByKey);
-  if (sea.choices.length || sea.removedSeaIds.length) return null;
+  const sea = extendCoastalSea(before, hexTerrainByKey, sourceSeaId);
+  if (!sea) return null;
   const dry = dryRegionHexKeys(regions.flatMap(region => region.hexes), hexTerrainByKey);
   const newWater = [...water].filter(key => {
     const surface = hexTerrainByKey.get(key)?.terrainOverride;
@@ -10103,7 +9924,7 @@ const vttPreview = typeof __HEXCRAWL_VTT_PREVIEW_URL__ === 'string'
 
 // The existing biome and river rules are wired here while their standalone
 // counterparts are being extracted. The command and its state are DOM-free.
-export function regionAttemptRules() {
+export function regionAttemptRules(): RegionAttemptRules {
   return {
     BIOMES, FALLBACK_BIOME_ID, START_REGION_AUTO_COAST_PROBABILITY, __profileHit, assignCentralPoiKindForRegion,
     rollTractTargetSize, isBiomeAllowedByRiverHeightConstraint, chooseBiomeId, chooseBiomeIdAtHeightLevel,
@@ -10123,8 +9944,6 @@ export function regionAttemptRules() {
     trimTractRiverSourcesAwayFromSea, generateRoadsForRegion, ensureRoadAdjacentTractPoiAndTrail
   };
 }
-
-export type RegionAttemptRules = ReturnType<typeof regionAttemptRules>;
 
 export function App() {
   const [initialGeneration] = useState(() => createGenerationState(newWorldSeed()));
@@ -12933,7 +12752,7 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
@@ -12947,21 +12766,21 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; weather?: VttWeatherState; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat};
+  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
+    timedEffects?: PublicVttEffect[]; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
   const [vttStartRequest, setVttStartRequest] = useState(false);
   const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
-  const [vttCalendarDraft, setVttCalendarDraft] = useState<VttCalendarDraft>();
-  const pendingVttCalendar = vttCalendarDraft && calendarFromDraft(vttCalendarDraft);
   const clearVttStart = () => {
     setVttStartRequest(false);
     setVttStartChoice(undefined);
@@ -12970,6 +12789,18 @@ export function App() {
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
+  const activePlayerPath = vttView?.playerPath;
+  useEffect(() => {
+    if (vttKey) return listenForVttGuests(activePlayerPath, vttKey);
+  }, [vttKey, activePlayerPath]);
+  useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
+  const vttChatHost = useRef<HTMLDivElement>(null);
+  const vttChatOrigin = vttPreview?.url;
+  useEffect(() => {
+    if (!staticVtt || !vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !vttChatHost.current) return;
+    return mountVttChat(vttChatHost.current, vttChatOrigin, {authorization:'Bearer ' + vttKey},
+      chatClientIdentity(vttKey), language, true, fetchVttRoom);
+  }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
   const vttRoomRevision = vttView?.revision;
   const [vttConfirmReady, setVttConfirmReady] = useState<{key: string; revision: number}>();
@@ -13012,6 +12843,7 @@ export function App() {
     }
   };
   const [vttCommandBusy, setVttCommandBusy] = useState(false);
+  const [pendingCalendar, setPendingCalendar] = useState<{key: typeof vttKey; calendar: VttCalendar}>();
   const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit'>(false);
   const vttCommand = useRef(false);
   const acceptVttView = (key: string, view: LiveRoomView) => {
@@ -13024,7 +12856,6 @@ export function App() {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
       clearVttStart();
-      setVttCalendarDraft(undefined);
       setVttPreviewRequested(false);
       setVttProjection(undefined);
       setVttProjectionError(false);
@@ -13050,7 +12881,7 @@ export function App() {
     let retry: ReturnType<typeof setTimeout>;
     const refresh = async () => {
       try {
-        const reply = await fetch(url, {headers: {authorization: 'Bearer ' + vttKey},
+        const reply = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + vttKey},
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])});
         if (!reply.ok) throw new Error('Room unavailable');
         const view = await reply.json() as LiveRoomView;
@@ -13208,7 +13039,7 @@ export function App() {
     {verifyOnly, editRevision, editBase, editId, signal}: {
       verifyOnly?: boolean; editRevision?: number; editBase?: string; editId?: string; signal?: AbortSignal;
     } = {}) =>
-    fetch(new URL('/open', url), {
+    fetchVttRoom(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
       signal: signal ?? (editRevision !== undefined || verifyOnly ? AbortSignal.timeout(8000) : undefined),
@@ -13226,7 +13057,7 @@ export function App() {
     const {save} = edit;
     assertHexcrawlSaveData(save);
     const resolveEdit = {revision:edit.before.revision, ...(edit.hasReceipt ? {id:edit.id} : {legacyMapVersion:await vttMapVersion(save)})};
-    const response = await fetch(new URL('/open', url), {
+    const response = await fetchVttRoom(new URL('/open', url), {
       method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
       signal:AbortSignal.timeout(8000), body:JSON.stringify({resolveEdit})
     });
@@ -13242,7 +13073,7 @@ export function App() {
   };
 
   const checkVttRoom = async (url: string, key: string) => {
-    const response = await fetch(new URL('/open', url), {
+    const response = await fetchVttRoom(new URL('/open', url), {
       method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
     }).catch(() => undefined);
     if (response?.status === 204) return 'active';
@@ -13282,19 +13113,19 @@ export function App() {
     launch && (status === 'active' || status === 'unavailable' || !confirmed) ? launch : confirmed;
 
   const activateVttRoom = async (url: string, masterKey: string) => {
-    const reply = await fetch(new URL('/activate', url), {method: 'POST',
+    const reply = await fetchVttRoom(new URL('/activate', url), {method: 'POST',
       headers: {authorization: 'Bearer ' + masterKey}, signal: AbortSignal.timeout(5000)});
     if (!reply.ok) throw new Error('Unable to activate room');
   };
 
   const sendVttAction = async (kind: string, options = {}) => {
-    if (!vttPreview || !vttKey || !vttView || !vttConnected || vttCommand.current) return;
+    if (!vttPreview || !vttKey || activeVttKey.current !== vttKey || !vttView || !vttConnected || vttCommand.current) return;
     if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
     vttCommand.current = true;
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
-      const reply = await fetch(new URL('/state', vttPreview.url), {method: 'POST',
+      const reply = await fetchVttRoom(new URL('/state', vttPreview.url), {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify({kind, revision: vttView.revision, ...options}),
         signal: AbortSignal.timeout(5000)});
@@ -13306,7 +13137,7 @@ export function App() {
       if (activeVttKey.current !== vttKey) return;
       if (kind === 'place-party') {
         // A lost response can follow a committed start, including one made in another tab.
-        const current = await fetch(new URL('/state', vttPreview.url), {
+        const current = await fetchVttRoom(new URL('/state', vttPreview.url), {
           headers:{authorization:'Bearer ' + vttKey}, signal:AbortSignal.timeout(2500)
         }).then(async response => response.ok ? await response.json() as LiveRoomView : undefined).catch(() => undefined);
         if (current && activeVttKey.current === vttKey) {
@@ -13609,7 +13440,7 @@ export function App() {
       if (unclaimedKey) {
         // Only unactivated creations are eligible for deletion. The server
         // expires them if the reply or this best-effort cancellation is lost.
-        void fetch(new URL('/open', vttPreview.url), {method:'DELETE',
+        void fetchVttRoom(new URL('/open', vttPreview.url), {method:'DELETE',
           headers:{authorization:'Bearer ' + unclaimedKey}, keepalive:true}).catch(() => {});
         void discardVttLaunchDraft(vttPreview.url, unclaimedKey).catch(() => {});
       }
@@ -13630,7 +13461,7 @@ export function App() {
     try {
       const url = new URL('/open', vttPreview.url);
       url.searchParams.set('backup', '1');
-      const response = await fetch(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
+      const response = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + room.masterKey}});
       if (!response.ok) throw new Error('Room snapshot unavailable');
       const snapshot: unknown = await response.json();
       if (!isVttSnapshot(snapshot)) throw new Error('Invalid room snapshot');
@@ -13650,7 +13481,7 @@ export function App() {
     if (!vttPreview) throw new Error('VTT unavailable');
     const url = new URL('/open', vttPreview.url);
     url.searchParams.set('document', '1');
-    const response = await fetch(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
+    const response = await fetchVttRoom(url, {headers:{authorization:'Bearer ' + masterKey}, signal:AbortSignal.timeout(8000)});
     if ([400, 401, 403, 404].includes(response.status)) return null;
     if (!response.ok) throw new Error('Master room unavailable');
     const value = await response.json() as VttMasterDocument;
@@ -13663,6 +13494,48 @@ export function App() {
     const candidate = live.save ?? {...fallback, ui:{...fallback.ui, isMapRotated:live.snapshot.rotated}};
     if (await vttMapVersion(candidate) !== live.snapshot.mapVersion) throw new Error('Current master map unavailable');
     return candidate;
+  };
+
+  const recoverImportedVtt = async (url: string, save: HexcrawlSaveData, layer: VttMasterSave,
+    isCurrent: () => boolean) => {
+    const endpoint = new URL('/open?recover=1', url);
+    const response = await fetchVttRoom(endpoint, {
+      method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
+      body:JSON.stringify({save, snapshot:layer.snapshot, deferActivation:true}), signal:AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error('Backup could not be opened');
+    const receipt: unknown = await response.json();
+    if (!isRecord(receipt)) throw new Error('Unexpected recovery response');
+    if (receipt.roomExists === true) {
+      const live = await readLiveMasterDocument(layer.masterKey).catch(() => undefined);
+      if (live === undefined) return {pendingLive:true as const};
+      if (!live) throw new Error('Room no longer available');
+      const currentSave = await mapForLiveMaster(live, save);
+      assertHexcrawlSaveData(currentSave);
+      return {save:currentSave, prepared:prepareSavedDocument(currentSave), layer, snapshot:live.snapshot, live};
+    }
+    const masterKey = typeof receipt.masterPath === 'string' ? /^\/master#([\w-]{32})$/.exec(receipt.masterPath)?.[1] : undefined;
+    if (!masterKey || masterKey === layer.masterKey) throw new Error('Unexpected recovery room');
+    try {
+      if (!isVttSnapshot(receipt.snapshot) || typeof receipt.activationExpiresAt !== 'number' ||
+          receipt.activationExpiresAt <= Date.now()) throw new Error('Invalid recovery room');
+      const snapshot = receipt.snapshot;
+      const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
+      if (await vttMapVersion(aligned) !== snapshot.mapVersion) throw new Error('Recovery map differs');
+      assertHexcrawlSaveData(aligned);
+      const prepared = prepareSavedDocument(aligned);
+      if (!isCurrent()) throw new Error('Editor document changed');
+      try {
+        await activateVttRoom(url, masterKey);
+      } catch (error) {
+        if (await checkVttRoom(url, masterKey) !== 'active') throw error;
+      }
+      return {save:aligned, prepared, layer:{version:1 as const, masterKey, snapshot}, snapshot};
+    } catch (error) {
+      void fetchVttRoom(new URL('/open', url), {method:'DELETE', headers:{authorization:'Bearer ' + masterKey}, keepalive:true})
+        .catch(() => {});
+      throw error;
+    }
   };
 
   const resumeImportedVtt = async () => {
@@ -13752,7 +13625,7 @@ export function App() {
     vttCommand.current = true;
     setVttRestoreMessage(undefined);
     try {
-      const response = await fetch(new URL('/open', vttPreview.url), {
+    const response = await fetchVttRoom(new URL('/open', vttPreview.url), {
         method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
         body:JSON.stringify({restoreBackup:{save:choice.save, snapshot:choice.layer.snapshot,
           expectedRevision:choice.revision, policy:vttRestorePolicy}}),
@@ -13871,7 +13744,12 @@ export function App() {
     finishNotesGroup();
     if (!mapSvgRef.current) return;
     try {
-      await exportSvgToPng(mapSvgRef.current, `${EXPORT_FILE_PREFIX}-${getTimestampForFilename()}.png`);
+      const png = await createMapPng(mapSvgRef.current, {
+        language,
+        styles: SVG_EXPORT_STYLES,
+        terrainLabel: id => terrainNames[id as BiomeId]?.[language] ?? id
+      });
+      downloadBlob(png, `${EXPORT_FILE_PREFIX}-${getTimestampForFilename()}.png`);
       trackGoal('export_png');
     } catch (error) {
       console.error('PNG export failed', error);
@@ -14112,6 +13990,36 @@ export function App() {
       assertHexcrawlSaveData(parsed);
       stage='preparation';
       const {vttMaster, ...save} = parsed as ValidatedHexcrawlSaveData & {vttMaster?: unknown};
+      if (vttPreview && isRecord(vttMaster) && isRecord(vttMaster.snapshot) &&
+          ('recovery' in vttMaster.snapshot || 'backupSeal' in vttMaster.snapshot)) {
+        if (!isVttMasterSave(vttMaster)) {
+          setVttLaunchStatus('backup-not-applied');
+          return;
+        }
+        const revision = documentRevision.current;
+        const isCurrent = () => importInFlight.current && documentRevision.current === revision;
+        const nativeSave = vttNativeSave(save);
+        const prepared = await recoverImportedVtt(vttPreview.url, nativeSave, vttMaster, isCurrent).catch(() => undefined);
+        if (!isCurrent()) return;
+        if (!prepared) {
+          setVttLaunchStatus('backup-not-applied');
+          return;
+        }
+        if (!prepared.pendingLive) {
+          applySavedDocument(prepared.prepared, true);
+          await detachVttEditorRoom();
+          const appliedRevision = documentRevision.current;
+          await finishImportedVtt(prepared.save, prepared.layer, prepared.snapshot,
+            () => importInFlight.current && documentRevision.current === appliedRevision);
+          if (prepared.live && activeVttKey.current === vttMaster.masterKey &&
+              prepared.snapshot.revision > vttMaster.snapshot.revision) {
+            setVttBackupChoice({save:nativeSave, layer:vttMaster, revision:prepared.snapshot.revision,
+              hasLiveDocument:!!prepared.live.save});
+          }
+          trackGoal('import_json');
+          return;
+        }
+      }
       applySavedDocument(prepareSavedDocument(save), true);
       await detachVttEditorRoom();
       trackGoal('import_json');
@@ -14576,11 +14484,10 @@ export function App() {
     const old=draft.edit[type]??{},v=type==='regionAssignments'||type==='mergeKeep'?Number(value):value;
     changeWaterDraft(draft,{edit:{...draft.edit,[type]:{...old,[key]:v}},options:{},preview:true});
   };
-  const changeSeaChoice=(draft:WaterDraft,type:'seaSplitKeep'|'seaMergeKeep',key:string,value:string)=>{
-    const choices={seaSplitKeep:draft.options.seaSplitKeep,seaMergeKeep:draft.options.seaMergeKeep};
-    const values:Record<string,string|number>={...choices[type]};if(value)values[key]=type==='seaMergeKeep'?Number(value):value;else delete values[key];
-    // A new split assignment changes the merge graph, so discard stale merge answers.
-    changeWaterDraft(draft,{options:type==='seaSplitKeep'?{seaSplitKeep:values as Record<string,string>}:{...choices,seaMergeKeep:values as Record<string,number>},preview:true});
+  const changeSeaSplitChoice=(draft:WaterDraft,key:string,value:string)=>{
+    const seaSplitKeep={...draft.options.seaSplitKeep};
+    if(value)seaSplitKeep[key]=value;else delete seaSplitKeep[key];
+    changeWaterDraft(draft,{options:{seaSplitKeep},preview:true});
   };
   const waterFeatureText=(feature:FeatureEdit)=>feature.type==='rapid'
     ? `${language==='ru'?'Пороги':'Rapids'} · ${waterName(`river:${feature.riverId}`)} · ${language==='ru'?'участок':'edge'} ${(rivers.find(r=>r.id===feature.riverId)?.vertexPath.slice(1).findIndex((v,i)=>edgeKey(rivers.find(r=>r.id===feature.riverId)!.vertexPath[i],v)===feature.edgeKey)??0)+1}`
@@ -14715,11 +14622,9 @@ export function App() {
         :<label>{language==='ru'?'Сохранить имя и теги':'Keep name and tags'} «{waterName(`lake:${choice.lakeId}`)}» <select aria-label={`${language==='ru'?'Часть сохраняемого озера':'Part retaining lake identity'} ${choice.lakeId}`} value={choice.value} onChange={e=>changeWaterChoice(waterDraft,'splitKeep',choice.key,e.target.value)}>{choice.allowed.map(key=><option value={key} key={key}>{language==='ru'?'Часть у гекса':'Part at hex'} {key}</option>)}</select></label>}
       </div>)}
       {waterPreview?.plan?.sea.choices.map(choice=><div className="direct-line" key={`sea:${choice.type}:${choice.key}`}>
-        {choice.type==='split'?<label>{language==='ru'?'Где сохранить имя моря':'Part retaining sea name'} · {waterName(`sea:${choice.seaId}`)} (#{choice.seaId}) <select data-sea-split={choice.seaId} aria-label={`${language==='ru'?'Часть сохраняемого моря':'Part retaining sea identity'} ${choice.seaId}`} value={waterDraft.options.seaSplitKeep?.[choice.key]??(choice.required?'':choice.value)} onChange={e=>changeSeaChoice(waterDraft,'seaSplitKeep',choice.key,e.target.value)}>
+        <label>{language==='ru'?'Где сохранить имя моря':'Part retaining sea name'} · {waterName(`sea:${choice.seaId}`)} (#{choice.seaId}) <select data-sea-split={choice.seaId} aria-label={`${language==='ru'?'Часть сохраняемого моря':'Part retaining sea identity'} ${choice.seaId}`} value={waterDraft.options.seaSplitKeep?.[choice.key]??(choice.required?'':choice.value)} onChange={e=>changeSeaSplitChoice(waterDraft,choice.key,e.target.value)}>
           {choice.required&&<option value="">{language==='ru'?'Выберите часть':'Choose part'}</option>}{choice.allowed.map(key=><option value={key} key={key}>{language==='ru'?'Часть у гекса':'Part at hex'} {key} · {waterPreview.plan!.map.seas.find(s=>s.hexKeys.includes(key))?.hexKeys.length} {language==='ru'?'гекса':'cells'}</option>)}
-        </select></label>:<label>{language==='ru'?'Сохранить море при слиянии':'Keep sea when joining'} <select data-sea-merge={choice.key} aria-label={`${language==='ru'?'Сохраняемое море':'Retained sea'} ${choice.key}`} value={waterDraft.options.seaMergeKeep?.[choice.key]??(choice.required?'':choice.value)} onChange={e=>changeSeaChoice(waterDraft,'seaMergeKeep',choice.key,e.target.value)}>
-          {choice.required&&<option value="">{language==='ru'?'Выберите море':'Choose sea'}</option>}{choice.allowed.map(id=><option value={id} key={id}>{waterName(`sea:${id}`)} (#{id})</option>)}
-        </select></label>}
+        </select></label>
       </div>)}
       {waterPreview?.plan?.losses.map(loss=><label className="water-loss" key={loss.id}><input type="checkbox" data-water-loss={loss.id} checked={waterDraft.options.acceptedLosses?.includes(loss.id)??false} onChange={e=>changeWaterDraft(waterDraft,{options:{...waterDraft.options,acceptedLosses:e.target.checked?[...waterDraft.options.acceptedLosses??[],loss.id]:(waterDraft.options.acceptedLosses??[]).filter(id=>id!==loss.id)},preview:true})}/>{' '}{waterLossText(loss)}</label>)}
       {!!waterPreview?.plan?.smallLakeLosses.length&&<div role="status" data-water-small-lake-losses>
@@ -15264,7 +15169,7 @@ export function App() {
     const presentation = water ? undefined : crowsPoiPresentation(alias,kind);
     const typeLabel=presentation?.label ?? (waterKind?getWaterPoiLabel(waterKind,language):region?central?getCentralPoiLabel(region,language):getPoiLabelForHex(region,hex,language):t.poi);
     const label=finePoiLabel(typeLabel,named?.[language]);
-    return {label,image:getPoiSvgHref(presentation?.icon??kind,water)};
+    return {label,typeLabel,image:getPoiSvgHref(presentation?.icon??kind,water)};
   };
   const focusFine=()=>{const key=(automaticFineSceneRef.current??physicalGridRef.current)?.selectedCell;setTimeout(()=>{if(key)mapSvgRef.current?.querySelector<SVGGElement>(`[data-fine-key="${hexKey(key)}"]`)?.focus();},0);};
   const cancelFineDraft=(expected=fineDraft)=>{if(expected&&fineDraftRef.current!==expected)return false;fineDraftRef.current=null;setFineDraft(null);setFineExit(null);fineComposing.current=false;setEditError(null);focusFine();};
@@ -15550,6 +15455,7 @@ export function App() {
               return <g key={`${hex.kind}-${hex.key}`} data-editor-only={id ? undefined : 'candidate'}
                 onClick={event => mapHexClickRef.current(hex,event)}>
                 <polygon data-hex-key={hex.key} points={hexPoints(hex.x, hex.y, radius)} className={cls}
+                  data-legend-terrain={deepSea ? 'deep_sea' : id}
                   data-sea-depth={hex.kind === 'sea' && coastalGrowthEnabled ? deepSea ? 'deep' : 'coastal' : undefined}
                   data-growth-kind={hex.kind === 'candidate' ? marineCandidate ? 'marine' : 'land' : undefined}
                   style={art ? {fill:deepSea ? WATER_PALETTE.deepSea : art.color, stroke:'none'} : undefined}>
@@ -15744,7 +15650,7 @@ export function App() {
                 const icon = getPoiSvgHref(presentation?.icon ?? kind, !land);
                 const target = vttPoiVisibilityKey(owner, icon);
                 const visibility = vttObjectVisibility?.[target];
-                return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} pointerEvents="none"
+                return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} data-legend-label={title} pointerEvents="none"
                   data-vtt-poi-owner={vttPreview ? owner : undefined}
                   data-vtt-poi-target={vttPreview ? target : undefined}
                   data-vtt-object={visibility ? target : undefined} data-vtt-object-visibility={visibility}
@@ -15811,7 +15717,7 @@ export function App() {
     const viewport = mapViewportRef.current, svg = mapSvgRef.current, canvas = mapMotionCanvasRef.current;
     if (fineActive || !viewport || !svg || !canvas || !renderDetails || positionedHexes.hexes.length < 600) return;
     if (vttAsPlayer) return;
-    return installViewportRasterCache({ viewport, svg, canvas, scale: () => mapScaleRef.current, rotated: isMapRotated, originalHeight: positionedHexes.height, snapshot: source => createExportSvgClone(source, true), onNavigate: beginMapNavigation });
+    return installViewportRasterCache({ viewport, svg, canvas, scale: () => mapScaleRef.current, rotated: isMapRotated, originalHeight: positionedHexes.height, snapshot: source => prepareRasterSnapshot(source, SVG_EXPORT_STYLES), onNavigate: beginMapNavigation });
   }, [vttAsPlayer, fineActive, mapArtwork, renderDetails, positionedHexes, isMapRotated, engravingAttempts]);
 
   useEffect(() => {
@@ -15872,7 +15778,7 @@ export function App() {
     setVttProjectionError(false);
     const loadProjection = async () => {
       try {
-        const response = await fetch(url, {headers: {authorization: 'Bearer ' + vttKey}, cache: 'no-store',
+        const response = await fetchVttRoom(url, {headers: {authorization: 'Bearer ' + vttKey}, cache: 'no-store',
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])});
         if (!response.ok) throw new Error('View unavailable');
         const view = await response.json() as PlayerProjection;
@@ -16052,23 +15958,6 @@ export function App() {
     if (!vttSelection.length) return;
     if (await sendVttAction('set-object-visibility', {visibility, targets: vttSelection})) clearVttSelection();
   };
-  const vttChatHost = useRef<HTMLDivElement>(null);
-  const vttChatPresence = useRef<ReturnType<typeof connectVttChatPresence>>();
-  const vttChatOrigin = vttPreview?.url;
-  useEffect(() => {
-    if (!vttKey || !vttChatOrigin) return;
-    const presence = connectVttChatPresence(vttChatOrigin, {authorization:'Bearer '+vttKey});
-    vttChatPresence.current = presence;
-    return () => {
-      presence.dispose();
-      vttChatPresence.current = undefined;
-    };
-  }, [vttKey, vttChatOrigin]);
-  useEffect(() => {
-    if (!vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !vttChatHost.current) return;
-    return mountVttChat(vttChatHost.current, vttChatOrigin, {authorization:'Bearer '+vttKey}, vttKey, language,
-      true, undefined, vttChatPresence.current);
-  }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
   const vttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
@@ -16092,7 +15981,9 @@ export function App() {
     : undefined;
   const selectedVttFields = selectedVttPoint?.fields;
   const openVttFields = selectedVttPoint?.openFields ?? [];
-  const shownVttCalendar = readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
+  const [showVttEffects, setShowVttEffects] = useState(false);
+  const shownVttCalendar = !vttAsPlayer && pendingCalendar && pendingCalendar.key === vttKey
+    ? pendingCalendar.calendar : readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
   const calendarLabels = VTT_CALENDAR_LABELS[language];
   const vttWeather = confirmedVtt?.weather;
   const projectedWeather = playerProjection?.weather;
@@ -16152,13 +16043,10 @@ export function App() {
           <p role="status">{vttStartHex
             ? (language === 'ru' ? 'Стартовый гекс: ' : 'Starting hex: ') + hexKey(vttStartHex)
             : (language === 'ru' ? 'Выберите стартовый гекс на карте.' : 'Select a starting hex on the map.')}</p>
-          {vttCalendarDraft && <VttCalendarFields draft={vttCalendarDraft} language={language} disabled={vttCommandBusy}
-            error={pendingVttCalendar?.error} onChange={setVttCalendarDraft} />}
           <div className="controls">
-            <button type="button" data-vtt-start-confirm hidden={!vttStartHex} disabled={!vttReady || !vttStartHex || !pendingVttCalendar?.calendar || vttCommandBusy}
+            <button type="button" data-vtt-start-confirm hidden={!vttStartHex} disabled={!vttReady || !vttStartHex || vttCommandBusy}
               onClick={async () => {
-                const calendar = pendingVttCalendar?.calendar;
-                if (vttStartHex && calendar && await sendVttAction('place-party', {position:vttStartHex, calendar})) clearVttStart();
+                if (vttStartHex && await sendVttAction('place-party', {position:vttStartHex})) clearVttStart();
               }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
             <button type="button" className="secondary" data-vtt-start-cancel onClick={clearVttStart}>
               {calendarLabels.defer}
@@ -16167,7 +16055,6 @@ export function App() {
         </> : <button type="button" data-vtt-start-pick disabled={!vttReady || vttCommandBusy} onClick={() => {
           setVttSelectionMode(false);
           clearVttSelection();
-          setVttCalendarDraft(draft => draft ?? randomVttCalendarDraft());
           setVttStartRequest(true);
         }}>{language === 'ru' ? 'Выбрать стартовый гекс' : 'Choose starting hex'}</button>}
       </div>}
@@ -16281,13 +16168,19 @@ export function App() {
         </button>}
       </section>}
       </details>}
-      {vttReady && Boolean(vttParty) && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="widgets">
+      {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="widgets">
         <summary>{language === 'ru' ? 'Виджеты' : 'Widgets'}</summary>
         <fieldset className="vtt-calendar-settings vtt-widget-settings-row">
           <legend>{calendarLabels.calendar}</legend>
           {VTT_CALENDAR_PARTS.map(part => <label key={part}>
-            <input type="checkbox" checked={calendarParts.includes(part)} disabled={vttCommandBusy}
-              onChange={() => void sendVttAction('set-calendar', {calendar:toggleVttCalendarPart(shownVttCalendar, part)})}/>
+            <input type="checkbox" checked={calendarParts.includes(part)}
+              disabled={vttCommandBusy || !canToggleVttCalendarPart(shownVttCalendar, part)}
+              onChange={() => {
+                const calendar = toggleVttCalendarPart(shownVttCalendar, part);
+                if (!calendar || vttCommand.current) return;
+                setPendingCalendar({key:vttKey, calendar});
+                void sendVttAction('set-calendar', {calendar}).finally(() => setPendingCalendar(undefined));
+              }}/>
             {part === 'date' ? (language === 'ru' ? 'Дата' : 'Date') : calendarLabels[part]}
           </label>)}
         </fieldset>
@@ -16299,7 +16192,26 @@ export function App() {
             {part === 'icon' ? (language === 'ru' ? 'Иконка' : 'Icon') : (language === 'ru' ? 'Текст' : 'Text')}
           </label>)}
         </fieldset>
+        <label><input type="checkbox" checked={showVttEffects}
+          onChange={event => setShowVttEffects(event.currentTarget.checked)}/>
+          {language === 'ru' ? 'Эффекты' : 'Effects'}
+        </label>
       </details>}
+      {!vttAsPlayer && vttView && <>
+        <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
+          players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
+          accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
+          disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>
+        <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
+          disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
+          <div className="controls">
+            <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
+              onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
+            <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
+              onClick={handleImportJsonClick}>{t.importJson}</button>
+          </div>
+        </VttHeroCardFiles>
+      </>}
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
       {vttReady && vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
@@ -17125,16 +17037,23 @@ export function App() {
             </div>
           </div>
           {vttPlay && <div className="vtt-map-widgets">
-            {confirmedVtt?.position && <VttCalendarWidget key={vttKey} calendar={shownVttCalendar} language={language}
+            {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
+              <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}
+                effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
+                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
+            {confirmedVtt && <VttCalendarWidget key={'calendar:' + vttKey} calendar={shownVttCalendar}
+            display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
+            revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
-            save={vttAsPlayer ? undefined : calendar => sendVttAction('set-calendar', {calendar})}/>}
+            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/>}
             {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
               <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
                 format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
                 language={language} disabled={weatherBusy}
                 edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
+
           </div>}
-          {vttPlay && !vttAsPlayer && <div ref={vttChatHost} className="vtt-chat-host"/>}
+          {staticVtt && vttPlay && !vttAsPlayer && <div ref={vttChatHost} className="vtt-chat-host"/>}
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
               {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
@@ -17168,6 +17087,9 @@ export function App() {
             {vttLaunchStatus === 'invalid-save' && <p role="alert">{language === 'ru'
               ? 'Сохранение не даёт доступа к комнате. Карта открыта в редакторе.'
               : 'This save does not grant access to the room. The map is open in the editor.'}</p>}
+            {vttLaunchStatus === 'backup-not-applied' && <p role="alert">{language === 'ru'
+              ? 'Не удалось загрузить резерв игры. Текущая игра сохранена.'
+              : 'The game backup could not be loaded. Your current game is intact.'}</p>}
             {vttLaunchStatus === 'restore-unavailable' && <p role="alert">{language === 'ru'
               ? 'Живая комната недоступна. Карта открыта в редакторе.'
               : 'The live room is unavailable. The map is open in the editor.'}</p>}
