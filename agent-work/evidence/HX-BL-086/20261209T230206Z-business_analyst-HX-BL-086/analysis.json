@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "run_id": "20261209T230206Z-business_analyst-HX-BL-086",
+  "source_refs": [
+    "agent-work/specs/HX-BL-086-reference-tables-F0.9.md",
+    "agent-work/interviews/HX-BL-086/REF-TABLES/round-002.json",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4/src/vttDice.ts"
+  ],
+  "details": {
+    "acceptance": "REF-AC12",
+    "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "surface": "parseChatDice, rollChatDice and local createChatRelay with controlled draws",
+    "observed": {
+      "d17": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "d17_count": 17,
+      "pair_results": [
+        {
+          "total": 7,
+          "groups": [
+            {
+              "sides": 6,
+              "faces": [
+                2
+              ]
+            },
+            {
+              "sides": 12,
+              "faces": [
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "total": 7,
+          "groups": [
+            {
+              "sides": 6,
+              "faces": [
+                5
+              ]
+            },
+            {
+              "sides": 12,
+              "faces": [
+                2
+              ]
+            }
+          ]
+        }
+      ],
+      "numeric_parser_boundaries": [
+        2,
+        999
+      ],
+      "rejected": [
+        "1d1",
+        "1d1000",
+        "0d17",
+        "21d17"
+      ],
+      "duplicate_request_preserved_first_roll": true,
+      "independent_draw_consumed": 4
+    }
+  },
+  "implementation_verified": false
+}
