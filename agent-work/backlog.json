@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-09T07:48:31Z",
+  "updated_at": "2026-12-09T08:13:37Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7424,18 +7424,18 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-09T07:48:31Z",
+      "updated_at": "2026-12-09T08:13:37Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": false,
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить подтверждённые сценарии на точном SHA 19f867dd00c17bccc8686b1fbd5b214086e2fa95 и определить, какая проверка ещё нужна для полной приёмки после повторной отмены CI. Публикация ждёт полной приёмки и решения владельца.",
-      "next_handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json",
+      "next_role": "programmer",
+      "next_step": "Увеличить лимит браузерного задания Check, сохранив набор проверок. Дождаться полного CI нового SHA PR №540 и передать его отдельному проверяющему.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T080112Z-reviewer-HX-BL-079-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261209T080112Z-reviewer-HX-BL-079.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
@@ -7457,26 +7457,36 @@
         "next_step": "При штатном анализе HX-BL-079 перенести CHAT-AC06H–I и CHAT-AC03G в приёмку. Запустить после подтверждения временного транспорта и приватной среды."
       },
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
-      "latest_result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
+      "latest_result_ref": "agent-work/results/20261209T080112Z-reviewer-HX-BL-079.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "scoped_fix_review_ready_ci_blocked",
+      "execution_state": "reviewed_scoped_ci_fix_ready",
       "pr": 540,
       "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
       "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
       "head_tree_sha": "ef618ffd0efab196c11a95317d6594c1c420bb60",
-      "review_status": "pending",
+      "review_status": "scoped_acceptance_ci_blocked",
       "review_findings": [
         {
           "id": "HX079-RTC-SECOND-MASTER-CHAT",
           "severity": "blocking",
-          "status": "reproduced",
-          "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json"
+          "status": "verified_fixed",
+          "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
+          "fix_verification_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json",
+          "verified_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
         },
         {
           "id": "HX079-RTC-HOST-TAB-HANDOVER",
           "severity": "blocking",
+          "status": "verified_fixed",
+          "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
+          "fix_verification_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json",
+          "verified_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
+        },
+        {
+          "id": "HX079-CI-BROWSER-RECOVERY-TIMEOUT",
+          "severity": "blocking_ci",
           "status": "reproduced",
-          "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json"
+          "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json"
         }
       ],
       "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
@@ -7512,7 +7522,7 @@
         "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47691465939"
       },
       "check_status": "cancelled",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48244449152",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48250595994",
       "workflow_run_id": 48250595994,
       "stand_deployed": true,
       "previous_candidate_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
@@ -7523,7 +7533,9 @@
       "private_acceptance_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json",
       "owner_acceptance_status": "pending",
       "current_scope_spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
-      "current_scope_spec_version": "F1.3"
+      "current_scope_spec_version": "F1.3",
+      "reviewed_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/score-assessment.json"
     },
     {
       "task_id": "HX-BL-080",
