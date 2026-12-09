@@ -19,7 +19,7 @@
     "github_check": {
       "id": 48250595994,
       "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48250595994",
-      "status": "in_progress",
+      "status": "cancelled",
       "first_attempt": {
         "status": "cancelled",
         "successful_steps": [
@@ -35,10 +35,35 @@
         "step_log": "The operation was canceled."
       },
       "retry": {
-        "status": "in_progress",
+        "status": "cancelled",
         "attempt": 2,
-        "same_head": true
-      }
+        "same_head": true,
+        "finished_at": "2026-12-09T07:48:31Z"
+      },
+      "checked_at": "2026-12-09T07:48:31Z",
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "notes": "Both attempts passed the native WebRTC VTT scenario and production HTTPS. The 15-minute browser job limit interrupted only the later room recovery and supported map modes step. That exact command passed independently on the same local source tree. Overall GitHub Check remains cancelled. Attempt 2 browser job: 148127389727."
     },
     "local_npm_check": {
       "status": "passed",
@@ -49,7 +74,8 @@
       "command": "node test/browser/vtt-room-preview.mjs",
       "browser": "Chromium 158.0.8127.0",
       "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
-    }
+    },
+    "published_base_regression": "Static browser scenario passed against e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92 with simulated WebRTC."
   },
   "verification": [
     "Отправка из второй вкладки мастера и один результат 2dF-1 во всех вкладках.",
