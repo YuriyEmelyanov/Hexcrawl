@@ -6,7 +6,8 @@
   "draft_spec_version": "F1.3",
   "trigger": "agent-work/results/20261209T065832Z-reviewer-HX-BL-079.json",
   "source_owner_decision_refs": [
-    "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json"
+    "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+    "agent-work/decisions/owner-2026-12-09-HX079-guest-buffer-after-last-master.json"
   ],
   "questions": [
     {
@@ -36,7 +37,13 @@
         "basis": "Совместимо с выбранной статической архитектурой. Изменяет поведение при уходе последнего мастера и требует явного решения владельца."
       },
       "always_allow_free_text": true,
-      "owner_answer": null,
+      "owner_answer": {
+        "answer_id": "B",
+        "quote": "По сценарию. Мастеризакрыл вкладку, игрок написал сообщение, мастер открыл вкладку увидел сообщение игрока?",
+        "interpretation": "При открытой вкладке игрока сообщение, отправленное после закрытия последней вкладки мастера, должно быть доставлено мастеру после возврата в ту же комнату в пределах 120 секунд.",
+        "source_ref": "agent-work/decisions/owner-2026-12-09-HX079-guest-buffer-after-last-master.json",
+        "recorded_at": "2026-12-09T09:02:24.295903694Z"
+      },
       "dependent_acceptance_ids": [
         "CHAT-RTC-AC05"
       ]
@@ -44,16 +51,23 @@
   ],
   "presented_in_chat_at": "2026-12-09T08:25:55Z",
   "presented_in_chat_ref": null,
-  "owner_answers": {},
-  "open_question_ids": [
-    "CHAT-RTC-Q01"
-  ],
+  "owner_answers": {
+    "CHAT-RTC-Q01": {
+      "answer_id": "B",
+      "quote": "По сценарию. Мастеризакрыл вкладку, игрок написал сообщение, мастер открыл вкладку увидел сообщение игрока?",
+      "interpretation": "При открытой вкладке игрока сообщение, отправленное после закрытия последней вкладки мастера, должно быть доставлено мастеру после возврата в ту же комнату в пределах 120 секунд.",
+      "source_ref": "agent-work/decisions/owner-2026-12-09-HX079-guest-buffer-after-last-master.json",
+      "recorded_at": "2026-12-09T09:02:24.295903694Z"
+    }
+  },
+  "open_question_ids": [],
   "new_question_ids": [
     "CHAT-RTC-Q01"
   ],
-  "status": "presented",
+  "status": "answered",
   "next_role": "business_analyst",
-  "next_step": "После ответа владельца на CHAT-RTC-Q01 зафиксировать границу сеанса в F1.3 и передать AC05 на проверку. Затем подтвердить точную сборку на приватном стенде.",
+  "next_step": "Зафиксировать вариант B в F1.4 и передать реализацию CHAT-RTC-AC05 программисту.",
   "previous_round_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-002.json",
-  "presentation_reference_note": "Варианты A и B предъявлены в рабочем чате HexCrawl в ответ на вопрос владельца. Отдельная ссылка сообщения недоступна."
+  "presentation_reference_note": "Варианты A и B предъявлены в рабочем чате HexCrawl в ответ на вопрос владельца. Отдельная ссылка сообщения недоступна.",
+  "answered_at": "2026-12-09T09:02:24.295903694Z"
 }
