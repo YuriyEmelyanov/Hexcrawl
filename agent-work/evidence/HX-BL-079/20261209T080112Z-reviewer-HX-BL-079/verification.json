@@ -1,0 +1,109 @@
+{
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "role": "reviewer",
+  "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+  "head_tree_sha": "ef618ffd0efab196c11a95317d6594c1c420bb60",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "spec_version": "F1.3",
+  "previous_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "target_stand": {
+    "version": 56,
+    "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+    "checked_candidate_on_target": false
+  },
+  "checks": {
+    "build": {
+      "verdict": "passed",
+      "node": "24.22.3",
+      "log_sha256": "a7723f1e859aa337c1ec60edd79b2e302418593a85c6b61c7ab4c2f958548ee6"
+    },
+    "targeted_node": {
+      "verdict": "passed",
+      "count": 18,
+      "files": [
+        "test/vttChatRelay.test.mjs",
+        "test/vttPartyPlacement.test.mjs",
+        "test/vttStaticRoomService.test.mjs"
+      ],
+      "log_sha256": "acb8576d531f50d2f3f68a6f3aefb94d71a4b6644d68ca9eb63a0f0f3890"
+    },
+    "independent_browser": {
+      "verdict": "passed",
+      "chromium": "158.0.8127.0",
+      "transport": "WebRTC simulated via bundled local signaling fixture",
+      "geometry_fixture": "test/fixtures/classic-six-regions-seed42.json",
+      "contexts": "две вкладки мастера и до трёх раздельных гостевых профилей, включая 390 px",
+      "modified_reviewer_probe_only": true,
+      "steps": [
+        "Сообщение и бросок Fudge из второй вкладки мастера. Идентичные строки без повторов у двух мастеров и двух гостей.",
+        "Автор предложения и одно подтверждение маршрута во второй вкладке. Скрытая география проверена отдельно через сервис локальной комнаты.",
+        "После закрытия ведущей вкладки вернувшийся гость получает одно сообщение и тот же бросок. Новый гость старые события не получает и видит новый текст.",
+        "Событие, отправленное отключённому гостю, не пришло спустя реальные 122 секунды. В журнале браузера сохранилась полученная ранее история, появилось предупреждение о пропуске.",
+        "Выгрузки игры мастера и архива гостя содержали карту и игровые данные без чата и профиля. Проверены восстановление комнаты и перевыдача игровой ссылки."
+      ],
+      "log_sha256": "27e74ebcb9d8439cc3d0f911bd3051df13fe70b64bb28a6bcc01e556aaf2ddeb",
+      "local_native_rtc": "Отдельный прогон в локальной среде не установил начальное соединение с локальной сигнализацией. Реальный WebRTC проверен по успешным шагам CI точного SHA."
+    },
+    "room_recovery": {
+      "verdict": "passed",
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "scenarios": [
+        "Classic",
+        "Knave",
+        "Crows",
+        "Mythic",
+        "восстановление комнаты из редактора",
+        "старт на озере",
+        "парные POI",
+        "переправа и старые метки брода"
+      ],
+      "log_sha256": "4bf9bea8af1790be0529c719ff75953ff4227b3e095982f85ceac5fd1b72ece9"
+    },
+    "github": {
+      "run_id": 48250595994,
+      "exact_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+      "job_ids": [
+        148119727311,
+        148127389727
+      ],
+      "check": "cancelled",
+      "successful_steps": [
+        "Check",
+        "world-random",
+        "local map browser suite",
+        "Verify static VTT with two players (native WebRTC)",
+        "Verify VTT production build over HTTPS"
+      ],
+      "cancelled_step": "Verify VTT room recovery and supported map modes",
+      "browser_timeout_minutes": 15,
+      "timing": "148119727311 19f867dd00c17bccc8686b1fbd5b214086e2fa95 cancelled 2026-12-09T07:16:26Z 2026-12-09T07:31:48Z\nRun npm run test:browser success 2026-12-09T07:17:08Z 2026-12-09T07:27:22Z\nVerify static VTT with two players success 2026-12-09T07:27:22Z 2026-12-09T07:28:43Z\nVerify VTT production build over HTTPS success 2026-12-09T07:28:43Z 2026-12-09T07:31:08Z\nVerify VTT room recovery and supported map modes cancelled 2026-12-09T07:31:09Z 2026-12-09T07:31:39Z\n148127389727 19f867dd00c17bccc8686b1fbd5b214086e2fa95 cancelled 2026-12-09T07:32:45Z 2026-12-09T07:48:06Z\nRun npm run test:browser success 2026-12-09T07:33:25Z 2026-12-09T07:43:37Z\nVerify static VTT with two players success 2026-12-09T07:43:37Z 2026-12-09T07:44:57Z\nVerify VTT production build over HTTPS success 2026-12-09T07:44:57Z 2026-12-09T07:47:21Z\nVerify VTT room recovery and supported map modes cancelled 2026-12-09T07:47:22Z 2026-12-09T07:47:58Z\n"
+    }
+  },
+  "verified_fixed_findings": [
+    "HX079-RTC-SECOND-MASTER-CHAT",
+    "HX079-RTC-HOST-TAB-HANDOVER"
+  ],
+  "open_findings": [
+    {
+      "id": "HX079-CI-BROWSER-RECOVERY-TIMEOUT",
+      "kind": "ci_infrastructure",
+      "observed": "Обе попытки доходят до проверки восстановления через 14:37–14:43 и прерываются тайм-аутом задания около 15 минут.",
+      "expectation": "На точном кандидате завершить полный обязательный браузерный CI, включая сценарии восстановления.",
+      "recheck": "Увеличить лимит задания browser, сохранить все шаги и проверить итог CI точного SHA."
+    }
+  ],
+  "open_question_ids": [
+    "CHAT-RTC-Q01"
+  ],
+  "test_change_summary": {
+    "base_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+    "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "added_case": "Один сценарий модульной приёмки переноса буфера и курсора.",
+    "modified_case": "Сквозной статический VTT дополнен сообщениями, броском и переподключением при смене вкладки мастера.",
+    "temporary_probe_added_to_pr": false
+  }
+}
