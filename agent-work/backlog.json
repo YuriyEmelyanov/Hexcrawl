@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-09T06:22:32Z",
+  "updated_at": "2026-12-09T06:24:35Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7518,7 +7518,7 @@
         "Одна фича — один PR — одна публикация на прод. Исходные 20 разделов служат картой покрытия."
       ],
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T06:22:32Z",
+      "updated_at": "2026-12-09T06:24:35Z",
       "start_authorized": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -7530,16 +7530,16 @@
       "owner_decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T190148Z-analyst-reserve-HX080-crows-stages.json",
-      "reserve_last_result_ref": "agent-work/results/20261208T040554Z-business_analyst-HX-BL-080.json",
+      "reserve_last_result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
       "last_result_ref": "agent-work/results/20261204T193315Z-business_analyst-HX-BL-080.json",
       "next_handoff_ref": null,
       "latest_analyst_reserve": {
-        "status": "reserve_draft_revised",
-        "revision": "R3",
+        "status": "owner_answer_recorded",
+        "revision": "R4",
         "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
-        "result_ref": "agent-work/results/20261208T040554Z-business_analyst-HX-BL-080.json",
-        "updated_at": "2026-12-08T04:06:32Z",
-        "next_step": "При штатной спецификации зависимых фич использовать AC18–AC19 и действующее решение DAY-Q04."
+        "result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
+        "updated_at": "2026-12-09T06:24:35Z",
+        "next_step": "Учесть CROWS-DAY-Q04 A и критерии AC15–AC16 при штатной спецификации дорожного дня и показа маршрута."
       },
       "type": "epic",
       "feature_ids": [
@@ -7565,8 +7565,12 @@
         "HX-BL-103",
         "HX-BL-104"
       ],
-      "reserve_draft_version": "R3",
-      "reserve_material_input_ref": "agent-work/results/20261208-programmer-HX090-PR544-public.json"
+      "reserve_draft_version": "R4",
+      "reserve_material_input_ref": "agent-work/results/20261208-programmer-HX090-PR544-public.json",
+      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-09-HX080-CROWS-DAY-Q04.json",
+      "reserve_resolved_question_ids": [
+        "CROWS-DAY-Q04"
+      ]
     },
     {
       "task_id": "HX-BL-081",
@@ -8397,7 +8401,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T06:22:32Z",
+      "updated_at": "2026-12-06T12:38:50.944Z",
       "requirements": [
         "Темп, запас пути, EN, нагрузка, транспорт, дороги и переправы. Спецификация определяет пересчёт при смене темпа, ранении или пересадке посреди дня."
       ],
@@ -8405,26 +8409,22 @@
         "Пройти сухой маршрут и переправу, изменить условия посреди дня, исправить ход и восстановить состояние."
       ],
       "next_role": "business_analyst",
-      "next_step": "После готовности HX-BL-088, HX-BL-089, HX-BL-090 и HX-BL-091 подготовить спецификацию. Учесть ответ DAY-Q04 A и сверить DAY-Q01–Q03.",
+      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-089, HX-BL-090, HX-BL-091 и подготовить спецификацию фичи.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
-      "reserve_last_result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
+      "reserve_last_result_ref": "agent-work/results/20261208T040849Z-business_analyst-HX-BL-092.json",
       "latest_analyst_reserve": {
-        "status": "owner_answer_recorded",
-        "revision": "R5",
+        "status": "reserve_draft_revised",
+        "revision": "R4",
         "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
-        "result_ref": "agent-work/results/20261209-team-journal-reconciliation.json",
-        "updated_at": "2026-12-09T06:22:32Z",
-        "next_step": "Перенести DAY-Q04 A и DAY-AC08 в штатную спецификацию после готовности зависимостей."
+        "result_ref": "agent-work/results/20261208T040849Z-business_analyst-HX-BL-092.json",
+        "updated_at": "2026-12-08T04:08:57Z",
+        "next_step": "После готовности зависимостей включить DAY-AC08 в штатную проработку DAY-Q04."
       },
-      "reserve_draft_version": "R5",
-      "reserve_material_input_ref": "agent-work/results/20261208-reviewer-HX090-PR544-v50.json",
-      "latest_owner_answers_ref": "agent-work/decisions/owner-2026-12-09-HX092-DAY-Q04.json",
-      "reserve_resolved_question_ids": [
-        "DAY-Q04"
-      ]
+      "reserve_draft_version": "R4",
+      "reserve_material_input_ref": "agent-work/results/20261208-reviewer-HX090-PR544-v50.json"
     },
     {
       "task_id": "HX-BL-093",

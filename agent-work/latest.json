@@ -754,7 +754,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-09T06:22:32Z",
+  "updated_at": "2026-12-09T06:24:35Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25530,20 +25530,25 @@
   },
   "latest_owner_crows_day_answer": {
     "schema_version": 1,
-    "decision_id": "owner-2026-12-09-HX092-DAY-Q04",
+    "decision_id": "owner-2026-12-09-HX080-CROWS-DAY-Q04",
     "type": "owner_interview_answer",
     "status": "resolved",
-    "source": "Прямой ответ владельца в чате HexCrawl от 9 декабря 2026 года",
-    "owner_quote": "Вопрос по crows A. Обнови записи в журнале команд. Pr540 Переделай на текущую архитектуру.",
+    "source": "Прямой ответ владельца на сценарий о показе остатка пути в чате HexCrawl от 9 декабря 2026 года",
+    "owner_quote": "Вопрос по crows A.",
+    "presented_question": "Когда присутствующий игрок видит новый остаток?",
     "recorded_at": "2026-12-09T06:22:32Z",
-    "task_id": "HX-BL-092",
-    "question_id": "DAY-Q04",
-    "alias": "CROWS-DAY-Q04",
+    "corrected_at": "2026-12-09T06:24:35Z",
+    "task_id": "HX-BL-080",
+    "question_id": "CROWS-DAY-Q04",
     "answer": "A",
-    "interpretation": "Мастер открывает новый дорожный день отдельной командой во всех режимах календаря. Наступление полуночи, ручной перевод часов и смена даты сохраняют текущий дорожный день, его остаток пути и принятые переходы.",
-    "scope": "Решение для черновика и будущей штатной спецификации. DAY-Q01–Q03 остаются для штатного анализа после готовности зависимостей.",
-    "draft_spec_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
-    "draft_spec_version": "R5"
+    "interpretation": "Уже подключённый игрок видит прежний остаток пути до прибытия маркера отряда в конечный гекс. Подтверждённый остаток показывается вместе с конечной позицией. Мастер и игрок, подключившийся после подтверждения, сразу видят итоговую позицию и подтверждённый остаток.",
+    "requirement_refs": [
+      "CROWS-DAY-RSV-AC15",
+      "CROWS-DAY-RSV-AC16"
+    ],
+    "draft_spec_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+    "draft_spec_version": "R4",
+    "evidence_ref": "agent-work/evidence/HX-BL-080/20261209-CROWS-DAY-Q04-owner-answer.json"
   },
   "latest_owner_PR540_webrtc_decision": {
     "schema_version": 1,
@@ -25593,11 +25598,12 @@
     },
     "changes": [
       {
-        "task_id": "HX-BL-092",
-        "question_id": "DAY-Q04",
+        "task_id": "HX-BL-080",
+        "question_id": "CROWS-DAY-Q04",
         "answer": "A",
-        "decision_ref": "agent-work/decisions/owner-2026-12-09-HX092-DAY-Q04.json",
-        "draft_spec_ref": "agent-work/specs/HX-BL-092-reserve-draft.md"
+        "decision_ref": "agent-work/decisions/owner-2026-12-09-HX080-CROWS-DAY-Q04.json",
+        "draft_spec_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+        "evidence_ref": "agent-work/evidence/HX-BL-080/20261209-CROWS-DAY-Q04-owner-answer.json"
       },
       {
         "task_id": "HX-BL-085",
@@ -25612,6 +25618,7 @@
         "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
         "next_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json"
       }
-    ]
+    ],
+    "corrected_at": "2026-12-09T06:24:35Z"
   }
 }
