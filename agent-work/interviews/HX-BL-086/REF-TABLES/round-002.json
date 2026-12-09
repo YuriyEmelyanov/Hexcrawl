@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "stage_id": "REF-TABLES",
+  "round_id": "round-002",
+  "status": "prepared_awaiting_owner_decisions",
+  "draft_spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F0.9.md",
+  "draft_spec_version": "F0.9",
+  "supersedes_for_open_questions": null,
+  "previous_round_ref": "agent-work/interviews/HX-BL-086/REF-TABLES/round-001.json",
+  "questions": [
+    {
+      "question_id": "REF-Q05",
+      "topic": "Перенос связанных карточек",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Определения таблиц и переносимые подписи"
+        },
+        {
+          "id": "B",
+          "effect": "Явно включаемые зависимые карточки в файл мастера"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC05"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "REF-Q06",
+      "topic": "Строка, у которой осталась одна недоступная ссылка",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Отдельная подпись для нужной аудитории"
+        },
+        {
+          "id": "B",
+          "effect": "Общий текст «Карточка недоступна»"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC02"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "REF-Q07",
+      "topic": "Восстановление комнаты из приватной копии",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Определения с новой историей бросков"
+        },
+        {
+          "id": "B",
+          "effect": "Определения и приватные снимки результатов и публикаций"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC05"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "REF-Q08",
+      "topic": "Выпавшее значение без строки",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Состояние «Нет строки»"
+        },
+        {
+          "id": "B",
+          "effect": "Заполнить все грани перед включением таблицы"
+        }
+      ],
+      "acceptance_refs": [
+        "REF-AC01"
+      ],
+      "always_allow_free_text": true
+    }
+  ],
+  "open_question_ids": [
+    "REF-Q05",
+    "REF-Q06",
+    "REF-Q07",
+    "REF-Q08"
+  ],
+  "owner_answers": [],
+  "ui_preview_ref": "agent-work/evidence/HX-BL-086/F0.9/reference-tables-preview.png",
+  "next_step": "После решений REF-Q05–Q08 применить ответы к черновику F0.9, сверить макет и завершить спецификацию справочника."
+}
