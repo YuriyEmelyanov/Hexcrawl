@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "pr": 546,
+  "source_prs": [
+    540,
+    546
+  ],
+  "head_sha": "db448b6e017b4be1857b9d9039e0d47d95cbfdb4",
+  "head_tree_sha": "44081005e4e099ced274f286be3fda5586574cf0",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "pr540_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+  "previous_version": 56,
+  "version": 57,
+  "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_0b317c81bf9c8191b4f8fd3d8b459a2f",
+  "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+  "deployment_id": "appgdep_6b192df26ac08191b23065bfe075d101",
+  "deployment_status": "succeeded",
+  "site_source_sha": "db8bd3f9c670ffbbbf5a5e4fb5de1713c3ee9304",
+  "archive_hash": "sha256:1e626c6016a65ce3bd6f36ca30ec60507ee6015da537aaaba59797ac6040adf6",
+  "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "deployed_at": "2026-12-09T10:31:26.960380+00:00",
+  "access": "owner_only",
+  "status": "awaiting_acceptance",
+  "acceptance_scope": "Вкладки, прямой стартовый гекс, текущий чат с догрузкой за 120 секунд и формулы кубов",
+  "owner_quote": "Объедини и на тестовый стенд.",
+  "release_authorized": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v57/private-stand.json",
+  "handoff_ref": "agent-work/handoffs/20261209-HX079-PR546-v57-owner.json",
+  "verification": {
+    "http": {
+      "pages": {
+        "/": {
+          "owner": 200,
+          "anonymous": 401
+        },
+        "/vtt-play.html": {
+          "owner": 200,
+          "anonymous": 401
+        }
+      },
+      "assets": {
+        "/assets/editor-DAa8QyfP.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "de4a127d3b97e088056cd0545b964e687dfe48e4578645fd692a564d8f36d15a"
+        },
+        "/assets/player-BvrnGwiM.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "dda50dd2db085bb7c56c16b6188fb79a7b72f9bcc4704e00319bb485c771666e"
+        },
+        "/assets/chat-relay-D7YtWM8E.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "1b78e5d6de11103b06c3bf0705a93a1e9c5fda0379233970b4b82d4cab0f6e0a"
+        }
+      }
+    },
+    "owner_only": {
+      "mode": "custom",
+      "allowed_users": 1,
+      "allowed_groups": 0
+    },
+    "source_comparison": "Дерево продукта совпадает с кандидатом за вычетом статического манифеста Sites и исключённых из зеркала четырёх файлов миграций старого транспорта. Проверены байты файлов редактора, игрока и чата на приватном URL.",
+    "local_archive_sha256": "bc02e6721650a7e7fd6a27fc0e6e0475dce17c593f86dbeae4d869af10cfebd5",
+    "independent_review": {
+      "verdict": "pass_for_scoped_private_acceptance",
+      "head_sha": "db448b6e017b4be1857b9d9039e0d47d95cbfdb4",
+      "tree_sha": "44081005e4e099ced274f286be3fda5586574cf0",
+      "independent": true,
+      "checks": [
+        "GitHub SHA и точное дерево",
+        "12 целевых тестов чата и комнаты",
+        "Chromium: три гостя, вкладки, прямой стартовый гекс, история, формулы, три аудитории, переход, общий лист героя, фильтрация карты, восстановление, смена приглашения",
+        "Граница срока 119999 / 120000 мс, отсутствие дублей при повторном входе и изоляция закрытых бросков"
+      ],
+      "browser_transport": "Chromium с имитацией WebRTC; нативный сценарий прошёл у родительского дерева без изменений транспорта",
+      "open_scope": "F1.4 AC05 — отправка сообщения гостем после закрытия последней вкладки мастера",
+      "reviewer_role": "independent_reviewer"
+    },
+    "ci": {
+      "run_id": 48281441880,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48281441880",
+      "jobs_at_deployment": [
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Run npm run test:browser:rng",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Run npm run test:browser",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Verify static VTT with two players",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Run npm run check",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  }
+}
