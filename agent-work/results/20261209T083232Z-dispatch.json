@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "launch_started_at": "2026-12-09T08:32:32.283169Z",
+  "first_self_recorded_utc": "2026-12-09 08:32:47 UTC",
+  "completed_at": "2026-12-09T08:46:57Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "ffe54f3d0872ff0bf0b989c5eb667575685bd539",
+  "previous_launch_ref": "agent-work/results/20261209T075943Z-dispatch.json",
+  "stop_reason": "owner_answer_pending_and_ready_reserve_slices_completed",
+  "stages": [
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_exact_green_ci_review",
+      "run_id": "20261209T083346Z-reviewer-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T083346Z-reviewer-HX-BL-079.json",
+      "released": true,
+      "start_remaining_ms": 3526283,
+      "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "status": "independent_scoped_acceptance_passed",
+      "summary": "Отдельный проверяющий подтвердил точный SHA bd37cea. Согласованные AC01–AC04 прошли и ограничение CI снято. AC05 ждёт решения о закрытии последней вкладки мастера.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T083346Z-reviewer-HX-BL-079-business_analyst.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "business_analyst",
+      "stage": "reserve_character_village_npc_source_trace",
+      "run_id": "20261209T083812Z-business_analyst-HX-BL-088",
+      "result_ref": "agent-work/results/20261209T083812Z-business_analyst-HX-BL-088.json",
+      "released": true,
+      "start_remaining_ms": 3260283,
+      "status": "reserve_draft_revised",
+      "summary": "По Playtest 3 уточнил раздел листа героя о связи с NPC домашней деревни и проверку создания, переноса и повторного открытия.",
+      "draft_ref": "agent-work/specs/HX-BL-088-reserve-draft.md",
+      "revision": "R6"
+    },
+    {
+      "task_id": "HX-BL-092",
+      "role": "business_analyst",
+      "stage": "reserve_travel_pace_and_speed_source_trace",
+      "run_id": "20261209T083919Z-business_analyst-HX-BL-092",
+      "result_ref": "agent-work/results/20261209T083919Z-business_analyst-HX-BL-092.json",
+      "released": true,
+      "start_remaining_ms": 3193283,
+      "status": "reserve_draft_revised",
+      "summary": "Привязал дневную дальность и EN к Playtest 3. Добавил проверки трёх темпов и граничных скоростей, включая скорость транспорта.",
+      "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
+      "revision": "R6"
+    },
+    {
+      "task_id": "HX-BL-093",
+      "role": "business_analyst",
+      "stage": "reserve_discovery_of_existing_crows_site",
+      "run_id": "20261209T084024Z-business_analyst-HX-BL-093",
+      "result_ref": "agent-work/results/20261209T084024Z-business_analyst-HX-BL-093.json",
+      "released": true,
+      "start_remaining_ms": 3128283,
+      "status": "reserve_draft_revised",
+      "summary": "Добавил приёмку обнаружения существующего места по тому же ID, включая повтор поиска, пустой гекс и сохранение закрытых записей.",
+      "draft_ref": "agent-work/specs/HX-BL-093-reserve-draft.md",
+      "revision": "R4"
+    },
+    {
+      "task_id": "HX-BL-095",
+      "role": "business_analyst",
+      "stage": "reserve_travel_encounter_roll_source_trace",
+      "run_id": "20261209T084124Z-business_analyst-HX-BL-095",
+      "result_ref": "agent-work/results/20261209T084124Z-business_analyst-HX-BL-095.json",
+      "released": true,
+      "start_remaining_ms": 3068283,
+      "status": "reserve_draft_revised",
+      "summary": "Уточнил по Playtest 3 две дорожные проверки, нижнюю границу EN, порог броска и немедленную встречу или предвестие.",
+      "draft_ref": "agent-work/specs/HX-BL-095-reserve-draft.md",
+      "revision": "R4"
+    },
+    {
+      "task_id": "HX-BL-096",
+      "role": "business_analyst",
+      "stage": "reserve_rest_duration_and_interruption_source_trace",
+      "run_id": "20261209T084230Z-business_analyst-HX-BL-096",
+      "result_ref": "agent-work/results/20261209T084230Z-business_analyst-HX-BL-096.json",
+      "released": true,
+      "start_remaining_ms": 3002283,
+      "status": "reserve_draft_revised",
+      "summary": "По Playtest 3 уточнил количественные условия отдыха, прерывание и отсутствие повторной пользы раньше порога.",
+      "draft_ref": "agent-work/specs/HX-BL-096-reserve-draft.md",
+      "revision": "R6"
+    },
+    {
+      "task_id": "HX-BL-097",
+      "role": "business_analyst",
+      "stage": "reserve_miasma_rest_recovery_and_resistance_source_trace",
+      "run_id": "20261209T084342Z-business_analyst-HX-BL-097",
+      "result_ref": "agent-work/results/20261209T084342Z-business_analyst-HX-BL-097.json",
+      "released": true,
+      "start_remaining_ms": 2930283,
+      "status": "reserve_draft_revised",
+      "summary": "По Playtest 3 дополнил сравнение отдыха в укрытии и в миазме, включая восстановление Effort, Cruelty и три исхода сопротивления.",
+      "draft_ref": "agent-work/specs/HX-BL-097-reserve-draft.md",
+      "revision": "R5"
+    },
+    {
+      "task_id": "HX-BL-099",
+      "role": "business_analyst",
+      "stage": "reserve_dungeon_turn_real_and_game_time_source_trace",
+      "run_id": "20261209T084504Z-business_analyst-HX-BL-099",
+      "result_ref": "agent-work/results/20261209T084504Z-business_analyst-HX-BL-099.json",
+      "released": true,
+      "start_remaining_ms": 2848283,
+      "status": "reserve_draft_revised",
+      "summary": "По Playtest 3 разделил реальные минуты исследовательского хода, вариант без таймера по числу комнат и игровые часы вне подземелья.",
+      "draft_ref": "agent-work/specs/HX-BL-099-reserve-draft.md",
+      "revision": "R4"
+    },
+    {
+      "task_id": "HX-BL-103",
+      "role": "business_analyst",
+      "stage": "reserve_village_cycle_prosperity_and_event_source_trace",
+      "run_id": "20261209T084609Z-business_analyst-HX-BL-103",
+      "result_ref": "agent-work/results/20261209T084609Z-business_analyst-HX-BL-103.json",
+      "released": true,
+      "start_remaining_ms": 2783283,
+      "status": "reserve_draft_revised",
+      "summary": "Добавил в черновик деревни 20-дневный цикл, границы процветания и приёмку события, которое ждёт возвращения группы.",
+      "draft_ref": "agent-work/specs/HX-BL-103-reserve-draft.md",
+      "revision": "R5"
+    }
+  ],
+  "claims_released": true,
+  "waiting": [
+    {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "status": "waiting_owner_answer",
+      "next_role": "business_analyst",
+      "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+      "next_handoff_ref": "agent-work/handoffs/20261209T083346Z-reviewer-HX-BL-079-business_analyst.json",
+      "next_step": "После ответа владельца на CHAT-RTC-Q01 зафиксировать границу сеанса в F1.3 и передать AC05 на проверку. Затем подтвердить точную сборку на приватном стенде.",
+      "technical_scope": "AC01–AC04 accepted",
+      "open_question_ids": [
+        "CHAT-RTC-Q01"
+      ],
+      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48259016862",
+      "release_authorized": false
+    }
+  ],
+  "reserve_candidates_checked": [
+    {
+      "task_id": "HX-BL-057",
+      "reason": "Владелец снял согласование. Карточка исключена из резерва."
+    },
+    {
+      "task_id": "HX-BL-066",
+      "reason": "Условия дальнейшего шага R13 сохраняются. Новый SHA PR №540 меняет CI, без новых данных о руслах или рельефе."
+    },
+    {
+      "task_id": "HX-BL-079",
+      "reason": "Техническая приёмка AC01–AC04 закрыта на bd37cea. Для AC05 нужен ответ CHAT-RTC-Q01; действующая передача ожидает владельца."
+    },
+    {
+      "task_id": "HX-BL-080",
+      "reason": "R5 покрывает новую проверку опубликованного транспорта. Для следующего шага нужны принятые контракты маршрута и дорожного дня или новый результат реализации."
+    },
+    {
+      "task_id": "HX-BL-086",
+      "reason": "R6/R7 покрывают новый транспорт и границы выгрузки. Состав переносимых зависимостей и подпись строки разобраны в REF-Q05–Q06. Штатный анализ после HX-BL-079."
+    },
+    {
+      "task_id": "HX-BL-087",
+      "reason": "R7 покрывает новый случай удаления связанной карточки. Остаток зависит от готовности справочника и согласования STOCK-Q01–Q03."
+    },
+    {
+      "task_id": "HX-BL-088",
+      "result_ref": "agent-work/results/20261209T083812Z-business_analyst-HX-BL-088.json",
+      "reason": "По Playtest 3 уточнил раздел листа героя о связи с NPC домашней деревни и проверку создания, переноса и повторного открытия. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-089",
+      "reason": "R5 покрывает восстановление состава и расход места при повторном входе. Нужны решения ROSTER-Q01–Q04 и совместимость транспорта с утверждённым запасом."
+    },
+    {
+      "task_id": "HX-BL-091",
+      "reason": "R4 покрывает смену ведущей вкладки. Следующая проверка требует выпущенного HX-BL-079 и решений ROUTE-Q01–Q02."
+    },
+    {
+      "task_id": "HX-BL-092",
+      "result_ref": "agent-work/results/20261209T083919Z-business_analyst-HX-BL-092.json",
+      "reason": "Привязал дневную дальность и EN к Playtest 3. Добавил проверки трёх темпов и граничных скоростей, включая скорость транспорта. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-093",
+      "result_ref": "agent-work/results/20261209T084024Z-business_analyst-HX-BL-093.json",
+      "reason": "Добавил приёмку обнаружения существующего места по тому же ID, включая повтор поиска, пустой гекс и сохранение закрытых записей. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "reason": "R5 покрывает перенос журнала на WebRTC. Остаток ждёт SCENE-Q01–Q04 и принятого поведения доступа, места и чата."
+    },
+    {
+      "task_id": "HX-BL-095",
+      "result_ref": "agent-work/results/20261209T084124Z-business_analyst-HX-BL-095.json",
+      "reason": "Уточнил по Playtest 3 две дорожные проверки, нижнюю границу EN, порог броска и немедленную встречу или предвестие. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "result_ref": "agent-work/results/20261209T084230Z-business_analyst-HX-BL-096.json",
+      "reason": "По Playtest 3 уточнил количественные условия отдыха, прерывание и отсутствие повторной пользы раньше порога. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-097",
+      "result_ref": "agent-work/results/20261209T084342Z-business_analyst-HX-BL-097.json",
+      "reason": "По Playtest 3 дополнил сравнение отдыха в укрытии и в миазме, включая восстановление Effort, Cruelty и три исхода сопротивления. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-098",
+      "reason": "R5 покрывает перенос сцены и права при выдаче личной ссылки. Остаток зависит от LOCAL-Q01–Q04, доступов и журнала."
+    },
+    {
+      "task_id": "HX-BL-099",
+      "result_ref": "agent-work/results/20261209T084504Z-business_analyst-HX-BL-099.json",
+      "reason": "По Playtest 3 разделил реальные минуты исследовательского хода, вариант без таймера по числу комнат и игровые часы вне подземелья. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-100",
+      "reason": "R5 покрывает срок эффекта при возврате часов. Нужны принятые правила источника, цели, применения и MAG-Q01–Q04."
+    },
+    {
+      "task_id": "HX-BL-101",
+      "reason": "R3 покрывает паузу в бою и резерв. Остались события боевого раунда и BATTLE-Q01–Q03, зависящие от согласованных сцен и магии."
+    },
+    {
+      "task_id": "HX-BL-102",
+      "reason": "R3 покрывает замену после восстановления. Нужны согласованные границы состава, вещей и правила развития Crows."
+    },
+    {
+      "task_id": "HX-BL-103",
+      "result_ref": "agent-work/results/20261209T084609Z-business_analyst-HX-BL-103.json",
+      "reason": "Добавил в черновик деревни 20-дневный цикл, границы процветания и приёмку события, которое ждёт возвращения группы. Следующий самостоятельный шаг требует оставшихся решений либо более полного профильного источника."
+    },
+    {
+      "task_id": "HX-BL-104",
+      "reason": "R3 покрывает сквозную приёмку после потери комнаты. Следующий шаг ждёт утверждённый комплект Cornath и названные в бэклоге подсистемы."
+    }
+  ],
+  "publications_this_run": [],
+  "current_private_stand": {
+    "pr": 540,
+    "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+    "version": 56,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "deployment_status": "succeeded",
+    "live_version": 56,
+    "access_mode": "custom",
+    "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json",
+    "queued_other_pr_ready_only_waiting_for_stand": false,
+    "pause_conditions_met": false
+  },
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "status": "checked",
+      "checked_between_utc": [
+        "2026-12-09 08:32:47 UTC",
+        "2026-12-09 08:33:18 UTC"
+      ],
+      "is_enabled": true,
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T07:46:45.850140+00:00"
+    },
+    "end": {
+      "status": "checked",
+      "checked_at": "2026-12-09T08:46:57Z",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T07:46:45.850140+00:00"
+    },
+    "last_owner_decision_ref": "agent-work/decisions/owner-2026-12-08-team-pause.json",
+    "restoration_performed": false,
+    "pause_performed": false,
+    "errors": []
+  },
+  "next": {
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "status": "waiting_owner_answer",
+    "next_role": "business_analyst",
+    "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "next_handoff_ref": "agent-work/handoffs/20261209T083346Z-reviewer-HX-BL-079-business_analyst.json",
+    "next_step": "После ответа владельца на CHAT-RTC-Q01 зафиксировать границу сеанса в F1.3 и передать AC05 на проверку. Затем подтвердить точную сборку на приватном стенде.",
+    "technical_scope": "AC01–AC04 accepted",
+    "open_question_ids": [
+      "CHAT-RTC-Q01"
+    ],
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48259016862",
+    "release_authorized": false
+  }
+}
