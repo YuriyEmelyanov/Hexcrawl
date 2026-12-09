@@ -260,7 +260,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         ? proposal.profile : undefined;
       const result = chat.view(roomKey, after, role, client);
       if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
-      return answer(200, {...result, profile, proposalAuthor, ...(role === 'player' && {guestChatReplay:true})});
+      return answer(200, {...result, profile, proposalAuthor, ...(role === 'player' && {guestChatClock:chat.now()})});
     }
 
     let action;
@@ -271,12 +271,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     }
     if (!action || !isChatClient(action.requestId)) return answer(400, {error:'Invalid chat action'});
     if (action.kind === 'guest-chat-replay') {
-      const {action:queued, requestId, queuedAgeMs} = action;
-      if (role !== 'player' || !guestChatKinds.has(queued?.kind) || !isGuestChatReplayAge(queuedAgeMs)) {
+      const {action:queued, requestId, queuedAgeMs, replayDeadline} = action;
+      if (role !== 'player' || !guestChatKinds.has(queued?.kind) || !isGuestChatReplayAge(queuedAgeMs) ||
+          !Number.isSafeInteger(replayDeadline)) {
         return answer(400, {error:'Invalid queued chat action'});
       }
-      action = {...queued, requestId, queuedAgeMs};
-    } else if (Object.hasOwn(action, 'queuedAgeMs')) return answer(400, {error:'Invalid chat action'});
+      action = {...queued, requestId, queuedAgeMs, replayDeadline};
+    } else if (Object.hasOwn(action, 'queuedAgeMs') || Object.hasOwn(action, 'replayDeadline')) {
+      return answer(400, {error:'Invalid chat action'});
+    }
     let eventId;
     if (role === 'player' && guestChatKinds.has(action.kind)) {
       eventId = await guestChatEventId(client, action.requestId);

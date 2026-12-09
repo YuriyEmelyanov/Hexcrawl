@@ -172,7 +172,8 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     if (queuedAge !== undefined && (role !== 'player' || !isGuestChatReplayAge(queuedAge))) return null;
     const current = now();
     const queuedElapsed = queuedAge === undefined ? 0 : queuedAge + Math.max(0, current - (receivedAt ?? current));
-    if (queuedElapsed >= chatRetentionMs) return null;
+    const createdAt = Math.min(current - queuedElapsed, (input.replayDeadline ?? Infinity) - chatRetentionMs);
+    if (current - createdAt >= chatRetentionMs) return null;
     const buffer = bufferFor(room);
     sweepBuffer(buffer, current);
     const id = client.toLowerCase();
@@ -203,7 +204,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     } else return null;
 
     const event = append(buffer, {...payload, role, ...(eventId && {eventId}), ...(author && {author: {...author}})},
-      current - queuedElapsed,
+      createdAt,
       privateAction && role === 'player' ? id : undefined);
     buffer.receipts.set(key, {at: current, sequence: event.sequence});
     return event;

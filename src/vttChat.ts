@@ -352,10 +352,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }
       if (!response.ok) throw Error();
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile;
-        proposalAuthor?:ChatProfile; guestChatReplay?:boolean};
+        proposalAuthor?:ChatProfile; guestChatClock?:number};
       if (!active) return;
       connected = true;
-      canReplay = !master && next.guestChatReplay === true;
+      const masterClock = next.guestChatClock;
+      canReplay = !master && Number.isSafeInteger(masterClock);
       canQueue ||= canReplay;
       let availableEvents = cache.events;
       if (cache.cursor !== next.cursor) {
@@ -382,7 +383,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       proposal.hidden = !next.proposalAuthor;
       proposal.textContent = next.proposalAuthor ? label('Маршрут предложил: ','Route proposed by: ') + actor(next.proposalAuthor) : '';
       proposal.style.color = next.proposalAuthor?.color ?? '';
-      if (canReplay && outbox.size) void replayChat();
+      if (canReplay && masterClock !== undefined && outbox.size) void replayChat(masterClock, performance.now());
     } catch { connected = false; }
     if (!active) return;
     statusUpdate();
@@ -416,7 +417,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     render();
     scheduleExpiry();
   }
-  async function replayChat() {
+  async function replayChat(masterClock: number, clockReceivedAt: number) {
     if (replaying) return;
     replaying = true;
     try {
@@ -433,7 +434,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
           if (local) { local.delivery = 'unknown'; save(); }
           continue;
         }
-        const response = await request(url, {kind:'guest-chat-replay', queuedAgeMs, action:entry.action}, entry.requestId)
+        // The reply's timestamp predates receipt, so this deadline is conservative
+        // even with different device clocks or a delayed send to the room.
+        const replayDeadline = masterClock + Math.floor(performance.now() - clockReceivedAt) + guestChatRetentionMs - queuedAgeMs;
+        const response = await request(url, {kind:'guest-chat-replay', queuedAgeMs, replayDeadline, action:entry.action}, entry.requestId)
           .catch(error => {
             if (rollsDice(entry.action)) entry.uncertainStream = stream;
             throw error;

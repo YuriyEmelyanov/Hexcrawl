@@ -198,7 +198,7 @@ test('guest replay acknowledgement and authorized feeds use the same opaque even
   const other = {invite, chatClient:crypto.randomUUID()};
   const path = '/state?view=chat';
   const action = {kind:'guest-chat-replay', requestId:crypto.randomUUID(), queuedAgeMs:60_000,
-    action:{kind:'gm-message', text:'Приватный отложенный 1d17'}};
+    replayDeadline:260_000, action:{kind:'gm-message', text:'Приватный отложенный 1d17'}};
   const post = (side, body) => request(path, {...side, method:'POST', body});
   const expectedId = createHash('sha256')
     .update('hexcrawl:chat-event:v1:' + sender.chatClient + ':' + action.requestId).digest('hex');
@@ -207,8 +207,8 @@ test('guest replay acknowledgement and authorized feeds use the same opaque even
   assert.deepEqual(await reply.json(), {ok:true, eventId:expectedId});
   assert.deepEqual(await (await post(sender, action)).json(), {ok:true, eventId:expectedId});
   for (const recipient of [master, sender]) {
-    const {events, guestChatReplay} = await (await request(path, recipient)).json();
-    assert.equal(guestChatReplay, recipient === sender ? true : undefined);
+    const {events, guestChatClock} = await (await request(path, recipient)).json();
+    assert.equal(guestChatClock, recipient === sender ? time : undefined);
     assert.equal(events.length, 1);
     assert.equal(events[0].eventId,expectedId);
     assert.equal(events[0].at,140_000);
@@ -216,6 +216,8 @@ test('guest replay acknowledgement and authorized feeds use the same opaque even
   assert.deepEqual((await (await request(path, other)).json()).events, []);
   assert.equal((await post(master, action)).status, 400);
   assert.equal((await post(sender, {...action, queuedAgeMs:120_000})).status, 400);
+  assert.equal((await post(sender, {...action, requestId:crypto.randomUUID(), queuedAgeMs:119_000, replayDeadline:time})).status, 400);
+  assert.equal((await post(sender, {...action, replayDeadline:undefined})).status, 400);
   assert.equal((await post(sender, {...action, action:{kind:'profile', name:'Руна', color:'#9fcbff'}})).status, 400);
   assert.equal((await post(sender, {...action.action, requestId:crypto.randomUUID(), queuedAgeMs:10})).status, 400);
   const readHeader = store.header;
