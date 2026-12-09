@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "stage_id": "ROUTE",
+  "round_id": "round-001",
+  "status": "prepared_awaiting_owner_decisions",
+  "draft_spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F0.9.md",
+  "draft_spec_version": "F0.9",
+  "questions": [
+    {
+      "question_id": "ROUTE-Q01",
+      "topic": "Глубина истории вылазок",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Принятые шаги текущей вылазки и её итог"
+        },
+        {
+          "id": "B",
+          "effect": "Шаги и архив всех вылазок кампании"
+        }
+      ],
+      "acceptance_refs": [
+        "ROUTE-AC07"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "ROUTE-Q02",
+      "topic": "Что восстановить из приватной копии после утраты комнаты",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Позицию с новым журналом"
+        },
+        {
+          "id": "B",
+          "effect": "Позицию и совместимый снимок журнала"
+        }
+      ],
+      "acceptance_refs": [
+        "ROUTE-AC07"
+      ],
+      "always_allow_free_text": true
+    }
+  ],
+  "open_question_ids": [
+    "ROUTE-Q01",
+    "ROUTE-Q02"
+  ],
+  "owner_answers": [],
+  "ui_preview_ref": "agent-work/evidence/HX-BL-091/F0.9/confirmed-route-preview.png",
+  "next_step": "После решений ROUTE-Q01–Q02 сверить объём хранения и восстановления с макетом и завершить спецификацию журнала маршрута."
+}
