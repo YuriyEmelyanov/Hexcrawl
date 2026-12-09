@@ -62,7 +62,7 @@ async function builtInPoiPaths() {
 }
 
 export function createLocalVttRoomService({makePlayerUrl, store = createLocalVttRoomStore(), poiPaths,
-  chat = createChatRelay(), ownsChat = () => true} = {}) {
+  chat = createChatRelay(), ownsChat = () => true, shareChatUpdate} = {}) {
   let cached;
   let artwork;
   const proposalAuthors = new Map();
@@ -273,9 +273,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     return accepted ? answer(200, {ok:true}) : answer(400, {error:'Invalid chat action'});
   }
 
-  function recordChatAction(room, next, action, master) {
-    const roomKey = room.masterKey;
-    if (!ownsChat(roomKey)) return;
+  function recordProposal(roomKey, next, action, master) {
     if (next.state.proposal === null) proposalAuthors.delete(roomKey);
     if (action.kind === 'propose' || action.kind === 'propose-route') {
       const profile = master ? chat.profile(roomKey, 'master') : isChatClient(action.chatClient)
@@ -283,13 +281,34 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if (profile) proposalAuthors.set(roomKey, {revision:next.state.proposalRevision, profile});
       else proposalAuthors.delete(roomKey);
     }
+  }
+
+  function receiveChatUpdate(roomKey, update) {
+    if (!ownsChat(roomKey)) return;
+    if (update?.kind === 'movement' && Array.isArray(update.steps?.master) && Array.isArray(update.steps.guest)) {
+      chat.movement(roomKey, update.steps.master, update.steps.guest);
+    }
+    if (update?.kind === 'proposal' && Number.isSafeInteger(update.revision) &&
+      update.revision > (proposalAuthors.get(roomKey)?.revision ?? -1)) {
+      proposalAuthors.set(roomKey, {revision:update.revision, profile:chat.profile(roomKey, 'master')});
+    }
+  }
+
+  function recordChatAction(room, next, action, master) {
+    const roomKey = room.masterKey;
+    const local = ownsChat(roomKey);
+    if (local) recordProposal(roomKey, next, action, master);
+    else if (master && (action.kind === 'propose' || action.kind === 'propose-route')) {
+      shareChatUpdate?.(roomKey, {kind:'proposal', revision:next.state.proposalRevision});
+    }
     if (action.kind === 'confirm') {
       // The room write has committed. Chat delivery must not change its result.
       try {
-        const steps = chatMovement(room, next);
-        chat.movement(roomKey, steps.master, steps.guest);
+        const update = {kind:'movement', steps:chatMovement(room, next)};
+        if (local) receiveChatUpdate(roomKey, update);
+        else shareChatUpdate?.(roomKey, update);
       } catch {
-        // A missing artwork record cannot invalidate an already confirmed move.
+        // A missing artwork record or a closed host tab cannot invalidate a move.
       }
     }
   }
@@ -336,6 +355,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
 
   return {
     isInviteRevoked,
+    receiveChatUpdate,
     clearChat(roomKey) {
       proposalAuthors.delete(roomKey);
       chat.clear(roomKey);

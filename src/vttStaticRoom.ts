@@ -2,6 +2,7 @@ declare const __HEXCRAWL_STATIC_VTT__: boolean;
 
 export const staticVtt = typeof __HEXCRAWL_STATIC_VTT__ !== 'undefined' && __HEXCRAWL_STATIC_VTT__;
 let roomRuntime: ReturnType<typeof loadRoomRuntime> | undefined;
+const chatChannels = new Map<string, BroadcastChannel>();
 
 async function loadRoomRuntime() {
   const [{createLocalVttRoomService}, {createChatRelay}, {VttP2pHost, vttHostPublicKey}] = await Promise.all([
@@ -18,6 +19,7 @@ async function loadRoomRuntime() {
       saveProfiles: (room, profiles) => localStorage.setItem(profileKey(room), JSON.stringify(profiles))
     }),
     ownsChat: (room: string) => chatHosts.get(room)?.aborted === false,
+    shareChatUpdate: (room, update) => chatChannels.get(room)?.postMessage(update),
     async makePlayerUrl(playerPath: string, masterKey: string) {
       if (hostIdentity?.key !== masterKey) {
         hostIdentity = {key: masterKey, publicKey: vttHostPublicKey(masterKey)};
@@ -47,7 +49,17 @@ export async function fetchVttRoom(url: URL, init?: RequestInit): Promise<Respon
 
 export function retainVttChat(masterKey: string): (() => void) | undefined {
   if (!staticVtt) return undefined;
+  // A second editor tab can update the same IndexedDB room while the first hosts players.
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('hexcrawl-vtt-chat:' + masterKey) : undefined;
+  if (channel) {
+    chatChannels.set(masterKey, channel);
+    channel.onmessage = event => {
+      void roomRuntime?.then(({room}) => room.receiveChatUpdate(masterKey, event.data)).catch(() => {});
+    };
+  }
   return () => {
+    if (chatChannels.get(masterKey) === channel) chatChannels.delete(masterKey);
+    channel?.close();
     void roomRuntime?.then(({room}) => room.clearChat(masterKey)).catch(() => {});
   };
 }

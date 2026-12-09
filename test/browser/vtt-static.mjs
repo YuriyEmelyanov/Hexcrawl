@@ -232,20 +232,33 @@ try {
   await Promise.all([master, guest, third].map(page => setChatOpen(page, false)));
   const creatorName = await exerciseSharedHero(master, [guest, other, third]);
   await thirdContext.close();
+  const secondMaster = await masterContext.newPage();
+  pages.push(secondMaster);
+  await secondMaster.goto(origin);
+  await clickVttEntry(secondMaster, vttEntry(secondMaster));
+  await waitPosition(secondMaster, '0,1');
+  assert.equal(await playerLink(secondMaster).getAttribute('href'), invitation);
+  await clickVttNeighbor(secondMaster, 2);
+  await setChatOpen(master, true);
+  const proposalAuthor = chat(master).locator('[data-chat-proposal-author]');
+  await proposalAuthor.filter({hasText:/Ведущий|GM/}).waitFor();
+  await secondMaster.getByRole('button', {name:/Отменить ход|Cancel move/}).click();
+  await proposalAuthor.waitFor({state:'hidden'});
+
   await clickVttNeighbor(guest, 2);
   const firstMove = /\(0, 1\) → \(0, 0\)/;
-  await setChatOpen(master, true);
-  await chat(master).locator('[data-chat-proposal-author]').filter({hasText:playerChatName}).waitFor();
+  await proposalAuthor.filter({hasText:playerChatName}).waitFor();
   assert.equal(await chatRow(master, firstMove).count(), 0, 'a movement proposal is not a confirmed move');
   await setChatOpen(master, false);
-  await master.getByRole('button', {name:/Подтвердить ход|Confirm move/}).click();
-  await Promise.all([master, guest, other].map(page => waitPosition(page, '0,0')));
+  await secondMaster.getByRole('button', {name:/Подтвердить ход|Confirm move/}).click();
+  await Promise.all([master, secondMaster, guest, other].map(page => waitPosition(page, '0,0')));
   for (const page of [master, guest, other]) {
     await setChatOpen(page, true);
     await chatRow(page, firstMove).waitFor();
     assert.equal(await chatRow(page, firstMove).count(), 1);
     await setChatOpen(page, false);
   }
+  await secondMaster.close();
 
   await master.reload();
   await clickVttEntry(master, vttEntry(master));

@@ -9,6 +9,7 @@ type RoomSnapshot = {
 
 type RoomHeader = RoomSnapshot & {writeId: string};
 type StoredRoom = RoomHeader & {snapshot: RoomSnapshot};
+type ChatUpdate = {kind: 'movement'; steps: {master: unknown[]; guest: unknown[]}} | {kind: 'proposal'; revision: number};
 type RoomStore = {
   header(masterKey: string): Promise<RoomHeader | null>;
   master(masterKey: string): Promise<StoredRoom | null>;
@@ -24,8 +25,10 @@ export function createLocalVttRoomService(options?: {
   poiPaths?: Set<string>;
   chat?: ReturnType<typeof createChatRelay>;
   ownsChat?: (room: string) => boolean;
+  shareChatUpdate?: (room: string, update: ChatUpdate) => void;
 }): {
   request(request: Request): Promise<Response>;
   isInviteRevoked(playerPath: string): Promise<boolean>;
+  receiveChatUpdate(room: string, update: ChatUpdate): void;
   clearChat(room: string): void;
 };
