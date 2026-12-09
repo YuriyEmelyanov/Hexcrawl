@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "run_id": "20261209T065832Z-reviewer-HX-BL-079",
+  "pr": 540,
+  "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "recorded_at": "2026-12-09T07:04:35Z",
+  "verification": {
+    "github": {
+      "id": 48244449152,
+      "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+      "status": "success",
+      "jobs": [
+        "check",
+        "browser",
+        "world-random"
+      ],
+      "browser_step": "Verify static VTT with two players uses a local signaling fixture and real browser data channels in CI"
+    },
+    "local_build": "passed",
+    "focused_core": {
+      "status": "passed",
+      "tests": 9,
+      "reviewer": "separate fresh context"
+    },
+    "local_browser": {
+      "browser": "Chromium 158.0.8127.0",
+      "signaling": "local fixture",
+      "transport": "mock RTC",
+      "result": "two regressions reproduced; chat, roll, profile, normal guest reconnect, shared hero and single movement in first master and two guests passed before the targeted regressions"
+    },
+    "local_native_rtc": {
+      "status": "blocked_by_connection_timeout",
+      "details": "Guests did not establish a connection in this environment. No product verdict inferred from the timeout."
+    },
+    "private_stand": {
+      "version": 56,
+      "deployment_id": "appgdep_6b18f76156ac8191a9556ac14c70a10f",
+      "status": "deployment_confirmed; direct runtime blocked by owner authentication",
+      "match": "Built editor-fsdJUu2D.js and player-u7bkg0eg.js match names in stored byte-equality evidence.",
+      "ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json"
+    }
+  },
+  "findings": [
+    {
+      "id": "HX079-RTC-SECOND-MASTER-CHAT",
+      "severity": "blocking",
+      "status": "reproduced",
+      "observed": "Во второй вкладке мастера подтверждается ход и обновляется позиция отряда. Первая вкладка и оба гостя получают ровно одну строку хода. Во второй вкладке строка отсутствует, отображается Chat unavailable, отправка сообщения и броска недоступна.",
+      "expected": "Активная вкладка мастера, в которой подтверждается ход, читает тот же чат и может отправлять сообщения и бросать кубы. Во всех вкладках ровно одна запись о ходе и один результат одного броска.",
+      "steps": [
+        "Открыть VTT мастера и подключить два независимых гостевых контекста.",
+        "Открыть ту же игру во второй вкладке того же браузера мастера.",
+        "Предложить ход игроком, подтвердить во второй мастерской вкладке и открыть чат во всех вкладках."
+      ],
+      "refs": [
+        "src/vttStaticRoom.ts:40-47",
+        "src/vttStaticRoom.ts:67-93",
+        "scripts/vtt-static/room-service.mjs:241-248",
+        "test/browser/vtt-static.mjs:235-259"
+      ]
+    },
+    {
+      "id": "HX079-RTC-HOST-TAB-HANDOVER",
+      "severity": "blocking",
+      "status": "reproduced",
+      "observed": "При открытой второй мастерской вкладке один гость отключился. Первичный мастер отправил сообщение, второй гость получил его. После закрытия только первой вкладки гость вошёл по той же ссылке, увидел новое контрольное сообщение, старое не догрузилось и появился статус «Часть событий пропущена». Вторая вкладка мастера видит ранее полученное сообщение из локальной истории.",
+      "expected": "Продолжающаяся комната с открытой второй вкладкой сохраняет окно доставки пропущенных событий. Вернувшийся гость получает пропущенное событие один раз в пределах согласованного окна. Новый гость по-прежнему не получает события, отправленные до его входа.",
+      "steps": [
+        "Подключить два гостя и открыть вторую мастерскую вкладку.",
+        "Закрыть вкладку первого гостя. Отправить сообщение из первичной мастерской вкладки и убедиться, что второй гость его получил.",
+        "Закрыть только первую мастерскую вкладку. В пределах 120 секунд открыть ту же ссылку в прежнем браузерном контексте гостя и проверить историю и новое контрольное сообщение."
+      ],
+      "refs": [
+        "src/vttStaticRoom.ts:8-22",
+        "src/vttStaticRoom.ts:67-93",
+        "scripts/vtt-static/room-service.mjs:286-312",
+        "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md"
+      ]
+    }
+  ],
+  "scope_decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
+  "profile_boundary": {
+    "status": "separate_observation",
+    "details": "В тесте сервиса новый 101-й профиль получал отказ после переоткрытия. Требование о масштабе профилей не зафиксировано, наблюдение не относится к двум блокирующим сценариям."
+  }
+}
