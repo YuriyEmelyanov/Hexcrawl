@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3683,
+  "revision": 3684,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-079",
-      "role": "programmer",
-      "stage": "implement_guest_buffer_after_last_master",
-      "scope": "F1.4 CHAT-RTC-R04/AC05",
-      "run_id": "20261209T144626Z-programmer-HX-BL-079",
-      "claim_ref": "agent-work/claims/20261209T144626Z-programmer-HX-BL-079.json",
-      "branch": "agent/hx079-ac05-resume",
-      "target_branch": "agent/hx079-chat-transport",
-      "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
-      "expected_pr_head": "bd37ceaf9cedd654bc64271453302a38d32e375a",
-      "next_handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
-      "launch_started_at": "2026-12-09T14:46:26Z",
-      "acquired_at": "2026-12-09T14:46:26Z",
-      "heartbeat_at": "2026-12-09T14:46:26Z",
-      "generation": 3695,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-manual-resume.json",
-      "supersedes": "20261209T090607Z-programmer-HX-BL-079"
     }
   ],
   "history": [
@@ -3409,6 +3386,33 @@
       "ownership_released_at": "2026-12-09T14:46:26Z",
       "successor_run_id": "20261209T144626Z-programmer-HX-BL-079",
       "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-manual-resume.json"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "implement_guest_buffer_after_last_master",
+      "scope": "F1.4 CHAT-RTC-R04/AC05",
+      "run_id": "20261209T144626Z-programmer-HX-BL-079",
+      "claim_ref": "agent-work/claims/20261209T144626Z-programmer-HX-BL-079.json",
+      "branch": "agent/hx079-ac05-resume",
+      "target_branch": "agent/hx079-chat-transport",
+      "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+      "expected_pr_head": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "next_handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
+      "launch_started_at": "2026-12-09T14:46:26Z",
+      "acquired_at": "2026-12-09T14:46:26Z",
+      "heartbeat_at": "2026-12-09T15:23:18.617Z",
+      "generation": 3695,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-manual-resume.json",
+      "supersedes": "20261209T090607Z-programmer-HX-BL-079",
+      "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+      "completed_at": "2026-12-09T15:23:18.617Z",
+      "released_at": "2026-12-09T15:23:18.617Z",
+      "result_ref": "agent-work/results/20261209T144626Z-programmer-HX-BL-079.json"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -3431,13 +3435,7 @@
     "inventory_counts_are_historical": true
   },
   "updated_at": "2026-12-09T14:46:26Z",
-  "programmer_slot": {
-    "run_id": "20261209T144626Z-programmer-HX-BL-079",
-    "task_id": "HX-BL-079",
-    "role": "programmer",
-    "acquired_at": "2026-12-09T14:46:26Z",
-    "generation": 3695
-  },
+  "programmer_slot": null,
   "active_owners": [
     "2026-12-04-203102-islands",
     "20261209T144626Z-programmer-HX-BL-079"
