@@ -88,7 +88,8 @@ function forwardMasterChat(relay: RoomChatChannel, message: MasterChatRequest, s
 export function retainVttChat(masterKey: string): (() => void) | undefined {
   if (!staticVtt) return undefined;
   // The host serializes actions. Other open master tabs retain an in-memory copy for handover.
-  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('hexcrawl-vtt-chat:' + masterKey) : undefined;
+  // A tab with an earlier relay must not receive the new private roll snapshots.
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('hexcrawl-vtt-chat-v2:' + masterKey) : undefined;
   const replies: RoomChatChannel['replies'] = new Map();
   if (channel) {
     chatChannels.set(masterKey, {channel, replies});

@@ -34,9 +34,10 @@ try {
   const invite = editor.getByRole('link',{name:/Ссылка игроков|Player link/});
   await invite.waitFor();
   const link = await invite.getAttribute('href');
+  assert.ok(await editor.locator('[data-vtt-start] [role=status]').isVisible(), 'opening a new game immediately asks for the starting hex');
   assert.equal(await editor.locator('[data-vtt-position]').textContent(), '—');
   assert.equal(await editor.locator('[data-vtt-party]').count(), 0);
-  assert.ok(await editor.locator('[data-vtt-movement]').isDisabled());
+  assert.equal(await editor.locator('[data-vtt-movement]:enabled').count(), 0);
   assert.ok(await editor.locator('[data-vtt-visibility-select]').isEnabled());
   const guests = [await browser.newPage(options), await browser.newPage(options)];
   for (const guest of guests) {
@@ -73,7 +74,7 @@ try {
   await backupPage.goto(editorUrl);
   await backupPage.locator('.controls--transfer > button:not([disabled])').waitFor();
   await backupPage.locator('input[type=file]').setInputFiles(await unplacedBackup.path());
-  await backupPage.locator('[data-vtt-start-pick]').waitFor();
+  await backupPage.locator('[data-vtt-start] [role=status]').waitFor();
   assert.equal(await backupPage.locator('[data-vtt-position]').textContent(), '—');
   assert.equal(await backupPage.getByRole('link',{name:/Ссылка игроков|Player link/}).getAttribute('href'), link);
   await backupPage.close();
@@ -87,7 +88,7 @@ try {
   assert.ok(unplacedView.cells.some(({q,r}) => q === 4 && r === -2));
   await editor.locator('[data-vtt-view-mode="current"]').click();
   await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
-  await editor.locator('[data-vtt-start-pick]').click();
+  await editor.locator('[data-vtt-start] [role=status]').waitFor();
   assert.ok(await editor.locator('[data-vtt-start-confirm]').isDisabled(), 'prior editor selection cannot choose the VTT start');
   await editor.locator('[data-vtt-start-cancel]').click();
   assert.equal(await invite.getAttribute('href'), link);

@@ -144,6 +144,12 @@ test('local VTT records confirmed travel once, projects visible geography, and c
   assert.deepEqual(guestFeed.events.map(event => event.steps), [[{
     from:{q:0,r:1}, to:{q:0,r:0}, direction:2, road:'road'
   }]]);
+  const newPlayer = {...player, chatClient:crypto.randomUUID()};
+  const initialFeed = await chat(newPlayer);
+  assert.equal(initialFeed.gap, false);
+  assert.equal(initialFeed.profile.number, 2);
+  assert.deepEqual(initialFeed.events, guestFeed.events);
+  assert.deepEqual((await chat(newPlayer, initialFeed.cursor)).events, []);
   assert.equal((await request('/state?view=chat', {invite:'/play/' + 'X'.repeat(22), chatClient:player.chatClient})).status, 404);
   assert.equal((await chat(master, masterFeed.cursor)).events.length, 0);
   request.clearChat(key);

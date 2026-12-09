@@ -25,7 +25,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const ru = language === 'ru';
   const [draft, setDraft] = useState<{id: string; revision?: number; name: string; description: string}>();
   const [failed, setFailed] = useState(false);
-  return <details className="vtt-panel-section" data-vtt-section="heroes">
+  return <details className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
     <summary>{ru ? 'Герои' : 'Heroes'}</summary>
     <div className="controls">
       {cards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}

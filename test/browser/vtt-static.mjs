@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
-import {clickVttEntry} from './vtt-start.mjs';
+import {chooseVttStart, clickVttEntry} from './vtt-start.mjs';
 
 const liveRelays = process.env.VTT_TEST_LIVE_RELAYS === '1';
 const simulateRtc = process.env.VTT_TEST_MOCK_RTC === '1';
@@ -20,21 +20,67 @@ const waitingForMaster = 'Ожидание подключения мастера
 const unavailableInvite = 'Не удалось подключиться по этой ссылке. Проверьте, что мастер открыл игру, или попросите новую ссылку.';
 const chat = page => page.locator('details.vtt-chat');
 const chatRow = (page, text) => chat(page).locator('ol > li').filter({hasText:text});
+const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`);
+const openingChatMessage = 'У брода собралась разведка';
 const firstChatMessage = 'Проверяем путь через соседний гекс';
 const missedChatMessage = 'Сообщение во время переподключения';
 const playerChatName = 'Следопыт';
 
+async function openTab(page, name) {
+  const control = tab(page, name);
+  if (await control.getAttribute('aria-selected') !== 'true') await control.click();
+  assert.equal(await control.getAttribute('aria-selected'), 'true');
+  const panel = page.locator(`[id="${await control.getAttribute('aria-controls')}"]`);
+  assert.equal(await panel.getAttribute('role'), 'tabpanel');
+  await panel.waitFor();
+  assert.equal(await page.getByRole('tabpanel').count(), 1);
+  return panel;
+}
+
+async function checkTabs(page) {
+  const nav = page.getByRole('tablist');
+  await nav.waitFor();
+  assert.equal(await nav.getByRole('tab').count(), 4);
+  assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
+  await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
+  await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
+  await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
+  await tab(page, 'hexcrawl').press('ArrowRight');
+  assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
+  assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
+  await tab(page, 'chat').press('Home');
+  assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
+  await page.locator('.map-viewport').waitFor();
+}
+
+async function openInvite(page) {
+  await openTab(page, 'settings');
+  await playerLink(page).waitFor();
+  const invitation = await playerLink(page).getAttribute('href');
+  await openTab(page, 'hexcrawl');
+  return invitation;
+}
+
 async function setChatOpen(page, open) {
-  const panel = chat(page);
-  await panel.waitFor({state:'attached'});
-  if (await panel.evaluate(element => element.open) !== open) await panel.locator(':scope > summary').click();
+  const panel = await openTab(page, open ? 'chat' : 'hexcrawl');
   if (open) await panel.locator('[data-message] button:enabled').waitFor();
+  else await chat(page).waitFor({state:'hidden'});
+}
+
+async function submitMessage(page, text) {
+  await chat(page).locator('[data-message] input[name=message]').fill(text);
+  await chat(page).locator('[data-message] button').click();
 }
 
 async function sendChat(page, text) {
-  await chat(page).locator('[data-message] input[name=message]').fill(text);
-  await chat(page).locator('[data-message] button').click();
+  await submitMessage(page, text);
   await chatRow(page, text).waitFor();
+}
+
+async function rollDice(page, formula, visibility = 'public') {
+  await chat(page).locator('select[name=visibility]').selectOption(visibility);
+  await chat(page).locator('[data-roll] input[name=formula]').fill(formula);
+  await chat(page).locator('[data-roll] button[type=submit], [data-roll] button:not([type])').click();
 }
 
 async function saveChatProfile(page) {
@@ -46,29 +92,30 @@ async function saveChatProfile(page) {
 }
 
 async function assertChatExcludedFromExport(page, section, button) {
-  await section.locator(':scope > summary').click();
+  await openTab(page, 'settings');
+  if (!await section.evaluate(element => element.open)) await section.locator(':scope > summary').click();
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
   const json = JSON.stringify(JSON.parse(await readFile(await download.path(), 'utf8')));
   assert.ok(!json.includes(firstChatMessage), 'the archive does not include chat history');
   assert.ok(!json.includes(playerChatName), 'chat profile data is separate from the archive');
-  await section.locator(':scope > summary').click();
+  await openTab(page, 'hexcrawl');
 }
 
 async function exerciseChat(master, guest, other) {
   const participants = [master, guest, other];
   await Promise.all(participants.map(page => setChatOpen(page, true)));
   assert.equal(await chat(master).getByRole('button', {name:/Очистить|Clear/}).count(), 0);
+  const backgroundMessage = 'Другие вкладки не прерывают чат';
   await setChatOpen(other, false);
-  await sendChat(guest, firstChatMessage);
-  await chatRow(master, firstChatMessage).waitFor();
+  await sendChat(guest, backgroundMessage);
+  await chatRow(master, backgroundMessage).waitFor();
   await setChatOpen(other, true);
-  await chatRow(other, firstChatMessage).waitFor();
+  await chatRow(other, backgroundMessage).waitFor();
   const originalAuthor = await chatRow(master, firstChatMessage).locator('strong').textContent();
   assert.match(originalAuthor, /^(Игрок|Player) \d+$/);
 
   await saveChatProfile(guest);
-  await chat(guest).locator('[data-roll] input[name=formula]').fill('4dF+2');
-  await chat(guest).locator('[data-roll] button[type=submit], [data-roll] button:not([type])').click();
+  await rollDice(guest, '4dF+2');
   const rolls = participants.map(page => chatRow(page, /4dF\+2/));
   await Promise.all(rolls.map(row => row.waitFor()));
   const results = await Promise.all(rolls.map(row => row.textContent()));
@@ -82,6 +129,38 @@ async function exerciseChat(master, guest, other) {
     assert.equal(await row.locator('strong').evaluate(author => getComputedStyle(author).color), 'rgb(211, 192, 255)');
   }
   assert.equal(await chatRow(master, firstChatMessage).locator('strong').textContent(), originalAuthor);
+
+  await submitMessage(guest, '1d6');
+  for (const page of participants) {
+    const row = chatRow(page, /1d6:/);
+    await row.waitFor();
+    assert.match(await row.textContent(), /1d6:\s*([1-6])\s*=\s*\1\b/u);
+  }
+  await rollDice(guest, '2d20kh1+3', 'public');
+  await rollDice(guest, '2d20kl1-2', 'public');
+  for (const page of participants) {
+    for (const [pattern, keep, modifier] of [[/2d20kh1\+3/, Math.max, 3], [/2d20kl1-2/, Math.min, -2]]) {
+      const row = chatRow(page, pattern);
+      await row.waitFor();
+      const result = (await row.textContent()).match(/:\s*\(?(\d+)\)?,\s*\(?(\d+)\)?\s*=\s*(-?\d+)/u);
+      assert.ok(result, await row.textContent());
+      assert.equal(Number(result[3]), keep(Number(result[1]), Number(result[2])) + modifier);
+    }
+  }
+  await rollDice(guest, '3d4+1', 'self');
+  await chatRow(guest, /3d4\+1:.*Только мне/u).waitFor();
+  await rollDice(guest, '2d8+1', 'gm');
+  await chatRow(master, /2d8\+1:.*(Только мастеру|GM only)/u).waitFor();
+  await chat(guest).getByText('Бросок отправлен мастеру', {exact:true}).waitFor();
+  const publicAfterPrivate = 'После скрытых бросков чат обновляется';
+  await sendChat(guest, publicAfterPrivate);
+  await Promise.all(participants.map(page => chatRow(page, publicAfterPrivate).waitFor()));
+  assert.equal(await chatRow(guest, /2d8\+1:/u).count(), 0);
+  assert.equal(await chatRow(master, /3d4\+1:/u).count(), 0);
+  assert.equal(await chatRow(other, /3d4\+1:|2d8\+1:/u).count(), 0);
+  for (const page of [guest, other]) {
+    assert.doesNotMatch(await chat(page).locator('p[role=status]').textContent(), /Часть событий пропущена/);
+  }
   await Promise.all(participants.map(page => setChatOpen(page, false)));
 
   const files = master.locator('[data-vtt-section=files]');
@@ -101,9 +180,8 @@ async function waitForUnavailableInvite(page, navigate, loopback) {
 }
 
 async function openPlayerHeroes(page) {
-  const heroes = page.locator('#player-heroes');
-  if (!await heroes.evaluate(element => element.open)) await heroes.locator(':scope > summary').click();
-  const identity = page.locator('#hero-player-name');
+  const panel = await openTab(page, 'characters');
+  const identity = panel.locator('#hero-player-name');
   await identity.waitFor();
   const name = (await identity.textContent()).replace(/^Вы: /, '');
   assert.ok(name);
@@ -116,8 +194,7 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   const players = await Promise.all([creator, collaborator, third].map(openPlayerHeroes));
   assert.equal(new Set(players).size, players.length, 'each browser has a distinct player identity');
   const heroName = 'Мира';
-  const masterHeroes = master.locator('[data-vtt-section="heroes"]');
-  await masterHeroes.locator(':scope > summary').click();
+  const masterHeroes = (await openTab(master, 'characters')).locator('[data-vtt-section="heroes"]');
   const masterHero = masterHeroes.getByRole('button', {name:heroName, exact:true});
 
   await creator.locator('#create-assigned-hero').click();
@@ -159,8 +236,7 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   await masterHero.click();
   assert.equal(await masterDescription.inputValue(), 'Лист отредактировал второй игрок');
   await masterHeroes.getByRole('button', {name:/^(Отмена|Cancel)$/}).click();
-  await creator.locator('#player-heroes > summary').click();
-  await masterHeroes.locator(':scope > summary').click();
+  await Promise.all([master, creator, collaborator, third].map(page => openTab(page, 'hexcrawl')));
   return players[0];
 }
 
@@ -196,11 +272,28 @@ try {
   await master.locator('input[type=file]').setInputFiles({name:'map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
-  await clickVttEntry(master, vttEntry(master));
-  await playerLink(master).waitFor();
-  const invitation = await playerLink(master).getAttribute('href');
+  await vttEntry(master).click();
+  await checkTabs(master);
+  const starting = master.locator('[data-vtt-start]');
+  await starting.getByRole('status').filter({hasText:/Выберите стартовый гекс|Select a starting hex/}).waitFor();
+  assert.equal(await starting.locator('[data-vtt-start-pick]').isVisible(), false);
+  assert.ok(await starting.locator('[data-vtt-start-confirm]').isDisabled(), 'the editor selection does not commit the start hex');
+  await chooseVttStart(master);
+  const invitation = await openInvite(master);
   assert.match(invitation, /\/vtt-play\.html#room=[A-Za-z0-9_-]{22}&host=[a-f0-9]{64}$/);
-  for (const player of [guest, other]) await player.goto(invitation);
+
+  await setChatOpen(master, true);
+  await sendChat(master, openingChatMessage);
+  await guest.goto(invitation);
+  await checkTabs(guest);
+  await setChatOpen(guest, true);
+  await chatRow(guest, openingChatMessage).waitFor();
+  await sendChat(guest, firstChatMessage);
+  await other.goto(invitation);
+  await checkTabs(other);
+  await setChatOpen(other, true);
+  await chatRow(other, openingChatMessage).waitFor();
+  await chatRow(other, firstChatMessage).waitFor();
   await Promise.all([master, guest, other].map(page => waitPosition(page, '0,1')));
   assert.ok(await guest.locator('#map polygon[data-cell]').count() <
     await master.locator('polygon.hex[data-hex-key]:not(.candidate)').count());
@@ -228,8 +321,11 @@ try {
   const liveChatMessage = 'Новый участник тоже слышит';
   await sendChat(master, liveChatMessage);
   await chatRow(third, liveChatMessage).waitFor();
-  assert.equal(await chatRow(third, firstChatMessage).count(), 0);
-  assert.equal(await chatRow(third, missedChatMessage).count(), 0);
+  for (const text of [openingChatMessage, firstChatMessage, missedChatMessage]) {
+    await chatRow(third, text).waitFor();
+    assert.equal(await chatRow(third, text).count(), 1);
+  }
+  assert.equal(await chatRow(third, /3d4\+1:|2d8\+1:/u).count(), 0, 'history respects roll visibility');
   await Promise.all([master, guest, third].map(page => setChatOpen(page, false)));
   const creatorName = await exerciseSharedHero(master, [guest, other, third]);
   await thirdContext.close();
@@ -238,14 +334,13 @@ try {
   await secondMaster.goto(origin);
   await clickVttEntry(secondMaster, vttEntry(secondMaster));
   await waitPosition(secondMaster, '0,1');
-  assert.equal(await playerLink(secondMaster).getAttribute('href'), invitation);
+  assert.equal(await openInvite(secondMaster), invitation);
   await clickVttNeighbor(secondMaster, 2);
   await setChatOpen(master, true);
   await setChatOpen(secondMaster, true);
   const secondTabMessage = 'Сообщение из второй вкладки мастера';
   await sendChat(secondMaster, secondTabMessage);
-  await chat(secondMaster).locator('[data-roll] input[name=formula]').fill('2dF-1');
-  await chat(secondMaster).locator('[data-roll] button[type=submit], [data-roll] button:not([type])').click();
+  await rollDice(secondMaster, '2dF-1');
   const rolls = [];
   for (const page of [master, secondMaster, guest, other]) {
     await setChatOpen(page, true);
@@ -261,12 +356,14 @@ try {
   assert.equal(new Set(rolls).size, 1, 'all tabs see the same roll from the second master tab');
   const proposalAuthor = chat(master).locator('[data-chat-proposal-author]');
   await proposalAuthor.filter({hasText:/Ведущий|GM/}).waitFor();
+  await setChatOpen(secondMaster, false);
   await secondMaster.getByRole('button', {name:/Отменить ход|Cancel move/}).click();
   await proposalAuthor.waitFor({state:'hidden'});
 
   await Promise.all([guest, other].map(page => setChatOpen(page, false)));
   await clickVttNeighbor(guest, 2);
   const firstMove = /\(0, 1\) → \(0, 0\)/;
+  await setChatOpen(secondMaster, true);
   await proposalAuthor.filter({hasText:playerChatName}).waitFor();
   await chat(secondMaster).locator('[data-chat-proposal-author]').filter({hasText:playerChatName}).waitFor();
   assert.equal(await chatRow(master, firstMove).count(), 0, 'a movement proposal is not a confirmed move');
@@ -299,13 +396,13 @@ try {
   await master.reload();
   await clickVttEntry(master, vttEntry(master));
   await waitPosition(master, '0,0');
-  assert.equal(await playerLink(master).getAttribute('href'), invitation);
+  assert.equal(await openInvite(master), invitation);
   await guest.reload();
   await waitPosition(guest, '0,0');
   assert.equal(await openPlayerHeroes(guest), creatorName);
   await guestHero(guest, 'Мира').click();
   assert.equal(await guest.locator('#assigned-hero-description').inputValue(), 'Лист отредактировал второй игрок');
-  await guest.locator('#player-heroes > summary').click();
+  await openTab(guest, 'hexcrawl');
   await clickVttNeighbor(guest, 5);
   await master.getByRole('button', {name:/Подтвердить ход|Confirm move/}).click();
   await Promise.all([master, guest, other].map(page => waitPosition(page, '0,1')));
@@ -314,6 +411,7 @@ try {
   assert.equal(await chatRow(guest, firstMove).count(), 1, 'reconnecting does not repeat a prior confirmed move');
   await setChatOpen(guest, false);
 
+  await openTab(master, 'settings');
   await master.getByRole('button', {name:/Обновить ссылку|Renew link/}).click();
   await master.waitForFunction(oldLink => Array.from(document.querySelectorAll('a')).some(link =>
     link.href.includes('/vtt-play.html#room=') && link.href !== oldLink), invitation);
@@ -355,7 +453,7 @@ try {
     await returningMaster.goto(origin);
     await clickVttEntry(returningMaster, vttEntry(returningMaster));
     await waitPosition(returningMaster, '0,1');
-    assert.equal(await playerLink(returningMaster).getAttribute('href'), rotated);
+    assert.equal(await openInvite(returningMaster), rotated);
     await waitPosition(waitingGuest, '0,1');
     assert.ok(await waitingGuest.locator('#movement').isEnabled());
     assert.equal(guestNavigations, 0);
@@ -364,7 +462,7 @@ try {
   assert.deepEqual(errors, []);
   assert.ok(!requests.some(url => /^\/(?:open|activate|state)(?:\/|$)/.test(url.pathname)), 'no HTTP room API calls');
   assert.ok(!requests.some(url => url.searchParams.has('room')), 'no guest invitation in a static host query');
-  console.log('VTT on the static build: three guests, chat and shared dice, movement history, one shared character sheet, filtered map, restored room, reconnection, invitation rotation; no room API.' +
+  console.log('VTT on the static build: tabs, automatic starting hex selection, three guests, pre-join chat history, dice formulas and privacy, movement history, one shared character sheet, filtered map, restored room, reconnection, invitation rotation; no room API.' +
     (liveRelays ? '' : ' Fresh and reloaded expired links show a failure, and a valid invitation recovers without reload.') +
     (simulateRtc ? ' WebRTC connection simulated.' : ' Native WebRTC connection.'));
 } catch (error) {

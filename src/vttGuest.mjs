@@ -18,6 +18,55 @@ import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts
 import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
+import {navigateVttTabs, VTT_TAB_LABELS, VTT_TABS} from './vttTabs.ts';
+
+function createPlayerTabs() {
+  const controls = document.querySelector('.vtt-game-controls');
+  const list = document.createElement('div');
+  list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-label', 'Панель игры');
+  list.className = 'vtt-tab-bar';
+  const movement = controls.querySelector('#movement').closest('section');
+  const heroes = controls.querySelector('#player-heroes');
+  const contents = {
+    hexcrawl: [movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
+    chat: [],
+    characters: [heroes],
+    settings: [controls.querySelector('#player-archive-actions')],
+  };
+  controls.append(list);
+  const tabs = VTT_TABS.map(key => {
+    const tab = document.createElement('button');
+    const panel = document.createElement('div');
+    tab.type = 'button';
+    tab.id = 'vtt-tab-' + key;
+    tab.dataset.vttTab = key;
+    tab.textContent = VTT_TAB_LABELS.ru[key];
+    tab.setAttribute('role', 'tab');
+    panel.id = 'vtt-panel-' + key;
+    panel.className = 'vtt-tab-panel';
+    panel.setAttribute('role', 'tabpanel');
+    tab.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.append(...contents[key]);
+    list.append(tab);
+    controls.append(panel);
+    tab.addEventListener('click', () => select(key));
+    return {key, tab, panel};
+  });
+  function select(key) {
+    for (const entry of tabs) {
+      const active = entry.key === key;
+      entry.tab.setAttribute('aria-selected', String(active));
+      entry.tab.tabIndex = active ? 0 : -1;
+      entry.panel.hidden = !active;
+    }
+  }
+  list.addEventListener('keydown', event => navigateVttTabs(list, event));
+  select('hexcrawl');
+  heroes.open = true;
+  return controls.querySelector('#vtt-panel-chat');
+}
 
 const fragment = new URLSearchParams(location.hash.slice(1));
 const invite = fragment.get('room');
@@ -54,7 +103,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   };
   const chatHost = document.createElement('div');
   chatHost.className = 'vtt-chat-host';
-  document.querySelector('.vtt-room-card .map-viewport').after(chatHost);
+  createPlayerTabs().append(chatHost);
   const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request);
 
   window.addEventListener('pagehide', event => {

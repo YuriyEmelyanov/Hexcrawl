@@ -708,6 +708,12 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-game-controls .controls { flex-wrap:wrap; gap:.3rem; }
 .vtt-game-controls button { justify-self:start; width:auto; padding:.32rem .55rem; }
 .vtt-game-controls p { margin-block:.25rem; }
+.vtt-tab-bar { display:flex; flex-wrap:wrap; gap:.3rem; padding-block-end:.35rem; }
+.vtt-tab-bar [role=tab] { margin:0; color:#c1d0e7; background:#142036; }
+.vtt-tab-bar [role=tab][aria-selected=true] { color:#fff; background:#2a4471; border-color:#7998cf; }
+.vtt-tab-panel:not([hidden]) { display:grid; min-width:0; gap:.3rem; }
+.vtt-tab-panel[hidden] { display:none; }
+#vtt-panel-characters[role=tabpanel] > details > summary { display:none; }
 .vtt-game-controls details.vtt-panel-section:not([open]) > :not(summary) { display:none; }
 .vtt-panel-section > summary {
   width:fit-content;
@@ -745,16 +751,18 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   gap: 6px;
 }
 
-.vtt-chat-host { position:absolute; right:1rem; bottom:4.15rem; z-index:12; max-width:calc(100% - 2rem); }
+.vtt-chat-host { min-width:0; }
 .vtt-chat { color:#eef4ff; background:#142036ee; border:1px solid #375386; border-radius:.55rem; padding:.45rem; }
 .vtt-chat > summary { cursor:pointer; font-weight:600; }
-.vtt-chat[open] { width:min(21rem, calc(100vw - 3rem)); }
+.vtt-tab-panel .vtt-chat > summary { display:none; }
 .vtt-chat > ol { padding:0; list-style:none; max-height:min(28vh, 12rem); overflow:auto; overflow-wrap:anywhere; }
 .vtt-chat form { display:flex; flex-wrap:wrap; gap:.3rem; margin:.35rem 0; }
 .vtt-chat form[hidden] { display:none; }
 .vtt-chat input { flex:1; min-width:7rem; }
-.vtt-chat [data-quick] { display:flex; flex-basis:100%; gap:.3rem; }
+.vtt-chat [data-quick] { display:flex; flex-basis:100%; flex-wrap:wrap; gap:.3rem; }
+.vtt-chat [data-quick] select { margin-inline-end:auto; }
+.vtt-chat [data-dice-help] { display:none; flex-basis:100%; }
+.vtt-chat [data-roll]:focus-within [data-dice-help] { display:block; }
 .vtt-chat button { padding:.28rem .42rem; }
 .vtt-chat p { font-size:.8rem; margin:.25rem 0; }
 .vtt-chat p:empty { display:none; }
-@media (max-width:900px) { .vtt-chat-host { position:relative; order:2; align-self:end; inset:auto; margin:.35rem .75rem; } }

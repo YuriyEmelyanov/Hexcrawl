@@ -1,9 +1,12 @@
+import {chatDiceMaxFormulaLength, parseChatDice, rollChatDice, type DiceRollGroup, type DiceSides} from './vttDice.ts';
+
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
-  count?:number; sides?:number|'F'; faces?:number[]; modifier?:number; total?:number; steps?:Step[]};
-type CachedChatEvent = ChatEvent & {stream?:string};
+  formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number;
+  count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]};
+type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string};
 type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]};
 type ClientIdentity = {key:string; client:string};
 type RoomRequest = (url:URL, init?:RequestInit) => Promise<Response>;
@@ -48,10 +51,15 @@ function mergeStreamOrder(stored: string[], observed: string[]) {
 }
 
 function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
+  const local = new Map<string, CachedChatEvent>();
   const legacy = new Map<string, CachedChatEvent>();
   const streams = new Map<string, Map<number, CachedChatEvent>>();
   const confirmedKeys = new Set<string>();
   for (const event of events) {
+    if (event.localId) {
+      local.set(event.localId, event);
+      continue;
+    }
     const legacyKey = `${event.at}:${event.sequence}`;
     if (!event.stream) {
       if (!confirmedKeys.has(legacyKey)) legacy.set(legacyKey, event);
@@ -69,8 +77,18 @@ function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
   // Sequence is authoritative within a relay stream. Keep the order of
   // earlier streams and legacy history when a room's relay restarts.
   const streamIds = new Set([...order, ...streams.keys()]);
-  return [...legacy.values(), ...Array.from(streamIds).flatMap(id =>
-    Array.from(streams.get(id)?.values() ?? []).sort((a, b) => a.sequence - b.sequence))].slice(-150);
+  const roomEvents = [...legacy.values(), ...Array.from(streamIds).flatMap(id =>
+    Array.from(streams.get(id)?.values() ?? []).sort((a, b) => a.sequence - b.sequence))];
+  const localRolls = [...local.values()].sort((a, b) => a.at - b.at);
+  const history: CachedChatEvent[] = [];
+  let nextLocal = 0;
+  for (const event of roomEvents) {
+    while (nextLocal < localRolls.length && localRolls[nextLocal].at < (event.receivedAt ?? event.at)) {
+      history.push(localRolls[nextLocal++]);
+    }
+    history.push(event);
+  }
+  return [...history, ...localRolls.slice(nextLocal)].slice(-150);
 }
 
 export async function chatClientIdentity(scope: string): Promise<ClientIdentity> {
@@ -91,9 +109,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
   panel.className = 'vtt-chat';
+  panel.open = host.closest('[role=tabpanel]') !== null;
   panel.innerHTML = '<summary></summary><ol aria-live="polite"></ol><p role="status"></p><p data-chat-proposal-author hidden></p>' +
     '<form data-message><input name="message" maxlength="1000" required><button></button></form>' +
-    '<form data-roll><div data-quick></div><input name="formula" maxlength="32" required><button></button></form>' +
+    '<form data-roll><div data-quick><select name="visibility"></select></div><input name="formula" required><button></button>' +
+    '<small data-dice-help></small></form>' +
     '<form data-profile hidden><input name="name" maxlength="32"><select name="color"></select><button></button></form>';
   host.append(panel);
   const get = <T extends HTMLElement>(selector:string) => panel.querySelector<T>(selector)!;
@@ -106,17 +126,28 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const profile = get<HTMLFormElement>('[data-profile]');
   const input = get<HTMLInputElement>('[name=message]');
   const formula = get<HTMLInputElement>('[name=formula]');
+  const visibility = get<HTMLSelectElement>('[name=visibility]');
+  const sendButton = get<HTMLButtonElement>('[data-message] button');
+  const profileButton = get<HTMLButtonElement>('[data-profile] button');
   const name = get<HTMLInputElement>('[name=name]');
   const color = get<HTMLSelectElement>('[name=color]');
   input.setAttribute('aria-label', label('Сообщение','Message'));
   formula.setAttribute('aria-label', label('Формула броска','Dice formula'));
+  formula.maxLength = chatDiceMaxFormulaLength;
+  formula.placeholder = '2d6+3';
+  const diceHelp = label('2d20kh1 — большее · 2d20kl1 — меньшее', '2d20kh1 keeps highest · 2d20kl1 keeps lowest');
+  formula.title = diceHelp;
+  get('[data-dice-help]').textContent = diceHelp;
+  visibility.setAttribute('aria-label', label('Кто видит бросок','Who sees the roll'));
+  visibility.add(new Option(label('Всем','Everyone'), 'public'));
+  visibility.add(new Option(label('Только мне','Only me'), 'self'));
+  visibility.add(new Option(label('Только мастеру','GM only'), 'gm'));
   name.setAttribute('aria-label',label('Имя игрока','Player name'));
   color.setAttribute('aria-label',label('Цвет игрока','Player color'));
   const colorNames = [['Голубой','Blue'],['Золотой','Gold'],['Зелёный','Green'],['Розовый','Pink'],['Сиреневый','Purple'],['Коралловый','Coral']];
   colors.forEach((value,i) => color.add(new Option(label(colorNames[i][0],colorNames[i][1]),value)));
-  get('[data-message] button').textContent = label('Отправить','Send');
   get('[data-roll] button').textContent = label('Бросить','Roll');
-  get('[data-profile] button').textContent = label('Сохранить имя и цвет','Save name and color');
+  profileButton.textContent = label('Сохранить имя и цвет','Save name and color');
   const abort = new AbortController();
   let active = true;
   let connected = false;
@@ -170,8 +201,16 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     } catch { storageFailed = true; }
     return availableEvents;
   }
+  function looksLikeDice(value: string) {
+    return /^[+\-\d\s]*d(?:\d+|f)[\d\s+dkhlf-]*$/i.test(value.trim());
+  }
   function statusUpdate() {
-    for (const button of panel.querySelectorAll<HTMLButtonElement>('form button')) button.disabled = !connected || busy;
+    const selfReady = visibility.value === 'self' && Boolean(key);
+    const messageIsRoll = looksLikeDice(input.value);
+    for (const button of roll.querySelectorAll<HTMLButtonElement>('button')) button.disabled = busy || (!connected && !selfReady);
+    sendButton.disabled = busy || (!connected && !(selfReady && messageIsRoll));
+    sendButton.textContent = messageIsRoll ? label('Бросить','Roll') : label('Отправить','Send');
+    profileButton.disabled = busy || !connected;
     status.textContent = [busy ? label('Отправка…','Sending…') : notice || (!connected ? label('Чат недоступен','Chat unavailable') : ''),
       gap ? label('Часть событий пропущена','Some events were missed') : '',
       storageFailed ? label('История доступна только в этой вкладке','History is available only in this tab') : ''].filter(Boolean).join(' · ');
@@ -184,15 +223,33 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         step.river ? label('через реку','across a river') : '',step.crossing ? crossing[step.crossing] : '']
         .filter(Boolean).map(part=>' · '+part).join('');
   }
+  function faceText(value: number, sides?: DiceSides) {
+    return sides === 'F' ? ['−','0','+'][value+1] : String(value);
+  }
+  function rollText(event: ChatEvent) {
+    const audience = event.visibility === 'gm' ? label(' · Только мастеру',' · GM only') :
+      event.visibility === 'self' ? label(' · Только мне',' · Only me') : '';
+    if (!event.groups) {
+      const faces = event.faces?.map(value => faceText(value, event.sides)).join(', ');
+      const mod = event.modifier ? (event.modifier > 0 ? '+' : '') + event.modifier : '';
+      return `${event.count}d${event.sides}${mod}: ${faces} = ${event.total}${audience}`;
+    }
+    const groups = event.groups.map(({sign, sides, faces, kept}, groupIndex) => {
+      const values = faces.map((value, index) => {
+        const face = faceText(value, sides);
+        return kept && !kept.includes(index) ? `(${face})` : face;
+      }).join(', ');
+      return (sign < 0 ? (groupIndex ? ' − ' : '−') : groupIndex ? ' + ' : '') + values;
+    }).join('');
+    return `${event.formula}: ${groups} = ${event.total}${audience}`;
+  }
   function render() {
     const rows = cache.events.map(event => {
       const row = document.createElement('li');
       const author = document.createElement('strong');
       author.textContent = actor(event.author,event.role);
       if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
-      const faces = event.faces?.map(value=>event.sides === 'F' ? ['−','0','+'][value+1] : value).join(', ');
-      const mod = event.modifier ? (event.modifier > 0 ? '+' : '') + event.modifier : '';
-      const details = event.kind === 'roll' ? `${event.count}d${event.sides}${mod}: ${faces} = ${event.total}`
+      const details = event.kind === 'roll' ? rollText(event)
         : event.kind === 'movement' ? event.steps?.map(stepText).join(' / ') ?? '' : event.text ?? '';
       row.append(author, ': ' + details);
       return row;
@@ -214,8 +271,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       let availableEvents = cache.events;
       if (cache.cursor !== next.cursor) {
         const stream = chatStream(next.cursor);
+        const receivedAt = Date.now();
         cache.cursor = next.cursor;
-        cache.events = [...cache.events, ...next.events.map(event => ({...event, stream}))];
+        cache.events = [...cache.events, ...next.events.map(event => ({...event, stream, receivedAt}))];
         cache.streams = observedStreams(cache).slice(-150);
         availableEvents = save();
         render();
@@ -261,24 +319,53 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     try { localStorage.setItem(draftKey(), draftRecord); } catch { storageFailed = true; }
   }
 
-  input.addEventListener('input', saveDraft);
+  function submitDice(value: string, accepted?: () => void) {
+    const dice = parseChatDice(value);
+    if (!dice) {
+      notice = label('Проверьте формулу броска','Check the dice formula');
+      statusUpdate();
+      return;
+    }
+    const audience = visibility.value;
+    if (audience === 'self') {
+      if (!key || busy) return;
+      cache.events.push({...rollChatDice(dice), kind:'roll', visibility:'self', role:master ? 'master' : 'player',
+        author:signedProfile, at:Date.now(), sequence:0, localId:crypto.randomUUID()});
+      save();
+      render();
+      notice = '';
+      accepted?.();
+      statusUpdate();
+      return;
+    }
+    // Older hosts reject an unknown action instead of exposing a private roll.
+    void send({kind:audience === 'gm' ? 'gm-roll' : 'roll', formula:dice.formula}, () => {
+      if (audience === 'gm' && !master) notice = label('Бросок отправлен мастеру','Roll sent to the GM');
+      accepted?.();
+    });
+  }
+
+  input.addEventListener('input', () => { saveDraft(); statusUpdate(); });
+  visibility.addEventListener('change', statusUpdate);
   submit(message, () => {
     const text = input.value;
     const submittedDraft = draftRecord;
-    void send({kind:'message', text}, () => {
+    const clearDraft = () => {
       if (draftRecord === submittedDraft && input.value === text) input.value = '';
       try {
         if (localStorage.getItem(draftKey()) === submittedDraft) {
           localStorage.setItem(draftKey(), JSON.stringify({text:'', id:crypto.randomUUID()}));
         }
       } catch { storageFailed = true; }
-    });
+    };
+    if (looksLikeDice(text)) submitDice(text, clearDraft);
+    else void send({kind:'message', text}, clearDraft);
   });
-  submit(roll,()=>void send({kind:'roll',formula:formula.value}));
+  submit(roll,()=>submitDice(formula.value));
   submit(profile,()=>void send({kind:'profile',name:name.value,color:color.value}));
   for (const value of ['1d6','1d20','4dF']) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = value.replace(/^1/,'');
-    button.onclick = () => void send({kind:'roll',formula:value});
+    button.onclick = () => submitDice(value);
     get('[data-quick]').append(button);
   }
   statusUpdate();
@@ -305,6 +392,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }
     } catch { storageFailed = true; }
     render();
+    statusUpdate();
     void poll();
   }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
   return () => {
