@@ -25243,36 +25243,128 @@
   "private_stand_current": {
     "schema_version": 1,
     "task_id": "HX-BL-079",
-    "pr": 546,
-    "source_prs": [
-      540,
-      546
-    ],
-    "head_sha": "882950b8a8e02f32243f3cf2ae34a0c1f258ee74",
-    "head_tree_sha": "9c7f8f3f7fe03452162c16de0350a45c81db77b1",
-    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
-    "pr540_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
-    "previous_version": 57,
-    "version": 58,
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_7b84c9cf06688191a86debef358feefc",
+    "pr": 540,
+    "scope": "F1.4 CHAT-RTC-R04/AC05",
+    "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+    "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+    "head_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+    "synthetic_merge_sha": "281dd1f11f9ccd5c3b8789d1f8379c4176069cbf",
+    "independent_local_sha": "109f0a937116070d9d8fc7aea7ab918341a268bf",
     "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-    "deployment_id": "appgdep_6b194db714f08191a36aa3d018f0da0f",
-    "deployment_status": "succeeded",
-    "site_source_sha": "e02253f7e86da3cdf08f8ae4ec24f447f58a3650",
-    "archive_hash": "sha256:9b54abcda4da9243f7668d8771afecfb78045719e0de9534ea274789365985ad",
+    "version": 59,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_caf5b350dd2c8191bb96d982b2b314c1",
+    "previous_version": 58,
     "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "deployed_at": "2026-12-09T12:46:59.741814+00:00",
+    "deployment_id": "appgdep_6b196cbab4848191b8099980b4fba659",
+    "deployed_at": "2026-12-09T14:59:18.406931+00:00",
+    "deployment_status": "succeeded",
     "access": "owner_only",
-    "status": "accepted_and_released",
-    "acceptance_scope": "Иконки вкладок рядом со сворачиванием, броски внутри реплик, лоток кубов из любой вкладки, адресация бросков мастера и игроков",
-    "owner_quote": "Вкладки должны быть на уровне, где сворачивалка панели. … Отдельное текстовое поле для кубов убери. … Бросок игрока гм — должны видеть этот игрок и гм.",
-    "release_authorized": true,
-    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v58/private-stand.json",
-    "handoff_ref": "agent-work/handoffs/20261209-HX079-PR546-v58-owner.json",
-    "release_result_ref": "agent-work/results/20261209-programmer-HX079-PR547-v58-public.json",
-    "release_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
-    "release_pr": 547,
-    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-09-PR546-v58-release.json"
+    "live_http": {
+      "pages": {
+        "/": {
+          "owner": 200,
+          "anonymous": 401
+        },
+        "/vtt-play.html": {
+          "owner": 200,
+          "anonymous": 401
+        }
+      },
+      "assets": {
+        "/assets/editor-BM6QxnV0.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "eff602d7c393cc6c38e5d6752d8ebdeba650a12473e0eb8aed82ba9d06266056"
+        },
+        "/assets/player-D_5nC4vw.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "5627b08b28288f6902b6edc094d24e92ac32d3189f8c6f6bc192dbc161713aaf"
+        },
+        "/assets/chat-relay-Cmyy2ata.js": {
+          "status": 200,
+          "match": true,
+          "sha256": "f40f64676545318ec2837a3593054e80b39c536a77069f010b1880dcfb4899e5"
+        }
+      }
+    },
+    "site_source_sha": "6ef7197f5749d59d147e418f873a54ade9876c19",
+    "archive_hash": "sha256:69acee527102357e491c47edfbab29d91fbfc59c179bf55d0ddabf36e4fc4848",
+    "all_static_build_files_matched": true,
+    "status": "awaiting_acceptance",
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
+    "independent_review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
+    "release_authorized": false,
+    "immutable_stand_artifact_product_sha": "1f2f160bbd0eabe35f93a4bf0b40a1a236c90014",
+    "compare_to_stand_build": {
+      "all_build_files_byte_identical": true,
+      "build_file_count": 200,
+      "changed_paths": [
+        "test/browser/vtt-static.mjs"
+      ]
+    },
+    "screenshot_refs": [
+      {
+        "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/ac05-chat-waiting.png",
+        "sha256": "3b9b4df7f467195b9555d42310fe03027c80581404f0bc24f08e34377945f8d5"
+      },
+      {
+        "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/ac05-chat-delivered.png",
+        "sha256": "55489a0d8e1d86aa88cf6e1cfa8a38178d4b146d8d4776b05e760df68f1d7d9b"
+      }
+    ],
+    "native_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48332182405",
+    "native_ci": {
+      "run_id": 48332182405,
+      "job_id": 148403602586,
+      "conclusion": "success",
+      "checked_out_merge_sha": "281dd1f11f9ccd5c3b8789d1f8379c4176069cbf",
+      "transport": "native_webrtc",
+      "live_clock_replay": {
+        "age_ms": 71069,
+        "author_rows": 1,
+        "gm_rows": 1,
+        "other_rows": 1
+      },
+      "expiry": {
+        "age_ms": 132104,
+        "author_rows": 1,
+        "remote_rows": 0
+      },
+      "reopen_after_all_tabs_closed": {
+        "age_ms": 14892,
+        "author_rows": 1,
+        "remote_rows": 0
+      },
+      "log_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48332182405/job/148403602586",
+      "steps": {
+        "browser": {
+          "id": 148403602586,
+          "conclusion": "success",
+          "steps": {
+            "Verify static VTT with two players": "success",
+            "Verify VTT production build over HTTPS": "success",
+            "Verify VTT room recovery and supported map modes": "success"
+          }
+        },
+        "world-random": {
+          "id": 148403603120,
+          "conclusion": "success",
+          "steps": {}
+        },
+        "check": {
+          "id": 148403603608,
+          "conclusion": "success",
+          "steps": {}
+        },
+        "engraved-map-comparison": {
+          "id": 148403606168,
+          "conclusion": "skipped",
+          "steps": {}
+        }
+      }
+    }
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
   "latest_dispatch_completed_at": "2026-12-09T12:04:24Z",
@@ -25986,7 +26078,18 @@
     "generation": 3695,
     "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
     "expected_pr_head": "bd37ceaf9cedd654bc64271453302a38d32e375a",
-    "status": "in_progress",
-    "scope": "F1.4 CHAT-RTC-R04/AC05"
+    "status": "awaiting_owner_acceptance_and_release_permission",
+    "scope": "F1.4 CHAT-RTC-R04/AC05",
+    "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+    "head_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+    "result_ref": "agent-work/results/20261209T144626Z-programmer-HX-BL-079.json",
+    "review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
+    "private_stand_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
+    "owner_handoff_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
+    "completed_at": "2026-12-09T15:23:18.617Z",
+    "slot_released": true,
+    "ci_status": "success",
+    "release_authorized": false,
+    "slot_release_commit": "766262d717a4c15bf5ba265899a8e1bd4a25e409"
   }
 }
