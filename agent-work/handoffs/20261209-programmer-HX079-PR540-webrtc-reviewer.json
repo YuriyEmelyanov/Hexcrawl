@@ -7,12 +7,12 @@
   "stage": "independent_acceptance_webrtc_transport",
   "status": "candidate_awaiting_independent_acceptance",
   "mode": "manual",
-  "recorded_at": "2026-12-09T06:27:34Z",
+  "recorded_at": "2026-12-09T06:31:50Z",
   "pr": 540,
   "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
   "branch": "agent/hx079-chat-transport",
-  "head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
-  "head_tree_sha": "d3d370ff8417520ae133c3ee1ddbef0d8f7c87b8",
+  "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
   "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
   "legacy_head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
   "scope_decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
@@ -21,7 +21,6 @@
   "previous_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
   "verification": {
     "typescript": "passed",
-    "classic_dependency_check": "passed",
     "vite_production_build": "passed",
     "focused_core": {
       "status": "passed",
@@ -29,25 +28,34 @@
     },
     "chromium_mock_rtc": {
       "status": "passed",
-      "guest_contexts": 3
+      "guest_contexts": 3,
+      "cross_tab_master_actions": "Во второй вкладке мастера предложение маршрута получило автора и отменилось. После подтверждения нового предложения на всех вкладках мастера и игроков появилась ровно одна запись о переходе."
     },
     "native_rtc": {
       "status": "not_verified",
       "reason": "Подключение с native ICE в текущей песочнице не получило кандидатов."
     },
-    "full_local_suite": {
-      "status": "running_at_handoff"
-    },
     "github_check": {
-      "run_id": 48243857532,
-      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48243857532",
-      "status": "in_progress",
-      "confirmed_at": "2026-12-09T06:27:34Z"
+      "run_id": 48244449152,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48244449152",
+      "status": "pending",
+      "confirmed_at": "2026-12-09T06:31:50Z"
+    },
+    "previous_full_local_suite": {
+      "status": "passed_before_final_edit",
+      "tests_passed": 579,
+      "tests_total": 579,
+      "command": "npm run check"
     }
   },
   "release_authorized": false,
   "stand_deployed": false,
   "schedule_status": "paused",
   "next_role": "reviewer",
-  "next_step": "Независимо проверить PR №540 на точном SHA 772221a. Проверить статическую сборку, доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check."
+  "next_step": "Независимо проверить PR №540 на точном SHA 238b4b1, включая исправление истории перемещений при работе мастера из второй вкладки. Проверить доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check.",
+  "supersedes_candidate_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+  "review_followup": {
+    "found_in_review": "Действие мастера во второй вкладке не добавляло запись о подтверждённом переходе в общую историю.",
+    "resolution": "Вкладки мастера одного origin передают действие вкладке, управляющей сеансом WebRTC. Она публикует запись участникам."
+  }
 }

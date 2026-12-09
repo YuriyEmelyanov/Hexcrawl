@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-09T06:27:34Z",
+  "updated_at": "2026-12-09T06:31:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7424,14 +7424,14 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-09T06:27:34Z",
+      "updated_at": "2026-12-09T06:31:50Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": true,
       "next_role": "reviewer",
-      "next_step": "Независимо проверить PR №540 на точном SHA 772221a. Проверить статическую сборку, доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check.",
+      "next_step": "Независимо проверить PR №540 на точном SHA 238b4b1, включая исправление истории перемещений при работе мастера из второй вкладки. Проверить доставку чата и бросков, профили, подтверждённый маршрут, переподключение и срок жизни истории. Подтвердить соединение с реальным ICE в подходящей среде и сверить итог GitHub Check.",
       "next_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
@@ -7461,9 +7461,9 @@
       "reserve_updated_at": "2026-12-05T13:28:56Z",
       "execution_state": "candidate_awaiting_independent_acceptance",
       "pr": 540,
-      "head_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+      "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
       "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
-      "head_tree_sha": "d3d370ff8417520ae133c3ee1ddbef0d8f7c87b8",
+      "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
       "review_status": "pending",
       "review_findings": [],
       "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
@@ -7496,10 +7496,11 @@
         "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/score-assessment.json",
         "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47691465939"
       },
-      "check_status": "in_progress",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48243857532",
-      "workflow_run_id": 48243857532,
-      "stand_deployed": false
+      "check_status": "pending",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48244449152",
+      "workflow_run_id": 48244449152,
+      "stand_deployed": false,
+      "previous_candidate_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f"
     },
     {
       "task_id": "HX-BL-080",
