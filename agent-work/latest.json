@@ -153,18 +153,27 @@
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
   "automation_health": {
-    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "start": {
-      "checked_at": "2026-12-07T13:56:02Z",
+      "status": "checked",
+      "checked_after_utc": "2026-12-09T07:27:36Z",
+      "checked_before_utc": "2026-12-09T07:28:44Z",
       "is_enabled": true,
-      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T06:42:45.038053+00:00"
     },
     "end": {
-      "checked_at": "2026-12-07T14:28:57Z",
+      "checked_at": "2026-12-09T07:44:15Z",
+      "status": "checked",
       "is_enabled": true,
-      "updated_at": "2026-12-07T13:47:11.858687+00:00"
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T06:42:45.038053+00:00"
     },
-    "restored": false
+    "restoration_performed": false,
+    "pause_performed": false,
+    "last_owner_decision_ref": "agent-work/decisions/owner-2026-12-08-team-pause.json",
+    "last_owner_instruction": "Включи команду hexcrawl",
+    "errors": []
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_accepted_exact_sha",
@@ -2337,14 +2346,14 @@
     "decision_id": "owner-2026-12-08-team-pause",
     "decision_ref": "agent-work/decisions/owner-2026-12-08-team-pause.json",
     "type": "owner_pause",
-    "status": "active",
-    "active": true,
+    "status": "resumed",
+    "active": false,
     "owner_quote": "Во-первых, поставь на паузу команду.",
     "source": "Прямое поручение владельца от 8 декабря 2026 года",
     "effective_at": "2026-12-08T05:32:52.037248+00:00",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": false,
+    "is_enabled": true,
     "resume_requires_owner_instruction": true,
     "do_not_auto_restore": true,
     "automation_verification": [
@@ -2382,7 +2391,9 @@
           }
         }
       }
-    ]
+    ],
+    "resume_owner_quote": "Включи команду hexcrawl",
+    "resumed_on": "2026-12-09"
   },
   "schedule_actual": "paused",
   "owner_resume": {
@@ -24941,10 +24952,11 @@
     "result_ref": "agent-work/results/20261206T135755Z-dispatch.json"
   },
   "latest_completed_run_automation_end": {
-    "checked_at": "2026-12-08T05:06:34Z",
+    "checked_at": "2026-12-09T07:44:15Z",
+    "status": "checked",
     "is_enabled": true,
-    "updated_at": "2026-12-08T04:10:43.514416+00:00",
-    "error": null
+    "schedule_status": "active",
+    "updated_at": "2026-12-09T06:42:45.038053+00:00"
   },
   "latest_reconciled_publications": {
     "532": {
@@ -25190,8 +25202,8 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261208T050207Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-08T05:02:07.672524Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261209T072725Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-09T07:27:25.449886Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-079",
     "pr": 540,
@@ -25224,14 +25236,14 @@
     "decision_id": "owner-2026-12-08-team-pause",
     "decision_ref": "agent-work/decisions/owner-2026-12-08-team-pause.json",
     "type": "owner_pause",
-    "status": "active",
-    "active": true,
+    "status": "resumed",
+    "active": false,
     "owner_quote": "Во-первых, поставь на паузу команду.",
     "source": "Прямое поручение владельца от 8 декабря 2026 года",
     "effective_at": "2026-12-08T05:32:52.037248+00:00",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": false,
+    "is_enabled": true,
     "resume_requires_owner_instruction": true,
     "do_not_auto_restore": true,
     "automation_verification": [
@@ -25269,7 +25281,9 @@
           }
         }
       }
-    ]
+    ],
+    "resume_owner_quote": "Включи команду hexcrawl",
+    "resumed_on": "2026-12-09"
   },
   "latest_PR543_score": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
   "private_stand_current": {
@@ -25294,14 +25308,11 @@
     "reviewer_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
-  "latest_dispatch_completed_at": "2026-12-08T05:06:34Z",
-  "latest_dispatch_stop_reason": "waiting_owner_or_host_after_material_reserve",
+  "latest_dispatch_completed_at": "2026-12-09T07:45:03Z",
+  "latest_dispatch_stop_reason": "active_programmer_claim_and_remaining_reserve_waits_for_inputs",
   "latest_dispatch_next": {
-    "state": "scheduled_team_paused_private_acceptance_pending",
-    "pr540": "Независимо проверить PR №540 на точном SHA 238b4b1 на приватном стенде v56. Проверить реальный WebRTC, чат, броски, профили, подтверждённый маршрут из второй вкладки мастера, переподключение и итог GitHub Check. Приёмка владельца на v56 открыта.",
-    "reviewer_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
-    "owner_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json",
-    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json"
+    "pr540": "Программист завершает браузерный CI и передаёт точный SHA. Отдельный проверяющий повторяет приёмку AC01–AC04; AC05 зависит от CHAT-RTC-Q01.",
+    "reserve": "Возобновить по свежей передаче, решению или профильному источнику."
   },
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
@@ -25438,40 +25449,115 @@
   },
   "latest_dispatch_stages": [
     {
-      "task_id": "HX-BL-097",
-      "role": "business_analyst",
-      "stage": "reserve_miasma_one_outcome_per_rest_after_clock_correction",
-      "run_id": "20261208T050422Z-business_analyst-HX-BL-097",
-      "status": "reserve_draft_revised",
-      "revision": "R4",
-      "result_ref": "agent-work/results/20261208T050422Z-business_analyst-HX-BL-097.json",
-      "draft_ref": "agent-work/specs/HX-BL-097-reserve-draft.md",
-      "summary": "Добавил приёмку миазмы при ручном возврате часов. Меняется активность эффекта с часовым сроком, одна запись отдыха, её расход и подтверждённое последствие сохраняются.",
-      "start_remaining_ms": 3465672
+      "run_id": "20261209T072932Z-reviewer-HX-BL-085",
+      "task_id": "HX-BL-085",
+      "role": "reviewer",
+      "stage": "account_published_pr545",
+      "status": "completed",
+      "result_ref": "agent-work/results/20261209T072932Z-reviewer-HX-BL-085.json",
+      "release_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+      "released": true,
+      "summary_recorded": true,
+      "start_remaining_ms": 3473449,
+      "summary": "Сверены исходники выпуска и публичные ресурсы PR №545. Учёт закрыт с нулевой дельтой L1. Численный зачёт L2 не выставлен."
     },
     {
-      "task_id": "HX-BL-100",
+      "task_id": "HX-BL-080",
       "role": "business_analyst",
-      "stage": "reserve_magic_effect_interval_vs_original_application",
-      "run_id": "20261208T050508Z-business_analyst-HX-BL-100",
+      "stage": "reserve_two_confirmed_routes_with_guest_playback",
+      "run_id": "20261209T073554Z-business_analyst-HX-BL-080",
       "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261209T073554Z-business_analyst-HX-BL-080.json",
+      "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
       "revision": "R5",
-      "result_ref": "agent-work/results/20261208T050508Z-business_analyst-HX-BL-100.json",
-      "draft_ref": "agent-work/specs/HX-BL-100-reserve-draft.md",
-      "summary": "Развёл правку архивного эффекта и возврат часов в его интервал. Добавил проверку тех же целей, ID и единственного броска при переводе часов.",
-      "start_remaining_ms": 3419672
+      "start_remaining_ms": 3091449,
+      "released": true,
+      "summary_recorded": true,
+      "summary": "Дополнен сценарий Crows с двумя подтверждениями маршрута. При задержке кадров остаток меняется по прибытию, поздний вход получает итог, повтор кадра не дублирует расход."
     },
     {
-      "task_id": "HX-BL-103",
+      "task_id": "HX-BL-086",
       "role": "business_analyst",
-      "stage": "reserve_village_paid_order_eligibility_vs_committed_delivery",
-      "run_id": "20261208T050549Z-business_analyst-HX-BL-103",
+      "stage": "reserve_update_reference_roll_delivery_to_webrtc",
+      "run_id": "20261209T073732Z-business_analyst-HX-BL-086",
       "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261209T073732Z-business_analyst-HX-BL-086.json",
+      "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
+      "revision": "R6",
+      "start_remaining_ms": 2993449,
+      "released": true,
+      "summary_recorded": true,
+      "summary": "Актуализировал приёмку публикации бросков по таблицам для WebRTC. Уточнил догрузку гостю, закрытые карточки и сохранение одного принятого результата при обрыве связи."
+    },
+    {
+      "task_id": "HX-BL-086",
+      "role": "business_analyst",
+      "stage": "reserve_reference_exports_with_deleted_and_link_only_rows",
+      "run_id": "20261209T073851Z-business_analyst-HX-BL-086",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261209T073851Z-business_analyst-HX-BL-086.json",
+      "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
+      "revision": "R7",
+      "start_remaining_ms": 2914449,
+      "released": true,
+      "summary_recorded": true,
+      "summary": "Дополнен сценарий скачивания таблиц отдельным файлом и с картой. Подготовлены варианты переноса связанных карточек и подписи строки, у которой была только ссылка."
+    },
+    {
+      "task_id": "HX-BL-087",
+      "role": "business_analyst",
+      "stage": "reserve_inventory_existing_stock_after_reference_deletion",
+      "run_id": "20261209T073952Z-business_analyst-HX-BL-087",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261209T073952Z-business_analyst-HX-BL-087.json",
+      "draft_ref": "agent-work/specs/HX-BL-087-reserve-draft.md",
+      "revision": "R7",
+      "start_remaining_ms": 2853449,
+      "released": true,
+      "summary_recorded": true,
+      "summary": "Описал приёмку расхода уже выданного предмета после удаления его карточки из справочника, включая потерю ответа и одноимённую новую карточку."
+    },
+    {
+      "task_id": "HX-BL-091",
+      "role": "business_analyst",
+      "stage": "reserve_route_receipt_web_rtc_handover",
+      "run_id": "20261209T074058Z-business_analyst-HX-BL-091",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261209T074058Z-business_analyst-HX-BL-091.json",
+      "draft_ref": "agent-work/specs/HX-BL-091-reserve-draft.md",
       "revision": "R4",
-      "result_ref": "agent-work/results/20261208T050549Z-business_analyst-HX-BL-103.json",
-      "draft_ref": "agent-work/specs/HX-BL-103-reserve-draft.md",
-      "summary": "Добавил развилку для срока оплаченного заказа при ручном возврате даты и проверку, что подтверждённая выдача и оплата остаются однократными.",
-      "start_remaining_ms": 3378672
+      "start_remaining_ms": 2787449,
+      "released": true,
+      "summary_recorded": true,
+      "summary": "Обновил приёмку подтверждённых путей под WebRTC. Один маршрут остаётся в учёте после смены вкладки мастера и истечения окна догрузки чата."
+    },
+    {
+      "task_id": "HX-BL-092",
+      "role": "business_analyst",
+      "stage": "reserve_day_rollover_during_previous_route_presentation",
+      "run_id": "20261209T074202Z-business_analyst-HX-BL-092",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261209T074202Z-business_analyst-HX-BL-092.json",
+      "draft_ref": "agent-work/specs/HX-BL-092-reserve-draft.md",
+      "revision": "R5",
+      "start_remaining_ms": 2723449,
+      "released": true,
+      "summary_recorded": true,
+      "summary": "Развёл открытие нового дорожного дня и показ остатка в предыдущем маршруте. Добавил проверку запоздавшего кадра и выбор момента смены счётчика у гостя."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "role": "business_analyst",
+      "stage": "reserve_scene_consequence_across_webrtc_host_handover",
+      "run_id": "20261209T074312Z-business_analyst-HX-BL-094",
+      "status": "reserve_draft_revised",
+      "result_ref": "agent-work/results/20261209T074312Z-business_analyst-HX-BL-094.json",
+      "draft_ref": "agent-work/specs/HX-BL-094-reserve-draft.md",
+      "revision": "R5",
+      "start_remaining_ms": 2653449,
+      "released": true,
+      "summary_recorded": true,
+      "summary": "Актуализировал связь журнала сцен с WebRTC. Добавил приёмку одного открытого последствия после смены вкладки мастера и потери подтверждения при закрытом броске."
     }
   ],
   "latest_owner_reference_table_answers": {
