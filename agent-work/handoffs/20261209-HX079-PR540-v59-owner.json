@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "scope": "F1.4 CHAT-RTC-R04/AC05",
+  "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+  "head_sha": "1f2f160bbd0eabe35f93a4bf0b40a1a236c90014",
+  "head_tree_sha": "2db0f2c5a329e9f2b1f246e8e6be9c4f72f320bb",
+  "synthetic_merge_sha": "a5d93fe4e5f976202e219f0443b62fd114f464f3",
+  "independent_local_sha": "82d0c51dc450bc749d565c5932356f22ffe72138",
+  "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+  "version": 59,
+  "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_caf5b350dd2c8191bb96d982b2b314c1",
+  "previous_version": 58,
+  "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "deployment_id": "appgdep_6b196cbab4848191b8099980b4fba659",
+  "deployed_at": "2026-12-09T14:59:18.406931+00:00",
+  "deployment_status": "succeeded",
+  "access": "owner_only",
+  "live_http": {
+    "pages": {
+      "/": {
+        "owner": 200,
+        "anonymous": 401
+      },
+      "/vtt-play.html": {
+        "owner": 200,
+        "anonymous": 401
+      }
+    },
+    "assets": {
+      "/assets/editor-BM6QxnV0.js": {
+        "status": 200,
+        "match": true,
+        "sha256": "eff602d7c393cc6c38e5d6752d8ebdeba650a12473e0eb8aed82ba9d06266056"
+      },
+      "/assets/player-D_5nC4vw.js": {
+        "status": 200,
+        "match": true,
+        "sha256": "5627b08b28288f6902b6edc094d24e92ac32d3189f8c6f6bc192dbc161713aaf"
+      },
+      "/assets/chat-relay-Cmyy2ata.js": {
+        "status": 200,
+        "match": true,
+        "sha256": "f40f64676545318ec2837a3593054e80b39c536a77069f010b1880dcfb4899e5"
+      }
+    }
+  },
+  "site_source_sha": "6ef7197f5749d59d147e418f873a54ade9876c19",
+  "archive_hash": "sha256:69acee527102357e491c47edfbab29d91fbfc59c179bf55d0ddabf36e4fc4848",
+  "all_static_build_files_matched": true,
+  "status": "awaiting_acceptance",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
+  "handoff_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
+  "independent_review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
+  "release_authorized": false,
+  "role": "owner",
+  "stage": "scoped_private_acceptance",
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.4.md",
+  "native_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48330203515",
+  "scenario": [
+    "Открыть стенд v59 как мастер, подключить игрока и открыть у него чат.",
+    "Закрыть все вкладки мастера. Не закрывая вкладку игрока, отправить отличимое сообщение.",
+    "Через минуту открыть ту же игру мастером. Сверить по одной записи у мастера и игроков, которым доступно сообщение.",
+    "Повторить с другим сообщением. Если мастер откроет игру после двух минут, запись останется только у отправителя."
+  ],
+  "next_step": "Получить личную приёмку и отдельное разрешение на выпуск этой точной сборки после проверки нативного WebRTC."
+}

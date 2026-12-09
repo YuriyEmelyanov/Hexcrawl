@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "scope": "CHAT-RTC-AC05 F1.4",
+  "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+  "head_sha": "1f2f160bbd0eabe35f93a4bf0b40a1a236c90014",
+  "head_tree_sha": "2db0f2c5a329e9f2b1f246e8e6be9c4f72f320bb",
+  "synthetic_merge_sha": "a5d93fe4e5f976202e219f0443b62fd114f464f3",
+  "independent_local_sha": "82d0c51dc450bc749d565c5932356f22ffe72138",
+  "role": "reviewer",
+  "stage": "independent_exact_AC05_private_stand_acceptance",
+  "status": "accepted_for_private_stand",
+  "reviewer": "independent reviewer agent",
+  "implementation_involvement": false,
+  "completed_at": "2026-12-09T14:59:19Z",
+  "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.4.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
+  "checks": {
+    "typecheck": "pass",
+    "build": "pass",
+    "focused_tests": {
+      "pass": 18,
+      "fail": 0
+    },
+    "chromium_with_simulated_transport": "pass",
+    "replay": {
+      "age_ms": 63949,
+      "author_rows": 1,
+      "gm_rows": 1,
+      "other_rows": 1
+    },
+    "expiry": {
+      "age_ms": 125001,
+      "author_rows": 1,
+      "remote_rows": 0
+    },
+    "restored_room_after_all_tabs_closed": {
+      "age_ms": 7545,
+      "author_rows": 1,
+      "remote_rows": 0
+    },
+    "second_master": "pass",
+    "invite_rotation": "pass",
+    "other_room": "pass",
+    "json_exclusion": "pass",
+    "server_room_api_calls": 0,
+    "guest_cap": {
+      "submitted": 103,
+      "relayed": 100,
+      "local_only": 3
+    },
+    "latency_expiry": {
+      "queue_age_ms": 118750,
+      "host_ingress_age_ms": 122750,
+      "host_offset_s": 87,
+      "remote_rows": 0
+    },
+    "valid_delayed_replay": {
+      "queue_age_ms": 60850,
+      "host_ingress_age_ms": 64850,
+      "host_offset_s": -87,
+      "remote_rows": 1
+    }
+  },
+  "previous_candidate": {
+    "head_sha": "3c8e74cd82af1705b98e4d8e327196a2936e7ead",
+    "late_send_reproduced": true,
+    "superseded": true
+  },
+  "native_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48330203515",
+  "native_ci_at_review": "in_progress",
+  "release_authorized": false
+}
