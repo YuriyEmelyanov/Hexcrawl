@@ -164,19 +164,21 @@
     "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "start": {
       "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "status": "checked",
       "enabled": true,
       "schedule_status": "active",
-      "updated_at": "2026-12-09T10:06:47.469321+00:00",
-      "at": "2026-12-09T10:55:56.948Z"
+      "updated_at": "2026-12-09T11:55:29.461877+00:00",
+      "status": "checked",
+      "at": "2026-12-09 11:58:38 UTC"
     },
     "end": {
-      "at": "2026-12-09 11:05:52 UTC",
       "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "status": "checked",
       "enabled": true,
       "schedule_status": "active",
-      "updated_at": "2026-12-09T10:06:47.469321+00:00"
+      "updated_at": "2026-12-09T11:55:29.461877+00:00",
+      "at": "2026-12-09 12:03:51 UTC",
+      "matching_old_programmer_launch": null,
+      "run_history_coverage": null
     },
     "restoration_performed": false,
     "pause_performed": false,
@@ -25159,8 +25161,8 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261209T105519Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-09T10:55:19.460129Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261209T115807Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-09T11:58:07.804904Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-079",
     "pr": 540,
@@ -25274,7 +25276,7 @@
     "handoff_ref": "agent-work/handoffs/20261209-HX079-PR546-v57-owner.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
-  "latest_dispatch_completed_at": "2026-12-09T11:06:30Z",
+  "latest_dispatch_completed_at": "2026-12-09T12:04:24Z",
   "latest_dispatch_stop_reason": "regular_work_owned_and_ready_reserve_slices_completed",
   "latest_dispatch_next": {
     "task_id": "HX-BL-079",
@@ -25287,7 +25289,7 @@
     "handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
     "generation": 3685,
     "last_heartbeat_at": "2026-12-09T09:06:07Z",
-    "next_step": "Получить результат или подтверждённую передачу HX-BL-079 F1.4/AC05. Независимо проверить новый точный SHA на доставку сообщения после возврата последней вкладки мастера и проверить эту ветку вместе с догрузкой новому игроку. v57 остаётся в личной приёмке.",
+    "next_step": "Получить подтверждение завершения прежнего исполнения F1.4/AC05 и восстановить передачу при необходимости. При подтверждённой остановке освободить владение по регламенту и продолжить с действующей передачи. Новый точный SHA передать независимому проверяющему.",
     "release_authorized": false
   },
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json",
@@ -25425,34 +25427,19 @@
   },
   "latest_dispatch_stages": [
     {
-      "task_id": "HX-BL-080",
+      "task_id": "HX-BL-091",
       "role": "business_analyst",
-      "stage": "Резерв аналитика · контроль первого входа в комнату Crows",
+      "stage": "reserve_route_after_chat_capacity_gap",
       "status": "reserve_draft_revised",
-      "run_id": "20261209T110316Z-business_analyst-HX-BL-080",
-      "result_ref": "agent-work/results/20261209T110316Z-business_analyst-HX-BL-080.json",
-      "evidence_ref": "agent-work/evidence/HX-BL-080/20261209T110316Z-business_analyst-HX-BL-080/analysis.json",
-      "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
-      "draft_version": "R6",
-      "started_at": "2026-12-09T11:03:16Z",
-      "start_remaining_ms": 3123460,
+      "run_id": "20261209T120258Z-business_analyst-HX-BL-091",
+      "result_ref": "agent-work/results/20261209T120258Z-business_analyst-HX-BL-091.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261209T120258Z-business_analyst-HX-BL-091/analysis.json",
+      "draft_ref": "agent-work/specs/HX-BL-091-reserve-draft.md",
+      "draft_version": "R7",
+      "started_at": "2026-12-09T12:02:58Z",
+      "start_remaining_ms": 3309804,
       "threshold_ms": 1200000,
-      "released_at": "2026-12-09T11:03:32Z"
-    },
-    {
-      "task_id": "HX-BL-086",
-      "role": "business_analyst",
-      "stage": "Резерв аналитика · повтор публикации результата таблицы после очистки буфера",
-      "status": "reserve_draft_revised",
-      "run_id": "20261209T110428Z-business_analyst-HX-BL-086",
-      "result_ref": "agent-work/results/20261209T110428Z-business_analyst-HX-BL-086.json",
-      "evidence_ref": "agent-work/evidence/HX-BL-086/20261209T110428Z-business_analyst-HX-BL-086/analysis.json",
-      "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
-      "draft_version": "R10",
-      "started_at": "2026-12-09T11:04:28Z",
-      "start_remaining_ms": 3051460,
-      "threshold_ms": 1200000,
-      "released_at": "2026-12-09T11:04:42Z"
+      "released_at": "2026-12-09T12:03:13Z"
     }
   ],
   "latest_owner_reference_table_answers": {
@@ -25780,39 +25767,24 @@
     "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
   },
   "latest_completed_dispatch": {
-    "result_ref": "agent-work/results/20261209T105519Z-dispatch.json",
-    "started_at": "2026-12-09T10:55:19.460129Z",
-    "completed_at": "2026-12-09T11:06:30Z",
+    "result_ref": "agent-work/results/20261209T115807Z-dispatch.json",
+    "started_at": "2026-12-09T11:58:07.804904Z",
+    "completed_at": "2026-12-09T12:04:24Z",
     "stages": [
       {
-        "task_id": "HX-BL-080",
+        "task_id": "HX-BL-091",
         "role": "business_analyst",
-        "stage": "Резерв аналитика · контроль первого входа в комнату Crows",
+        "stage": "reserve_route_after_chat_capacity_gap",
         "status": "reserve_draft_revised",
-        "run_id": "20261209T110316Z-business_analyst-HX-BL-080",
-        "result_ref": "agent-work/results/20261209T110316Z-business_analyst-HX-BL-080.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-080/20261209T110316Z-business_analyst-HX-BL-080/analysis.json",
-        "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
-        "draft_version": "R6",
-        "started_at": "2026-12-09T11:03:16Z",
-        "start_remaining_ms": 3123460,
+        "run_id": "20261209T120258Z-business_analyst-HX-BL-091",
+        "result_ref": "agent-work/results/20261209T120258Z-business_analyst-HX-BL-091.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-091/20261209T120258Z-business_analyst-HX-BL-091/analysis.json",
+        "draft_ref": "agent-work/specs/HX-BL-091-reserve-draft.md",
+        "draft_version": "R7",
+        "started_at": "2026-12-09T12:02:58Z",
+        "start_remaining_ms": 3309804,
         "threshold_ms": 1200000,
-        "released_at": "2026-12-09T11:03:32Z"
-      },
-      {
-        "task_id": "HX-BL-086",
-        "role": "business_analyst",
-        "stage": "Резерв аналитика · повтор публикации результата таблицы после очистки буфера",
-        "status": "reserve_draft_revised",
-        "run_id": "20261209T110428Z-business_analyst-HX-BL-086",
-        "result_ref": "agent-work/results/20261209T110428Z-business_analyst-HX-BL-086.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-086/20261209T110428Z-business_analyst-HX-BL-086/analysis.json",
-        "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
-        "draft_version": "R10",
-        "started_at": "2026-12-09T11:04:28Z",
-        "start_remaining_ms": 3051460,
-        "threshold_ms": 1200000,
-        "released_at": "2026-12-09T11:04:42Z"
+        "released_at": "2026-12-09T12:03:13Z"
       }
     ],
     "stop_reason": "regular_work_owned_and_ready_reserve_slices_completed",
@@ -25827,26 +25799,28 @@
       "handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
       "generation": 3685,
       "last_heartbeat_at": "2026-12-09T09:06:07Z",
-      "next_step": "Получить результат или подтверждённую передачу HX-BL-079 F1.4/AC05. Независимо проверить новый точный SHA на доставку сообщения после возврата последней вкладки мастера и проверить эту ветку вместе с догрузкой новому игроку. v57 остаётся в личной приёмке.",
+      "next_step": "Получить подтверждение завершения прежнего исполнения F1.4/AC05 и восстановить передачу при необходимости. При подтверждённой остановке освободить владение по регламенту и продолжить с действующей передачи. Новый точный SHA передать независимому проверяющему.",
       "release_authorized": false
     },
     "automation_health": {
       "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-        "status": "checked",
         "enabled": true,
         "schedule_status": "active",
-        "updated_at": "2026-12-09T10:06:47.469321+00:00",
-        "at": "2026-12-09T10:55:56.948Z"
+        "updated_at": "2026-12-09T11:55:29.461877+00:00",
+        "status": "checked",
+        "at": "2026-12-09 11:58:38 UTC"
       },
       "end": {
-        "at": "2026-12-09 11:05:52 UTC",
         "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
         "status": "checked",
         "enabled": true,
         "schedule_status": "active",
-        "updated_at": "2026-12-09T10:06:47.469321+00:00"
+        "updated_at": "2026-12-09T11:55:29.461877+00:00",
+        "at": "2026-12-09 12:03:51 UTC",
+        "matching_old_programmer_launch": null,
+        "run_history_coverage": null
       },
       "restoration_performed": false,
       "pause_performed": false,
