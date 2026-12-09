@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-09T07:43:21Z",
+  "updated_at": "2026-12-09T07:48:31Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7424,18 +7424,18 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-09T07:09:04Z",
+      "updated_at": "2026-12-09T07:48:31Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
-      "ready_for_development": true,
-      "next_role": "programmer",
-      "next_step": "Исправить чат мастера в двух вкладках и догрузку при передаче активной игры между вкладками по согласованной части F1.3. После проверок передать точный SHA на независимую приёмку. Граница сеанса после закрытия последней вкладки мастера ждёт CHAT-RTC-Q01.",
-      "next_handoff_ref": "agent-work/handoffs/20261209T070751Z-business_analyst-HX-BL-079-programmer.json",
+      "ready_for_development": false,
+      "next_role": "reviewer",
+      "next_step": "Независимо проверить подтверждённые сценарии на точном SHA 19f867dd00c17bccc8686b1fbd5b214086e2fa95 и определить, какая проверка ещё нужна для полной приёмки после повторной отмены CI. Публикация ждёт полной приёмки и решения владельца.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261209T070751Z-business_analyst-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
@@ -7457,14 +7457,14 @@
         "next_step": "При штатном анализе HX-BL-079 перенести CHAT-AC06H–I и CHAT-AC03G в приёмку. Запустить после подтверждения временного транспорта и приватной среды."
       },
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
-      "latest_result_ref": "agent-work/results/20261209T070751Z-business_analyst-HX-BL-079.json",
+      "latest_result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "review_fixes_ready",
+      "execution_state": "scoped_fix_review_ready_ci_blocked",
       "pr": 540,
-      "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
       "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
-      "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
-      "review_status": "changes_requested",
+      "head_tree_sha": "ef618ffd0efab196c11a95317d6594c1c420bb60",
+      "review_status": "pending",
       "review_findings": [
         {
           "id": "HX079-RTC-SECOND-MASTER-CHAT",
@@ -7503,7 +7503,7 @@
         "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
         "previous_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
       },
-      "next_stage_readiness": "ready_for_programmer_scoped",
+      "next_stage_readiness": "ready_for_scoped_reviewer_ci_blocked",
       "target_base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
       "legacy_review": {
         "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
@@ -7511,11 +7511,11 @@
         "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/score-assessment.json",
         "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47691465939"
       },
-      "check_status": "success",
+      "check_status": "cancelled",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48244449152",
-      "workflow_run_id": 48244449152,
+      "workflow_run_id": 48250595994,
       "stand_deployed": true,
-      "previous_candidate_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+      "previous_candidate_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
       "private_stand_status": "awaiting_acceptance",
       "private_stand_version": 56,
       "private_stand_head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
