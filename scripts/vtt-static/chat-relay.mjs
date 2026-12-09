@@ -1,4 +1,4 @@
-import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
+import {parseChatDice, parseInlineChatDice, rollChatDice} from '../../src/vttDice.ts';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const capacity = 100;
@@ -42,7 +42,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     let buffer = buffers.get(room);
     if (!buffer) {
       buffer = {instance: epoch, generation: crypto.randomUUID(), version: 0, sequence: 0, events: [],
-        guestSequence: 0, guestEvents: [], guests: loadProfiles(room), receipts: new Map()};
+        guestSequence: 0, guestEvents: [], authorFeeds: new Map(), guests: loadProfiles(room), receipts: new Map()};
       buffers.set(room, buffer);
     }
     return buffer;
@@ -52,6 +52,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const cutoff = current - chatRetentionMs;
     buffer.events = buffer.events.filter(event => event.at > cutoff);
     buffer.guestEvents = buffer.guestEvents.filter(event => event.at > cutoff);
+    for (const feed of buffer.authorFeeds.values()) feed.events = feed.events.filter(event => event.at > cutoff);
     for (const [key, receipt] of buffer.receipts) {
       if (receipt.at > cutoff) break;
       buffer.receipts.delete(key);
@@ -63,7 +64,8 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     let pending = false;
     for (const buffer of buffers.values()) {
       sweepBuffer(buffer, current);
-      pending ||= buffer.events.length > 0 || buffer.guestEvents.length > 0 || buffer.receipts.size > 0;
+      pending ||= buffer.events.length > 0 || buffer.guestEvents.length > 0 || buffer.receipts.size > 0 ||
+        Array.from(buffer.authorFeeds.values()).some(feed => feed.events.length > 0);
     }
     if (!pending) {
       clearInterval(cleanup);
@@ -101,12 +103,13 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const buffer = bufferFor(room);
     sweepBuffer(buffer, now());
     const player = role === 'player';
-    const latest = player ? buffer.guestSequence : buffer.sequence;
+    const id = player && isChatClient(client) ? client.toLowerCase() : undefined;
+    const authorFeed = buffer.authorFeeds.get(id);
+    const latest = player ? authorFeed?.sequence ?? buffer.guestSequence : buffer.sequence;
     const streamGeneration = player ? `${buffer.generation}-player` : buffer.generation;
-    const feed = player ? buffer.guestEvents : buffer.events;
+    const feed = player ? authorFeed?.events ?? buffer.guestEvents : buffer.events;
     const token = `${buffer.instance}:${streamGeneration}:${latest}`;
 
-    const id = player && isChatClient(client) ? client.toLowerCase() : undefined;
     if (player && !buffer.guests.has(id)) return {cursor: token, events: [], gap: Boolean(cursor)};
 
     const [instance, generation, raw, extra] = typeof cursor === 'string' ? cursor.split(':') : [];
@@ -120,15 +123,29 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     return {cursor: token, events, gap: Boolean(cursor) && (!currentStream || after < first - 1)};
   }
 
-  function append(buffer, event, current) {
+  function appendAuthorFeed(feed, entry) {
+    feed.events.push({...entry, sequence: ++feed.sequence});
+    if (feed.events.length > capacity) feed.events.shift();
+  }
+
+  function append(buffer, event, current, privateAuthor) {
     const entry = {...event, at: current, sequence: ++buffer.sequence};
     buffer.version++;
     buffer.events.push(entry);
     if (buffer.events.length > capacity) buffer.events.shift();
-    // Private rolls do not advance the players' cursor or evict their history.
+    // Master-only activity cannot advance another player's feed or evict its history.
     if (event.visibility !== 'gm') {
-      buffer.guestEvents.push({...entry, sequence: ++buffer.guestSequence});
+      const guestEntry = {...entry, sequence: ++buffer.guestSequence};
+      buffer.guestEvents.push(guestEntry);
       if (buffer.guestEvents.length > capacity) buffer.guestEvents.shift();
+      for (const feed of buffer.authorFeeds.values()) appendAuthorFeed(feed, guestEntry);
+    } else if (privateAuthor) {
+      let feed = buffer.authorFeeds.get(privateAuthor);
+      if (!feed) {
+        feed = {sequence: buffer.guestSequence, events: [...buffer.guestEvents]};
+        buffer.authorFeeds.set(privateAuthor, feed);
+      }
+      appendAuthorFeed(feed, entry);
     }
     scheduleCleanup();
     return entry;
@@ -146,15 +163,21 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const buffer = bufferFor(room);
     const current = now();
     sweepBuffer(buffer, current);
-    const key = `${role}:${client.toLowerCase()}:${input.requestId.toLowerCase()}`;
+    const id = client.toLowerCase();
+    const key = `${role}:${id}:${input.requestId.toLowerCase()}`;
     const receipt = buffer.receipts.get(key);
     if (receipt) return buffer.events.find(event => event.sequence === receipt.sequence) ?? {sequence: receipt.sequence};
 
     let payload;
-    if (input.kind === 'message' && typeof input.text === 'string') {
+    const privateAction = input.kind === 'gm-message' || input.kind === 'gm-roll';
+    if (privateAction && role === 'player' && !buffer.guests.has(id)) return null;
+    if ((input.kind === 'message' || input.kind === 'gm-message') && typeof input.text === 'string') {
       const text = input.text.trim();
-      if (!text || text.length > 1000) return null;
-      payload = {kind: 'message', text};
+      const visibility = privateAction ? 'gm' : 'public';
+      if (!text || text.length > 1000 || (input.visibility !== undefined && input.visibility !== visibility)) return null;
+      const rolls = parseInlineChatDice(text).map(({start, end, dice}) => ({start, end, ...rollChatDice(dice, random)}));
+      if (privateAction && !rolls.length) return null;
+      payload = {kind: 'message', text, ...(rolls.length && {rolls}), ...(privateAction && {visibility})};
     } else if (input.kind === 'roll' || input.kind === 'gm-roll') {
       const visibility = input.kind === 'gm-roll' ? 'gm' : 'public';
       const dice = parseChatDice(input.formula);
@@ -167,7 +190,8 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
       payload = {kind: 'roll', visibility, ...result, ...legacy};
     } else return null;
 
-    const event = append(buffer, {...payload, role, ...(author && {author: {...author}})}, current);
+    const event = append(buffer, {...payload, role, ...(author && {author: {...author}})}, current,
+      privateAction && role === 'player' ? id : undefined);
     buffer.receipts.set(key, {at: current, sequence: event.sequence});
     return event;
   }
@@ -200,9 +224,10 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const previous = buffers.get(room);
     if (previous?.generation === backup.generation && previous.version >= backup.version) return;
     const buffer = structuredClone(backup);
+    buffer.authorFeeds ??= new Map();
     sweepBuffer(buffer, now());
     buffers.set(room, buffer);
-    if (buffer.events.length || buffer.guestEvents.length || buffer.receipts.size) scheduleCleanup();
+    if (buffer.events.length || buffer.guestEvents.length || buffer.receipts.size || buffer.authorFeeds.size) scheduleCleanup();
   }
 
   function dispose() {

@@ -1,0 +1,138 @@
+.vtt-dice-tray {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  color: #eef4ff;
+}
+
+.vtt-dice-tray__dice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.25rem, 1fr));
+  gap: .2rem;
+}
+
+.vtt-dice-tray button,
+.vtt-dice-tray select {
+  min-height: 2rem;
+  margin: 0;
+  padding: .2rem .4rem;
+  font: inherit;
+  font-size: .8rem;
+  touch-action: manipulation;
+}
+
+.vtt-dice-tray select {
+  max-width: 100%;
+  border: 1px solid #375386;
+  border-radius: .4rem;
+  background: #182841;
+  color: inherit;
+}
+
+.vtt-dice-tray__dice button {
+  position: relative;
+  isolation: isolate;
+  min-height: 2.45rem;
+  min-width: 0;
+  padding: 0;
+  border-color: #375386;
+  background: #182841;
+  font-weight: 650;
+}
+
+.vtt-dice-tray__dice button::before {
+  position: absolute;
+  z-index: -1;
+  inset: .15rem;
+  background: #3b5f96;
+  clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+  content: '';
+}
+
+.vtt-dice-tray__dice [data-die='4']::before {
+  clip-path: polygon(50% 5%, 98% 90%, 2% 90%);
+}
+
+.vtt-dice-tray__dice [data-die='6']::before {
+  inset: .25rem .25rem;
+  border-radius: .25rem;
+  clip-path: none;
+}
+
+.vtt-dice-tray__dice [data-die='8']::before,
+.vtt-dice-tray__dice [data-die='10']::before {
+  clip-path: polygon(50% 0, 98% 50%, 50% 100%, 2% 50%);
+}
+
+.vtt-dice-tray__dice [data-die='12']::before {
+  clip-path: polygon(50% 1%, 95% 31%, 78% 96%, 22% 96%, 5% 31%);
+}
+
+.vtt-dice-tray__dice button:hover:not(:disabled)::before,
+.vtt-dice-tray__dice button.is-selected::before {
+  background: #527cb8;
+}
+
+.vtt-dice-tray__count {
+  position: absolute;
+  inset: -.2rem -.15rem auto auto;
+  padding: 0 .23rem;
+  border: 1px solid #6f9bd6;
+  border-radius: .4rem;
+  background: #102139;
+  font-size: .65rem;
+  line-height: 1.05rem;
+}
+
+.vtt-dice-tray__count:empty,
+.vtt-dice-tray__controls:empty,
+.vtt-dice-tray__status:empty,
+.vtt-dice-tray [hidden] {
+  display: none;
+}
+
+.vtt-dice-tray__selection,
+.vtt-dice-tray__settings,
+.vtt-dice-tray__modifier,
+.vtt-dice-tray__actions {
+  display: flex;
+  align-items: center;
+  gap: .22rem;
+}
+
+.vtt-dice-tray__selection,
+.vtt-dice-tray__settings {
+  flex-wrap: wrap;
+}
+
+.vtt-dice-tray__selection button {
+  min-width: 2rem;
+  background: #182841;
+}
+
+.vtt-dice-tray__modifier button {
+  min-width: 2rem;
+}
+
+.vtt-dice-tray__modifier output {
+  min-width: 1.6rem;
+  text-align: center;
+  font: .78rem ui-monospace, monospace;
+}
+
+.vtt-dice-tray__actions output {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: .8rem ui-monospace, monospace;
+}
+
+.vtt-dice-tray__controls {
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.vtt-dice-tray__status {
+  color: #ffd2be;
+  font-size: .75rem;
+}

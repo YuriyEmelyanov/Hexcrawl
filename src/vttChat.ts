@@ -1,11 +1,14 @@
-import {chatDiceMaxFormulaLength, parseChatDice, rollChatDice, type DiceRollGroup, type DiceSides} from './vttDice.ts';
+import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
+  type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
+import {createVttDiceTray} from './vttDiceTray.ts';
 
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
+type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number;
-  count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]};
+  count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[]};
 type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string};
 type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]};
 type ClientIdentity = {key:string; client:string};
@@ -111,9 +114,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   panel.className = 'vtt-chat';
   panel.open = host.closest('[role=tabpanel]') !== null;
   panel.innerHTML = '<summary></summary><ol aria-live="polite"></ol><p role="status"></p><p data-chat-proposal-author hidden></p>' +
-    '<form data-message><input name="message" maxlength="1000" required><button></button></form>' +
-    '<form data-roll><div data-quick><select name="visibility"></select></div><input name="formula" required><button></button>' +
-    '<small data-dice-help></small></form>' +
+    '<form data-message><input name="message" maxlength="1000" required><button></button><select name="visibility"></select></form>' +
     '<form data-profile hidden><input name="name" maxlength="32"><select name="color"></select><button></button></form>';
   host.append(panel);
   const get = <T extends HTMLElement>(selector:string) => panel.querySelector<T>(selector)!;
@@ -122,31 +123,26 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const status = get('p[role=status]');
   const proposal = get('[data-chat-proposal-author]');
   const message = get<HTMLFormElement>('[data-message]');
-  const roll = get<HTMLFormElement>('[data-roll]');
   const profile = get<HTMLFormElement>('[data-profile]');
   const input = get<HTMLInputElement>('[name=message]');
-  const formula = get<HTMLInputElement>('[name=formula]');
   const visibility = get<HTMLSelectElement>('[name=visibility]');
   const sendButton = get<HTMLButtonElement>('[data-message] button');
   const profileButton = get<HTMLButtonElement>('[data-profile] button');
   const name = get<HTMLInputElement>('[name=name]');
   const color = get<HTMLSelectElement>('[name=color]');
   input.setAttribute('aria-label', label('Сообщение','Message'));
-  formula.setAttribute('aria-label', label('Формула броска','Dice formula'));
-  formula.maxLength = chatDiceMaxFormulaLength;
-  formula.placeholder = '2d6+3';
-  const diceHelp = label('2d20kh1 — большее · 2d20kl1 — меньшее', '2d20kh1 keeps highest · 2d20kl1 keeps lowest');
-  formula.title = diceHelp;
-  get('[data-dice-help]').textContent = diceHelp;
-  visibility.setAttribute('aria-label', label('Кто видит бросок','Who sees the roll'));
-  visibility.add(new Option(label('Всем','Everyone'), 'public'));
-  visibility.add(new Option(label('Только мне','Only me'), 'self'));
-  visibility.add(new Option(label('Только мастеру','GM only'), 'gm'));
+  input.placeholder = label('Сообщение или бросок', 'Message or roll');
+  function setupVisibility(select: HTMLSelectElement) {
+    select.setAttribute('aria-label', label('Кто видит бросок','Who sees the roll'));
+    select.add(new Option(label('Всем','Everyone'), 'public'));
+    if (!master) select.add(new Option(label('Только мне','Only me'), 'self'));
+    select.add(new Option(master ? label('Только мне','Only me') : label('Мастеру и мне','GM and me'), 'gm'));
+  }
+  setupVisibility(visibility);
   name.setAttribute('aria-label',label('Имя игрока','Player name'));
   color.setAttribute('aria-label',label('Цвет игрока','Player color'));
   const colorNames = [['Голубой','Blue'],['Золотой','Gold'],['Зелёный','Green'],['Розовый','Pink'],['Сиреневый','Purple'],['Коралловый','Coral']];
   colors.forEach((value,i) => color.add(new Option(label(colorNames[i][0],colorNames[i][1]),value)));
-  get('[data-roll] button').textContent = label('Бросить','Roll');
   profileButton.textContent = label('Сохранить имя и цвет','Save name and color');
   const abort = new AbortController();
   let active = true;
@@ -161,6 +157,33 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let key = '';
   let client = '';
   let signedProfile: ChatProfile | undefined;
+  const panelRoot = host.closest('[data-vtt-panel-root]');
+  const diceHost = panelRoot?.querySelector<HTMLElement>('[data-vtt-dice-host]');
+  const diceToggle = panelRoot?.querySelector<HTMLButtonElement>('[data-vtt-dice-toggle]');
+  const diceVisibility = document.createElement('select');
+  diceVisibility.name = 'visibility';
+  setupVisibility(diceVisibility);
+  const diceResult = document.createElement('output');
+  diceResult.dataset.vttDiceResult = '';
+  const diceTray = diceHost && createVttDiceTray({language, onRoll: value => submitDice(value, undefined, true)});
+  if (diceTray) {
+    diceTray.querySelector('[data-vtt-dice-controls]')?.append(diceVisibility);
+    diceHost?.append(diceTray, diceResult);
+  }
+  const setDiceOpen = (open: boolean) => {
+    if (!diceHost || !diceToggle) return;
+    diceHost.hidden = !open;
+    diceToggle.setAttribute('aria-expanded', String(open));
+  };
+  const toggleDice = () => setDiceOpen(Boolean(diceHost?.hidden));
+  diceToggle?.addEventListener('click', toggleDice);
+  diceHost?.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    setDiceOpen(false);
+    diceToggle?.focus();
+  }, {signal:abort.signal});
+
   const url = new URL('/state?view=chat', origin);
   const request = (target: URL, payload?: object) => roomRequest(target, {
     headers:{...headers, 'x-vtt-chat-client':client, ...(payload && {'content-type':'application/json'})},
@@ -207,8 +230,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   function statusUpdate() {
     const selfReady = visibility.value === 'self' && Boolean(key);
     const messageIsRoll = looksLikeDice(input.value);
-    for (const button of roll.querySelectorAll<HTMLButtonElement>('button')) button.disabled = busy || (!connected && !selfReady);
-    sendButton.disabled = busy || (!connected && !(selfReady && messageIsRoll));
+    const inlineRoll = selfReady && parseInlineChatDice(input.value).length > 0;
+    diceTray?.setRollAvailable(!busy && (connected || selfReady));
+    sendButton.disabled = busy || (!connected && !(selfReady && (messageIsRoll || inlineRoll)));
     sendButton.textContent = messageIsRoll ? label('Бросить','Roll') : label('Отправить','Send');
     profileButton.disabled = busy || !connected;
     status.textContent = [busy ? label('Отправка…','Sending…') : notice || (!connected ? label('Чат недоступен','Chat unavailable') : ''),
@@ -226,13 +250,18 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   function faceText(value: number, sides?: DiceSides) {
     return sides === 'F' ? ['−','0','+'][value+1] : String(value);
   }
-  function rollText(event: ChatEvent) {
-    const audience = event.visibility === 'gm' ? label(' · Только мастеру',' · GM only') :
-      event.visibility === 'self' ? label(' · Только мне',' · Only me') : '';
+  function audienceText(event: ChatEvent) {
+    if (event.visibility === 'self' || event.visibility === 'gm' && master && event.role === 'master') {
+      return label('Только мне','Only me');
+    }
+    if (event.visibility === 'gm') return master ? label('Игроку и мастеру','Player and GM') : label('Мастеру и мне','GM and me');
+    return '';
+  }
+  function rollText(event: Pick<ChatEvent, 'formula'|'groups'|'faces'|'sides'|'count'|'modifier'|'total'>) {
     if (!event.groups) {
       const faces = event.faces?.map(value => faceText(value, event.sides)).join(', ');
       const mod = event.modifier ? (event.modifier > 0 ? '+' : '') + event.modifier : '';
-      return `${event.count}d${event.sides}${mod}: ${faces} = ${event.total}${audience}`;
+      return `${event.count}d${event.sides}${mod}: ${faces} = ${event.total}`;
     }
     const groups = event.groups.map(({sign, sides, faces, kept}, groupIndex) => {
       const values = faces.map((value, index) => {
@@ -241,7 +270,21 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }).join(', ');
       return (sign < 0 ? (groupIndex ? ' − ' : '−') : groupIndex ? ' + ' : '') + values;
     }).join('');
-    return `${event.formula}: ${groups} = ${event.total}${audience}`;
+    return `${event.formula}: ${groups} = ${event.total}`;
+  }
+  function appendMessage(row: HTMLLIElement, event: ChatEvent) {
+    const text = event.text ?? '';
+    let start = 0;
+    for (const roll of event.rolls ?? []) {
+      if (!Number.isInteger(roll.start) || !Number.isInteger(roll.end) || roll.start < start || roll.end <= roll.start || roll.end > text.length) continue;
+      const badge = document.createElement('span');
+      badge.dataset.vttInlineRoll = '';
+      badge.textContent = `${text.slice(roll.start, roll.end).trim()} = ${roll.total}`;
+      badge.title = rollText(roll);
+      row.append(text.slice(start, roll.start), badge);
+      start = roll.end;
+    }
+    row.append(text.slice(start));
   }
   function render() {
     const rows = cache.events.map(event => {
@@ -249,9 +292,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const author = document.createElement('strong');
       author.textContent = actor(event.author,event.role);
       if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
-      const details = event.kind === 'roll' ? rollText(event)
-        : event.kind === 'movement' ? event.steps?.map(stepText).join(' / ') ?? '' : event.text ?? '';
-      row.append(author, ': ' + details);
+      row.append(author, ': ');
+      if (event.kind === 'roll') row.append(rollText(event));
+      else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
+      else appendMessage(row, event);
+      const audience = audienceText(event);
+      if (audience) row.append(' · ' + audience);
       return row;
     });
     log.replaceChildren(...rows);
@@ -296,14 +342,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     statusUpdate();
     timer = setTimeout(poll, 800);
   }
-  async function send(payload: object, accepted?: () => void) {
+  async function send(payload: object, accepted?: (response: Response) => void | Promise<void>) {
     if (!connected || busy) return;
     busy = true;
     notice = '';
     statusUpdate();
     try {
       const response = await request(url,payload);
-      if (response.ok) accepted?.();
+      if (response.ok) await accepted?.(response);
       else notice = response.status === 400 ? label('Проверьте введённое значение','Check the entered value')
         : label('Действие не подтверждено','Action not confirmed');
     } catch {
@@ -319,7 +365,15 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     try { localStorage.setItem(draftKey(), draftRecord); } catch { storageFailed = true; }
   }
 
-  function submitDice(value: string, accepted?: () => void) {
+  function saveLocalRoll(payload: Pick<ChatEvent,'kind'|'text'|'rolls'|'formula'|'groups'|'total'>) {
+    cache.events.push({...payload, visibility:'self', role:master ? 'master' : 'player',
+      author:signedProfile, at:Date.now(), sequence:0, localId:crypto.randomUUID()});
+    save();
+    render();
+    notice = '';
+  }
+
+  async function submitDice(value: string, accepted?: () => void, fromTray = false) {
     const dice = parseChatDice(value);
     if (!dice) {
       notice = label('Проверьте формулу броска','Check the dice formula');
@@ -329,24 +383,27 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const audience = visibility.value;
     if (audience === 'self') {
       if (!key || busy) return;
-      cache.events.push({...rollChatDice(dice), kind:'roll', visibility:'self', role:master ? 'master' : 'player',
-        author:signedProfile, at:Date.now(), sequence:0, localId:crypto.randomUUID()});
-      save();
-      render();
-      notice = '';
+      const result = rollChatDice(dice);
+      saveLocalRoll({...result, kind:'roll'});
+      if (fromTray) diceResult.textContent = rollText(result);
       accepted?.();
       statusUpdate();
       return;
     }
-    // Older hosts reject an unknown action instead of exposing a private roll.
-    void send({kind:audience === 'gm' ? 'gm-roll' : 'roll', formula:dice.formula}, () => {
-      if (audience === 'gm' && !master) notice = label('Бросок отправлен мастеру','Roll sent to the GM');
+    if (fromTray) diceResult.textContent = '';
+    await send({kind:audience === 'gm' ? 'gm-roll' : 'roll', formula:dice.formula}, async response => {
+      if (fromTray) {
+        const reply: {roll?:DiceRoll} = await response.json();
+        diceResult.textContent = reply.roll ? rollText(reply.roll) : label('Результат в чате', 'Result in chat');
+      }
       accepted?.();
     });
+    if (fromTray && notice) diceResult.textContent = notice;
   }
 
   input.addEventListener('input', () => { saveDraft(); statusUpdate(); });
-  visibility.addEventListener('change', statusUpdate);
+  visibility.addEventListener('change', () => { diceVisibility.value = visibility.value; statusUpdate(); });
+  diceVisibility.addEventListener('change', () => { visibility.value = diceVisibility.value; statusUpdate(); });
   submit(message, () => {
     const text = input.value;
     const submittedDraft = draftRecord;
@@ -358,16 +415,29 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         }
       } catch { storageFailed = true; }
     };
-    if (looksLikeDice(text)) submitDice(text, clearDraft);
-    else void send({kind:'message', text}, clearDraft);
+    if (parseChatDice(text) || looksLikeDice(text)) {
+      void submitDice(text, clearDraft);
+      return;
+    }
+    if (visibility.value !== 'public' && hasInvalidInlineChatDice(text)) {
+      notice = label('Проверьте формулу броска','Check the dice formula');
+      statusUpdate();
+      return;
+    }
+    const inline = parseInlineChatDice(text);
+    if (inline.length && visibility.value === 'self') {
+      if (!key || busy) return;
+      const rolls = inline.map(({start, end, dice}) => ({start, end, ...rollChatDice(dice)}));
+      saveLocalRoll({kind:'message', text, rolls});
+      clearDraft();
+      statusUpdate();
+      return;
+    }
+    // Older hosts reject the private action instead of exposing its text.
+    const kind = inline.length && visibility.value === 'gm' ? 'gm-message' : 'message';
+    void send({kind, text}, clearDraft);
   });
-  submit(roll,()=>submitDice(formula.value));
   submit(profile,()=>void send({kind:'profile',name:name.value,color:color.value}));
-  for (const value of ['1d6','1d20','4dF']) {
-    const button = document.createElement('button'); button.type = 'button'; button.textContent = value.replace(/^1/,'');
-    button.onclick = () => submitDice(value);
-    get('[data-quick]').append(button);
-  }
   statusUpdate();
   void identity.then(({key: identityKey, client: identityClient})=>{
     if (!active) return;
@@ -399,6 +469,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     active = false;
     abort.abort();
     clearTimeout(timer);
+    diceToggle?.removeEventListener('click', toggleDice);
+    setDiceOpen(false);
+    diceTray?.remove();
+    diceResult.remove();
     panel.remove();
   };
 }

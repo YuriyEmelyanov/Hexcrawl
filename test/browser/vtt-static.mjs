@@ -45,6 +45,11 @@ async function checkTabs(page) {
   await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
+  const collapse = page.locator('.vtt-panel-header .side-panel-toggle');
+  const [tabsBounds, collapseBounds] = await Promise.all([nav.boundingBox(), collapse.boundingBox()]);
+  assert.ok(tabsBounds && collapseBounds &&
+    Math.abs(tabsBounds.y + tabsBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2) <= 1,
+  'the VTT tabs align with the panel toggle');
   await tab(page, 'hexcrawl').press('ArrowRight');
   assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
@@ -79,8 +84,7 @@ async function sendChat(page, text) {
 
 async function rollDice(page, formula, visibility = 'public') {
   await chat(page).locator('select[name=visibility]').selectOption(visibility);
-  await chat(page).locator('[data-roll] input[name=formula]').fill(formula);
-  await chat(page).locator('[data-roll] button[type=submit], [data-roll] button:not([type])').click();
+  await submitMessage(page, formula);
 }
 
 async function saveChatProfile(page) {
@@ -105,6 +109,9 @@ async function exerciseChat(master, guest, other) {
   const participants = [master, guest, other];
   await Promise.all(participants.map(page => setChatOpen(page, true)));
   assert.equal(await chat(master).getByRole('button', {name:/Очистить|Clear/}).count(), 0);
+  assert.equal(await chat(master).locator('input[name=formula]').count(), 0);
+  assert.equal(await chat(master).locator('select[name=visibility] option').count(), 2);
+  assert.equal(await chat(guest).locator('select[name=visibility] option').count(), 3);
   const backgroundMessage = 'Другие вкладки не прерывают чат';
   await setChatOpen(other, false);
   await sendChat(guest, backgroundMessage);
@@ -136,6 +143,19 @@ async function exerciseChat(master, guest, other) {
     await row.waitFor();
     assert.match(await row.textContent(), /1d6:\s*([1-6])\s*=\s*\1\b/u);
   }
+  await submitMessage(guest, 'Вот у вас 1d17 топоров и 2d6+1 монет.');
+  const inlineResults = [];
+  for (const page of participants) {
+    const row = chatRow(page, 'Вот у вас');
+    await row.waitFor();
+    const results = await row.locator('[data-vtt-inline-roll]').allTextContents();
+    assert.equal(results.length, 2);
+    assert.match(results[0], /^1d17 = (?:[1-9]|1[0-7])$/);
+    assert.match(await row.textContent(), /Вот у вас 1d17 = \d+ топоров и 2d6\+1 = \d+ монет\./);
+    inlineResults.push(results);
+  }
+  assert.deepEqual(inlineResults[0], inlineResults[1]);
+  assert.deepEqual(inlineResults[2], inlineResults[1]);
   await rollDice(guest, '2d20kh1+3', 'public');
   await rollDice(guest, '2d20kl1-2', 'public');
   for (const page of participants) {
@@ -150,18 +170,57 @@ async function exerciseChat(master, guest, other) {
   await rollDice(guest, '3d4+1', 'self');
   await chatRow(guest, /3d4\+1:.*Только мне/u).waitFor();
   await rollDice(guest, '2d8+1', 'gm');
-  await chatRow(master, /2d8\+1:.*(Только мастеру|GM only)/u).waitFor();
-  await chat(guest).getByText('Бросок отправлен мастеру', {exact:true}).waitFor();
+  const gmRoll = [master, guest].map(page => chatRow(page, /2d8\+1:/u));
+  await Promise.all(gmRoll.map(row => row.waitFor()));
+  const gmResults = await Promise.all(gmRoll.map(row => row.textContent()));
+  assert.equal(gmResults[0].match(/2d8\+1:.*?(?= · )/u)[0], gmResults[1].match(/2d8\+1:.*?(?= · )/u)[0]);
+  await submitMessage(guest, 'Для мастера 1d13 монет.');
+  await chatRow(master, 'Для мастера').locator('[data-vtt-inline-roll]').waitFor();
+  assert.equal(await chatRow(other, 'Для мастера').count(), 0);
+  await submitMessage(guest, 'Секретная проверка 100d6');
+  await chat(guest).getByText('Проверьте формулу броска', {exact:true}).waitFor();
+  await rollDice(master, '1d9', 'gm');
+  await chatRow(master, /1d9:/u).waitFor();
   const publicAfterPrivate = 'После скрытых бросков чат обновляется';
   await sendChat(guest, publicAfterPrivate);
   await Promise.all(participants.map(page => chatRow(page, publicAfterPrivate).waitFor()));
-  assert.equal(await chatRow(guest, /2d8\+1:/u).count(), 0);
+  assert.equal(await chatRow(guest, /2d8\+1:/u).count(), 1);
+  assert.equal(await chatRow(guest, /1d9:/u).count(), 0);
   assert.equal(await chatRow(master, /3d4\+1:/u).count(), 0);
   assert.equal(await chatRow(other, /3d4\+1:|2d8\+1:/u).count(), 0);
+  assert.equal(await chatRow(other, 'Секретная проверка').count(), 0);
   for (const page of [guest, other]) {
     assert.doesNotMatch(await chat(page).locator('p[role=status]').textContent(), /Часть событий пропущена/);
   }
   await Promise.all(participants.map(page => setChatOpen(page, false)));
+
+  const diceToggle = other.locator('[data-vtt-dice-toggle]');
+  await diceToggle.click();
+  const tray = other.locator('[data-vtt-dice-host]');
+  await tray.waitFor();
+  assert.equal(await tab(other, 'hexcrawl').getAttribute('aria-selected'), 'true');
+  assert.equal(await tray.locator('[data-die]').count(), 7);
+  const d20 = tray.locator('[data-die="20"]');
+  for (let count = 0; count < 3; count++) await d20.click();
+  await tray.getByRole('button', {name:'Убрать d20'}).click();
+  await tray.getByRole('button', {name:'Увеличить модификатор'}).click();
+  const subtract = tray.getByRole('button', {name:'Уменьшить модификатор'});
+  await subtract.click();
+  await subtract.click();
+  const keep = tray.getByRole('combobox', {name:'Какие кубики учитывать'});
+  await keep.selectOption('kh');
+  assert.equal(await tray.locator('output[aria-label="Формула броска"]').textContent(), '2d20kh1-1');
+  await keep.selectOption('kl');
+  await tray.locator('[data-vtt-dice-submit]').click();
+  const trayResult = tray.locator('[data-vtt-dice-result]').filter({hasText:/2d20kl1-1:/u});
+  await trayResult.waitFor();
+  const result = (await trayResult.textContent()).match(/:\s*\(?(\d+)\)?,\s*\(?(\d+)\)?\s*=\s*(\d+)/u);
+  assert.ok(result);
+  assert.equal(Number(result[3]), Math.min(Number(result[1]), Number(result[2])) - 1);
+  await diceToggle.click();
+  await tray.waitFor({state:'hidden'});
+  await setChatOpen(master, true);
+  await chatRow(master, /2d20kl1-1:/u).waitFor();
 
   const files = master.locator('[data-vtt-section=files]');
   await assertChatExcludedFromExport(master, files,
@@ -310,6 +369,7 @@ try {
   await setChatOpen(guest, true);
   await chatRow(guest, firstChatMessage).waitFor();
   await chatRow(guest, missedChatMessage).waitFor();
+  assert.equal(await chatRow(guest, /2d8\+1:/u).count(), 1);
   assert.equal(await chat(guest).locator('[data-profile] input[name=name]').inputValue(), playerChatName);
 
   const thirdContext = await newContext();
@@ -325,7 +385,7 @@ try {
     await chatRow(third, text).waitFor();
     assert.equal(await chatRow(third, text).count(), 1);
   }
-  assert.equal(await chatRow(third, /3d4\+1:|2d8\+1:/u).count(), 0, 'history respects roll visibility');
+  assert.equal(await chatRow(third, /3d4\+1:|2d8\+1:|1d9:|Для мастера/u).count(), 0, 'history respects roll visibility');
   await Promise.all([master, guest, third].map(page => setChatOpen(page, false)));
   const creatorName = await exerciseSharedHero(master, [guest, other, third]);
   await thirdContext.close();

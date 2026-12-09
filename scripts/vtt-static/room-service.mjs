@@ -273,8 +273,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const accepted = action.kind === 'profile'
       ? role === 'player' && chat.profile(roomKey, role, client, action)
       : chat.accept(roomKey, role, action, profile, client);
-    if (accepted) shareChatSnapshot(roomKey);
-    return accepted ? answer(200, {ok:true}) : answer(400, {error:'Invalid chat action'});
+    if (!accepted) return answer(400, {error:'Invalid chat action'});
+    shareChatSnapshot(roomKey);
+    const roll = accepted.kind === 'roll' && {formula:accepted.formula, groups:accepted.groups, total:accepted.total};
+    return answer(200, {ok:true, ...(roll && {roll})});
   }
 
   function recordProposal(roomKey, next, action, master) {

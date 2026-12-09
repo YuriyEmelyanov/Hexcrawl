@@ -156,6 +156,33 @@ test('local VTT records confirmed travel once, projects visible geography, and c
   assert.deepEqual((await chat(master, masterStart.cursor)).events, []);
 });
 
+test('local VTT returns a tray roll result to its requester and keeps its private feed restricted', async () => {
+  const request = service(memoryRoomStore());
+  const {key} = await openRoom(request);
+  const master = {key, chatClient:crypto.randomUUID()};
+  const invite = (await (await request('/state', master)).json()).playerPath;
+  const sender = {invite, chatClient:crypto.randomUUID()};
+  const other = {invite, chatClient:crypto.randomUUID()};
+  const chatPath = '/state?view=chat';
+  const action = {kind:'gm-roll', formula:'1d17', requestId:crypto.randomUUID()};
+  const send = async () => (await request(chatPath, {...sender, method:'POST', body:action})).json();
+  const result = await send();
+  assert.equal(result.ok, true);
+  assert.equal(result.roll.formula, '1d17');
+  assert.ok(result.roll.total >= 1 && result.roll.total <= 17);
+  assert.deepEqual(await send(), result);
+
+  const feed = async side => (await request(chatPath, side)).json();
+  for (const recipient of [master, sender]) {
+    const {events} = await feed(recipient);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].total, result.roll.total);
+  }
+  assert.deepEqual((await feed(other)).events, []);
+  assert.deepEqual(await (await request(chatPath, {...sender, method:'POST',
+    body:{kind:'message', text:'Обычное сообщение', requestId:crypto.randomUUID()}})).json(), {ok:true});
+});
+
 test('shared-link players create and share one private sheet with recoverable access', async () => {
   const store = memoryRoomStore();
   const request = service(store);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chatColors, chatRetentionMs, createChatRelay} from '../scripts/vtt-static/chat-relay.mjs';
-import {parseChatDice, rollChatDice} from '../src/vttDice.ts';
+import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice} from '../src/vttDice.ts';
 
 const room = 'first-room';
 const master = crypto.randomUUID();
@@ -37,17 +37,47 @@ test('dice expressions apply keep decisions per group before signed modifiers', 
   ]});
   assert.deepEqual(draws, []);
   assert.equal(parseChatDice(' 20d100-99 ').modifier, -99);
-  for (const invalid of ['0d20', '21d6', '11d6+10d4', '1d2', '1d6+100', '2d6kh3', '2d6kl0', '1d6++3', '1d6 * 3']) {
+  assert.equal(parseChatDice('1d17').groups[0].sides, 17);
+  assert.equal(rollChatDice(parseChatDice('d999'), sides => sides - 1).total, 999);
+  for (const invalid of ['0d20', '21d6', '11d6+10d4', '1d1', '1d1000', '1d6+100', '2d6kh3', '2d6kl0', '1d6++3', '1d6 * 3']) {
     assert.equal(parseChatDice(invalid), null);
   }
 });
 
-test('private GM rolls cannot advance a player cursor or remove public history', () => {
+test('inline rolls preserve surrounding text and skip whole invalid candidates', () => {
+  const text = '🪓 Вот у вас 1d17 топоров, и ещё 2d20kl1 + 3 монет.';
+  const terms = parseInlineChatDice(text);
+  assert.deepEqual(terms.map(({start, end, dice}) => [text.slice(start, end), dice.formula]),
+    [['1d17', '1d17'], ['2d20kl1 + 3', '2d20kl1+3']]);
+  assert.deepEqual(parseInlineChatDice('xyz1d6 1d6кот a_1d6 100d6 1d1000 2d6kh3 1d6+100 1d6++d8 1d6*3 1d6+2.5'), []);
+  const fractional = 'Некорректно: 1.5d6, 1,5d8 и 1d6+2.5d6';
+  assert.deepEqual(parseInlineChatDice(fractional), []);
+  assert.equal(hasInvalidInlineChatDice(fractional), true);
+  assert.equal(hasInvalidInlineChatDice('1,5d8'), true);
+  assert.equal(parseInlineChatDice('Снаряжение: d6 + d8.')[0].dice.formula, '1d6+1d8');
+  assert.deepEqual(parseInlineChatDice('1d6+2,1d17').map(({dice}) => dice.formula), ['1d6+2', '1d17']);
+  assert.equal(hasInvalidInlineChatDice('1d6+2,1d17'), false);
+
+  const relay = createChatRelay({periodic:false, random: () => 0});
+  const author = relay.profile(room, 'player', firstGuest);
+  relay.profile(room, 'player', secondGuest);
+  const input = {...message(`  ${text}  `), rolls:[{start:0,end:1,total:999}]};
+  const accepted = relay.accept(room, 'player', input, author, firstGuest);
+  assert.equal(accepted.text, text);
+  assert.deepEqual(accepted.rolls.map(({formula, total}) => [formula, total]), [['1d17', 1], ['2d20kl1+3', 4]]);
+  assert.equal(relay.accept(room, 'player', input, author, firstGuest), accepted);
+  assert.deepEqual(relay.view(room, undefined, 'player', firstGuest).events, [accepted]);
+  assert.deepEqual(relay.view(room, undefined, 'player', secondGuest).events, [accepted]);
+});
+
+test('GM rolls replay for their author and cannot advance another player cursor or remove its public history', () => {
   const relay = createChatRelay({periodic: false, random: () => 0});
   const author = relay.profile(room, 'player', firstGuest);
   relay.profile(room, 'player', secondGuest);
-  const before = relay.view(room, undefined, 'player', firstGuest).cursor;
+  const before = relay.view(room, undefined, 'player', secondGuest).cursor;
   relay.accept(room, 'master', message('Before private rolls'), {role: 'master'}, master);
+  const senderCursor = relay.view(room, undefined, 'player', firstGuest).cursor;
+  const otherCursor = relay.view(room, undefined, 'player', secondGuest).cursor;
   for (let i = 0; i < 100; i++) {
     const roll = {kind: 'gm-roll', formula: '2d20kh1+3', requestId: crypto.randomUUID()};
     assert.equal(relay.accept(room, 'player', roll, author, firstGuest).total, 4);
@@ -55,14 +85,48 @@ test('private GM rolls cannot advance a player cursor or remove public history',
   assert.equal(relay.view(room).events.length, 100);
   assert.ok(relay.view(room).events.every(event => event.visibility === 'gm' && event.author.number === author.number));
   assert.equal(relay.accept(room, 'player', {kind: 'roll', visibility: 'self', formula: 'd6', requestId: crypto.randomUUID()}, author, firstGuest), null);
+  const sender = relay.view(room, senderCursor, 'player', firstGuest);
+  assert.equal(sender.gap, false);
+  assert.deepEqual(sender.events.map(({sequence, total}) => [sequence, total]),
+    Array.from({length: 100}, (_, index) => [index + 2, 4]));
+  assert.equal(relay.view(room, otherCursor, 'player', secondGuest).cursor, otherCursor);
   relay.accept(room, 'player', {kind: 'roll', formula: '1d6', requestId: crypto.randomUUID()}, author, firstGuest);
-  for (const guest of [firstGuest, secondGuest]) {
-    const view = relay.view(room, before, 'player', guest);
-    assert.equal(view.gap, false);
-    assert.deepEqual(view.events.map(event => [event.sequence, event.visibility, event.text ?? event.formula]),
-      [[1, undefined, 'Before private rolls'], [2, 'public', '1d6']]);
-    assert.deepEqual(relay.view(room, view.cursor, 'player', guest).events, []);
-  }
+  const other = relay.view(room, before, 'player', secondGuest);
+  assert.equal(other.gap, false);
+  assert.deepEqual(other.events.map(event => [event.sequence, event.visibility, event.text ?? event.formula]),
+    [[1, undefined, 'Before private rolls'], [2, 'public', '1d6']]);
+  assert.deepEqual(relay.view(room, other.cursor, 'player', secondGuest).events, []);
+  assert.deepEqual(relay.view(room, sender.cursor, 'player', firstGuest).events.map(event => [event.sequence, event.visibility, event.formula]),
+    [[102, 'public', '1d6']]);
+});
+
+test('private inline messages replay only to the same player and master after a host handover', () => {
+  let time = 0;
+  const options = {now: () => time, periodic:false, random: () => 0};
+  const relay = createChatRelay(options);
+  const successor = createChatRelay(options);
+  const author = relay.profile(room, 'player', firstGuest);
+  relay.profile(room, 'player', secondGuest);
+  const senderBefore = relay.view(room, undefined, 'player', firstGuest).cursor;
+  const otherBefore = relay.view(room, undefined, 'player', secondGuest).cursor;
+  const privateMessage = {...message('Скрытый урон 1d17 топорами'), kind:'gm-message'};
+  const accepted = relay.accept(room, 'player', privateMessage, author, firstGuest);
+  assert.equal(accepted.visibility, 'gm');
+  assert.equal(accepted.rolls[0].total, 1);
+  assert.equal(relay.accept(room, 'player', {...message('Plain text'), kind:'gm-message'}, author, firstGuest), null);
+  assert.equal(relay.accept(room, 'player', {...message('Roll 1d17'), visibility:'gm'}, author, firstGuest), null);
+
+  const gmOnly = {...message('Скрытый бросок 2d4'), kind:'gm-message'};
+  relay.accept(room, 'master', gmOnly, {role:'master'}, master);
+  successor.restore(room, relay.snapshot(room));
+  assert.deepEqual(successor.view(room).events.map(({text}) => text), [privateMessage.text, gmOnly.text]);
+  assert.deepEqual(successor.view(room, senderBefore, 'player', firstGuest).events, [accepted]);
+  assert.deepEqual(successor.view(room, otherBefore, 'player', secondGuest), {cursor:otherBefore, events:[], gap:false});
+  assert.equal(successor.accept(room, 'player', privateMessage, author, firstGuest).sequence, accepted.sequence);
+  assert.equal(successor.view(room, senderBefore, 'player', firstGuest).events.length, 1);
+  time = chatRetentionMs;
+  assert.deepEqual(successor.view(room, senderBefore, 'player', firstGuest).events, []);
+  assert.deepEqual(successor.view(room).events, []);
 });
 
 test('new guests get the current session history with guest-visible movement geography', () => {

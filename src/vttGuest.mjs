@@ -18,10 +18,68 @@ import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts
 import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
-import {navigateVttTabs, VTT_TAB_LABELS, VTT_TABS} from './vttTabs.ts';
+import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS} from './vttTabs.ts';
+
+function makePanelIcon(pathData) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(namespace, 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.setAttribute('focusable', 'false');
+  const path = document.createElementNS(namespace, 'path');
+  path.setAttribute('d', pathData);
+  icon.append(path);
+  return icon;
+}
 
 function createPlayerTabs() {
-  const controls = document.querySelector('.vtt-game-controls');
+  const room = document.querySelector('.vtt-room-card');
+  const sidebar = room.querySelector('.side-panel');
+  const controls = sidebar.querySelector('.vtt-game-controls');
+  sidebar.id = 'vtt-side-panel';
+  room.classList.add('vtt-has-panel-header');
+  room.dataset.vttPanelRoot = '';
+
+  const header = document.createElement('div');
+  header.className = 'vtt-panel-header';
+  const collapse = document.createElement('button');
+  collapse.type = 'button';
+  collapse.className = 'side-panel-toggle';
+  collapse.setAttribute('aria-controls', sidebar.id);
+  const desktopArrow = document.createElement('span');
+  desktopArrow.className = 'side-panel-toggle__desktop';
+  desktopArrow.setAttribute('aria-hidden', 'true');
+  const mobileArrow = document.createElement('span');
+  mobileArrow.className = 'side-panel-toggle__mobile';
+  mobileArrow.setAttribute('aria-hidden', 'true');
+  collapse.append(desktopArrow, mobileArrow);
+  function setCollapsed(value) {
+    room.classList.toggle('is-panel-collapsed', value);
+    collapse.setAttribute('aria-expanded', String(!value));
+    const label = value ? 'Развернуть панель' : 'Свернуть панель';
+    collapse.setAttribute('aria-label', label);
+    collapse.title = label;
+    desktopArrow.textContent = value ? '›' : '‹';
+    mobileArrow.textContent = value ? '⌃' : '⌄';
+  }
+  collapse.addEventListener('click', () => setCollapsed(!room.classList.contains('is-panel-collapsed')));
+  setCollapsed(false);
+
+  const diceToggle = document.createElement('button');
+  diceToggle.type = 'button';
+  diceToggle.dataset.vttDiceToggle = '';
+  diceToggle.setAttribute('aria-label', 'Кубики');
+  diceToggle.setAttribute('aria-expanded', 'false');
+  diceToggle.title = 'Кубики';
+  diceToggle.append(makePanelIcon(VTT_DICE_ICON_PATH));
+  diceToggle.addEventListener('click', () => setCollapsed(false));
+  const diceHost = document.createElement('div');
+  diceHost.id = 'vtt-dice-panel';
+  diceHost.dataset.vttDiceHost = '';
+  diceHost.hidden = true;
+  diceToggle.setAttribute('aria-controls', diceHost.id);
+  controls.before(diceHost);
+
   const list = document.createElement('div');
   list.setAttribute('role', 'tablist');
   list.setAttribute('aria-label', 'Панель игры');
@@ -34,14 +92,17 @@ function createPlayerTabs() {
     characters: [heroes],
     settings: [controls.querySelector('#player-archive-actions')],
   };
-  controls.append(list);
+  header.append(collapse, list, diceToggle);
+  room.prepend(header);
   const tabs = VTT_TABS.map(key => {
     const tab = document.createElement('button');
     const panel = document.createElement('div');
     tab.type = 'button';
     tab.id = 'vtt-tab-' + key;
     tab.dataset.vttTab = key;
-    tab.textContent = VTT_TAB_LABELS.ru[key];
+    tab.setAttribute('aria-label', VTT_TAB_LABELS.ru[key]);
+    tab.title = VTT_TAB_LABELS.ru[key];
+    tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
     tab.setAttribute('role', 'tab');
     panel.id = 'vtt-panel-' + key;
     panel.className = 'vtt-tab-panel';
@@ -51,7 +112,10 @@ function createPlayerTabs() {
     panel.append(...contents[key]);
     list.append(tab);
     controls.append(panel);
-    tab.addEventListener('click', () => select(key));
+    tab.addEventListener('click', () => {
+      select(key);
+      setCollapsed(false);
+    });
     return {key, tab, panel};
   });
   function select(key) {
