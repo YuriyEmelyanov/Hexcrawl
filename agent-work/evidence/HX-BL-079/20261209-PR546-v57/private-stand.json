@@ -139,7 +139,62 @@
           "status": "completed",
           "conclusion": "skipped"
         }
+      ],
+      "latest_jobs": [
+        {
+          "name": "world-random",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": []
+        },
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Verify static VTT with two players",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Run npm run check",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
       ]
+    },
+    "local_npm_check": {
+      "status": "passed",
+      "node_version": "24.22.3",
+      "tests_passed": 583,
+      "tests_failed": 0,
+      "build": "passed",
+      "deployed_entrypoints_and_chat_bundle_match": true
     }
   }
 }
