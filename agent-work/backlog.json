@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-09T08:32:16Z",
+  "updated_at": "2026-12-09T08:36:55Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -7424,18 +7424,18 @@
         "Краткий обрыв восстанавливает пропущенные события без повторов в пределах окна D1. Проверить выдачу после истечения окна и измерить физическую очистку."
       ],
       "approved_at": "2026-12-03T06:03:06.962Z",
-      "updated_at": "2026-12-09T08:32:16Z",
+      "updated_at": "2026-12-09T08:36:55Z",
       "start_authorized": true,
       "implementation_authorized": true,
       "release_authorized": false,
       "publication_authorized": false,
       "ready_for_development": false,
-      "next_role": "reviewer",
-      "next_step": "Отдельный проверяющий сверяет точный SHA bd37ceaf9cedd654bc64271453302a38d32e375a, совпадение исходников приложения с проверенным 19f867d и полный браузерный CI. При положительном заключении AC05 остаётся в ожидании CHAT-RTC-Q01.",
-      "next_handoff_ref": "agent-work/handoffs/20261209T081404Z-programmer-HX-BL-079-reviewer.json",
+      "next_role": "business_analyst",
+      "next_step": "После ответа владельца на CHAT-RTC-Q01 зафиксировать границу сеанса в F1.3 и передать AC05 на проверку. Затем подтвердить точную сборку на приватном стенде.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T083346Z-reviewer-HX-BL-079-business_analyst.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-079-chat-clear-and-retention-D2.md",
       "interview_ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-001.json",
-      "last_result_ref": "agent-work/results/20261209T081404Z-programmer-HX-BL-079.json",
+      "last_result_ref": "agent-work/results/20261209T083346Z-reviewer-HX-BL-079.json",
       "reserve_draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
       "reserve_result_ref": "agent-work/results/20261203T175533Z-analyst-reserve-HX079-room-isolation.json",
       "scope_decision_refs": [
@@ -7447,7 +7447,11 @@
       "draft_spec_version": "D2",
       "final_spec_ref": "agent-work/specs/HX-BL-079-chat-last-participant-F1.2.md",
       "final_spec_version": "F1.2",
-      "execution_blocker": null,
+      "execution_blocker": {
+        "question_id": "CHAT-RTC-Q01",
+        "missing": "owner_answer",
+        "ref": "agent-work/interviews/HX-BL-079/VTT-CHAT-DICE/round-003.json"
+      },
       "latest_analyst_reserve": {
         "status": "reserve_draft_updated",
         "updated_at": "2026-12-05T11:31:27Z",
@@ -7457,36 +7461,38 @@
         "next_step": "При штатном анализе HX-BL-079 перенести CHAT-AC06H–I и CHAT-AC03G в приёмку. Запустить после подтверждения временного транспорта и приватной среды."
       },
       "reserve_last_result_ref": "agent-work/results/20261205T132722Z-business_analyst-HX-BL-079.json",
-      "latest_result_ref": "agent-work/results/20261209T081404Z-programmer-HX-BL-079.json",
+      "latest_result_ref": "agent-work/results/20261209T083346Z-reviewer-HX-BL-079.json",
       "reserve_updated_at": "2026-12-05T13:28:56Z",
-      "execution_state": "exact_green_ci_review_ready",
+      "execution_state": "scoped_accepted_waiting_owner_session_boundary",
       "pr": 540,
       "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
       "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
       "head_tree_sha": "b53453c96e49ffcb3c0b4d5a8fb7c613d29887e0",
-      "review_status": "pending_exact_new_sha",
+      "review_status": "independent_scoped_acceptance_passed",
       "review_findings": [
         {
           "id": "HX079-RTC-SECOND-MASTER-CHAT",
           "severity": "blocking",
           "status": "verified_fixed",
           "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
-          "fix_verification_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json",
-          "verified_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
+          "fix_verification_ref": "agent-work/evidence/HX-BL-079/20261209T083346Z-reviewer-HX-BL-079/verification.json",
+          "verified_head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a"
         },
         {
           "id": "HX079-RTC-HOST-TAB-HANDOVER",
           "severity": "blocking",
           "status": "verified_fixed",
           "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
-          "fix_verification_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json",
-          "verified_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
+          "fix_verification_ref": "agent-work/evidence/HX-BL-079/20261209T083346Z-reviewer-HX-BL-079/verification.json",
+          "verified_head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a"
         },
         {
           "id": "HX079-CI-BROWSER-RECOVERY-TIMEOUT",
           "severity": "blocking_ci",
-          "status": "reproduced",
-          "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json"
+          "status": "verified_fixed",
+          "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/verification.json",
+          "fix_verification_ref": "agent-work/evidence/HX-BL-079/20261209T083346Z-reviewer-HX-BL-079/verification.json",
+          "verified_head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a"
         }
       ],
       "idle_retention_draft_ref": "agent-work/specs/HX-BL-079-idle-chat-retention-D1.md",
@@ -7513,7 +7519,7 @@
         "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
         "previous_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json"
       },
-      "next_stage_readiness": "ready_for_scoped_reviewer_ci_blocked",
+      "next_stage_readiness": "waiting_owner_answer",
       "target_base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
       "legacy_review": {
         "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
@@ -7534,8 +7540,8 @@
       "owner_acceptance_status": "pending",
       "current_scope_spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
       "current_scope_spec_version": "F1.3",
-      "reviewed_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
-      "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261209T080112Z-reviewer-HX-BL-079/score-assessment.json",
+      "reviewed_head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261209T083346Z-reviewer-HX-BL-079/score-assessment.json",
       "previous_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95"
     },
     {
