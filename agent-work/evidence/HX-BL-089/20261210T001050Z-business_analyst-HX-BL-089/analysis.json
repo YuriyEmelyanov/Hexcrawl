@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-089",
+  "run_id": "20261210T001050Z-business_analyst-HX-BL-089",
+  "source_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4/scripts/vtt-preview/hero-access.mjs",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4/test/vttStaticRoomService.test.mjs"
+  ],
+  "details": {
+    "acceptance": "ROSTER-AC12",
+    "test_layer": "local static room service of published main with two registered player identities and authenticated master",
+    "observations": [
+      {
+        "profile": "classic",
+        "Alice": [
+          "Mira",
+          "Ren"
+        ],
+        "AliceAfter": [
+          "Ren"
+        ],
+        "BobAfter": [
+          "Mira"
+        ],
+        "oldAliceRejected": 409,
+        "staleAssignmentRejected": 409,
+        "guestMapOmitsHeroCards": true,
+        "confirmedPosition": {
+          "q": 1,
+          "r": 1
+        }
+      },
+      {
+        "profile": "crows",
+        "Alice": [
+          "Mira",
+          "Ren"
+        ],
+        "AliceAfter": [
+          "Ren"
+        ],
+        "BobAfter": [
+          "Mira"
+        ],
+        "oldAliceRejected": 409,
+        "staleAssignmentRejected": 409,
+        "guestMapOmitsHeroCards": true,
+        "confirmedPosition": {
+          "q": 1,
+          "r": 1
+        }
+      }
+    ],
+    "browser_verified": false
+  },
+  "implementation_verified": false
+}
