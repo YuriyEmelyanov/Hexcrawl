@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "pr": 548,
+  "finding": "REF-REV-02",
+  "acceptance_id": "REF-AC02",
+  "status": "changes_requested",
+  "first_observed_head": "75481515cb3a0960b4135f44291a15f4c2d78e89",
+  "equivalent_product_head": "44ff55ae4cbdc316d48da22c0afef66f7c127024",
+  "recorded_at": "2026-12-10T09:18:41.284Z",
+  "reproduction": "Открыть редактор карточки, изменить имя, подключить первого игрока, дождаться его позиции и немедленно сохранить карточку до следующего опроса мастера.",
+  "observed": [
+    {
+      "mode": "Classic",
+      "viewport_px": 1120,
+      "status": 409,
+      "error": "room-changed",
+      "retry_after_ms": 1400,
+      "retry_saved": true
+    },
+    {
+      "mode": "Crows",
+      "viewport_px": 390,
+      "status": 409,
+      "error": "room-changed",
+      "retry_after_ms": 1400,
+      "retry_saved": true
+    }
+  ],
+  "expected": "Ревизия, изменившаяся только из-за входа игрока, не мешает корректно сохранить карточку. При фактическом изменении карты или справочника редактирование сохраняет предыдущие авторитетные данные и не перезаписывает правку другого мастера.",
+  "fix_handoff_ref": "agent-work/handoffs/20261210T090558Z-reviewer-HX-BL-086-programmer.json",
+  "fix_claim_ref": "agent-work/claims/20261210T091216Z-programmer-HX-BL-086.json"
+}
