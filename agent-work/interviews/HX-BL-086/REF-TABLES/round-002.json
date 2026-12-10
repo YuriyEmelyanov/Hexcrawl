@@ -3,7 +3,7 @@
   "task_id": "HX-BL-086",
   "stage_id": "REF-TABLES",
   "round_id": "round-002",
-  "status": "partially_answered",
+  "status": "resolved",
   "draft_spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F0.9.md",
   "draft_spec_version": "F0.9",
   "supersedes_for_open_questions": null,
@@ -82,10 +82,24 @@
       "always_allow_free_text": true
     }
   ],
-  "open_question_ids": [
-    "REF-Q05"
-  ],
+  "open_question_ids": [],
   "owner_answers": [
+    {
+      "question_id": "REF-Q05",
+      "id": "B",
+      "answer": "REF-Q05 b",
+      "interpretation": "Мастер может явно включить зависимые карточки в отдельный файл таблиц. При импорте связи с включёнными карточками сопоставляются по перенесённым ID.",
+      "requirements": [
+        "REF-R01",
+        "REF-R06"
+      ],
+      "acceptance_refs": [
+        "REF-AC05"
+      ],
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "answered_at": "2026-12-10T08:17:19.321Z"
+    },
     {
       "question_id": "REF-Q06",
       "id": "B",
@@ -134,7 +148,7 @@
     }
   ],
   "ui_preview_ref": "agent-work/evidence/HX-BL-086/F0.9/reference-tables-preview.png",
-  "next_step": "После решения REF-Q05 применить четыре ответа и правила внутренних ссылок к черновику F0.9, сверить макет и завершить спецификацию справочника.",
+  "next_step": "Сверить обновлённый черновик F0.9 и макет, включая выбор связанных карточек в файле мастера, и подготовить чистовую спецификацию справочника.",
   "owner_clarifications": [
     {
       "question_id": "REF-Q05",
@@ -144,10 +158,16 @@
       "recorded_at": "2026-12-10T05:38:18.974Z",
       "interpretation": "Владелец уточняет, можно ли связать объекты справочника, в частности таблицы, по названию из импортированного файла. Выбор состава экспортируемого файла по REF-Q05 пока не дан.",
       "proposed_behavior": "В текущей кампании связь хранится по устойчивому ID. При импорте надёжно сопоставить ID перенесённой таблицы или выбрать единственное совпадение её названия среди допустимых таблиц в файле или кампании. При отсутствии цели или неоднозначности сохранить ссылку для разрешения мастером. Переименование после разрешения сохраняет связь. Открытие цели проверяет её видимость.",
-      "pending_decision": "Включать ли связанные карточки в файл по явному выбору мастера при переносе материалов в новую кампанию."
+      "pending_decision": "Включать ли связанные карточки в файл по явному выбору мастера при переносе материалов в новую кампанию.",
+      "resolved_by": {
+        "question_id": "REF-Q05",
+        "id": "B",
+        "answered_at": "2026-12-10T08:17:19.321Z"
+      }
     }
   ],
-  "next_role": null,
-  "interview_completed": false,
-  "recorded_at": "2026-12-10T05:38:18.974Z"
+  "next_role": "business_analyst",
+  "interview_completed": true,
+  "recorded_at": "2026-12-10T05:38:18.974Z",
+  "updated_at": "2026-12-10T08:17:19.321Z"
 }
