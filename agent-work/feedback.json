@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-04",
+  "updated_on": "2026-12-10",
   "purpose": "Единый реестр замечаний и багов после доработок; связан с backlog, не дублирует reviewer findings на конкретном SHA.",
   "records": [
     {
@@ -1628,7 +1628,45 @@
       "acceptance_id": "GL-F3-AC12",
       "handoff_ref": "agent-work/handoffs/20261205T132933Z-business_analyst-HX-BL-068-programmer.json",
       "next_step": "PR №532: реализовать озёрный ход −4/3 по GL-F3-AC12. На исходной карте сформировать сухую кромку, провести Brindleburn в Jarnvatn и из него с сохранением прежнего русла, затем объединить новую воду с Jarnvatn №6 одной транзакцией. Повторить обычную генерацию и контроль пресного слияния без изменений. Передать новый SHA проверяющему."
+    },
+    {
+      "id": "HX-FB-034",
+      "type": "bug",
+      "title": "Разрешение на описание точки раскрывает другой текст после переноса или восстановления",
+      "related_task_id": "HX-BL-093",
+      "affected_product_task_id": "HX-BL-078",
+      "reported_on": "2026-12-10",
+      "reported_by": "business_analyst",
+      "source": "Воспроизведение через интерфейс локальной production-сборки в отдельных браузерных сессиях ведущего и игрока",
+      "observed_head_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "description": "В Classic и Crows разрешение на прежнее описание распространилось на заметку другого гекса после переноса POI и показа маркера. При восстановлении старого JSON с более новыми записями старое разрешение также открыло новый текст той же точки, который был закрыт в действующей комнате. Свежий гостевой JSON в обоих сценариях содержал тестовый текст.",
+      "expected": "Для согласованного исправления текст, который ведущий держит закрытым, не появляется у игрока или в свежей выгрузке от переноса маркера или применения старого разрешения к другой редакции. Явное восстановление всего из JSON возвращает текст и допуск выбранной копии. Личные заметки игрока остаются привязаны к той же точке.",
+      "status": "triaged",
+      "reproduction_status": "reproduced_local_chromium_classic_and_crows",
+      "priority": null,
+      "approval_status": "owner_scope_and_priority_pending",
+      "approval_ref": null,
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/analysis.json",
+      "related_evidence_refs": [
+        "agent-work/evidence/HX-BL-093/20261210T011506Z-business_analyst-HX-BL-093/analysis.json",
+        "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/analysis.json"
+      ],
+      "acceptance_ids": [
+        "PLACE-AC13",
+        "PLACE-AC15",
+        "PLACE-AC16"
+      ],
+      "joint_fix_assessment": {
+        "status": "needs_approval",
+        "scope": "Общий согласованный набор для перемещения POI и сохранения более новых записей. Смена имени, обычная правка на месте и восстановление всего файла проверяются как контрольные случаи.",
+        "reason": "Оба сценария позволяют одному разрешению примениться к другому содержанию, но сроки и хранилища меняются через разные команды комнаты."
+      },
+      "branch": null,
+      "pr": null,
+      "head_sha": null,
+      "release_sha": null,
+      "next_step": "Владелец определяет приоритет и границы по PLACE-Q02 и PLACE-Q04. После согласования передать на реализацию и независимую проверку на точном SHA."
     }
   ],
-  "updated_at": "2026-12-05T13:32:50Z"
+  "updated_at": "2026-12-10T02:59:46Z"
 }
