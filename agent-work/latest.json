@@ -150,16 +150,13 @@
   "next_task_id": "HX-BL-079",
   "approval_ref": "agent-work/decisions/owner-2026-11-26-approve-HX074-delta.json",
   "last_completed_stage": {
-    "task_id": "HX-BL-091",
-    "role": "business_analyst",
-    "stage": "finalize_specification",
-    "run_id": "20261210T083557Z-business_analyst-HX-BL-091",
-    "result_ref": "agent-work/results/20261210T083557Z-business_analyst-HX-BL-091.json",
-    "status": "completed_handoff_to_programmer",
-    "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
-    "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
-    "handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-091-programmer.json",
-    "completed_at": "2026-12-10T08:41:21.311Z"
+    "task_id": "HX-BL-086",
+    "role": "programmer",
+    "stage": "implement_reference_tables_F1.0",
+    "run_id": "20261210T084735Z-programmer-HX-BL-086",
+    "result_ref": "agent-work/results/20261210T084735Z-programmer-HX-BL-086.json",
+    "completed_at": "2026-12-10T09:05:26.365Z",
+    "status": "review_ready"
   },
   "previous_release_approval": "agent-work/decisions/owner-decision-2026-11-19-publish-PR509.json",
   "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
@@ -2075,7 +2072,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-091",
+  "last_completed_stage_task_id": "HX-BL-086",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -11418,15 +11415,16 @@
   "bounded_special_POI_implemented": true,
   "manual_immediate_execution": {
     "task_id": "HX-BL-086",
-    "role": "programmer",
-    "run_id": "20261210T084735Z-programmer-HX-BL-086",
-    "status": "in_progress",
-    "scope": "Ручной запуск только HX-BL-086 по F1.0",
-    "claim_ref": "agent-work/claims/20261210T084735Z-programmer-HX-BL-086.json",
-    "handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-086-programmer.json",
+    "role": "reviewer",
+    "run_id": "20261210T090558Z-reviewer-HX-BL-086",
+    "status": "review_in_progress",
+    "claim_ref": "agent-work/claims/20261210T090558Z-reviewer-HX-BL-086.json",
+    "handoff_ref": "agent-work/handoffs/20261210T084735Z-programmer-HX-BL-086-reviewer.json",
     "branch": "agent/hx086-reference-tables",
     "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
-    "started_at": "2026-12-10T08:47:35.670Z",
+    "pr": 548,
+    "head_sha": "e674d72176eb90f36231273729bc55c2e5a222f2",
+    "started_at": "2026-12-10T09:05:58.811Z",
     "release_authorized": false
   },
   "owner_immediate_execution_ref": "agent-work/decisions/owner-decision-2026-11-14-GEO2-GeometryPlan-now.json",
@@ -16482,7 +16480,7 @@
       "errors": []
     }
   },
-  "active_claim_run_id": "20261210T084735Z-programmer-HX-BL-086",
+  "active_claim_run_id": "20261210T090558Z-reviewer-HX-BL-086",
   "implementation_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
   "review_fix_ref": "agent-work/results/2026-11-25T1637-reviewer-PR517-POI-open.json",
   "latest_HX_BL_069_city_reroll": {
