@@ -3,7 +3,7 @@
   "task_id": "HX-BL-091",
   "stage_id": "ROUTE",
   "round_id": "round-001",
-  "status": "prepared_awaiting_owner_decisions",
+  "status": "resolved",
   "draft_spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F0.9.md",
   "draft_spec_version": "F0.9",
   "questions": [
@@ -44,11 +44,43 @@
       "always_allow_free_text": true
     }
   ],
-  "open_question_ids": [
-    "ROUTE-Q01",
-    "ROUTE-Q02"
+  "open_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "ROUTE-Q01",
+      "id": "B",
+      "answer": "ROUTE-Q01 B",
+      "interpretation": "Хранить подтверждённые шаги и признаки всех вылазок кампании в архиве.",
+      "requirements": [
+        "ROUTE-R05"
+      ],
+      "acceptance_refs": [
+        "ROUTE-AC07"
+      ],
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "answered_at": "2026-12-10T05:38:18.974Z"
+    },
+    {
+      "question_id": "ROUTE-Q02",
+      "answer": "ROUTE-Q02 что значит потеря комнаты? Стараемся восстановить, что можем: есть кэш браузера, файлы.",
+      "interpretation": "При аварийном восстановлении использовать доступное корректное состояние из кэша браузера мастера и файлов. Восстанавливать подтверждённые данные маршрута, архив и позицию в объёме доступных совместимых данных. Если восстановима только позиция, сохранить её и показать границу восстановленной истории. Обычный повторный вход читает действующую комнату.",
+      "requirements": [
+        "ROUTE-R03",
+        "ROUTE-R05"
+      ],
+      "acceptance_refs": [
+        "ROUTE-AC07",
+        "ROUTE-AC08"
+      ],
+      "source": "Прямой ответ владельца в рабочем чате HexCrawl от 10 декабря 2026 года",
+      "source_chat_ref": null,
+      "answered_at": "2026-12-10T05:38:18.974Z"
+    }
   ],
-  "owner_answers": [],
   "ui_preview_ref": "agent-work/evidence/HX-BL-091/F0.9/confirmed-route-preview.png",
-  "next_step": "После решений ROUTE-Q01–Q02 сверить объём хранения и восстановления с макетом и завершить спецификацию журнала маршрута."
+  "next_step": "Применить ROUTE-Q01 и свободный ответ ROUTE-Q02 к F0.9, описать архив и проверку восстановления из кэша и файлов, сверить макет и завершить спецификацию маршрута.",
+  "next_role": "business_analyst",
+  "interview_completed": true,
+  "recorded_at": "2026-12-10T05:38:18.974Z"
 }
