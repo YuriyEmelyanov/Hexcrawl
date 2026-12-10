@@ -232,6 +232,26 @@ async function exerciseChat(master, guest, other) {
   await assertChatExcludedFromExport(guest, archive, archive.locator('#export-player-archive'));
 }
 
+async function importReferenceAsGuestJoins(master) {
+  const panel = await openTab(master, 'reference');
+  await panel.getByText(/^(Файлы таблиц|Table files)$/).click();
+  const title = 'Перенос таблицы при входе игрока';
+  const file = {schema:'hexcrawl-reference-tables', version:1, cards:[], tables:[{
+    id:crypto.randomUUID(), title, method:'uniform', public:false,
+    rows:[{id:crypto.randomUUID(), text:'Путник у переправы'}]
+  }]};
+  await panel.locator('[data-vtt-reference-import]').setInputFiles({
+    name:'hexcrawl-reference-tables.json', mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(file))
+  });
+  const table = panel.locator('[data-vtt-reference-table]');
+  await table.getByRole('heading', {name:title, exact:true}).waitFor();
+  await table.getByText('Путник у переправы', {exact:true}).waitFor();
+  await table.getByRole('button', {name:/^(Удалить таблицу|Delete table)$/}).click();
+  await table.waitFor({state:'hidden'});
+  await openTab(master, 'hexcrawl');
+}
+
 async function exerciseReferenceLibrary(master, guests) {
   const panel = await openTab(master, 'reference');
   await panel.getByText(/^(Карточки|Cards)$/).click();
@@ -488,6 +508,8 @@ try {
   await setChatOpen(master, true);
   await sendChat(master, openingChatMessage);
   await guest.goto(invitation);
+  await waitPosition(guest, '0,1');
+  await importReferenceAsGuestJoins(master);
   await checkTabs(guest);
   await setChatOpen(guest, true);
   await chatRow(guest, openingChatMessage).waitFor();

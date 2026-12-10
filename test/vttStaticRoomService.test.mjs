@@ -440,3 +440,38 @@ test('map table definitions initialize a new local room without its original car
     referenceTables:{...portable, version:2}}}})).status, 400);
   assert.equal((await request('/open', {method:'HEAD', key})).status, 204);
 });
+
+test('a guest registration does not reject a portable reference import based on the previous room revision', async () => {
+  const request = service(memoryRoomStore());
+  const {key} = await openRoom(request);
+  const master = async () => (await request('/state', {key})).json();
+  const before = await master();
+  const heroToken = 'a'.repeat(64);
+  const registered = await request('/state?view=heroes', {invite:before.playerPath, heroToken, method:'POST',
+    body:{kind:'register-hero-player'}});
+  assert.equal(registered.status, 200);
+  const after = await master();
+  assert.ok(after.revision > before.revision);
+  assert.equal(after.heroPlayers.length, 1);
+
+  const card = {id:crypto.randomUUID(), title:'Хранитель моста', type:'creature', text:'Описание', public:false};
+  const source = {id:crypto.randomUUID(), title:'На мосту', method:'uniform', public:false,
+    rows:[{id:crypto.randomUUID(), cardId:card.id}]};
+  const packageFile = {schema:'hexcrawl-reference-tables', version:1, cards:[card], tables:[source]};
+  const response = await request('/state?view=reference', {key, method:'POST',
+    body:{kind:'reference-import', revision:before.revision, file:packageFile}});
+  assert.equal(response.status, 200);
+  const {view} = await response.json();
+  assert.ok(view.revision > after.revision);
+  assert.deepEqual(view.heroPlayers, after.heroPlayers);
+  const [importedCard] = view.referenceLibrary.cards;
+  const [importedTable] = view.referenceLibrary.tables;
+  assert.notEqual(importedCard.id, card.id);
+  assert.notEqual(importedTable.id, source.id);
+  assert.equal(importedTable.rows[0].cardId, importedCard.id);
+
+  const staleDelete = await request('/state?view=reference', {key, method:'POST',
+    body:{kind:'reference-delete-card', revision:before.revision, cardId:importedCard.id}});
+  assert.equal(staleDelete.status, 409);
+  assert.deepEqual((await master()).referenceLibrary, view.referenceLibrary);
+});

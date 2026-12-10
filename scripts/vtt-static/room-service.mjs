@@ -425,12 +425,14 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     } catch {
       return answer(400, {error:'Invalid reference action'});
     }
-    const retryable = ['reference-roll', 'reference-publish'].includes(action.kind);
+    // Import appends remapped definitions to the current library. Unrelated
+    // room changes, such as a guest joining, do not invalidate that merge.
+    const usesLatestRoom = ['reference-import', 'reference-roll', 'reference-publish'].includes(action.kind);
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const row = await store.master(key);
       const room = await stored(row);
       if (!room) return missing();
-      if (!retryable && action.revision !== room.state.revision) return changed();
+      if (!usesLatestRoom && action.revision !== room.state.revision) return changed();
       const library = room.referenceLibrary ?? emptyReferenceLibrary();
       let applied;
       try {
