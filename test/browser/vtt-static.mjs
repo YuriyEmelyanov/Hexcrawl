@@ -40,10 +40,12 @@ async function openTab(page, name) {
 async function checkTabs(page) {
   const nav = page.getByRole('tablist');
   await nav.waitFor();
-  assert.equal(await nav.getByRole('tab').count(), 4);
+  const master = new URL(page.url()).pathname !== '/vtt-play.html';
+  assert.equal(await nav.getByRole('tab').count(), master ? 5 : 4);
   assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
   await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
+  if (master) await nav.getByRole('tab', {name:/^(Справочник|Reference library)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
   const collapse = page.locator('.vtt-panel-header .side-panel-toggle');
   const [tabsBounds, collapseBounds] = await Promise.all([nav.boundingBox(), collapse.boundingBox()]);
@@ -230,6 +232,93 @@ async function exerciseChat(master, guest, other) {
   await assertChatExcludedFromExport(guest, archive, archive.locator('#export-player-archive'));
 }
 
+async function exerciseReferenceLibrary(master, guests) {
+  const panel = await openTab(master, 'reference');
+  await panel.getByText(/^(Карточки|Cards)$/).click();
+  await panel.locator('[data-vtt-reference-new-card]').click();
+  const card = panel.locator('[data-vtt-reference-card-form]');
+  const privateTitle = 'Тайная болотная жаба';
+  const privateText = 'Скрытый сюжет о болоте';
+  const publicLabel = 'Болотная жаба у переправы';
+  await card.getByLabel(/^(Название|Title)$/).fill(privateTitle);
+  await card.getByLabel(/^(Тип|Type)$/).selectOption('creature');
+  await card.getByLabel(/^(Текст|Text)$/).fill(privateText);
+  await card.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
+  const details = panel.locator('[data-vtt-reference-card]');
+  await details.getByText(privateTitle, {exact:true}).waitFor();
+  await details.getByRole('button', {name:/^(Назад|Back)$/}).click();
+
+  await panel.locator('[data-vtt-reference-new-table]').click();
+  const table = panel.locator('[data-vtt-reference-table-form]');
+  await table.getByLabel(/^(Название|Title)$/).fill('На переправе');
+  await table.getByLabel(/^(Конец диапазона|Range end)$/).fill('6');
+  await table.getByLabel(/^(Текст|Text)$/).fill(publicLabel);
+  await table.getByLabel(/^(Карточка|Card)$/).selectOption({label:privateTitle});
+  await table.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
+  await panel.getByRole('heading', {name:'На переправе'}).waitFor();
+  await panel.locator('[data-vtt-reference-roll]').click();
+  const result = panel.locator('[data-vtt-reference-result]');
+  await result.getByText(/^(Только мастер|GM only)$/).waitFor();
+  const rollId = await result.getAttribute('data-result-id');
+  assert.match(await result.textContent(), /[1-6] · Болотная жаба у переправы/u);
+  for (const guest of guests) {
+    await setChatOpen(guest, true);
+    assert.equal(await chatRow(guest, publicLabel).count(), 0);
+    assert.equal(await tab(guest, 'reference').count(), 0);
+  }
+
+  const open = result.locator('[data-vtt-reference-open-card]');
+  await open.press('Enter');
+  await details.getByText(privateText, {exact:true}).waitFor();
+  await details.getByRole('button', {name:/^(Назад|Back)$/}).press('Enter');
+  await master.waitForFunction(() => document.activeElement?.hasAttribute('data-vtt-reference-open-card'));
+  assert.equal(await result.getAttribute('data-result-id'), rollId);
+  for (const guest of guests) assert.equal(await chatRow(guest, publicLabel).count(), 0);
+
+  const viewport = master.viewportSize();
+  await master.setViewportSize({width:390, height:844});
+  const reference = panel.locator('.vtt-reference-library');
+  assert.equal(await reference.evaluate(element => element.scrollWidth <= element.clientWidth + 1), true,
+    'reference tab fits the 390 px panel');
+  const publish = result.locator('[data-vtt-reference-publish]');
+  const [openBox, publishBox] = await Promise.all([open.boundingBox(), publish.boundingBox()]);
+  assert.ok(openBox && publishBox && (openBox.x + openBox.width <= publishBox.x || openBox.y + openBox.height <= publishBox.y),
+    'card and publication have different hit areas');
+  if (process.env.VTT_REFERENCE_EVIDENCE_DIR) {
+    await panel.screenshot({path:process.env.VTT_REFERENCE_EVIDENCE_DIR + '/reference-narrow.png'});
+  }
+  await publish.click();
+  await result.getByText(/^(Видят игроки|Visible to players)$/).waitFor();
+  for (const guest of guests) {
+    await chatRow(guest, publicLabel).waitFor();
+    assert.equal(await chatRow(guest, publicLabel).count(), 1);
+    assert.ok(!(await chat(guest).textContent()).includes(privateTitle));
+    assert.ok(!(await chat(guest).textContent()).includes(privateText));
+  }
+  assert.equal(await result.getAttribute('data-result-id'), rollId);
+  if (viewport) await master.setViewportSize(viewport);
+
+  await panel.getByText(/^(Файлы таблиц|Table files)$/).click();
+  await panel.getByRole('checkbox', {name:privateTitle, exact:true}).check();
+  const [download] = await Promise.all([
+    master.waitForEvent('download'), panel.getByRole('button', {name:/^(Скачать JSON|Download JSON)$/}).click()
+  ]);
+  const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+  assert.equal(exported.tables[0].rows[0].text, publicLabel);
+  assert.deepEqual(exported.cards.map(item => item.title), [privateTitle]);
+  const settings = await openTab(master, 'settings');
+  const files = settings.locator('[data-vtt-section=files]');
+  if (!await files.evaluate(element => element.open)) await files.locator(':scope > summary').click();
+  const [mapDownload] = await Promise.all([
+    master.waitForEvent('download'), files.getByRole('button', {name:/^(JSON карты с таблицами|Map JSON with tables)$/}).click()
+  ]);
+  const exportedMap = JSON.parse(await readFile(await mapDownload.path(), 'utf8'));
+  assert.equal(exportedMap.referenceTables.tables[0].rows[0].text, publicLabel);
+  assert.deepEqual(exportedMap.referenceTables.cards, []);
+  assert.ok(!JSON.stringify(exportedMap).includes(privateText));
+  await openTab(master, 'hexcrawl');
+}
+
 async function waitForUnavailableInvite(page, navigate, loopback) {
   // Signaling starts once the WebRTC connection timeout has been scheduled.
   await Promise.all([loopback.waitForRelay(page.context()), navigate()]);
@@ -412,6 +501,7 @@ try {
   assert.ok(await guest.locator('#map polygon[data-cell]').count() <
     await master.locator('polygon.hex[data-hex-key]:not(.candidate)').count());
   assert.doesNotMatch(await guest.locator('body').textContent(), /Заметка только мастера/);
+  await exerciseReferenceLibrary(master, [guest, other]);
   await exerciseChat(master, guest, other);
 
   await guest.close();

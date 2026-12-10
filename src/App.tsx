@@ -103,6 +103,9 @@ import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import {VttReferenceLibrary} from './VttReferenceLibrary';
+import {emptyReferenceLibrary, exportReferenceTables, readReferenceTablesFile,
+  type ReferenceLibrary, type ReferenceTablesFile} from '../scripts/vtt-static/reference-library.mjs';
 import type {HeroCard} from './vttHeroCards';
 import type {HeroAssignments, HeroPlayer} from './vttHeroAccess';
 import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
@@ -413,6 +416,7 @@ type HexcrawlSaveData = {
   schema: 'hexcrawl-map';
   version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 15 | 16;
   generation?: GenerationState;
+  referenceTables?: ReferenceTablesFile;
   savedAt: string;
   map: {
     physicalGrid?:Detail1State;
@@ -749,6 +753,13 @@ function assertHexcrawlSaveData(value: unknown): asserts value is ValidatedHexcr
     kingdoms: (map, version) => validateKingdomLayers(map, getHexEdgeKeys, version >= 5)
   });
   const data=value as HexcrawlSaveData;
+  if (data.referenceTables !== undefined) {
+    try {
+      if (readReferenceTablesFile(data.referenceTables).cards.length) throw Error('Cards belong to a separate file');
+    } catch {
+      throw new SaveValidationError('referenceTables', 'invalid reference tables');
+    }
+  }
   if (data.map.vttPoiSourceIds !== undefined) {
     const ids = data.map.vttPoiSourceIds;
     const live = poiNameLocators({regions:data.map.regions, waterPoiByKey:new Map(Object.entries(data.map.waterPoiByHexKey??{}))});
@@ -3505,6 +3516,7 @@ type GenerationCheckpoint = MapSnapshot & {
 type OneMileView = Pick<Detail1State, 'selectedCell' | 'selectedWorldPoint'>;
 // Exact rollback state: unlike user undo, error recovery never recalculates names or roads.
 type DocumentSnapshot = {
+  referenceTables?: ReferenceTablesFile;
   requiresFineAdaptation?:boolean;
   map: MapSnapshot; generationHistory: GenerationCheckpoint[]; selectedHex: AxialHex | null;
   generationMode: GenerationMode; knaveEnabled?: boolean; crowsEnabled?: boolean; isMapRotated: boolean; mapScale: number;
@@ -10508,7 +10520,9 @@ export function App() {
 
   const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
-  const captureDocument = (): DocumentSnapshot => ({ requiresFineAdaptation:fineLegacyRef.current,map: captureMap(), generationHistory: history, selectedHex,
+  const importedReferenceTables = useRef<ReferenceTablesFile>();
+  const captureDocument = (): DocumentSnapshot => ({ referenceTables:importedReferenceTables.current,
+    requiresFineAdaptation:fineLegacyRef.current,map: captureMap(), generationHistory: history, selectedHex,
     // Camera coordinates belong to the accepted document, not its detached
     // automatic display. Import/Undo convert them to the resulting view below.
     generationMode, knaveEnabled:knaveEnabledRef.current, crowsEnabled, isMapRotated, mapScale: (pendingMapZoomRef.current?.scale ?? mapScaleRef.current)
@@ -10580,6 +10594,7 @@ export function App() {
     generationHistory: [...doc.generationHistory]
   });
   const applyPreparedDocument = (doc: DocumentSnapshot) => {
+    importedReferenceTables.current = doc.referenceTables;
     fineGenerationTargetRef.current=null;
     setSmallLakeDraft(null);
     fineLegacyRef.current=doc.requiresFineAdaptation??false;fineDraftRef.current=null;setFineDraft(null);setFineHover(null);setFineExit(null);
@@ -11475,7 +11490,7 @@ export function App() {
       : false;
     const before: DocumentSnapshot = {...captureDocument(), oneMileView};
     const newGeneration = createGenerationState(newWorldSeed());
-    const after: DocumentSnapshot = { ...before, map: { seas:[],nextSeaId:1,editorNames:{},riverFeatures:emptyRiverFeatures(),nextRiverId:1,tags:emptyTags(), gmNotesByHexKey: {}, generation: newGeneration, kingdoms: [], obstacles: [], regions: [], candidateHexes: [],
+    const after: DocumentSnapshot = { ...before, referenceTables:undefined, map: { seas:[],nextSeaId:1,editorNames:{},riverFeatures:emptyRiverFeatures(),nextRiverId:1,tags:emptyTags(), gmNotesByHexKey: {}, generation: newGeneration, kingdoms: [], obstacles: [], regions: [], candidateHexes: [],
       rivers: [], roads: [], crossings: [], hexTerrainByKey: new Map(), waterPoiByKey: new Map(), biomeOverrideByHexKey: new Map(),
       toponyms: {}, toponymSeed: toponymSeedFor(newGeneration.masterSeed), nextLakeId: 1, nextRoadId: 1, nextObstacleId: 1 },
       requiresFineAdaptation:false,generationHistory: [], selectedHex: START_HEX, isMapRotated: false, generationMode:nextMode??before.generationMode,knaveEnabled:false,crowsEnabled:false,oneMileView:false };
@@ -12703,6 +12718,7 @@ export function App() {
   };
   const createSaveData = (doc=captureDocument()): HexcrawlSaveData => ({
     schema: HEXCRAWL_SAVE_SCHEMA,
+    ...(doc.referenceTables && {referenceTables:doc.referenceTables}),
     generation: cloneGenerationState(doc.map.generation),
     version: doc.map.physicalGrid?.version===4?16:doc.map.physicalGrid?15:HEXCRAWL_SAVE_VERSION,
     savedAt: new Date().toISOString(),
@@ -12767,7 +12783,8 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
-    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
+    referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -12853,7 +12870,15 @@ export function App() {
   const vttCommand = useRef(false);
   const acceptVttView = (key: string, view: LiveRoomView) => {
     if (activeVttKey.current !== key) return;
-    setVttView(previous => previous && previous.revision >= view.revision ? previous : view);
+    setVttView(previous => {
+      if (!previous || previous.revision < view.revision) return view;
+      if (previous.revision > view.revision) return previous;
+      // The local chat host can finish delivery without changing the map revision.
+      const currentResults = view.referenceLibrary?.results;
+      const previousResults = previous.referenceLibrary?.results;
+      return currentResults?.some(result => result.publication?.delivered &&
+        !previousResults?.find(old => old.id === result.id)?.publication?.delivered) ? view : previous;
+    });
     setVttConnected(true);
     void saveConfirmedVtt(key, confirmedVttSnapshot(view));
   };
@@ -13127,20 +13152,26 @@ export function App() {
   const sendVttAction = async (kind: string, options = {}) => {
     if (!vttPreview || !vttKey || activeVttKey.current !== vttKey || !vttView || !vttConnected || vttCommand.current) return;
     if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
+    const reference = kind.startsWith('reference-');
+    if (reference && (!staticVtt || vttAsPlayer)) return;
     vttCommand.current = true;
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
-      const reply = await fetchVttRoom(new URL('/state', vttPreview.url), {method: 'POST',
+      const reply = await fetchVttRoom(new URL(reference ? '/state?view=reference' : '/state', vttPreview.url), {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify({kind, revision: vttView.revision, ...options}),
         signal: AbortSignal.timeout(5000)});
-      if (!reply.ok) throw new Error('Action not applied');
+      if (!reply.ok) {
+        const problem = reference ? await reply.json().catch(() => undefined) : undefined;
+        throw Object.assign(new Error('Action not applied'), problem);
+      }
       const {view} = await reply.json() as {view: LiveRoomView};
       acceptVttView(vttKey, view);
       return true;
-    } catch {
+    } catch (error) {
       if (activeVttKey.current !== vttKey) return;
+      if (reference) throw error;
       if (kind === 'place-party') {
         // A lost response can follow a committed start, including one made in another tab.
         const current = await fetchVttRoom(new URL('/state', vttPreview.url), {
@@ -13458,7 +13489,7 @@ export function App() {
     if (!vttPreview || documentBusy() || importInFlight.current) return;
     const room = vttCachedRoom.current;
     if (!room) return;
-    const save = vttNativeSave(createSaveData());
+    const {referenceTables: _portableTables, ...save} = vttNativeSave(createSaveData());
     if (room.identity !== vttMapIdentity(save)) {
       setVttExportFailed(true);
       return;
@@ -13775,6 +13806,15 @@ export function App() {
     if(documentBusy())return;
     finishNotesGroup();
     const saveData = createSaveData();
+    if (vttAsPlayer) {
+      delete saveData.referenceTables;
+    } else if (activeVttKey.current && vttView && vttView.mapVersion === vttCachedRoom.current?.mapVersion) {
+      if (vttView.referenceLibrary?.tables.length) {
+        saveData.referenceTables = exportReferenceTables(vttView.referenceLibrary);
+      } else {
+        delete saveData.referenceTables;
+      }
+    }
     const blob = new Blob([JSON.stringify(saveData, null, 2)], { type: 'application/json;charset=utf-8' });
     downloadBlob(blob, `${EXPORT_FILE_PREFIX}-${getTimestampForFilename()}.json`);
     trackGoal('export_json');
@@ -13831,6 +13871,7 @@ export function App() {
     const seaData=imported.version>=9?{seas:imported.map.seas!,nextSeaId:imported.map.nextSeaId!}:migrateSeas(terrain);
     const selection=imported.ui.selectedHex;
     const after:DocumentSnapshot={
+      referenceTables:imported.referenceTables,
       map:{physicalGrid:imported.map.physicalGrid,world:imported.map.world,crowsSettlements:imported.map.crowsSettlements,crowsEnvironmentByHex:imported.map.crowsEnvironmentByHex,
         vttPoiSourceIds:imported.map.vttPoiSourceIds,
         poiDiscovery:{...Object.fromEntries(Object.entries(imported.map.knave?.discoveryByPoi??{}).map(([key,value])=>[key,value.mode])),...imported.map.poiDiscovery},
@@ -16216,6 +16257,12 @@ export function App() {
         accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>
+      {vttTabs && <div {...vttTabPanel('reference')}>
+        {vttView && <VttReferenceLibrary key={vttKey} language={language}
+          library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
+          disabled={!vttReady || vttCommandBusy}
+          onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}
+      </div>}
       <div {...vttTabPanel('settings')}>
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
@@ -16265,6 +16312,9 @@ export function App() {
       {!vttAsPlayer && vttView && <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
           <div className="controls">
+            {!!vttView.referenceLibrary?.tables.length && <button type="button" className="secondary"
+              disabled={vttCommandBusy || documentBusy() || isImporting}
+              onClick={handleExportJson}>{language === 'ru' ? 'JSON карты с таблицами' : 'Map JSON with tables'}</button>}
             <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}
               onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
             <button type="button" className="secondary" disabled={vttCommandBusy || documentBusy() || isImporting}

@@ -210,6 +210,19 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     return event;
   }
 
+  function referencePublication(room, {resultId, eventId, receivedAt}) {
+    const current = now();
+    if (!isChatClient(eventId) || !isChatClient(resultId) || !Number.isSafeInteger(receivedAt) ||
+        receivedAt > current || current - receivedAt >= chatRetentionMs) return false;
+    const buffer = bufferFor(room);
+    sweepBuffer(buffer, current);
+    const key = 'reference:' + eventId;
+    if (buffer.receipts.has(key)) return true;
+    const entry = append(buffer, {kind:'reference', role:'master', eventId, referenceResultId:resultId}, receivedAt);
+    buffer.receipts.set(key, {at:current, sequence:entry.sequence});
+    return true;
+  }
+
   function movement(room, steps, guestSteps = []) {
     const buffer = bufferFor(room);
     const current = now();
@@ -250,5 +263,5 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     cleanup = undefined;
   }
 
-  return {now, view, accept, profile, movement, version, snapshot, restore, clear, dispose};
+  return {now, view, accept, profile, movement, referencePublication, version, snapshot, restore, clear, dispose};
 }

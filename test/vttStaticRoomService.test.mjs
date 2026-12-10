@@ -309,3 +309,134 @@ test('shared-link players create and share one private sheet with recoverable ac
   await guest(second, grant(firstView.player), 409);
   assert.deepEqual((await guest(first)).assignments[id], [firstView.player.id, thirdView.player.id]);
 });
+
+test('reference rolls persist in the master room and project only permitted result labels to chat', async () => {
+  const store = memoryRoomStore();
+  let time = 10_000;
+  const relay = createChatRelay({now: () => time, periodic:false});
+  const request = service(store, relay);
+  const {key} = await openRoom(request);
+  const master = {key, chatClient:crypto.randomUUID()};
+  const view = async () => (await request('/state', master)).json();
+  const act = async (action, suppliedRevision) => {
+    const revision = suppliedRevision ?? (await view()).revision;
+    const response = await request('/state?view=reference', {...master, method:'POST', body:{...action, revision}});
+    assert.equal(response.status, 200);
+    return (await response.json()).view;
+  };
+  const invited = (await view()).playerPath;
+  const guestA = {invite:invited, chatClient:crypto.randomUUID()};
+  const guestB = {invite:invited, chatClient:crypto.randomUUID()};
+  const chat = async (user, after) => (await request('/state?view=chat' + (after ? '&after=' + encodeURIComponent(after) : ''), user)).json();
+  const card = {id:crypto.randomUUID(), type:'creature', title:'Хранитель моста', text:'У этого существа есть секрет.', public:false};
+  const table = {id:crypto.randomUUID(), title:'На мосту', version:0, method:'range', sides:[6], public:false,
+    rows:[{id:crypto.randomUUID(), min:1, max:6, cardId:card.id}]};
+  const resultId = crypto.randomUUID();
+  await act({kind:'reference-save-card', card});
+  await act({kind:'reference-save-table', table});
+  assert.equal((await request('/state?view=reference', {...guestA, method:'POST',
+    body:{kind:'reference-roll', tableId:table.id, requestId:resultId}})).status, 404);
+  assert.equal((await (await request('/state', guestA)).json()).referenceLibrary, undefined);
+
+  const first = await act({kind:'reference-roll', tableId:table.id, requestId:resultId});
+  const result = first.referenceLibrary.results[0];
+  assert.equal(result.text, card.title);
+  assert.equal(result.tableVersion, 1);
+  assert.deepEqual((await chat(guestA)).events, []);
+  const afterReload = service(store, relay);
+  const restored = await (await afterReload('/state', master)).json();
+  assert.deepEqual(restored.referenceLibrary.results[0], result);
+
+  await act({kind:'reference-save-card', card:{...card, public:true}});
+  const revision = (await view()).revision;
+  const published = await Promise.all([
+    act({kind:'reference-publish', resultId}, revision), act({kind:'reference-publish', resultId}, revision)
+  ]);
+  assert.equal(published[0].referenceLibrary.results[0].publication.eventId, published[1].referenceLibrary.results[0].publication.eventId);
+  const visible = await chat(guestA);
+  assert.deepEqual(visible.events.map(event => [event.text, event.faces]), [[card.title, result.faces]]);
+  assert.ok(visible.events.every(event => event.referenceResultId === undefined));
+
+  await act({kind:'reference-save-card', card});
+  assert.deepEqual((await chat(guestA, visible.cursor)).events, []);
+  const fresh = await chat(guestB);
+  assert.deepEqual(fresh.events.map(event => [event.referenceLabel, event.faces]), [['card-unavailable', result.faces]]);
+  assert.ok(!JSON.stringify(fresh).includes(card.title) && !JSON.stringify(fresh).includes(card.id) &&
+    !JSON.stringify(fresh).includes(card.text));
+  time += 120_000;
+  await act({kind:'reference-publish', resultId}, revision);
+  assert.deepEqual((await chat({...guestB, chatClient:crypto.randomUUID()})).events, []);
+  assert.equal((await view()).referenceLibrary.results[0].publication.eventId, visible.events[0].eventId);
+});
+
+test('reference publication retries pending delivery only, and private copies restore without chat', async () => {
+  const store = memoryRoomStore();
+  let time = 15_000;
+  const updates = [];
+  const hostChat = createChatRelay({now:()=>time, periodic:false});
+  const host = createLocalVttRoomService({store, poiPaths, chat:hostChat});
+  const follower = createLocalVttRoomService({store, poiPaths, chat:createChatRelay({now:()=>time, periodic:false}),
+    ownsChat:()=>false, shareChatUpdate:(_room, update) => updates.push(update)});
+  const headers = key => ({authorization:'Bearer ' + key, 'x-vtt-chat-client':crypto.randomUUID()});
+  const send = (authority, path, init) => authority.request(new Request('https://test.example' + path, init));
+  const {masterPath} = await (await send(host, '/open', {method:'POST', body:JSON.stringify(openInput)})).json();
+  const key = masterPath.slice('/master#'.length);
+  const current = async () => (await send(host, '/state', {headers:headers(key)})).json();
+  const action = async (authority, input) => send(authority, '/state?view=reference', {
+    method:'POST', headers:headers(key), body:JSON.stringify({revision:(await current()).revision, ...input})
+  });
+  const table = {id:crypto.randomUUID(), version:0, title:'На переправе', method:'uniform', public:true,
+    rows:[{id:crypto.randomUUID(), text:'Брод открыт'}]};
+  const resultId = crypto.randomUUID();
+  assert.equal((await action(host, {kind:'reference-save-table', table})).status, 200);
+  assert.equal((await action(follower, {kind:'reference-roll', tableId:table.id, requestId:resultId})).status, 200);
+  assert.equal((await current()).referenceLibrary.results[0].publication.delivered, false);
+  assert.equal(updates.length, 1);
+  time += 5_000;
+  assert.equal((await action(host, {kind:'reference-roll', tableId:table.id, requestId:resultId})).status, 200);
+  assert.equal((await current()).referenceLibrary.results[0].publication.delivered, true);
+  const chatBefore = await (await send(host, '/state?view=chat', {headers:headers(key)})).json();
+  assert.deepEqual(chatBefore.events.map(event => event.text), ['Брод открыт']);
+
+  const backup = await (await send(host, '/open?backup=1', {headers:headers(key)})).json();
+  assert.equal(backup.recovery.referenceLibrary.results[0].id, resultId);
+  const destination = service(memoryRoomStore(), createChatRelay({now:()=>time, periodic:false}));
+  const recover = snapshot => destination('/open?recover=1', {key, method:'POST', body:{save, snapshot, deferActivation:true}});
+  const bad = structuredClone(backup);
+  bad.recovery.referenceLibrary.version = 2;
+  assert.equal((await recover(bad)).status, 400);
+  const restored = await (await recover(backup)).json();
+  const newKey = restored.masterPath.slice('/master#'.length);
+  assert.equal((await destination('/activate', {key:newKey, method:'POST'})).status, 204);
+  const restoredMaster = await (await destination('/state', {key:newKey})).json();
+  assert.deepEqual(restoredMaster.referenceLibrary.results, backup.recovery.referenceLibrary.results);
+  assert.deepEqual((await (await destination('/state?view=chat', {key:newKey, chatClient:crypto.randomUUID()})).json()).events, []);
+  assert.equal((await destination('/state?view=reference', {key:newKey, method:'POST', body:{kind:'reference-publish', resultId}})).status, 200);
+  assert.deepEqual((await (await destination('/state?view=chat', {key:newKey, chatClient:crypto.randomUUID()})).json()).events, []);
+});
+
+test('map table definitions initialize a new local room without its original cards or history', async () => {
+  const store = memoryRoomStore();
+  const request = service(store);
+  const sourceCard = crypto.randomUUID();
+  const sourceTable = crypto.randomUUID();
+  const portable = {schema:'hexcrawl-reference-tables', version:1, cards:[], tables:[{
+    id:sourceTable, title:'На переправе', method:'weighted', rows:[
+      {id:crypto.randomUUID(), text:'Лодка', cardId:sourceCard, weight:0.5},
+      {id:crypto.randomUUID(), text:'Мост', weight:1.5}
+    ]
+  }]};
+  const {key} = await openRoom(request, {...openInput, save:{...save, referenceTables:portable}});
+  const master = await (await request('/state', {key})).json();
+  const guest = await (await request('/state', {invite:master.playerPath})).json();
+  assert.equal(guest.referenceLibrary, undefined);
+  const [table] = master.referenceLibrary.tables;
+  assert.notEqual(table.id, sourceTable);
+  assert.deepEqual(table.rows.map(({text, weight, cardId, cardUnavailable}) => [text, weight, cardId, cardUnavailable]),
+    [['Лодка', 0.5, undefined, true], ['Мост', 1.5, undefined, undefined]]);
+  assert.deepEqual(master.referenceLibrary.cards, []);
+  assert.deepEqual(master.referenceLibrary.results, []);
+  assert.equal((await request('/open', {method:'POST', body:{...openInput, save:{...save,
+    referenceTables:{...portable, version:2}}}})).status, 400);
+  assert.equal((await request('/open', {method:'HEAD', key})).status, 204);
+});

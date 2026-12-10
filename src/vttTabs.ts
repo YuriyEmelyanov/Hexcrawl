@@ -1,15 +1,17 @@
-export const VTT_TABS = ['hexcrawl', 'chat', 'characters', 'settings'] as const;
+export const VTT_TABS = ['hexcrawl', 'chat', 'characters', 'reference', 'settings'] as const;
 export type VttTab = typeof VTT_TABS[number];
+export const VTT_PLAYER_TABS = VTT_TABS.filter(tab => tab !== 'reference');
 
 export const VTT_TAB_LABELS = {
-  ru: {hexcrawl: 'Гекскроул', chat: 'Чат', characters: 'Персонажи', settings: 'Настройки'},
-  en: {hexcrawl: 'Hexcrawl', chat: 'Chat', characters: 'Characters', settings: 'Settings'},
+  ru: {hexcrawl: 'Гекскроул', chat: 'Чат', characters: 'Персонажи', reference: 'Справочник', settings: 'Настройки'},
+  en: {hexcrawl: 'Hexcrawl', chat: 'Chat', characters: 'Characters', reference: 'Reference library', settings: 'Settings'},
 };
 
 export const VTT_TAB_ICON_PATHS: Record<VttTab, string> = {
   hexcrawl: 'M12 2.5 20.25 7.25v9.5L12 21.5l-8.25-4.75v-9.5L12 2.5ZM12 8.5v7m-3.5-3.5h7',
   chat: 'M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H10l-5 2 1.25-4.25A7.47 7.47 0 0 1 4 11.5 7.5 7.5 0 0 1 11.5 4H13a7.5 7.5 0 0 1 7.5 7.5ZM8.5 10h7m-7 3.5h5',
   characters: 'M16 21v-2a3.5 3.5 0 0 0-3.5-3.5h-6A3.5 3.5 0 0 0 3 19v2m18 0v-2a3.5 3.5 0 0 0-2.5-3.35M9.5 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.25-6.75a3.5 3.5 0 0 1 0 6.5',
+  reference: 'M12 5.5C9.5 3.8 6.2 3.4 3.5 4.5v13c2.7-1.1 6-.7 8.5 1 2.5-1.7 5.8-2.1 8.5-1v-13c-2.7-1.1-6-.7-8.5 1Zm0 0v13',
   settings: 'M3.5 6h3m5 0h9m-17 6h9m5 0h3m-17 6h3m5 0h9m-9-12a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Zm6 6a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Zm-6 6a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z',
 };
 

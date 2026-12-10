@@ -9,7 +9,8 @@ type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolea
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
-  count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[]};
+  count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[];
+  referenceLabel?:'no-row'|'card-unavailable'};
 type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string;
   delivery?:'queued'|'accepted'|'unknown'};
 type ChatCache = {cursor?:string; events:CachedChatEvent[]; streams?:string[]};
@@ -324,6 +325,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       row.append(author, ': ');
       if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
       else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
+      else if (event.kind === 'reference') {
+        const value = event.faces?.join(' → ');
+        const text = event.text ?? (event.referenceLabel === 'no-row' ? label('Нет строки','No matching row')
+          : label('Карточка недоступна','Card unavailable'));
+        row.append(value ? value + ' · ' + text : text);
+      }
       else appendMessage(row, event);
       const audience = audienceText(event);
       if (audience) row.append(' · ' + audience);
