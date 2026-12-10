@@ -74,7 +74,7 @@ export interface ReferenceTablesFile {
 }
 
 export type ReferenceAction =
-  | {kind: 'reference-save-card'; card: ReferenceCard}
+  | {kind: 'reference-save-card'; card: ReferenceCard; expectedCard?: ReferenceCard}
   | {kind: 'reference-delete-card'; cardId: string}
   | {kind: 'reference-save-table'; table: ReferenceTable}
   | {kind: 'reference-delete-table'; tableId: string}

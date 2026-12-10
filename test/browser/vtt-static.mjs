@@ -252,6 +252,100 @@ async function importReferenceAsGuestJoins(master) {
   await openTab(master, 'hexcrawl');
 }
 
+async function openReferenceCardEdit(panel, title) {
+  const cards = panel.getByText(/^(Карточки|Cards)$/);
+  if (!await cards.evaluate(element => element.parentElement.open)) await cards.click();
+  await panel.getByRole('combobox', {name:/^(Выбрать карточку|Select a card)$/}).selectOption({label:title});
+  await panel.locator('[data-vtt-reference-card]').getByRole('button', {
+    name:/^(Изменить карточку|Edit card)$/
+  }).click();
+  return panel.locator('[data-vtt-reference-card-form]');
+}
+
+async function saveReferenceCardAsFirstGuestJoins(master, guest, invitation) {
+  const panel = await openTab(master, 'reference');
+  const cards = panel.getByText(/^(Карточки|Cards)$/);
+  const original = 'Путник до входа игрока';
+  const edited = 'Путник после входа игрока';
+  const editedText = 'Мастер сохранил правку во время входа участника.';
+  await cards.click();
+  await panel.locator('[data-vtt-reference-new-card]').click();
+  const creation = panel.locator('[data-vtt-reference-card-form]');
+  await creation.getByLabel(/^(Название|Title)$/).fill(original);
+  await creation.getByLabel(/^(Текст|Text)/).fill('Исходное описание путника.');
+  await creation.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
+  const details = panel.locator('[data-vtt-reference-card]');
+  await details.getByRole('heading', {name:original, exact:true}).waitFor();
+  await details.getByRole('button', {name:/^(Назад|Back)$/}).click();
+  const form = await openReferenceCardEdit(panel, original);
+  await form.getByLabel(/^(Название|Title)$/).fill(edited);
+  await form.getByLabel(/^(Текст|Text)/).fill(editedText);
+
+  // Hold the master's next room poll until the first guest has registered.
+  // The save must work with a stale room revision and an unmodified card.
+  if (!liveRelays) await master.clock.pauseAt(new Date(await master.evaluate(() => Date.now() + 1000)));
+  try {
+    await guest.goto(invitation);
+    await waitPosition(guest, '0,1');
+    await guest.waitForFunction(() => /^Вы: .+/.test(document.querySelector('#hero-player-name')?.textContent ?? ''));
+    await form.getByRole('button', {name:/^(Сохранить|Save)$/}).press('Enter');
+  } finally {
+    if (!liveRelays) await master.clock.resume();
+  }
+  await details.getByRole('heading', {name:edited, exact:true}).waitFor();
+  await details.getByText(editedText, {exact:true}).waitFor();
+  assert.equal(await panel.getByRole('alert').count(), 0, 'a guest joining does not reject the pending card edit');
+  await details.getByRole('button', {name:/^(Назад|Back)$/}).click();
+  await cards.click();
+  await openTab(master, 'hexcrawl');
+  return edited;
+}
+
+async function rejectStaleReferenceCardEdit(master, secondMaster, title) {
+  const source = await openTab(master, 'reference');
+  const follower = await openTab(secondMaster, 'reference');
+  const currentTitle = 'Подтверждённое имя путника';
+  const currentText = 'Подтверждённое описание из первой вкладки.';
+  const draftTitle = 'Имя из устаревшего черновика';
+  const draftText = 'Описание из устаревшего черновика.';
+  const firstForm = await openReferenceCardEdit(source, title);
+  const secondForm = await openReferenceCardEdit(follower, title);
+  await firstForm.getByLabel(/^(Название|Title)$/).fill(currentTitle);
+  await firstForm.getByLabel(/^(Текст|Text)/).fill(currentText);
+  const draftName = secondForm.getByLabel(/^(Название|Title)$/);
+  const draftBody = secondForm.getByLabel(/^(Текст|Text)/);
+  await draftName.fill(draftTitle);
+  await draftBody.fill(draftText);
+
+  await firstForm.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
+  await source.getByRole('heading', {name:currentTitle, exact:true}).waitFor();
+  // The follower reads the committed revision while its original form is still open.
+  await follower.getByLabel(/^(Выбрать карточку|Select a card)$/).locator('option', {hasText:currentTitle})
+    .waitFor({state:'attached'});
+  await secondForm.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
+  const conflict = follower.getByRole('alert').filter({
+    hasText:/^(Карточка изменилась в другой вкладке\. Ваш черновик сохранён в форме\.|The card changed in another tab\. Your draft is still in the form\.)$/
+  });
+  await conflict.waitFor();
+  assert.equal(await draftName.inputValue(), draftTitle);
+  assert.equal(await draftBody.inputValue(), draftText);
+
+  const settings = await openTab(master, 'settings');
+  const files = settings.locator('[data-vtt-section=files]');
+  if (!await files.evaluate(element => element.open)) await files.locator(':scope > summary').click();
+  const [download] = await Promise.all([
+    master.waitForEvent('download'), files.getByRole('button', {name:/^(JSON игры мастера|Master game JSON)$/}).click()
+  ]);
+  const recovered = JSON.parse(await readFile(await download.path(), 'utf8'));
+  const saved = recovered.vttMaster.snapshot.recovery.referenceLibrary.cards;
+  assert.equal(saved.find(card => card.title === currentTitle)?.text, currentText);
+  assert.ok(!saved.some(card => card.title === draftTitle || card.text === draftText),
+    'the stale edit must not change the stored card');
+  assert.equal(await secondForm.isVisible(), true);
+  await secondForm.getByRole('button', {name:/^(Отмена|Cancel)$/}).click();
+  await Promise.all([master, secondMaster].map(page => openTab(page, 'hexcrawl')));
+}
+
 async function exerciseReferenceLibrary(master, guests) {
   const panel = await openTab(master, 'reference');
   await panel.getByText(/^(Карточки|Cards)$/).click();
@@ -487,7 +581,7 @@ try {
   let guest = initialGuest;
   pages = [master, guest, other];
   await other.setViewportSize({width:390, height:844});
-  if (!liveRelays) await other.clock.install();
+  if (!liveRelays) await Promise.all([master, other].map(page => page.clock.install()));
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q:0, r:1};
   fixture.map.gmNotesByHexKey['0,1'] = 'Заметка только мастера';
@@ -508,8 +602,7 @@ try {
 
   await setChatOpen(master, true);
   await sendChat(master, openingChatMessage);
-  await guest.goto(invitation);
-  await waitPosition(guest, '0,1');
+  const joinedCard = await saveReferenceCardAsFirstGuestJoins(master, guest, invitation);
   await importReferenceAsGuestJoins(master);
   await checkTabs(guest);
   await setChatOpen(guest, true);
@@ -563,6 +656,7 @@ try {
   await clickVttEntry(secondMaster, vttEntry(secondMaster));
   await waitPosition(secondMaster, '0,1');
   assert.equal(await openInvite(secondMaster), invitation);
+  await rejectStaleReferenceCardEdit(master, secondMaster, joinedCard);
   await clickVttNeighbor(secondMaster, 2);
   await setChatOpen(master, true);
   await setChatOpen(secondMaster, true);

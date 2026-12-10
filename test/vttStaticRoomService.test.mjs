@@ -369,6 +369,46 @@ test('reference rolls persist in the master room and project only permitted resu
   assert.equal((await view()).referenceLibrary.results[0].publication.eventId, visible.events[0].eventId);
 });
 
+test('REF-REV-02: a stale card draft conflicts even when it uses the latest room revision', async () => {
+  const store = memoryRoomStore();
+  const firstTab = service(store);
+  const secondTab = service(store);
+  const {key} = await openRoom(firstTab);
+  const view = async tab => (await tab('/state', {key})).json();
+  const act = (tab, revision, action) =>
+    tab('/state?view=reference', {key, method:'POST', body:{...action, revision}});
+  const original = {
+    id:crypto.randomUUID(), type:'creature', title:'Хранитель моста', text:'Ушёл к переправе.', public:true
+  };
+  const create = await act(firstTab, (await view(firstTab)).revision, {kind:'reference-save-card', card:original});
+  assert.equal(create.status, 200);
+  const firstDraft = (await view(firstTab)).referenceLibrary.cards[0];
+  const staleDraft = (await view(secondTab)).referenceLibrary.cards[0];
+  const latest = {...firstDraft, title:'Хранитель брода', text:'Спрятался под мостом.', public:false};
+  const save = await act(firstTab, (await view(firstTab)).revision,
+    {kind:'reference-save-card', card:latest, expectedCard:firstDraft});
+  assert.equal(save.status, 200);
+  const refreshed = await view(secondTab);
+  assert.deepEqual(refreshed.referenceLibrary.cards, [latest]);
+  const conflict = await act(secondTab, refreshed.revision, {kind:'reference-save-card',
+    card:{...staleDraft, title:'Хранитель леса', text:'Старая версия текста.'}, expectedCard:staleDraft});
+  assert.equal(conflict.status, 409);
+  assert.equal((await conflict.json()).code, 'card-version');
+  const after = await view(firstTab);
+  assert.equal(after.revision, refreshed.revision);
+  assert.deepEqual(after.referenceLibrary.cards, [latest]);
+  const backup = await (await firstTab('/open?backup=1', {key})).json();
+  assert.deepEqual(backup.recovery.referenceLibrary.cards, [latest]);
+
+  assert.equal((await act(firstTab, after.revision, {kind:'reference-delete-card', cardId:latest.id})).status, 200);
+  const deleted = await view(secondTab);
+  const resurrect = await act(secondTab, deleted.revision,
+    {kind:'reference-save-card', card:latest, expectedCard:latest});
+  assert.equal(resurrect.status, 409);
+  assert.equal((await resurrect.json()).code, 'card-version');
+  assert.deepEqual((await view(firstTab)).referenceLibrary.cards, []);
+});
+
 test('reference publication retries pending delivery only, and private copies restore without chat', async () => {
   const store = memoryRoomStore();
   let time = 15_000;

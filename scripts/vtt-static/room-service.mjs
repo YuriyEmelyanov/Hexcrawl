@@ -439,7 +439,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         applied = applyReferenceAction(library, action, {now:()=>chat.now()});
       } catch (error) {
         if (!(error instanceof ReferenceLibraryError)) throw error;
-        return answer(error.code === 'table-version' ? 409 : 400,
+        return answer(error.code === 'card-version' || error.code === 'table-version' ? 409 : 400,
           {code:error.code, error:error.message, ...(error.rowIds && {rowIds:error.rowIds})});
       }
       const next = applied.library === library ? room :

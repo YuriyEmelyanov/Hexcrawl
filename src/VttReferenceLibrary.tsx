@@ -24,6 +24,7 @@ const referenceLabels = {
     target: 'Таблица для привязки', bind: 'Привязать', deferBinding: 'Оставить без привязки',
     unavailableFile: 'Файл таблиц повреждён или имеет неподдерживаемый формат.',
     operationError: 'Не удалось сохранить изменение. Проверьте данные и повторите.',
+    cardConflict: 'Карточка изменилась в другой вкладке. Ваш черновик сохранён в форме.',
     conflict: 'Конфликт строк', invalidTable: 'Проверьте грани кубиков, строки и веса.',
   },
   en: {
@@ -45,6 +46,7 @@ const referenceLabels = {
     target: 'Link to table', bind: 'Link', deferBinding: 'Leave unlinked',
     unavailableFile: 'The table file is invalid or its format is unsupported.',
     operationError: 'Unable to save the change. Check the data and try again.',
+    cardConflict: 'The card changed in another tab. Your draft is still in the form.',
     conflict: 'Conflicting entries', invalidTable: 'Check the dice, entries and weights.',
   },
 };
@@ -443,7 +445,7 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
   const [override, setOverride] = useState<{tableId: string; visibility: 'master' | 'public'}>();
   const [failedRoll, setFailedRoll] = useState<Roll>();
   const [requestPending, setRequestPending] = useState(false);
-  const [operationError, setOperationError] = useState(false);
+  const [operationError, setOperationError] = useState<'operationError' | 'cardConflict'>();
   const resultOrigin = useRef<HTMLElement>();
   const linkOrigin = useRef<HTMLElement>();
   const detailTitle = useRef<HTMLHeadingElement>(null);
@@ -465,13 +467,14 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
   const action = async (operation: ReferenceAction) => {
     if (locked) return false;
     setRequestPending(true);
-    setOperationError(false);
+    setOperationError(undefined);
     try {
       const accepted = Boolean(await onAction(operation));
-      setOperationError(!accepted);
+      if (!accepted) setOperationError('operationError');
       return accepted;
-    } catch {
-      setOperationError(true);
+    } catch (error) {
+      setOperationError(error instanceof Error && 'code' in error && error.code === 'card-version'
+        ? 'cardConflict' : 'operationError');
       return false;
     } finally {
       setRequestPending(false);
@@ -592,7 +595,8 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
         initial={cardForm === 'new' ? undefined : cardForm}
         cancel={() => card ? setCardForm(undefined) : closeCard()}
         save={async saved => {
-          const ok = await action({kind: 'reference-save-card', card: saved});
+          const ok = await action({kind: 'reference-save-card', card: saved,
+            expectedCard: cardForm === 'new' ? undefined : cardForm});
           if (ok) {
             setOpenCardId(saved.id);
             setCardForm(undefined);
@@ -612,6 +616,6 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
           </div>
         </section>}
     </div>
-    {operationError && <small role="alert">{t.operationError}</small>}
+    {operationError && <small role="alert">{t[operationError]}</small>}
   </div>;
 }

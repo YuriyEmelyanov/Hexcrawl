@@ -413,6 +413,12 @@ export function applyReferenceAction(input, action, {random, randomUnit = random
   switch (action.kind) {
     case 'reference-save-card': {
       const card = readCard(action.card);
+      if (action.expectedCard !== undefined) {
+        const expected = readCard(action.expectedCard);
+        const current = findId(library.cards, card.id);
+        assert(current && JSON.stringify(readCard(current)) === JSON.stringify(expected),
+          'card-version', 'The card has changed. Reopen it before saving.');
+      }
       assertTableLink(library.tables, card);
       return {library:{...library, cards:upsert(library.cards, card)}};
     }

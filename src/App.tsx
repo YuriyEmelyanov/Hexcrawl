@@ -13158,12 +13158,32 @@ export function App() {
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
-      const reply = await fetchVttRoom(new URL(reference ? '/state?view=reference' : '/state', vttPreview.url), {method: 'POST',
+      const stateUrl = new URL('/state', vttPreview.url);
+      const actionUrl = reference ? new URL('?view=reference', stateUrl) : stateUrl;
+      const postAction = (action: object) => fetchVttRoom(actionUrl, {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
-        body: JSON.stringify({kind, revision: vttView.revision, ...options}),
+        body: JSON.stringify(action),
         signal: AbortSignal.timeout(5000)});
+      const action = {kind, revision: vttView.revision, ...options};
+      let reply = await postAction(action);
+      let problem = reference && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
+      // Guest activity can advance the room revision while the reference library stays unchanged.
+      if (reference && reply.status === 409 && problem?.code === 'room-changed' &&
+          activeVttKey.current === vttKey) {
+        const fresh = await fetchVttRoom(stateUrl, {headers:{authorization:'Bearer ' + vttKey},
+          signal:AbortSignal.timeout(2500)})
+          .then(async response => response.ok ? await response.json() as LiveRoomView : undefined).catch(() => undefined);
+        if (fresh && activeVttKey.current === vttKey && fresh.mapVersion === vttView.mapVersion &&
+            vttCachedRoom.current?.mapVersion === fresh.mapVersion && Number.isSafeInteger(fresh.revision) &&
+            fresh.revision > vttView.revision) {
+          acceptVttView(vttKey, fresh);
+          if (JSON.stringify(fresh.referenceLibrary) === JSON.stringify(vttView.referenceLibrary)) {
+            reply = await postAction({...action, revision:fresh.revision});
+            problem = !reply.ok ? await reply.json().catch(() => undefined) : undefined;
+          }
+        }
+      }
       if (!reply.ok) {
-        const problem = reference ? await reply.json().catch(() => undefined) : undefined;
         throw Object.assign(new Error('Action not applied'), problem);
       }
       const {view} = await reply.json() as {view: LiveRoomView};
