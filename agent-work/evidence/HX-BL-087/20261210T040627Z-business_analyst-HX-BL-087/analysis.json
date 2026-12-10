@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-087",
+  "run_id": "20261210T040627Z-business_analyst-HX-BL-087",
+  "source_refs": [
+    "https://www.patreon.com/mcdm/posts/crows-public-3-172281213 · Rules Booklet PDF 11–12",
+    "agent-work/specs/HX-BL-088-reserve-draft.md · CROW-HERO-AC13"
+  ],
+  "details": {
+    "acceptance": "STOCK-AC17",
+    "armor_instances": [
+      {
+        "id": "A",
+        "ad_before": 3,
+        "ad_after_damage": 1
+      },
+      {
+        "id": "B",
+        "ad": 4
+      }
+    ],
+    "shield": {
+      "slot": "hand",
+      "ad": 2
+    },
+    "damaged_while_worn": "A",
+    "switch_in_combat_rounds": "blocked",
+    "switch_outside_rounds": "B becomes worn, A remains carried with AD 1; shield stays wielded and retains its AD"
+  },
+  "implementation_verified": false
+}
