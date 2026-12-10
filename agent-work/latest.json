@@ -2353,55 +2353,21 @@
   },
   "owner_pause": {
     "schema_version": 1,
-    "decision_id": "owner-2026-12-09-team-pause-after-current-run",
-    "decision_ref": "agent-work/decisions/owner-2026-12-09-team-pause-after-current-run.json",
+    "decision_id": "owner-2026-12-10-team-manual-pause-045536",
+    "decision_ref": "agent-work/decisions/owner-2026-12-10-team-manual-pause-045536.json",
     "type": "owner_pause",
-    "status": "resumed",
-    "active": false,
-    "owner_quote": "Завершай текущий запуск, нсли есть и ставь команду на паузу.",
-    "source": "Прямое поручение владельца в рабочем чате 9 декабря 2026 года",
-    "recorded_at": "2026-12-09T12:13:41Z",
-    "effective_at": "2026-12-09T12:13:22.693339+00:00",
-    "previous_run": {
-      "ref": "agent-work/results/20261209T115807Z-dispatch.json",
-      "status": "completed",
-      "started_at": "2026-12-09T11:58:07.804904Z",
-      "completed_at": "2026-12-09T12:04:52.473335Z"
-    },
-    "running_scheduled_executions": 0,
+    "status": "paused",
+    "active": true,
+    "owner_quote": "Команду останавливай.",
+    "effective_at": "2026-12-10T04:55:36.135285+00:00",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": true,
-    "resume_requires_owner_instruction": false,
-    "do_not_auto_restore": false,
-    "automation_verification": [
-      {
-        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-        "is_enabled": false,
-        "schedule_status": "paused",
-        "updated_at": "2026-12-09T12:13:22.693339+00:00",
-        "checked_at": "2026-12-09T12:13:41Z",
-        "last_run": {
-          "id": "2ff2e00d-6cdc-8332-a0b1-c6082af28d59",
-          "recorded_status": "completed",
-          "scheduled_for": "2026-12-09T12:00:00Z",
-          "started_at": "2026-12-09T11:58:07.804904Z",
-          "completed_at": "2026-12-09T12:04:52.473335Z",
-          "chat_ref": {
-            "type": "chatgpt",
-            "id": "6b1902de-69bc-83ed-9237-553c525d49fc"
-          }
-        }
-      }
-    ],
-    "programmer_ownership": {
-      "task_id": "HX-BL-079",
-      "claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
-      "status": "completion_unconfirmed_slot_preserved"
-    },
-    "supersedes": "agent-work/decisions/owner-2026-12-08-team-pause.json",
-    "resumed_by": "agent-work/decisions/owner-2026-12-09-team-resume-after-pause.json",
-    "resumed_at": "2026-12-09T20:15:36.101233+00:00"
+    "is_enabled": false,
+    "resume_requires_owner_instruction": true,
+    "do_not_auto_restore": true,
+    "running_scheduled_executions": 0,
+    "previous_run": "agent-work/results/20261210T040012Z-dispatch.json",
+    "supersedes": "agent-work/decisions/owner-2026-12-09-team-pause-after-current-run.json"
   },
   "schedule_actual": "active",
   "owner_resume": {
