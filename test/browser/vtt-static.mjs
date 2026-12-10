@@ -318,7 +318,8 @@ async function exerciseReferenceLibrary(master, guests) {
   assert.equal(await result.getAttribute('data-result-id'), rollId);
   if (viewport) await master.setViewportSize(viewport);
 
-  await panel.getByText(/^(Файлы таблиц|Table files)$/).click();
+  const summary = panel.getByText(/^(Файлы таблиц|Table files)$/);
+  if (!await summary.evaluate(element => element.parentElement.open)) await summary.click();
   await panel.getByRole('checkbox', {name:privateTitle, exact:true}).check();
   const [download] = await Promise.all([
     master.waitForEvent('download'), panel.getByRole('button', {name:/^(Скачать JSON|Download JSON)$/}).click()
