@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3897,
+  "revision": 3898,
   "state": "active",
   "owners": [
     {
@@ -19,6 +19,26 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-086",
+      "role": "programmer",
+      "stage": "implement_reference_tables_F1.0",
+      "run_id": "20261210T084735Z-programmer-HX-BL-086",
+      "claim_ref": "agent-work/claims/20261210T084735Z-programmer-HX-BL-086.json",
+      "branch": "agent/hx086-reference-tables",
+      "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "launch_started_at": "2026-12-10T08:47:35.670Z",
+      "acquired_at": "2026-12-10T08:47:35.670Z",
+      "heartbeat_at": "2026-12-10T08:47:35.670Z",
+      "generation": 3898,
+      "status": "active",
+      "execution_running": true,
+      "programmer_slot": true,
+      "next_handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-086-programmer.json",
+      "manual_owner_instruction": "По **HX-BL-086** запускай программиста.",
+      "release_authorized": false
     }
   ],
   "history": [
@@ -5771,6 +5791,32 @@
       "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
       "result_ref": "agent-work/results/20261210T083557Z-business_analyst-HX-BL-091.json",
       "released_at": "2026-12-10T08:42:20.896Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "implement_guest_buffer_after_last_master",
+      "scope": "F1.4 CHAT-RTC-R04/AC05",
+      "run_id": "20261209T144626Z-programmer-HX-BL-079",
+      "claim_ref": "agent-work/claims/20261209T144626Z-programmer-HX-BL-079.json",
+      "branch": "agent/hx079-ac05-resume",
+      "target_branch": "agent/hx079-chat-transport",
+      "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+      "expected_pr_head": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "next_handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
+      "launch_started_at": "2026-12-09T14:46:26Z",
+      "acquired_at": "2026-12-09T14:46:26Z",
+      "heartbeat_at": "2026-12-09T14:46:26Z",
+      "generation": 3695,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-manual-resume.json",
+      "supersedes": "20261209T090607Z-programmer-HX-BL-079",
+      "released_at": "2026-12-10T08:47:35.670Z",
+      "result_ref": "agent-work/results/20261209T144626Z-programmer-HX-BL-079.json",
+      "completion_evidence": "PR №540 merged; recorded completed claim."
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -5792,37 +5838,32 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-10T08:42:20.896Z",
-  "programmer_slot": null,
+  "updated_at": "2026-12-10T08:47:35.670Z",
+  "programmer_slot": {
+    "schema_version": 1,
+    "task_id": "HX-BL-086",
+    "role": "programmer",
+    "stage": "implement_reference_tables_F1.0",
+    "run_id": "20261210T084735Z-programmer-HX-BL-086",
+    "claim_ref": "agent-work/claims/20261210T084735Z-programmer-HX-BL-086.json",
+    "branch": "agent/hx086-reference-tables",
+    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "launch_started_at": "2026-12-10T08:47:35.670Z",
+    "acquired_at": "2026-12-10T08:47:35.670Z",
+    "heartbeat_at": "2026-12-10T08:47:35.670Z",
+    "generation": 3898,
+    "status": "active",
+    "execution_running": true,
+    "programmer_slot": true,
+    "next_handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-086-programmer.json",
+    "manual_owner_instruction": "По **HX-BL-086** запускай программиста.",
+    "release_authorized": false
+  },
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261209T144626Z-programmer-HX-BL-079"
+    "20261210T084735Z-programmer-HX-BL-086"
   ],
-  "generation": 3896,
+  "generation": 3898,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
-  "claims": [
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-079",
-      "role": "programmer",
-      "stage": "implement_guest_buffer_after_last_master",
-      "scope": "F1.4 CHAT-RTC-R04/AC05",
-      "run_id": "20261209T144626Z-programmer-HX-BL-079",
-      "claim_ref": "agent-work/claims/20261209T144626Z-programmer-HX-BL-079.json",
-      "branch": "agent/hx079-ac05-resume",
-      "target_branch": "agent/hx079-chat-transport",
-      "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
-      "expected_pr_head": "bd37ceaf9cedd654bc64271453302a38d32e375a",
-      "next_handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
-      "launch_started_at": "2026-12-09T14:46:26Z",
-      "acquired_at": "2026-12-09T14:46:26Z",
-      "heartbeat_at": "2026-12-09T14:46:26Z",
-      "generation": 3695,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-manual-resume.json",
-      "supersedes": "20261209T090607Z-programmer-HX-BL-079"
-    }
-  ]
+  "claims": []
 }
