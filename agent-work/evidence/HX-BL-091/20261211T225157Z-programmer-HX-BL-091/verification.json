@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+  "tree_sha": "73891bc30b03520da17b041d163e62bc11d2aa2a",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "parent_sha": "c16a3ac554010870a9aef2883a8332b354d11432",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "previous_independent_review_ref": "agent-work/results/20261211T224440Z-reviewer-HX-BL-091.json",
+  "targeted": {
+    "passed": 49,
+    "failed": 0,
+    "covers": [
+      "Скрытый промежуточный гекс исключён из гостевого чата и показа.",
+      "Ход с ревизией за подтверждённым рубежом не восстанавливается.",
+      "Продолженный ход сохраняет ID прежних записей и учитывает новую линию ревизий."
+    ]
+  },
+  "full_check": {
+    "status": "passed",
+    "node": "24.24.0",
+    "tests": 606,
+    "passed": 606,
+    "typescript": true,
+    "vite_build": true,
+    "retry_after_interrupted_session": true,
+    "remote_tree_matches_tested_files": true
+  },
+  "static_vtt_browser": {
+    "simulated_transport": "passed",
+    "native_transport": "not rerun on corrected SHA; previous candidate and released main both timed out at first guest in this environment"
+  },
+  "recovery_browser": {
+    "test": "test/browser/vtt-route-recovery.mjs",
+    "cache_only": "passed",
+    "newer_cache_with_compatible_older_file": "passed",
+    "empty_journal_after_rollback": "passed",
+    "explicit_file_branch_after_rollback": "passed"
+  },
+  "test_change_summary": {
+    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+    "source": "Git diff against published base and confirmed browser assertions",
+    "suites": [
+      {
+        "suite": "node",
+        "added": 5,
+        "removed": 0,
+        "modified": 2,
+        "scenario": "Campaign turns, expeditions, guest projection, backup lineage and recovery boundaries"
+      },
+      {
+        "suite": "playwright",
+        "added": 4,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Four recovery paths and an existing VTT smoke scenario extended to cover the master's archive"
+      }
+    ]
+  },
+  "screenshot_ref": "agent-work/evidence/HX-BL-091/20261211T225157Z-programmer-HX-BL-091/archive.png",
+  "repeat_independent_acceptance": "pending"
+}
