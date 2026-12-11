@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-11T17:30:12.719Z",
+  "updated_at": "2026-12-11T17:38:35.999Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9770,14 +9770,14 @@
       "task_id": "HX-BL-122",
       "title": "Применить палитру «Чёрная тушь» к интерфейсу HexCrawl",
       "priority": "P0",
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-ink-palette.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-ink-palette.json",
       "approved_at": "2026-12-11T17:30:12.719Z",
-      "implementation_authorized": false,
+      "implementation_authorized": true,
       "release_authorized": false,
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "related_tasks": [
@@ -9792,9 +9792,12 @@
         "Сопоставить снимки до и после на одной карте на ПК и телефоне в редакторе и игре. Сверить базовые цвета с выбранной палитрой и убедиться, что геометрия интерфейса и оформление самой карты сохранены.",
         "Проверить читаемость основного и вторичного текста, различимость выбранной вкладки, наведения, клавиатурного фокуса, недоступной команды и ошибки. Для обычного активного текста проверить контраст не менее 4,5:1."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Уточнить применение цветов к текущим компонентам и подготовить спецификацию смены палитры.",
-      "updated_at": "2026-12-11T17:30:12.719Z"
+      "next_role": "reviewer",
+      "next_step": "Независимая проверка палитры и таблиц на объединённой сборке. После приёмки выложить проверенную сборку на приватный стенд.",
+      "updated_at": "2026-12-11T17:38:35.999Z",
+      "spec_ref": "agent-work/specs/HX-BL-122-ink-palette-F1.0.md",
+      "test_stand_authorized": true,
+      "implementation_authorization_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-test-stand.json"
     }
   ],
   "retired_pr_packages": {
