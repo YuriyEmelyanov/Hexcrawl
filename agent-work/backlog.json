@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-10T09:47:53.051Z",
+  "updated_at": "2026-12-11T06:21:12.415Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9181,6 +9181,496 @@
       },
       "reserve_draft_version": "R5",
       "reserve_updated_at": "2026-12-09T23:10:40Z"
+    },
+    {
+      "task_id": "HX-BL-105",
+      "design_id": "UX-001",
+      "title": "Аудит экранов генератора и VTT",
+      "priority": "P0",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Снять исходные экраны создания, выбора гекса, игры мастера и игрока, восстановления комнаты и экспорта."
+      ],
+      "acceptance_outline": [
+        "Для каждого сценария указаны версия, устройство, шаги, снимок, число действий, помехи и непроверенные состояния."
+      ],
+      "depends_on": [],
+      "related_tasks": [
+        "HX-BL-078",
+        "HX-BL-086"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-106",
+      "design_id": "UX-002",
+      "title": "Дизайн-система HexCrawl",
+      "priority": "P0",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Описать цвета, шрифт, отступы, размеры элементов, пиктограммы и состояния на реальных экранах."
+      ],
+      "acceptance_outline": [
+        "Сопоставлены варианты на одной карте в RU/EN, проверены контраст, фокус, переносы и сенсорный ввод."
+      ],
+      "depends_on": [
+        "HX-BL-105"
+      ],
+      "related_tasks": [
+        "HX-BL-060",
+        "HX-BL-084"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-107",
+      "design_id": "UX-003",
+      "title": "Архитектура интерфейса генератора",
+      "priority": "P0",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Разместить генерацию, выбор, редактирование, поиск, импорт и экспорт с учётом будущих функций."
+      ],
+      "acceptance_outline": [
+        "На макете можно создать регион, найти и изменить объект, продолжить карту и выгрузить её. Каждая функция имеет понятное место."
+      ],
+      "depends_on": [
+        "HX-BL-105",
+        "HX-BL-106"
+      ],
+      "related_tasks": [
+        "HX-BL-058",
+        "HX-BL-063",
+        "HX-BL-075"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-108",
+      "design_id": "UX-004",
+      "title": "Архитектура интерфейса VTT",
+      "priority": "P0",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Развести действия мастера и игрока, вкладки, виджеты и карточки. Показать восстановление после потери связи."
+      ],
+      "acceptance_outline": [
+        "Макет показывает вход, предложение хода, подтверждение, открытие места и возврат к игре из кэша или файла без утечки секретов."
+      ],
+      "depends_on": [
+        "HX-BL-105",
+        "HX-BL-106"
+      ],
+      "related_tasks": [
+        "HX-BL-078",
+        "HX-BL-085",
+        "HX-BL-086",
+        "HX-BL-091",
+        "HX-BL-093",
+        "HX-BL-094"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-109",
+      "design_id": "UX-005",
+      "title": "Компактная панель управления",
+      "priority": "P1",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Сократить постоянные блоки и рамки, разделить настройки и сведения о выборе."
+      ],
+      "acceptance_outline": [
+        "На 1363×936 сравнить ширину 300–340 px с исходной, проверить доступность действий без разрыва слов и потери выделения."
+      ],
+      "depends_on": [
+        "HX-BL-107",
+        "HX-BL-108"
+      ],
+      "related_tasks": [
+        "HX-BL-058",
+        "HX-BL-078"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-110",
+      "design_id": "UX-006",
+      "title": "Единые пиктограммы",
+      "priority": "P1",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Согласовать обозначения объектов на карте, в панели и виджетах."
+      ],
+      "acceptance_outline": [
+        "Есть каталог соответствий и снимки RU/EN. Различимы активное, недоступное и выбранное состояния."
+      ],
+      "depends_on": [
+        "HX-BL-106"
+      ],
+      "related_tasks": [
+        "HX-BL-060",
+        "HX-BL-062"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-111",
+      "design_id": "UX-007",
+      "title": "Действия с выбранным объектом",
+      "priority": "P1",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Показывать доступные действия гекса, дороги, POI или отряда при выборе, учитывать роль."
+      ],
+      "acceptance_outline": [
+        "Проверить выбор, смену и снятие выделения мышью и касанием. Недоступные сведения не передаются игроку."
+      ],
+      "depends_on": [
+        "HX-BL-107",
+        "HX-BL-108"
+      ],
+      "related_tasks": [
+        "HX-BL-078",
+        "HX-BL-093"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-112",
+      "design_id": "UX-008",
+      "title": "Визуальная иерархия карты",
+      "priority": "P1",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Сопоставить контраст отряда, маршрута, POI, воды, рельефа и сетки на одной карте."
+      ],
+      "acceptance_outline": [
+        "На светлом и тёмном биоме различимы отряд, переход, мост и направление пути без потери читаемости реки."
+      ],
+      "depends_on": [
+        "HX-BL-106"
+      ],
+      "related_tasks": [
+        "HX-BL-060",
+        "HX-BL-078",
+        "HX-BL-084"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-113",
+      "design_id": "UX-009",
+      "title": "Детализация при изменении масштаба",
+      "priority": "P1",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Менять плотность деталей по приближению независимо от размера игрового гекса."
+      ],
+      "acceptance_outline": [
+        "После цикла приближения и отдаления сохраняются данные, геометрия, выбор и права. Сравнить плавность при одинаковом числе гексов."
+      ],
+      "depends_on": [
+        "HX-BL-112"
+      ],
+      "related_tasks": [
+        "HX-BL-058",
+        "HX-BL-060"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-114",
+      "design_id": "UX-010",
+      "title": "Интерфейс игрока на смартфоне",
+      "priority": "P1",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Упростить подключение, просмотр места, предложение хода, чат и броски."
+      ],
+      "acceptance_outline": [
+        "Пройти сценарии в обеих ориентациях, с клавиатурой и без неё. Отряд и подтверждаемое действие остаются видны."
+      ],
+      "depends_on": [
+        "HX-BL-108"
+      ],
+      "related_tasks": [
+        "HX-BL-078",
+        "HX-BL-079",
+        "HX-BL-085",
+        "HX-BL-091"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-115",
+      "design_id": "UX-011",
+      "title": "Первое знакомство с картой",
+      "priority": "P1",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Упростить первый регион и экспорт, проверить локализацию Click Me! и понятность точек роста."
+      ],
+      "acceptance_outline": [
+        "Подготовить и отдельно провести проверку S04-C01. Зафиксировать ошибки, долю завершений и время без подсказок."
+      ],
+      "depends_on": [
+        "HX-BL-107"
+      ],
+      "related_tasks": [
+        "HX-BL-063",
+        "HX-BL-067"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-116",
+      "design_id": "UX-012",
+      "title": "Варианты гравюр биомов",
+      "priority": "P2",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Сравнить 3–5 композиций одного биома с общим силуэтом рельефа. Сохранить исключения HX-BL-084."
+      ],
+      "acceptance_outline": [
+        "На одной карте сравнить повторяемость и узнаваемость. После загрузки рисунки стабильны, реки и границы свободны."
+      ],
+      "depends_on": [
+        "HX-BL-112"
+      ],
+      "related_tasks": [
+        "HX-BL-060",
+        "HX-BL-084"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-117",
+      "design_id": "UX-013",
+      "title": "Подписи и типографика карты",
+      "priority": "P2",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Задать приоритет названий регионов, поселений и объектов при изменении масштаба."
+      ],
+      "acceptance_outline": [
+        "На плотной карте с длинными названиями RU/EN подписи не перекрывают друг друга, отряд и POI, скрытые имена отсутствуют."
+      ],
+      "depends_on": [
+        "HX-BL-113"
+      ],
+      "related_tasks": [
+        "HX-BL-093"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-118",
+      "design_id": "UX-014",
+      "title": "Оформление карт для печати и публикации",
+      "priority": "P2",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Расширить существующий экспорт с легендой вариантами заголовка, масштаба, рамки и сетки."
+      ],
+      "acceptance_outline": [
+        "Сравнить предпросмотр и экспорт для обеих ролей. Проверить поля, читаемость и отсутствие скрытых сведений."
+      ],
+      "depends_on": [
+        "HX-BL-117"
+      ],
+      "related_tasks": [
+        "HX-BL-063",
+        "HX-BL-093"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
+    },
+    {
+      "task_id": "HX-BL-119",
+      "design_id": "UX-015",
+      "title": "Визуальная обратная связь и микроанимации",
+      "priority": "P3",
+      "status": "Кандидат",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
+      },
+      "approval_ref": null,
+      "approved_at": null,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "requirements": [
+        "Проверить отклик на выбор, перемещение и раскрытие без лишних сообщений."
+      ],
+      "acceptance_outline": [
+        "При быстрых действиях нет задержек ввода и ложных подтверждений. При отключённой анимации смысл сохраняется."
+      ],
+      "depends_on": [
+        "HX-BL-111",
+        "HX-BL-112"
+      ],
+      "related_tasks": [
+        "HX-BL-078",
+        "HX-BL-091"
+      ],
+      "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
+      "next_role": null,
+      "next_step": "Рассмотрение кандидата владельцем.",
+      "updated_at": "2026-12-11T06:21:12.415Z"
     }
   ],
   "retired_pr_packages": {
