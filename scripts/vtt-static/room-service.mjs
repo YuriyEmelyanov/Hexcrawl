@@ -176,6 +176,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     if (request.method === 'GET') {
       const room = key && await stored(await store.master(key));
       if (!room) return missing();
+      if (url.searchParams.get('route-backup') === '1') {
+        if (!room.authorSave || !room.routeJournal) return missing();
+        return answer(200, {save:currentMasterDocument(room).save, snapshot:await confirmedMasterBackup(room, digestMap)});
+      }
       return answer(200, url.searchParams.get('backup') === '1' ? await confirmedMasterBackup(room, digestMap)
         : url.searchParams.get('document') === '1' ? currentMasterDocument(room) : confirmedRoomSnapshot(room));
     }
