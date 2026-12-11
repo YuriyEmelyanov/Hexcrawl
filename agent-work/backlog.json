@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-11T17:17:01.468Z",
+  "updated_at": "2026-12-11T17:30:12.719Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9243,7 +9243,8 @@
       ],
       "related_tasks": [
         "HX-BL-060",
-        "HX-BL-084"
+        "HX-BL-084",
+        "HX-BL-122"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
       "next_role": null,
@@ -9764,6 +9765,36 @@
       "next_role": null,
       "next_step": "Рассмотрение кандидата владельцем.",
       "updated_at": "2026-12-11T06:54:28.980Z"
+    },
+    {
+      "task_id": "HX-BL-122",
+      "title": "Применить палитру «Чёрная тушь» к интерфейсу HexCrawl",
+      "priority": "P0",
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-ink-palette.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-ink-palette.json",
+      "approved_at": "2026-12-11T17:30:12.719Z",
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "requirements": [
+        "Применить палитру к существующему интерфейсу режимов «Карта» и «Игра», включая панели, кнопки, поля, вкладки, виджеты и окна.",
+        "Использовать базовые цвета: фон #171819, панели #242526, основной текст #EBE7DC, акцент #D5C8A8, опасность и ошибки #C45143. Закрепить назначения цветов в общих переменных стилей.",
+        "Сохранить текущие цвета и графику биомов и объектов карты, расположение и поведение элементов."
+      ],
+      "acceptance_outline": [
+        "Сопоставить снимки до и после на одной карте на ПК и телефоне в редакторе и игре. Сверить базовые цвета с выбранной палитрой и убедиться, что геометрия интерфейса и оформление самой карты сохранены.",
+        "Проверить читаемость основного и вторичного текста, различимость выбранной вкладки, наведения, клавиатурного фокуса, недоступной команды и ошибки. Для обычного активного текста проверить контраст не менее 4,5:1."
+      ],
+      "next_role": "business_analyst",
+      "next_step": "Уточнить применение цветов к текущим компонентам и подготовить спецификацию смены палитры.",
+      "updated_at": "2026-12-11T17:30:12.719Z"
     }
   ],
   "retired_pr_packages": {
