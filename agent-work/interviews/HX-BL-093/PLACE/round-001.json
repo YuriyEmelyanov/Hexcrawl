@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-093",
+  "stage_id": "PLACE",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
+  "draft_spec_version": "F0.9",
+  "status": "prepared_awaiting_owner_decisions",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
+    "agent-work/decisions/owner-2026-12-10-HX-FB-034-visibility.json"
+  ],
+  "questions": [
+    {
+      "question_id": "PLACE-Q01",
+      "topic": "Новая редакция уже раскрытого текста на месте",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Сохранение обновляет видимый текст тем же получателям."
+        },
+        {
+          "id": "B",
+          "effect": "Сохраняется прежняя опубликованная редакция. Для новой требуется отдельное действие."
+        }
+      ],
+      "recommendation": "B",
+      "acceptance_refs": [
+        "PLACE-AC16"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "PLACE-Q02",
+      "topic": "Персональные разрешения в аварийно восстановленной комнате",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Снимок возвращает персональные права надёжно сопоставленному игроку с новой ссылкой."
+        },
+        {
+          "id": "B",
+          "effect": "После создания комнаты персональные открытия выдаёт мастер заново."
+        }
+      ],
+      "acceptance_refs": [
+        "PLACE-F09-AC02"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "PLACE-Q03",
+      "topic": "Дополнительные триггеры автоматического обнаружения",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Использовать подтверждённые триггеры текущего профиля. За остальные открытия отвечает мастер."
+        },
+        {
+          "id": "B",
+          "effect": "Расширять триггеры после согласования игрового события и допустимых полей отдельно для режима."
+        }
+      ],
+      "recommendation": "A",
+      "acceptance_refs": [
+        "PLACE-F09-AC01",
+        "PLACE-AC16"
+      ],
+      "always_allow_free_text": true
+    }
+  ],
+  "open_question_ids": [
+    "PLACE-Q01",
+    "PLACE-Q02",
+    "PLACE-Q03"
+  ],
+  "owner_answers": [],
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-093/20261211T223721Z-business_analyst-HX-BL-093/place-980.png",
+    "agent-work/evidence/HX-BL-093/20261211T223721Z-business_analyst-HX-BL-093/place-390.png"
+  ],
+  "next_role": "business_analyst",
+  "next_step": "Применить оставшиеся решения PLACE-Q01–Q03 к F0.9 и передать чистовую спецификацию карточек мест с исправлением HX-FB-034.",
+  "recorded_at": "2026-12-11T22:39:28Z"
+}
