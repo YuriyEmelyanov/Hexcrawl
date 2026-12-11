@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+  "tree_sha": "73891bc30b03520da17b041d163e62bc11d2aa2a",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "parent_sha": "c16a3ac554010870a9aef2883a8332b354d11432",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "reviewer_independent": true,
+  "reviewer_name": "hx091_repeat_review",
+  "candidate_previous_review_ref": "agent-work/results/20261211T224440Z-reviewer-HX-BL-091.json",
+  "checked_at": "2026-12-11T23:19:38Z",
+  "screenshots": [
+    "agent-work/evidence/HX-BL-091/20261211T231232Z-reviewer-HX-BL-091/crows-archive-1100.png",
+    "agent-work/evidence/HX-BL-091/20261211T231232Z-reviewer-HX-BL-091/crows-archive-390.png"
+  ],
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "no_increment_pending_verified_package"
+  },
+  "verdict": "changes_required",
+  "summary": "Повторная независимая приёмка выявила потерю подтверждённого отката при однократном сбое записи резервного кэша. Корректность обычных сценариев восстановления и проекции для игрока подтверждена; готовность к стенду не подтверждена.",
+  "next_step": "Исправить повтор записи резервного кэша после разового отказа при откате. При потере комнаты после восстановления хранилища должен сохраняться подтверждённый рубеж с позицией и пустым журналом. Проверить границы прошлых комнат и повторно независимо проверить новый SHA, включая нативное подключение гостя.",
+  "findings": [
+    {
+      "id": "HX091-R2-01",
+      "priority": "P1",
+      "criteria": [
+        "ROUTE-AC12"
+      ],
+      "requirements": [
+        "ROUTE-R08",
+        "ROUTE-R09",
+        "ROUTE-R10"
+      ],
+      "source_ref": "src/App.tsx:12867",
+      "mode": "Classic seed42; independent Playwright with real IndexedDB and simulated peer transport",
+      "observed": "После одного отказа транзакции резервного кэша при успешном откате новое состояние больше не записывается. После восстановления работы IndexedDB и успешных опросов, утрата живой комнаты поднимает 0,0 и отменённый ход.",
+      "expected": "После восстановления хранилища ретрай фиксирует подтверждённый откат на 0,1 и пустой журнал. При последующей потере комнаты старая позиция и отменённый ход не возвращаются.",
+      "reproduction": [
+        "Начать на 0,1, подтвердить ход на 0,0 и дождаться кэша.",
+        "Откатить до 0,1 с пустым журналом, один раз прервав только транзакцию сохранения резервного кэша. Живое хранилище сохраняет откат, ревизия 4.",
+        "Разрешить работу IndexedDB, дождаться успешных опросов, убрать только хранилище живой комнаты и открыть сохранённую игру из браузерного кэша."
+      ],
+      "cause": "cachedRouteBoundary выставляется до fetch/write, при отказе остаётся выставленным и подавляет повтор записи на том же подтверждённом рубеже.",
+      "evidence": "Independent Chromium probe: AC12 fault injection: one recovery-cache transaction aborted after successful rollback at revision 4; after storage recovers, room loss resurrects position 0,0 and 1 cancelled move."
+    }
+  ],
+  "limitations": [
+    {
+      "kind": "historical_lineage_boundary",
+      "criterion_id": "ROUTE-AC12",
+      "details": "Синтетическая копия принимает ревизию 1 000 000 у хода предыдущей комнаты после согласованной правки revision и journal.revisionLimits и пересчёта seal. Первоначальный снимок предшественника подтверждает предел 2. При неизменном пределе редактирование только ревизии отбрасывается, без пересчёта seal изменение настоящей копии отклоняется. Это предел проверки исторической границы, не доказанный сбой штатной неизменённой копии."
+    },
+    {
+      "kind": "native_webrtc",
+      "details": "Chromium 158, точный SHA. Тайм-аут 30 секунд при подключении первого гостя; известный выпущенный main также завершался на первом госте в этой среде. Прошедший браузерный прогон с имитацией транспорта не подтверждает нативный WebRTC."
+    },
+    {
+      "kind": "scope",
+      "details": "Остаются полный браузерный охват ROUTE-AC01–AC15, полная матрица Crows, особенно AC03/05/13/15, шесть маршрутов AC14 и AC11 в браузере. Точный SHA на приватном стенде не проверялся. Штатный браузерный recovery runner имеет нестабильные ожидания после импорта. Четыре сценария воспроизводимо прошли в изолированном runner с ожиданием готовности UI."
+    }
+  ],
+  "prior_findings_rechecked": [
+    {
+      "finding": "rollback_empty_journal",
+      "status": "passed_normal_path_but_retry_defect",
+      "evidence": "Обычный откат восстанавливает 0,1 и пустой журнал. Ретрай после однократного отказа кэша см. HX091-R2-01."
+    },
+    {
+      "finding": "explicit_branch_vs_cache",
+      "status": "passed",
+      "evidence": "Явно выбранная несовместимая ветвь возвращает 0,1. Более новый совместимый кэш дополняет старый файл."
+    },
+    {
+      "finding": "guest_hidden_intermediate_coordinates",
+      "status": "passed",
+      "evidence": "Скрытый 0,0 отсутствует в гостевых chat и replay. Мастер видит оба шага, игрок получает позицию 1,0."
+    },
+    {
+      "finding": "wrong_route_revision",
+      "status": "passed_current_lineage_with_historical_limitation",
+      "evidence": "Ход за пределом текущей линии отбрасывается. Позиция сохраняется с пометкой о частичном восстановлении."
+    }
+  ],
+  "verified_checks": {
+    "exact_sha_and_tree": true,
+    "diff_check": "passed",
+    "typescript": "passed",
+    "vite": "passed",
+    "node": {
+      "passed": 73,
+      "failed": 0
+    },
+    "independent_service_probes": 4,
+    "recovery_browser_passed": 4,
+    "static_smoke": {
+      "mock_transport": "passed",
+      "guests": 3,
+      "native_transport": "timed_out_first_guest"
+    },
+    "crows_archive": {
+      "viewports": [
+        1100,
+        390
+      ],
+      "horizontal_overflow": false
+    },
+    "processes_closed": true
+  },
+  "test_change_summary": {
+    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+    "node": {
+      "added": 5,
+      "removed": 0,
+      "modified": 2
+    },
+    "browser": {
+      "added": 4,
+      "removed": 0,
+      "modified": 1
+    },
+    "assessment": "Новые тесты защищают журнал, права игрока и восстановление. Прежние утверждения сохранены. Нужен тест повторной записи после единичного отказа кэша."
+  }
+}
