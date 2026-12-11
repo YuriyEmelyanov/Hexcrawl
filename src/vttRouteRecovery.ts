@@ -1,11 +1,13 @@
 type RecoveryBoundary = {revision:number; recovery?:Record<string, unknown>};
 type SavedTurn = {id:string; order:number; steps:unknown[]};
+type RouteRecovery = {boundary?:{lineageId?:unknown}; journal?:{
+  campaignId?:unknown; archive?:unknown; active?:unknown;
+} | null};
+
+const routeHistory = (source:RecoveryBoundary) => source.recovery?.routeHistory as RouteRecovery | undefined;
 
 function routeJournal(source:RecoveryBoundary):{campaignId:string; closedIds:string[]; turns:SavedTurn[]} | undefined {
-  const history = source.recovery?.routeHistory as {journal?:{
-    campaignId?:unknown; archive?:unknown; active?:unknown;
-  }} | undefined;
-  const journal = history?.journal;
+  const journal = routeHistory(source)?.journal;
   if (!journal || typeof journal.campaignId !== 'string' || !Array.isArray(journal.archive)) return;
   const expeditions = journal.active ? [...journal.archive, journal.active] : journal.archive;
   const turns:SavedTurn[] = [];
@@ -23,10 +25,12 @@ function routeJournal(source:RecoveryBoundary):{campaignId:string; closedIds:str
 // higher revision alone cannot replace a different branch of the route.
 export function preferCachedRouteRecovery(file:RecoveryBoundary, cached:RecoveryBoundary):boolean {
   if (cached.revision <= file.revision) return false;
+  const lineage = routeHistory(file)?.boundary?.lineageId;
+  if (typeof lineage !== 'string' || lineage !== routeHistory(cached)?.boundary?.lineageId) return false;
   const old = routeJournal(file);
   const next = routeJournal(cached);
+  if (!old) return routeHistory(file)?.journal === null && (Boolean(next) || routeHistory(cached)?.journal === null);
   if (!next) return false;
-  if (!old) return true;
   return old.campaignId === next.campaignId && old.turns.length <= next.turns.length &&
     old.closedIds.every((id, index) => id === next.closedIds[index]) &&
     old.turns.every((turn, index) => {

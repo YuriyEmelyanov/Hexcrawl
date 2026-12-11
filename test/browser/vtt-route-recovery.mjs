@@ -28,8 +28,8 @@ async function clearRoomStorage(page) {
   }));
 }
 
-async function waitForRouteBackup(page) {
-  await page.waitForFunction(() => new Promise(resolve => {
+async function waitForRouteBackup(page, expected = {order:2}) {
+  await page.waitForFunction(expected => new Promise(resolve => {
     const request = indexedDB.open('hexcrawl-vtt', 2);
     request.onerror = () => resolve(false);
     request.onsuccess = () => {
@@ -37,11 +37,47 @@ async function waitForRouteBackup(page) {
       const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
       rows.onsuccess = () => {
         db.close();
-        resolve(rows.result.some(row => row.snapshot?.recovery?.routeHistory?.journal?.active?.turns?.at(-1)?.order === 2));
+        resolve(rows.result.some(row => {
+          const snapshot = row.snapshot;
+          const route = snapshot?.recovery?.routeHistory;
+          return route && (expected.order === undefined ||
+            route.journal?.active?.turns?.at(-1)?.order === expected.order) &&
+            (expected.revision === undefined || snapshot.revision >= expected.revision) &&
+            (expected.empty === undefined || (route.journal === null) === expected.empty);
+        }));
       };
       rows.onerror = () => { db.close(); resolve(false); };
     };
-  }));
+  }), expected);
+}
+
+const entryButton = page => page.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+const at = (page, position) => page.locator('[data-vtt-party="' + position + '"]').waitFor({state:'attached'});
+const importFile = (page, name, buffer) => page.locator('input[type=file]').first()
+  .setInputFiles({name, mimeType:'application/json', buffer});
+
+async function exportBackup(page) {
+  await page.locator('[data-vtt-tab="settings"]').click();
+  const files = page.locator('[data-vtt-section="files"]');
+  if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
+  const [download] = await Promise.all([page.waitForEvent('download'),
+    files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
+  const bytes = await readFile(await download.path());
+  await page.locator('[data-vtt-tab="hexcrawl"]').click();
+  return bytes;
+}
+
+async function restoreLive(context, oldPage, bytes) {
+  const page = await context.newPage();
+  await page.goto(server.resolvedUrls.local[0]);
+  await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await importFile(page,'rollback.json',bytes);
+  const choice = page.locator('[data-vtt-backup-choice]');
+  await choice.getByRole('radio',{name:/Восстановить всё из JSON|Restore everything from JSON/}).check();
+  await page.locator('[data-vtt-restore-confirm]').click();
+  await choice.waitFor({state:'detached'});
+  await oldPage.close();
+  return page;
 }
 
 try {
@@ -52,7 +88,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const entry = page.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+    const entry = entryButton(page);
     const fileInput = page.locator('input[type=file]').first();
     const journal = page.locator('[data-vtt-route-journal]');
     await page.goto(server.resolvedUrls.local[0]);
@@ -65,15 +101,7 @@ try {
     await page.locator('[data-vtt-confirm]').click();
     await journal.locator('[data-vtt-end-expedition]').waitFor();
     let olderFile;
-    if (withFile) {
-      await page.locator('[data-vtt-tab="settings"]').click();
-      const files = page.locator('[data-vtt-section="files"]');
-      if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
-      const [download] = await Promise.all([page.waitForEvent('download'),
-        files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
-      olderFile = await readFile(await download.path());
-      await page.locator('[data-vtt-tab="hexcrawl"]').click();
-    }
+    if (withFile) olderFile = await exportBackup(page);
     await journal.locator('[data-vtt-end-expedition]').click();
     await clickVttNeighbor(page, 5);
     await page.locator('[data-vtt-confirm]').click();
@@ -91,6 +119,47 @@ try {
     await journal.getByText('0, 1 → 0, 0',{exact:false}).waitFor();
     assert.deepEqual(errors, []);
     console.log(withFile ? 'Recovered the later cache with an older compatible file.' : 'Recovered from the cache alone.');
+    await context.close();
+  }
+  for (const withFile of [false, true]) {
+    const context = await browser.newContext({viewport:{width:980,height:760}, acceptDownloads:true});
+    let page = await context.newPage();
+    await page.goto(server.resolvedUrls.local[0]);
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
+    await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+    await entryButton(page).click();
+    await chooseVttStart(page);
+    await at(page,'0,1');
+    let original = withFile ? undefined : await exportBackup(page);
+    await clickVttNeighbor(page,2);
+    await page.locator('[data-vtt-confirm]').click();
+    await at(page,'0,0');
+    await waitForRouteBackup(page,{order:1});
+
+    let selected;
+    if (withFile) {
+      original = await exportBackup(page);
+      await page.locator('[data-vtt-relocate]').click();
+      await page.locator('polygon.hex[data-hex-key="0,1"]').first().click();
+      await page.locator('[data-vtt-relocate-confirm]').click();
+      await at(page,'0,1');
+      selected = await exportBackup(page);
+    }
+
+    page = await restoreLive(context, page, original);
+    await at(page, withFile ? '0,0' : '0,1');
+    const rolledBack = JSON.parse(await exportBackup(page)).vttMaster.snapshot;
+    await waitForRouteBackup(page,{revision:rolledBack.revision,empty:!withFile});
+    await clearRoomStorage(page);
+    await page.reload();
+    if (withFile) await importFile(page,'selected-branch.json',selected);
+    else await entryButton(page).click();
+    await at(page,'0,1');
+    const current = JSON.parse(await exportBackup(page)).vttMaster.snapshot;
+    assert.deepEqual(current.position,{q:0,r:1});
+    assert.equal(Boolean(current.recovery.routeHistory.journal),withFile);
+    console.log(withFile ? 'Preserved the explicitly selected branch after a rollback.' : 'Recovered the empty journal after a rollback.');
     await context.close();
   }
 } finally {

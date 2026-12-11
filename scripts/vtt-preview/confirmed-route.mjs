@@ -1,15 +1,17 @@
 import {directions} from './room.mjs';
 
 const isId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+export const isRouteLineage = value => isId(value) || typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const isPosition = value => Number.isSafeInteger(value?.q) && Number.isSafeInteger(value?.r);
 const samePosition = (a, b) => a.q === b.q && a.r === b.r;
 
-export function appendConfirmedRoute(journal, revision, steps) {
-  const current = journal ?? {version:1, campaignId:crypto.randomUUID(), archive:[], active:null};
+export function appendConfirmedRoute(journal, lineageId, revision, steps) {
+  const current = journal ?? {version:1, campaignId:crypto.randomUUID(), archive:[], active:null, revisionLimits:{}};
   const prior = (current.active ?? current.archive.at(-1))?.turns.at(-1);
-  const turn = {id:crypto.randomUUID(), order:(prior?.order ?? 0) + 1, revision, steps};
+  const turn = {id:crypto.randomUUID(), order:(prior?.order ?? 0) + 1, lineageId, revision, steps};
   const active = current.active ?? {id:crypto.randomUUID(), turns:[]};
-  return {...current, active:{...active, turns:[...active.turns, turn]}};
+  return {...current, revisionLimits:{...current.revisionLimits, [lineageId]:revision},
+    active:{...active, turns:[...active.turns, turn]}};
 }
 
 export function finishRouteExpedition(journal, expeditionId) {
@@ -64,13 +66,15 @@ function isStep(step, preceding) {
     (step.crossing === undefined || (step.river && ['bridge', 'ford', 'ferry'].includes(step.crossing)));
 }
 
-export function readConfirmedRouteJournal(value) {
-  const {journal, complete} = readConfirmedRoutePrefix(value);
+export function readConfirmedRouteJournal(value, boundary) {
+  const {journal, complete} = readConfirmedRoutePrefix(value, boundary);
   return complete ? journal : null;
 }
 
-export function readConfirmedRoutePrefix(value) {
-  if (value?.version !== 1 || !isId(value.campaignId) || !Array.isArray(value.archive)) {
+export function readConfirmedRoutePrefix(value, boundary) {
+  if (value?.version !== 1 || !isId(value.campaignId) || !Array.isArray(value.archive) ||
+      !value.revisionLimits || typeof value.revisionLimits !== 'object' ||
+      !isRouteLineage(boundary?.lineageId) || !Number.isSafeInteger(boundary.revision)) {
     return {journal:null, complete:false};
   }
   const ids = new Set([value.campaignId]);
@@ -80,21 +84,27 @@ export function readConfirmedRoutePrefix(value) {
     return true;
   };
   let order = 0;
+  const revisionLimits = {};
   const readExpedition = expedition => {
     if (!expedition || !takeId(expedition.id) || !Array.isArray(expedition.turns)) return null;
     const turns = [];
     for (const turn of expedition.turns) {
       if (!turn || !takeId(turn.id) || turn.order !== order + 1 ||
-          !Number.isSafeInteger(turn.revision) || turn.revision <= 0 ||
+          !isRouteLineage(turn.lineageId) || !Number.isSafeInteger(turn.revision) ||
+          turn.revision <= (revisionLimits[turn.lineageId] ?? 0) ||
+          !Number.isSafeInteger(value.revisionLimits[turn.lineageId]) ||
+          turn.revision > value.revisionLimits[turn.lineageId] ||
+          (turn.lineageId === boundary.lineageId && turn.revision > boundary.revision) ||
           !Array.isArray(turn.steps) || !turn.steps.length ||
           !turn.steps.every((step, index) => isStep(step, turn.steps[index - 1]))) break;
       order++;
+      revisionLimits[turn.lineageId] = turn.revision;
       turns.push(turn);
     }
     return turns.length ? {id:expedition.id, turns} : null;
   };
   const archive = [];
-  const prefix = {version:1, campaignId:value.campaignId, archive, active:null};
+  const prefix = {version:1, campaignId:value.campaignId, archive, active:null, revisionLimits};
   for (const expedition of value.archive) {
     const restored = readExpedition(expedition);
     if (restored) archive.push(restored);

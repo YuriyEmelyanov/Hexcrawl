@@ -12789,7 +12789,7 @@ export function App() {
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
-    routeKnownThrough?: number;
+    routeKnownThrough?: number; routeLineageId?: string;
     heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -12861,8 +12861,8 @@ export function App() {
   const persistedVtt = useRef<{key: string; revision: number}>();
   const cachedRouteBoundary = useRef<string>();
   const saveVttRouteBackup = async (key: string, view: LiveRoomView) => {
-    if (!staticVtt || !vttPreview || (!view.lastRouteTurn && !view.routeArchiveCount)) return;
-    const boundary = JSON.stringify([key, view.mapVersion, view.position,
+    if (!staticVtt || !vttPreview || !view.position || !view.routeLineageId) return;
+    const boundary = JSON.stringify([key, view.mapVersion, view.position, view.routeLineageId,
       view.lastRouteTurn?.id, view.routeExpeditionId, view.routeArchiveCount]);
     if (cachedRouteBoundary.current === boundary) return;
     cachedRouteBoundary.current = boundary;

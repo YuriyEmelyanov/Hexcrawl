@@ -177,7 +177,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const room = key && await stored(await store.master(key));
       if (!room) return missing();
       if (url.searchParams.get('route-backup') === '1') {
-        if (!room.authorSave || !room.routeJournal) return missing();
+        if (!room.authorSave || !room.state.position) return missing();
         return answer(200, {save:currentMasterDocument(room).save, snapshot:await confirmedMasterBackup(room, digestMap)});
       }
       return answer(200, url.searchParams.get('backup') === '1' ? await confirmedMasterBackup(room, digestMap)
@@ -243,7 +243,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if (final && travel.revision === routeId) return playerView(room);
       const current = travel.revision === routeId;
       const projectedRevision = current ? revision : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
-      return playerView(travelFrameView(frame, current, room, projectedRevision));
+      const projected = travelFrameView(frame, current, room, projectedRevision);
+      return projected && playerView(projected);
     };
     return travelResponse(frames, project, latest);
   }

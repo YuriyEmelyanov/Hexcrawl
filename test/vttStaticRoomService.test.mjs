@@ -177,8 +177,12 @@ test('a private route backup restores the same archived steps and starts new tur
   }});
   assert.equal(legacyReply.status, 200);
   const routeHistory = original.recovery.routeHistory;
+  const outsideBoundary = structuredClone(routeHistory.journal);
+  outsideBoundary.archive[0].turns[0].revision = 1_000_000;
+  outsideBoundary.revisionLimits[routeHistory.boundary.lineageId] = 1_000_000;
   for (const [journal, count] of [
     [{...routeHistory.journal, version:2}, undefined],
+    [outsideBoundary, undefined],
     [{...routeHistory.journal, archive:[...routeHistory.journal.archive, routeHistory.journal.archive[0]]}, 1]
   ]) {
     const snapshot = {...original, recovery:{...recovery, routeHistory:{...routeHistory, journal}}};
@@ -195,6 +199,27 @@ test('a private route backup restores the same archived steps and starts new tur
     assert.equal(restored.routeArchiveCount, count);
     assert.equal(restored.routeKnownThrough, count);
   }
+});
+
+test('a guest replay and a fresh chat omit a hex hidden before confirming the route', async () => {
+  const request = service(memoryRoomStore());
+  const {key} = await openRoom(request);
+  const master = {key, chatClient:crypto.randomUUID()};
+  const {playerPath} = await (await request('/state', master)).json();
+  const guest = {invite:playerPath, chatClient:crypto.randomUUID()};
+  const post = (body, identity = master) => request('/state', {method:'POST', body, ...identity});
+  assert.equal((await post({kind:'set-object-visibility', revision:0, visibility:'hide', targets:['hex:0,0']})).status, 200);
+  assert.equal((await post({kind:'propose-route', revision:1, route:[2,0]}, guest)).status, 200);
+  assert.equal((await post({kind:'confirm', revision:2})).status, 200);
+  const replay = await request('/state', {...guest, after:2});
+  assert.match(replay.headers.get('content-type'), /application\/json/);
+  const guestView = await replay.json();
+  assert.deepEqual(guestView.position, {q:1,r:0});
+  assert.ok(!guestView.cells.some(cell => cell.q === 0 && cell.r === 0));
+  const guestChat = await (await request('/state?view=chat', guest)).json();
+  assert.deepEqual(guestChat.events[0].steps, []);
+  const masterChat = await (await request('/state?view=chat', master)).json();
+  assert.deepEqual(masterChat.events[0].steps[0].to, {q:0,r:0});
 });
 
 test('local VTT imports a valid legacy master backup and keeps the existing room on failure', async () => {
