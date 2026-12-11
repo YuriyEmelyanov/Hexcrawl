@@ -3,7 +3,7 @@
   display: grid;
   min-width: 0;
   gap: .55rem;
-  color: #eef4ff;
+  color: var(--ink-text);
   overflow-wrap: anywhere;
 }
 
@@ -21,14 +21,14 @@
   max-width: 100%;
   padding: .3rem .4rem;
   color: inherit;
-  background: #0f192a;
-  border: 1px solid #48618a;
+  background: var(--ink-field);
+  border: 1px solid var(--ink-border);
   border-radius: .3rem;
   font: inherit;
 }
 
 .vtt-reference-library :is(input, select, textarea, button, summary):focus-visible {
-  outline: 2px solid #a6c5ff;
+  outline: 2px solid var(--ink-accent);
   outline-offset: 2px;
 }
 
@@ -57,7 +57,7 @@
   margin: 0;
   min-width: 0;
   padding: .35rem;
-  border: 1px solid #375386;
+  border: 1px solid var(--ink-border);
   border-radius: .35rem;
 }
 
@@ -84,8 +84,8 @@
   min-width: 0;
   gap: .45rem;
   padding: .55rem;
-  background: #142036ee;
-  border: 1px solid #375386;
+  background: var(--ink-surface-overlay);
+  border: 1px solid var(--ink-border);
   border-radius: .55rem;
 }
 
@@ -116,11 +116,11 @@
   flex-wrap: wrap;
   gap: .25rem .5rem;
   padding: .25rem 0;
-  border-block-end: 1px solid #375386;
+  border-block-end: 1px solid var(--ink-border);
 }
 
 .vtt-reference-key {
-  color: #b6ccf0;
+  color: var(--ink-accent);
   min-width: 2.4em;
   font-variant-numeric: tabular-nums;
 }
@@ -128,11 +128,11 @@
 .vtt-reference-library .vtt-reference-text { white-space: pre-wrap; }
 
 .vtt-reference-status {
-  color: #c1d0e7;
+  color: var(--ink-muted);
   font-size: .875em;
 }
 
-.vtt-reference-library [role=alert] { color: #ffd2be; }
+.vtt-reference-library [role=alert] { color: var(--ink-danger-text); }
 
 @container vtt-reference (min-width: 35rem) {
   .vtt-reference-layout {
