@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-11T06:54:28.980Z",
+  "updated_at": "2026-12-11T06:58:33.704Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -11,14 +11,16 @@
     "Согласована",
     "спецификация",
     "разработана",
-    "опубликована"
+    "опубликована",
+    "Выполнена"
   ],
   "status_rules": {
     "Кандидат": "Задача ожидает явного согласования владельца.",
     "Согласована": "Добавлена владельцем либо им согласована; разрешён запуск в работу.",
     "спецификация": "Готова чистовая спецификация после интервью.",
     "разработана": "Принята независимым приёмщиком на конкретном SHA.",
-    "опубликована": "На сайте; публикация проверена."
+    "опубликована": "На сайте; публикация проверена.",
+    "Выполнена": "Конечный статус задачи без выпуска продукта. Результат сохранён и передан владельцу. Исключается из очереди и резерва."
   },
   "tasks": [
     {
@@ -9187,7 +9189,7 @@
       "design_id": "UX-001",
       "title": "Аудит экранов генератора и VTT",
       "priority": "P0",
-      "status": "Кандидат",
+      "status": "Выполнена",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
@@ -9209,8 +9211,8 @@
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
       "next_role": null,
-      "next_step": "Рассмотреть результаты аудита. Дальнейшие изменения интерфейса отдельно.",
-      "updated_at": "2026-12-11T06:44:38.264Z",
+      "next_step": null,
+      "updated_at": "2026-12-11T06:58:33.704Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_result_ref": "agent-work/results/20261211-UX001-audit-1796970838616.json",
       "audit_status": "completed",
