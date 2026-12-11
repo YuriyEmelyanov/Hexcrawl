@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-11T17:43:29.096Z",
+  "updated_at": "2026-12-11T21:33:23.254Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8094,25 +8094,25 @@
       "depends_on": [
         "HX-BL-079"
       ],
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-11T17:43:29.096Z",
+      "updated_at": "2026-12-11T21:33:23.254Z",
       "requirements": [
         "Пользовательские карточки предметов, существ и правил, таблицы и броски по ним."
       ],
       "acceptance_outline": [
         "Создать таблицу, бросить и открыть связанную карточку."
       ],
-      "next_role": "owner",
-      "next_step": "Владелец проверяет таблицы PR №548 вместе с палитрой HX-BL-122 в v61 на приватном стенде.",
+      "next_role": null,
+      "next_step": null,
       "ready_for_development": true,
       "implementation_authorized": true,
-      "release_authorized": false,
+      "release_authorized": true,
       "reserve_draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261210T030811Z-business_analyst-HX-BL-086.json",
       "latest_analyst_reserve": {
@@ -8134,18 +8134,29 @@
       "draft_spec_version": "F0.9",
       "ui_preview_ref": "agent-work/evidence/HX-BL-086/F1.0/reference-tables-preview.png",
       "ui_preview_status": "proposal_shown_in_chat",
-      "latest_result_ref": "agent-work/results/20261210T094132Z-programmer-HX-BL-086-stand.json",
-      "last_result_ref": "agent-work/results/20261210T094132Z-programmer-HX-BL-086-stand.json",
+      "latest_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+      "last_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
       "spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
       "spec_version": "F1.0",
       "acceptance_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.acceptance.json",
-      "execution_state": "private_stand_awaiting_owner_acceptance",
+      "execution_state": "published_verified",
       "pr": 548,
       "head_sha": "d9c3783fb7b66dd5cd89830773b79ab96a75e5d2",
-      "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-3d50377/private-stand-v61.json",
-      "private_stand_version": 61,
-      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+      "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+      "private_stand_version": 62,
+      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "published": true,
+      "release_pr": 549,
+      "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "release_tree_sha": "b6cb65346a1cdc852f7691d07d1f66cdf0dc4d83",
+      "reviewed_head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+      "review_status": "accepted",
+      "check_status": "success",
+      "workflow_run_id": 48842676011,
+      "private_stand_status": "accepted_and_released",
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
+      "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json"
     },
     {
       "task_id": "HX-BL-087",
@@ -9770,7 +9781,7 @@
       "task_id": "HX-BL-122",
       "title": "Применить палитру «Чёрная тушь» к интерфейсу HexCrawl",
       "priority": "P0",
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-ink-palette.json"
@@ -9778,7 +9789,7 @@
       "approval_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-ink-palette.json",
       "approved_at": "2026-12-11T17:30:12.719Z",
       "implementation_authorized": true,
-      "release_authorized": false,
+      "release_authorized": true,
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "related_tasks": [
         "HX-BL-106"
@@ -9792,19 +9803,32 @@
         "Сопоставить снимки до и после на одной карте на ПК и телефоне в редакторе и игре. Сверить базовые цвета с выбранной палитрой и убедиться, что геометрия интерфейса и оформление самой карты сохранены.",
         "Проверить читаемость основного и вторичного текста, различимость выбранной вкладки, наведения, клавиатурного фокуса, недоступной команды и ошибки. Для обычного активного текста проверить контраст не менее 4,5:1."
       ],
-      "next_role": "owner",
-      "next_step": "Проверить «Чёрную тушь» и таблицы вместе в v61 на приватном стенде.",
-      "updated_at": "2026-12-11T17:43:29.096Z",
+      "next_role": null,
+      "next_step": null,
+      "updated_at": "2026-12-11T21:33:23.254Z",
       "spec_ref": "agent-work/specs/HX-BL-122-ink-palette-F1.0.md",
       "test_stand_authorized": true,
       "implementation_authorization_ref": "agent-work/decisions/owner-2026-12-11-HX-BL-122-test-stand.json",
       "pr": 549,
-      "head_sha": "3d50377db880fd1a32f377dcacc62263bb365434",
-      "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-3d50377/independent-review.json",
-      "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-3d50377/private-stand-v61.json",
-      "private_stand_version": 61,
+      "head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+      "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+      "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+      "private_stand_version": 62,
       "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "execution_state": "private_stand_awaiting_owner_acceptance"
+      "execution_state": "published_verified",
+      "published": true,
+      "release_pr": 549,
+      "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "release_tree_sha": "b6cb65346a1cdc852f7691d07d1f66cdf0dc4d83",
+      "reviewed_head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+      "review_status": "accepted",
+      "check_status": "success",
+      "workflow_run_id": 48842676011,
+      "private_stand_status": "accepted_and_released",
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
+      "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+      "last_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+      "latest_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json"
     }
   ],
   "retired_pr_packages": {
