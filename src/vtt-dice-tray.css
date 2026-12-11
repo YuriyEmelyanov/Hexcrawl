@@ -2,7 +2,7 @@
   display: grid;
   gap: .35rem;
   min-width: 0;
-  color: #eef4ff;
+  color: var(--ink-text);
 }
 
 .vtt-dice-tray__dice {
@@ -23,9 +23,9 @@
 
 .vtt-dice-tray select {
   max-width: 100%;
-  border: 1px solid #375386;
+  border: 1px solid var(--ink-border);
   border-radius: .4rem;
-  background: #182841;
+  background: var(--ink-field);
   color: inherit;
 }
 
@@ -35,8 +35,8 @@
   min-height: 2.45rem;
   min-width: 0;
   padding: 0;
-  border-color: #375386;
-  background: #182841;
+  border-color: var(--ink-border);
+  background: var(--ink-field);
   font-weight: 650;
 }
 
@@ -44,7 +44,7 @@
   position: absolute;
   z-index: -1;
   inset: .15rem;
-  background: #3b5f96;
+  background: var(--ink-control);
   clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
   content: '';
 }
@@ -70,16 +70,16 @@
 
 .vtt-dice-tray__dice button:hover:not(:disabled)::before,
 .vtt-dice-tray__dice button.is-selected::before {
-  background: #527cb8;
+  background: var(--ink-control-hover);
 }
 
 .vtt-dice-tray__count {
   position: absolute;
   inset: -.2rem -.15rem auto auto;
   padding: 0 .23rem;
-  border: 1px solid #6f9bd6;
+  border: 1px solid var(--ink-control-hover);
   border-radius: .4rem;
-  background: #102139;
+  background: var(--ink-on-accent);
   font-size: .65rem;
   line-height: 1.05rem;
 }
@@ -107,7 +107,7 @@
 
 .vtt-dice-tray__selection button {
   min-width: 2rem;
-  background: #182841;
+  background: var(--ink-field);
 }
 
 .vtt-dice-tray__modifier button {
@@ -133,6 +133,6 @@
 }
 
 .vtt-dice-tray__status {
-  color: #ffd2be;
+  color: var(--ink-danger-text);
   font-size: .75rem;
 }

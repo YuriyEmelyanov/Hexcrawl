@@ -3,15 +3,15 @@
 .vtt-room-card #map:active { cursor:grabbing; }
 .vtt-room-card h1 { font-size:1rem; margin:0; }
 .vtt-room-card aside button + button { margin-left:.4rem; }
-.vtt-room-card #join { color:#a5d6f8; }
+.vtt-room-card #join { color:var(--ink-accent); }
 [data-master-fog] { fill:#192934; }
 [data-fog-state="seen"] { fill-opacity:.24; }
 [data-fog-state="unseen"] { fill-opacity:.52; }
 [hidden] { display:none !important; }
 
-#point-card { display:grid; gap:.4rem; padding-block:.5rem; border-block:1px solid #46515a; }
+#point-card { display:grid; gap:.4rem; padding-block:.5rem; border-block:1px solid var(--ink-border); }
 #point-card textarea { width:100%; max-width:100%; min-height:4.5rem; resize:vertical; font:inherit;
-  padding:.45rem; color:#eef4ff; background:#0f1726; border:1px solid #375386; border-radius:6px; }
+  padding:.45rem; color:var(--ink-text); background:var(--ink-surface); border:1px solid var(--ink-border); border-radius:6px; }
 #point-description { white-space:pre-wrap; overflow-wrap:anywhere; }
 #personal-notes ul { list-style:none; padding:0; margin:.4rem 0; }
 #personal-notes button { max-width:100%; text-align:left; overflow-wrap:anywhere; }

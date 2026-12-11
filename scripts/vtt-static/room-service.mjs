@@ -7,7 +7,10 @@ import {
 } from '../vtt-preview/room-model.mjs';
 import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
-import {createChatRelay, isChatClient} from './chat-relay.mjs';
+import {chatRetentionMs, createChatRelay, isChatClient} from './chat-relay.mjs';
+import {nextPlaybackRevision} from '../vtt-preview/room.mjs';
+import {applyReferenceAction, emptyReferenceLibrary, isReferenceAction, markReferencePublicationDelivered, referencePublicationText,
+  ReferenceLibraryError} from './reference-library.mjs';
 import {createLocalVttRoomStore} from './room-store.mjs';
 import {guestChatEventId, isGuestChatReplayAge} from '../../src/vttChatEvent.ts';
 
@@ -259,6 +262,23 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const proposalAuthor = proposal && room.state.proposal !== null && proposal.revision === room.state.proposalRevision
         ? proposal.profile : undefined;
       const result = chat.view(roomKey, after, role, client);
+      if (result.events.some(event => event.kind === 'reference')) {
+        // The event may have arrived after the first room read. Project from the
+        // current room so a cached publication never carries a stale grant.
+        const current = await stored(await lookup());
+        if (!current) return missing(!key && await isInviteRevoked(playerPath));
+        const library = current.referenceLibrary;
+        const references = new Map(library?.results.map(result => [result.id, result]));
+        result.events = result.events.map(({referenceResultId, ...event}) => {
+          if (event.kind !== 'reference') return event;
+          const reference = references.get(referenceResultId);
+          if (!reference?.publication) return {...event, referenceLabel:'card-unavailable'};
+          const projected = referencePublicationText(library, reference);
+          const referenceLabel = reference.rowId === null ? 'no-row' :
+            projected === 'Карточка недоступна' && reference.rowText !== projected ? 'card-unavailable' : undefined;
+          return {...event, faces:reference.faces, ...(referenceLabel ? {referenceLabel} : {text:projected})};
+        });
+      }
       if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
       return answer(200, {...result, profile, proposalAuthor, ...(role === 'player' && {guestChatClock:chat.now()})});
     }
@@ -313,6 +333,34 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     shareChatUpdate(roomKey, {kind:'chat-snapshot', backup:chat.snapshot(roomKey), proposal:proposalAuthors.get(roomKey)});
   }
 
+  async function deliverReferencePublication(roomKey, {resultId, eventId}) {
+    if (!ownsChat(roomKey) || !isChatClient(resultId) || !isChatClient(eventId)) return;
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const row = await store.master(roomKey);
+      const room = await stored(row);
+      const result = room?.referenceLibrary?.results.find(result => result.id === resultId);
+      const publication = result?.publication;
+      if (!ownsChat(roomKey) || !publication || publication.eventId !== eventId || publication.delivered) return;
+      if (chat.now() - publication.receivedAt < chatRetentionMs) {
+        if (!chat.referencePublication(roomKey, {resultId, eventId, receivedAt:publication.receivedAt})) return;
+        shareChatSnapshot(roomKey);
+      }
+      const referenceLibrary = markReferencePublicationDelivered(room.referenceLibrary, resultId, eventId);
+      if (await store.update(row, serialiseRoom({...room, referenceLibrary}))) return;
+    }
+  }
+
+  async function recordReferencePublication(roomKey, result) {
+    if (!result?.publication || result.publication.delivered) return;
+    const update = {kind:'reference-publication', resultId:result.id, eventId:result.publication.eventId};
+    try {
+      if (ownsChat(roomKey)) await deliverReferencePublication(roomKey, update);
+      else shareChatUpdate?.(roomKey, update);
+    } catch {
+      // The room write has committed. A retry in the chat window can finish delivery.
+    }
+  }
+
   function receiveChatUpdate(roomKey, update) {
     if (!update) return;
     if (update.kind === 'chat-snapshot') {
@@ -323,6 +371,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       return;
     }
     if (!ownsChat(roomKey)) return;
+    if (update.kind === 'reference-publication') {
+      void deliverReferencePublication(roomKey, update).catch(() => {});
+      return;
+    }
     if (update.kind === 'chat-snapshot-request') {
       shareChatSnapshot(roomKey);
     }
@@ -360,12 +412,53 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     }
   }
 
+  async function referenceState(request, key) {
+    if (!key || request.method !== 'POST') return missing();
+    let action;
+    try {
+      action = await readJson(request, maxDocumentBytes);
+      if (!isReferenceAction(action) ||
+          (action.kind === 'reference-roll' && !isChatClient(action.requestId)) ||
+          (action.kind === 'reference-publish' && !isChatClient(action.resultId))) {
+        return answer(400, {error:'Invalid reference action'});
+      }
+    } catch {
+      return answer(400, {error:'Invalid reference action'});
+    }
+    // Import appends remapped definitions to the current library. Unrelated
+    // room changes, such as a guest joining, do not invalidate that merge.
+    const usesLatestRoom = ['reference-import', 'reference-roll', 'reference-publish'].includes(action.kind);
+    for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+      const row = await store.master(key);
+      const room = await stored(row);
+      if (!room) return missing();
+      if (!usesLatestRoom && action.revision !== room.state.revision) return changed();
+      const library = room.referenceLibrary ?? emptyReferenceLibrary();
+      let applied;
+      try {
+        applied = applyReferenceAction(library, action, {now:()=>chat.now()});
+      } catch (error) {
+        if (!(error instanceof ReferenceLibraryError)) throw error;
+        return answer(error.code === 'card-version' || error.code === 'table-version' ? 409 : 400,
+          {code:error.code, error:error.message, ...(error.rowIds && {rowIds:error.rowIds})});
+      }
+      const next = applied.library === library ? room :
+        {...room, referenceLibrary:applied.library, state:nextPlaybackRevision(room.state)};
+      if (next !== room && !await store.update(row, serialiseRoom(next))) continue;
+      await recordReferencePublication(room.masterKey, applied.result);
+      const current = applied.result?.publication ? await stored(await store.master(key)) : undefined;
+      return answer(200, {ok:true, view:await masterView(current ?? next)});
+    }
+    return changed();
+  }
+
   async function roomState(request, url, key, playerPath) {
     if (!key && !playerPathPattern.test(playerPath ?? '')) return missing();
     if (!['GET', 'POST'].includes(request.method)) return answer(405, {error:'Method unavailable'});
     const lookup = key ? () => store.master(key) : () => store.guest(playerPath);
     const mode = url.searchParams.get('view');
     if (mode === 'chat') return roomChat(request, url, lookup, key, playerPath);
+    if (mode === 'reference') return referenceState(request, key);
     const checkingHeroes = !key && mode === 'heroes';
     const heroAccessToken = checkingHeroes ? request.headers.get('x-vtt-hero-access') : undefined;
     const view = room => checkingHeroes ? assignedHeroView(room, heroAccessToken, digestMap, true)

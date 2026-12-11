@@ -18,7 +18,7 @@ import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts
 import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
-import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS} from './vttTabs.ts';
+import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS} from './vttTabs.ts';
 
 function makePanelIcon(pathData) {
   const namespace = 'http://www.w3.org/2000/svg';
@@ -94,7 +94,7 @@ function createPlayerTabs() {
   };
   header.append(collapse, list, diceToggle);
   room.prepend(header);
-  const tabs = VTT_TABS.map(key => {
+  const tabs = VTT_PLAYER_TABS.map(key => {
     const tab = document.createElement('button');
     const panel = document.createElement('div');
     tab.type = 'button';

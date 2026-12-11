@@ -1,0 +1,142 @@
+.vtt-reference-library {
+  container: vtt-reference / inline-size;
+  display: grid;
+  min-width: 0;
+  gap: .55rem;
+  color: var(--ink-text);
+  overflow-wrap: anywhere;
+}
+
+.vtt-reference-library [hidden] { display: none; }
+
+.vtt-reference-library h3,
+.vtt-reference-library p {
+  margin: 0;
+}
+
+.vtt-reference-library :is(select, input:not([type=checkbox]), textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: .3rem .4rem;
+  color: inherit;
+  background: var(--ink-field);
+  border: 1px solid var(--ink-border);
+  border-radius: .3rem;
+  font: inherit;
+}
+
+.vtt-reference-library :is(input, select, textarea, button, summary):focus-visible {
+  outline: 2px solid var(--ink-accent);
+  outline-offset: 2px;
+}
+
+.vtt-reference-library button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.vtt-reference-library label {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: .2rem;
+}
+
+.vtt-reference-library .vtt-reference-check {
+  display: flex;
+  align-items: flex-start;
+  gap: .35rem;
+}
+
+.vtt-reference-library .vtt-reference-check input { flex: 0 0 auto; }
+
+.vtt-reference-library fieldset {
+  margin: 0;
+  min-width: 0;
+  padding: .35rem;
+  border: 1px solid var(--ink-border);
+  border-radius: .35rem;
+}
+
+.vtt-reference-library form > fieldset { border: 0; padding: 0; }
+
+.vtt-reference-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: end;
+}
+
+.vtt-reference-content,
+.vtt-reference-layout,
+.vtt-reference-form,
+.vtt-reference-files[open]:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: .55rem;
+}
+
+.vtt-reference-panel {
+  display: grid;
+  min-width: 0;
+  gap: .45rem;
+  padding: .55rem;
+  background: var(--ink-surface-overlay);
+  border: 1px solid var(--ink-border);
+  border-radius: .55rem;
+}
+
+.vtt-reference-library summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.vtt-reference-row-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .4rem;
+}
+
+.vtt-reference-entries {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.vtt-reference-entries > li {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .5rem;
+  padding: .25rem 0;
+  border-block-end: 1px solid var(--ink-border);
+}
+
+.vtt-reference-key {
+  color: var(--ink-accent);
+  min-width: 2.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+.vtt-reference-library .vtt-reference-text { white-space: pre-wrap; }
+
+.vtt-reference-status {
+  color: var(--ink-muted);
+  font-size: .875em;
+}
+
+.vtt-reference-library [role=alert] { color: var(--ink-danger-text); }
+
+@container vtt-reference (min-width: 35rem) {
+  .vtt-reference-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

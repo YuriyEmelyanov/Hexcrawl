@@ -1,4 +1,7 @@
-function createExportSvgClone(svg: SVGSVGElement, styles: string, includeCandidates = false): SVGSVGElement {
+function createExportSvgClone(svg: SVGSVGElement, styles: string, {
+  includeCandidates = false,
+  backgroundFill = pngBackground
+} = {}): SVGSVGElement {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.querySelectorAll(includeCandidates ? '[data-editor-only]:not([data-editor-only="candidate"])' : '[data-editor-only]')
     .forEach(node => node.remove());
@@ -20,14 +23,17 @@ function createExportSvgClone(svg: SVGSVGElement, styles: string, includeCandida
   background.setAttribute('y', String(viewBox.y));
   background.setAttribute('width', String(viewBox.width));
   background.setAttribute('height', String(viewBox.height));
-  background.setAttribute('fill', '#0c1423');
+  background.setAttribute('fill', backgroundFill);
   clone.insertBefore(background, style.nextSibling);
 
   return clone;
 }
 
 export async function prepareRasterSnapshot(svg: SVGSVGElement, styles: string): Promise<SVGSVGElement> {
-  const clone = createExportSvgClone(svg, styles, true);
+  const clone = createExportSvgClone(svg, styles, {
+    includeCandidates: true,
+    backgroundFill: getComputedStyle(svg).backgroundColor
+  });
   shareExportEngravings(clone);
   await inlineExportImageHrefs(clone);
   return clone;
@@ -143,7 +149,7 @@ export async function createMapPng(svg: SVGSVGElement, options: MapPngOptions): 
     canvas.height = Math.max(1, Math.ceil(viewBox.height * scale));
     const context = canvas.getContext('2d');
     if (!context) throw new PngExportError('canvas');
-    context.fillStyle = background;
+    context.fillStyle = pngBackground;
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
@@ -165,7 +171,7 @@ type MapPngOptions = {
 type LegendEntry = {label: string; sample: SVGElement; illustrated?: boolean};
 
 const namespace = 'http://www.w3.org/2000/svg';
-const background = '#0c1423';
+const pngBackground = '#0c1423';
 
 const terrainLabels: Record<string, Label> = {
   lake: {ru: 'Озеро', en: 'Lake'},

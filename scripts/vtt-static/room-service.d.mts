@@ -12,6 +12,7 @@ type StoredRoom = RoomHeader & {snapshot: RoomSnapshot};
 export type ChatUpdate =
   | {kind: 'movement'; steps: {master: unknown[]; guest: unknown[]}}
   | {kind: 'proposal'; revision: number}
+  | {kind: 'reference-publication'; resultId: string; eventId: string}
   | {kind: 'chat-snapshot-request'}
   | {kind: 'chat-snapshot'; backup?: object; proposal?: object};
 type RoomStore = {
