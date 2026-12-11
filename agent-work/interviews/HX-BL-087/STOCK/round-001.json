@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-087",
+  "stage_id": "STOCK",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
+  "draft_spec_version": "F0.9",
+  "status": "prepared_awaiting_owner_decisions",
+  "questions": [
+    {
+      "question_id": "STOCK-Q01",
+      "topic": "Право менять общий запас",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Игроки видят разрешённый остаток, мастер проводит изменения."
+        },
+        {
+          "id": "B",
+          "effect": "Мастер может явно разрешить выбранным игрокам менять остаток."
+        }
+      ],
+      "recommendation": "A",
+      "acceptance_refs": [
+        "STOCK-F09-AC02",
+        "STOCK-F09-AC03"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "STOCK-Q02",
+      "topic": "Подтверждение передачи между героями",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Мастер передаёт запас одним подтверждением."
+        },
+        {
+          "id": "B",
+          "effect": "Владелец предлагает передачу, получатель принимает с актуальной сверкой прав."
+        }
+      ],
+      "recommendation": "A",
+      "acceptance_refs": [
+        "STOCK-F09-AC01",
+        "STOCK-F09-AC03"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "STOCK-Q03",
+      "topic": "Сохранить остатки в приватном резерве",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Живая комната хранит остатки, потерянная комната открывается без запасов."
+        },
+        {
+          "id": "B",
+          "effect": "Приватная совместимая копия восстанавливает остатки и держателей."
+        }
+      ],
+      "recommendation": "B",
+      "acceptance_refs": [
+        "STOCK-F09-AC04"
+      ],
+      "always_allow_free_text": true
+    },
+    {
+      "question_id": "STOCK-Q04",
+      "topic": "Удержание количества до принятия предложения",
+      "applies_if": "STOCK-Q02 B",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Предложенные вещи можно расходовать до подтверждения. Получатель может увидеть отказ из-за изменившегося остатка."
+        },
+        {
+          "id": "B",
+          "effect": "Предложенное количество удерживается до ответа или отмены."
+        }
+      ],
+      "acceptance_refs": [
+        "STOCK-F09-AC03"
+      ],
+      "always_allow_free_text": true
+    }
+  ],
+  "open_question_ids": [
+    "STOCK-Q01",
+    "STOCK-Q02",
+    "STOCK-Q03",
+    "STOCK-Q04"
+  ],
+  "owner_answers": [],
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-087/20261211T223328Z-business_analyst-HX-BL-087/inventory-980.png",
+    "agent-work/evidence/HX-BL-087/20261211T223328Z-business_analyst-HX-BL-087/inventory-390.png"
+  ],
+  "next_role": "business_analyst",
+  "next_step": "Применить решения STOCK-Q01–Q03 и при необходимости STOCK-Q04, сверить два макета и завершить спецификацию инвентаря.",
+  "recorded_at": "2026-12-11T22:36:08Z"
+}
