@@ -30,6 +30,10 @@ export function masterRouteSummary(journal) {
   };
 }
 
+export function lastKnownRouteOrder(journal) {
+  return (journal?.active ?? journal?.archive.at(-1))?.turns.at(-1)?.order;
+}
+
 export function routeArchivePage(journal, expeditionId, offset, limit = 10) {
   const archive = journal?.archive ?? [];
   if (expeditionId !== null) {
@@ -61,7 +65,14 @@ function isStep(step, preceding) {
 }
 
 export function readConfirmedRouteJournal(value) {
-  if (value?.version !== 1 || !isId(value.campaignId) || !Array.isArray(value.archive)) return null;
+  const {journal, complete} = readConfirmedRoutePrefix(value);
+  return complete ? journal : null;
+}
+
+export function readConfirmedRoutePrefix(value) {
+  if (value?.version !== 1 || !isId(value.campaignId) || !Array.isArray(value.archive)) {
+    return {journal:null, complete:false};
+  }
   const ids = new Set([value.campaignId]);
   const takeId = id => {
     if (!isId(id) || ids.has(id)) return false;
@@ -69,13 +80,30 @@ export function readConfirmedRouteJournal(value) {
     return true;
   };
   let order = 0;
-  const validExpedition = expedition => {
-    if (!expedition || !takeId(expedition.id) || !Array.isArray(expedition.turns) || !expedition.turns.length) return false;
-    return expedition.turns.every(turn => turn && takeId(turn.id) && turn.order === ++order &&
-      Number.isSafeInteger(turn.revision) && turn.revision > 0 &&
-      Array.isArray(turn.steps) && turn.steps.length > 0 &&
-      turn.steps.every((step, index) => isStep(step, turn.steps[index - 1])));
+  const readExpedition = expedition => {
+    if (!expedition || !takeId(expedition.id) || !Array.isArray(expedition.turns)) return null;
+    const turns = [];
+    for (const turn of expedition.turns) {
+      if (!turn || !takeId(turn.id) || turn.order !== order + 1 ||
+          !Number.isSafeInteger(turn.revision) || turn.revision <= 0 ||
+          !Array.isArray(turn.steps) || !turn.steps.length ||
+          !turn.steps.every((step, index) => isStep(step, turn.steps[index - 1]))) break;
+      order++;
+      turns.push(turn);
+    }
+    return turns.length ? {id:expedition.id, turns} : null;
   };
-  if (!value.archive.every(validExpedition) || (value.active !== null && !validExpedition(value.active))) return null;
-  return value;
+  const archive = [];
+  const prefix = {version:1, campaignId:value.campaignId, archive, active:null};
+  for (const expedition of value.archive) {
+    const restored = readExpedition(expedition);
+    if (restored) archive.push(restored);
+    if (!restored || restored.turns.length !== expedition.turns.length) {
+      return {journal:archive.length ? prefix : null, complete:false};
+    }
+  }
+  if (value.active === null) return {journal:prefix, complete:true};
+  prefix.active = readExpedition(value.active);
+  return {journal:archive.length || prefix.active ? prefix : null,
+    complete:Boolean(prefix.active && prefix.active.turns.length === value.active.turns.length)};
 }

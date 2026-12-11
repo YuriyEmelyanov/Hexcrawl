@@ -5,7 +5,8 @@ import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from '
 import {changeHeroAccess, controlsHero, findHeroPlayer, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
   registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
-import {appendConfirmedRoute, finishRouteExpedition, masterRouteSummary, readConfirmedRouteJournal} from './confirmed-route.mjs';
+import {appendConfirmedRoute, finishRouteExpedition, lastKnownRouteOrder, masterRouteSummary,
+  readConfirmedRouteJournal, readConfirmedRoutePrefix} from './confirmed-route.mjs';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
@@ -358,7 +359,9 @@ export function roomView(room, master, linkOrigin) {
         visibilityFrames: [...travelFrames(room, travel)].map(frame => Object.fromEntries(
           Object.entries(masterVisibility(frame.room)).filter(([k, status]) => status !== visibility[k])))
       })};
-    return {...view, ...masterRouteSummary(room.routeJournal), ...(room.routeHistoryPartial && {routeHistoryPartial:true}),
+    return {...view, ...masterRouteSummary(room.routeJournal), ...(room.routeHistoryPartial && {
+      routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
+    }),
       heroCards:room.heroCards ?? [], ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
@@ -485,8 +488,7 @@ async function readMasterBackup(masterKey, request, digestMap) {
     if (route !== undefined && (typeof route?.partial !== 'boolean' ||
         route.boundary?.revision !== confirmed.revision ||
         (confirmed.position === null ? route.boundary.position !== null
-          : route.boundary.position?.q !== confirmed.position?.q || route.boundary.position?.r !== confirmed.position?.r) ||
-        (route.journal !== null && !readConfirmedRouteJournal(route.journal)))) return;
+          : route.boundary.position?.q !== confirmed.position?.q || route.boundary.position?.r !== confirmed.position?.r))) return;
   } catch {
     return;
   }
@@ -504,7 +506,9 @@ function recoveredReferenceLibrary(recovery) {
 
 function recoveredRouteHistory(recovery) {
   const route = recovery.routeHistory;
-  return {routeJournal:route?.journal ?? undefined, routeHistoryPartial:route?.partial ?? true};
+  if (!route || route.journal === null) return {routeHistoryPartial:route?.partial ?? true};
+  const {journal, complete} = readConfirmedRoutePrefix(route.journal);
+  return {routeJournal:journal ?? undefined, routeHistoryPartial:route.partial || !complete};
 }
 
 function recoveryHeroState(heroes) {

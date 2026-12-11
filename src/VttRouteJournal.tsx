@@ -10,12 +10,12 @@ const coord = (hex:Hex) => `${hex.q}, ${hex.r}`;
 const segment = (from:Hex, to:Hex) => `${coord(from)} → ${coord(to)}`;
 const routeLabels = {
   ru:{last:'Последний ход', archive:'Архив', finish:'Завершить вылазку',
-    none:'Завершённых вылазок пока нет', partial:'История маршрута восстановлена частично',
+    none:'Завершённых вылазок пока нет', partial:'История маршрута восстановлена частично', through:'до хода',
     back:'К списку вылазок', next:'Дальше', previous:'Назад', expedition:'Вылазка', turn:'Ход',
     load:'Загрузка маршрута', failed:'Не удалось открыть маршрут', retry:'Повторить',
     steps:'Шагов', road:'дорога', trail:'тропа', river:'через реку', bridge:'мост', ford:'брод', ferry:'паром'},
   en:{last:'Last move', archive:'Archive', finish:'Finish expedition',
-    none:'No completed expeditions yet', partial:'Route history was partially recovered',
+    none:'No completed expeditions yet', partial:'Route history was partially recovered', through:'through move',
     back:'Back to expeditions', next:'Next', previous:'Previous', expedition:'Expedition', turn:'Move',
     load:'Loading route', failed:'Could not open route', retry:'Retry',
     steps:'Steps', road:'road', trail:'trail', river:'river crossing', bridge:'bridge', ford:'ford', ferry:'ferry'}
@@ -31,9 +31,9 @@ function RouteSteps({turn, labels}:{turn:RouteTurn; labels:typeof routeLabels.ru
   </ol>;
 }
 
-export function VttRouteJournal({origin, roomKey, language, lastTurn, expeditionId, archiveCount, partial, busy, finish}:{
+export function VttRouteJournal({origin, roomKey, language, lastTurn, expeditionId, archiveCount, partial, knownThrough, busy, finish}:{
   origin:string; roomKey:string; language:'ru'|'en'; lastTurn?:RouteTurn; expeditionId?:string;
-  archiveCount:number; partial?:boolean; busy:boolean; finish:(id:string) => void;
+  archiveCount:number; partial?:boolean; knownThrough?:number; busy:boolean; finish:(id:string) => void;
 }) {
   const labels = routeLabels[language];
   const [open, setOpen] = useState(false);
@@ -67,7 +67,7 @@ export function VttRouteJournal({origin, roomKey, language, lastTurn, expedition
     setPage(undefined);
   };
   return <div data-vtt-route-journal className="control-block">
-    {partial && <p role="status">{labels.partial}</p>}
+    {partial && <p role="status">{labels.partial}{knownThrough && ` · ${labels.through} ${knownThrough}`}</p>}
     <div className="controls">
       <button type="button" className="secondary" aria-expanded={open} data-vtt-route-archive onClick={() => {
         select();

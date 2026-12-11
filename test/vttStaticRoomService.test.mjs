@@ -176,6 +176,25 @@ test('a private route backup restores the same archived steps and starts new tur
     save, deferActivation:true, snapshot:{...legacy, backupSeal:digest(['vtt-master-backup-v1', key, legacy])}
   }});
   assert.equal(legacyReply.status, 200);
+  const routeHistory = original.recovery.routeHistory;
+  for (const [journal, count] of [
+    [{...routeHistory.journal, version:2}, undefined],
+    [{...routeHistory.journal, archive:[...routeHistory.journal.archive, routeHistory.journal.archive[0]]}, 1]
+  ]) {
+    const snapshot = {...original, recovery:{...recovery, routeHistory:{...routeHistory, journal}}};
+    const saved = {...snapshot, backupSeal:digest(['vtt-master-backup-v1', key, snapshot])};
+    const target = service(memoryRoomStore());
+    const opened = await target('/open?recover=1', {method:'POST', key, body:{save, snapshot:saved, deferActivation:true}});
+    assert.equal(opened.status, 200);
+    const receipt = await opened.json();
+    const newKey = receipt.masterPath.slice('/master#'.length);
+    assert.equal((await target('/activate', {method:'POST', key:newKey})).status, 204);
+    const restored = await (await target('/state', {key:newKey})).json();
+    assert.deepEqual(restored.position, original.position);
+    assert.equal(restored.routeHistoryPartial, true);
+    assert.equal(restored.routeArchiveCount, count);
+    assert.equal(restored.routeKnownThrough, count);
+  }
 });
 
 test('local VTT imports a valid legacy master backup and keeps the existing room on failure', async () => {

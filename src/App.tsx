@@ -12789,6 +12789,7 @@ export function App() {
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
+    routeKnownThrough?: number;
     heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -16268,7 +16269,7 @@ export function App() {
       {staticVtt && vttPreview && vttKey && vttParty && <VttRouteJournal key={vttKey} language={language}
         origin={vttPreview.url} roomKey={vttKey} lastTurn={vttView?.lastRouteTurn}
         expeditionId={vttView?.routeExpeditionId} archiveCount={vttView?.routeArchiveCount ?? 0}
-        partial={vttView?.routeHistoryPartial} busy={vttCommandBusy}
+        partial={vttView?.routeHistoryPartial} knownThrough={vttView?.routeKnownThrough} busy={vttCommandBusy}
         finish={expeditionId => void sendVttAction('finish-route-expedition', {expeditionId})}/>}
       </section>}
       {(vttReady || vttAsPlayer) && <details open className="vtt-panel-section" data-vtt-section="visibility">
