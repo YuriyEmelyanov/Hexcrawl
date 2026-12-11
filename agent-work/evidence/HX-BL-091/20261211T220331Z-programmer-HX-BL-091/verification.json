@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "head_sha": "72f5f8f34f12019376a8b170f365b23c98e5641c",
+  "tree_sha": "822320b6e15c0dc6f0433fe72457ea6ab33904aa",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "tested_browser": "Chromium 158 portable",
+  "targeted": {
+    "count": 46,
+    "passed": 46,
+    "checkpoints": [
+      "Сохранение хода одновременно с позицией",
+      "Два одновременных подтверждения дают один ход",
+      "Закрытие и повтор, архив только мастеру",
+      "Копия восстанавливает прежние ID и позицию",
+      "Несовпадение позиции и рубежа отклоняется",
+      "Один ID для хода и строки чата"
+    ]
+  },
+  "npm_check": {
+    "status": "passed",
+    "node": "24.24.0",
+    "tests": 603,
+    "passed": 603,
+    "typescript": true,
+    "vite_build": true
+  },
+  "static_vtt_browser": {
+    "simulated_transport": "passed",
+    "native_transport": "guest connection timed out before route checks"
+  },
+  "viewports": [
+    "Classic 980×760",
+    "Crows 390×844"
+  ],
+  "screenshot_refs": [
+    "agent-work/evidence/HX-BL-091/20261211T220331Z-programmer-HX-BL-091/classic-980.png",
+    "agent-work/evidence/HX-BL-091/20261211T220331Z-programmer-HX-BL-091/crows-390.png"
+  ],
+  "remaining": [
+    "Выбор между совместимыми источниками кэша и файлов при частичной утрате и проверка конфликтующих цепочек",
+    "Полная приёмка ROUTE-AC01–AC15 и нативный WebRTC",
+    "Независимая проверка той же сборки"
+  ]
+}
