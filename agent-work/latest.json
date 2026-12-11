@@ -25067,12 +25067,15 @@
   ],
   "team_last_launch": {
     "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261211T220038Z-dispatch.json",
-    "started_at": "2026-12-11T22:00:38Z",
-    "closed_at": "2026-12-11T22:45:41Z",
+    "result_ref": "agent-work/results/20261211T223243Z-dispatch.json",
+    "started_at": "2026-12-11T22:32:43Z",
+    "closed_at": "2026-12-11T23:20:12Z",
     "completed_results": [
-      "agent-work/results/20261211T220331Z-programmer-HX-BL-091.json",
-      "agent-work/results/20261211T222335Z-programmer-HX-BL-091.json"
+      "agent-work/results/20261211T223328Z-business_analyst-HX-BL-087.json",
+      "agent-work/results/20261211T223721Z-business_analyst-HX-BL-093.json",
+      "agent-work/results/20261211T224440Z-reviewer-HX-BL-091.json",
+      "agent-work/results/20261211T225157Z-programmer-HX-BL-091.json",
+      "agent-work/results/20261211T231232Z-reviewer-HX-BL-091.json"
     ]
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
@@ -25081,28 +25084,32 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261211T220038Z-dispatch.json",
-    "started_at": "2026-12-11T22:00:38Z",
-    "completed_at": "2026-12-11T22:45:41Z",
+    "result_ref": "agent-work/results/20261211T223243Z-dispatch.json",
+    "started_at": "2026-12-11T22:32:43Z",
+    "completed_at": "2026-12-11T23:20:12Z",
     "next": {
-      "status": "waiting_for_independent_review",
+      "status": "waiting_for_programmer_correction",
       "task_id": "HX-BL-091",
-      "role": "reviewer",
-      "head_sha": "c16a3ac554010870a9aef2883a8332b354d11432",
-      "handoff_ref": "agent-work/handoffs/20261211T222335Z-programmer-HX-BL-091-reviewer.json",
-      "next_step": "Независимо проверить точную сборку HX-BL-091 по ROUTE-AC01–AC15. Повторить нативный WebRTC в среде с рабочим подключением гостя и сверить отказ записи и права на актуальную выдачу."
+      "role": "programmer",
+      "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+      "handoff_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json",
+      "next_step": "Исправить повтор записи резервного кэша после разового отказа при откате. При потере комнаты после восстановления хранилища должен сохраняться подтверждённый рубеж с позицией и пустым журналом. Проверить границы прошлых комнат и повторно независимо проверить новый SHA, включая нативное подключение гостя."
     },
     "automation_health": {
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
-        "status": "active"
+        "status": "active",
+        "verified_during_launch_entry": true
       },
       "end": {
-        "is_enabled": true,
-        "status": "active"
+        "checked_at": "2026-12-11T23:20:12Z",
+        "is_enabled": null,
+        "status": "unchecked/error"
       },
       "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json",
-      "pause_performed": false
+      "pause_performed": false,
+      "unexpected_recovery_performed": false
     }
   },
   "last_dispatch_result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
@@ -25726,44 +25733,41 @@
   },
   "latest_completed_dispatch": {
     "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261211T220038Z-dispatch.json",
-    "started_at": "2026-12-11T22:00:38Z",
-    "completed_at": "2026-12-11T22:45:41Z",
+    "result_ref": "agent-work/results/20261211T223243Z-dispatch.json",
+    "started_at": "2026-12-11T22:32:43Z",
+    "completed_at": "2026-12-11T23:20:12Z",
     "next": {
-      "status": "waiting_for_independent_review",
+      "status": "waiting_for_programmer_correction",
       "task_id": "HX-BL-091",
-      "role": "reviewer",
-      "head_sha": "c16a3ac554010870a9aef2883a8332b354d11432",
-      "handoff_ref": "agent-work/handoffs/20261211T222335Z-programmer-HX-BL-091-reviewer.json",
-      "next_step": "Независимо проверить точную сборку HX-BL-091 по ROUTE-AC01–AC15. Повторить нативный WebRTC в среде с рабочим подключением гостя и сверить отказ записи и права на актуальную выдачу."
+      "role": "programmer",
+      "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+      "handoff_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json",
+      "next_step": "Исправить повтор записи резервного кэша после разового отказа при откате. При потере комнаты после восстановления хранилища должен сохраняться подтверждённый рубеж с позицией и пустым журналом. Проверить границы прошлых комнат и повторно независимо проверить новый SHA, включая нативное подключение гостя."
     },
     "automation_health": {
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
-        "status": "active"
+        "status": "active",
+        "verified_during_launch_entry": true
       },
       "end": {
-        "is_enabled": true,
-        "status": "active"
+        "checked_at": "2026-12-11T23:20:12Z",
+        "is_enabled": null,
+        "status": "unchecked/error"
       },
       "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json",
-      "pause_performed": false
+      "pause_performed": false,
+      "unexpected_recovery_performed": false
     },
     "stages": [
-      {
-        "task_id": "HX-BL-091",
-        "role": "programmer",
-        "result_ref": "agent-work/results/20261211T220331Z-programmer-HX-BL-091.json",
-        "status": "implementation_checkpoint"
-      },
-      {
-        "task_id": "HX-BL-091",
-        "role": "programmer",
-        "result_ref": "agent-work/results/20261211T222335Z-programmer-HX-BL-091.json",
-        "status": "implementation_ready_for_independent_review"
-      }
+      "agent-work/results/20261211T223328Z-business_analyst-HX-BL-087.json",
+      "agent-work/results/20261211T223721Z-business_analyst-HX-BL-093.json",
+      "agent-work/results/20261211T224440Z-reviewer-HX-BL-091.json",
+      "agent-work/results/20261211T225157Z-programmer-HX-BL-091.json",
+      "agent-work/results/20261211T231232Z-reviewer-HX-BL-091.json"
     ],
-    "stop_reason": "reviewer_threshold_not_met_for_this_launch"
+    "stop_reason": "programmer_threshold_not_met_for_this_launch"
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
