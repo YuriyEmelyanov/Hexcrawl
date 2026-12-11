@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3905,
+  "revision": 3906,
   "state": "active",
   "owners": [
     {
@@ -19,6 +19,25 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "programmer",
+      "stage": "route_journal_confirmed_move_checkpoint",
+      "run_id": "20261211T220331Z-programmer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261211T220331Z-programmer-HX-BL-091.json",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "launch_started_at": "2026-12-11T22:00:38Z",
+      "acquired_at": "2026-12-11T22:03:31Z",
+      "heartbeat_at": "2026-12-11T22:03:31Z",
+      "generation": 3906,
+      "status": "active",
+      "execution_running": true,
+      "programmer_slot": true,
+      "start_remaining_ms": 3427000,
+      "input_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-091-programmer.json"
     }
   ],
   "history": [
@@ -5950,7 +5969,25 @@
     "inventory_counts_are_historical": true
   },
   "updated_at": "2026-12-11T06:45:13.079Z",
-  "programmer_slot": null,
+  "programmer_slot": {
+    "schema_version": 1,
+    "task_id": "HX-BL-091",
+    "role": "programmer",
+    "stage": "route_journal_confirmed_move_checkpoint",
+    "run_id": "20261211T220331Z-programmer-HX-BL-091",
+    "claim_ref": "agent-work/claims/20261211T220331Z-programmer-HX-BL-091.json",
+    "branch": "feature/hx-bl-091-confirmed-route",
+    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "launch_started_at": "2026-12-11T22:00:38Z",
+    "acquired_at": "2026-12-11T22:03:31Z",
+    "heartbeat_at": "2026-12-11T22:03:31Z",
+    "generation": 3906,
+    "status": "active",
+    "execution_running": true,
+    "programmer_slot": true,
+    "start_remaining_ms": 3427000,
+    "input_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-091-programmer.json"
+  },
   "active_owners": [
     "2026-12-04-203102-islands"
   ],
