@@ -104,6 +104,7 @@ import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from '
 import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
+import {VttRouteJournal, type RouteTurn} from './VttRouteJournal';
 import {emptyReferenceLibrary, exportReferenceTables, readReferenceTablesFile,
   type ReferenceLibrary, type ReferenceTablesFile} from '../scripts/vtt-static/reference-library.mjs';
 import type {HeroCard} from './vttHeroCards';
@@ -12785,6 +12786,7 @@ export function App() {
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -16196,6 +16198,11 @@ export function App() {
       {!vttAsPlayer && vttView?.proposal != null && vttWaitingToConfirm && <p role="status">
         {language === 'ru' ? 'Дождитесь завершения перемещения' : 'Wait for the party to finish moving'}
       </p>}
+      {staticVtt && vttPreview && vttKey && vttParty && <VttRouteJournal key={vttKey} language={language}
+        origin={vttPreview.url} roomKey={vttKey} lastTurn={vttView?.lastRouteTurn}
+        expeditionId={vttView?.routeExpeditionId} archiveCount={vttView?.routeArchiveCount ?? 0}
+        partial={vttView?.routeHistoryPartial} busy={vttCommandBusy}
+        finish={expeditionId => void sendVttAction('finish-route-expedition', {expeditionId})}/>}
       </section>}
       {(vttReady || vttAsPlayer) && <details open className="vtt-panel-section" data-vtt-section="visibility">
         <summary>{language === 'ru' ? 'Видимость' : 'Visibility'}</summary>

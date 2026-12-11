@@ -223,11 +223,16 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     return true;
   }
 
-  function movement(room, steps, guestSteps = []) {
+  function movement(room, steps, guestSteps = [], eventId) {
     const buffer = bufferFor(room);
     const current = now();
     sweepBuffer(buffer, current);
-    return append(buffer, {kind: 'movement', role: 'system', steps, guestSteps}, current);
+    const key = isChatClient(eventId) ? 'movement:' + eventId : undefined;
+    const receipt = key && buffer.receipts.get(key);
+    if (receipt) return buffer.events.find(event => event.sequence === receipt.sequence);
+    const event = append(buffer, {kind:'movement', role:'system', steps, guestSteps, ...(key && {eventId})}, current);
+    if (key) buffer.receipts.set(key, {at:current, sequence:event.sequence});
+    return event;
   }
 
   function clear(room) {
