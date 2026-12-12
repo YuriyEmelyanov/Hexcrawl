@@ -100,6 +100,84 @@ async function restoreLive(context, oldPage, bytes, abortCacheWrite) {
 try {
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q:0,r:1};
+  for (const blockFullBackup of [false, true]) {
+    const context = await browser.newContext({viewport:{width:1100,height:800}, acceptDownloads:true});
+    await loopback.attach(context);
+    try {
+      const page = await context.newPage();
+      if (blockFullBackup) {
+        await page.addInitScript(() => {
+          const put = IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put = function(value, key) {
+            if (window.blockFullBackup && this.name === 'confirmed-rooms' &&
+                typeof key === 'string' && key.startsWith('route-backup:')) {
+              this.transaction.abort();
+              return;
+            }
+            return put.call(this, value, key);
+          };
+        });
+      }
+      await page.goto(server.resolvedUrls.local[0]);
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
+      await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+      await entryButton(page).click();
+      await chooseVttStart(page);
+      await clickVttNeighbor(page,2);
+      await page.locator('[data-vtt-confirm]').click();
+      await at(page,'0,0');
+      await waitForRouteBackup(page,{order:1});
+      const before = JSON.parse(await exportBackup(page)).vttMaster;
+      if (blockFullBackup) await page.evaluate(() => {window.blockFullBackup = true;});
+
+      await page.locator('[data-vtt-tab="settings"]').click();
+      const weatherText = page.locator('[data-vtt-weather-part="text"]');
+      await weatherText.click();
+      await page.locator('[data-vtt-weather-part="text"]:checked').waitFor();
+      await page.locator('[data-vtt-tab="hexcrawl"]').click();
+      const confirmed = JSON.parse(await exportBackup(page)).vttMaster;
+      assert(confirmed.snapshot.revision > before.snapshot.revision);
+      assert.notDeepEqual(confirmed.snapshot.weather,before.snapshot.weather);
+
+      if (blockFullBackup) {
+        await page.waitForFunction(revision => new Promise(resolve => {
+          const request = indexedDB.open('hexcrawl-vtt', 2);
+          request.onerror = () => resolve(false);
+          request.onsuccess = () => {
+            const db = request.result;
+            const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
+            rows.onsuccess = () => {
+              db.close();
+              resolve(rows.result.some(row => row.schema === 1 && row.revision >= revision));
+            };
+            rows.onerror = () => {db.close(); resolve(false);};
+          };
+        }), confirmed.snapshot.revision);
+      } else {
+        await waitForRouteBackup(page,{revision:confirmed.snapshot.revision,order:1});
+      }
+      await clearRoomStorage(page);
+      await page.reload();
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await entryButton(page).click();
+      await at(page,'0,0');
+
+      if (blockFullBackup) {
+        await page.getByText(/Комната недоступна\. Показано последнее сохранённое положение|Room unavailable\. Showing the last saved position/).waitFor();
+        console.log('Showed the latest confirmed position offline when the full backup was stale.');
+      } else {
+        const restored = JSON.parse(await exportBackup(page)).vttMaster;
+        assert.deepEqual(restored.snapshot.weather,confirmed.snapshot.weather);
+        assert.equal(restored.snapshot.recovery.routeHistory.journal.active.turns[0].id,
+          confirmed.snapshot.recovery.routeHistory.journal.active.turns[0].id);
+        assert.notEqual(restored.masterKey,confirmed.masterKey);
+        console.log('Recovered the last confirmed settings and route after a change without movement.');
+      }
+    } finally {
+      await context.close();
+    }
+  }
   for (const withFile of [false, true]) {
     const context = await browser.newContext({viewport:{width:1100,height:800}, acceptDownloads:true});
     await loopback.attach(context);
