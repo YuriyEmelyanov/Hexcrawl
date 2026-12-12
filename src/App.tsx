@@ -12859,13 +12859,13 @@ export function App() {
   const [vttRestoreMessage, setVttRestoreMessage] = useState<'changed' | 'failed'>();
 
   const persistedVtt = useRef<{key: string; revision: number}>();
-  const cachedRouteBoundary = useRef<string>();
+  const cachedRouteBackup = useRef<{key: string; revision: number}>();
   const routeBackupWritePending = useRef(false);
   const saveVttRouteBackup = async (key: string, view: LiveRoomView) => {
     if (!staticVtt || !vttPreview || !view.position || !view.routeLineageId) return;
-    const boundary = JSON.stringify([key, view.mapVersion, view.position, view.routeLineageId,
-      view.lastRouteTurn?.id, view.routeExpeditionId, view.routeArchiveCount]);
-    if (routeBackupWritePending.current || cachedRouteBoundary.current === boundary) return;
+    const cached = cachedRouteBackup.current;
+    // The full backup carries the room's permissions and widgets even when the route has not changed.
+    if (routeBackupWritePending.current || (cached?.key === key && cached.revision >= view.revision)) return;
     routeBackupWritePending.current = true;
     try {
       const response = await fetchVttRoom(new URL('/open?route-backup=1', vttPreview.url),
@@ -12878,10 +12878,10 @@ export function App() {
           entry.snapshot.revision >= view.revision) {
         await writeVttRouteBackup(await vttRoomCacheKey(key),
           {revision:entry.snapshot.revision, save:entry.save, snapshot:entry.snapshot});
-        cachedRouteBoundary.current = boundary;
+        cachedRouteBackup.current = {key, revision:entry.snapshot.revision};
       }
     } catch {
-      // The next room poll will retry the same boundary if it is still current.
+      // The next room poll can retry the failed revision.
     } finally {
       routeBackupWritePending.current = false;
     }
@@ -13461,25 +13461,24 @@ export function App() {
       if (masterKey && !replacement && pendingUntil === undefined &&
         (!response || response.status === 404 || response.status === 503)) {
         if (discardSupersededLaunch()) return;
-        if (staticVtt && response?.status === 404) {
-          const backup = await cachedVttRouteBackup(masterKey);
-          if (discardSupersededLaunch()) return;
-          if (backup && vttMapIdentity(backup.save) === vttMapIdentity(save)) {
-            const restored = await recoverImportedVtt(vttPreview.url, backup.save, backup.layer, isCurrent).catch(() => undefined);
-            if (discardSupersededLaunch()) return;
-            if (restored && !restored.pendingLive) {
-              const {snapshot, layer, prepared} = restored;
-              await cacheVttMap(restored.save, layer.masterKey, isCurrent, 'explicit', snapshot.revision, snapshot.mapVersion);
-              if (discardSupersededLaunch()) return;
-              applySavedDocument(prepared, false);
-              attachVttRoom(layer.masterKey);
-              setVttLaunchStatus('idle');
-              return;
-            }
-          }
-        }
+        const backup = staticVtt && response?.status === 404 ? await cachedVttRouteBackup(masterKey) : undefined;
         const saved = await vttRoomCacheKey(masterKey).then(readVttRoom).catch(() => undefined);
         if (discardSupersededLaunch()) return;
+        // A newer confirmed revision may contain restrictions the full copy never received.
+        if (backup && (!isVttSnapshot(saved) || backup.layer.snapshot.revision >= saved.revision) &&
+            vttMapIdentity(backup.save) === vttMapIdentity(save)) {
+          const restored = await recoverImportedVtt(vttPreview.url, backup.save, backup.layer, isCurrent).catch(() => undefined);
+          if (discardSupersededLaunch()) return;
+          if (restored && !restored.pendingLive) {
+            const {snapshot, layer, prepared} = restored;
+            await cacheVttMap(restored.save, layer.masterKey, isCurrent, 'explicit', snapshot.revision, snapshot.mapVersion);
+            if (discardSupersededLaunch()) return;
+            applySavedDocument(prepared, false);
+            attachVttRoom(layer.masterKey);
+            setVttLaunchStatus('idle');
+            return;
+          }
+        }
         if (!isVttSnapshot(saved)) throw new Error('No confirmed room snapshot');
         attachVttRoom(masterKey);
         setVttOffline(saved);
