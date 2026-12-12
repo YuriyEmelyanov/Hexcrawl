@@ -5,7 +5,7 @@ import {
   nextRoom, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
   roomView, serialiseRoom, travelFrameView, withNotesRoomId
 } from '../vtt-preview/room-model.mjs';
-import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
+import {assignedHeroView, findHeroPlayer} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
 import {chatRetentionMs, createChatRelay, isChatClient} from './chat-relay.mjs';
@@ -100,9 +100,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     return playerPathPattern.test(playerPath) && Boolean(await store.revoked(await digestMap(playerPath)));
   }
 
-  function playerView(room) {
-    const view = roomView(room, false);
-    return needsPointDescriptions(room, view) ? roomView(hydratePointDescriptions(room), false) : view;
+  function playerView(room, playerId) {
+    const view = roomView(room, false, undefined, playerId);
+    return needsPointDescriptions(room, view, playerId)
+      ? roomView(hydratePointDescriptions(room), false, undefined, playerId) : view;
   }
 
   async function masterView(room) {
@@ -232,19 +233,20 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     return changed();
   }
 
-  function playTravel(playerPath, {routeId, frames}) {
+  function playTravel(playerPath, {routeId, frames}, heroAccessToken) {
     const latest = async () => {
       const room = await stored(await store.guest(playerPath));
       const travel = room && activeTravel(room);
       if (!travel || (travel.revision !== routeId && !travel.previousRevisions?.some(entry => entry.revision === routeId))) return null;
       return {room, travel, revision: room.state.revision};
     };
-    const project = (frame, final, {room, travel, revision}) => {
-      if (final && travel.revision === routeId) return playerView(room);
+    const project = async (frame, final, {room, travel, revision}) => {
+      const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
+      if (final && travel.revision === routeId) return playerView(room, player?.id);
       const current = travel.revision === routeId;
       const projectedRevision = current ? revision : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
       const projected = travelFrameView(frame, current, room, projectedRevision);
-      return projected && playerView(projected);
+      return projected && playerView(projected, player?.id);
     };
     return travelResponse(frames, project, latest);
   }
@@ -449,8 +451,11 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         return answer(error.code === 'card-version' || error.code === 'table-version' ? 409 : 400,
           {code:error.code, error:error.message, ...(error.rowIds && {rowIds:error.rowIds})});
       }
+      const placeReferences = action.kind === 'reference-delete-card' && room.placeReferences
+        ? Object.fromEntries(Object.entries(room.placeReferences).filter(([,id]) => id !== action.cardId))
+        : room.placeReferences;
       const next = applied.library === library ? room :
-        {...room, referenceLibrary:applied.library, state:nextPlaybackRevision(room.state)};
+        {...room, referenceLibrary:applied.library, placeReferences, state:nextPlaybackRevision(room.state)};
       if (next !== room && !await store.update(row, serialiseRoom(next))) continue;
       await recordReferencePublication(room.masterKey, applied.result);
       const current = applied.result?.publication ? await stored(await store.master(key)) : undefined;
@@ -475,9 +480,13 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       return page ? answer(200, page) : missing();
     }
     const checkingHeroes = !key && mode === 'heroes';
-    const heroAccessToken = checkingHeroes ? request.headers.get('x-vtt-hero-access') : undefined;
-    const view = room => checkingHeroes ? assignedHeroView(room, heroAccessToken, digestMap, true)
-      : key && mode !== 'player' ? masterView(room) : playerView(room);
+    const heroAccessToken = !key ? request.headers.get('x-vtt-hero-access') : undefined;
+    const view = async room => {
+      if (checkingHeroes) return assignedHeroView(room, heroAccessToken, digestMap, true);
+      if (key && mode !== 'player') return masterView(room);
+      const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
+      return playerView(room, player?.id);
+    };
     let action;
     if (request.method === 'POST') {
       try {
@@ -495,9 +504,11 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         const after = !key && !checkingHeroes && request.headers.get('x-vtt-travel-after');
         if (after === String(room.state.revision)) return answer(304);
         const replay = guestTravelReplay(room, after);
-        return replay ? playTravel(playerPath, replay) : answer(200, await view(room));
+        return replay ? playTravel(playerPath, replay, heroAccessToken) : answer(200, await view(room));
       }
-      const next = await nextRoom(room, action, Boolean(key), {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl:true});
+      const next = await nextRoom(room, action, Boolean(key), {
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true
+      });
       if (!next) return answer(409, {error:'Action not applied'});
       if (next === room) return answer(200, {ok:true, view:await view(next)});
       if (await store.update(row, serialiseRoom(next))) {

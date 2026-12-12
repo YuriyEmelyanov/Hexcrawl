@@ -107,6 +107,7 @@ import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
 import type {InventoryRow} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
+import VttPlaceDescription from './VttPlaceDescription';
 import {VttRouteJournal, type RouteTurn} from './VttRouteJournal';
 import {emptyReferenceLibrary, exportReferenceTables, readReferenceTablesFile,
   type ReferenceLibrary, type ReferenceTablesFile} from '../scripts/vtt-static/reference-library.mjs';
@@ -12802,7 +12803,9 @@ export function App() {
     confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
-    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
+    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[];
+      personalFields?: Partial<Record<'name' | 'description', string[]>>;
+      referenceCard?: {id: string; title: string}})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
@@ -16172,8 +16175,15 @@ export function App() {
   const selectedVttPoint = !vttAsPlayer && vttSelection.length === 1
     ? vttView?.pois?.find(point => point.visibilityKey === vttSelection[0])
     : undefined;
-  const selectedVttFields = selectedVttPoint?.fields;
-  const openVttFields = selectedVttPoint?.openFields ?? [];
+  const selectedVttFields = selectedVttPoint?.fields ?? {};
+  const [vttPointAudience, setVttPointAudience] = useState<{noteId: string; playerId: string}>();
+  const [vttPointReference, setVttPointReference] = useState<{key: string; id: string}>();
+  const pointPlayers = staticVtt ? vttView?.heroPlayers ?? [] : [];
+  const pointPlayer = vttPointAudience?.noteId === selectedVttPoint?.noteId
+    ? pointPlayers.find(player => player.id === vttPointAudience?.playerId) : undefined;
+  const openVttFields = pointPlayer
+    ? (['name','description'] as const).filter(field => selectedVttPoint?.personalFields?.[field]?.includes(pointPlayer.id))
+    : selectedVttPoint?.openFields ?? [];
   const [showVttEffects, setShowVttEffects] = useState(false);
   const shownVttCalendar = !vttAsPlayer && pendingCalendar && pendingCalendar.key === vttKey
     ? pendingCalendar.calendar : readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
@@ -16370,28 +16380,69 @@ export function App() {
           <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
         </div>}
       </div>}
-      {selectedVttPoint?.noteId && selectedVttFields && <section className="control-block" data-vtt-point-fields
+      {selectedVttPoint?.noteId && <section className="control-block" data-vtt-point-fields
         aria-label={language === 'ru' ? 'Карточка точки' : 'Point details'}>
         <strong>{selectedVttPoint.label}</strong>
+        {pointPlayers.length > 0 && <label>
+          {language === 'ru' ? 'Кому показать' : 'Visible to'}
+          <select data-vtt-point-audience value={pointPlayer?.id ?? ''}
+            disabled={!vttReady || vttCommandBusy}
+            onChange={event => setVttPointAudience({noteId:selectedVttPoint.noteId!,playerId:event.target.value})}>
+            <option value="">{language === 'ru' ? 'Всем игрокам' : 'All players'}</option>
+            {pointPlayers.map(player => <option key={player.id} value={player.id}>{player.name}
+              {!player.hasAccess && (language === 'ru' ? ' · без личной ссылки' : ' · no personal link')}</option>)}
+          </select>
+        </label>}
         {(['name', 'description'] as const).map(field => {
           const text = selectedVttFields[field];
           if (!text) return null;
           const label = language === 'ru' ? (field === 'name' ? 'Название' : 'Описание')
             : (field === 'name' ? 'Name' : 'Description');
           const open = openVttFields.includes(field);
+          const recipients = pointPlayers.filter(player => selectedVttPoint.personalFields?.[field]?.includes(player.id));
+          const visibility = selectedVttPoint.openFields?.includes(field)
+            ? (language === 'ru' ? 'Всем игрокам' : 'All players')
+            : recipients.length ? recipients.map(player => player.name).join(', ')
+              : (language === 'ru' ? 'Только мастеру' : 'GM only');
           return <div key={field} className="vtt-point-field">
             <p><strong>{label}</strong> {text}</p>
+            <small>{visibility}</small>
             <button type="button" className="secondary" data-vtt-point-field={field} aria-pressed={open}
-              disabled={!vttReady || vttCommandBusy}
-              onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: [field], open: !open})}>
+              disabled={!vttReady || vttCommandBusy || (!open && pointPlayer?.hasAccess === false)}
+              onClick={() => void sendVttAction('set-poi-fields', {
+                noteId:selectedVttPoint.noteId, fields:[field], open:!open, ...(pointPlayer && {playerId:pointPlayer.id})
+              })}>
               {open ? (language === 'ru' ? 'Закрыть поле' : 'Hide field') : (language === 'ru' ? 'Открыть поле' : 'Reveal field')}
             </button>
           </div>;
         })}
         {Object.keys(selectedVttFields).length > 1 && <button type="button" className="secondary"
-          disabled={!vttReady || vttCommandBusy}
-          onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: Object.keys(selectedVttFields), open: true})}>
+          disabled={!vttReady || vttCommandBusy || pointPlayer?.hasAccess === false}
+          onClick={() => void sendVttAction('set-poi-fields', {
+            noteId:selectedVttPoint.noteId, fields:Object.keys(selectedVttFields), open:true, ...(pointPlayer && {playerId:pointPlayer.id})
+          })}>
           {language === 'ru' ? 'Открыть все поля' : 'Reveal all fields'}
+        </button>}
+        <VttPlaceDescription key={selectedVttPoint.noteId} description={selectedVttFields.description}
+          language={language} disabled={!vttReady || vttCommandBusy}
+          save={description => sendVttAction('edit-poi-description',{noteId:selectedVttPoint.noteId, description})}/>
+        {staticVtt && !!vttView?.referenceLibrary?.cards.length && <label>
+          {language === 'ru' ? 'Карточка справочника' : 'Reference card'}
+          <select data-vtt-place-reference value={selectedVttPoint.referenceCard?.id ?? ''}
+            disabled={!vttReady || vttCommandBusy}
+            onChange={event => void sendVttAction('link-poi-reference',{
+              noteId:selectedVttPoint.noteId, cardId:event.currentTarget.value || null
+            })}>
+            <option value="">{language === 'ru' ? 'Без ссылки' : 'No link'}</option>
+            {vttView.referenceLibrary.cards.map(card => <option key={card.id} value={card.id}>{card.title}</option>)}
+          </select>
+        </label>}
+        {selectedVttPoint.referenceCard && vttKey && <button type="button" className="secondary"
+          data-vtt-place-open-reference onClick={() => {
+            setVttPointReference({key:vttKey,id:selectedVttPoint.referenceCard!.id});
+            setVttTab('reference');
+          }}>
+          {language === 'ru' ? 'Открыть в справочнике' : 'Open in reference library'}
         </button>}
       </section>}
       </details>}
@@ -16409,6 +16460,7 @@ export function App() {
       {vttTabs && <div {...vttTabPanel('reference')}>
         {vttView && <VttReferenceLibrary key={vttKey} language={language}
           library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
+          requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
           disabled={!vttReady || vttCommandBusy}
           onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}
       </div>}

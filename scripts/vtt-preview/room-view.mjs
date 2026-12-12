@@ -85,7 +85,9 @@ export function setupRoomView({
   const headers = master
     ? {authorization: 'Bearer ' + masterKey}
     : {'x-preview-room': roomPath};
-  if (!master) setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request});
+  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request});
+  const withPersonalAccess = access => access ? {...headers, 'x-vtt-hero-access':access} : headers;
+  let lastViewAccess;
   const masterCache = masterKey && crypto.subtle
     ? vttRoomCacheKey(masterKey).then(async key => {
       const durable = await readVttRoom(key).catch(() => null);
@@ -179,10 +181,17 @@ export function setupRoomView({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  exportArchive.addEventListener('click', () => {
+  exportArchive.addEventListener('click', async () => {
     if (master || !view || !connected) return;
     try {
-      const saved = makePlayerArchive(view, readPersonalNotes(noteScope));
+      const access = personalAccess();
+      const response = await request('/state', {headers:withPersonalAccess(access)});
+      if (await isRevoked(response)) return showRevoked();
+      if (!response.ok || access !== personalAccess()) throw new Error('Current player view unavailable');
+      const current = await response.json();
+      if (revoked || access !== personalAccess() || current.revision < lastAppliedRevision)
+        throw new Error('Player view changed during export');
+      const saved = makePlayerArchive(current, readPersonalNotes(noteScope));
       downloadPlayerMap(new Blob([JSON.stringify(saved)], {type:'application/json'}), 'hexcrawl-player-map.json');
       archiveStatus.hidden = true;
     } catch {
@@ -584,7 +593,7 @@ export function setupRoomView({
 
   let guestPlayingTravel = false;
 
-  async function playGuestTravel(response) {
+  async function playGuestTravel(response, access) {
     if (guestPlayingTravel || !view || !connected) return false;
     guestPlayingTravel = true;
     const reader = response.body.getReader();
@@ -617,7 +626,7 @@ export function setupRoomView({
               await new Promise(resolve => setTimeout(resolve, 270));
             }
           }
-          if (revoked || !connected) return false;
+          if (revoked || !connected || access !== personalAccess()) return false;
           draw(frame.view);
           map.querySelector('[data-party]')?.setAttribute('data-vtt-playback-position', key(frame.view.position));
           if (frame.final) return true;
@@ -632,16 +641,23 @@ export function setupRoomView({
 
   async function refresh() {
     if (revoked || guestPlayingTravel) return;
-    const pollingHeaders = !master && connected && view ? {...headers, 'x-vtt-travel-after':String(view.revision)} : headers;
+    let access = personalAccess();
+    const pollingHeaders = !master && connected && view && access === lastViewAccess
+      ? {...withPersonalAccess(access), 'x-vtt-travel-after':String(view.revision)} : withPersonalAccess(access);
     let response = await request('/state', {headers:pollingHeaders});
+    if (access !== personalAccess()) return;
     if (response.status === 304 && !master && connected) return;
     if (!master && response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
-      if (await playGuestTravel(response)) return;
-      response = await request('/state', {headers});
+      if (await playGuestTravel(response, access)) return;
+      access = personalAccess();
+      response = await request('/state', {headers:withPersonalAccess(access)});
       if (await isRevoked(response)) return showRevoked();
       if (!response.ok) throw new Error('Travel interrupted');
       const settled = await response.json();
-      if (settled.revision >= lastAppliedRevision && !revoked) draw(settled);
+      if (settled.revision >= lastAppliedRevision && !revoked && access === personalAccess()) {
+        lastViewAccess = access;
+        draw(settled);
+      }
       return;
     }
     if (master && masterKey && !masterActivated && response.status === 404) {
@@ -653,7 +669,11 @@ export function setupRoomView({
     if (await isRevoked(response)) return showRevoked();
     if (!response.ok) throw new Error('Room unavailable');
     if (master) masterActivated = true;
-    await applyRoomView(await response.json());
+    const next = await response.json();
+    if (access !== personalAccess() || next.revision < lastAppliedRevision) return;
+    const changedAccess = lastViewAccess !== access;
+    lastViewAccess = access;
+    await applyRoomView(next, changedAccess);
   }
 
   function playMasterTravel(previous, next) {
@@ -692,9 +712,10 @@ export function setupRoomView({
     setTimeout(advance, 40);
   }
 
-  async function applyRoomView(next) {
+  async function applyRoomView(next, changedAccess = false) {
     if (revoked || next.revision < lastAppliedRevision) return;
-    if (!connected || !view || next.revision > view.revision || (next.revision === view.revision && progress.dataset.error)) {
+    if (!connected || !view || next.revision > view.revision ||
+        (next.revision === view.revision && (progress.dataset.error || changedAccess))) {
       const previous = connected ? view : undefined;
       if (!master && !connected) commandError = '';
       connected = true;
@@ -782,13 +803,18 @@ export function setupRoomView({
     pendingActions++;
     updateProgress();
     try {
+      const access = personalAccess();
       const response = await request('/state', {method: 'POST',
-        headers: {...headers, 'content-type': 'application/json'},
+        headers: {...withPersonalAccess(access), 'content-type': 'application/json'},
         body: JSON.stringify({kind, revision: view?.revision, ...details})});
       if (await isRevoked(response)) return showRevoked();
       if (response.ok) {
         const {view: updated} = await response.json();
-        if (updated) await applyRoomView(updated);
+        if (updated && access === personalAccess() && updated.revision >= lastAppliedRevision) {
+          const changedAccess = lastViewAccess !== access;
+          lastViewAccess = access;
+          await applyRoomView(updated, changedAccess);
+        }
         else await refresh();
         return true;
       } else {

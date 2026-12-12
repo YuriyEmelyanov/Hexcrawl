@@ -59,6 +59,7 @@ type ReferenceProps = {
   language: keyof typeof referenceLabels;
   library: ReferenceLibrary;
   disabled?: boolean;
+  requestedCard?: {id: string};
   onAction: (action: ReferenceAction) => Promise<boolean | undefined>;
   download: (blob: Blob, fileName: string) => void;
 };
@@ -435,7 +436,7 @@ function ReferenceLastResult({result, card, t, disabled, openCard, publish, tabl
   </section>;
 }
 
-export function VttReferenceLibrary({language, library, onAction, disabled = false, download}: ReferenceProps) {
+export function VttReferenceLibrary({language, library, onAction, disabled = false, download, requestedCard}: ReferenceProps) {
   const t = referenceLabels[language];
   const [selectedId, selectTable] = useState('');
   const [tableForm, setTableForm] = useState<ReferenceTable | 'new'>();
@@ -450,6 +451,7 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
   const linkOrigin = useRef<HTMLElement>();
   const detailTitle = useRef<HTMLHeadingElement>(null);
   const previewTitle = useRef<HTMLHeadingElement>(null);
+  const openedRequest = useRef<ReferenceProps['requestedCard']>();
   const locked = disabled || requestPending;
   const table = library.tables.find(item => item.id === selectedId) ?? library.tables[0];
   const preview = library.tables.find(item => item.id === previewTableId);
@@ -458,6 +460,15 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
     item.tableId === table?.id ? item : latest, undefined);
   const resultCard = result?.cardId ? library.cards.find(item => item.id === result.cardId) : undefined;
   const visibility = table && override?.tableId === table.id ? override.visibility : table?.public ? 'public' : 'master';
+
+  useEffect(() => {
+    if (!requestedCard || openedRequest.current === requestedCard || cardForm || tableForm) return;
+    openedRequest.current = requestedCard;
+    if (library.cards.some(card => card.id === requestedCard.id)) {
+      setPreviewTable(undefined);
+      setOpenCardId(requestedCard.id);
+    }
+  }, [requestedCard, cardForm, tableForm, library.cards]);
 
   useEffect(() => {
     if (previewTableId) previewTitle.current?.focus();
