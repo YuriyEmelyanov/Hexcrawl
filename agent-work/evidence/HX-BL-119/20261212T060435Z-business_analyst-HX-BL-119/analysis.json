@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-119",
+  "run_id": "20261212T060435Z-business_analyst-HX-BL-119",
+  "status": "reserve_draft_revised",
+  "published_main_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "method": "Playwright Chromium, published build, Classic seed42, loopback transport substituted; sequential mouse clicks compared with two simulated DOM clicks in a single event cycle",
+  "results": [
+    {
+      "mode": "after-acknowledgement",
+      "dispatchedGapMs": null,
+      "beforeRetry": {
+        "pathPoints": 3,
+        "confirmedPosition": "0,1",
+        "statusTexts": [],
+        "canConfirm": true
+      },
+      "afterRetry": null,
+      "afterConfirm": {
+        "pathPoints": 0,
+        "confirmedPosition": "1,0",
+        "statusTexts": [],
+        "canConfirm": false
+      }
+    },
+    {
+      "mode": "same-event-cycle",
+      "dispatchedGapMs": 0.3999999985098839,
+      "beforeRetry": {
+        "pathPoints": 2,
+        "confirmedPosition": "0,1",
+        "statusTexts": [],
+        "canConfirm": true
+      },
+      "afterRetry": {
+        "pathPoints": 3,
+        "confirmedPosition": "0,1",
+        "statusTexts": [],
+        "canConfirm": true
+      },
+      "afterConfirm": {
+        "pathPoints": 0,
+        "confirmedPosition": "1,0",
+        "statusTexts": [],
+        "canConfirm": false
+      }
+    }
+  ],
+  "scope_limits": [
+    "Synthetic stress case only; no physical input threshold or timing benchmark",
+    "Master only, candidate version and native browser link not checked in this stage"
+  ],
+  "product_code_edited": false
+}
