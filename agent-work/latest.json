@@ -24835,66 +24835,30 @@
   },
   "team_last_stage": {
     "schema_version": 1,
-    "task_id": "HX-BL-087",
+    "task_id": "HX-BL-093",
     "role": "programmer",
-    "stage": "owner_approved_publication_pr552",
-    "run_id": "20261212T214403Z-programmer-HX-BL-087-public",
-    "claim_ref": "agent-work/claims/20261212T214403Z-programmer-HX-BL-087-public.json",
-    "branch": "main",
-    "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-    "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-    "tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
-    "launch_started_at": "2026-12-12T21:43:37Z",
-    "acquired_at": "2026-12-12T21:44:03Z",
-    "heartbeat_at": "2026-12-12T21:44:03Z",
-    "generation": 4020,
-    "status": "publication_verified",
+    "stage": "place_F1_HX_FB_034",
+    "run_id": "20261212T220755Z-programmer-HX-BL-093",
+    "claim_ref": "agent-work/claims/20261212T220755Z-programmer-HX-BL-093.json",
+    "branch": "feature/hx-bl-093-place-cards",
+    "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+    "launch_started_at": "2026-12-12T22:07:11Z",
+    "acquired_at": "2026-12-12T22:07:55Z",
+    "heartbeat_at": "2026-12-12T22:07:55Z",
+    "generation": 4022,
+    "status": "implementation_in_progress",
     "execution_running": false,
     "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
-    "pr_number": 552,
-    "verified_at": "2026-12-12T22:06:24Z",
-    "release_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
-    "release_tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
-    "release_approval_ref": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
-    "independent_review_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
-    "private_stand_version": 66,
-    "public_url": "https://app.hexcrawl.ru/",
-    "github_pages": {
-      "run_id": 49030106261,
-      "conclusion": "success",
-      "jobs": [
-        {
-          "id": 150811823364,
-          "name": "build",
-          "conclusion": "success",
-          "status": "completed"
-        },
-        {
-          "id": 150818551484,
-          "name": "deploy",
-          "conclusion": "success",
-          "status": "completed"
-        }
-      ]
-    },
-    "domain_verification": {
-      "verified": true,
-      "sha256": {
-        "": "77d728638e4df95a4033aeb1b3373e13e0b25d45ebcbc9c6d7befc6136c0d6bb",
-        "vtt-play.html": "c7c10614fa254742036b484897dc5fdc1416bf8077f972d300fdfebeabfc206f",
-        "assets/editor-CKjzuw3G.js": "bff4e07e08f50ea63c4c43c04948ba69dd491f87afe7aaae73849b0999c87748",
-        "assets/editor-CzhuKAfG.css": "c1167449124d97481256db7f4f3bc5c4e153e35e371331312db90374e936f41b",
-        "assets/player-CYsn67gb.js": "a4111fdafa6ea08874fd02ebf0d25aa5a53efec1022fcc1a054e41a3273eca46",
-        "assets/player-yPKFQMzP.css": "991c0023c48cf09fe5bacca913252e1c790753ebf5587844be4d95e470cbedca",
-        "assets/styles-CWxyVoWb.js": "4e181f0e64bbb0e53526da97565b84da650f5ccbe505499f924ed7ea74cbad53",
-        "assets/styles-DIdi0LsB.css": "f6ac1847ae9ce4bda5cffeaae3ab5219422d23fe5a0c0ee9e8769cf29e7c5fed",
-        "assets/vttPeerTransport-ruX4Mk3Y.js": "3db2ee08369fc77301069cc2ad6484bbd73304718604da917bbdc8d60128ee25"
-      }
-    },
-    "published": true,
-    "publication_verified": true,
-    "result_ref": "agent-work/results/20261212T214403Z-programmer-HX-BL-087-public.json"
+    "input_ref": "agent-work/handoffs/20261212T081656Z-business_analyst-HX-BL-093-programmer.json",
+    "completed_at": "2026-12-12T22:09:25Z",
+    "head_sha": "6e1a841f9546f86e2d3d8fe23907d3fcadd53520",
+    "tree_sha": "c7af447150db42d2c1df53a12d108d97f611acb8",
+    "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
+    "evidence": "PLACE-AC15/16, Classic и Crows. Открыть описание, сохранить копию, закрыть и изменить его. До правки keep-newer раскрывал новую запись в двух тестах. После правки keep-newer сохраняет текущий запрет, replace-all возвращает старую открытую запись. node --test test/vtt*.test.mjs прошли 93/93. Проверено на уровне модели комнаты.",
+    "next_role": "programmer",
+    "next_step": "Продолжить PLACE F1.0 на 6e1a841. Разделить записи места и гекса при переносе (AC13), реализовать карточки и права, затем проверить свежую гостевую выдачу, оба восстановления и экспорт в Classic и Crows. Для полного пакета открыть draft PR и запустить Check.",
+    "release_authorized": false,
+    "result_ref": "agent-work/results/20261212T220755Z-programmer-HX-BL-093.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25199,15 +25163,26 @@
     }
   ],
   "team_last_launch": {
+    "run_id": "20261212T220711Z-dispatch",
     "status": "completed",
-    "result_ref": "agent-work/results/20261212T210456Z-dispatch.json",
-    "started_at": "2026-12-12T21:04:56Z",
-    "closed_at": "2026-12-12T21:32:51Z",
-    "completed_results": [
-      "agent-work/results/20261212T210553Z-programmer-HX-BL-087.json",
-      "agent-work/results/20261212T212556Z-reviewer-HX-BL-087.json",
-      "agent-work/results/20261212T213016Z-programmer-HX-BL-087.json"
-    ]
+    "started_at": "2026-12-12T22:07:11Z",
+    "completed_at": "2026-12-12T22:09:44Z",
+    "stages": [
+      {
+        "task_id": "HX-BL-093",
+        "head_sha": "6e1a841f9546f86e2d3d8fe23907d3fcadd53520",
+        "result_ref": "agent-work/results/20261212T220755Z-programmer-HX-BL-093.json",
+        "status": "implementation_in_progress"
+      }
+    ],
+    "next_step": "Продолжить PLACE F1.0 на 6e1a841. Разделить записи места и гекса при переносе (AC13), реализовать карточки и права, затем проверить свежую гостевую выдачу, оба восстановления и экспорт в Classic и Crows. Для полного пакета открыть draft PR и запустить Check.",
+    "automation_health": {
+      "is_enabled_start": true,
+      "is_enabled_end": true,
+      "pause_performed": false
+    },
+    "private_stand_pending": false,
+    "result_ref": "agent-work/results/20261212T220711Z-dispatch.json"
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
   "implementation_pr": 543,
@@ -25265,24 +25240,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-093",
-    "role": "programmer",
-    "stage": "place_F1_HX_FB_034",
-    "run_id": "20261212T220755Z-programmer-HX-BL-093",
-    "claim_ref": "agent-work/claims/20261212T220755Z-programmer-HX-BL-093.json",
-    "branch": "feature/hx-bl-093-place-cards",
-    "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
-    "launch_started_at": "2026-12-12T22:07:11Z",
-    "acquired_at": "2026-12-12T22:07:55Z",
-    "heartbeat_at": "2026-12-12T22:07:55Z",
-    "generation": 4022,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261212T081656Z-business_analyst-HX-BL-093-programmer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
