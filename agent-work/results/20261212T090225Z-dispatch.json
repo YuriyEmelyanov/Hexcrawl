@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "status": "completed_stages_waiting_next_run",
+  "launch_started_at": "2026-12-12T09:02:25Z",
+  "launch_start_source": "first recorded UTC clock observation",
+  "completed_at": "2026-12-12T09:46:36Z",
+  "dispatch_branch": "agent-operations",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "previous_launch_ref": "agent-work/results/20261212T083540Z-dispatch.json",
+  "overlapping_launch_ref": "agent-work/results/20261212T093419Z-dispatch.json",
+  "product_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "programmer",
+      "stage": "repair_legacy_route_cache_recovery",
+      "run_id": "20261212T090507Z-programmer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261212T090507Z-programmer-HX-BL-091.json",
+      "launch_started_at": "2026-12-12T09:02:25Z",
+      "acquired_at": "2026-12-12T09:05:07Z",
+      "start_remaining_ms": 3438000,
+      "completed_at": "2026-12-12T09:24:37Z",
+      "status": "draft_ci_passed",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Исправлено восстановление подтверждённого маршрута при импорте старого JSON той же комнаты. Новый SHA существующего PR #550 прошёл GitHub Check. Сквозная регрессия в Classic и Crows восстановила точную позицию, исходный ID хода и новый ключ комнаты.",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/legacy-route-recovery.json",
+      "handoff_ref": "agent-work/handoffs/20261212T090507Z-programmer-HX-BL-091-reviewer.json",
+      "next_role": "reviewer",
+      "next_step": "Независимо проверить HX091-R3-01 и оставшиеся критерии F1.0 на точном SHA 4dcc978844953510dc1877d2a7c61c180f858d4e. Сверить Check и базу main, сценарий старого файла с более свежим кэшем в Classic и Crows и изоляцию карты и ветви.",
+      "published": false,
+      "release_authorized": false,
+      "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
+      "merge_sha": "24362db65ac6dfe15a31db5349da83fb90b097cb",
+      "pr": {
+        "number": 550,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+        "draft": true
+      },
+      "check": {
+        "id": 48956057582,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+        "verified_at": "2026-12-12T09:23:45Z"
+      },
+      "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
+      "corrected_findings": [
+        "HX091-R3-01"
+      ],
+      "independent_accepted": false,
+      "stand_ready": false,
+      "walkthrough": {
+        "before": {
+          "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/before.png",
+          "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+          "viewport": "1100×800"
+        },
+        "after": {
+          "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/recovered.png",
+          "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+          "viewport": "1100×800"
+        },
+        "steps": [
+          "Open the published baseline at the same origin. Import the fixture, start a room at 0,1 and export the private master JSON before upgrading.",
+          "Upgrade the app at that origin. In the same room, confirm movement 0,1 → 0,0 and wait for the newer confirmed backup.",
+          "Remove only the isolated test room header and snapshot while retaining the browser recovery backup. Reload and import the unmodified old JSON.",
+          "Verify recovery at 0,0 under a new room invitation, a single original confirmed move ID and a complete route journal. Select the cache-only path as a control."
+        ]
+      },
+      "result_ref": "agent-work/results/20261212T090507Z-programmer-HX-BL-091.json",
+      "released_at": "2026-12-12T09:24:54Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "reviewer",
+      "stage": "independent_legacy_route_recovery_and_f1_acceptance",
+      "run_id": "20261212T092602Z-reviewer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261212T092602Z-reviewer-HX-BL-091.json",
+      "launch_started_at": "2026-12-12T09:02:25Z",
+      "acquired_at": "2026-12-12T09:26:02Z",
+      "start_remaining_ms": 2183000,
+      "completed_at": "2026-12-12T09:45:42Z",
+      "status": "independent_accepted",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Независимо принята точная сборка PR #550 по F1.0. HX091-R3-01 закрыт в Classic и Crows. Пакет готов к отдельному этапу выкладки на приватный стенд.",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261212T092602Z-reviewer-HX-BL-091-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Сверить актуальный main и голову PR #550 с принятыми SHA. При совпадении выложить проверенный пакет на свободный общий приватный стенд, записать номер версии и передать владельцу сценарий восстановления маршрута. Если база или head изменились, обновить пакет и получить новую проверку точной сборки.",
+      "published": false,
+      "release_authorized": false,
+      "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
+      "merge_sha": "24362db65ac6dfe15a31db5349da83fb90b097cb",
+      "pr": {
+        "number": 550,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+        "draft": true
+      },
+      "check": {
+        "id": 48956057582,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+        "verified_at": "2026-12-12T09:23:45Z"
+      },
+      "independent_accepted": true,
+      "reviewer": "review_550_r4",
+      "stand_ready": false,
+      "ready_for_private_stand": true,
+      "resolved_findings": [
+        "HX091-R3-01"
+      ],
+      "findings": [],
+      "score_assessment": {
+        "model_version": "1.3-rc8",
+        "level": "L2",
+        "status": "insufficient_evidence_for_numeric_grade_pending_confirmed_release",
+        "applied_delta": 0,
+        "source_ref": "agent-work/score/current-score.json",
+        "sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+        "criteria": [
+          {
+            "criterion_id": "S04-C03",
+            "coverage": "UI route journal, archive, guest rights and chat projection evidence",
+            "before": {
+              "grade": null,
+              "points": null
+            },
+            "after": {
+              "grade": null,
+              "points": null
+            },
+            "delta": null,
+            "evidence": [
+              "edit-visibility-ui-final.log",
+              "visibility-ui-clock.log",
+              "visibility-ui-remaining.log",
+              "handover-expiry.log"
+            ],
+            "limitation": "No numeric assessment of all visual layers, fog, display modes and guest export across the complete corpus."
+          },
+          {
+            "criterion_id": "S04-C04",
+            "coverage": "Confirmed private route archive round-trip, recovery source validation and published legacy fallback",
+            "before": {
+              "grade": null,
+              "points": null
+            },
+            "after": {
+              "grade": null,
+              "points": null
+            },
+            "delta": null,
+            "evidence": [
+              "strict-legacy-controls-final.log",
+              "browser-07.log",
+              "model.log"
+            ],
+            "limitation": "No numeric assessment of all formats, roles, and the complete approved round-trip corpus."
+          }
+        ]
+      },
+      "acceptance_summary_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/acceptance.md",
+      "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "visual_demonstration_shown_in_chat": true,
+      "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
+      "result_ref": "agent-work/results/20261212T092602Z-reviewer-HX-BL-091.json",
+      "released_at": "2026-12-12T09:46:10Z"
+    }
+  ],
+  "claims_released": true,
+  "next": {
+    "task_id": "HX-BL-091",
+    "role": "programmer",
+    "status": "queued_by_time_gate",
+    "stage": "private_stand_deployment",
+    "handoff_ref": "agent-work/handoffs/20261212T092602Z-reviewer-HX-BL-091-programmer.json",
+    "pr_number": 550,
+    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "independent_accepted": true,
+    "stand_ready": false,
+    "check": {
+      "id": 48956057582,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "verified_at": "2026-12-12T09:23:45Z"
+    },
+    "next_step": "Сверить актуальный main и голову PR #550 с принятыми SHA. При совпадении выложить проверенный пакет на свободный общий приватный стенд, записать номер версии и передать владельцу сценарий восстановления маршрута. Если база или head изменились, обновить пакет и получить новую проверку точной сборки."
+  },
+  "stop_reason": "Приватная выкладка оставлена следующим штатным этапом. На момент повторного выбора в запуске меньше обязательных 30 минут для старта работы программиста.",
+  "time_gate": {
+    "task_id": "HX-BL-091",
+    "role": "programmer",
+    "stage": "private_stand_deployment",
+    "remaining_ms": 957000,
+    "threshold_ms": 1800000,
+    "checked_at": "2026-12-12T09:46:28Z"
+  },
+  "reserve_candidates": [],
+  "current_private_stand": {
+    "pr": 549,
+    "task_ids": [
+      "HX-BL-086",
+      "HX-BL-122"
+    ],
+    "version": 62,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_16799875eeb88191ab2f718d5562c627",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "site_source_sha": "7c4d004181246294cbde209a810986f658a14cc4",
+    "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "accepted_and_released",
+    "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
+    "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+    "deployment_verified": true,
+    "owner_acceptance_pending": false,
+    "observed_at": "2026-12-12T09:46:36Z",
+    "observed_current_version": 62,
+    "deployment_status": "succeeded",
+    "main_matches_public_release": true,
+    "pause_condition_met": false
+  },
+  "open_pull_requests": [
+    {
+      "number": 550,
+      "title": "HX-BL-091 · Учёт подтверждённого маршрута",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550"
+    }
+  ],
+  "draft_pull_requests_this_run": [],
+  "updated_draft_pull_requests": [
+    {
+      "number": 550,
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "draft": true,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+      "check": {
+        "id": 48956057582,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+        "verified_at": "2026-12-12T09:23:45Z"
+      }
+    }
+  ],
+  "publications_this_run": [],
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-12T09:04:54Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "end": {
+      "checked_at": "2026-12-12T09:46:36Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "pause_performed": false,
+    "pause_reason": null,
+    "pause_error": null,
+    "recovery_performed": false,
+    "owner_resume_ref": null
+  }
+}
