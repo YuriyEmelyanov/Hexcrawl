@@ -27,7 +27,7 @@ function readPointFields(source) {
 }
 
 function identifyPoints(points, previous = new Map()) {
-  const previousBySource = new Map([...previous.values()].flat().filter(p => p.sourceId).map(p => [p.sourceId, p]));
+  const previousBySource = new Map([...previous.values()].flat().map(point => [point.sourceId ?? noteIdOf(point), point]));
   return new Map([...points].map(([hex, list]) => [hex, list.map(point => {
     if (!point.visibilityKey) return point;
     const prior = point.sourceId ? previousBySource.get(point.sourceId)
@@ -41,6 +41,14 @@ const noteIdOf = point => point.noteId ?? (point.visibilityKey ? 'legacy:' + poi
 const pointSourceLocator = key => key?.startsWith('poi:') ? key.slice(4, key.lastIndexOf(':')) : undefined;
 const pointSourceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
+function placeDescription(map, sourceId) {
+  const description = sourceId && map?.vttPoiDescriptionsById?.[sourceId];
+  return typeof description === 'string' ? description : undefined;
+}
+
+function pointDescription(map, point) {
+  return placeDescription(map, point.sourceId) ?? map?.gmNotesByHexKey?.[key(point)];
+}
 
 export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
   const mapMode = readMapMode(save);
@@ -60,7 +68,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   if (referenceTables?.cards.length) throw new TypeError('Map files carry table definitions only');
   const referenceLibrary = referenceTables && importReferenceTables(emptyReferenceLibrary(), referenceTables);
   return remember({
-    cells, state, authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {}, save.map?.vttPoiSourceIds ?? {})),
+    cells, state, authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map)),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     weather:{enabled:true, current:null},
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
@@ -416,11 +424,9 @@ function canonicalMasterMap({schema, version, generation, map, counters, ui}) {
 // The master document is already stored and exported. Refer to its exact text
 // for matching point descriptions, which can be much larger than the artwork.
 export function compactPointDescriptions(points, save) {
-  const notes = save?.map?.gmNotesByHexKey;
-  if (!notes) return points;
   return points.map(point => {
     const {description, ...authorFields} = point.authorFields ?? {};
-    if (description === undefined || notes[key(point)] !== description) return point;
+    if (description === undefined || pointDescription(save?.map, point) !== description) return point;
     return {...point, descriptionFromSave:true, authorFields:Object.keys(authorFields).length ? authorFields : undefined};
   });
 }
@@ -438,7 +444,7 @@ export function hydratePointDescriptions(room, save = room.authorSave) {
   if (!needsPointDescriptions(room)) return room;
   return {...room, pois:new Map([...room.pois].map(([hex, points]) => [hex, points.map(point => {
     if (!point.descriptionFromSave || point.authorFields?.description) return point;
-    const description = save?.map?.gmNotesByHexKey?.[hex];
+    const description = pointDescription(save?.map, point);
     if (typeof description !== 'string' || !description.trim()) throw new Error('Saved point description unavailable');
     return {...point, authorFields:{...point.authorFields, description}};
   })]))};
@@ -618,6 +624,26 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
   const oldObjects = mapObjectNameKeys(savedMap, restoredRoom);
   const liveObjects = mapObjectNameKeys(latest, liveRoom);
   const namesTransferred = new Set();
+  const placeDescriptions = {...savedMap.vttPoiDescriptionsById};
+  const placeSources = {...savedMap.vttPoiSourceIds};
+  const placesTransferred = new Map();
+  for (const [locator, point] of livePoints) {
+    const description = placeDescription(latest, point.sourceId);
+    if (description === undefined) continue;
+    const target = restoredPointLocators.get(noteIdOf(point));
+    if (target !== undefined) {
+      placeSources[target] = point.sourceId;
+      placeDescriptions[point.sourceId] = description;
+      placesTransferred.set(target, point.sourceId);
+    } else {
+      const record = {kind:'vttPoiDescriptionsById', key:locator, value:description, pointIds:[point.sourceId]};
+      detached.set(detachedRecordKey(record), record);
+    }
+  }
+  if (placesTransferred.size) {
+    next.vttPoiSourceIds = placeSources;
+    next.vttPoiDescriptionsById = placeDescriptions;
+  }
   for (const kind of ['gmNotesByHexKey', 'editorNames']) {
     const values = {...savedMap[kind]};
     for (const [locator, value] of Object.entries(latest[kind] ?? {})) {
@@ -644,7 +670,7 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
     }
     if (Object.keys(values).length) next[kind] = values;
   }
-  return {map:next, detachedMasterRecords:[...detached.values()], namesTransferred};
+  return {map:next, detachedMasterRecords:[...detached.values()], namesTransferred, placesTransferred};
 }
 
 export async function applyMasterBackup(room, request, digestMap, poiPaths) {
@@ -688,19 +714,23 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
       const useCurrentName = current && merged.namesTransferred.has(locator);
       const name = useCurrentName ? current.authorFields?.name : point.authorFields?.name;
       const id = noteIdOf(point);
+      const migratedSource = merged.placesTransferred.get(locator);
+      const boundPoint = migratedSource ? {...point, sourceId:migratedSource} : point;
       if (current && id) {
-        const sameHexNote = samePointBindings(room.pois.get(hex), restored.pois.get(hex)) &&
-          typeof room.authorSave.map.gmNotesByHexKey?.[hex] === 'string';
+        const useCurrentDescription = migratedSource !== undefined ||
+          (placeDescription(map, boundPoint.sourceId) === undefined &&
+            samePointBindings(room.pois.get(hex), restored.pois.get(hex)) &&
+            typeof room.authorSave.map.gmNotesByHexKey?.[hex] === 'string');
         const fields = pointFields.filter(field => {
-          const live = field === 'description' ? sameHexNote : useCurrentName || (
+          const live = field === 'description' ? useCurrentDescription : useCurrentName || (
             current.authorFields?.name !== undefined && current.authorFields.name === name);
           return (live ? room : restored).fieldPermissions?.[id]?.includes(field);
         });
         if (fields.length) permissions[id] = fields;
         else delete permissions[id];
       }
-      const authorFields = readPointFields({name, description:map.gmNotesByHexKey?.[hex]});
-      return {...point, authorFields};
+      const authorFields = readPointFields({name, description:pointDescription(map, boundPoint)});
+      return {...boundPoint, authorFields};
     })]));
     restored.fieldPermissions = permissions;
     restored.mapDigest = await digestMap([state.mapMode, map]);
@@ -1068,7 +1098,7 @@ function readCrossingArtworkVersion(value) {
   return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 0;
 }
 
-function readPois(supplied, cells, paths, descriptions, sourceIds) {
+function readPois(supplied, cells, paths, map) {
   const points = new Map();
   if (!Array.isArray(supplied)) return points;
   for (const point of supplied) {
@@ -1079,14 +1109,14 @@ function readPois(supplied, cells, paths, descriptions, sourceIds) {
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
-    const descriptionFromSave = descriptions === undefined && point.descriptionFromSave === true;
-    const authorFields = readPointFields(descriptions === undefined ? point.authorFields
-      : {name:point.authorFields?.name, description:descriptions[key]});
-    const source = sourceIds === undefined ? point.sourceId : sourceIds[pointSourceLocator(visibilityKey)];
+    const descriptionFromSave = map === undefined && point.descriptionFromSave === true;
+    const source = map === undefined ? point.sourceId : map.vttPoiSourceIds?.[pointSourceLocator(visibilityKey)];
     const sourceId = typeof source === 'string' && pointSourceIdPattern.test(source) ? source : undefined;
+    const authorFields = readPointFields(map === undefined ? point.authorFields
+      : {name:point.authorFields?.name, description:pointDescription(map, {q, r, sourceId})});
     const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
       ? point.noteId : undefined;
-    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...((map !== undefined || Object.keys(authorFields).length) && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

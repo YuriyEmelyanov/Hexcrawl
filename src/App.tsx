@@ -442,6 +442,7 @@ type HexcrawlSaveData = {
     editorNames?: EditorNames;
     poiDiscovery?: DiscoveryMap;
     vttPoiSourceIds?: Record<string, string>;
+    vttPoiDescriptionsById?: Record<string, string>;
     gmNotesByHexKey?: Record<string, string>;
     terrainByHexKey: Record<string, HexTerrainData>;
     waterPoiByHexKey?: Record<string, WaterPoiKind>;
@@ -771,6 +772,14 @@ function assertHexcrawlSaveData(value: unknown): asserts value is ValidatedHexcr
       !live.has(key) || typeof id !== 'string' || !vttPoiSourceIdPattern.test(id)) ||
       new Set(Object.values(ids)).size !== Object.keys(ids).length) {
       throw new SaveValidationError('map.vttPoiSourceIds', 'invalid or missing point identity');
+    }
+  }
+  if (data.map.vttPoiDescriptionsById !== undefined) {
+    const descriptions = data.map.vttPoiDescriptionsById;
+    const sourceIds = new Set(Object.values(data.map.vttPoiSourceIds ?? {}));
+    if (!isRecord(descriptions) || Array.isArray(descriptions) || Object.entries(descriptions).some(([id, text]) =>
+      !sourceIds.has(id) || typeof text !== 'string')) {
+      throw new SaveValidationError('map.vttPoiDescriptionsById', 'invalid place description or missing point identity');
     }
   }
   if (data.map.crowsEnvironmentByHex !== undefined && !validCrowsEnvironmentByHex(data.map.crowsEnvironmentByHex,
@@ -10112,6 +10121,7 @@ export function App() {
   const [isImporting, setIsImporting] = useState(Boolean(vttPreview));
   const discoveries = useRef<DiscoveryMap>({});
   const vttPoiSourceIds = useRef<Record<string, string>>({});
+  const vttPoiDescriptionsById = useRef<Record<string, string>>({});
   const [gmNotesByHexKey, setGmNotesByHexKey] = useState<Record<string, string>>({});
   const notesMapRef = useRef(gmNotesByHexKey);
   notesMapRef.current = gmNotesByHexKey;
@@ -10522,7 +10532,7 @@ export function App() {
     if (proposal) applyRegionProposal(proposal, anchor, options);
   };
 
-  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
+  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,vttPoiDescriptionsById:vttPoiDescriptionsById.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
   const importedReferenceTables = useRef<ReferenceTablesFile>();
   const captureDocument = (): DocumentSnapshot => ({ referenceTables:importedReferenceTables.current,
@@ -10574,7 +10584,7 @@ export function App() {
     preparedAutomaticSceneRef.current=null;updateAutomaticFineScene(nextScene);
     updatePhysicalGrid(map.physicalGrid);
     map=withLegacySeas(map);updateSeaIdentity(map);
-    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);
+    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);
     updateWorld(map.world);
     updateCrowsSettlements(map.crowsSettlements);
     updateCrowsEnvironment(retainedCrowsEnvironment(map));
@@ -11177,7 +11187,7 @@ export function App() {
     const generationHistory = [...checkpoints, savedCheckpoint];
     recordTransaction(before, { ...captureDocument(), map, selectedHex: selection, generationHistory }, {preparedScene});
     setHistory(generationHistory);
-    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);return map;
+    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);return map;
   };
 
   const mutateKnaveContent=(owner:string,part:'primary'|'trait'|'both')=>{
@@ -11251,7 +11261,7 @@ export function App() {
     const map = withLegacySeas(backup.map);
     updatePhysicalGrid(map.physicalGrid);
     updateSeaIdentity(map);
-    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);
+    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);
     updateWorld(map.world);
     updateCrowsSettlements(map.crowsSettlements);
     updateCrowsEnvironment(retainedCrowsEnvironment(map));
@@ -11730,7 +11740,7 @@ export function App() {
     snapshot={...snapshot,poiDiscovery:retainedDiscoveryCheckpoint(snapshot),knave:retainedKnaveCheckpoint(snapshot)};
     checkedRiverMap(snapshot);
     if(exactWater){applyExactMap(snapshot);return;}
-    updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};vttPoiSourceIds.current=snapshot.vttPoiSourceIds??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
+    updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};vttPoiSourceIds.current=snapshot.vttPoiSourceIds??{};vttPoiDescriptionsById.current=snapshot.vttPoiDescriptionsById??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
     const retainedPoiNames=retainPoiNames(snapshot,currentNames);
     updateTags(reconcileTags(tagsRef.current,snapshot,captureMap(),generationRef.current.masterSeed,false));
     restoreGeneration(snapshot.generation);
@@ -12718,7 +12728,13 @@ export function App() {
     if (!Object.keys(map.vttPoiSourceIds ?? {}).length) return {};
     const live = poiNameLocators(map);
     const ids = Object.fromEntries(Object.entries(map.vttPoiSourceIds ?? {}).filter(([key]) => live.has(key)));
-    return Object.keys(ids).length ? {vttPoiSourceIds:ids} : {};
+    if (!Object.keys(ids).length) return {};
+    const active = new Set(Object.values(ids));
+    const descriptions = Object.fromEntries(Object.entries(map.vttPoiDescriptionsById ?? {}).filter(([id]) => active.has(id)));
+    return {
+      vttPoiSourceIds:ids,
+      ...(Object.keys(descriptions).length && {vttPoiDescriptionsById:descriptions})
+    };
   };
   const createSaveData = (doc=captureDocument()): HexcrawlSaveData => ({
     schema: HEXCRAWL_SAVE_SCHEMA,
@@ -13988,6 +14004,7 @@ export function App() {
       referenceTables:imported.referenceTables,
       map:{physicalGrid:imported.map.physicalGrid,world:imported.map.world,crowsSettlements:imported.map.crowsSettlements,crowsEnvironmentByHex:imported.map.crowsEnvironmentByHex,
         vttPoiSourceIds:imported.map.vttPoiSourceIds,
+        vttPoiDescriptionsById:imported.map.vttPoiDescriptionsById,
         poiDiscovery:{...Object.fromEntries(Object.entries(imported.map.knave?.discoveryByPoi??{}).map(([key,value])=>[key,value.mode])),...imported.map.poiDiscovery},
         knave:imported.map.knave?{...imported.map.knave,discoveryByPoi:{}}:undefined,...riverData,...seaData,editorNames:imported.version>=8?structuredClone(imported.map.editorNames??{}):{},tags: imported.map.tags??emptyTags(),gmNotesByHexKey: Object.fromEntries(Object.entries(imported.map.gmNotesByHexKey ?? {}).filter(([,text]) => text !== '')), generation: imported.generation ?? createGenerationState(seed >>> 0), kingdoms:imported.map.kingdoms ?? [],...obstacleData,regions:imported.map.regions,
         candidateHexes:candidates,rivers:imported.map.rivers,roads:imported.map.roads,crossings:imported.map.crossings,
@@ -14229,7 +14246,17 @@ export function App() {
   const preparePoiDraft=(draft:PoiDraft)=>{
     if(!currentPoiDraft(draft))throw new PoiMoveError('stale_poi_move');
     if(draft.q===''||draft.r===''||draft.ambiguous.length)throw new PoiMoveError('unknown_poi_target');
-    const original={...captureMap(),tags:tagsRef.current},map=preparePoiMove(original,{source:draft.source,targetKey:`${draft.q},${draft.r}`},poiPolicy());
+    const original={...captureMap(),tags:tagsRef.current};
+    const owner=poiLocatorKey(draft.source);
+    // A legacy room may have assigned a note ID before its map had source IDs.
+    // Reuse that confirmed identity for an explicit move of the original place.
+    const livePoint = vttView?.pois?.find(point =>
+      typeof point.visibilityKey === 'string' &&
+      point.visibilityKey.slice(4, point.visibilityKey.lastIndexOf(':')) === owner);
+    if (!original.vttPoiSourceIds?.[owner] && livePoint?.noteId && vttPoiSourceIdPattern.test(livePoint.noteId)) {
+      original.vttPoiSourceIds = {...original.vttPoiSourceIds, [owner]:livePoint.noteId};
+    }
+    const map=preparePoiMove(original,{source:draft.source,targetKey:`${draft.q},${draft.r}`},poiPolicy());
     if(original.knave&&map!==original){const from=poiLocatorKey(draft.source),to=draft.source.kind==='water'?`waterPoi:${draft.q},${draft.r}`:`poi:${map.regions.find(r=>r.hexes.some(h=>hexKey(h)===`${draft.q},${draft.r}`))!.id}:${draft.q},${draft.r}`;map.knave=remapKnavePois(original.knave,knaveMapContext(original),knaveMapContext(map),new Map([[from,to]]));}
     return {original,map};
   };
