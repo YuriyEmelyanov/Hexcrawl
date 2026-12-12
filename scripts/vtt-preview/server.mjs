@@ -335,8 +335,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           const current = travel.revision === routeId;
           const revision = current ? active.state.revision
             : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
-          return roomView(final && current ? active
-            : travelFrameView(frame, current, active, revision), false, linkOrigin);
+          const projected = final && current ? active : travelFrameView(frame, current, active, revision);
+          return projected && roomView(projected, false, linkOrigin);
         };
         const response = travelResponse(frames, project, latest);
         res.writeHead(response.status, Object.fromEntries(response.headers));

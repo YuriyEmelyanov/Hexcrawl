@@ -79,18 +79,147 @@ test('local VTT stages, persists and resumes a room while keeping the master map
   const confirmation = {method:'POST', key, body:{kind:'confirm', revision:1}};
   const concurrent = await Promise.all([request('/state', confirmation), resumed('/state', confirmation)]);
   assert.deepEqual(concurrent.map(reply => reply.status).sort(), [200, 409]);
+  const saved = store.master(key).snapshot.routeJournal;
+  assert.equal(saved.active.turns.length, 1);
+  const [turn] = saved.active.turns;
+  assert.equal(turn.revision, 2);
+  assert.deepEqual(turn.steps.map(step => step.to), [{q:1,r:1}, {q:1,r:0}, {q:1,r:-1}]);
+  assert.equal((await (await resumed('/state', {key})).json()).lastRouteTurn.id, turn.id);
   const replay = await resumed('/state', {invite, after:1});
   assert.equal(replay.headers.get('content-type'), 'application/x-ndjson');
   const frames = (await replay.text()).trim().split('\n').map(line => JSON.parse(line));
   assert.deepEqual(frames.map(frame => frame.view.position), [position, {q:1,r:1}, {q:1,r:0}, {q:1,r:-1}]);
   assert.equal(frames.at(-1).final, true);
   assert.ok(frames.every(frame => frame.view.playerPath === undefined));
+  assert.ok(frames.every(frame => frame.view.lastRouteTurn === undefined));
   const rotated = await request('/state', {method:'POST', key, body:{kind:'rotate-player-link', expectedPlayerPath:invite}});
   assert.equal(rotated.status, 200);
   const {view} = await rotated.json();
   assert.notEqual(view.playerPath, invite);
   assert.deepEqual(await (await resumed('/state', {invite})).json(), {error:'Room unavailable', revoked:true});
   assert.deepEqual((await (await resumed('/state', {invite:view.playerPath})).json()).position, {q:1,r:-1});
+});
+
+test('ending an expedition preserves its turns and only a confirmed move opens the next one', async () => {
+  const store = memoryRoomStore();
+  const request = service(store);
+  const {key} = await openRoom(request);
+  const post = (body, identity = {key}) => request('/state', {method:'POST', body, ...identity});
+  const {playerPath} = await (await request('/state', {key})).json();
+  assert.equal((await post({kind:'propose', direction:0})).status, 200);
+  assert.equal((await post({kind:'confirm', revision:1})).status, 200);
+
+  const before = store.master(key).snapshot;
+  const {id} = before.routeJournal.active;
+  const end = {kind:'finish-route-expedition', revision:2, expeditionId:id};
+  assert.equal((await post(end, {invite:playerPath})).status, 409);
+  assert.equal((await post(end)).status, 200);
+  assert.equal((await post(end)).status, 200);
+  const after = store.master(key).snapshot;
+  assert.deepEqual(after.routeJournal.archive, [before.routeJournal.active]);
+  assert.equal(after.routeJournal.active, null);
+  assert.deepEqual(after.state.position, before.state.position);
+  assert.deepEqual(after.calendar, before.calendar);
+  assert.equal((await request('/state?view=route-archive', {invite:playerPath})).status, 404);
+  const archive = await (await request('/state?view=route-archive', {key})).json();
+  assert.deepEqual(archive, {expeditions:[{id, number:1, from:position, to:{q:1,r:1}, stepCount:1}], nextOffset:null});
+  const details = await (await request('/state?view=route-archive&expedition=' + id, {key})).json();
+  assert.deepEqual(details.turns, before.routeJournal.active.turns);
+
+  assert.equal((await post({kind:'relocate-party', revision:3, position})).status, 200);
+  assert.equal((await post({kind:'propose', direction:0})).status, 200);
+  assert.equal((await post({kind:'confirm', revision:5})).status, 200);
+  const resumed = service(store);
+  const current = await (await resumed('/state', {key})).json();
+  assert.equal(current.routeArchiveCount, 1);
+  assert.notEqual(current.routeExpeditionId, id);
+  assert.notEqual(current.lastRouteTurn.id, before.routeJournal.active.turns[0].id);
+  assert.equal(current.lastRouteTurn.order, 2);
+});
+
+test('a private route backup restores the same archived steps and starts new turn identities', async () => {
+  const store = memoryRoomStore();
+  const request = service(store);
+  const {key} = await openRoom(request);
+  const post = (body, masterKey = key) => request('/state', {method:'POST', key:masterKey, body});
+  await post({kind:'propose', direction:0});
+  assert.equal((await post({kind:'confirm', revision:1})).status, 200);
+  const old = store.master(key).snapshot;
+  assert.equal((await post({kind:'finish-route-expedition', revision:2, expeditionId:old.routeJournal.active.id})).status, 200);
+  const backup = await (await request('/open?backup=1', {key})).json();
+  const recovered = service(memoryRoomStore());
+  const {backupSeal:_, ...original} = backup;
+  const broken = {...original, position};
+  const rejected = await recovered('/open?recover=1', {method:'POST', key, body:{
+    save, deferActivation:true, snapshot:{...broken, backupSeal:digest(['vtt-master-backup-v1', key, broken])}
+  }});
+  assert.equal(rejected.status, 400, 'position must match the journal boundary');
+  const reply = await recovered('/open?recover=1', {method:'POST', key, body:{save, snapshot:backup, deferActivation:true}});
+  assert.equal(reply.status, 200);
+  const imported = await reply.json();
+  const recoveredKey = imported.masterPath.slice('/master#'.length);
+  assert.equal((await recovered('/activate', {method:'POST', key:recoveredKey})).status, 204);
+  const active = await (await recovered('/state', {key:recoveredKey})).json();
+  assert.equal(active.routeArchiveCount, 1);
+  assert.deepEqual(active.position, old.state.position);
+  const recoveredJournal = await (await recovered('/state?view=route-archive&expedition=' + old.routeJournal.active.id,
+    {key:recoveredKey})).json();
+  assert.deepEqual(recoveredJournal.turns, old.routeJournal.active.turns);
+  const send = body => recovered('/state', {method:'POST', key:recoveredKey, body});
+  await send({kind:'propose', direction:2});
+  const moved = await (await send({kind:'confirm', revision:1})).json();
+  assert.equal(moved.view.lastRouteTurn.order, 2);
+  assert.notEqual(moved.view.lastRouteTurn.id, old.routeJournal.active.turns[0].id);
+  const {routeHistory: __, ...recovery} = original.recovery;
+  const legacy = {...original, recovery};
+  const legacyReply = await service(memoryRoomStore())('/open?recover=1', {method:'POST', key, body:{
+    save, deferActivation:true, snapshot:{...legacy, backupSeal:digest(['vtt-master-backup-v1', key, legacy])}
+  }});
+  assert.equal(legacyReply.status, 200);
+  const routeHistory = original.recovery.routeHistory;
+  const outsideBoundary = structuredClone(routeHistory.journal);
+  outsideBoundary.archive[0].turns[0].revision = 1_000_000;
+  outsideBoundary.revisionLimits[routeHistory.boundary.lineageId] = 1_000_000;
+  for (const [journal, count] of [
+    [{...routeHistory.journal, version:2}, undefined],
+    [outsideBoundary, undefined],
+    [{...routeHistory.journal, archive:[...routeHistory.journal.archive, routeHistory.journal.archive[0]]}, 1]
+  ]) {
+    const snapshot = {...original, recovery:{...recovery, routeHistory:{...routeHistory, journal}}};
+    const saved = {...snapshot, backupSeal:digest(['vtt-master-backup-v1', key, snapshot])};
+    const target = service(memoryRoomStore());
+    const opened = await target('/open?recover=1', {method:'POST', key, body:{save, snapshot:saved, deferActivation:true}});
+    assert.equal(opened.status, 200);
+    const receipt = await opened.json();
+    const newKey = receipt.masterPath.slice('/master#'.length);
+    assert.equal((await target('/activate', {method:'POST', key:newKey})).status, 204);
+    const restored = await (await target('/state', {key:newKey})).json();
+    assert.deepEqual(restored.position, original.position);
+    assert.equal(restored.routeHistoryPartial, true);
+    assert.equal(restored.routeArchiveCount, count);
+    assert.equal(restored.routeKnownThrough, count);
+  }
+});
+
+test('a guest replay and a fresh chat omit a hex hidden before confirming the route', async () => {
+  const request = service(memoryRoomStore());
+  const {key} = await openRoom(request);
+  const master = {key, chatClient:crypto.randomUUID()};
+  const {playerPath} = await (await request('/state', master)).json();
+  const guest = {invite:playerPath, chatClient:crypto.randomUUID()};
+  const post = (body, identity = master) => request('/state', {method:'POST', body, ...identity});
+  assert.equal((await post({kind:'set-object-visibility', revision:0, visibility:'hide', targets:['hex:0,0']})).status, 200);
+  assert.equal((await post({kind:'propose-route', revision:1, route:[2,0]}, guest)).status, 200);
+  assert.equal((await post({kind:'confirm', revision:2})).status, 200);
+  const replay = await request('/state', {...guest, after:2});
+  assert.match(replay.headers.get('content-type'), /application\/json/);
+  const guestView = await replay.json();
+  assert.deepEqual(guestView.position, {q:1,r:0});
+  assert.ok(!guestView.cells.some(cell => cell.q === 0 && cell.r === 0));
+  const guestChat = await (await request('/state?view=chat', guest)).json();
+  assert.deepEqual(guestChat.events[0].steps, []);
+  const masterChat = await (await request('/state?view=chat', master)).json();
+  assert.deepEqual(masterChat.events[0].steps[0].to, {q:0,r:0});
 });
 
 test('local VTT imports a valid legacy master backup and keeps the existing room on failure', async () => {
@@ -145,6 +274,10 @@ test('local VTT records confirmed travel once, projects visible geography, and c
   assert.deepEqual(guestFeed.events.map(event => event.steps), [[{
     from:{q:0,r:1}, to:{q:0,r:0}, direction:2, road:'road'
   }]]);
+  const settled = await (await request('/state', master)).json();
+  assert.deepEqual(settled.lastRouteTurn.steps, masterFeed.events[0].steps);
+  assert.equal(masterFeed.events[0].eventId, settled.lastRouteTurn.id);
+  assert.equal(guestFeed.events[0].eventId, settled.lastRouteTurn.id);
   const newPlayer = {...player, chatClient:crypto.randomUUID()};
   const initialFeed = await chat(newPlayer);
   assert.equal(initialFeed.gap, false);

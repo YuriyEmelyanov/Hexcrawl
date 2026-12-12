@@ -45,7 +45,7 @@ try {
  async function snapshot(){
    await page.evaluate(()=>window.__exported=null);
    const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
-   await button('JSON').click();await page.waitForFunction(()=>window.__exported!==null);
+   await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);
    return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});
  }
  async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await button('Загрузить JSON').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);}

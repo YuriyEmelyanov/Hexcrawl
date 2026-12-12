@@ -348,3 +348,13 @@ export function writeVttRoom(cacheKey: string, snapshot: {revision: number}): Pr
     return current;
   });
 }
+
+const routeBackupKey = (cacheKey: string) => 'route-backup:' + cacheKey;
+
+export function readVttRouteBackup(cacheKey: string): Promise<unknown> {
+  return readVttRoom(routeBackupKey(cacheKey));
+}
+
+export function writeVttRouteBackup(cacheKey: string, entry: {revision:number; save:unknown; snapshot:unknown}): Promise<unknown> {
+  return writeVttRoom(routeBackupKey(cacheKey), entry);
+}

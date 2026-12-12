@@ -698,6 +698,20 @@ try {
     assert.equal(await chatRow(page, firstMove).count(), 1);
     await setChatOpen(page, false);
   }
+  const journal = secondMaster.locator('[data-vtt-route-journal]');
+  await journal.getByText(/^(Последний ход|Last move)/).click();
+  await journal.getByText('0, 1 → 0, 0', {exact:false}).waitFor();
+  assert.equal(await guest.locator('[data-vtt-route-journal]').count(), 0);
+  await journal.locator('[data-vtt-end-expedition]').click();
+  await journal.locator('[data-vtt-route-archive]').click();
+  const expedition = journal.getByRole('button', {name:/^(Вылазка|Expedition) 1/});
+  await expedition.click();
+  await journal.getByText(/^(Ход|Move) 1/).click();
+  await journal.getByText('0, 1 → 0, 0', {exact:false}).waitFor();
+  if (process.env.VTT_ROUTE_SCREENSHOT_PATH) {
+    await journal.screenshot({path:process.env.VTT_ROUTE_SCREENSHOT_PATH});
+  }
+  await journal.locator('[data-vtt-route-archive]').click();
   const missedDuringHandover = 'Сообщение до смены вкладки мастера';
   await guest.close();
   await setChatOpen(master, true);

@@ -49,6 +49,8 @@ import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
 import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
+import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
+import {preferCachedRouteRecovery} from './vttRouteRecovery';
 import {chatClientIdentity, mountVttChat} from './vttChat';
 import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, type VttTab} from './vttTabs';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
@@ -104,6 +106,7 @@ import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from '
 import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
+import {VttRouteJournal, type RouteTurn} from './VttRouteJournal';
 import {emptyReferenceLibrary, exportReferenceTables, readReferenceTablesFile,
   type ReferenceLibrary, type ReferenceTablesFile} from '../scripts/vtt-static/reference-library.mjs';
 import type {HeroCard} from './vttHeroCards';
@@ -12785,6 +12788,8 @@ export function App() {
     pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
+    routeKnownThrough?: number; routeLineageId?: string;
     heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -12854,6 +12859,33 @@ export function App() {
   const [vttRestoreMessage, setVttRestoreMessage] = useState<'changed' | 'failed'>();
 
   const persistedVtt = useRef<{key: string; revision: number}>();
+  const cachedRouteBoundary = useRef<string>();
+  const routeBackupWritePending = useRef(false);
+  const saveVttRouteBackup = async (key: string, view: LiveRoomView) => {
+    if (!staticVtt || !vttPreview || !view.position || !view.routeLineageId) return;
+    const boundary = JSON.stringify([key, view.mapVersion, view.position, view.routeLineageId,
+      view.lastRouteTurn?.id, view.routeExpeditionId, view.routeArchiveCount]);
+    if (routeBackupWritePending.current || cachedRouteBoundary.current === boundary) return;
+    routeBackupWritePending.current = true;
+    try {
+      const response = await fetchVttRoom(new URL('/open?route-backup=1', vttPreview.url),
+        {headers:{authorization:'Bearer ' + key}, signal:AbortSignal.timeout(8000)});
+      if (!response.ok) return;
+      const entry:unknown = await response.json();
+      if (activeVttKey.current === key && isRecord(entry) &&
+          isVttMasterSave({version:1, masterKey:key, snapshot:entry.snapshot}) &&
+          isVttSnapshot(entry.snapshot) && entry.snapshot.recovery?.routeHistory &&
+          entry.snapshot.revision >= view.revision) {
+        await writeVttRouteBackup(await vttRoomCacheKey(key),
+          {revision:entry.snapshot.revision, save:entry.save, snapshot:entry.snapshot});
+        cachedRouteBoundary.current = boundary;
+      }
+    } catch {
+      // The next room poll will retry the same boundary if it is still current.
+    } finally {
+      routeBackupWritePending.current = false;
+    }
+  };
   const saveConfirmedVtt = async (key: string, snapshot: VttRoomSnapshot) => {
     if (persistedVtt.current?.key === key && persistedVtt.current.revision >= snapshot.revision) return;
     const pending = {key, revision: snapshot.revision};
@@ -12881,6 +12913,7 @@ export function App() {
     });
     setVttConnected(true);
     void saveConfirmedVtt(key, confirmedVttSnapshot(view));
+    void saveVttRouteBackup(key, view);
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
@@ -13428,6 +13461,23 @@ export function App() {
       if (masterKey && !replacement && pendingUntil === undefined &&
         (!response || response.status === 404 || response.status === 503)) {
         if (discardSupersededLaunch()) return;
+        if (staticVtt && response?.status === 404) {
+          const backup = await cachedVttRouteBackup(masterKey);
+          if (discardSupersededLaunch()) return;
+          if (backup && vttMapIdentity(backup.save) === vttMapIdentity(save)) {
+            const restored = await recoverImportedVtt(vttPreview.url, backup.save, backup.layer, isCurrent).catch(() => undefined);
+            if (discardSupersededLaunch()) return;
+            if (restored && !restored.pendingLive) {
+              const {snapshot, layer, prepared} = restored;
+              await cacheVttMap(restored.save, layer.masterKey, isCurrent, 'explicit', snapshot.revision, snapshot.mapVersion);
+              if (discardSupersededLaunch()) return;
+              applySavedDocument(prepared, false);
+              attachVttRoom(layer.masterKey);
+              setVttLaunchStatus('idle');
+              return;
+            }
+          }
+        }
         const saved = await vttRoomCacheKey(masterKey).then(readVttRoom).catch(() => undefined);
         if (discardSupersededLaunch()) return;
         if (!isVttSnapshot(saved)) throw new Error('No confirmed room snapshot');
@@ -13553,13 +13603,56 @@ export function App() {
     return candidate;
   };
 
+  const cachedVttRouteBackup = async (masterKey: string) => {
+    try {
+      const entry = await vttRoomCacheKey(masterKey).then(readVttRouteBackup);
+      if (!isRecord(entry)) return;
+      const layer:unknown = {version:1, masterKey, snapshot:entry.snapshot};
+      if (!isVttMasterSave(layer) || !layer.snapshot.recovery?.routeHistory ||
+          entry.revision !== layer.snapshot.revision) return;
+      const save = entry.save;
+      assertHexcrawlSaveData(save);
+      return {save, layer};
+    } catch {
+      // A damaged cache leaves the selected file available for validation.
+    }
+  };
+
+  const verifiedLegacyRouteLineage = async (save: HexcrawlSaveData, layer: VttMasterSave) => {
+    const {backupSeal, ...snapshot} = layer.snapshot;
+    if (!snapshot.recovery || snapshot.recovery.routeHistory !== undefined ||
+        typeof snapshot.recovery.mapDigest !== 'string') return;
+    // Older confirmed exports already bind the snapshot to the master room
+    // and its map. Upgrading that room derives its initial route lineage
+    // from the same key. An explicit rollback creates a different lineage.
+    const [expectedSeal, mapVersion] = await Promise.all([
+      vttDigest(JSON.stringify(['vtt-master-backup-v1', layer.masterKey, snapshot])),
+      vttMapVersion(save)
+    ]);
+    if (backupSeal !== expectedSeal ||
+        mapVersion !== snapshot.recovery.mapDigest + ':' + Number(snapshot.rotated)) return;
+    return vttDigest(JSON.stringify(['vtt-route-lineage', layer.masterKey]));
+  };
+
   const recoverImportedVtt = async (url: string, save: HexcrawlSaveData, layer: VttMasterSave,
     isCurrent: () => boolean) => {
     const endpoint = new URL('/open?recover=1', url);
-    const response = await fetchVttRoom(endpoint, {
+    const cached = staticVtt ? await cachedVttRouteBackup(layer.masterKey) : undefined;
+    const legacyLineage = cached && await verifiedLegacyRouteLineage(save, layer).catch(() => undefined);
+    if (!isCurrent()) throw new Error('Editor document changed');
+    let source = cached && preferCachedRouteRecovery(layer.snapshot, cached.layer.snapshot, legacyLineage)
+      ? cached : {save, layer};
+    const submit = (candidate: {save:HexcrawlSaveData; layer:VttMasterSave}) => fetchVttRoom(endpoint, {
       method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
-      body:JSON.stringify({save, snapshot:layer.snapshot, deferActivation:true}), signal:AbortSignal.timeout(12000)
+      body:JSON.stringify({save:candidate.save, snapshot:candidate.layer.snapshot, deferActivation:true}),
+      signal:AbortSignal.timeout(12000)
     });
+    let response = await submit(source);
+    if (source === cached && response.status === 400 && isCurrent()) {
+      // Validation rejected the newer cache without opening a room.
+      source = {save, layer};
+      response = await submit(source);
+    }
     if (!response.ok) throw new Error('Backup could not be opened');
     const receipt: unknown = await response.json();
     if (!isRecord(receipt)) throw new Error('Unexpected recovery response');
@@ -13577,7 +13670,7 @@ export function App() {
       if (!isVttSnapshot(receipt.snapshot) || typeof receipt.activationExpiresAt !== 'number' ||
           receipt.activationExpiresAt <= Date.now()) throw new Error('Invalid recovery room');
       const snapshot = receipt.snapshot;
-      const aligned = {...save, ui:{...save.ui, isMapRotated:snapshot.rotated}};
+      const aligned = {...source.save, ui:{...source.save.ui, isMapRotated:snapshot.rotated}};
       if (await vttMapVersion(aligned) !== snapshot.mapVersion) throw new Error('Recovery map differs');
       assertHexcrawlSaveData(aligned);
       const prepared = prepareSavedDocument(aligned);
@@ -13826,7 +13919,7 @@ export function App() {
     if(documentBusy())return;
     finishNotesGroup();
     const saveData = createSaveData();
-    if (vttAsPlayer) {
+    if (!vttPlay || vttAsPlayer) {
       delete saveData.referenceTables;
     } else if (activeVttKey.current && vttView && vttView.mapVersion === vttCachedRoom.current?.mapVersion) {
       if (vttView.referenceLibrary?.tables.length) {
@@ -16196,6 +16289,11 @@ export function App() {
       {!vttAsPlayer && vttView?.proposal != null && vttWaitingToConfirm && <p role="status">
         {language === 'ru' ? 'Дождитесь завершения перемещения' : 'Wait for the party to finish moving'}
       </p>}
+      {staticVtt && vttPreview && vttKey && vttParty && <VttRouteJournal key={vttKey} language={language}
+        origin={vttPreview.url} roomKey={vttKey} lastTurn={vttView?.lastRouteTurn}
+        expeditionId={vttView?.routeExpeditionId} archiveCount={vttView?.routeArchiveCount ?? 0}
+        partial={vttView?.routeHistoryPartial} knownThrough={vttView?.routeKnownThrough} busy={vttCommandBusy}
+        finish={expeditionId => void sendVttAction('finish-route-expedition', {expeditionId})}/>}
       </section>}
       {(vttReady || vttAsPlayer) && <details open className="vtt-panel-section" data-vtt-section="visibility">
         <summary>{language === 'ru' ? 'Видимость' : 'Visibility'}</summary>
@@ -16592,12 +16690,16 @@ export function App() {
                   <summary className="secondary">{t.export}</summary>
                   <div className="export-menu__items">
                     <button type="button" data-poi-export disabled={!renderDetails||automaticFinePreparing} onClick={() => void handleExportPng()} className="secondary">PNG</button>
-                    <button type="button" data-poi-export onClick={handleExportJson} className="secondary">JSON</button>
-                    {vttAvailable && vttCachedRoom.current && <>
-                      <button type="button" className="secondary" disabled={documentBusy() || isImporting}
-                        onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
-                      <small>{language === 'ru' ? 'Приватный файл. Не передавайте игрокам.' : 'Private file. Do not share with players.'}</small>
-                    </>}
+                    <button type="button" data-poi-export data-export="map" onClick={handleExportJson} className="secondary">
+                      {language === 'ru' ? 'Только карта (JSON)' : 'Map only (JSON)'}
+                    </button>
+                    <button type="button" data-poi-export data-export="game" className="secondary"
+                      disabled={!vttAvailable || !vttCachedRoom.current || vttCommandBusy || documentBusy() || isImporting}
+                      onClick={() => void handleExportVttGame()}>
+                      {language === 'ru' ? 'Карта + игра (JSON)' : 'Map + game (JSON)'}
+                    </button>
+                    {vttAvailable && vttCachedRoom.current &&
+                      <small>{language === 'ru' ? 'Приватный файл. Не передавайте игрокам.' : 'Private file. Do not share with players.'}</small>}
                     {vttExportFailed && <small role="alert">{language === 'ru'
                       ? 'Не удалось сохранить игру. Откройте связанную карту и проверьте подключение.'
                       : 'Unable to save the game. Open its map and check your connection.'}</small>}

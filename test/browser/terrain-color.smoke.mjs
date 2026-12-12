@@ -54,11 +54,12 @@ try {
   };
   let lastDownloadAt = 0;
   async function download(format) {
+    const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
     const pause = 200 - (Date.now() - lastDownloadAt);
     if (pause > 0) await new Promise(resolve=>setTimeout(resolve, pause));
     const menu=page.locator('details.export-menu');
     if(await menu.getAttribute('open')===null) await menu.locator('summary').click();
-    const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:format,exact:true}).click()]);
+    const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:label,exact:true}).click()]);
     lastDownloadAt = Date.now();
     return fs.readFile(await file.path());
   }

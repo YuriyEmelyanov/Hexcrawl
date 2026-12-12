@@ -68,7 +68,7 @@ try {
   await editor.locator('details.export-menu summary').click();
   const [unplacedBackup] = await Promise.all([
     editor.waitForEvent('download'),
-    editor.getByRole('button',{name:/JSON игры мастера|Master game JSON/}).click()
+    editor.getByRole('button',{name:/Карта \+ игра \(JSON\)|Map \+ game \(JSON\)/}).click()
   ]);
   const backupPage = await browser.newPage(options);
   await backupPage.goto(editorUrl);
@@ -140,7 +140,7 @@ try {
   await editor.locator('details.export-menu summary').click();
   const [contents] = await Promise.all([
     editor.waitForEvent('download'),
-    editor.getByRole('button', {name: /JSON игры мастера|Master game JSON/}).click()
+    editor.getByRole('button', {name: /Карта \+ игра \(JSON\)|Map \+ game \(JSON\)/}).click()
   ]);
   const restored = await browser.newPage(options);
   await restored.goto(editorUrl);

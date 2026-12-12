@@ -7,6 +7,7 @@ import {
 } from '../vtt-preview/room-model.mjs';
 import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
+import {routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
 import {chatRetentionMs, createChatRelay, isChatClient} from './chat-relay.mjs';
 import {nextPlaybackRevision} from '../vtt-preview/room.mjs';
 import {applyReferenceAction, emptyReferenceLibrary, isReferenceAction, markReferencePublicationDelivered, referencePublicationText,
@@ -175,6 +176,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     if (request.method === 'GET') {
       const room = key && await stored(await store.master(key));
       if (!room) return missing();
+      if (url.searchParams.get('route-backup') === '1') {
+        if (!room.authorSave || !room.state.position) return missing();
+        return answer(200, {save:currentMasterDocument(room).save, snapshot:await confirmedMasterBackup(room, digestMap)});
+      }
       return answer(200, url.searchParams.get('backup') === '1' ? await confirmedMasterBackup(room, digestMap)
         : url.searchParams.get('document') === '1' ? currentMasterDocument(room) : confirmedRoomSnapshot(room));
     }
@@ -238,7 +243,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if (final && travel.revision === routeId) return playerView(room);
       const current = travel.revision === routeId;
       const projectedRevision = current ? revision : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
-      return playerView(travelFrameView(frame, current, room, projectedRevision));
+      const projected = travelFrameView(frame, current, room, projectedRevision);
+      return projected && playerView(projected);
     };
     return travelResponse(frames, project, latest);
   }
@@ -379,7 +385,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       shareChatSnapshot(roomKey);
     }
     if (update.kind === 'movement' && Array.isArray(update.steps?.master) && Array.isArray(update.steps.guest)) {
-      chat.movement(roomKey, update.steps.master, update.steps.guest);
+      chat.movement(roomKey, update.steps.master, update.steps.guest, update.eventId);
       shareChatSnapshot(roomKey);
     }
     if (update.kind === 'proposal' && Number.isSafeInteger(update.revision) &&
@@ -403,7 +409,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     if (action.kind === 'confirm') {
       // The room write has committed. Chat delivery must not change its result.
       try {
-        const update = {kind:'movement', steps:chatMovement(room, next)};
+        const update = {kind:'movement', steps:chatMovement(room, next),
+          eventId:next.routeJournal.active.turns.at(-1).id};
         if (local) receiveChatUpdate(roomKey, update);
         else shareChatUpdate?.(roomKey, update);
       } catch {
@@ -459,6 +466,14 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const mode = url.searchParams.get('view');
     if (mode === 'chat') return roomChat(request, url, lookup, key, playerPath);
     if (mode === 'reference') return referenceState(request, key);
+    if (mode === 'route-archive') {
+      if (!key || request.method !== 'GET') return missing();
+      const offset = Number(url.searchParams.get('offset') ?? 0);
+      if (!Number.isSafeInteger(offset) || offset < 0) return answer(400, {error:'Invalid archive page'});
+      const room = await stored(await lookup());
+      const page = room && routeArchivePage(room.routeJournal, url.searchParams.get('expedition'), offset);
+      return page ? answer(200, page) : missing();
+    }
     const checkingHeroes = !key && mode === 'heroes';
     const heroAccessToken = checkingHeroes ? request.headers.get('x-vtt-hero-access') : undefined;
     const view = room => checkingHeroes ? assignedHeroView(room, heroAccessToken, digestMap, true)
