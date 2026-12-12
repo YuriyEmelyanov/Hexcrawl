@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "run_id": "20261212T195942Z-dispatch",
+  "status": "completed",
+  "started_at": "2026-12-12T19:59:42Z",
+  "completed_at": "2026-12-12T20:41:40Z",
+  "deadline_at": "2026-12-12T20:59:42Z",
+  "dispatcher_ref": "agent-work/team/dispatch.md",
+  "dispatcher_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "authoritative_branch": "agent-operations",
+  "stages": [
+    {
+      "task_id": "HX-BL-091",
+      "role": "reviewer",
+      "status": "published_verified",
+      "result_ref": "agent-work/results/20261212T200140Z-reviewer-HX-BL-091.json",
+      "result_commit": "ae01981b4792662cd66aeb3bd535c7c62fe38e47",
+      "pr": 551,
+      "release_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+      "pages_run": 49012108550,
+      "release_preexisted_this_run": true
+    },
+    {
+      "task_id": "HX-BL-087",
+      "role": "programmer",
+      "stage": "continue_campaign_inventory_on_current_main",
+      "status": "draft_ci_passed",
+      "result_ref": "agent-work/results/20261212T200315Z-programmer-HX-BL-087.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T200315Z-programmer-HX-BL-087/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261212T200315Z-programmer-HX-BL-087-reviewer.json",
+      "completed_at": "2026-12-12T20:31:20Z",
+      "start_remaining_ms": 3387000,
+      "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+      "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+      "pr_number": 552,
+      "check_run_id": 49021058965,
+      "result_commit": "e4a2bd4d69d30e741f7d09b0b426c9daae9d73ef",
+      "ci_unit_tests": {
+        "passed": 608,
+        "failed": 0
+      }
+    },
+    {
+      "task_id": "HX-BL-087",
+      "role": "reviewer",
+      "stage": "independent_exact_acceptance_pr552_stock",
+      "status": "changes_requested",
+      "result_ref": "agent-work/results/20261212T203152Z-reviewer-HX-BL-087.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T203152Z-reviewer-HX-BL-087/verification.md",
+      "handoff_ref": "agent-work/handoffs/20261212T203152Z-reviewer-HX-BL-087-programmer.json",
+      "completed_at": "2026-12-12T20:40:50Z",
+      "start_remaining_ms": 1670000,
+      "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+      "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+      "pr_number": 552,
+      "check_run_id": 49021058965,
+      "result_commit": "61d7467adcb65a3ee9f77856356360ed397e24f8",
+      "blocking_acceptance_ids": [
+        "STOCK-AC03"
+      ]
+    }
+  ],
+  "next": {
+    "task_id": "HX-BL-087",
+    "role": "programmer",
+    "stage": "fix_inventory_lost_confirmation",
+    "step": "В PR #552 исправить подтверждение списания при потере ответа. Воспроизвести на последней порции: автоматически подтвердить исходную операцию или разрешить повтор с тем же ID, без повторного списания. Запустить Check и передать обновлённый SHA на независимую проверку.",
+    "handoff_ref": "agent-work/handoffs/20261212T203152Z-reviewer-HX-BL-087-programmer.json",
+    "pr": 552,
+    "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+    "checked_at": "2026-12-12T20:41:16Z",
+    "remaining_ms": 1106000,
+    "threshold_ms": 1800000,
+    "status": "deferred_by_role_time_gate"
+  },
+  "queue": {
+    "checked_at": "2026-12-12T20:41:16Z",
+    "product_work_priority": {
+      "active_task_id": null,
+      "mode": "standard_queue",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+      "completed_task_id": "HX-BL-078",
+      "completed_at": "2026-12-02T21:05:55.386Z",
+      "completion_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
+    },
+    "programmer_slot": null,
+    "remaining_owners": [
+      {
+        "task_id": "HX-RSR-001",
+        "run_id": "2026-12-04-203102-islands"
+      }
+    ],
+    "next_review_fix": "HX-BL-087",
+    "waiting_ci_unchanged": false,
+    "reserve_used": false,
+    "reserve_reason": "Готова штатная правка, начало отложено по порогу времени."
+  },
+  "blockers": [
+    "STOCK-AC03: после потери успешного ответа на списание последней порции подтверждённый остаток уже 0, форма показывает ошибку и повтор не отправляется."
+  ],
+  "stop_reason": "После независимой проверки готова штатная правка HX-BL-087. Для начала нового этапа программиста осталось 18 минут 26 секунд при требовании строго больше 30 минут. Условие паузы на приватном стенде не выполнено.",
+  "private_stand": {
+    "checked_at": "2026-12-12T20:41:29Z",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "site_status": "active",
+    "version": 65,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_cfa090d14f048191a95ef4631878dbea",
+    "deployment_status": "succeeded",
+    "source_sha": "99384c36a7e42fe49371eec6980226dc4af2ef3b",
+    "recorded_pr": 551,
+    "recorded_head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+    "owner_acceptance_pending": false,
+    "confirmed": true,
+    "pause_condition_met": false,
+    "pause_performed": false
+  },
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-12T20:00:08Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "end": {
+      "checked_at": "2026-12-12T20:41:29Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "pause_performed": false
+  },
+  "merged_or_released_in_this_run": false
+}
