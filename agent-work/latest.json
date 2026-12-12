@@ -25116,65 +25116,54 @@
     }
   ],
   "team_last_launch": {
-    "status": "completed_reserve_and_recorded_blocked_regular_queue",
-    "result_ref": "agent-work/results/20261212T055916Z-dispatch.json",
-    "started_at": "2026-12-12T05:59:16Z",
-    "closed_at": "2026-12-12T06:06:51Z",
-    "completed_results": [
-      "agent-work/results/20261212T060015Z-business_analyst-HX-BL-108.json",
-      "agent-work/results/20261212T060435Z-business_analyst-HX-BL-119.json"
-    ]
+    "status": "overlap_no_stage",
+    "result_ref": "agent-work/results/20261212T083540Z-dispatch.json",
+    "started_at": "2026-12-12T08:35:40Z",
+    "closed_at": "2026-12-12T08:36:43Z",
+    "completed_results": []
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
   "implementation_pr": 543,
   "release_preview_owner": "reviewer",
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
-    "status": "completed_reserve_and_recorded_blocked_regular_queue",
-    "result_ref": "agent-work/results/20261212T055916Z-dispatch.json",
-    "started_at": "2026-12-12T05:59:16Z",
-    "completed_at": "2026-12-12T06:06:51Z",
+    "status": "overlap_no_stage",
+    "result_ref": "agent-work/results/20261212T083540Z-dispatch.json",
+    "started_at": "2026-12-12T08:35:40Z",
+    "completed_at": "2026-12-12T08:36:43Z",
     "next": {
       "task_id": "HX-BL-091",
-      "role": "reviewer",
-      "status": "review_env_blocked",
+      "role": "programmer",
+      "status": "waiting_for_programmer_slot",
       "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
-      "handoff_ref": "agent-work/handoffs/20261212T002006Z-reviewer-HX-BL-091-reviewer.json",
-      "next_step": "Довести независимую приёмку точного SHA в среде с рабочим нативным гостевым WebRTC. Пройти оставшиеся сценарии по сохранённой матрице ROUTE-AC01–AC15. После полной приёмки и разрешения владельца передать точный пакет на стадию PR.",
-      "readiness_probe": {
-        "local_real_webrtc": {
-          "candidates": [
-            0,
-            0
-          ],
-          "states": [
-            "new",
-            "new"
-          ],
-          "delivered": false
-        },
-        "all_workflows_on_exact_sha": 0,
-        "ci_workflow_ref": ".github/workflows/check.yml",
-        "launch_blocker": "No authorized workflow dispatch available in this environment",
-        "additional_ui_observation": "agent-work/evidence/HX-BL-108/20261212T060015Z-business_analyst-HX-BL-108/analysis.json",
-        "continuation": "Run existing Check on feature/hx-bl-091-confirmed-route using authorized workflow access, then verify exact head and complete remaining ROUTE AC matrix. Include the first-player-move observation when checking the guest browser."
-      }
+      "handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+      "pr_number": 550,
+      "existing_check": {
+        "id": 48950362559,
+        "conclusion": "success"
+      },
+      "blocking_claim": {
+        "task_id": "HX-BL-087",
+        "run_id": "20261212T082441Z-programmer-HX-BL-087",
+        "claim_ref": "agent-work/claims/20261212T082441Z-programmer-HX-BL-087.json"
+      },
+      "next_step": "Дождаться завершения проверки и освобождения HX-BL-087. Затем исправить восстановление HX091-R3-01 в существующем PR #550. Check повторяется после смены SHA."
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "checked_at": "2026-12-12T05:59:32Z",
+        "checked_at": "2026-12-12T08:35:50Z",
         "is_enabled": true,
         "status": "active"
       },
       "end": {
-        "checked_at": "2026-12-12T06:06:51Z",
+        "checked_at": "2026-12-12T08:36:43Z",
         "is_enabled": true,
         "status": "active"
       },
       "pause_performed": false,
       "recovery_performed": false,
-      "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json"
+      "owner_resume_ref": null
     }
   },
   "last_dispatch_result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
@@ -25817,57 +25806,46 @@
     "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
   },
   "latest_completed_dispatch": {
-    "status": "completed_reserve_and_recorded_blocked_regular_queue",
-    "result_ref": "agent-work/results/20261212T055916Z-dispatch.json",
-    "started_at": "2026-12-12T05:59:16Z",
-    "completed_at": "2026-12-12T06:06:51Z",
+    "status": "overlap_no_stage",
+    "result_ref": "agent-work/results/20261212T083540Z-dispatch.json",
+    "started_at": "2026-12-12T08:35:40Z",
+    "completed_at": "2026-12-12T08:36:43Z",
     "next": {
       "task_id": "HX-BL-091",
-      "role": "reviewer",
-      "status": "review_env_blocked",
+      "role": "programmer",
+      "status": "waiting_for_programmer_slot",
       "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
-      "handoff_ref": "agent-work/handoffs/20261212T002006Z-reviewer-HX-BL-091-reviewer.json",
-      "next_step": "Довести независимую приёмку точного SHA в среде с рабочим нативным гостевым WebRTC. Пройти оставшиеся сценарии по сохранённой матрице ROUTE-AC01–AC15. После полной приёмки и разрешения владельца передать точный пакет на стадию PR.",
-      "readiness_probe": {
-        "local_real_webrtc": {
-          "candidates": [
-            0,
-            0
-          ],
-          "states": [
-            "new",
-            "new"
-          ],
-          "delivered": false
-        },
-        "all_workflows_on_exact_sha": 0,
-        "ci_workflow_ref": ".github/workflows/check.yml",
-        "launch_blocker": "No authorized workflow dispatch available in this environment",
-        "additional_ui_observation": "agent-work/evidence/HX-BL-108/20261212T060015Z-business_analyst-HX-BL-108/analysis.json",
-        "continuation": "Run existing Check on feature/hx-bl-091-confirmed-route using authorized workflow access, then verify exact head and complete remaining ROUTE AC matrix. Include the first-player-move observation when checking the guest browser."
-      }
+      "handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+      "pr_number": 550,
+      "existing_check": {
+        "id": 48950362559,
+        "conclusion": "success"
+      },
+      "blocking_claim": {
+        "task_id": "HX-BL-087",
+        "run_id": "20261212T082441Z-programmer-HX-BL-087",
+        "claim_ref": "agent-work/claims/20261212T082441Z-programmer-HX-BL-087.json"
+      },
+      "next_step": "Дождаться завершения проверки и освобождения HX-BL-087. Затем исправить восстановление HX091-R3-01 в существующем PR #550. Check повторяется после смены SHA."
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "checked_at": "2026-12-12T05:59:32Z",
+        "checked_at": "2026-12-12T08:35:50Z",
         "is_enabled": true,
         "status": "active"
       },
       "end": {
-        "checked_at": "2026-12-12T06:06:51Z",
+        "checked_at": "2026-12-12T08:36:43Z",
         "is_enabled": true,
         "status": "active"
       },
       "pause_performed": false,
       "recovery_performed": false,
-      "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json"
+      "owner_resume_ref": null
     },
-    "stages": [
-      "agent-work/results/20261212T060015Z-business_analyst-HX-BL-108.json",
-      "agent-work/results/20261212T060435Z-business_analyst-HX-BL-119.json"
-    ],
-    "stop_reason": "native_review_blocked_no_further_concrete_reserve_step_in_current_inputs"
+    "stages": [],
+    "stop_reason": "previous_programmer_stage_actively_running_and_no_other_ready_stage"
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
