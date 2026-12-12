@@ -24,3 +24,17 @@ test('a higher revision cannot join different campaigns or replace saved turns o
   assert.equal(preferCachedRouteRecovery(file, source(9, [], {id:'trip-one', turns:[first]})), false);
   assert.equal(preferCachedRouteRecovery(file, {revision:9}), false);
 });
+
+test('a verified legacy file can recover a later cache on the same map and initial room lineage', () => {
+  const file = {revision:1, recovery:{version:1, mapDigest:'original-map'}};
+  const route = source(3, [], {id:'trip-one', turns:[first]}, 'room-one', 'initial-lineage');
+  const cache = {...route, recovery:{...route.recovery, mapDigest:'original-map'}};
+  assert.equal(preferCachedRouteRecovery(file, cache, 'initial-lineage'), true);
+  assert.equal(preferCachedRouteRecovery(file, cache), false);
+  assert.equal(preferCachedRouteRecovery(file, cache, 'different-room'), false);
+  assert.equal(preferCachedRouteRecovery(file, {...cache, revision:1}, 'initial-lineage'), false);
+  assert.equal(preferCachedRouteRecovery({...file, recovery:{...file.recovery, mapDigest:'different-map'}},
+    cache, 'initial-lineage'), false);
+  assert.equal(preferCachedRouteRecovery({...file, recovery:{...file.recovery, routeHistory:null}},
+    cache, 'initial-lineage'), false);
+});

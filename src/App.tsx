@@ -13618,12 +13618,30 @@ export function App() {
     }
   };
 
+  const verifiedLegacyRouteLineage = async (save: HexcrawlSaveData, layer: VttMasterSave) => {
+    const {backupSeal, ...snapshot} = layer.snapshot;
+    if (!snapshot.recovery || snapshot.recovery.routeHistory !== undefined ||
+        typeof snapshot.recovery.mapDigest !== 'string') return;
+    // Older confirmed exports already bind the snapshot to the master room
+    // and its map. Upgrading that room derives its initial route lineage
+    // from the same key. An explicit rollback creates a different lineage.
+    const [expectedSeal, mapVersion] = await Promise.all([
+      vttDigest(JSON.stringify(['vtt-master-backup-v1', layer.masterKey, snapshot])),
+      vttMapVersion(save)
+    ]);
+    if (backupSeal !== expectedSeal ||
+        mapVersion !== snapshot.recovery.mapDigest + ':' + Number(snapshot.rotated)) return;
+    return vttDigest(JSON.stringify(['vtt-route-lineage', layer.masterKey]));
+  };
+
   const recoverImportedVtt = async (url: string, save: HexcrawlSaveData, layer: VttMasterSave,
     isCurrent: () => boolean) => {
     const endpoint = new URL('/open?recover=1', url);
     const cached = staticVtt ? await cachedVttRouteBackup(layer.masterKey) : undefined;
+    const legacyLineage = cached && await verifiedLegacyRouteLineage(save, layer).catch(() => undefined);
     if (!isCurrent()) throw new Error('Editor document changed');
-    let source = cached && preferCachedRouteRecovery(layer.snapshot, cached.layer.snapshot) ? cached : {save, layer};
+    let source = cached && preferCachedRouteRecovery(layer.snapshot, cached.layer.snapshot, legacyLineage)
+      ? cached : {save, layer};
     const submit = (candidate: {save:HexcrawlSaveData; layer:VttMasterSave}) => fetchVttRoom(endpoint, {
       method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
       body:JSON.stringify({save:candidate.save, snapshot:candidate.layer.snapshot, deferActivation:true}),

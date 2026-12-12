@@ -23,10 +23,17 @@ function routeJournal(source:RecoveryBoundary):{campaignId:string; closedIds:str
 
 // The caller reads the cache by the same master key as the selected file. A
 // higher revision alone cannot replace a different branch of the route.
-export function preferCachedRouteRecovery(file:RecoveryBoundary, cached:RecoveryBoundary):boolean {
+export function preferCachedRouteRecovery(
+  file:RecoveryBoundary, cached:RecoveryBoundary, verifiedLegacyLineage?:string
+):boolean {
   if (cached.revision <= file.revision) return false;
+  const cachedLineage = routeHistory(cached)?.boundary?.lineageId;
+  if (file.recovery && file.recovery.routeHistory === undefined && verifiedLegacyLineage) {
+    return cachedLineage === verifiedLegacyLineage &&
+      file.recovery.mapDigest === cached.recovery?.mapDigest;
+  }
   const lineage = routeHistory(file)?.boundary?.lineageId;
-  if (typeof lineage !== 'string' || lineage !== routeHistory(cached)?.boundary?.lineageId) return false;
+  if (typeof lineage !== 'string' || lineage !== cachedLineage) return false;
   const old = routeJournal(file);
   const next = routeJournal(cached);
   if (!old) return routeHistory(file)?.journal === null && (Boolean(next) || routeHistory(cached)?.journal === null);
