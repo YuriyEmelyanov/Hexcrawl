@@ -1,0 +1,16 @@
+AC01 stable item id c0822b53-8543-42ec-ae27-3e08634859c2 / replay status 200
+PASS AC01
+PASS AC02
+AC03 competing response statuses 200, 409, base revisions 21, 21
+PASS AC03-concurrent-invalid
+AC03 lost successful response; statuses 200 dropped and 200 delivered; exact action replayed once; form closed without an error; three balances 0; one persisted receipt.
+PASS AC03-lost-response
+AC04 private rename, reassignment, both guest JSON exports/reentry, and deleted-link quantity checked
+PASS AC04
+AC05 old backup in live master tab confirms latest quantity 3, saved quantity 4
+AC05 backup before spend + same-profile second master tab + updated guest reconnect + separate clean-profile recovery and invalid import + ordinary map and hero import
+PASS AC05
+AC06 geometry master {"viewport":390,"doc":390,"layout":[{"title":"side-panel","width":390,"scrollWidth":390,"top":118,"bottom":1687},{"title":"d82a5c3b-47db-4507-876c-7b5b28fd04ef","width":364,"scrollWidth":364,"top":332,"bottom":844},{"title":"shared","width":364,"scrollWidth":364,"top":852,"bottom":1636}]}
+AC06 geometry guest-first {"viewport":980,"doc":980,"layout":[{"title":"side-panel","width":327,"scrollWidth":327,"top":60,"bottom":800},{"title":"shared","width":292,"scrollWidth":292,"top":16,"bottom":800}]}
+AC06 geometry guest-second {"viewport":390,"doc":390,"layout":[{"title":"side-panel","width":390,"scrollWidth":390,"top":563,"bottom":2098},{"title":"6f3638e2-0ad4-4329-ad6b-056751525b58","width":364,"scrollWidth":364,"top":880,"bottom":1131},{"title":"shared","width":364,"scrollWidth":364,"top":1139,"bottom":1923}]}
+PASS AC06

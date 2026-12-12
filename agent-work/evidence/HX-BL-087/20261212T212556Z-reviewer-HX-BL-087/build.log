@@ -1,0 +1,35 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hexcrawl-mvp@0.1.0 build
+> node scripts/verify-engraving-catalog.mjs && vite build --outDir /tmp/hex087-fix-independent-dist
+
+Verified 36 engraving PNGs against the catalog.
+vite v5.4.21 building for production...
+
+(!) outDir /tmp/hex087-fix-independent-dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 211 modules transformed.
+rendering chunks...
+computing gzip size...
+../hex087-fix-independent-dist/vtt-play.html                                   0.72 kB │ gzip:   0.42 kB
+../hex087-fix-independent-dist/index.html                                      1.51 kB │ gzip:   0.82 kB
+../hex087-fix-independent-dist/assets/automaticOneMile.worker-B27VBrLB.js    228.76 kB
+../hex087-fix-independent-dist/assets/player-yPKFQMzP.css                      1.39 kB │ gzip:   0.61 kB
+../hex087-fix-independent-dist/assets/editor-CzhuKAfG.css                      2.40 kB │ gzip:   0.82 kB
+../hex087-fix-independent-dist/assets/styles-DIdi0LsB.css                     54.30 kB │ gzip:  10.88 kB
+../hex087-fix-independent-dist/assets/automaticOneMileJob-DU_wTZdf.js          0.37 kB │ gzip:   0.26 kB
+../hex087-fix-independent-dist/assets/chat-relay-1VCE8yeG.js                   6.18 kB │ gzip:   2.61 kB
+../hex087-fix-independent-dist/assets/vttPeerTransport-ruX4Mk3Y.js            42.51 kB │ gzip:  16.12 kB
+../hex087-fix-independent-dist/assets/player-CYsn67gb.js                      44.97 kB │ gzip:  16.32 kB
+../hex087-fix-independent-dist/assets/room-service-BDa8oUiu.js                77.75 kB │ gzip:  25.86 kB
+../hex087-fix-independent-dist/assets/styles-CWxyVoWb.js                      79.00 kB │ gzip:  31.63 kB
+../hex087-fix-independent-dist/assets/mythMaterialData-CYKefgRu.js           279.70 kB │ gzip: 109.54 kB
+../hex087-fix-independent-dist/assets/editor-CKjzuw3G.js                   1,494.33 kB │ gzip: 465.81 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 11.13s
