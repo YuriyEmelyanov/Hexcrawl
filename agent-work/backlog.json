@@ -8191,15 +8191,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-12T20:31:20Z",
+      "updated_at": "2026-12-12T20:40:50Z",
       "requirements": [
         "Вещи героя и кампании, получение, передача, расход и сохранение."
       ],
       "acceptance_outline": [
         "Передать вещь и списать припас, после восстановления видны правильные остатки."
       ],
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить STOCK-AC01–AC06 на точной сборке PR #552, с выверкой прав, восстановления и интерфейса на 980 и 390 px. При прохождении передать этот SHA на приватный стенд.",
+      "next_role": "programmer",
+      "next_step": "В PR #552 исправить подтверждение списания при потере ответа. Воспроизвести на последней порции: автоматически подтвердить исходную операцию или разрешить повтор с тем же ID, без повторного списания. Запустить Check и передать обновлённый SHA на независимую проверку.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8217,19 +8217,19 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/evidence/HX-BL-085/20261207T152503Z-reviewer-HX-BL-085/verification.json",
       "reserve_updated_at": "2026-12-10T04:06:55Z",
-      "latest_result_ref": "agent-work/results/20261212T200315Z-programmer-HX-BL-087.json",
-      "last_result_ref": "agent-work/results/20261212T200315Z-programmer-HX-BL-087.json",
-      "next_handoff_ref": "agent-work/handoffs/20261212T200315Z-programmer-HX-BL-087-reviewer.json",
+      "latest_result_ref": "agent-work/results/20261212T203152Z-reviewer-HX-BL-087.json",
+      "last_result_ref": "agent-work/results/20261212T203152Z-reviewer-HX-BL-087.json",
+      "next_handoff_ref": "agent-work/handoffs/20261212T203152Z-reviewer-HX-BL-087-programmer.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "draft_spec_version": "F0.9",
       "open_question_ids": [],
       "current_interview_ref": "agent-work/interviews/HX-BL-087/STOCK/round-001.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-087/20261212T081532Z-business_analyst-HX-BL-087/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "awaiting_independent_review",
+      "execution_state": "independent_changes_requested",
       "execution_gate": {
         "status": "ready",
-        "kind": "independent_exact_review"
+        "kind": "implementation_correction"
       },
       "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
@@ -8243,7 +8243,7 @@
       "branch": "feature/hx-bl-087-campaign-inventory",
       "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
       "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-      "review_status": "pending",
+      "review_status": "changes_requested",
       "tree_sha": "fae802227d90bef0694bb1db570b801eb81e6212",
       "pr_number": 552,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/552",
