@@ -77,9 +77,10 @@ try {
   assert.ok(assetResults.every(Boolean), 'Every rendered marker must load a real SVG asset');
 
   async function download(format) {
+    const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
     const menu = page.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
-    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: format, exact: true }).click()]);
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label, exact: true }).click()]);
     return fs.readFile(await file.path());
   }
   const capital = page.locator('image.poi-marker[href$="/land/capital.svg"]');

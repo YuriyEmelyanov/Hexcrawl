@@ -806,6 +806,36 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   gap: 6px;
 }
 
+.vtt-inventory {
+  margin-block: .5rem;
+  padding: .5rem;
+  border: 1px solid var(--ink-border);
+  border-radius: .5rem;
+  overflow-wrap: anywhere;
+}
+
+.vtt-inventory__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .25rem .5rem;
+}
+
+.vtt-inventory__row > .controls,
+.vtt-inventory__card,
+.vtt-inventory__form {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.vtt-inventory__quantity {
+  font-variant-numeric: tabular-nums;
+}
+
+.vtt-inventory select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .vtt-chat-host { min-width:0; }
 .vtt-chat { color:var(--ink-text); background:var(--ink-surface-overlay); border:1px solid var(--ink-border); border-radius:.55rem; padding:.45rem; }
 .vtt-chat > summary { cursor:pointer; font-weight:600; }

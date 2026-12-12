@@ -29,7 +29,7 @@ async function sample(dir, version, port) {
     const menu=page.locator('details.export-menu');
     const saveDocument=async()=>{
       if (!await menu.evaluate(el=>el.open)) await menu.locator('summary').click();
-      const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'JSON',exact:true}).click()]);
+      const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-export="map"]').click()]);
       return JSON.parse(await fs.readFile(await download.path(),'utf8'));
     };
     const original=await saveDocument();

@@ -45,6 +45,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const storage = storagePath ? await roomStorage(storagePath) : null;
   const assets = new Map(await Promise.all([
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
+    ['/inventory-ui.mjs', 'text/javascript; charset=utf-8', './inventory-ui.mjs'],
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
     ['/room-view.mjs', 'text/javascript; charset=utf-8', './room-view.mjs'],
     ['/map-png.mjs', 'text/javascript; charset=utf-8', '../../src/rendering/mapPng.ts'],
@@ -335,8 +336,8 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
           const current = travel.revision === routeId;
           const revision = current ? active.state.revision
             : travel.previousRevisions.find(entry => entry.revision === routeId).throughRevision;
-          return roomView(final && current ? active
-            : travelFrameView(frame, current, active, revision), false, linkOrigin);
+          const projected = final && current ? active : travelFrameView(frame, current, active, revision);
+          return projected && roomView(projected, false, linkOrigin);
         };
         const response = travelResponse(frames, project, latest);
         res.writeHead(response.status, Object.fromEntries(response.headers));

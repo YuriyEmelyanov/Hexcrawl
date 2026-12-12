@@ -293,7 +293,8 @@ async function roomState(request, db, origin) {
             timedEffects:JSON.parse(current.timedEffects ?? 'null')
           };
           const revision = isCurrentRoute ? current.revision : current.replayThroughRevision;
-          return guestView(db, travelFrameView(frame, isCurrentRoute, permissions, revision), origin);
+          const projected = travelFrameView(frame, isCurrentRoute, permissions, revision);
+          return projected && guestView(db, projected, origin);
         };
         return travelResponse(frames, project, latest);
       }

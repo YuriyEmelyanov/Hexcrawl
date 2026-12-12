@@ -95,7 +95,7 @@ try{
  });assert.equal(burst.changes,1,'One SVG transform update per frame');assert.ok(burst.scale>1.5);
  await page.locator('.rotate-map-button').click();await page.evaluate(()=>window.measureSelectionGeometry());assert.ok(await page.locator('.map-stage > svg[data-render-phase]').evaluate(s=>parseFloat(s.style.width)===s.viewBox.baseVal.width));
  const menu=page.locator('details.export-menu');await menu.locator('summary').click();
- const [jsonDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'JSON',exact:true}).click()]);const exported=JSON.parse(await fs.readFile(await jsonDownload.path(),'utf8'));assert.ok(Math.abs(exported.ui.mapScale-burst.scale)<.0001,'Export stores live navigation scale');
+ const [jsonDownload]=await Promise.all([page.waitForEvent('download'),page.locator('[data-export="map"]').click()]);const exported=JSON.parse(await fs.readFile(await jsonDownload.path(),'utf8'));assert.ok(Math.abs(exported.ui.mapScale-burst.scale)<.0001,'Export stores live navigation scale');
  const [pngDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'PNG',exact:true}).click()]);const png=await fs.readFile(await pngDownload.path());assert.ok(png.length>10000,'PNG still exports after zoom and rotation');
  // Compositor caching ends after input, preserving sharp vectors at rest.
  await page.waitForFunction(()=>!document.querySelector('.map-viewport').classList.contains('is-navigating'));

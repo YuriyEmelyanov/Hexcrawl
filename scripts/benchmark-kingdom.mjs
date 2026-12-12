@@ -64,7 +64,7 @@ try{
    const start=performance.now();candidate.dispatchEvent(new MouseEvent('click',{bubbles:true}));
   }),seed);
   const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
-  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'JSON',exact:true}).click()]);
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-export="map"]').click()]);
   const save=JSON.parse(await fs.readFile(await download.path(),'utf8'));
   const row={mode,seed,warmup,...result,kingdoms:save.map.kingdoms.length,regions:save.map.regions.length,mapHash:createHash('sha256').update(JSON.stringify(save.map)).digest('hex')};
   
