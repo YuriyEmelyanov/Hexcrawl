@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-11T21:33:23.254Z",
+  "updated_at": "2026-12-12T07:38:26.425Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8190,7 +8190,7 @@
         "Передать вещь и списать припас, после восстановления видны правильные остатки."
       ],
       "next_role": null,
-      "next_step": "Применить решения STOCK-Q01–Q03 и при необходимости STOCK-Q04, сверить два макета и завершить спецификацию инвентаря.",
+      "next_step": "После ответов STOCK-Q01 и STOCK-Q03 завершить спецификацию с немедленной передачей управляющим героем.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -8210,14 +8210,12 @@
       "reserve_updated_at": "2026-12-10T04:06:55Z",
       "latest_result_ref": "agent-work/results/20261211T223328Z-business_analyst-HX-BL-087.json",
       "last_result_ref": "agent-work/results/20261211T223328Z-business_analyst-HX-BL-087.json",
-      "next_handoff_ref": "agent-work/handoffs/20261211T223328Z-business_analyst-HX-BL-087-owner.json",
+      "next_handoff_ref": "agent-work/interviews/HX-BL-087/STOCK/decisions.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "draft_spec_version": "F0.9",
       "open_question_ids": [
         "STOCK-Q01",
-        "STOCK-Q02",
-        "STOCK-Q03",
-        "STOCK-Q04"
+        "STOCK-Q03"
       ],
       "current_interview_ref": "agent-work/interviews/HX-BL-087/STOCK/round-001.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-087/20261211T223328Z-business_analyst-HX-BL-087/inventory-980.png",
@@ -8613,8 +8611,8 @@
         "Открыть часть сведений, проверить вид игрока до и после переподключения.",
         "В Classic и Crows проверить перенос POI, оба способа восстановления JSON, повторный вход игрока и свежую гостевую выгрузку по PLACE-AC13, PLACE-AC15 и PLACE-AC16."
       ],
-      "next_role": null,
-      "next_step": "Применить оставшиеся решения PLACE-Q01–Q03 к F0.9 и передать чистовую спецификацию карточек мест с исправлением HX-FB-034.",
+      "next_role": "business_analyst",
+      "next_step": "Завершить F1.0 карточек мест с HX-FB-034 по PLACE A/A/A и передать программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -8635,14 +8633,10 @@
       "last_result_ref": "agent-work/results/20261211T223721Z-business_analyst-HX-BL-093.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
       "feedback_id": "HX-FB-034",
-      "next_handoff_ref": "agent-work/handoffs/20261211T223721Z-business_analyst-HX-BL-093-owner.json",
+      "next_handoff_ref": "agent-work/interviews/HX-BL-093/PLACE/decisions.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
       "draft_spec_version": "F0.9",
-      "open_question_ids": [
-        "PLACE-Q01",
-        "PLACE-Q02",
-        "PLACE-Q03"
-      ],
+      "open_question_ids": [],
       "current_interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-001.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-093/20261211T223721Z-business_analyst-HX-BL-093/place-980.png",
       "ui_preview_status": "proposal_prepared"
