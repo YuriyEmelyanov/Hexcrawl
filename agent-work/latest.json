@@ -25159,26 +25159,14 @@
     }
   ],
   "team_last_launch": {
-    "run_id": "20261212T220711Z-dispatch",
     "status": "completed",
-    "started_at": "2026-12-12T22:07:11Z",
-    "completed_at": "2026-12-12T22:09:44Z",
-    "stages": [
-      {
-        "task_id": "HX-BL-093",
-        "head_sha": "6e1a841f9546f86e2d3d8fe23907d3fcadd53520",
-        "result_ref": "agent-work/results/20261212T220755Z-programmer-HX-BL-093.json",
-        "status": "implementation_in_progress"
-      }
-    ],
-    "next_step": "Продолжить PLACE F1.0 на 6e1a841. Разделить записи места и гекса при переносе (AC13), реализовать карточки и права, затем проверить свежую гостевую выдачу, оба восстановления и экспорт в Classic и Crows. Для полного пакета открыть draft PR и запустить Check.",
-    "automation_health": {
-      "is_enabled_start": true,
-      "is_enabled_end": true,
-      "pause_performed": false
-    },
-    "private_stand_pending": false,
-    "result_ref": "agent-work/results/20261212T220711Z-dispatch.json"
+    "result_ref": "agent-work/results/20261212T230457Z-dispatch.json",
+    "started_at": "2026-12-12T23:04:57Z",
+    "closed_at": "2026-12-12T23:52:24Z",
+    "completed_results": [
+      "agent-work/results/20261212T230609Z-programmer-HX-BL-093.json",
+      "agent-work/results/20261212T232140Z-programmer-HX-BL-093.json"
+    ]
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
   "implementation_pr": 543,
@@ -25186,35 +25174,36 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261212T210456Z-dispatch.json",
-    "started_at": "2026-12-12T21:04:56Z",
-    "completed_at": "2026-12-12T21:32:51Z",
+    "result_ref": "agent-work/results/20261212T230457Z-dispatch.json",
+    "started_at": "2026-12-12T23:04:57Z",
+    "completed_at": "2026-12-12T23:52:24Z",
     "next": {
-      "task_id": "HX-BL-087",
-      "role": "owner",
-      "status": "awaiting_owner_private_acceptance",
-      "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-      "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-      "pr_number": 552,
-      "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "stand_version": 66,
-      "handoff_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
-      "step": "Владелец проверяет инвентарь и общий запас в приватной версии 66. Публичный выпуск требует отдельного разрешения на этот SHA."
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "status": "deferred_by_role_time_gate",
+      "stage": "fix_reopen_unchanged_room_revision",
+      "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
+      "pr_number": 553,
+      "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
+      "step": "В том же PR #553 нормализовать пустые authorFields при сравнении в refreshPoiDetails и сохранить явную очистку описания. Добавить проверку, что открытие неизменённой комнаты после перезапуска не меняет ревизию. Прогнать vtt-room-preview, затем Check для обновлённого SHA и передать его на независимую приёмку.",
+      "checked_at": "2026-12-12T23:52:18Z",
+      "remaining_ms": 759000,
+      "threshold_ms": 1800000
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "observed_after": "2026-12-12T21:04:56Z",
-        "observed_before": "2026-12-12T21:05:53Z",
+        "is_enabled": true,
+        "status": "active",
+        "observed_after": "2026-12-12T23:04:57Z",
+        "observed_before": "2026-12-12T23:06:09Z"
+      },
+      "end": {
+        "checked_at": "2026-12-12T23:52:18Z",
         "is_enabled": true,
         "status": "active"
       },
-      "end": {
-        "checked_at": "2026-12-12T21:32:44Z",
-        "is_enabled": false,
-        "status": "paused"
-      },
-      "pause_performed": true
+      "pause_performed": false
     }
   },
   "last_dispatch_result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
@@ -25819,87 +25808,72 @@
   },
   "latest_completed_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261212T210456Z-dispatch.json",
-    "started_at": "2026-12-12T21:04:56Z",
-    "completed_at": "2026-12-12T21:32:51Z",
+    "result_ref": "agent-work/results/20261212T230457Z-dispatch.json",
+    "started_at": "2026-12-12T23:04:57Z",
+    "completed_at": "2026-12-12T23:52:24Z",
     "next": {
-      "task_id": "HX-BL-087",
-      "role": "owner",
-      "status": "awaiting_owner_private_acceptance",
-      "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-      "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-      "pr_number": 552,
-      "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "stand_version": 66,
-      "handoff_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
-      "step": "Владелец проверяет инвентарь и общий запас в приватной версии 66. Публичный выпуск требует отдельного разрешения на этот SHA."
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "status": "deferred_by_role_time_gate",
+      "stage": "fix_reopen_unchanged_room_revision",
+      "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
+      "pr_number": 553,
+      "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
+      "step": "В том же PR #553 нормализовать пустые authorFields при сравнении в refreshPoiDetails и сохранить явную очистку описания. Добавить проверку, что открытие неизменённой комнаты после перезапуска не меняет ревизию. Прогнать vtt-room-preview, затем Check для обновлённого SHA и передать его на независимую приёмку.",
+      "checked_at": "2026-12-12T23:52:18Z",
+      "remaining_ms": 759000,
+      "threshold_ms": 1800000
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "observed_after": "2026-12-12T21:04:56Z",
-        "observed_before": "2026-12-12T21:05:53Z",
+        "is_enabled": true,
+        "status": "active",
+        "observed_after": "2026-12-12T23:04:57Z",
+        "observed_before": "2026-12-12T23:06:09Z"
+      },
+      "end": {
+        "checked_at": "2026-12-12T23:52:18Z",
         "is_enabled": true,
         "status": "active"
       },
-      "end": {
-        "checked_at": "2026-12-12T21:32:44Z",
-        "is_enabled": false,
-        "status": "paused"
-      },
-      "pause_performed": true
+      "pause_performed": false
     },
     "stages": [
       {
-        "task_id": "HX-BL-087",
+        "task_id": "HX-BL-093",
         "role": "programmer",
-        "stage": "fix_inventory_lost_confirmation",
-        "status": "repair_check_passed",
-        "result_ref": "agent-work/results/20261212T210553Z-programmer-HX-BL-087.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T210553Z-programmer-HX-BL-087/verification.json",
-        "handoff_ref": "agent-work/handoffs/20261212T210553Z-programmer-HX-BL-087-reviewer.json",
-        "completed_at": "2026-12-12T21:25:27Z",
-        "start_remaining_ms": 3543000,
-        "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-        "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-        "pr_number": 552,
-        "check_run_id": 49026467891,
-        "result_commit": "9fbe2dbf2c5b632ff423d27d05a94fd6577708fb"
+        "stage": "separate_place_and_hex_notes_on_move",
+        "status": "implementation_checkpoint",
+        "result_ref": "agent-work/results/20261212T230609Z-programmer-HX-BL-093.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-093/20261212T230609Z-programmer-HX-BL-093/verification.json",
+        "handoff_ref": "agent-work/handoffs/20261212T230609Z-programmer-HX-BL-093-programmer.json",
+        "acquired_at": "2026-12-12T23:06:09Z",
+        "completed_at": "2026-12-12T23:21:15Z",
+        "start_remaining_ms": 3528000,
+        "head_sha": "fadcffbace260cafaa31d2ef485eaa2eb6ed768b",
+        "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+        "result_commit": "9baad1d0266d4e22025532ea20a554ba1054709e"
       },
       {
-        "task_id": "HX-BL-087",
-        "role": "reviewer",
-        "stage": "independent_recheck_stock_ac03_pr552",
-        "status": "independently_accepted",
-        "result_ref": "agent-work/results/20261212T212556Z-reviewer-HX-BL-087.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
-        "handoff_ref": "agent-work/handoffs/20261212T212556Z-reviewer-HX-BL-087-programmer.json",
-        "completed_at": "2026-12-12T21:29:37Z",
-        "start_remaining_ms": 2340000,
-        "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-        "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-        "pr_number": 552,
-        "check_run_id": 49026467891,
-        "result_commit": "b9a4ff3f0f76d31bcbb71b37c6d19ef36aa52a15"
-      },
-      {
-        "task_id": "HX-BL-087",
+        "task_id": "HX-BL-093",
         "role": "programmer",
-        "stage": "deploy_exact_pr552_private_stand",
-        "status": "private_stand_deployed_awaiting_owner",
-        "result_ref": "agent-work/results/20261212T213016Z-programmer-HX-BL-087.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T213016Z-programmer-HX-BL-087/private-stand.json",
-        "handoff_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
-        "completed_at": "2026-12-12T21:32:07Z",
-        "start_remaining_ms": 2080000,
-        "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-        "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-        "pr_number": 552,
-        "check_run_id": 49026467891,
-        "result_commit": "b8fa654cf17ea20691d5d173673ffaaef8f40c72"
+        "stage": "place_personal_disclosure_and_recovery",
+        "status": "draft_check_failed",
+        "result_ref": "agent-work/results/20261212T232140Z-programmer-HX-BL-093.json",
+        "evidence_ref": "agent-work/evidence/HX-BL-093/20261212T232140Z-programmer-HX-BL-093/verification.json",
+        "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
+        "acquired_at": "2026-12-12T23:21:40Z",
+        "completed_at": "2026-12-12T23:51:41Z",
+        "start_remaining_ms": 2597000,
+        "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
+        "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+        "pr_number": 553,
+        "check_run_id": 49040664510,
+        "result_commit": "78742fcba72ce54a6fe61aee9933f9ae97b5d3fa"
       }
     ],
-    "stop_reason": "На приватном стенде v66 подтверждена первая независимо принятая сборка PR #552. Она ожидает личной приёмки владельца. Команда поставлена на паузу, следующий этап не взят."
+    "stop_reason": "После сбоя Check до конца окна осталось 12 минут 39 секунд. Следующий этап требует строго больше 30 минут. Проверку неизменённого кандидата не повторяли. На приватном стенде нет пакета, ожидающего личной приёмки."
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
