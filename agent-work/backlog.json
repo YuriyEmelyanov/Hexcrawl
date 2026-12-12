@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-12T07:41:12.340Z",
+  "updated_at": "2026-12-12T09:29:23.950Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9355,20 +9355,22 @@
       "design_id": "UX-003",
       "title": "Архитектура интерфейса генератора",
       "priority": "P0",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
-        "Разместить генерацию, выбор, редактирование, поиск, импорт и экспорт с учётом будущих функций."
+        "Разместить генерацию, выбор, редактирование, поиск, импорт и экспорт с учётом будущих функций.",
+        "Сгруппировать генерацию, поиск, выбор, редактирование, импорт, экспорт и настройки."
       ],
       "acceptance_outline": [
-        "На макете можно создать регион, найти и изменить объект, продолжить карту и выгрузить её. Каждая функция имеет понятное место."
+        "На макете можно создать регион, найти и изменить объект, продолжить карту и выгрузить её. Каждая функция имеет понятное место.",
+        "В приложении загрузить карту, найти и изменить объект, продолжить генерацию и выгрузить результат."
       ],
       "depends_on": [
         "HX-BL-105",
@@ -9380,9 +9382,9 @@
         "HX-BL-075"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:54:28.980Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_acceptance_proposal": [
         "На 390×844 открыть экспорт и скачать PNG, сохранив карту в видимой области. Замерить прокрутку и число действий. Сохранить экспорт с ПК за 2 нажатия из закрытого меню. Проверить Mythic Bastionland при 1280×720, видимость границ королевства и Престола."
@@ -9399,27 +9401,32 @@
         "evidence_ref": "agent-work/evidence/HX-BL-107/20261212T035842Z-business_analyst-HX-BL-107/analysis.json",
         "updated_at": "2026-12-12T04:00:57Z",
         "next_step": "Сравнить размещение этих команд и число действий в вариантах HX-BL-106 на одной карте, затем предъявить макет обычного и узкого экрана."
-      }
+      },
+      "design_plan_item": 8,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-108",
       "design_id": "UX-004",
       "title": "Архитектура интерфейса VTT",
       "priority": "P0",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
-        "Развести действия мастера и игрока, вкладки, виджеты и карточки. Показать восстановление после потери связи."
+        "Развести действия мастера и игрока, вкладки, виджеты и карточки. Показать восстановление после потери связи.",
+        "Организовать доступ к путешествию, чату, кубам, персонажам, справочнику, таблицам и настройкам по ролям."
       ],
       "acceptance_outline": [
-        "Макет показывает вход, предложение хода, подтверждение, открытие места и возврат к игре из кэша или файла без утечки секретов."
+        "Макет показывает вход, предложение хода, подтверждение, открытие места и возврат к игре из кэша или файла без утечки секретов.",
+        "Мастер переходит от таблицы к подтверждению хода, игрок от персонажа к чату и предложению хода."
       ],
       "depends_on": [
         "HX-BL-105",
@@ -9434,9 +9441,9 @@
         "HX-BL-094"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:54:28.980Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_acceptance_proposal": [
         "Подтвердить соседний переход из основной вкладки мастерского VTT за ≤2 действия при сохранении подтверждения. Сравнить с 3 действиями при выключенном маршруте. Вход на готовой карте остаётся ≤3 действия. Проверить на classic-42."
@@ -9453,27 +9460,32 @@
         "evidence_ref": "agent-work/evidence/HX-BL-108/20261212T060015Z-business_analyst-HX-BL-108/analysis.json",
         "updated_at": "2026-12-12T06:03:35Z",
         "next_step": "Добавить проверку первого предложения нового игрока к макету восстановления и пройти сценарий в нативном WebRTC при независимой приёмке точной сборки."
-      }
+      },
+      "design_plan_item": 9,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-109",
       "design_id": "UX-005",
       "title": "Компактная панель управления",
       "priority": "P1",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
-        "Сократить постоянные блоки и рамки, разделить настройки и сведения о выборе."
+        "Сократить постоянные блоки и рамки, разделить настройки и сведения о выборе.",
+        "Сократить избыточные рамки, вложенность, повторы и постоянно видимые второстепенные элементы."
       ],
       "acceptance_outline": [
-        "На 1363×936 сравнить ширину 300–340 px с исходной, проверить доступность действий без разрыва слов и потери выделения."
+        "На 1363×936 сравнить ширину 300–340 px с исходной, проверить доступность действий без разрыва слов и потери выделения.",
+        "Сравнить одинаковые сценарии до и после. Сохранить доступ ко всем командам и читаемость при узкой панели."
       ],
       "depends_on": [
         "HX-BL-107",
@@ -9484,9 +9496,9 @@
         "HX-BL-078"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:54:28.980Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_acceptance_proposal": [
         "При 1363×936 видимая площадь карты с открытой панелью ≥75%, со свёрнутой ≥95%. Считать площадь окна за вычетом объединения элементов, перекрывающих карту. Для исходного сравнения 66,7% — доля ширины без учёта виджетов."
@@ -9503,27 +9515,32 @@
         "evidence_ref": "agent-work/evidence/HX-BL-109/20261212T020506Z-business_analyst-HX-BL-109/analysis.json",
         "updated_at": "2026-12-12T02:06:45Z",
         "next_step": "Применить измеренные варианты и единый знаменатель после выбора компоновки. Затем сверить длинные RU/EN подписи и площадь на рабочем интерфейсе."
-      }
+      },
+      "design_plan_item": 37,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-110",
       "design_id": "UX-006",
       "title": "Единые пиктограммы",
       "priority": "P1",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
-        "Согласовать обозначения объектов на карте, в панели и виджетах."
+        "Согласовать обозначения объектов на карте, в панели и виджетах.",
+        "Одинаково обозначать одну сущность или действие на карте, в панели, закладках, окнах и виджетах."
       ],
       "acceptance_outline": [
-        "Есть каталог соответствий и снимки RU/EN. Различимы активное, недоступное и выбранное состояния."
+        "Есть каталог соответствий и снимки RU/EN. Различимы активное, недоступное и выбранное состояния.",
+        "Сопоставить повторяющиеся обозначения и проверить доступное имя каждой кнопки со значком."
       ],
       "depends_on": [
         "HX-BL-106"
@@ -9533,9 +9550,9 @@
         "HX-BL-062"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:21:12.415Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-110-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T021204Z-business_analyst-HX-BL-110.json",
       "reserve_draft_version": "R1",
@@ -9548,27 +9565,32 @@
         "evidence_ref": "agent-work/evidence/HX-BL-110/20261212T021204Z-business_analyst-HX-BL-110/analysis.json",
         "updated_at": "2026-12-12T02:13:25Z",
         "next_step": "Сверить набор с согласованной компоновкой и дополнить состояния недоступных действий, знаки карты и виджетов."
-      }
+      },
+      "design_plan_item": 35,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-111",
       "design_id": "UX-007",
       "title": "Действия с выбранным объектом",
       "priority": "P1",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
-        "Показывать доступные действия гекса, дороги, POI или отряда при выборе, учитывать роль."
+        "Показывать доступные действия гекса, дороги, POI или отряда при выборе, учитывать роль.",
+        "Предлагать применимые команды с учётом объекта, режима и полномочий."
       ],
       "acceptance_outline": [
-        "Проверить выбор, смену и снятие выделения мышью и касанием. Недоступные сведения не передаются игроку."
+        "Проверить выбор, смену и снятие выделения мышью и касанием. Недоступные сведения не передаются игроку.",
+        "Сравнить команды мастера и игрока на одном объекте и проверить смену цели до выполнения."
       ],
       "depends_on": [
         "HX-BL-107",
@@ -9579,9 +9601,9 @@
         "HX-BL-093"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:54:28.980Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_acceptance_proposal": [
         "Один щелчок или касание по обелиску 3/−1 показывает его сведения без прокрутки. Координаты отображаются в одном месте, выбранный гекс отличим от кандидата для расширения."
@@ -9598,27 +9620,32 @@
         "evidence_ref": "agent-work/evidence/HX-BL-111/20261212T030407Z-business_analyst-HX-BL-111/analysis.json",
         "updated_at": "2026-12-12T03:06:09Z",
         "next_step": "Применить критерии к выбранной компоновке и добавить сценарии дороги, нескольких объектов и отзыва видимости по HX-BL-093."
-      }
+      },
+      "design_plan_item": 32,
+      "design_plan_group": "Работа с картой",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-112",
       "design_id": "UX-008",
       "title": "Визуальная иерархия карты",
       "priority": "P1",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
-        "Сопоставить контраст отряда, маршрута, POI, воды, рельефа и сетки на одной карте."
+        "Сопоставить контраст отряда, маршрута, POI, воды, рельефа и сетки на одной карте.",
+        "Различать выбор, отряд, маршрут, доступные направления и местность."
       ],
       "acceptance_outline": [
-        "На светлом и тёмном биоме различимы отряд, переход, мост и направление пути без потери читаемости реки."
+        "На светлом и тёмном биоме различимы отряд, переход, мост и направление пути без потери читаемости реки.",
+        "На светлом и тёмном фоне отличить выбранную цель от позиции отряда и доступных соседей."
       ],
       "depends_on": [
         "HX-BL-106"
@@ -9629,9 +9656,9 @@
         "HX-BL-084"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:21:12.415Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-112-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T030719Z-business_analyst-HX-BL-112.json",
       "reserve_draft_version": "R1",
@@ -9644,21 +9671,24 @@
         "evidence_ref": "agent-work/evidence/HX-BL-112/20261212T030719Z-business_analyst-HX-BL-112/analysis.json",
         "updated_at": "2026-12-12T03:10:18Z",
         "next_step": "Сверить читаемость по двум переходам на утверждённом макете с текстурами, POI, сеткой и уменьшением масштаба."
-      }
+      },
+      "design_plan_item": 34,
+      "design_plan_group": "Работа с картой",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-113",
       "design_id": "UX-009",
       "title": "Детализация при изменении масштаба",
       "priority": "P1",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
         "Менять плотность деталей по приближению независимо от размера игрового гекса."
@@ -9674,9 +9704,9 @@
         "HX-BL-060"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:21:12.415Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-113-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T031107Z-business_analyst-HX-BL-113.json",
       "reserve_draft_version": "R1",
@@ -9689,21 +9719,23 @@
         "evidence_ref": "agent-work/evidence/HX-BL-113/20261212T031107Z-business_analyst-HX-BL-113/analysis.json",
         "updated_at": "2026-12-12T03:12:30Z",
         "next_step": "Согласовать диапазоны и состав упрощаемых слоёв после HX-BL-112; повторить контроль с правами гостя и измерением кадров на одинаковом наборе гексов."
-      }
+      },
+      "design_plan_group": "Работа с картой",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-114",
       "design_id": "UX-010",
       "title": "Интерфейс игрока на смартфоне",
       "priority": "P1",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
         "Упростить подключение, просмотр места, предложение хода, чат и броски."
@@ -9721,9 +9753,9 @@
         "HX-BL-091"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:54:28.980Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_acceptance_proposal": [
         "На 844×390 действие перемещения и доступные гексы видны одновременно без прокрутки. Предложение хода ≤2 действий. Отдельно проверить приглашение и восстановление связи на двух устройствах в разных сетях, поскольку аудит подтвердил только локальный тестовый канал."
@@ -9740,7 +9772,9 @@
         "evidence_ref": "agent-work/evidence/HX-BL-114/20261212T020744Z-business_analyst-HX-BL-114/analysis.json",
         "updated_at": "2026-12-12T02:11:16Z",
         "next_step": "Сверить обнаруженное поведение на реальном телефоне и применить сценарии к выбранному мобильному виду после решения по HX-BL-108."
-      }
+      },
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-115",
@@ -9930,20 +9964,22 @@
       "design_id": "UX-015",
       "title": "Визуальная обратная связь и микроанимации",
       "priority": "P3",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "requirements": [
-        "Проверить отклик на выбор, перемещение и раскрытие без лишних сообщений."
+        "Проверить отклик на выбор, перемещение и раскрытие без лишних сообщений.",
+        "Различать доступные, активные, выбранные, недоступные и ошибочные состояния, наведение и фокус."
       ],
       "acceptance_outline": [
-        "При быстрых действиях нет задержек ввода и ложных подтверждений. При отключённой анимации смысл сохраняется."
+        "При быстрых действиях нет задержек ввода и ложных подтверждений. При отключённой анимации смысл сохраняется.",
+        "Проверить быстрые действия, клавиатурный фокус и распознавание состояний при отключённой анимации."
       ],
       "depends_on": [
         "HX-BL-111",
@@ -9954,9 +9990,9 @@
         "HX-BL-091"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:21:12.415Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-119-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T060435Z-business_analyst-HX-BL-119.json",
       "reserve_draft_version": "R2",
@@ -9969,20 +10005,23 @@
         "evidence_ref": "agent-work/evidence/HX-BL-119/20261212T060435Z-business_analyst-HX-BL-119/analysis.json",
         "updated_at": "2026-12-12T06:06:06Z",
         "next_step": "Сравнить на согласованном макете явность числа принятых шагов, ожидание и повтор потерянного клика. Отдельно пройти сценарий в двух браузерах с рабочим WebRTC."
-      }
+      },
+      "design_plan_item": 38,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-120",
       "title": "Устранить перекрытия кнопок и даты на мобильном экране мастера",
       "priority": "P0",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-HX105-audit-follow-up.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "related_tasks": [
@@ -9995,9 +10034,9 @@
       "acceptance_outline": [
         "Ноль перекрытий интерактивных областей в RU/EN при этих размерах, а также на 412 и 430 px. Проверить с раскрытыми соцссылками и включённым виджетом даты. Каждое касание вызывает только действие выбранного элемента."
       ],
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:54:28.980Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-120-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T005123Z-business_analyst-HX-BL-120.json",
       "reserve_draft_version": "R1",
@@ -10010,20 +10049,22 @@
         "evidence_ref": "agent-work/evidence/HX-BL-120/20261212T005123Z-business_analyst-HX-BL-120/analysis.json",
         "updated_at": "2026-12-12T00:53:21Z",
         "next_step": "При рассмотрении кандидата использовать подтверждённые четыре пересечения и десять контрольных профилей для выбора размещения и приёмки."
-      }
+      },
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-121",
       "title": "Восстанавливать экран игры и язык после перезагрузки",
       "priority": "P0",
-      "status": "Кандидат",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-HX105-audit-follow-up.json"
       },
-      "approval_ref": null,
-      "approved_at": null,
-      "implementation_authorized": false,
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
       "release_authorized": false,
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "related_tasks": [
@@ -10031,14 +10072,16 @@
         "HX-BL-108"
       ],
       "requirements": [
-        "При обновлении страницы сохранять язык, режим и активную вкладку мастера в той же кампании."
+        "При обновлении страницы сохранять язык, режим и активную вкладку мастера в той же кампании.",
+        "Восстанавливать режим, язык, активный раздел и доступный контекст текущей кампании после обновления."
       ],
       "acceptance_outline": [
-        "На карте classic-42 подтвердить ход 3/−1 → 2/−1, открыть «Персонажи» и обновить страницу. Открыта та же игра, вкладка и язык. Сохранились позиция и дата. Проверить RU/EN и обновление из редактора."
+        "На карте classic-42 подтвердить ход 3/−1 → 2/−1, открыть «Персонажи» и обновить страницу. Открыта та же игра, вкладка и язык. Сохранились позиция и дата. Проверить RU/EN и обновление из редактора.",
+        "Проверить перезагрузку в редакторе и игре и переход в другую кампанию без переноса чужих данных."
       ],
-      "next_role": null,
-      "next_step": "Рассмотрение кандидата владельцем.",
-      "updated_at": "2026-12-11T06:54:28.980Z",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы.",
+      "updated_at": "2026-12-12T09:29:23.950Z",
       "reserve_draft_ref": "agent-work/specs/HX-BL-121-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T005403Z-business_analyst-HX-BL-121.json",
       "reserve_draft_version": "R1",
@@ -10051,7 +10094,10 @@
         "evidence_ref": "agent-work/evidence/HX-BL-121/20261212T005403Z-business_analyst-HX-BL-121/analysis.json",
         "updated_at": "2026-12-12T00:55:38Z",
         "next_step": "Рассмотреть кандидата с результатом шести воспроизведений. После выбора области хранения вида проверить исправление в двух режимах и языках."
-      }
+      },
+      "design_plan_item": 12,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance"
     },
     {
       "task_id": "HX-BL-122",
@@ -10105,6 +10151,1007 @@
       "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
       "last_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
       "latest_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json"
+    },
+    {
+      "task_id": "HX-BL-123",
+      "title": "Изменение ширины панели на ПК",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Регулировать ширину панели в редакторе и игре."
+      ],
+      "acceptance_outline": [
+        "Сузить и расширить панель с длинными названиями. Поля и команды остаются доступны."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 1,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-124",
+      "title": "Изменение высоты панели на телефоне",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Регулировать высоту нижней панели и долю экрана, занятую картой."
+      ],
+      "acceptance_outline": [
+        "Изменить высоту в обеих ориентациях, прокрутить содержимое и выбрать гекс."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 2,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-125",
+      "title": "Перенос панели и кнопок на ПК",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Разместить панель слева или справа. Кнопки быстрого доступа следуют к противоположному краю."
+      ],
+      "acceptance_outline": [
+        "Дважды сменить сторону с открытым объектом. Объект и порядок кнопок сохраняются."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 3,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-126",
+      "title": "Сворачивание и возврат панели",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Сделать сворачивание и раскрытие единообразными в редакторе, у мастера и у игрока."
+      ],
+      "acceptance_outline": [
+        "Свернуть панель и вернуться в тот же раздел к тому же объекту."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 4,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-127",
+      "title": "Запоминание параметров панели",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Восстанавливать сторону, размер и состояние панели после повторного входа."
+      ],
+      "acceptance_outline": [
+        "Открыть приложение заново на ПК и телефоне. Проверить восстановление и возврат к исходным настройкам."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 5,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-128",
+      "title": "Адаптация карты к изменению панели",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Сохранять масштаб и выбранную цель при переносе, сворачивании и изменении размера панели."
+      ],
+      "acceptance_outline": [
+        "Выбрать гекс у края, изменить панель и продолжить действие с этим гексом без повторного поиска."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 6,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-129",
+      "title": "Единая навигация по вкладкам",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Применить общие правила навигации в редакторе, у мастера и у игрока с учётом доступных разделов."
+      ],
+      "acceptance_outline": [
+        "Перейти между доступными вкладками мышью, клавиатурой и касанием. Текущая вкладка различима."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 7,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-130",
+      "title": "Навигация внутри разделов",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Переходить из списка к объекту, из него к связанной сущности и обратно."
+      ],
+      "acceptance_outline": [
+        "Из результата таблицы открыть карточку и вернуться к прежнему результату и месту в списке."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 10,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-131",
+      "title": "Состояние вкладок при переключении",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Сохранять прокрутку, выбор, черновики и незавершённые действия при смене вкладки."
+      ],
+      "acceptance_outline": [
+        "Начать сообщение, открыть персонажа и вернуться. Черновик доступен, отправка происходит один раз."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 11,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Организация информации",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-132",
+      "title": "Область быстрого доступа",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Обеспечить доступ к закреплённым элементам напротив панели на ПК и сверху на телефоне, в том числе при свёрнутой панели."
+      ],
+      "acceptance_outline": [
+        "Вызвать закреплённую команду при обеих сторонах панели и с закрытой панелью."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 13,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Быстрый доступ",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-133",
+      "title": "Закрепление разделов и инструментов",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Закреплять доступные разделы и инструменты из места их использования."
+      ],
+      "acceptance_outline": [
+        "Закрепить чат и инструмент редактора, вызвать каждый из быстрого доступа в подходящем режиме."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-132"
+      ],
+      "design_plan_item": 14,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Быстрый доступ",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-134",
+      "title": "Закрепление конкретных объектов",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Закреплять доступную сущность, включая гекс, регион, POI, героя, таблицу и карточку."
+      ],
+      "acceptance_outline": [
+        "Закрепить один из двух одноимённых объектов и открыть именно его."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-132"
+      ],
+      "design_plan_item": 15,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Быстрый доступ",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-135",
+      "title": "Выбор действия закладки",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Для каждой закладки выбирать поддерживаемое действие — переход в панель, отдельное окно или прямой вызов."
+      ],
+      "acceptance_outline": [
+        "Сменить способ открытия одной закладки, проверить результат и независимость остальных."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-134",
+        "HX-BL-145"
+      ],
+      "design_plan_item": 16,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Действия закладок",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-136",
+      "title": "Быстрые броски и повторяемые команды",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Закреплять настроенную формулу или бросок по конкретной таблице с учётом видимости результата."
+      ],
+      "acceptance_outline": [
+        "Выполнить один бросок по нажатию. Скрытый результат видит только мастер до публикации."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-135"
+      ],
+      "design_plan_item": 17,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Действия закладок",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-137",
+      "title": "Управление закладками",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Добавлять, удалять, переименовывать и упорядочивать закладки."
+      ],
+      "acceptance_outline": [
+        "Поменять порядок, переименовать и убрать закладку. Исходный объект сохраняет своё имя и данные."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-132"
+      ],
+      "design_plan_item": 18,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Быстрый доступ",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-138",
+      "title": "Доступ к длинному списку закладок",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Обеспечить доступ ко всем закладкам при нехватке места."
+      ],
+      "acceptance_outline": [
+        "Добавить больше закладок, чем помещается на экране, вызвать последнюю и вернуться к первой."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-132"
+      ],
+      "design_plan_item": 19,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Быстрый доступ",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-139",
+      "title": "Сохранение и актуализация закладок",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Запоминать порядок и настройки. Учитывать смену имени, удаление цели и отзыв доступа."
+      ],
+      "acceptance_outline": [
+        "Повторно войти после переименования, удаления и смены прав. Закладка не открывает другую цель и не раскрывает закрытые сведения."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-132"
+      ],
+      "design_plan_item": 20,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Быстрый доступ",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-140",
+      "title": "Перемещение виджетов",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Перемещать каждый виджет независимо мышью и касанием."
+      ],
+      "acceptance_outline": [
+        "Перенести время, погоду и эффекты. Значения и положение карты сохраняются."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 21,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Виджеты",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-141",
+      "title": "Запоминание положения виджетов",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Восстанавливать выбранное положение каждого виджета."
+      ],
+      "acceptance_outline": [
+        "Переместить два виджета, скрыть и вернуть один, перезагрузить страницу и сверить позиции."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-140"
+      ],
+      "design_plan_item": 22,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Виджеты",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-142",
+      "title": "Изменение размеров виджетов",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Регулировать размеры виджетов с переменным объёмом информации."
+      ],
+      "acceptance_outline": [
+        "Изменить размер списка эффектов и проверить доступность длинных записей и команд."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 23,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Виджеты",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-143",
+      "title": "Единое управление виджетами",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Управлять видимостью, составом данных и доступными вариантами отображения виджетов."
+      ],
+      "acceptance_outline": [
+        "Скрыть и вернуть виджет, сменить вид представления и проверить отсутствие дубликатов."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 24,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Виджеты",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-144",
+      "title": "Адаптация виджетов к доступному месту",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Сохранять доступность виджетов и основных команд при смене ориентации, размера окна и панели."
+      ],
+      "acceptance_outline": [
+        "Разместить виджет у края, повернуть телефон и раскрыть панель. Виджет можно использовать и переместить."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-140"
+      ],
+      "design_plan_item": 25,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Виджеты",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-145",
+      "title": "Открытие сущности в отдельном окне",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Открывать лист героя, гекс, таблицу и другие доступные карточки поверх карты с сохранением контекста панели."
+      ],
+      "acceptance_outline": [
+        "Открыть героя при активном чате, закрыть окно и продолжить работу с чатом."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 26,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Отдельные окна",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-146",
+      "title": "Управление окнами на ПК",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Перемещать, изменять размер, сворачивать, восстанавливать и закрывать окна."
+      ],
+      "acceptance_outline": [
+        "Разместить окно у края, свернуть и вернуть. Содержимое и доступ к управлению сохраняются."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-145"
+      ],
+      "design_plan_item": 27,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Отдельные окна",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-147",
+      "title": "Несколько открытых окон",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Работать с несколькими сущностями и картой одновременно."
+      ],
+      "acceptance_outline": [
+        "Открыть героя и таблицу, переключиться между ними, выбрать гекс и вернуться к герою."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-145"
+      ],
+      "design_plan_item": 28,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Отдельные окна",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-148",
+      "title": "Работа с окнами на телефоне",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Читать и редактировать сложные сущности с возвратом к предыдущему экрану."
+      ],
+      "acceptance_outline": [
+        "Открыть карточку, ввести текст при экранной клавиатуре и вернуться к прежнему выбору."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-145"
+      ],
+      "design_plan_item": 29,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Отдельные окна",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-149",
+      "title": "Согласованность представлений объекта",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Отражать изменения одной сущности во всех открытых представлениях с учётом прав."
+      ],
+      "acceptance_outline": [
+        "Изменить объект в окне и сверить доступные данные в панели, на карте и в связанных элементах."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-145"
+      ],
+      "design_plan_item": 30,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Отдельные окна",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-150",
+      "title": "Сведения о выбранном объекте",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Показывать доступные сведения о выбранном гексе, регионе, дороге, реке, POI или отряде."
+      ],
+      "acceptance_outline": [
+        "Сменить выбор и снять его. Панель показывает сведения текущей цели с учётом роли."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 31,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Работа с картой",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-151",
+      "title": "Оперативное управление картой и путешествием",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "В одном привычном месте предоставлять актуальные команды редактирования или путешествия в зависимости от режима."
+      ],
+      "acceptance_outline": [
+        "Переключить режимы, изменить карту и выполнить разрешённое действие путешествия без случайного запуска команды другого режима."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 33,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Работа с картой",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-152",
+      "title": "Единообразие элементов управления",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Согласовать оформление и поведение кнопок, полей, списков, переключателей, вкладок, заголовков и окон."
+      ],
+      "acceptance_outline": [
+        "В редакторе, у мастера и у игрока одинаковые элементы узнаваемы и работают предсказуемо."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 36,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Основа интерфейса",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-153",
+      "title": "Сохранённые конфигурации рабочего пространства",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Сохранять и переключать наборы настроек для подготовки, путешествия и боя."
+      ],
+      "acceptance_outline": [
+        "Перейти между двумя конфигурациями и вернуть исходное расположение без потери игровых данных."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "design_plan_item": 39,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Дополнительные возможности",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-154",
+      "title": "Настраиваемые горячие клавиши",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Назначать и менять сочетания клавиш для закреплённых действий."
+      ],
+      "acceptance_outline": [
+        "Вызвать действие, переназначить клавишу и проверить ввод текста в чате без случайного запуска."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-132"
+      ],
+      "design_plan_item": 40,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Дополнительные возможности",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-155",
+      "title": "Отображение сущности в виде виджета",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Выносить доступные данные сущности на рабочее пространство для постоянного наблюдения."
+      ],
+      "acceptance_outline": [
+        "Вывести здоровье героя, изменить его и проверить обновление показателя и отзыв доступа."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-140"
+      ],
+      "design_plan_item": 41,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Дополнительные возможности",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
+    },
+    {
+      "task_id": "HX-BL-156",
+      "title": "Перенос настроек между устройствами",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json"
+      },
+      "requirements": [
+        "Переносить личную конфигурацию рабочего пространства с адаптацией к размеру экрана."
+      ],
+      "acceptance_outline": [
+        "Восстановить настройки на другом устройстве, проверить доступность управления и соблюдение прав текущего пользователя."
+      ],
+      "related_tasks": [
+        "HX-BL-106"
+      ],
+      "depends_on": [
+        "HX-BL-153"
+      ],
+      "design_plan_item": 42,
+      "status": "Согласована",
+      "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json",
+      "approved_at": "2026-12-12T09:29:23.950Z",
+      "updated_at": "2026-12-12T09:29:23.950Z",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "design_plan_group": "Дополнительные возможности",
+      "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-design.json#/shared_acceptance",
+      "next_role": "business_analyst",
+      "next_step": "Подготовить спецификацию с учётом общих требований и существующих сценариев. Уточнить открытые вопросы."
     }
   ],
   "retired_pr_packages": {
