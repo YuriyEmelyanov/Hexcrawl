@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "from": "programmer",
+  "to": "reviewer",
+  "next_role": "reviewer",
+  "status": "draft_ci_passed",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+  "result_ref": "agent-work/results/20261212T090507Z-programmer-HX-BL-091.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/legacy-route-recovery.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+  "release_authorized": false,
+  "next_step": "Независимо проверить HX091-R3-01 и оставшиеся критерии F1.0 на точном SHA 4dcc978844953510dc1877d2a7c61c180f858d4e. Сверить Check и базу main, сценарий старого файла с более свежим кэшем в Classic и Crows и изоляцию карты и ветви.",
+  "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
+  "merge_sha": "24362db65ac6dfe15a31db5349da83fb90b097cb",
+  "pr": {
+    "number": 550,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+    "draft": true
+  },
+  "check": {
+    "id": 48956057582,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "verified_at": "2026-12-12T09:23:45Z"
+  },
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
+  "corrected_findings": [
+    "HX091-R3-01"
+  ],
+  "independent_accepted": false,
+  "stand_ready": false,
+  "walkthrough": {
+    "before": {
+      "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/before.png",
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "viewport": "1100×800"
+    },
+    "after": {
+      "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/recovered.png",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "viewport": "1100×800"
+    },
+    "steps": [
+      "Open the published baseline at the same origin. Import the fixture, start a room at 0,1 and export the private master JSON before upgrading.",
+      "Upgrade the app at that origin. In the same room, confirm movement 0,1 → 0,0 and wait for the newer confirmed backup.",
+      "Remove only the isolated test room header and snapshot while retaining the browser recovery backup. Reload and import the unmodified old JSON.",
+      "Verify recovery at 0,0 under a new room invitation, a single original confirmed move ID and a complete route journal. Select the cache-only path as a control."
+    ]
+  }
+}
