@@ -679,13 +679,30 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     const merged = mergeNewerMasterRecords(map, room, restored, [...detachedMasterRecords, ...(room.detachedMasterRecords ?? [])]);
     ({map, detachedMasterRecords} = merged);
     const currentPoints = new Map([...room.pois.values()].flat().map(point => [noteIdOf(point), point]));
+    // A live record carries its live disclosure, even when only the grant
+    // changed. A detached record never grants access to the snapshot's text.
+    const permissions = {...restored.fieldPermissions};
     restored.pois = new Map([...restored.pois].map(([hex, points]) => [hex, points.map(({descriptionFromSave: _previousDescription, ...point}) => {
       const locator = pointSourceLocator(point.visibilityKey);
       const current = currentPoints.get(noteIdOf(point));
-      const name = current && merged.namesTransferred.has(locator) ? current.authorFields?.name : point.authorFields?.name;
+      const useCurrentName = current && merged.namesTransferred.has(locator);
+      const name = useCurrentName ? current.authorFields?.name : point.authorFields?.name;
+      const id = noteIdOf(point);
+      if (current && id) {
+        const sameHexNote = samePointBindings(room.pois.get(hex), restored.pois.get(hex)) &&
+          typeof room.authorSave.map.gmNotesByHexKey?.[hex] === 'string';
+        const fields = pointFields.filter(field => {
+          const live = field === 'description' ? sameHexNote : useCurrentName || (
+            current.authorFields?.name !== undefined && current.authorFields.name === name);
+          return (live ? room : restored).fieldPermissions?.[id]?.includes(field);
+        });
+        if (fields.length) permissions[id] = fields;
+        else delete permissions[id];
+      }
       const authorFields = readPointFields({name, description:map.gmNotesByHexKey?.[hex]});
       return {...point, authorFields};
     })]));
+    restored.fieldPermissions = permissions;
     restored.mapDigest = await digestMap([state.mapMode, map]);
   }
   const restoredSave = canonicalMasterMap({...save, map, ui:{...save.ui, isMapRotated:state.rotated}});

@@ -270,3 +270,33 @@ test('lost-room backup restores hero assignments without credentials and rejects
   assert.equal(old.heroAccess,undefined);
   assert.deepEqual(old.state.position,snapshot.position);
 });
+
+for (const mode of ['classic', 'crows']) {
+  test('PLACE-AC15/16 ' + mode + ': keep-newer preserves revoked access, replace-all restores old grant', async () => {
+    const make = text => {
+      const save = makeSave(initial, {'0,0':text}, 'Mill');
+      save.ui.crowsEnabled = mode === 'crows';
+      const room = keyedRoom(save, 'Mill');
+      assert.equal(room.state.mapMode, mode);
+      return {...room, mapDigest:digest([mode, save.map])};
+    };
+    const base = {...make('Wheel'), masterKey:'M'.repeat(32), playerPath:'/play/'+'A'.repeat(22),
+      retiredPlayerKeys:[], visibilityOverrides:{[point.visibilityKey]:'show'}};
+    const noteId = base.pois.get('0,0')[0].noteId;
+    const grant = (room, open) => nextRoom(room, {kind:'set-poi-fields', revision:room.state.revision,
+      fields:['description'], noteId, open}, true, {});
+    const shared = await grant(base, true);
+    const snapshot = await confirmedMasterBackup(shared, digest);
+    assert.equal(roomView(shared, false).pois[0].fields.description, 'Wheel');
+    const closed = await grant(shared, false);
+    const live = editedRoom(closed, make('Hidden cellar'), closed.state.revision, 'd'.repeat(36));
+    for (const policy of ['replace-all','keep-newer']) {
+      const {room} = await applyMasterBackup(live, {snapshot, save:base.authorSave,
+        expectedRevision:live.state.revision, policy}, digest, poiPaths);
+      const full = policy === 'replace-all';
+      assert.equal(roomView(room, true).pois[0].fields.description, full ? 'Wheel' : 'Hidden cellar');
+      assert.equal(roomView(room, false).pois[0].fields?.description, full ? 'Wheel' : undefined);
+      assert.equal(JSON.stringify(roomView(room, false)).includes('Hidden cellar'), false);
+    }
+  });
+}
