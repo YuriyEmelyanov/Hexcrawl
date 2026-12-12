@@ -119,7 +119,7 @@ try{
  assert.equal(await roundTripSvg.evaluate(coastTexture,lakeKey),coarseCoast,'Returning to 6 miles keeps the original visible lake blend');
  await shot('classic42-6mi-after.jpg');assert.deepEqual(await snap(),classicSource);
  assert.deepEqual(await Promise.all(['Undo','Redo'].map(name=>button(name).isEnabled())),classicHistory);
- await page.waitForFunction(()=>!document.querySelector('details.export-menu button:disabled'));
+ await button('PNG').and(page.locator('button:enabled')).waitFor();
  await page.evaluate(()=>window.__oneSvg=null);
  const [coarsePng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
  await coarsePng.saveAs(new URL('classic42-6mi-return.png',out).pathname);
