@@ -8191,15 +8191,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-12T21:29:37Z",
+      "updated_at": "2026-12-12T21:32:07Z",
       "requirements": [
         "Вещи героя и кампании, получение, передача, расход и сохранение."
       ],
       "acceptance_outline": [
         "Передать вещь и списать припас, после восстановления видны правильные остатки."
       ],
-      "next_role": "programmer",
-      "next_step": "Сверить актуальный main и приватный стенд. Выложить точную независимо принятую сборку PR #552 на свободный приватный стенд, затем передать её владельцу.",
+      "next_role": "owner",
+      "next_step": "Владелец проверяет инвентарь и общий запас в приватной версии 66. Публичный выпуск требует отдельного разрешения на этот SHA.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8217,19 +8217,19 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/evidence/HX-BL-085/20261207T152503Z-reviewer-HX-BL-085/verification.json",
       "reserve_updated_at": "2026-12-10T04:06:55Z",
-      "latest_result_ref": "agent-work/results/20261212T212556Z-reviewer-HX-BL-087.json",
-      "last_result_ref": "agent-work/results/20261212T212556Z-reviewer-HX-BL-087.json",
-      "next_handoff_ref": "agent-work/handoffs/20261212T212556Z-reviewer-HX-BL-087-programmer.json",
+      "latest_result_ref": "agent-work/results/20261212T213016Z-programmer-HX-BL-087.json",
+      "last_result_ref": "agent-work/results/20261212T213016Z-programmer-HX-BL-087.json",
+      "next_handoff_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "draft_spec_version": "F0.9",
       "open_question_ids": [],
       "current_interview_ref": "agent-work/interviews/HX-BL-087/STOCK/round-001.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-087/20261212T081532Z-business_analyst-HX-BL-087/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "ready_private_stand",
+      "execution_state": "private_stand_awaiting_owner_acceptance",
       "execution_gate": {
-        "status": "ready",
-        "kind": "private_stand"
+        "status": "waiting",
+        "kind": "owner_private_acceptance"
       },
       "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
@@ -8252,7 +8252,12 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49026467891",
       "merge_sha": "391e3a3b165075c3666c64bba1717236b256b63e",
       "reviewed_head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-      "independently_accepted": true
+      "independently_accepted": true,
+      "owner_acceptance_status": "pending",
+      "stand_version": 66,
+      "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "stand_head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
+      "stand_ref": "agent-work/evidence/HX-BL-087/20261212T213016Z-programmer-HX-BL-087/private-stand.json"
     },
     {
       "task_id": "HX-BL-088",
