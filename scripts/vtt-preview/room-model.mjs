@@ -252,7 +252,8 @@ function refreshPoiDetails(previous, candidate) {
       if (!next) return point;
       const label = next.label ?? point.label;
       const authorFields = next.authorFields ?? point.authorFields;
-      return label !== point.label || JSON.stringify(authorFields) !== JSON.stringify(point.authorFields)
+      const fieldsChanged = pointFields.some(field => authorFields?.[field] !== point.authorFields?.[field]);
+      return label !== point.label || fieldsChanged
         ? {...point, label, authorFields} : point;
     });
     if (relabelled.some((point, index) => point !== points[index])) {

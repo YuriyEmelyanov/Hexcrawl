@@ -3,7 +3,7 @@ import {createHash, randomBytes} from 'node:crypto';
 import test from 'node:test';
 import {
   applyMasterBackup, candidateRoom, confirmedMasterBackup, currentMasterDocument,
-  editedRoom, hydratePointDescriptions, needsPointDescriptions, nextRoom, recoverMasterBackup, restoreRoom, roomView,
+  editedRoom, hydratePointDescriptions, needsPointDescriptions, nextRoom, recoverMasterBackup, reopenedRoom, restoreRoom, roomView,
   serialiseRoom, withNotesRoomId
 } from '../scripts/vtt-preview/room-model.mjs';
 
@@ -24,6 +24,21 @@ const makeSave = (hexes, notes, name) => ({
 });
 const initial = [{q:0, r:0}, {q:0, r:1}];
 const newHex = {q:0, r:2};
+
+test('reopening a stored room ignores empty place fields but applies an explicit clear', () => {
+  const save = makeSave(initial, {}, '');
+  const empty = keyedRoom(save, '');
+  const stored = {...empty, masterKey:'M'.repeat(32), playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[]};
+  const reopened = restoreRoom(serialiseRoom(stored), poiPaths);
+  assert.equal(reopenedRoom(reopened, empty, false), reopened);
+  assert.equal(reopened.state.revision, stored.state.revision);
+
+  const withName = keyedRoom(save, 'A named place');
+  const cleared = reopenedRoom({...stored, pois:withName.pois}, empty, false);
+  assert.equal(cleared.state.revision, stored.state.revision + 1);
+  assert.equal(roomView(cleared, true).pois[0].fields, undefined);
+  assert.equal(reopenedRoom(cleared, empty, false), cleared);
+});
 
 for (const mode of ['classic', 'crows']) {
   test('PLACE-AC13 ' + mode + ': a moved place keeps its description and never reveals its destination hex note', async () => {
