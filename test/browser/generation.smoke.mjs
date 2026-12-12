@@ -88,7 +88,7 @@ try {
     try {
       [download] = await Promise.all([
         target.waitForEvent('download'),
-        target.getByRole('button', { name: 'JSON', exact: true }).click()
+        target.locator('[data-export="map"]').click()
       ]);
     } catch (error) {
       console.error(JSON.stringify({ errors, diagnostic, events: await target.evaluate(() => window.__smokeEvents) }));

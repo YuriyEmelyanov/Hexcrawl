@@ -27,7 +27,7 @@ try{
   // Product RNG is never replaced by a seeded Math.random. Unexpected fallback is a failure.
   await page.evaluate(()=>{Math.random=()=>{throw Error('Unexpected production Math.random');};});
   const button=name=>page.getByRole('button',{name,exact:true});
-  const snapshot=async()=>{await page.evaluate(()=>window.__exported=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await button('JSON').click();await page.waitForFunction(()=>window.__exported!==null);return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});};
+  const snapshot=async()=>{await page.evaluate(()=>window.__exported=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});};
   const load=async data=>{await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);};
   const unit=async()=>{const before=await snapshot();const anchor=before.map.candidateHexes[0]??{q:0,r:0};console.log('action',mode,seed,anchor,before.generation.streams);await page.locator(`polygon.hex.candidate[data-hex-key="${anchor.q},${anchor.r}"]`).dispatchEvent('click');await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')?.textContent.includes('Создание королевства'),null,{timeout:180000});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);const alert=page.getByRole('alert');assert.equal(await alert.count(),0,await alert.allTextContents());assert.deepEqual(errors,[]);return snapshot();};
   return {context,page,button,snapshot,load,unit};
@@ -133,7 +133,7 @@ try{
     await a.page.waitForFunction(()=>!!window.__kingdomTick);
     await a.page.evaluate(()=>window.__exported=null);
     const menu=a.page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
-    await a.button('JSON').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
+    await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
     assert.equal(await a.button('Отменить').isDisabled(),true);
     await a.page.evaluate(()=>{window.__holdKingdom=false;window.__kingdomTick();});
    }
@@ -142,7 +142,7 @@ try{
    await a.button('Отменить').click();assert.equal((await a.snapshot()).map.regions.length,0);await a.button('Повторить').click();assert.deepEqual(await a.snapshot(),one);
    if(mode==='mythic'){
     await a.page.evaluate(()=>{window.__holdKingdom=true;window.__kingdomTick=null;});await a.button('Перегенерировать регион').click();
-    await a.page.waitForFunction(()=>!!window.__kingdomTick);await a.page.evaluate(()=>window.__exported=null);await a.button('JSON').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
+    await a.page.waitForFunction(()=>!!window.__kingdomTick);await a.page.evaluate(()=>window.__exported=null);await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
     await a.page.evaluate(()=>{window.__holdKingdom=false;const tick=window.__kingdomTick;tick();tick();});
     await b.button('Перегенерировать регион').click();
     for(const target of [a,b])await target.page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:180000});
@@ -150,7 +150,7 @@ try{
     await a.button('Отменить').click();assert.deepEqual(await a.snapshot(),one);await a.button('Повторить').click();assert.deepEqual(await a.snapshot(),regenerated);await a.button('Отменить').click();
    }
    await a.page.evaluate(()=>window.__delayRead=true);await a.page.locator('input[type=file]').setInputFiles({name:'delayed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(one))});
-   await a.page.evaluate(()=>window.__exported=null);await a.button('JSON').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
+   await a.page.evaluate(()=>window.__exported=null);await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
    await a.page.locator('polygon.hex.candidate').first().dispatchEvent('click');await a.page.evaluate(()=>window.__releaseRead());await a.page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
    assert.deepEqual(await a.snapshot(),one);
    console.log(`AC09 ${mode}: double click, busy export, delayed import, exact one-transaction undo/redo passed`);

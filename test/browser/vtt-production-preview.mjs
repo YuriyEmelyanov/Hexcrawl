@@ -1426,7 +1426,7 @@ try {
   await tools(editor).click();
   await editor.locator('.export-menu summary').click();
   const [privateDownload] = await Promise.all([
-    editor.waitForEvent('download'), editor.getByRole('button', {name: /^(JSON игры мастера|Master game JSON)$/}).click()
+    editor.waitForEvent('download'), editor.getByRole('button', {name: /^(Карта \+ игра \(JSON\)|Map \+ game \(JSON\))$/}).click()
   ]);
   const file = JSON.parse(await buffer(await privateDownload.createReadStream()));
   assert.deepEqual(file.vttMaster.snapshot.position, {q: 0, r: 0});
@@ -1444,7 +1444,7 @@ try {
 
   assert.equal(/^[A-Za-z0-9_-]{32}$/.test(file.vttMaster.masterKey), true);
   const [ordinaryDownload] = await Promise.all([
-    editor.waitForEvent('download'), editor.getByRole('button', {name: 'JSON', exact: true}).click()
+    editor.waitForEvent('download'), editor.locator('[data-export="map"]').click()
   ]);
   const ordinaryFile = JSON.parse(await buffer(await ordinaryDownload.createReadStream()));
   assert.equal(Object.hasOwn(ordinaryFile, 'vttMaster'), false, 'ordinary map export has no master authority');
@@ -2511,7 +2511,7 @@ try {
     await tools(mobileMaster).click();
     await mobileMaster.locator('.export-menu summary').click();
     const [backupDownload] = await Promise.all([mobileMaster.waitForEvent('download'),
-      mobileMaster.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
+      mobileMaster.getByRole('button',{name:/^(Карта \+ игра \(JSON\)|Map \+ game \(JSON\))$/}).click()]);
     const backupFile = JSON.parse(await buffer(await backupDownload.createReadStream()));
     const backupHeroes = backupFile.vttMaster.snapshot.recovery.heroes;
     assert.deepEqual(backupHeroes.cards, source.heroCards);

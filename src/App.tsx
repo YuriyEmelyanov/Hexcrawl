@@ -13919,7 +13919,7 @@ export function App() {
     if(documentBusy())return;
     finishNotesGroup();
     const saveData = createSaveData();
-    if (vttAsPlayer) {
+    if (!vttPlay || vttAsPlayer) {
       delete saveData.referenceTables;
     } else if (activeVttKey.current && vttView && vttView.mapVersion === vttCachedRoom.current?.mapVersion) {
       if (vttView.referenceLibrary?.tables.length) {
@@ -16690,12 +16690,16 @@ export function App() {
                   <summary className="secondary">{t.export}</summary>
                   <div className="export-menu__items">
                     <button type="button" data-poi-export disabled={!renderDetails||automaticFinePreparing} onClick={() => void handleExportPng()} className="secondary">PNG</button>
-                    <button type="button" data-poi-export onClick={handleExportJson} className="secondary">JSON</button>
-                    {vttAvailable && vttCachedRoom.current && <>
-                      <button type="button" className="secondary" disabled={documentBusy() || isImporting}
-                        onClick={() => void handleExportVttGame()}>{language === 'ru' ? 'JSON игры мастера' : 'Master game JSON'}</button>
-                      <small>{language === 'ru' ? 'Приватный файл. Не передавайте игрокам.' : 'Private file. Do not share with players.'}</small>
-                    </>}
+                    <button type="button" data-poi-export data-export="map" onClick={handleExportJson} className="secondary">
+                      {language === 'ru' ? 'Только карта (JSON)' : 'Map only (JSON)'}
+                    </button>
+                    <button type="button" data-poi-export data-export="game" className="secondary"
+                      disabled={!vttAvailable || !vttCachedRoom.current || vttCommandBusy || documentBusy() || isImporting}
+                      onClick={() => void handleExportVttGame()}>
+                      {language === 'ru' ? 'Карта + игра (JSON)' : 'Map + game (JSON)'}
+                    </button>
+                    {vttAvailable && vttCachedRoom.current &&
+                      <small>{language === 'ru' ? 'Приватный файл. Не передавайте игрокам.' : 'Private file. Do not share with players.'}</small>}
                     {vttExportFailed && <small role="alert">{language === 'ru'
                       ? 'Не удалось сохранить игру. Откройте связанную карту и проверьте подключение.'
                       : 'Unable to save the game. Open its map and check your connection.'}</small>}

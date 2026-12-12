@@ -49,9 +49,10 @@ try {
       && !document.querySelector('.controls--transfer > button')?.disabled);
   }
   async function download(format) {
+    const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
     const menu = page.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
-    const [file] = await Promise.all([page.waitForEvent('download'), button(format).click()]);
+    const [file] = await Promise.all([page.waitForEvent('download'), button(label).click()]);
     await menu.locator('summary').click();
     return fs.readFile(await file.path());
   }
@@ -266,7 +267,7 @@ try {
   assert.equal(attemptedDownloads, 0, 'A missing engraving prevents a partial PNG download');
   const [json] = await Promise.all([
     recovery.waitForEvent('download'),
-    recoveryMenu.getByRole('button',{name:'JSON',exact:true}).click(),
+    recoveryMenu.locator('[data-export="map"]').click(),
   ]);
   assert.deepEqual(JSON.parse(await fs.readFile(await json.path(),'utf8')).map, fineSave.map);
   await recoveryMenu.locator('summary').click();

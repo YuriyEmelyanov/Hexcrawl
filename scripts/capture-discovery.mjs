@@ -45,7 +45,7 @@ try {
   const menu = page.locator('details.export-menu');
   if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', {name: 'JSON', exact: true}).click();
+  await page.locator('[data-export="map"]').click();
   const file = out + '/seed42.json';
   await (await downloading).saveAs(file);
   assert.equal(JSON.parse(await fs.readFile(file, 'utf8')).map.poiDiscovery['poi:1:0,0'], 'interaction');
@@ -85,7 +85,7 @@ try {
   await info.screenshot({path:out+'/capital-after.png'});
   if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
   const capitalDownload=page.waitForEvent('download');
-  await button('JSON').click();
+  await page.locator('[data-export="map"]').click();
   const capitalFile=out+'/capital-moved.json';
   await (await capitalDownload).saveAs(capitalFile);
   const moved=JSON.parse(await fs.readFile(capitalFile,'utf8')).map;
@@ -129,7 +129,7 @@ try {
   await page.screenshot({path:out+'/Local-place-desktop.png'});
   if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
   const fineDownload=page.waitForEvent('download');
-  await page.getByRole('button',{name:'JSON',exact:true}).click();
+  await page.locator('[data-export="map"]').click();
   const fineFile=out+'/local-place.json';
   await (await fineDownload).saveAs(fineFile);
   const fineMap=JSON.parse(await fs.readFile(fineFile,'utf8')).map;
