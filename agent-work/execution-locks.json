@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 3920,
+  "revision": 3921,
   "state": "active",
   "owners": [
     {
@@ -19,26 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-091",
-      "role": "programmer",
-      "stage": "route_cache_retry_correction",
-      "run_id": "20261212T000540Z-programmer-HX-BL-091",
-      "claim_ref": "agent-work/claims/20261212T000540Z-programmer-HX-BL-091.json",
-      "branch": "feature/hx-bl-091-confirmed-route",
-      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
-      "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
-      "launch_started_at": "2026-12-12T00:04:44Z",
-      "acquired_at": "2026-12-12T00:05:40Z",
-      "heartbeat_at": "2026-12-12T00:05:40Z",
-      "generation": 3920,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "start_remaining_ms": 3544000,
-      "input_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json"
     }
   ],
   "history": [
@@ -6109,6 +6089,30 @@
       "input_ref": "agent-work/handoffs/20261211T225157Z-programmer-HX-BL-091-reviewer.json",
       "result_ref": "agent-work/results/20261211T231232Z-reviewer-HX-BL-091.json",
       "released_at": "2026-12-11T23:19:51Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "programmer",
+      "stage": "route_cache_retry_correction",
+      "run_id": "20261212T000540Z-programmer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261212T000540Z-programmer-HX-BL-091.json",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "launch_started_at": "2026-12-12T00:04:44Z",
+      "acquired_at": "2026-12-12T00:05:40Z",
+      "heartbeat_at": "2026-12-12T00:05:40Z",
+      "generation": 3920,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 3544000,
+      "input_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json",
+      "tree_sha": "41fc5e9e1f0889f921f3b31a4e77b4230fe0b5f5",
+      "parent_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+      "result_ref": "agent-work/results/20261212T000540Z-programmer-HX-BL-091.json",
+      "released_at": "2026-12-12T00:19:43Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -6131,26 +6135,7 @@
     "inventory_counts_are_historical": true
   },
   "updated_at": "2026-12-11T06:45:13.079Z",
-  "programmer_slot": {
-    "schema_version": 1,
-    "task_id": "HX-BL-091",
-    "role": "programmer",
-    "stage": "route_cache_retry_correction",
-    "run_id": "20261212T000540Z-programmer-HX-BL-091",
-    "claim_ref": "agent-work/claims/20261212T000540Z-programmer-HX-BL-091.json",
-    "branch": "feature/hx-bl-091-confirmed-route",
-    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
-    "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
-    "launch_started_at": "2026-12-12T00:04:44Z",
-    "acquired_at": "2026-12-12T00:05:40Z",
-    "heartbeat_at": "2026-12-12T00:05:40Z",
-    "generation": 3920,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "start_remaining_ms": 3544000,
-    "input_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json"
-  },
+  "programmer_slot": null,
   "active_owners": [
     "2026-12-04-203102-islands"
   ],
