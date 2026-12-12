@@ -25115,9 +25115,9 @@
   ],
   "team_last_launch": {
     "status": "overlap_no_stage",
-    "result_ref": "agent-work/results/20261212T083540Z-dispatch.json",
-    "started_at": "2026-12-12T08:35:40Z",
-    "closed_at": "2026-12-12T08:36:43Z",
+    "result_ref": "agent-work/results/20261212T093419Z-dispatch.json",
+    "started_at": "2026-12-12T09:34:19Z",
+    "closed_at": "2026-12-12T09:34:50Z",
     "completed_results": []
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
@@ -25126,40 +25126,45 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "overlap_no_stage",
-    "result_ref": "agent-work/results/20261212T083540Z-dispatch.json",
-    "started_at": "2026-12-12T08:35:40Z",
-    "completed_at": "2026-12-12T08:36:43Z",
+    "result_ref": "agent-work/results/20261212T093419Z-dispatch.json",
+    "started_at": "2026-12-12T09:34:19Z",
+    "completed_at": "2026-12-12T09:34:50Z",
     "next": {
       "task_id": "HX-BL-091",
-      "role": "programmer",
-      "status": "waiting_for_programmer_slot",
-      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
-      "handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+      "role": "reviewer",
+      "status": "active_prior_launch",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "handoff_ref": "agent-work/handoffs/20261212T090507Z-programmer-HX-BL-091-reviewer.json",
       "pr_number": 550,
-      "existing_check": {
-        "id": 48950362559,
-        "conclusion": "success"
+      "check": {
+        "id": 48956057582,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+        "verified_at": "2026-12-12T09:23:45Z"
       },
       "blocking_claim": {
-        "task_id": "HX-BL-087",
-        "run_id": "20261212T082441Z-programmer-HX-BL-087",
-        "claim_ref": "agent-work/claims/20261212T082441Z-programmer-HX-BL-087.json"
+        "run_id": "20261212T092602Z-reviewer-HX-BL-091",
+        "claim_ref": "agent-work/claims/20261212T092602Z-reviewer-HX-BL-091.json"
       },
-      "next_step": "Дождаться завершения проверки и освобождения HX-BL-087. Затем исправить восстановление HX091-R3-01 в существующем PR #550. Check повторяется после смены SHA."
+      "next_step": "Дождаться заключения независимой приёмки текущего SHA. При полной приёмке передать программисту для приватного стенда, при открытом критерии сохранить свидетельство и один воспроизводимый шаг продолжения."
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "checked_at": "2026-12-12T08:35:50Z",
+        "checked_at": "2026-12-12T09:34:41Z",
         "is_enabled": true,
         "status": "active"
       },
       "end": {
-        "checked_at": "2026-12-12T08:36:43Z",
+        "checked_at": "2026-12-12T09:34:50Z",
         "is_enabled": true,
         "status": "active"
       },
       "pause_performed": false,
+      "pause_reason": null,
+      "pause_error": null,
       "recovery_performed": false,
       "owner_resume_ref": null
     }
@@ -25805,45 +25810,50 @@
   },
   "latest_completed_dispatch": {
     "status": "overlap_no_stage",
-    "result_ref": "agent-work/results/20261212T083540Z-dispatch.json",
-    "started_at": "2026-12-12T08:35:40Z",
-    "completed_at": "2026-12-12T08:36:43Z",
+    "result_ref": "agent-work/results/20261212T093419Z-dispatch.json",
+    "started_at": "2026-12-12T09:34:19Z",
+    "completed_at": "2026-12-12T09:34:50Z",
     "next": {
       "task_id": "HX-BL-091",
-      "role": "programmer",
-      "status": "waiting_for_programmer_slot",
-      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
-      "handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+      "role": "reviewer",
+      "status": "active_prior_launch",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "handoff_ref": "agent-work/handoffs/20261212T090507Z-programmer-HX-BL-091-reviewer.json",
       "pr_number": 550,
-      "existing_check": {
-        "id": 48950362559,
-        "conclusion": "success"
+      "check": {
+        "id": 48956057582,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+        "verified_at": "2026-12-12T09:23:45Z"
       },
       "blocking_claim": {
-        "task_id": "HX-BL-087",
-        "run_id": "20261212T082441Z-programmer-HX-BL-087",
-        "claim_ref": "agent-work/claims/20261212T082441Z-programmer-HX-BL-087.json"
+        "run_id": "20261212T092602Z-reviewer-HX-BL-091",
+        "claim_ref": "agent-work/claims/20261212T092602Z-reviewer-HX-BL-091.json"
       },
-      "next_step": "Дождаться завершения проверки и освобождения HX-BL-087. Затем исправить восстановление HX091-R3-01 в существующем PR #550. Check повторяется после смены SHA."
+      "next_step": "Дождаться заключения независимой приёмки текущего SHA. При полной приёмке передать программисту для приватного стенда, при открытом критерии сохранить свидетельство и один воспроизводимый шаг продолжения."
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "checked_at": "2026-12-12T08:35:50Z",
+        "checked_at": "2026-12-12T09:34:41Z",
         "is_enabled": true,
         "status": "active"
       },
       "end": {
-        "checked_at": "2026-12-12T08:36:43Z",
+        "checked_at": "2026-12-12T09:34:50Z",
         "is_enabled": true,
         "status": "active"
       },
       "pause_performed": false,
+      "pause_reason": null,
+      "pause_error": null,
       "recovery_performed": false,
       "owner_resume_ref": null
     },
     "stages": [],
-    "stop_reason": "previous_programmer_stage_actively_running_and_no_other_ready_stage"
+    "stop_reason": "Приоритетный HX-BL-091 уже занят независимой приёмкой в предыдущем запуске. Новый запуск не дублирует приёмку и не использует тот же продуктовый ресурс."
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
