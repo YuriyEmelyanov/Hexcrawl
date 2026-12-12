@@ -25057,16 +25057,18 @@
     }
   ],
   "team_last_launch": {
-    "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261211T223243Z-dispatch.json",
-    "started_at": "2026-12-11T22:32:43Z",
-    "closed_at": "2026-12-11T23:21:22Z",
+    "status": "completed_regular_review_blocked_and_reserve_time_gated",
+    "result_ref": "agent-work/results/20261212T000444Z-dispatch.json",
+    "started_at": "2026-12-12T00:04:44Z",
+    "closed_at": "2026-12-12T00:45:22Z",
     "completed_results": [
-      "agent-work/results/20261211T223328Z-business_analyst-HX-BL-087.json",
-      "agent-work/results/20261211T223721Z-business_analyst-HX-BL-093.json",
-      "agent-work/results/20261211T224440Z-reviewer-HX-BL-091.json",
-      "agent-work/results/20261211T225157Z-programmer-HX-BL-091.json",
-      "agent-work/results/20261211T231232Z-reviewer-HX-BL-091.json"
+      "agent-work/results/20261212T000540Z-programmer-HX-BL-091.json",
+      "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
+      "agent-work/results/20261212T003804Z-business_analyst-HX-BL-106.json",
+      "agent-work/results/20261212T004014Z-business_analyst-HX-BL-088.json",
+      "agent-work/results/20261212T004147Z-business_analyst-HX-BL-089.json",
+      "agent-work/results/20261212T004303Z-business_analyst-HX-BL-092.json",
+      "agent-work/results/20261212T004414Z-business_analyst-HX-BL-094.json"
     ]
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
@@ -25074,33 +25076,34 @@
   "release_preview_owner": "reviewer",
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
-    "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261211T223243Z-dispatch.json",
-    "started_at": "2026-12-11T22:32:43Z",
-    "completed_at": "2026-12-11T23:21:22Z",
+    "status": "completed_regular_review_blocked_and_reserve_time_gated",
+    "result_ref": "agent-work/results/20261212T000444Z-dispatch.json",
+    "started_at": "2026-12-12T00:04:44Z",
+    "completed_at": "2026-12-12T00:45:22Z",
     "next": {
-      "status": "waiting_for_programmer_correction",
       "task_id": "HX-BL-091",
-      "role": "programmer",
-      "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
-      "handoff_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json",
-      "next_step": "Исправить повтор записи резервного кэша после разового отказа при откате. При потере комнаты после восстановления хранилища должен сохраняться подтверждённый рубеж с позицией и пустым журналом. Проверить границы прошлых комнат и повторно независимо проверить новый SHA, включая нативное подключение гостя."
+      "role": "reviewer",
+      "status": "review_env_blocked",
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "handoff_ref": "agent-work/handoffs/20261212T002006Z-reviewer-HX-BL-091-reviewer.json",
+      "next_step": "Довести независимую приёмку точного SHA в среде с рабочим нативным гостевым WebRTC. Пройти оставшиеся сценарии по сохранённой матрице ROUTE-AC01–AC15. После полной приёмки и разрешения владельца передать точный пакет на стадию PR.",
+      "queued_reserve": "HX-BL-095"
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "is_enabled": true,
-        "status": "active",
-        "verified_during_launch_entry": true
-      },
-      "end": {
-        "checked_at": "2026-12-11T23:21:22Z",
+        "checked_at": "2026-12-12T00:04:59Z",
         "is_enabled": true,
         "status": "active"
       },
-      "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json",
+      "end": {
+        "checked_at": "2026-12-12T00:45:22Z",
+        "is_enabled": true,
+        "status": "active"
+      },
       "pause_performed": false,
-      "unexpected_recovery_performed": false
+      "recovery_performed": false,
+      "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json"
     }
   },
   "last_dispatch_result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
@@ -25723,42 +25726,45 @@
     "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
   },
   "latest_completed_dispatch": {
-    "status": "completed_next_stage_time_gated",
-    "result_ref": "agent-work/results/20261211T223243Z-dispatch.json",
-    "started_at": "2026-12-11T22:32:43Z",
-    "completed_at": "2026-12-11T23:21:22Z",
+    "status": "completed_regular_review_blocked_and_reserve_time_gated",
+    "result_ref": "agent-work/results/20261212T000444Z-dispatch.json",
+    "started_at": "2026-12-12T00:04:44Z",
+    "completed_at": "2026-12-12T00:45:22Z",
     "next": {
-      "status": "waiting_for_programmer_correction",
       "task_id": "HX-BL-091",
-      "role": "programmer",
-      "head_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
-      "handoff_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json",
-      "next_step": "Исправить повтор записи резервного кэша после разового отказа при откате. При потере комнаты после восстановления хранилища должен сохраняться подтверждённый рубеж с позицией и пустым журналом. Проверить границы прошлых комнат и повторно независимо проверить новый SHA, включая нативное подключение гостя."
+      "role": "reviewer",
+      "status": "review_env_blocked",
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "handoff_ref": "agent-work/handoffs/20261212T002006Z-reviewer-HX-BL-091-reviewer.json",
+      "next_step": "Довести независимую приёмку точного SHA в среде с рабочим нативным гостевым WebRTC. Пройти оставшиеся сценарии по сохранённой матрице ROUTE-AC01–AC15. После полной приёмки и разрешения владельца передать точный пакет на стадию PR.",
+      "queued_reserve": "HX-BL-095"
     },
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "is_enabled": true,
-        "status": "active",
-        "verified_during_launch_entry": true
-      },
-      "end": {
-        "checked_at": "2026-12-11T23:21:22Z",
+        "checked_at": "2026-12-12T00:04:59Z",
         "is_enabled": true,
         "status": "active"
       },
-      "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json",
+      "end": {
+        "checked_at": "2026-12-12T00:45:22Z",
+        "is_enabled": true,
+        "status": "active"
+      },
       "pause_performed": false,
-      "unexpected_recovery_performed": false
+      "recovery_performed": false,
+      "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json"
     },
     "stages": [
-      "agent-work/results/20261211T223328Z-business_analyst-HX-BL-087.json",
-      "agent-work/results/20261211T223721Z-business_analyst-HX-BL-093.json",
-      "agent-work/results/20261211T224440Z-reviewer-HX-BL-091.json",
-      "agent-work/results/20261211T225157Z-programmer-HX-BL-091.json",
-      "agent-work/results/20261211T231232Z-reviewer-HX-BL-091.json"
+      "agent-work/results/20261212T000540Z-programmer-HX-BL-091.json",
+      "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
+      "agent-work/results/20261212T003804Z-business_analyst-HX-BL-106.json",
+      "agent-work/results/20261212T004014Z-business_analyst-HX-BL-088.json",
+      "agent-work/results/20261212T004147Z-business_analyst-HX-BL-089.json",
+      "agent-work/results/20261212T004303Z-business_analyst-HX-BL-092.json",
+      "agent-work/results/20261212T004414Z-business_analyst-HX-BL-094.json"
     ],
-    "stop_reason": "programmer_threshold_not_met_for_this_launch"
+    "stop_reason": "native_review_blocked_and_analyst_time_gate"
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
