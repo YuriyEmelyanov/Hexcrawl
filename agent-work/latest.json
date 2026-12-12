@@ -25058,14 +25058,14 @@
   ],
   "team_last_launch": {
     "status": "completed_reserve_and_recorded_blocked_regular_queue",
-    "result_ref": "agent-work/results/20261212T030220Z-dispatch.json",
-    "started_at": "2026-12-12T03:02:20Z",
-    "closed_at": "2026-12-12T03:15:18Z",
+    "result_ref": "agent-work/results/20261212T035645Z-dispatch.json",
+    "started_at": "2026-12-12T03:56:45Z",
+    "closed_at": "2026-12-12T04:09:57Z",
     "completed_results": [
-      "agent-work/results/20261212T030407Z-business_analyst-HX-BL-111.json",
-      "agent-work/results/20261212T030719Z-business_analyst-HX-BL-112.json",
-      "agent-work/results/20261212T031107Z-business_analyst-HX-BL-113.json",
-      "agent-work/results/20261212T031309Z-business_analyst-HX-BL-119.json"
+      "agent-work/results/20261212T035842Z-business_analyst-HX-BL-107.json",
+      "agent-work/results/20261212T040150Z-business_analyst-HX-BL-117.json",
+      "agent-work/results/20261212T040503Z-business_analyst-HX-BL-115.json",
+      "agent-work/results/20261212T040718Z-business_analyst-HX-BL-118.json"
     ]
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
@@ -25074,9 +25074,9 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed_reserve_and_recorded_blocked_regular_queue",
-    "result_ref": "agent-work/results/20261212T030220Z-dispatch.json",
-    "started_at": "2026-12-12T03:02:20Z",
-    "completed_at": "2026-12-12T03:15:18Z",
+    "result_ref": "agent-work/results/20261212T035645Z-dispatch.json",
+    "started_at": "2026-12-12T03:56:45Z",
+    "completed_at": "2026-12-12T04:09:57Z",
     "next": {
       "task_id": "HX-BL-091",
       "role": "reviewer",
@@ -25085,8 +25085,20 @@
       "handoff_ref": "agent-work/handoffs/20261212T002006Z-reviewer-HX-BL-091-reviewer.json",
       "next_step": "Довести независимую приёмку точного SHA в среде с рабочим нативным гостевым WebRTC. Пройти оставшиеся сценарии по сохранённой матрице ROUTE-AC01–AC15. После полной приёмки и разрешения владельца передать точный пакет на стадию PR.",
       "readiness_probe": {
-        "local_real_webrtc": "0 ICE candidates from each peer; browser data channel did not deliver",
+        "local_real_webrtc": {
+          "candidates": [
+            0,
+            0
+          ],
+          "states": [
+            "new",
+            "new"
+          ],
+          "delivered": false
+        },
+        "network_interface_discovery": "uv_interface_addresses returned system error 1",
         "workflow_dispatch_on_exact_sha": 0,
+        "all_workflows_on_exact_sha": 0,
         "ci_workflow_ref": ".github/workflows/check.yml",
         "launch_blocker": "No authorized workflow dispatch available in this environment",
         "continuation": "Run existing Check on feature/hx-bl-091-confirmed-route using authorized workflow access, then verify exact head and complete remaining ROUTE AC matrix."
@@ -25095,12 +25107,12 @@
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "checked_at": "2026-12-12T03:02:41Z",
+        "checked_at": "2026-12-12T03:57:09Z",
         "is_enabled": true,
         "status": "active"
       },
       "end": {
-        "checked_at": "2026-12-12T03:15:18Z",
+        "checked_at": "2026-12-12T04:09:57Z",
         "is_enabled": true,
         "status": "active"
       },
@@ -25730,9 +25742,9 @@
   },
   "latest_completed_dispatch": {
     "status": "completed_reserve_and_recorded_blocked_regular_queue",
-    "result_ref": "agent-work/results/20261212T030220Z-dispatch.json",
-    "started_at": "2026-12-12T03:02:20Z",
-    "completed_at": "2026-12-12T03:15:18Z",
+    "result_ref": "agent-work/results/20261212T035645Z-dispatch.json",
+    "started_at": "2026-12-12T03:56:45Z",
+    "completed_at": "2026-12-12T04:09:57Z",
     "next": {
       "task_id": "HX-BL-091",
       "role": "reviewer",
@@ -25741,8 +25753,20 @@
       "handoff_ref": "agent-work/handoffs/20261212T002006Z-reviewer-HX-BL-091-reviewer.json",
       "next_step": "Довести независимую приёмку точного SHA в среде с рабочим нативным гостевым WebRTC. Пройти оставшиеся сценарии по сохранённой матрице ROUTE-AC01–AC15. После полной приёмки и разрешения владельца передать точный пакет на стадию PR.",
       "readiness_probe": {
-        "local_real_webrtc": "0 ICE candidates from each peer; browser data channel did not deliver",
+        "local_real_webrtc": {
+          "candidates": [
+            0,
+            0
+          ],
+          "states": [
+            "new",
+            "new"
+          ],
+          "delivered": false
+        },
+        "network_interface_discovery": "uv_interface_addresses returned system error 1",
         "workflow_dispatch_on_exact_sha": 0,
+        "all_workflows_on_exact_sha": 0,
         "ci_workflow_ref": ".github/workflows/check.yml",
         "launch_blocker": "No authorized workflow dispatch available in this environment",
         "continuation": "Run existing Check on feature/hx-bl-091-confirmed-route using authorized workflow access, then verify exact head and complete remaining ROUTE AC matrix."
@@ -25751,12 +25775,12 @@
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "checked_at": "2026-12-12T03:02:41Z",
+        "checked_at": "2026-12-12T03:57:09Z",
         "is_enabled": true,
         "status": "active"
       },
       "end": {
-        "checked_at": "2026-12-12T03:15:18Z",
+        "checked_at": "2026-12-12T04:09:57Z",
         "is_enabled": true,
         "status": "active"
       },
@@ -25765,10 +25789,10 @@
       "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json"
     },
     "stages": [
-      "agent-work/results/20261212T030407Z-business_analyst-HX-BL-111.json",
-      "agent-work/results/20261212T030719Z-business_analyst-HX-BL-112.json",
-      "agent-work/results/20261212T031107Z-business_analyst-HX-BL-113.json",
-      "agent-work/results/20261212T031309Z-business_analyst-HX-BL-119.json"
+      "agent-work/results/20261212T035842Z-business_analyst-HX-BL-107.json",
+      "agent-work/results/20261212T040150Z-business_analyst-HX-BL-117.json",
+      "agent-work/results/20261212T040503Z-business_analyst-HX-BL-115.json",
+      "agent-work/results/20261212T040718Z-business_analyst-HX-BL-118.json"
     ],
     "stop_reason": "native_review_blocked_no_further_concrete_reserve_step_in_current_inputs"
   },
