@@ -394,11 +394,18 @@ export function setupHeroAccess(path, headers, fragment, {
     if (!authorized || !token || busy) return;
     const access = token;
     const attempt = ++generation;
+    const inventoryAction = action.kind.startsWith('inventory-');
     busy = true;
     renderCards();
     try {
-      const data = await request(access, action);
-      if (attempt !== generation) return;
+      const data = await request(access, action).catch(error => {
+        if (!inventoryAction) throw error;
+        if (attempt !== generation || access !== token) return;
+        // The host may have committed the action before its response was lost.
+        // Replay the original command, including its ID and revision.
+        return request(access, action);
+      });
+      if (attempt !== generation || access !== token) return;
       if (data?.authorized) {
         apply(data);
         return true;
@@ -408,7 +415,7 @@ export function setupHeroAccess(path, headers, fragment, {
         notify(conflict);
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
-        if (action.kind.startsWith('inventory-') && fresh.authorized && fresh.revision > action.revision &&
+        if (inventoryAction && fresh.authorized && fresh.revision > action.revision &&
             JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows) &&
             JSON.stringify(fresh.inventoryRecipients) === JSON.stringify(inventoryRecipients)) {
           // Other room actions can advance the revision without changing this inventory form.

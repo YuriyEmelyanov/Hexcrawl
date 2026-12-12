@@ -110,9 +110,22 @@ try {
   await transfer(personal(second), ration, 'shared');
   await amount(supplies(first), ration, 1);
   await amount(supplies(second), ration, 1);
+  const entryId = await item(supplies(second), ration).getAttribute('data-inventory-entry');
+  let spendId;
+  const dropped = loopback.dropNextResponse(({view, body}) => {
+    if (view !== 'heroes' || !body) return false;
+    const action = JSON.parse(body);
+    if (action.kind !== 'inventory-spend' || action.entryId !== entryId) return false;
+    spendId = action.requestId;
+    return true;
+  });
   await item(supplies(second), ration).getByRole('button',{name:/^(Списать|Spend)$/}).click();
-  await send(supplies(second).locator('[data-inventory-action="inventory-spend"]'));
+  const spendForm = supplies(second).locator('[data-inventory-action="inventory-spend"]');
+  await send(spendForm);
   await amount(supplies(first), ration, 0);
+  assert.equal(dropped.status, 200, 'the master committed the operation before the reply was lost');
+  await spendForm.waitFor({state:'hidden',timeout:8500});
+  await amount(supplies(second), ration, 0);
   await amount(supplies(master), ration, 0);
   await amount(personal(master), ration, 1);
 
@@ -130,6 +143,9 @@ try {
   const game = await readGameFile(master);
   const previous = JSON.parse(game);
   assert.equal(previous.vttMaster.snapshot.recovery.inventory.entries.length, 3);
+  const spendReceipts = previous.vttMaster.snapshot.recovery.inventory.receipts
+    .filter(({change}) => JSON.parse(change)[0] === 'inventory-spend');
+  assert.deepEqual(spendReceipts.map(({id}) => id), [spendId]);
   const restored = await openPage(desktop);
   await restored.goto(origin);
   await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
@@ -143,7 +159,7 @@ try {
   assert.notEqual(recovered.vttMaster.masterKey, previous.vttMaster.masterKey);
   assert.deepEqual(recovered.vttMaster.snapshot.recovery.inventory.entries,
     previous.vttMaster.snapshot.recovery.inventory.entries);
-  console.log('Inventory browser flow: master and two players, private reference, transfer, shared spend and clean-profile recovery.');
+  console.log('Inventory browser flow: master and two players, transfer, shared spend with a lost reply and exactly one receipt, private reference and clean-profile recovery.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));
