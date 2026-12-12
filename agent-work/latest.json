@@ -24834,24 +24834,67 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
+    "schema_version": 1,
     "task_id": "HX-BL-087",
     "role": "programmer",
-    "stage": "deploy_exact_pr552_private_stand",
-    "run_id": "20261212T213016Z-programmer-HX-BL-087",
-    "status": "private_stand_deployed_awaiting_owner",
-    "completed_at": "2026-12-12T21:32:07Z",
-    "result_ref": "agent-work/results/20261212T213016Z-programmer-HX-BL-087.json",
-    "next_role": "owner",
-    "next_step": "Владелец проверяет инвентарь и общий запас в приватной версии 66. Публичный выпуск требует отдельного разрешения на этот SHA.",
+    "stage": "owner_approved_publication_pr552",
+    "run_id": "20261212T214403Z-programmer-HX-BL-087-public",
+    "claim_ref": "agent-work/claims/20261212T214403Z-programmer-HX-BL-087-public.json",
+    "branch": "main",
+    "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
     "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
     "tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
-    "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-    "merge_sha": "391e3a3b165075c3666c64bba1717236b256b63e",
+    "launch_started_at": "2026-12-12T21:43:37Z",
+    "acquired_at": "2026-12-12T21:44:03Z",
+    "heartbeat_at": "2026-12-12T21:44:03Z",
+    "generation": 4020,
+    "status": "publication_verified",
+    "execution_running": false,
+    "programmer_slot": true,
+    "input_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
     "pr_number": 552,
-    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/552",
-    "check_run_id": 49026467891,
-    "check_status": "success",
-    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49026467891"
+    "verified_at": "2026-12-12T22:06:24Z",
+    "release_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+    "release_tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
+    "release_approval_ref": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
+    "private_stand_version": 66,
+    "public_url": "https://app.hexcrawl.ru/",
+    "github_pages": {
+      "run_id": 49030106261,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 150811823364,
+          "name": "build",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 150818551484,
+          "name": "deploy",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    "domain_verification": {
+      "verified": true,
+      "sha256": {
+        "": "77d728638e4df95a4033aeb1b3373e13e0b25d45ebcbc9c6d7befc6136c0d6bb",
+        "vtt-play.html": "c7c10614fa254742036b484897dc5fdc1416bf8077f972d300fdfebeabfc206f",
+        "assets/editor-CKjzuw3G.js": "bff4e07e08f50ea63c4c43c04948ba69dd491f87afe7aaae73849b0999c87748",
+        "assets/editor-CzhuKAfG.css": "c1167449124d97481256db7f4f3bc5c4e153e35e371331312db90374e936f41b",
+        "assets/player-CYsn67gb.js": "a4111fdafa6ea08874fd02ebf0d25aa5a53efec1022fcc1a054e41a3273eca46",
+        "assets/player-yPKFQMzP.css": "991c0023c48cf09fe5bacca913252e1c790753ebf5587844be4d95e470cbedca",
+        "assets/styles-CWxyVoWb.js": "4e181f0e64bbb0e53526da97565b84da650f5ccbe505499f924ed7ea74cbad53",
+        "assets/styles-DIdi0LsB.css": "f6ac1847ae9ce4bda5cffeaae3ab5219422d23fe5a0c0ee9e8769cf29e7c5fed",
+        "assets/vttPeerTransport-ruX4Mk3Y.js": "3db2ee08369fc77301069cc2ad6484bbd73304718604da917bbdc8d60128ee25"
+      }
+    },
+    "published": true,
+    "publication_verified": true,
+    "result_ref": "agent-work/results/20261212T214403Z-programmer-HX-BL-087-public.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25311,36 +25354,7 @@
     "resumed_at": "2026-12-09T20:15:36.101233+00:00"
   },
   "latest_PR543_score": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
-  "private_stand_current": {
-    "pr": 552,
-    "task_ids": [
-      "HX-BL-087"
-    ],
-    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-    "version": 66,
-    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_6053d594dd8481918f3018e9ff005cdc",
-    "deployment_id": "appgdep_6b1dbd3be4148191923885ca7a872fb5",
-    "site_source_sha": "efa9593e917a62086cca42fd25016ee945fd69da",
-    "artifact_hash": "sha256:ba47eb149067f7dd30a93fb2b43a1bf9507ec182a6355ab75ce9849029b10863",
-    "deployment_status": "succeeded",
-    "source_verified_at": "2026-12-12T21:32:07Z",
-    "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-    "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-    "merge_sha": "391e3a3b165075c3666c64bba1717236b256b63e",
-    "tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
-    "deployment_verified": true,
-    "independently_accepted": true,
-    "owner_acceptance_pending": true,
-    "release_authorized": false,
-    "status": "awaiting_owner_private_acceptance",
-    "private_stand_ref": "agent-work/evidence/HX-BL-087/20261212T213016Z-programmer-HX-BL-087/private-stand.json",
-    "independent_review_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
-    "owner_handoff_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
-    "access": "owner_private",
-    "published_baseline_pr": 551,
-    "published_baseline_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015"
-  },
+  "private_stand_current": null,
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
   "latest_dispatch_completed_at": "2026-12-09T12:04:24Z",
   "latest_dispatch_stop_reason": "regular_work_owned_and_ready_reserve_slices_completed",
@@ -25979,60 +25993,66 @@
   "schedule_stop_reason": null,
   "latest_product_publication": {
     "schema_version": 1,
-    "task_ids": [
-      "HX-BL-086",
-      "HX-BL-122"
-    ],
+    "task_id": "HX-BL-087",
     "role": "programmer",
+    "stage": "owner_approved_publication_pr552",
+    "run_id": "20261212T214403Z-programmer-HX-BL-087-public",
+    "claim_ref": "agent-work/claims/20261212T214403Z-programmer-HX-BL-087-public.json",
+    "branch": "main",
+    "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+    "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
+    "tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
+    "launch_started_at": "2026-12-12T21:43:37Z",
+    "acquired_at": "2026-12-12T21:44:03Z",
+    "heartbeat_at": "2026-12-12T21:44:03Z",
+    "generation": 4020,
     "status": "publication_verified",
-    "verified_at": "2026-12-11T21:33:08.823Z",
-    "pr": 549,
-    "included_pr": 548,
-    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
-    "head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
-    "head_tree_sha": "b6cb65346a1cdc852f7691d07d1f66cdf0dc4d83",
-    "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
-    "release_tree_sha": "b6cb65346a1cdc852f7691d07d1f66cdf0dc4d83",
-    "approval_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
-    "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
-    "private_stand_version": 62,
-    "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
-    "public_url": "https://app.hexcrawl.ru",
+    "execution_running": false,
+    "programmer_slot": true,
+    "input_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
+    "pr_number": 552,
+    "verified_at": "2026-12-12T22:06:24Z",
+    "release_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+    "release_tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
+    "release_approval_ref": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
+    "private_stand_version": 66,
+    "public_url": "https://app.hexcrawl.ru/",
     "github_pages": {
-      "run_id": 48875802435,
+      "run_id": 49030106261,
       "conclusion": "success",
       "jobs": [
         {
-          "id": 150304051696,
+          "id": 150811823364,
           "name": "build",
-          "conclusion": "success"
+          "conclusion": "success",
+          "status": "completed"
         },
         {
-          "id": 150318934904,
+          "id": 150818551484,
           "name": "deploy",
-          "conclusion": "success"
+          "conclusion": "success",
+          "status": "completed"
         }
       ]
     },
     "domain_verification": {
       "verified": true,
-      "origin": "https://app.hexcrawl.ru",
-      "entries": [
-        "/",
-        "/vtt-play.html"
-      ],
       "sha256": {
-        "/assets/editor-BGTmEBr8.js": "f8e6af64eb62cca57b7c56cbb08512bd03596132eb6667618f325c06ee70af17",
-        "/assets/editor-CzhuKAfG.css": "c1167449124d97481256db7f4f3bc5c4e153e35e371331312db90374e936f41b",
-        "/assets/player-Ck7ctiBc.js": "d838062cacba24195681e2536a8f39ea984d3de571db708166f8be6f127b7ca6",
-        "/assets/player-yPKFQMzP.css": "991c0023c48cf09fe5bacca913252e1c790753ebf5587844be4d95e470cbedca",
-        "/assets/styles-CFb80lKx.js": "7937aa474dd70523b57cb49071ca546be805bf54ca08006d268a395a2d1231b4",
-        "/assets/styles-ubJ1IqYD.css": "0fe1dffebb52ff9a9957b12b578beb10571ae5c463a4663ee0c5a1083680d671",
-        "/assets/vttPeerTransport-ruX4Mk3Y.js": "3db2ee08369fc77301069cc2ad6484bbd73304718604da917bbdc8d60128ee25"
+        "": "77d728638e4df95a4033aeb1b3373e13e0b25d45ebcbc9c6d7befc6136c0d6bb",
+        "vtt-play.html": "c7c10614fa254742036b484897dc5fdc1416bf8077f972d300fdfebeabfc206f",
+        "assets/editor-CKjzuw3G.js": "bff4e07e08f50ea63c4c43c04948ba69dd491f87afe7aaae73849b0999c87748",
+        "assets/editor-CzhuKAfG.css": "c1167449124d97481256db7f4f3bc5c4e153e35e371331312db90374e936f41b",
+        "assets/player-CYsn67gb.js": "a4111fdafa6ea08874fd02ebf0d25aa5a53efec1022fcc1a054e41a3273eca46",
+        "assets/player-yPKFQMzP.css": "991c0023c48cf09fe5bacca913252e1c790753ebf5587844be4d95e470cbedca",
+        "assets/styles-CWxyVoWb.js": "4e181f0e64bbb0e53526da97565b84da650f5ccbe505499f924ed7ea74cbad53",
+        "assets/styles-DIdi0LsB.css": "f6ac1847ae9ce4bda5cffeaae3ab5219422d23fe5a0c0ee9e8769cf29e7c5fed",
+        "assets/vttPeerTransport-ruX4Mk3Y.js": "3db2ee08369fc77301069cc2ad6484bbd73304718604da917bbdc8d60128ee25"
       }
     },
     "published": true,
-    "publication_verified": true
+    "publication_verified": true,
+    "result_ref": "agent-work/results/20261212T214403Z-programmer-HX-BL-087-public.json"
   },
   "latest_v58_score_review_ref": "agent-work/results/20261209-reviewer-HX079-PR547-v58-score.json",
   "manual_pr540_resume": {
@@ -26162,10 +26182,82 @@
     "acquired_at": "2026-12-12T21:44:03Z",
     "heartbeat_at": "2026-12-12T21:44:03Z",
     "generation": 4020,
-    "status": "active",
-    "execution_running": true,
+    "status": "publication_verified",
+    "execution_running": false,
     "programmer_slot": true,
     "input_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
-    "pr_number": 552
+    "pr_number": 552,
+    "verified_at": "2026-12-12T22:06:24Z",
+    "release_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+    "release_tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
+    "release_approval_ref": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
+    "private_stand_version": 66,
+    "public_url": "https://app.hexcrawl.ru/",
+    "github_pages": {
+      "run_id": 49030106261,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 150811823364,
+          "name": "build",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 150818551484,
+          "name": "deploy",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    "domain_verification": {
+      "verified": true,
+      "sha256": {
+        "": "77d728638e4df95a4033aeb1b3373e13e0b25d45ebcbc9c6d7befc6136c0d6bb",
+        "vtt-play.html": "c7c10614fa254742036b484897dc5fdc1416bf8077f972d300fdfebeabfc206f",
+        "assets/editor-CKjzuw3G.js": "bff4e07e08f50ea63c4c43c04948ba69dd491f87afe7aaae73849b0999c87748",
+        "assets/editor-CzhuKAfG.css": "c1167449124d97481256db7f4f3bc5c4e153e35e371331312db90374e936f41b",
+        "assets/player-CYsn67gb.js": "a4111fdafa6ea08874fd02ebf0d25aa5a53efec1022fcc1a054e41a3273eca46",
+        "assets/player-yPKFQMzP.css": "991c0023c48cf09fe5bacca913252e1c790753ebf5587844be4d95e470cbedca",
+        "assets/styles-CWxyVoWb.js": "4e181f0e64bbb0e53526da97565b84da650f5ccbe505499f924ed7ea74cbad53",
+        "assets/styles-DIdi0LsB.css": "f6ac1847ae9ce4bda5cffeaae3ab5219422d23fe5a0c0ee9e8769cf29e7c5fed",
+        "assets/vttPeerTransport-ruX4Mk3Y.js": "3db2ee08369fc77301069cc2ad6484bbd73304718604da917bbdc8d60128ee25"
+      }
+    },
+    "published": true,
+    "publication_verified": true,
+    "result_ref": "agent-work/results/20261212T214403Z-programmer-HX-BL-087-public.json"
+  },
+  "last_published_stand": {
+    "pr": 552,
+    "task_ids": [
+      "HX-BL-087"
+    ],
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version": 66,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_6053d594dd8481918f3018e9ff005cdc",
+    "deployment_id": "appgdep_6b1dbd3be4148191923885ca7a872fb5",
+    "site_source_sha": "efa9593e917a62086cca42fd25016ee945fd69da",
+    "artifact_hash": "sha256:ba47eb149067f7dd30a93fb2b43a1bf9507ec182a6355ab75ce9849029b10863",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-12T21:32:07Z",
+    "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+    "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
+    "merge_sha": "391e3a3b165075c3666c64bba1717236b256b63e",
+    "tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
+    "deployment_verified": true,
+    "independently_accepted": true,
+    "owner_acceptance_pending": true,
+    "release_authorized": false,
+    "status": "accepted_and_released",
+    "private_stand_ref": "agent-work/evidence/HX-BL-087/20261212T213016Z-programmer-HX-BL-087/private-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
+    "owner_handoff_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
+    "access": "owner_private",
+    "published_baseline_pr": 551,
+    "published_baseline_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015"
   }
 }
