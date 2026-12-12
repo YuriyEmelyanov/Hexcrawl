@@ -12860,25 +12860,30 @@ export function App() {
 
   const persistedVtt = useRef<{key: string; revision: number}>();
   const cachedRouteBoundary = useRef<string>();
+  const routeBackupWritePending = useRef(false);
   const saveVttRouteBackup = async (key: string, view: LiveRoomView) => {
     if (!staticVtt || !vttPreview || !view.position || !view.routeLineageId) return;
     const boundary = JSON.stringify([key, view.mapVersion, view.position, view.routeLineageId,
       view.lastRouteTurn?.id, view.routeExpeditionId, view.routeArchiveCount]);
-    if (cachedRouteBoundary.current === boundary) return;
-    cachedRouteBoundary.current = boundary;
+    if (routeBackupWritePending.current || cachedRouteBoundary.current === boundary) return;
+    routeBackupWritePending.current = true;
     try {
       const response = await fetchVttRoom(new URL('/open?route-backup=1', vttPreview.url),
         {headers:{authorization:'Bearer ' + key}, signal:AbortSignal.timeout(8000)});
-      if (!response.ok || activeVttKey.current !== key) return;
+      if (!response.ok) return;
       const entry:unknown = await response.json();
-      if (isRecord(entry) && isVttMasterSave({version:1, masterKey:key, snapshot:entry.snapshot}) &&
+      if (activeVttKey.current === key && isRecord(entry) &&
+          isVttMasterSave({version:1, masterKey:key, snapshot:entry.snapshot}) &&
           isVttSnapshot(entry.snapshot) && entry.snapshot.recovery?.routeHistory &&
           entry.snapshot.revision >= view.revision) {
         await writeVttRouteBackup(await vttRoomCacheKey(key),
           {revision:entry.snapshot.revision, save:entry.save, snapshot:entry.snapshot});
+        cachedRouteBoundary.current = boundary;
       }
     } catch {
-      // The room already persisted the turn. A later boundary can refresh this spare copy.
+      // The next room poll will retry the same boundary if it is still current.
+    } finally {
+      routeBackupWritePending.current = false;
     }
   };
   const saveConfirmedVtt = async (key: string, snapshot: VttRoomSnapshot) => {

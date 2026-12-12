@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {chooseVttStart} from './vtt-start.mjs';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
 const server = await preview({
@@ -10,6 +11,7 @@ const server = await preview({
   preview:{host:'127.0.0.1', port:0}
 });
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH, headless:true});
+const loopback = createVttLoopbackFixture();
 
 async function clearRoomStorage(page) {
   // Only the isolated test profile is cleared. The separate editor's
@@ -67,8 +69,23 @@ async function exportBackup(page) {
   return bytes;
 }
 
-async function restoreLive(context, oldPage, bytes) {
+async function restoreLive(context, oldPage, bytes, abortCacheWrite) {
   const page = await context.newPage();
+  if (abortCacheWrite) {
+    await page.addInitScript(() => {
+      window.routeBackupAborts = 0;
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function(value, key) {
+        if (this.name === 'confirmed-rooms' && typeof key === 'string' && key.startsWith('route-backup:') &&
+            value.snapshot?.recovery?.routeHistory?.journal === null && window.routeBackupAborts === 0) {
+          window.routeBackupAborts++;
+          this.transaction.abort();
+          return;
+        }
+        return put.call(this, value, key);
+      };
+    });
+  }
   await page.goto(server.resolvedUrls.local[0]);
   await page.locator('.controls--transfer > button:not([disabled])').waitFor();
   await importFile(page,'rollback.json',bytes);
@@ -84,7 +101,8 @@ try {
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q:0,r:1};
   for (const withFile of [false, true]) {
-    const context = await browser.newContext({viewport:{width:980,height:760}, acceptDownloads:true});
+    const context = await browser.newContext({viewport:{width:1100,height:800}, acceptDownloads:true});
+    await loopback.attach(context);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -103,11 +121,13 @@ try {
     let olderFile;
     if (withFile) olderFile = await exportBackup(page);
     await journal.locator('[data-vtt-end-expedition]').click();
+    await journal.locator('[data-vtt-end-expedition]').waitFor({state:'detached'});
     await clickVttNeighbor(page, 5);
     await page.locator('[data-vtt-confirm]').click();
     await waitForRouteBackup(page);
     await clearRoomStorage(page);
     await page.reload();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
     if (withFile) await fileInput.setInputFiles({name:'older-game.json',mimeType:'application/json',buffer:olderFile});
     else await entry.click();
     await page.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
@@ -121,8 +141,13 @@ try {
     console.log(withFile ? 'Recovered the later cache with an older compatible file.' : 'Recovered from the cache alone.');
     await context.close();
   }
-  for (const withFile of [false, true]) {
-    const context = await browser.newContext({viewport:{width:980,height:760}, acceptDownloads:true});
+  for (const {withFile, abortCacheWrite} of [
+    {withFile:false, abortCacheWrite:false},
+    {withFile:true, abortCacheWrite:false},
+    {withFile:false, abortCacheWrite:true}
+  ]) {
+    const context = await browser.newContext({viewport:{width:1100,height:800}, acceptDownloads:true});
+    await loopback.attach(context);
     let page = await context.newPage();
     await page.goto(server.resolvedUrls.local[0]);
     await page.locator('.controls--transfer > button:not([disabled])').waitFor();
@@ -147,19 +172,22 @@ try {
       selected = await exportBackup(page);
     }
 
-    page = await restoreLive(context, page, original);
+    page = await restoreLive(context, page, original, abortCacheWrite);
     await at(page, withFile ? '0,0' : '0,1');
     const rolledBack = JSON.parse(await exportBackup(page)).vttMaster.snapshot;
     await waitForRouteBackup(page,{revision:rolledBack.revision,empty:!withFile});
+    if (abortCacheWrite) assert.equal(await page.evaluate(() => window.routeBackupAborts), 1);
     await clearRoomStorage(page);
     await page.reload();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
     if (withFile) await importFile(page,'selected-branch.json',selected);
     else await entryButton(page).click();
     await at(page,'0,1');
     const current = JSON.parse(await exportBackup(page)).vttMaster.snapshot;
     assert.deepEqual(current.position,{q:0,r:1});
     assert.equal(Boolean(current.recovery.routeHistory.journal),withFile);
-    console.log(withFile ? 'Preserved the explicitly selected branch after a rollback.' : 'Recovered the empty journal after a rollback.');
+    if (abortCacheWrite) console.log('Recovered the empty journal after retrying an aborted cache transaction.');
+    else console.log(withFile ? 'Preserved the explicitly selected branch after a rollback.' : 'Recovered the empty journal after a rollback.');
     await context.close();
   }
 } finally {
