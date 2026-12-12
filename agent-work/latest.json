@@ -24748,70 +24748,61 @@
   },
   "team_last_stage": {
     "schema_version": 1,
-    "task_id": "HX-BL-091",
-    "role": "reviewer",
-    "stage": "independent_check_completed",
-    "run_id": "20261212T082506Z-reviewer-HX-BL-091",
-    "claim_ref": "agent-work/claims/20261212T082506Z-reviewer-HX-BL-091.json",
+    "task_id": "HX-BL-087",
+    "role": "programmer",
+    "stage": "inventory_implementation",
+    "run_id": "20261212T082441Z-programmer-HX-BL-087",
+    "claim_ref": "agent-work/claims/20261212T082441Z-programmer-HX-BL-087.json",
     "launch_started_at": "2026-12-12T08:03:08Z",
-    "acquired_at": "2026-12-12T08:25:06Z",
-    "start_remaining_ms": 2282000,
-    "completed_at": "2026-12-12T08:33:54Z",
-    "status": "changes_requested",
-    "branch": "feature/hx-bl-091-confirmed-route",
-    "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+    "acquired_at": "2026-12-12T08:24:41Z",
+    "start_remaining_ms": 2307000,
+    "completed_at": "2026-12-12T08:51:27Z",
+    "status": "implementation_checkpoint",
+    "branch": "feature/hx-bl-087-campaign-inventory",
+    "head_sha": "d8342e9be2d6b5c71c364bee8257a7a9de351432",
     "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
-    "summary": "Независимая приёмка точного SHA воспроизвела HX091-R3-01. При импорте штатного старого файла во время аварийного восстановления более свежий совместимый кэш той же комнаты пропускается.",
-    "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T082506Z-reviewer-HX-BL-091/verification.json",
-    "handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+    "summary": "Сервисная часть F1.0 сохранена в отдельной ветке. Общий запас, мгновенные передачи, права управления, защита от двойного расхода и аварийный импорт проверены через действующий VTT-сервис.",
+    "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T082441Z-programmer-HX-BL-087/service-checkpoint.json",
+    "handoff_ref": "agent-work/handoffs/20261212T082441Z-programmer-HX-BL-087-programmer.json",
     "next_role": "programmer",
-    "next_step": "Исправить HX091-R3-01 по ROUTE-R09/AC07 в существующем PR #550. При аварийном импорте старого файла использовать более свежий подтверждённый кэш той же комнаты при проверяемой совместимости. Прогнать регрессию и Check на новом SHA, затем вернуть на независимую приёмку.",
+    "next_step": "Продолжить на d8342e9. Подключить формы инвентаря мастера и игроков, связь со справочником и разрешённые гостевые представления. Затем проверить STOCK-AC01–AC06 в браузере и открыть черновой PR для готового пакета.",
     "published": false,
     "release_authorized": false,
-    "pr": {
-      "number": 550,
-      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
-      "draft": true
-    },
-    "check": {
-      "id": 48950362559,
-      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48950362559",
-      "conclusion": "success"
-    },
-    "verdict": "return_to_programmer",
-    "independent": true,
-    "stand_ready": false,
-    "findings": [
-      {
-        "id": "HX091-R3-01",
-        "severity": "release_blocking",
-        "requirements": [
-          "ROUTE-R09",
-          "ROUTE-AC07"
-        ],
-        "input": "Untouched private JSON from published base at revision 1 with no route layer, valid newer cache from the same existing master room at revision 3. The live room is unavailable.",
-        "expected": "Restore confirmed position 0/0 and the movement with its original ID from the newer compatible same-room cache.",
-        "actual": "File plus cache restores 0/1 and an empty journal with the partial-history notice. Cache-only control restores 0/0 with its original movement ID.",
-        "criterion": "For legitimate legacy exports prefer the newer compatible snapshot from an independently established same room. Preserve intentional legacy-only recovery, reject proofs from unrelated or unconfirmed lineages, and keep a new invitation on actual room loss.",
-        "sources": [
-          "src/vttRouteRecovery.ts:26-32",
-          "src/App.tsx:13621-13626"
-        ]
+    "tree_sha": "288bee333310f436ac3bdcfc2e89174b9dc005d9",
+    "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
+    "acceptance_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.acceptance.json",
+    "implementation_complete": false,
+    "validation": {
+      "typescript": "passed",
+      "vite_build": "passed",
+      "targeted_vtt": {
+        "passed": 35,
+        "failed": 0
+      },
+      "initial_parallel": {
+        "exit_code": 1,
+        "test_process_reporting": {
+          "tests": 369,
+          "passed": 357,
+          "failed": 12
+        },
+        "conclusion": "generic test process failures, not assumed to be assertions"
+      },
+      "isolated_classic": {
+        "passed": 7,
+        "failed": 0
+      },
+      "constrained_full_node_suite": {
+        "tests": 602,
+        "passed": 602,
+        "failed": 0,
+        "exit_code": 0,
+        "test_concurrency": 2,
+        "duration_ms": 939387.341683
       }
-    ],
-    "score_assessment": {
-      "model_version": "1.3-rc8",
-      "level": "L2",
-      "criteria": [
-        "S04-C03",
-        "S04-C04"
-      ],
-      "status": "not_applied_returned",
-      "delta": 0,
-      "source_ref": "agent-work/score/current-score.json"
     },
-    "result_ref": "agent-work/results/20261212T082506Z-reviewer-HX-BL-091.json",
-    "released_at": "2026-12-12T08:34:08Z"
+    "result_ref": "agent-work/results/20261212T082441Z-programmer-HX-BL-087.json",
+    "released_at": "2026-12-12T08:51:40Z"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25185,27 +25176,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-087",
-    "role": "programmer",
-    "stage": "inventory_implementation",
-    "run_id": "20261212T082441Z-programmer-HX-BL-087",
-    "claim_ref": "agent-work/claims/20261212T082441Z-programmer-HX-BL-087.json",
-    "branch": "feature/hx-bl-087-campaign-inventory",
-    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
-    "head_sha": null,
-    "launch_started_at": "2026-12-12T08:03:08Z",
-    "acquired_at": "2026-12-12T08:24:41Z",
-    "heartbeat_at": "2026-12-12T08:24:41Z",
-    "generation": 3984,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "start_remaining_ms": 2307000,
-    "input_ref": "agent-work/handoffs/20261212T081532Z-business_analyst-HX-BL-087-programmer.json",
-    "backlog_status": "спецификация"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
