@@ -515,3 +515,78 @@ test('a guest registration does not reject a portable reference import based on 
   assert.equal(staleDelete.status, 409);
   assert.deepEqual((await master()).referenceLibrary, view.referenceLibrary);
 });
+
+test('campaign inventories transfer immediately, protect hero balances and restore a private copy', async () => {
+  const request = service(memoryRoomStore());
+  const {key} = await openRoom(request);
+  const readMaster = () => request('/state', {key}).then(response => response.json());
+  const invite = (await readMaster()).playerPath;
+  const first = {invite, heroToken:'1'.repeat(64)};
+  const second = {invite, heroToken:'2'.repeat(64)};
+  const heroAction = (side, body) => request('/state?view=heroes', {...side, method:'POST', body});
+  const guestView = side => request('/state?view=heroes', side).then(response => response.json());
+  const masterAction = body => request('/state', {key, method:'POST', body});
+  const quantity = (view, id) => view.inventory.find(row => row.id === id)?.quantity;
+
+  assert.equal((await heroAction(first, {kind:'register-hero-player'})).status, 200);
+  assert.equal((await heroAction(second, {kind:'register-hero-player'})).status, 200);
+  const mira = crypto.randomUUID();
+  const ren = crypto.randomUUID();
+  assert.equal((await heroAction(first, {kind:'create-player-hero', id:mira, card:{name:'Мира', description:''}})).status, 200);
+  assert.equal((await heroAction(second, {kind:'create-player-hero', id:ren, card:{name:'Рен', description:''}})).status, 200);
+
+  const firstEntry = crypto.randomUUID();
+  const create = {kind:'inventory-add', requestId:firstEntry, holder:mira, name:'Походный рацион', quantity:2,
+    revision:(await readMaster()).revision};
+  assert.equal((await heroAction(second, create)).status, 409);
+  assert.equal((await masterAction(create)).status, 200);
+
+  const renEntry = crypto.randomUUID();
+  const transfer = {kind:'inventory-transfer', requestId:renEntry, entryId:firstEntry,
+    holder:ren, quantity:1, revision:(await readMaster()).revision};
+  assert.equal((await heroAction(first, transfer)).status, 200);
+  assert.equal((await heroAction(first, transfer)).status, 200);
+  assert.equal((await heroAction(first, {...transfer, quantity:2})).status, 409);
+  assert.equal(quantity(await guestView(first), firstEntry), 1);
+  assert.equal(quantity(await guestView(first), renEntry), undefined);
+  assert.equal(quantity(await guestView(second), firstEntry), undefined);
+  assert.equal(quantity(await guestView(second), renEntry), 1);
+
+  const common = crypto.randomUUID();
+  assert.equal((await heroAction(second, {kind:'inventory-transfer', requestId:common, entryId:renEntry,
+    holder:'shared', quantity:1, revision:(await readMaster()).revision})).status, 200);
+  assert.equal(quantity(await guestView(first), common), 1);
+  assert.equal(quantity(await guestView(second), common), 1);
+  assert.equal((await guestView({invite})).inventory, undefined);
+  assert.equal((await request('/state', {invite}).then(response => response.json())).inventory, undefined);
+
+  const revision = (await readMaster()).revision;
+  const consume = {kind:'inventory-spend', requestId:crypto.randomUUID(), entryId:common, quantity:1, revision};
+  const competing = {...consume, requestId:crypto.randomUUID()};
+  const response = await Promise.all([heroAction(first, consume), heroAction(second, competing)]);
+  assert.deepEqual(response.map(result => result.status).sort(), [200, 409]);
+  const accepted = response[0].ok ? [first, consume] : [second, competing];
+  assert.equal((await heroAction(...accepted)).status, 200);
+  assert.equal((await readMaster()).revision, revision + 1);
+  assert.equal(quantity(await readMaster(), common), 0);
+  for (const invalid of [-1, 0, 0.5, 2]) {
+    const spend = {...consume, requestId:crypto.randomUUID(), quantity:invalid, revision:revision + 1};
+    assert.equal((await heroAction(first, spend)).status, 409);
+  }
+
+  const backupResponse = await request('/open?backup=1', {key});
+  const backup = await backupResponse.json();
+  assert.equal(backupResponse.status, 200);
+  assert.ok(backup.recovery.inventory);
+  const workspace = service(memoryRoomStore());
+  const restored = await workspace('/open?recover=1', {method:'POST', key, body:{save, snapshot:backup, deferActivation:true}});
+  assert.equal(restored.status, 200);
+  const restoredKey = (await restored.json()).masterPath.slice('/master#'.length);
+  assert.equal((await workspace('/activate', {method:'POST', key:restoredKey})).status, 204);
+  const restoredView = await workspace('/state', {key:restoredKey}).then(reply => reply.json());
+  assert.deepEqual(restoredView.inventory, (await readMaster()).inventory);
+  assert.notEqual(restoredView.playerPath, invite);
+  assert.equal((await workspace('/state', {invite})).status, 404);
+  assert.equal((await workspace('/state?view=heroes', {...first, invite:restoredView.playerPath})
+    .then(reply => reply.json())).inventory, undefined);
+});

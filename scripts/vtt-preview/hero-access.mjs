@@ -1,4 +1,5 @@
 import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
+import {inventoryRows} from './inventory.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const maxPlayers = 100;
@@ -61,6 +62,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   if (!player || !sharedControl) return view;
   return {...view, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
+    ...(room.inventory && {inventory:inventoryRows(room.inventory, cards)}),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
 }
 
