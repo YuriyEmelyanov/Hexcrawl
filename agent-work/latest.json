@@ -2363,15 +2363,15 @@
     "decision_id": "owner-2026-12-10-pause-team-on-first-stand-pr",
     "decision_ref": "agent-work/decisions/owner-2026-12-10-pause-team-on-first-stand-pr.json",
     "type": "stand_queue_pause",
-    "status": "paused",
-    "active": true,
+    "status": "resumed",
+    "active": false,
     "effective_at": "2026-12-12T21:32:44Z",
     "recorded_at": "2026-12-12T21:32:51Z",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": false,
-    "resume_requires_owner_instruction": true,
-    "do_not_auto_restore": true,
+    "is_enabled": true,
+    "resume_requires_owner_instruction": false,
+    "do_not_auto_restore": false,
     "previous_run": "agent-work/results/20261212T210456Z-dispatch.json",
     "stand": {
       "pr": 552,
@@ -2405,7 +2405,10 @@
       "checked_at": "2026-12-12T21:32:42Z",
       "pause_condition_met": true,
       "pause_performed": true
-    }
+    },
+    "resumed_observed_at": "2026-12-12T23:06:09Z",
+    "resumed_by": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
+    "resume_basis": "agent-work/results/20261212T214403Z-programmer-HX-BL-087-public.json"
   },
   "schedule_actual": "active",
   "owner_resume": {
@@ -25240,7 +25243,26 @@
       "browser"
     ]
   },
-  "team_active_stage": null,
+  "team_active_stage": {
+    "schema_version": 1,
+    "task_id": "HX-BL-093",
+    "role": "programmer",
+    "stage": "separate_place_and_hex_notes_on_move",
+    "run_id": "20261212T230609Z-programmer-HX-BL-093",
+    "claim_ref": "agent-work/claims/20261212T230609Z-programmer-HX-BL-093.json",
+    "branch": "feature/hx-bl-093-place-cards",
+    "head_sha": "6e1a841f9546f86e2d3d8fe23907d3fcadd53520",
+    "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+    "launch_started_at": "2026-12-12T23:04:57Z",
+    "acquired_at": "2026-12-12T23:06:09Z",
+    "heartbeat_at": "2026-12-12T23:06:09Z",
+    "generation": 4024,
+    "status": "active",
+    "execution_running": true,
+    "programmer_slot": true,
+    "start_remaining_ms": 3528000,
+    "input_ref": "agent-work/handoffs/20261212T220755Z-programmer-HX-BL-093-programmer.json"
+  },
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4023,
+  "revision": 4024,
   "state": "active",
   "owners": [
     {
@@ -19,6 +19,26 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "stage": "separate_place_and_hex_notes_on_move",
+      "run_id": "20261212T230609Z-programmer-HX-BL-093",
+      "claim_ref": "agent-work/claims/20261212T230609Z-programmer-HX-BL-093.json",
+      "branch": "feature/hx-bl-093-place-cards",
+      "head_sha": "6e1a841f9546f86e2d3d8fe23907d3fcadd53520",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "launch_started_at": "2026-12-12T23:04:57Z",
+      "acquired_at": "2026-12-12T23:06:09Z",
+      "heartbeat_at": "2026-12-12T23:06:09Z",
+      "generation": 4024,
+      "status": "active",
+      "execution_running": true,
+      "programmer_slot": true,
+      "start_remaining_ms": 3528000,
+      "input_ref": "agent-work/handoffs/20261212T220755Z-programmer-HX-BL-093-programmer.json"
     }
   ],
   "history": [
@@ -7279,7 +7299,12 @@
     "inventory_counts_are_historical": true
   },
   "updated_at": "2026-12-12T22:09:44Z",
-  "programmer_slot": null,
+  "programmer_slot": {
+    "task_id": "HX-BL-093",
+    "run_id": "20261212T230609Z-programmer-HX-BL-093",
+    "claim_ref": "agent-work/claims/20261212T230609Z-programmer-HX-BL-093.json",
+    "generation": 4024
+  },
   "active_owners": [
     "2026-12-04-203102-islands"
   ],
