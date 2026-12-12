@@ -105,6 +105,7 @@ import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import type {InventoryRow} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
 import {VttRouteJournal, type RouteTurn} from './VttRouteJournal';
 import {emptyReferenceLibrary, exportReferenceTables, readReferenceTablesFile,
@@ -12790,7 +12791,8 @@ export function App() {
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     routeKnownThrough?: number; routeLineageId?: string;
-    heroAssignments?: HeroAssignments; heroAccessRevision?: number; visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
+    heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[];
+    visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
   const activeVttKey = useRef<string>();
@@ -16372,6 +16374,9 @@ export function App() {
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
         accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
+        inventory={staticVtt ? {rows:vttView.inventory ?? [], revision:vttView.revision,
+          links:(vttView.referenceLibrary?.cards ?? []).filter(card => card.type === 'item')} : undefined}
+        inventoryAction={({kind, ...action}) => sendVttAction(kind, action)}
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>

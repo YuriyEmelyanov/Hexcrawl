@@ -1,3 +1,5 @@
+import {createInventoryPanel} from './inventory-ui.mjs';
+
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
   request: requestRoom, selfRegistration = false, roomIdentity
@@ -34,12 +36,25 @@ export function setupHeroAccess(path, headers, fragment, {
   let player;
   let players = [];
   let assignments = {};
+  let inventoryRows = [];
+  let inventoryRecipients = [];
   let currentCard;
   let newCardId;
   let busy = false;
   let generation = 0;
   let revision = -1;
   const notify = message => {status.textContent = message; status.hidden = !message;};
+  const inventoryHost = document.createElement('div');
+  form.after(inventoryHost);
+  const inventory = createInventoryPanel(inventoryHost, action =>
+    submitAction(action, applyProjection, '', ''));
+
+  function renderInventory() {
+    inventory.update({enabled:selfRegistration && authorized, disabled:busy,
+      language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
+      hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
+      recipients:inventoryRecipients, rows:inventoryRows});
+  }
 
   function readCache(key = cacheKey) {
     try {return localStorage.getItem(key);} catch {return null;}
@@ -152,6 +167,7 @@ export function setupHeroAccess(path, headers, fragment, {
     cancelButton.hidden = !newCardId;
     cancelButton.disabled = busy;
     renderSharing();
+    renderInventory();
   }
 
   async function request(access, action) {
@@ -182,6 +198,8 @@ export function setupHeroAccess(path, headers, fragment, {
       player = undefined;
       players = [];
       assignments = {};
+      inventoryRows = [];
+      inventoryRecipients = [];
       currentCard = undefined;
       newCardId = undefined;
       renderCards();
@@ -208,7 +226,10 @@ export function setupHeroAccess(path, headers, fragment, {
     player = data.player;
     players = nextPlayers;
     assignments = nextAssignments;
+    inventoryRows = data.inventory ?? [];
+    inventoryRecipients = data.inventoryRecipients ?? [];
     if (changed) renderCards();
+    else renderInventory();
   }
 
   async function connect(access, replaceInvalid = false) {
@@ -373,21 +394,47 @@ export function setupHeroAccess(path, headers, fragment, {
     if (!authorized || !token || busy) return;
     const access = token;
     const attempt = ++generation;
+    const inventoryAction = action.kind.startsWith('inventory-');
     busy = true;
     renderCards();
     try {
-      const data = await request(access, action);
-      if (attempt !== generation) return;
-      if (data?.authorized) apply(data);
+      const data = await request(access, action).catch(error => {
+        if (!inventoryAction) throw error;
+        if (attempt !== generation || access !== token) return;
+        // The host may have committed the action before its response was lost.
+        // Replay the original command, including its ID and revision.
+        return request(access, action);
+      });
+      if (attempt !== generation || access !== token) return;
+      if (data?.authorized) {
+        apply(data);
+        return true;
+      }
       else if (data) applyProjection(data);
       else {
         notify(conflict);
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
+        if (inventoryAction && fresh.authorized && fresh.revision > action.revision &&
+            JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows) &&
+            JSON.stringify(fresh.inventoryRecipients) === JSON.stringify(inventoryRecipients)) {
+          // Other room actions can advance the revision without changing this inventory form.
+          const retried = await request(access, {...action, revision:fresh.revision});
+          if (attempt !== generation || access !== token) return;
+          if (retried?.authorized) {
+            apply(retried);
+            return true;
+          }
+          applyProjection(retried ?? fresh);
+          return;
+        }
         // The host may have saved the action before the first response was lost.
         const created = action.kind === 'create-player-hero' && fresh.cards.some(card => card.id === action.id);
         const granted = action.kind === 'grant-hero-control' && fresh.assignments?.[action.id]?.includes(action.playerId);
-        if (fresh.authorized && (created || granted)) apply(fresh);
+        if (fresh.authorized && (created || granted)) {
+          apply(fresh);
+          return true;
+        }
         else applyProjection(fresh);
       }
     } catch {

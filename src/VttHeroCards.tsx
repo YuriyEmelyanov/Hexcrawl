@@ -1,4 +1,5 @@
-import {useRef, useState, type ChangeEvent, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
+import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
@@ -20,16 +21,39 @@ type ManagementProps = {
   action: (kind: HeroAccessManagement['kind'], options: Omit<HeroAccessManagement, 'kind'>) => Promise<boolean | undefined>;
 };
 
-export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision, sharedControl}:
-  Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & {action: SharedProps['action'] & ManagementProps['action']}) {
+type InventoryProps = {
+  inventory?: Pick<InventoryModel, 'rows' | 'revision' | 'links'>;
+  inventoryAction: (action: InventoryAction) => Promise<boolean | undefined>;
+};
+
+export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
+  sharedControl, inventory, inventoryAction}:
+  Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
+  {action: SharedProps['action'] & ManagementProps['action']}) {
   const ru = language === 'ru';
   const [draft, setDraft] = useState<{id: string; revision?: number; name: string; description: string}>();
+  const [inventoryHero, selectInventoryHero] = useState<string>();
   const [failed, setFailed] = useState(false);
+  const inventoryHost = useRef<HTMLDivElement>(null);
+  const inventoryPanel = useRef<ReturnType<typeof createInventoryPanel>>();
+  const submitInventory = useRef(inventoryAction);
+  submitInventory.current = inventoryAction;
+  useEffect(() => {
+    if (!inventoryHost.current) return;
+    inventoryPanel.current ??= createInventoryPanel(inventoryHost.current, change => submitInventory.current(change));
+    inventoryPanel.current.update({
+      enabled: Boolean(inventory), disabled, language, revision:inventory?.revision ?? 0,
+      hero:cards.find(card => card.id === inventoryHero),
+      recipients:cards.map(({id, name}) => ({id, name})),
+      rows:inventory?.rows ?? [], links:inventory?.links
+    });
+  }, [cards, disabled, inventory, inventoryHero, language]);
   return <details className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
     <summary>{ru ? 'Герои' : 'Heroes'}</summary>
     <div className="controls">
       {cards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
-        aria-pressed={draft?.id === card.id} onClick={() => {setDraft(card); setFailed(false);}}>{card.name}</button>)}
+        aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
+        onClick={() => {selectInventoryHero(card.id); setDraft(card); setFailed(false);}}>{card.name}</button>)}
       <button type="button" disabled={disabled} onClick={() => {
         setDraft({id:crypto.randomUUID(), name:'', description:''});
         setFailed(false);
@@ -42,7 +66,10 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       const saved = await action(draft.revision === undefined ? 'create-hero' : 'edit-hero',
         {id:draft.id, card, cardRevision:draft.revision});
       setFailed(!saved);
-      if (saved) setDraft(undefined);
+      if (saved) {
+        selectInventoryHero(draft.id);
+        setDraft(undefined);
+      }
     }}>
       <label>{ru ? 'Имя' : 'Name'}
         <input required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
@@ -60,6 +87,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       {failed && <small role="alert">{ru ? 'Не удалось сохранить героя. Сверьте карточку и подключение.'
         : 'Unable to save the hero. Check the card and connection.'}</small>}
     </form>}
+    <div ref={inventoryHost}/>
     <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
       players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
       action={(kind, options) => action(kind, {...options, accessRevision})}/>

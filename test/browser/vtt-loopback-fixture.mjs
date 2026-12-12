@@ -6,6 +6,7 @@ export function createVttLoopbackFixture() {
   const pendingRelayWaits = new WeakMap();
   const channelPairs = new Map();
   const published = [];
+  let responseToDrop;
 
   function attachRelay(socket) {
     const client = {socket, filter: null, subscription: null};
@@ -46,9 +47,27 @@ export function createVttLoopbackFixture() {
         if (pair.sockets.size === 2) for (const participant of pair.sockets) participant.send(JSON.stringify(['open']));
       }
       if (type === 'data' && pair) {
+        if (responseToDrop && discardResponseFrame(pair.id, data)) return;
         for (const other of pair.sockets) if (other !== socket) other.send(message);
       }
     });
+  }
+
+  function discardResponseFrame(pairId, data) {
+    // The test room is small enough that each request/response frame fits one packet.
+    if (!data.startsWith('.')) return false;
+    const [type, id, fields] = JSON.parse(data.slice(1));
+    const drop = responseToDrop;
+    if (!drop.request && type === 'request' && drop.matches(fields)) drop.request = {pairId, id};
+    if (drop.request?.pairId !== pairId || drop.request.id !== id) return false;
+    if (type === 'response') drop.status = fields;
+    if (type === 'end') responseToDrop = undefined;
+    return ['response', 'data', 'end'].includes(type);
+  }
+
+  function dropNextResponse(matches) {
+    responseToDrop = {matches};
+    return responseToDrop;
   }
 
   async function attach(context, {simulateRtc = true} = {}) {
@@ -163,5 +182,5 @@ export function createVttLoopbackFixture() {
     });
   }
 
-  return {attach, published, waitForRelay};
+  return {attach, published, waitForRelay, dropNextResponse};
 }

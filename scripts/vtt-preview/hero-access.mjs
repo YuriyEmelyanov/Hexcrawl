@@ -1,4 +1,5 @@
 import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
+import {inventoryRows} from './inventory.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const maxPlayers = 100;
@@ -61,7 +62,25 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   if (!player || !sharedControl) return view;
   return {...view, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
+    inventory:inventoryRows(room.inventory, cards, room.referenceLibrary),
+    inventoryRecipients:inventoryRecipients(room, player.id),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
+}
+
+export function inventoryRecipients(room, playerId) {
+  const {heroAccess} = room;
+  const players = new Map((heroAccess?.players ?? []).filter(player => player.digest !== null)
+    .map(player => [player.id, player.name]));
+  const counts = new Map();
+  return (room.heroCards ?? []).flatMap(({id, name}) => {
+    const controllers = heroControllers(heroAccess?.assignments[id]).filter(key => players.has(key));
+    const controller = controllers[0];
+    if (!controller) return [];
+    const slot = (counts.get(controller) ?? 0) + 1;
+    counts.set(controller, slot);
+    const alias = players.get(controller) + ' · ' + slot;
+    return controllers.includes(playerId) ? [{id,name,alias}] : [{id,name:alias}];
+  });
 }
 
 export function controlsHero(access = emptyAccess, cardId, playerId) {
