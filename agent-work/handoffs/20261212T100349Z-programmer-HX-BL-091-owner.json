@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "from": "programmer",
+  "to": "owner",
+  "next_role": "owner",
+  "status": "private_stand_deployed_awaiting_owner",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+  "result_ref": "agent-work/results/20261212T100349Z-programmer-HX-BL-091.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T100349Z-programmer-HX-BL-091/private-stand.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261212T092602Z-reviewer-HX-BL-091-programmer.json",
+  "release_authorized": false,
+  "next_step": "Владелец проверяет принятую сборку на приватном стенде версии 63 по сценарию из передачи. Для слияния в main и публичного выпуска требуется отдельно зафиксированное разрешение владельца на этот SHA.",
+  "pr": {
+    "number": 550,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+    "draft": true
+  },
+  "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
+  "merge_sha": "24362db65ac6dfe15a31db5349da83fb90b097cb",
+  "independent_accepted": true,
+  "check": {
+    "id": 48956057582,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "verified_at": "2026-12-12T09:23:45Z"
+  },
+  "stand_ready": true,
+  "private_stand": {
+    "version": 63,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_145780f7bdb88191ae48c967d9b2ec81",
+    "deployment_id": "appgdep_6b1d1cc90314819193f18919e9d5268b",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "site_source_sha": "bbed1b002f635b852e66146885387658912cdd77",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-12T10:07:40Z",
+    "artifact_hash": "sha256:598dc4343e1d4043acb8d13c9414151d4933c9e7c7ca47543b9f3e1d95b2ff06",
+    "pr": 550,
+    "task_ids": [
+      "HX-BL-091"
+    ],
+    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "merge_sha": "24362db65ac6dfe15a31db5349da83fb90b097cb",
+    "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
+    "deployment_verified": true,
+    "independently_accepted": true,
+    "owner_acceptance_pending": true,
+    "status": "awaiting_owner_private_acceptance",
+    "private_stand_ref": "agent-work/evidence/HX-BL-091/20261212T100349Z-programmer-HX-BL-091/private-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/verification.json",
+    "owner_handoff_ref": "agent-work/handoffs/20261212T100349Z-programmer-HX-BL-091-owner.json",
+    "access": "owner_private",
+    "release_authorized": false
+  },
+  "independent_review_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/verification.json",
+  "owner_acceptance_pending": true,
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
+  "test_fixture": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/4dcc978844953510dc1877d2a7c61c180f858d4e/test/fixtures/classic-six-regions-seed42.json",
+  "owner_scenario": [
+    "Открой приватный стенд версии 63 и загрузи тестовую карту Classic. Открой новую VTT-комнату на гексе 0,1.",
+    "Подтверди переход из 0,1 в 0,0 через мост. Проверь конечную позицию отряда и единственную запись хода с переправой. При желании заверши вылазку и проверь запись в архиве.",
+    "Скачай приватный JSON мастера и импортируй его на том же стенде в отдельном профиле браузера. Проверь восстановленную позицию, тот же ход и новую ссылку комнаты.",
+    "Для регрессии старого JSON смотри доказательство независимой проверки. При потере тестовой комнаты исходный JSON без слоя маршрута вместе с более свежим совместимым кэшем восстановил положение 0,0 и тот же ID перехода."
+  ]
+}
