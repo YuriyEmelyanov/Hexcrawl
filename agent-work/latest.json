@@ -24749,23 +24749,23 @@
   "team_last_stage": {
     "schema_version": 1,
     "task_id": "HX-BL-091",
-    "role": "programmer",
-    "stage": "repair_legacy_route_cache_recovery",
-    "run_id": "20261212T090507Z-programmer-HX-BL-091",
-    "claim_ref": "agent-work/claims/20261212T090507Z-programmer-HX-BL-091.json",
+    "role": "reviewer",
+    "stage": "independent_legacy_route_recovery_and_f1_acceptance",
+    "run_id": "20261212T092602Z-reviewer-HX-BL-091",
+    "claim_ref": "agent-work/claims/20261212T092602Z-reviewer-HX-BL-091.json",
     "launch_started_at": "2026-12-12T09:02:25Z",
-    "acquired_at": "2026-12-12T09:05:07Z",
-    "start_remaining_ms": 3438000,
-    "completed_at": "2026-12-12T09:24:37Z",
-    "status": "draft_ci_passed",
+    "acquired_at": "2026-12-12T09:26:02Z",
+    "start_remaining_ms": 2183000,
+    "completed_at": "2026-12-12T09:45:42Z",
+    "status": "independent_accepted",
     "branch": "feature/hx-bl-091-confirmed-route",
     "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
     "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
-    "summary": "Исправлено восстановление подтверждённого маршрута при импорте старого JSON той же комнаты. Новый SHA существующего PR #550 прошёл GitHub Check. Сквозная регрессия в Classic и Crows восстановила точную позицию, исходный ID хода и новый ключ комнаты.",
-    "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/legacy-route-recovery.json",
-    "handoff_ref": "agent-work/handoffs/20261212T090507Z-programmer-HX-BL-091-reviewer.json",
-    "next_role": "reviewer",
-    "next_step": "Независимо проверить HX091-R3-01 и оставшиеся критерии F1.0 на точном SHA 4dcc978844953510dc1877d2a7c61c180f858d4e. Сверить Check и базу main, сценарий старого файла с более свежим кэшем в Classic и Crows и изоляцию карты и ветви.",
+    "summary": "Независимо принята точная сборка PR #550 по F1.0. HX091-R3-01 закрыт в Classic и Crows. Пакет готов к отдельному этапу выкладки на приватный стенд.",
+    "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/verification.json",
+    "handoff_ref": "agent-work/handoffs/20261212T092602Z-reviewer-HX-BL-091-programmer.json",
+    "next_role": "programmer",
+    "next_step": "Сверить актуальный main и голову PR #550 с принятыми SHA. При совпадении выложить проверенный пакет на свободный общий приватный стенд, записать номер версии и передать владельцу сценарий восстановления маршрута. Если база или head изменились, обновить пакет и получить новую проверку точной сборки.",
     "published": false,
     "release_authorized": false,
     "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
@@ -24783,33 +24783,70 @@
       "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
       "verified_at": "2026-12-12T09:23:45Z"
     },
-    "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
-    "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
-    "corrected_findings": [
+    "independent_accepted": true,
+    "reviewer": "review_550_r4",
+    "stand_ready": false,
+    "ready_for_private_stand": true,
+    "resolved_findings": [
       "HX091-R3-01"
     ],
-    "independent_accepted": false,
-    "stand_ready": false,
-    "walkthrough": {
-      "before": {
-        "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/before.png",
-        "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
-        "viewport": "1100×800"
-      },
-      "after": {
-        "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/recovered.png",
-        "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
-        "viewport": "1100×800"
-      },
-      "steps": [
-        "Open the published baseline at the same origin. Import the fixture, start a room at 0,1 and export the private master JSON before upgrading.",
-        "Upgrade the app at that origin. In the same room, confirm movement 0,1 → 0,0 and wait for the newer confirmed backup.",
-        "Remove only the isolated test room header and snapshot while retaining the browser recovery backup. Reload and import the unmodified old JSON.",
-        "Verify recovery at 0,0 under a new room invitation, a single original confirmed move ID and a complete route journal. Select the cache-only path as a control."
+    "findings": [],
+    "score_assessment": {
+      "model_version": "1.3-rc8",
+      "level": "L2",
+      "status": "insufficient_evidence_for_numeric_grade_pending_confirmed_release",
+      "applied_delta": 0,
+      "source_ref": "agent-work/score/current-score.json",
+      "sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "criteria": [
+        {
+          "criterion_id": "S04-C03",
+          "coverage": "UI route journal, archive, guest rights and chat projection evidence",
+          "before": {
+            "grade": null,
+            "points": null
+          },
+          "after": {
+            "grade": null,
+            "points": null
+          },
+          "delta": null,
+          "evidence": [
+            "edit-visibility-ui-final.log",
+            "visibility-ui-clock.log",
+            "visibility-ui-remaining.log",
+            "handover-expiry.log"
+          ],
+          "limitation": "No numeric assessment of all visual layers, fog, display modes and guest export across the complete corpus."
+        },
+        {
+          "criterion_id": "S04-C04",
+          "coverage": "Confirmed private route archive round-trip, recovery source validation and published legacy fallback",
+          "before": {
+            "grade": null,
+            "points": null
+          },
+          "after": {
+            "grade": null,
+            "points": null
+          },
+          "delta": null,
+          "evidence": [
+            "strict-legacy-controls-final.log",
+            "browser-07.log",
+            "model.log"
+          ],
+          "limitation": "No numeric assessment of all formats, roles, and the complete approved round-trip corpus."
+        }
       ]
     },
-    "result_ref": "agent-work/results/20261212T090507Z-programmer-HX-BL-091.json",
-    "released_at": "2026-12-12T09:24:54Z"
+    "acceptance_summary_ref": "agent-work/evidence/HX-BL-091/20261212T092602Z-reviewer-HX-BL-091/acceptance.md",
+    "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "visual_demonstration_shown_in_chat": true,
+    "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+    "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
+    "result_ref": "agent-work/results/20261212T092602Z-reviewer-HX-BL-091.json",
+    "released_at": "2026-12-12T09:46:10Z"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25188,27 +25225,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-091",
-    "role": "reviewer",
-    "stage": "independent_legacy_route_recovery_and_f1_acceptance",
-    "run_id": "20261212T092602Z-reviewer-HX-BL-091",
-    "claim_ref": "agent-work/claims/20261212T092602Z-reviewer-HX-BL-091.json",
-    "branch": "feature/hx-bl-091-confirmed-route",
-    "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
-    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
-    "launch_started_at": "2026-12-12T09:02:25Z",
-    "acquired_at": "2026-12-12T09:26:02Z",
-    "heartbeat_at": "2026-12-12T09:26:02Z",
-    "generation": 3991,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "start_remaining_ms": 2183000,
-    "input_ref": "agent-work/handoffs/20261212T090507Z-programmer-HX-BL-091-reviewer.json",
-    "backlog_status": "спецификация"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
