@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4009,
+  "revision": 4010,
   "state": "active",
   "owners": [
     {
@@ -19,38 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-087",
-      "role": "programmer",
-      "stage": "continue_campaign_inventory_on_current_main",
-      "run_id": "20261212T200315Z-programmer-HX-BL-087",
-      "claim_ref": "agent-work/claims/20261212T200315Z-programmer-HX-BL-087.json",
-      "branch": "feature/hx-bl-087-campaign-inventory",
-      "head_sha": "d8342e9be2d6b5c71c364bee8257a7a9de351432",
-      "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-      "launch_started_at": "2026-12-12T19:59:42Z",
-      "acquired_at": "2026-12-12T20:03:15Z",
-      "heartbeat_at": "2026-12-12T20:15:41Z",
-      "generation": 4008,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "start_remaining_ms": 3387000,
-      "input_ref": "agent-work/handoffs/20261212T082441Z-programmer-HX-BL-087-programmer.json",
-      "backlog_status": "спецификация",
-      "checkpoint": {
-        "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
-        "tree_sha": "fae802227d90bef0694bb1db570b801eb81e6212",
-        "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-        "pr_number": 552,
-        "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/552",
-        "check_run_id": 49021058965,
-        "check_status": "in_progress",
-        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49021058965",
-        "merge_sha": "75821208cbc9565a302385a395ddae6f71a80320"
-      }
     }
   ],
   "history": [
@@ -7097,6 +7065,36 @@
       "backlog_status": "опубликована",
       "result_ref": "agent-work/results/20261212T200140Z-reviewer-HX-BL-091.json",
       "released_at": "2026-12-12T20:02:33Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-087",
+      "role": "programmer",
+      "stage": "continue_campaign_inventory_on_current_main",
+      "run_id": "20261212T200315Z-programmer-HX-BL-087",
+      "claim_ref": "agent-work/claims/20261212T200315Z-programmer-HX-BL-087.json",
+      "branch": "feature/hx-bl-087-campaign-inventory",
+      "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+      "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+      "launch_started_at": "2026-12-12T19:59:42Z",
+      "acquired_at": "2026-12-12T20:03:15Z",
+      "heartbeat_at": "2026-12-12T20:03:15Z",
+      "generation": 4008,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 3387000,
+      "input_ref": "agent-work/handoffs/20261212T082441Z-programmer-HX-BL-087-programmer.json",
+      "backlog_status": "спецификация",
+      "tree_sha": "fae802227d90bef0694bb1db570b801eb81e6212",
+      "pr_number": 552,
+      "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/552",
+      "check_run_id": 49021058965,
+      "check_status": "success",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49021058965",
+      "merge_sha": "75821208cbc9565a302385a395ddae6f71a80320",
+      "result_ref": "agent-work/results/20261212T200315Z-programmer-HX-BL-087.json",
+      "released_at": "2026-12-12T20:31:20Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -7119,12 +7117,7 @@
     "inventory_counts_are_historical": true
   },
   "updated_at": "2026-12-12T19:28:49Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-087",
-    "run_id": "20261212T200315Z-programmer-HX-BL-087",
-    "claim_ref": "agent-work/claims/20261212T200315Z-programmer-HX-BL-087.json",
-    "generation": 4008
-  },
+  "programmer_slot": null,
   "active_owners": [
     "2026-12-04-203102-islands"
   ],

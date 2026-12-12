@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-087",
+  "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.acceptance.json",
+  "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+  "tree_sha": "fae802227d90bef0694bb1db570b801eb81e6212",
+  "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+  "pr_number": 552,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/552",
+  "check_run_id": 49021058965,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49021058965",
+  "merge_sha": "75821208cbc9565a302385a395ddae6f71a80320",
+  "git_refs": [
+    "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85\trefs/heads/feature/hx-bl-087-campaign-inventory",
+    "b9609ce5a5305b2fd50fe14f2e3304e1c2530015\trefs/heads/main",
+    "75821208cbc9565a302385a395ddae6f71a80320\trefs/pull/552/merge"
+  ],
+  "same_tree_as_local": true,
+  "ci": {
+    "at": "2026-12-12T20:30:55Z",
+    "workflow": {
+      "id": 49021058965,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 820,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49021058965/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49021058965/logs",
+      "workflow_id": 363737317
+    },
+    "jobs": [
+      {
+        "id": 150782547384,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser:rng",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150782547693,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check Classic core dependencies",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run check",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150782547698,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Capture HX-BL-062 Classic and Knave discovery",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Compare river 1 and road 1 on the same map",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run npm run test:browser",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify static VTT with two players",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150782548535,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "local": {
+    "tsc": "passed",
+    "focused_tests": {
+      "passed": 24,
+      "failed": 0,
+      "suites": [
+        "vttStaticRoomService",
+        "vttRouteRecovery",
+        "vttMasterBackup"
+      ]
+    },
+    "browser": {
+      "result": "passed",
+      "scenario": "Выдача мастером, передача между двумя игроками, общий запас, приватная карточка, восстановление из JSON в чистом профиле, 980 и 390 px",
+      "driver": "Chromium, local Vite with deterministic loopback fixture"
+    },
+    "index_sha256": "77d728638e4df95a4033aeb1b3373e13e0b25d45ebcbc9c6d7befc6136c0d6bb",
+    "editor_asset": "editor-CKjzuw3G.js",
+    "editor_sha256": "bff4e07e08f50ea63c4c43c04948ba69dd491f87afe7aaae73849b0999c87748"
+  },
+  "notes": [
+    "До независимой приёмки допустим только черновой PR с Check.",
+    "Покрытие сценариев STOCK-AC01–AC06 определяет независимый приёмщик."
+  ],
+  "screenshots": [
+    "agent-work/evidence/HX-BL-087/20261212T200315Z-programmer-HX-BL-087/inventory-master-980.png",
+    "agent-work/evidence/HX-BL-087/20261212T200315Z-programmer-HX-BL-087/inventory-player-390.png"
+  ]
+}
