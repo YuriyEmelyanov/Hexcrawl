@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "status": "overlap_no_stage",
+  "launch_started_at": "2026-12-12T09:34:19Z",
+  "launch_start_source": "first recorded UTC clock observation",
+  "completed_at": "2026-12-12T09:34:50Z",
+  "dispatch_branch": "agent-operations",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "previous_launch_ref": "agent-work/results/20261212T083540Z-dispatch.json",
+  "product_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "stages": [],
+  "claims_released": true,
+  "next": {
+    "task_id": "HX-BL-091",
+    "role": "reviewer",
+    "status": "active_prior_launch",
+    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "handoff_ref": "agent-work/handoffs/20261212T090507Z-programmer-HX-BL-091-reviewer.json",
+    "pr_number": 550,
+    "check": {
+      "id": 48956057582,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "verified_at": "2026-12-12T09:23:45Z"
+    },
+    "blocking_claim": {
+      "run_id": "20261212T092602Z-reviewer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261212T092602Z-reviewer-HX-BL-091.json"
+    },
+    "next_step": "Дождаться заключения независимой приёмки текущего SHA. При полной приёмке передать программисту для приватного стенда, при открытом критерии сохранить свидетельство и один воспроизводимый шаг продолжения."
+  },
+  "stop_reason": "Приоритетный HX-BL-091 уже занят независимой приёмкой в предыдущем запуске. Новый запуск не дублирует приёмку и не использует тот же продуктовый ресурс.",
+  "time_gate": null,
+  "reserve_candidates": [],
+  "current_private_stand": {
+    "pr": 549,
+    "task_ids": [
+      "HX-BL-086",
+      "HX-BL-122"
+    ],
+    "version": 62,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_16799875eeb88191ab2f718d5562c627",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "site_source_sha": "7c4d004181246294cbde209a810986f658a14cc4",
+    "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "accepted_and_released",
+    "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
+    "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+    "deployment_verified": true,
+    "owner_acceptance_pending": false,
+    "observed_at": "2026-12-12T09:34:50Z",
+    "observed_current_version": 62,
+    "deployment_status": "succeeded",
+    "main_matches_public_release": true,
+    "pause_condition_met": false
+  },
+  "open_pull_requests": [
+    {
+      "number": 550,
+      "title": "HX-BL-091 · Учёт подтверждённого маршрута",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550"
+    }
+  ],
+  "draft_pull_requests_this_run": [],
+  "updated_draft_pull_requests": [
+    {
+      "number": 550,
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "draft": true,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+      "check": {
+        "id": 48956057582,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+        "verified_at": "2026-12-12T09:23:45Z"
+      }
+    }
+  ],
+  "publications_this_run": [],
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-12T09:34:41Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "end": {
+      "checked_at": "2026-12-12T09:34:50Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "pause_performed": false,
+    "pause_reason": null,
+    "pause_error": null,
+    "recovery_performed": false,
+    "owner_resume_ref": null
+  }
+}
