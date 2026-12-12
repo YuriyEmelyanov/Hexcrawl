@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-111",
+  "run_id": "20261212T030407Z-business_analyst-HX-BL-111",
+  "status": "reserve_draft_revised",
+  "published_main_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "fixture": "Classic seed 42 audit map, from 3,-1 to 2,-1 for editor selection, no confirmed movement",
+  "method": "Local static main, Chromium 158, simulated network transport, real UI and downloaded guest JSON.",
+  "results": {
+    "editorChanged": 1,
+    "master": {
+      "initial": {
+        "count": "Selected: 0",
+        "action": false
+      },
+      "selected": {
+        "count": "Selected: 1",
+        "action": true,
+        "stillAtStart": true
+      },
+      "cleared": {
+        "count": "Selected: 0",
+        "action": false
+      },
+      "exited": {
+        "countVisible": false,
+        "action": false,
+        "stillAtStart": true
+      }
+    },
+    "guest": {
+      "openedOnTouch": true,
+      "title": "Obelisk",
+      "party": "3,-1",
+      "hasMasterControls": false,
+      "noteExposed": false,
+      "noteInArchive": false
+    }
+  },
+  "scope_limits": "Exact test covers a single initial guest projection and the proposed command set. Revocation and road selection were specified as next tests.",
+  "product_code_edited": false
+}
