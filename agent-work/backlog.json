@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T04:23:32Z",
+  "updated_at": "2026-12-13T04:25:42Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9702,7 +9702,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-13T04:23:32Z",
+      "updated_at": "2026-12-13T04:25:42Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-158",
@@ -9712,8 +9712,8 @@
       "release_order": 1,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Сверить актуальный main и свободный общий приватный стенд. Выложить точную независимо принятую сборку PR #554 и передать её владельцу.",
+      "next_role": "owner",
+      "next_step": "Принять на приватном стенде версию 67 PR #554. Публичный выпуск и слияние в main требуют отдельного разрешения на этот SHA.",
       "requirements": [
         "HX-BL-123 · Изменение ширины панели на ПК",
         "HX-BL-124 · Изменение высоты панели на телефоне",
@@ -9831,19 +9831,20 @@
       ],
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
-      "execution_state": "independently_accepted_exact_pr554",
+      "execution_state": "awaiting_owner_private_acceptance",
       "execution_gate": {
-        "status": "ready",
-        "kind": "private_stand"
+        "status": "waiting",
+        "kind": "owner_private_acceptance",
+        "ref": "agent-work/handoffs/20261213T042408Z-programmer-HX-BL-158-owner.json"
       },
       "spec_version": "F1.0",
       "spec_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.md",
       "acceptance_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-158/20261213T020421Z-business_analyst-HX-BL-158/specification-evidence.md",
-      "next_handoff_ref": "agent-work/handoffs/20261213T041843Z-reviewer-HX-BL-158-programmer.json",
-      "latest_result_ref": "agent-work/results/20261213T041843Z-reviewer-HX-BL-158.json",
-      "last_result_ref": "agent-work/results/20261213T041843Z-reviewer-HX-BL-158.json",
+      "next_handoff_ref": "agent-work/handoffs/20261213T042408Z-programmer-HX-BL-158-owner.json",
+      "latest_result_ref": "agent-work/results/20261213T042408Z-programmer-HX-BL-158.json",
+      "last_result_ref": "agent-work/results/20261213T042408Z-programmer-HX-BL-158.json",
       "review_status": "accepted",
       "candidate_branch": "feature/hx-bl-158-adjustable-panels",
       "head_sha": "b6d868db2e3dbe0ae04d1aa426a9eb845ce0872e",
@@ -9857,7 +9858,10 @@
       "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49064484086",
       "check_browser_job_id": 150923469494,
-      "private_stand_status": "ready"
+      "private_stand_status": "awaiting_owner_private_acceptance",
+      "stand_version": 67,
+      "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "stand_evidence_ref": "agent-work/evidence/HX-BL-158/20261213T042408Z-programmer-HX-BL-158/private-stand.json"
     },
     {
       "source": {
