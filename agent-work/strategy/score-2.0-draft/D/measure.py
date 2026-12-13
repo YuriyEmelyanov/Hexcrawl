@@ -1,74 +1,123 @@
+"""Recalculate the implementation review against the pinned researcher cohort."""
 from pathlib import Path
-import json,sys
 from decimal import Decimal as D
+from fractions import Fraction as F
+import sys,json,re,hashlib
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
 from score import score,CAP
-def read(path):
-    return json.loads((root/path).read_text())
 release='7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75'
-raw=read('browser.json')
-env=read('environment.json')
-tap=(root/'target.tap').read_text()
-assert '# pass 17\n' in tap and '# fail 0\n' in tap
-assert raw['crows'] and raw['center']=={'q':3,'r':-2}
-owner,home=raw['home'][0]
-buildings=home['buildings']
-types={b['type'] for b in buildings}
-assert raw['standalone']['poi:1:4,-2']==dict(type='beacon',level=1)
-checks={}
-def case(name,ok,source):
-    assert name not in checks
-    checks[name]=(int(ok),source)
-case('1/1a',len(raw['home'])==1 and owner=='poi:1:3,-2' and raw['kind']=='village' and home['home']
-     and home['prosperity']==0 and len(types)==len(buildings)==6
-     and {'smithy','crypt','shop','inn','temple'}<=types and 'crowsGuild' in types
-     and all(b['level']==1 for b in buildings),'browser.json#home')
-case('1/1b',raw['regions']>=2 and raw['later']==raw['home'],'browser.json#later')
-case('1/2a',raw['grid']==6,'browser.json#grid')
-case('1/2b',env==[['open_plains',1,False,['plains']],['snow_mountains',3,False,['cold','highlands']],
-     ['semi_desert',1,False,['desert']],['swamp_forest',1,False,['forest','swamp']],
-     ['hilly_woodland',2,True,['coast','forest','highlands']]],'environment.json')
-for k,n,prefix in [('1/3a',5,'Crows generates distinct'),('1/3b',6,'Crows building replacement'),('1/4b',4,'Crows village beacon')]:
-    assert f'ok {n} - {prefix}' in tap
-    case(k,True,'target.tap#'+str(n))
-case('1/4a',raw['range']=={'4,-2':'clear','3,-2':'clear','2,-2':'present'},'browser.json#range')
-if 'Создать героя' in raw['options'] and raw['fields']==['assigned-hero-name','assigned-hero-description'] and not any('генерир' in s.lower() for s in raw['options']):
-    case('3/1a',False,'browser.json#options,fields,form')
-rows=[]
-for i in range(1,21):
-    for j in range(1,6):
-        k=f'D{i:02}.{j}'
-        for suffix in ([str(n)+v for n in range(1,6) for v in 'ab'] if i==1 else ['open']):
-            value,evidence=checks.get(str(j)+'/'+suffix,(None,''))
-            rows.append(dict(id=k,fact=k+'/'+suffix,weight=.1 if i==1 else 1,value=value,evidence=evidence))
-assert len(rows)==145 and len(checks)==sum(r['value'] is not None for r in rows)
+def read(p):return (root/p).read_text()
+def load(p):return json.loads(read(p))
+ref='../../../research/top20-l1/'
+games=sorted(load(ref+'index.json')['games'],key=lambda x:x['create_rank'])
+assert [g['create_rank'] for g in games]==list(range(1,21))
+cards=load('hero20.json');catalog=load('catalog.json')
+marks=dict(s.split('\t') for s in read('map.tsv').splitlines())
+assert {g['game_id'] for g in games}==set(cards)==set(marks) and len(cards)==20
+def tests(path):return {int(n):s for n,s in re.findall(r'^ok (\d+) - (.+)$',read(path),re.M)}
+G,V,K=map(tests,['map-pass.txt','allv.tap','target.tap'])
+assert (len(G),len(V),len(K))==(147,91,17)
+assert all(x in V for x in [57,1,13,35,88])
+assert catalog["seers"]==catalog["myth"]==catalog['material']==72 and len(catalog['knave'])==4
+assert all(x==dict(size=100,filled=100) for x in catalog['knave'].values())
+browser=load('browser.json')
+assert browser['crows'] and browser['grid']==6 and browser['home']==browser['later']
+assert len(browser['home'])==1 and browser['home'][0][1]['prosperity']==0 and len(browser['home'][0][1]['buildings'])==6
+assert browser['range']=={'4,-2':'clear','3,-2':'clear','2,-2':'present'} and 'beacon' in K[4]
+assert load('environment.json')[-1][-1]==['coast','forest','highlands']
+assert browser['fields']==['assigned-hero-name','assigned-hero-description'] and 'Создать героя' in browser['options']
+assert 'kingdom quotas' in read('tests.txt')
+extra={'S':('tests.txt','Масштаб и детализация 1 миля, геометрия конкретной системы отдельно'),
+'M':('tests.txt','Королевство, квоты, барьеры и сохранение на трёх seed'),
+'T':('catalog.json','Провидец у святилища, проверены 72 пары d6 и d12. Цепочка с рыцарем отдельно'),
+'C':('browser.json','Classic с Crows, базовый шаг 6'),
+'H':('browser.json','Домашняя деревня, нулевое процветание и шесть построек при расширении'),
+'E':('environment.json','Пересекающиеся признаки среды на пяти примерах'),
+'B':('browser.json','Граница отдельного маяка I и тест №4 для деревни'),
+'X':('','Соответствие не подтверждено')}
+def evidence(tag):
+    if tag in extra:return extra[tag]
+    t,path={'G':(G,'map-pass.txt'),'V':(V,'allv.tap'),'K':(K,'target.tap')}[tag[0]]
+    return path,t[int(tag[1:])]
+def fmt(a):return str((D(a.numerator)/a.denominator if isinstance(a,F) else D(a)).quantize(D("0.01"),rounding="ROUND_HALF_UP"))
+def clean(s):return ' '.join(str(s).split()).replace('|','/').replace('<','&lt;')
+def fraction(x):return round(float(x),12)
+def output(file,body):
+    if '--check' in sys.argv:assert read(file)==body+'\n',file
+    else:(root/file).write_text(body+'\n')
+ledger=['# Сопоставление правил и реализации', '', 'Первый столбец содержит ID исследователя. Ссылка над таблицей ведёт к полным входам и ожидаемым результатам. Процент — экспертная доля закрытой операции. Код ведёт к наблюдению, общей проверке или компоненту. [Шкала и ограничения](README.md).']
+rows=[];summary=[];count=excluded=0;hashes={};levels={}
+for g in games:
+    game=g['game_id'];rank=g['create_rank']
+    key='D%02d'%(1 if game=='CROWS' else rank+1 if rank<11 else rank)
+    file=ref+g['ref'];source=load(file)
+    hashes[game]=hashlib.sha256(read(file).encode()).hexdigest()
+    assert source['game_id']==game
+    rules=[x for x in source['rows'] if x['disposition']=='keep_L1']
+    excluded+=len(source['rows'])-len(rules)
+    tags=marks[game].split()
+    assert len(tags)==len(rules)>0,(game,len(tags),len(rules))
+    assert cards[game]['fields']==['description','id','name','revision'] and cards[game]['quantity']==2
+    ledger+=['',f"## {key} · [{g['name']}]({file})",'',f"После повторного подключения сохранена запись «{cards[game]['description']}» и две единицы запаса. [Данные](hero20.json).",'',
+    '| ID | Что сопоставляли | Доля | Проверка и предел наблюдения |','|---|---|---:|---|']
+    parts=[F(0)]*5
+    def add(j,label,weight,pct,link,failed=False):
+        parts[j-1]+=F(weight)*pct/50
+        rows.append(dict(id=key+'.'+str(j),fact=f'{key}.{j}/{game}/{label}',weight=fraction(weight),value=0 if failed else 1 if pct else None,evidence=link))
+    for x,tag in zip(rules,tags):
+        pct,code=re.fullmatch(r'(100|75|50|25|5|0)([A-Z]+[0-9]*)',tag).groups()
+        pct=int(pct);levels[pct]=levels.get(pct,0)+1
+        path,why=evidence(code)
+        op=x['operational_requirement']
+        title=op.get('trigger_or_user_action') or op.get('product_operation') or x['source']['recorded_facts']
+        link=f'[{code}]({path})' if path else '—'
+        ledger.append(f"| {x['id']} | {clean(title)[:135]} | {str(pct)+'%' if pct else '—'} | {link} {clean(why)} |")
+        parts[0]+=F(2*pct,100*len(rules))
+        count+=1
+    # Allocate the repeating fractions at direction level to preserve exactly 2 points.
+    confirmed=D(str(fraction(parts[0]/2)))
+    for suffix,w,v in [('supported',confirmed,1),('open',1-confirmed,None)]:
+        if w:rows.append(dict(id=key+'.1',fact=key+'.1/'+game+'/'+suffix,weight=float(w),value=v,evidence='operations.md#'+key))
+    def slot(j,name,share,pct,proof,miss=False):
+        w=F(share,100)
+        if pct:add(j,name,w*pct/100,100,proof)
+        if pct<100:add(j,name+'-rest',w*(100-pct)/100,0,"browser.json#form" if miss else '',miss)
+    slot(2,'move',20,5,'allv.tap#57')
+    slot(2,'time',20,5,'allv.tap#1')
+    slot(2,'other',60,0,'')
+    slot(3,'sheet',10,5,'hero20.json#'+game,game=='CROWS')
+    slot(3,'gear',10,5,'hero20.json#'+game)
+    slot(3,'roll',20,5,'allv.tap#13')
+    slot(3,'other',60,0,'')
+    slot(4,'sites',20,50 if game in ('KNAVE2','MB') else 0,'catalog.json')
+    slot(4,'details',20,50 if game in ('KNAVE2','MB') else 0,'catalog.json')
+    slot(4,'other',60,0,'')
+    slot(5,'resume',20,5,'hero20.json#'+game)
+    slot(5,'other',80,0,'')
+    summary.append([rank,key,g['name'],len(tags),*parts,sum(parts)])
+assert count==206 and excluded==6
 for k in CAP:
-    if k.startswith('D'):assert sum(D(str(r['weight'])) for r in rows if r['id']==k)==1
+    if k.startswith('D'):assert sum(D(str(r['weight'])) for r in rows if r['id']==k)==1,k
 prior=[]
 for b in 'ABC':
-    data=read('../'+b+'/snapshot.json')
+    data=load('../'+b+'/snapshot.json')
     assert data['release']==release
     prior+=data['observations']
-totals=score(prior+rows)
-out=['# Пилот D · 13 декабря 2026','','[Профиль Crows и 50 случаев](README.md) · [Прогон](reproduce.md) · [Данные](snapshot.json) · [Сборка](https://github.com/YuriyEmelyanov/Hexcrawl/commit/'+release+')','',
-'| Профиль | Подтверждено | Не выполнено | Неизвестно | Вес |','|---|---:|---:|---:|---:|']
-def line(name,a,b,c):
-    out.append(f'| {name} | {a:.2f} | {b:.2f} | {c:.2f} | {a+b+c:.0f} |')
-for i,name in enumerate(['Подготовка','Вылазка','Механики','Материалы','Связность'],1):
-    t=score([r for r in rows if r['id']==f'D01.{i}'])['D']
-    line(f'D01.{i} {name}',t['confirmed'],t['unmet'],t['unknown']-198)
-t=totals['D']
-line('D01 Crows PT3',t['confirmed'],t['unmet'],t['unknown']-190)
-line('D02–D20 свободны',0,0,190)
-for blocks in ['D','ABCD','ABCDE']:
-    line(blocks,*(sum(totals[b][f] for b in blocks) for f in ('confirmed','unmet','unknown')))
-out+=['','## Расшифровка D01','','| Случай | Баллы из 0,2 | Свидетельство |','|---|---:|---|']
-for k,(v,ref) in sorted(checks.items()):
-    out.append(f'| D01.{k} | {v*.2:.1f} | [{ref}]({ref.split("#")[0]}) |')
-out+=['','Сохранены контрольные примеры подготовки карты. У игрока после команды создания открылись имя и описание. Полный герой одним действием не появился. Содержимое 36 строк и переход к вылазке отдельно не оценены.','',
-'Свободные места и непроверенные процедуры не считаются провалами. E пока не оценён. Обновление нижней границы связано с расширением проверки на той же сборке. Готовность Crows 1.0 определяется [отдельным протоколом](../../crows-1.0/acceptance.md).']
-for name,body in [('result.md','\n'.join(out)),('snapshot.json',json.dumps(dict(model='2.0-draft-D1',release=release,observations=rows),ensure_ascii=False,indent=2))]:
-    if '--check' in sys.argv:assert (root/name).read_text()==body+'\n'
-    else:(root/name).write_text(body+'\n')
-print(totals['D'],totals['total'])
+t=score(prior+rows)
+assert abs(float(t['D']['confirmed'])-float(sum(x[-1] for x in summary)))<1e-9
+out=['# Поддержка 20 НРИ · срез #554','','[Методика](README.md) · [206 операций с доказательствами](operations.md) · [Повтор](reproduce.md) · [Снимок](snapshot.json)','',
+'Порядок исследователя. У каждой игры пять направлений по 2. Прочерк означает отсутствие зачётного наблюдения. Итог округлён после сложения.','','| № | ID | Игра | Операций карты | Карта | Вылазка | Механики | Материалы | Связность | Из 10 |','|---:|---|---|---:|---:|---:|---:|---:|---:|---:|']
+for rank,k,name,n,*values in summary:
+    out.append(f'| {rank} | {k} | {name} | {n} | '+' | '.join(fmt(v) if v else '—' for v in values)+' |')
+out+=['| | | **Итого** | 206 | '+' | '.join(fmt(sum(x[i] for x in summary)) for i in range(4,10))+' |','','## Пересчёт','','| Блоки | Подтверждено | Не выполнено | Неизвестно | Вес |','|---|---:|---:|---:|---:|']
+for blocks in ['ABC','D','ABCD','ABCDE']:
+    vals=[sum(t[b][f] for b in blocks) for f in ('confirmed','unmet','unknown')]
+    out.append('| '+blocks+' | '+' | '.join(fmt(v) for v in vals)+f' | {sum(vals):.0f} |')
+out+=['','Разметка операций карты по уровням поддержки','','| Доля | Операций |','|---|---:|']+[f'| {str(p)+"%" if p else "Без зачёта"} | {levels.get(p,0)} |' for p in (100,75,50,25,5,0)]
+out+=['','Общая карточка героя даёт 0,01 на игру и 0,20 на все двадцать. В Crows ещё 0,19 относятся к проверенному разрыву при создании героя. По остальным играм отсутствие автоматизации не объявляется доказанным провалом без профильного прогона.',
+'','[Предыдущий пилот](https://github.com/YuriyEmelyanov/Hexcrawl/blob/823f2bb58239a76ad04718152496fdc4096f1139/agent-work/strategy/score-2.0-draft/D/result.md) учитывал только Crows и другой состав проверок карты. Изменение вызвано охватом и методикой. Релиз тот же. Блок E пока не оценён.']
+output('operations.md','\n'.join(ledger))
+output('result.md','\n'.join(out))
+output('snapshot.json',json.dumps(dict(model='2.0-draft-D2',release=release,research=hashes,observations=rows),ensure_ascii=False,indent=2))
+print(t['D'],t['total'])
