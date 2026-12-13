@@ -35,6 +35,13 @@ for d in ['pc','phone']:
         a,b=[t[name] for t in icons]
         ok=a[4]==b[4] and bool(a[4]) and len({t[4] for t in icons[0].values()})==5
         add('C05.5',d+'-ru/tabs/'+name,ok and a[1]==a[2]==pair[0] and b[1]==b[2]==pair[1],.1)
+impression={}
+for k in sorted({r['id'] for r in rows if r['id'].startswith('C04')}):
+    cells=[c[3] for c in report if c[0]==k and c[1] in ('old','peer')]
+    counts={x:sum(cell.get(x,0) for cell in cells) for x in ('win','tie','loss')}
+    margin=counts['win']-counts['loss']
+    label='unknown' if len(cells)!=4 else 'parity' if not margin else 'more_wins' if margin>0 else 'more_losses'
+    impression[k]=dict(counts,comparison=label)
 prior=[]
 for block in 'AB':
     data=json.loads((root.parent/block/'snapshot.json').read_text())
@@ -48,11 +55,10 @@ out=['# Пилот C · 13 декабря 2026','','[Условия и поро�
 for block in ['A','B','C','ABC','DE','ABCDE']:
     vals=[sum(totals[b][f] for b in block) for f in ('confirmed','unmet','unknown')]
     out.append('| '+block+' | '+' | '.join(f'{v:.2f}' for v in vals)+f' | {sum(vals):.0f} |')
-out+=['','Это нижняя граница. Изменение суммы за счёт новых измерений не означает улучшения продукта. На момент этого среза D и E ещё не проходили оценку.','','## Что мешает мастеру','',
-'1. **Описание.** Гекс 0/0 выбран, но свойство «Поверхность» ниже видимой области во всех четырёх случаях. В RU координаты начинаются на высоте 915 из 936 пикселей на ПК и 1517 из 844 на телефоне. [Экран ПК](info-pc-ru.jpg) · [Сенсорное окно](info-phone-ru.jpg).',
-'2. **Первый переход.** Включить движение, выбрать соседа, подтвердить. Три действия при цели два. Последующие переходы здесь не измерялись.',
-'3. **Вещь.** Перетаскивание не изменило общие запасы. Команда передачи, выбор получателя и сохранение сработали. Игрок увидел рацион. Перенос панели на ПК прошёл за один жест.',
-'','Случайный регион получен одним нажатием, старт на готовой карте занял три действия. С клавиатуры сообщение отправлено во всех вариантах. После выбора чата потребовалось десять нажатий Tab до поля. Проверка оценивает возможность завершить задачу, длина пути остаётся отдельным наблюдением.',
+out+=['','## Измерения Chromium','','| Окно | Поверхность видна | Действия до перехода | Старт | Tab до ввода | Панель | Передача жестом |','|---|---|---:|---:|---:|---|---|']
+for k,r in raw.items():
+    out.append('| '+' | '.join(('да' if x else 'нет') if isinstance(x,bool) else str(x) for x in [k,r['surface'],r['move'],r['start'],r['keyboard'][1],r.get('panel','—') if k.startswith('pc') else '—',r['dragged'] if all(r['transfer'][:2]) else '—'])+' |')
+out+=['','Цель первого перехода ≤ 2 действий. [Полевые результаты по вариантам и устройствам](field-summary.json).',
 '','## Все позиции','', 'В ячейке указаны подтверждённые баллы из пяти. В скобках указаны баллы без данных. Прочерк означает отсутствие измерений.','','| Раздел | .1 | .2 | .3 | .4 | .5 | Всего из 25 |','|---|---:|---:|---:|---:|---:|---:|']
 for i,title in enumerate(['Знакомство','Короткий путь','Читаемость','Впечатление','Устройства','Внимание мастера'],1):
     cells=[];total=0;unknown=0
@@ -63,8 +69,8 @@ for i,title in enumerate(['Знакомство','Короткий путь','Ч
         total+=v;unknown+=u
         cells.append('—' if u==5 else f'{v:.2f}'+(f' ({u:.2f})' if u else ''))
     out.append(f'| C0{i} {title} | '+' | '.join(cells)+' | '+('—' if unknown==25 else f'{total:.2f}')+' |')
-out+=['','До исследования не оценены C01, C03, C04 и C06. Также открыты экранная клавиатура телефона и реальное увеличение до 200%. Проверка иконок ограничена пятью вкладками мастера. Для C05.1 и C05.3 на телефоне использована эмуляция. Независимый повтор не проводился.']
-for name,body in [('result.md','\n'.join(out)),('snapshot.json',json.dumps(dict(model='2.0-draft-C1',release=release,observations=rows),ensure_ascii=False,indent=2))]:
+out+=['','При пустой выборке полевой результат неизвестен. Открыты экранная клавиатура телефона и реальное увеличение до 200%. Проверка иконок ограничена пятью вкладками мастера. Для C05.1 и C05.3 на телефоне использована эмуляция. Независимый повтор не проводился.']
+for name,body in [('field-summary.json',json.dumps({'cells':report,'impression':impression},ensure_ascii=False,indent=2)),('result.md','\n'.join(out)),('snapshot.json',json.dumps(dict(model='2.0-draft-C1',release=release,observations=rows),ensure_ascii=False,indent=2))]:
     path=root/name
     if '--check' in sys.argv:assert path.read_text()==body+'\n',name
     else:path.write_text(body+'\n')

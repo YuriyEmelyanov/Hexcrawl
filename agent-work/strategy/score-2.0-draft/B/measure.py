@@ -132,34 +132,36 @@ for key,(title,tests) in parts.items():
         index.append(f'| {code} | {label} | {float(F(CAP[key])*w/total):.4f} | {links} |')
     check(end==10**12,key)
 check(set(geoEvidence)=={r['fact'].split('/')[1] for r in items if r['id'].startswith('B01') and r['value']},'geography')
+from evidence import apply
+apply(items,root,a['release'])
+review={r['fact']:r for r in items if 'reason' in r}
+for i,line in enumerate(index):
+    if line.startswith('### '):current=line.split()[1]
+    if line.startswith('| ') and line.split('|')[1].strip()!='№':
+        r=review.get(current+'/'+line.split('|')[1].strip())
+        if r:
+            label={1:'Пройдено',0:'Провал',None:'Нет данных'}[r['value']]
+            index[i]=line.rsplit('|',2)[0]+f" | [{label}]({r['evidence']}) |"
+check(len(items)==375,'scope')
+allscore=score(a['observations']+items)
 def summary(group):
     rows=[r for r in items if r['id'].startswith(group)]
     return score(rows)['B']['confirmed'],len(rows),sum(r['value'] is not None for r in rows)
-points,count,verified=summary('B')
-allscore=score(a['observations']+items)
-check(count==375 and verified==134 and a['release']=='7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75','pilot scope')
-old=sum(D(str(r['weight']))*5*(r['value'] or 0) for r in items)
-check(old==D('106.652235758410') and points==D('96.713130061774'),'B1 and B2')
-check(allscore['A']['confirmed']==D('46.2') and sum(allscore['total'].values())==1000,'AB')
-out=['# Пилот B · 13 декабря 2026','',f'**Подтверждено {points:.2f} из 300, без зачётных данных {300-points:.2f}.** Пройдено {verified} из {count} проверок с разными весами. В зачётном наборе B нет установленных провалов. Пустые позиции включают ещё не реализованные сценарии и функции без достаточного теста. Это нижняя граница.','',
-'[Открыть все условия](checks.md) · [Методика](README.md) · [Пересчитать](reproduce.md)','',
-f'На тех же данных [прежняя версия](https://github.com/YuriyEmelyanov/Hexcrawl/blob/8d4bbe4a149c1981600f428eba10a6707920d39a/agent-work/strategy/score-2.0-draft/B/result.md) давала {old:.2f}. Изменение {points-old:+.2f} вызвано только перераспределением весов. В разработку и регрессии эта разница не входит.','',
-'| Раздел | Было из 25 | Новый максимум | Подтверждено | Изменение | Неизвестно | Проверок принято |','|---|---:|---:|---:|---:|---:|---:|']
-for i,name in enumerate(block,1):
-    k=f'B{i:02}'
+out=['# Пилот B · 13 декабря 2026','','[Проверки](checks.md) · [Методика](README.md) · [Аудит](../audit/README.md)',
+     '', 'B07.1/3 оставлен без оценки. R215 подтверждает регистрацию с назначенным именем. Для зачёта требуется выбор собственного имени.', '',
+     '| Раздел | Вес | Подтверждено | Недобор | Неизвестно | Проверено |','|---|---:|---:|---:|---:|---:|']
+for i,name in [*enumerate(block,1),(0,'Итого')]:
+    k=f'B{i:02}' if i else 'B'
     val,n,v=summary(k)
-    cap=B_WEIGHTS[i-1]
-    prev=val*25/cap
-    out.append(f'| {k} {name} | {prev:.2f} | {cap} | {val:.2f} | {val-prev:+.2f} | {cap-val:.2f} | {v}/{n} |')
-out.append(f'| **B** | **{old:.2f}** | **300** | **{points:.2f}** | **{points-old:+.2f}** | **{300-points:.2f}** | **{verified}/{count}** |')
-combined=allscore['total']['confirmed']
-out+=['', '## Сводка модели 2.0', '',f'В блоке A подтверждено 46,20 из 150. Сумма A и B изменилась с {old+D("46.2"):.2f} до **{combined:.2f} из 450**. Внутри этих блоков непроверенный вес равен {450-combined:.2f}. На этапе B до [пилота C](../C/result.md) оставались три блока весом 550. На тот момент без подтверждения было {1000-combined:.2f} из 1000. Итоги рассчитаны до округления.']
+    cap=B_WEIGHTS[i-1] if i else 300
+    fail=score([r for r in items if r['id'].startswith(k)])['B']['unmet']
+    out.append(f'| {k} {name} | {cap} | {val:.2f} | {fail:.2f} | {cap-val-fail:.2f} | {v}/{n} |')
 out+=['','## По позициям','', 'У каждой позиции одна пятая веса раздела. Номера перечислены в [каталоге](checks.md).','',
       '| ID | Позиция | Баллы / максимум | Осталось проверить |','|---|---|---:|---|']
 for k,(name,tests) in parts.items():
-    left=', '.join(code for code,_,_,proof in tests if not proof) or '—'
+    left=', '.join(code for code,_,_,proof in tests if next(r for r in items if r["fact"]==k+"/"+code)["value"] is None) or '—'
     out.append(f'| {k} | {name} | {summary(k)[0]:.2f} / {CAP[k]} | {left} |')
 emit('result.md','\n'.join(out)+'\n')
 emit('checks.md','\n'.join(index)+'\n')
 emit('snapshot.json',json.dumps(dict(model='2.0-draft-B2',release=a['release'],observations=items),ensure_ascii=False,indent=2)+'\n')
-print(points,count,verified)
+print(allscore["B"])

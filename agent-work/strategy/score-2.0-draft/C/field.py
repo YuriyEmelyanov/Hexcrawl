@@ -39,6 +39,11 @@ def collect(file):
             for v in variants(k):
                 cells=[groups[k,v,d] for d in ('pc','phone')]
                 if any(len(c)>15 for c in cells):raise ValueError((k,v,'cohort'))
+                if k=='C06.2':
+                    value=None
+                    if all(len(c)==15 for c in cells):
+                        value=min(1.,sum(x=='1' for c in cells for x,_ in c)/27)
+                    rows.append(dict(id=k,fact=k+'/'+v,weight=.5,value=value,evidence='field.csv#'+k+'/'+v))
                 if any(len(c)!=15 for c in cells):continue
                 if i==4 or k=='C06.5':
                     orders=Counter(order for c in cells for _,order in c)
@@ -48,6 +53,7 @@ def collect(file):
                     rate=(n['win']+.5*n['tie'])/15 if i==4 else n['1']/15
                     report.append((k,v,d,dict(n),rate))
                     rates.append(rate)
+            if k=='C06.2':continue
             target=.70 if i==4 else .95 if i==3 or (i==1 and j>1) else .90
             value=None
             if len(rates)==2*len(variants(k)):

@@ -41,6 +41,10 @@ claims={
 seeds=lines('seeds.ndjson')
 require(seeds==[[s,['mainland','coast','auto'][(s-1)%3],'ok'] for s in range(1,1001)],"seed corpus")
 tests['seeds']=('seeds.ndjson','Classic 1–200, контроль 201–1000')
+from evidence import apply
+anchors={'A03.1/4':'732-739','A04.4/1':'694-700','A04.4/2':'720-723',
+         'A04.5/1':'715-723','A05.1/4':'689','A05.2/3':'749-752',
+         'A05.3/3':'753-754','A05.5/2':'740-741','A05.5/3':'742-743'}
 items=[]
 report=['# Пилот A · 13 декабря 2026','',
         f'[Код {sha[:8]}](https://github.com/YuriyEmelyanov/Hexcrawl/tree/{sha}) · [Методика и нумерация](README.md) · [Протоколы](reproduce.md)','',
@@ -58,15 +62,19 @@ for k in rows:
             t=proofs[i-1]
             filename,title=tests[t]
             m.update(value=1,evidence=filename,test=title)
+            if t=='v44':m['lines']='test/vttStaticRoomService.test.mjs#'+anchors[m['fact']]
         items.append(m)
-    part=score(items[-n:])['A']
+apply(items,root,sha)
+for k in rows:
+    group=[r for r in items if r['id']==k]
+    part=score(group)['A']
     a=part['confirmed']
     nums=lambda x: ', '.join(map(str,x)) or '—'
-    report.append(f"| {k} | {a:g} | 0 | {CAP[k]-a:g} | {nums(range(1,len(proofs)+1))} | {nums(range(len(proofs)+1,n+1))} |")
+    report.append(f"| {k} | {a:g} | {part['unmet']:g} | {CAP[k]-a-part['unmet']:g} | {nums(i for i,r in enumerate(group,1) if r['value'] is not None)} | {nums(i for i,r in enumerate(group,1) if r['value'] is None)} |")
 tot=score(items)['A']
 require(sum(tot.values())==150 and all(k in rows for k in claims),'weights')
 a=tot['confirmed']
-report.insert(4,f'**Подтверждено {a:g} из 150. Проверенных нарушений в зачтённом наборе нет. Неизвестно {150-a:g}.** Доля покрытия {100*a/150:.1f}%. Смешанный результат браузерного восстановления описан в [протоколе](reproduce.md). Общую надёжность по этому числу оценивать рано.\n')
+report.insert(4,f'**Подтверждено {a:g} из 150. Недобор {tot["unmet"]:g}. Неизвестно {tot["unknown"]:g}.** Доля покрытия {100*(150-tot["unknown"])/150:.1f}%. Смешанный результат браузерного восстановления описан в [протоколе](reproduce.md). Общую надёжность по этому числу оценивать рано.\n')
 report+=['', '## Изменение весов\n\nНа тех же 184 частях рост с 39 до 46,2 (+7,2) объясняется только весами. Не включать в результат разработки. [До пересчёта](https://github.com/YuriyEmelyanov/Hexcrawl/blob/89775e53d28ffc4b9f21f7be693eb80e65c9c27b/agent-work/strategy/score-2.0-draft/A/result.md).\n\n## Локальный прогон без начисления баллов','',
          'Новый контекст Chromium, локальная сборка, ограничение через CDP. p95 — 29-й из 30. Время в миллисекундах.','',
          '| Мбит/с и latency | Открытие p95 | Максимум | Первый регион p95 | Максимум |',

@@ -13,7 +13,12 @@ ref='../../../research/top20-l1/'
 games=sorted(load(ref+'index.json')['games'],key=lambda x:x['create_rank'])
 assert [g['create_rank'] for g in games]==list(range(1,21))
 cards=load('hero20.json');catalog=load('catalog.json')
-marks=dict(s.split('\t') for s in read('map.tsv').splitlines())
+marks={};keys={}
+for line in read('map.tsv').splitlines()[1:]:
+    game,key,rid,tag=line.split('\t')
+    assert keys.setdefault(game,key)==key and rid not in marks.setdefault(game,{})
+    marks[game][rid]=tag
+assert len(set(keys.values()))==20
 assert {g['game_id'] for g in games}==set(cards)==set(marks) and len(cards)==20
 def tests(path):return {int(n):s for n,s in re.findall(r'^ok (\d+) - (.+)$',read(path),re.M)}
 G,V,K=map(tests,['map-pass.txt','allv.tap','target.tap'])
@@ -21,12 +26,14 @@ assert (len(G),len(V),len(K))==(147,91,17)
 assert all(x in V for x in [57,1,13,35,88])
 assert catalog["seers"]==catalog["myth"]==catalog['material']==72 and len(catalog['knave'])==4
 assert all(x==dict(size=100,filled=100) for x in catalog['knave'].values())
+assert {x['seed'] for x in catalog['draws']}=={0,5,42} and len(catalog['draws'])==3
+assert all(x['table'] in catalog['knave'] and 1<=x['row']<=100 and 1<=x['d100']<=100 for x in catalog['draws'])
 browser=load('browser.json')
 assert browser['crows'] and browser['grid']==6 and browser['home']==browser['later']
 assert len(browser['home'])==1 and browser['home'][0][1]['prosperity']==0 and len(browser['home'][0][1]['buildings'])==6
 assert browser['range']=={'4,-2':'clear','3,-2':'clear','2,-2':'present'} and 'beacon' in K[4]
 assert load('environment.json')[-1][-1]==['coast','forest','highlands']
-assert browser['fields']==['assigned-hero-name','assigned-hero-description'] and 'Создать героя' in browser['options']
+assert {'assigned-hero-name','assigned-hero-description'}<=set(browser['fields']) and 'Создать героя' in browser['options']
 assert 'kingdom quotas' in read('tests.txt')
 extra={'S':('tests.txt','Масштаб и детализация 1 миля, геометрия конкретной системы отдельно'),
 'M':('tests.txt','Королевство, квоты, барьеры и сохранение на трёх seed'),
@@ -50,15 +57,16 @@ ledger=['# Сопоставление правил и реализации', '',
 rows=[];summary=[];count=excluded=0;hashes={};levels={}
 for g in games:
     game=g['game_id'];rank=g['create_rank']
-    key='D%02d'%(1 if game=='CROWS' else rank+1 if rank<11 else rank)
+    key=keys[game]
     file=ref+g['ref'];source=load(file)
     hashes[game]=hashlib.sha256(read(file).encode()).hexdigest()
     assert source['game_id']==game
     rules=[x for x in source['rows'] if x['disposition']=='keep_L1']
     excluded+=len(source['rows'])-len(rules)
-    tags=marks[game].split()
+    assert set(marks[game])=={x['id'] for x in rules}
+    tags=[marks[game][x['id']] for x in rules]
     assert len(tags)==len(rules)>0,(game,len(tags),len(rules))
-    assert cards[game]['fields']==['description','id','name','revision'] and cards[game]['quantity']==2
+    assert set(['description','id','name','revision'])<=set(cards[game]['fields']) and cards[game]['quantity']==2
     ledger+=['',f"## {key} · [{g['name']}]({file})",'',f"После повторного подключения сохранена запись «{cards[game]['description']}» и две единицы запаса. [Данные](hero20.json).",'',
     '| ID | Что сопоставляли | Доля | Проверка и предел наблюдения |','|---|---|---:|---|']
     parts=[F(0)]*5
@@ -86,7 +94,7 @@ for g in games:
     slot(2,'move',20,5,'allv.tap#57')
     slot(2,'time',20,5,'allv.tap#1')
     slot(2,'other',60,0,'')
-    slot(3,'sheet',10,5,'hero20.json#'+game,game=='CROWS')
+    slot(3,'sheet',10,5,'hero20.json#'+game,game=='CROWS' and len(browser['fields'])==2 and len(cards[game]['fields'])==4)
     slot(3,'gear',10,5,'hero20.json#'+game)
     slot(3,'roll',20,5,'allv.tap#13')
     slot(3,'other',60,0,'')
@@ -115,7 +123,7 @@ for blocks in ['ABC','D','ABCD','ABCDE']:
     vals=[sum(t[b][f] for b in blocks) for f in ('confirmed','unmet','unknown')]
     out.append('| '+blocks+' | '+' | '.join(fmt(v) for v in vals)+f' | {sum(vals):.0f} |')
 out+=['','Разметка операций карты по уровням поддержки','','| Доля | Операций |','|---|---:|']+[f'| {str(p)+"%" if p else "Без зачёта"} | {levels.get(p,0)} |' for p in (100,75,50,25,5,0)]
-out+=['','Общая карточка героя даёт 0,01 на игру и 0,20 на все двадцать. В Crows ещё 0,19 относятся к проверенному разрыву при создании героя. По остальным играм отсутствие автоматизации не объявляется доказанным провалом без профильного прогона.',
+out+=['','Общая карточка героя даёт 0,01 на игру и 0,20 на все двадцать. Недобор по листу Crows подтверждается только для проверенного состава формы. По остальным играм отсутствие автоматизации не объявляется доказанным провалом без профильного прогона.',
 '','[Предыдущий пилот](https://github.com/YuriyEmelyanov/Hexcrawl/blob/823f2bb58239a76ad04718152496fdc4096f1139/agent-work/strategy/score-2.0-draft/D/result.md) учитывал только Crows и другой состав проверок карты. Изменение вызвано охватом и методикой. Релиз тот же. [Сводка с блоком E](../E/result.md).']
 output('operations.md','\n'.join(ledger))
 output('result.md','\n'.join(out))

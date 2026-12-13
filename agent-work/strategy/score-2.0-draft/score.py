@@ -80,6 +80,12 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--test"]:
         test()
     else:
+        from pathlib import Path
+        import subprocess
+        if Path(sys.argv[1]).resolve()==Path(__file__).with_name('snapshot.json').resolve():
+            subprocess.run([sys.executable,'-B',str(Path(__file__).parent/'E/measure.py'),'--check'],check=True,stdout=subprocess.PIPE)
+        else:
+            print('Arithmetic only. Evidence has not been verified.',file=sys.stderr)
         with open(sys.argv[1], encoding="utf-8") as f:
             data = json.load(f, parse_float=D)
         print(json.dumps(score(data["observations"]), default=lambda d: format(d, ".2f"), indent=2))

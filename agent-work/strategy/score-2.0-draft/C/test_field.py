@@ -18,7 +18,8 @@ def check():
         assert trial('C01.1',['task'],lambda i:f'{int(i<27)},,')==1
         assert trial('C01.2',['task'],lambda i:f'{int(i<28)},,')<1
         assert trial('C03.1',['task'],lambda i:'1,,',29) is None
-        assert trial('C06.2',['panel'],lambda i:'1,,') is None
+        assert trial('C06.2',['panel'],lambda i:'1,,')==1
+        assert [(r['weight'],r['value']) for r in collect(path)[0] if r['id']=='C06.2']==[(.5,1),(.5,None)]
         assert trial('C06.5',['task'],lambda i:'1,100,120')==1
         assert trial('C06.5',['task'],lambda i:'1,50,61')==0
         assert trial('C06.5',['task'],lambda i:'1,110,121')==0

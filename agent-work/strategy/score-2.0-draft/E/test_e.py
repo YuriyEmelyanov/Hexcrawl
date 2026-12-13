@@ -12,7 +12,7 @@ def test():
         for file in ('starts','campaigns','sessions','market'):put(file,[])
         def calc():return run(f)[1]
         assert score(run(f)[0])['E']['unknown']==200
-        ss=[f'g{i},CROWS,pc,3,2026-12-01,300,1,1,1,0,1,0,0,2026-12-05,30,0,1' for i in range(30)]
+        ss=[f'g{i},CROWS,pc,3,2026-12-01,300,1,1,1,0,1,0,0,2026-12-05,30,0,1,,new,1' for i in range(30)]
         put('starts',ss[:-1]);assert calc()['E01/300']['value'] is None
         put('starts',ss)
         assert all(calc()[k]['value']==1 for k in ['E01/300','E02','E03'])

@@ -8,6 +8,7 @@ from fractions import Fraction as F
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
 from score import score
+from E.gates import assess
 DAY=timedelta(days=1)
 def require(cond):
     if not cond: raise ValueError('Invalid or duplicate observation / missing study metadata')
@@ -29,6 +30,7 @@ def seconds(s):
     v=int(s);require(v>=0);return v
 def run(folder):
     cfg=json.loads((folder/'study.json').read_text())
+    require(isinstance(cfg['games'],list) and cfg['games'] and len(set(cfg['games']))==len(cfg['games']))
     dt=date.fromisoformat
     end=dt(cfg['cutoff'])
     starts,campaigns,sessions,market=[read(folder,k) for k in ('starts','campaigns','sessions','market')]
@@ -50,7 +52,7 @@ def run(folder):
         if (end-day).days>180:continue
         sizes[int(r['players'])]+=1
         decision,all_in,heroes,prep,cycle,external,helped=[flag(r,k) for k in ('decision','all_in','heroes','prep','cycle','external','help')]
-        valid=decision and all_in and heroes and not prep
+        valid=decision and all_in and heroes and not (prep or external or helped)
         sec=seconds(r['seconds'])
         require(not valid or sec is not None)
         t=sec if valid and sec<=1800 else 1801
@@ -81,10 +83,15 @@ def run(folder):
         k=r['campaign'];d=dt(r['day']);sid=r['session']
         require(k in reg and r['gm']==reg[k][0] and reg[k][1]<=d<end and sid and (k,sid) not in seen)
         seen.add((k,sid));played[k].append(d)
+    verified=cfg.get('verified_same_day',{})
+    require(isinstance(verified,dict) and all(k in reg and isinstance(v,str) and v.strip() for k,v in verified.items()))
     fifth=[];year={1:[],2:[]};active=set();gaps=0
     for k,(gm,first,complete) in reg.items():
         days=played[k]
         require(not complete or first in days)
+        if len(set(days))!=len(days) and k not in verified:
+            complete=0
+            reg[k]=(gm,first,0)
         gaps+=not complete
         if any(end-30*DAY<=d<end for d in days):active.add(gm)
         if 90<=(end-first).days<180:
@@ -97,6 +104,7 @@ def run(folder):
     cohort('E04',fifth,F(1,2))
     cohort('E05',year[1],F(3,10),'/12',.5)
     cohort('E05',year[2],F(15,100),'/24',.5)
+    extra['promise']=assess(starts,reg,played,end,anniversary,cfg['games'])
     extra['reach']={'masters':len(active),'incomplete':gaps}
     for t in [30,100,300,1000,3000]:
         point('E06',len(active),len(active),t,'/'+str(t),.2,bool(cfg['reach_coverage']) and not gaps,step=True)
@@ -114,11 +122,23 @@ def run(folder):
     rivals={k:v for k,v in tools.items() if k not in ('hexcrawl','paper','none','unknown')}
     lead=max(rivals.values(),default=0)
     extra['market']=dict(channels=dict(ch),channel_shares={k:v/n for k,v in ch.items()},primary=dict(tools),leader_count=lead)
+    digital=sum(rivals.values())+tools['hexcrawl']
+    # Wilson interval describes sampling imprecision only, not selection bias.
+    interval=None
+    if n:
+        p=tools['hexcrawl']/n
+        z=1.96
+        radius=z*(p*(1-p)/n+z*z/(4*n*n))**.5
+        interval=[(p+z*z/(2*n)+sign*radius)/(1+z*z/n) for sign in (-1,1)]
+    extra['market'].update(wilson95=interval,digital=digital,minimum_digital=50,absolute_share=tools['hexcrawl']/n if n else None,
+                           leadership='unverified')
     point('E07',n,recall,F(3,10),ready=ready,minimum=100)
-    point('E08',n,tools['hexcrawl'],F(lead,n or 1),ready=ready and 'unknown' not in tools,minimum=100)
+    point('E08',n,tools['hexcrawl'],F(lead,n or 1),ready=ready and digital>=50 and lead+tools['hexcrawl']>=30 and 'unknown' not in tools,minimum=100)
     return facts,report,extra
 
 def build():
+    from verify import preflight
+    preflight()
     facts,report,extra=run(root)
     rows=[];release=None
     for b in 'ABCD':
@@ -127,17 +147,35 @@ def build():
         release=data['release'];rows+=data['observations']
     total=score(rows+facts)
     cutoff=json.loads((root/'study.json').read_text())['cutoff']
-    snap=dict(model='2.0-draft-E1',cutoff=cutoff,release=release,observations=facts)
+    incidents=json.loads((root.parent/'incidents.json').read_text())
+    require(incidents['release']==release)
+    blocked=[]
+    for incident in incidents['open']:
+        require(incident['kind'] in ('data_loss','secret_leak') and any(
+            r['fact']==incident['fact'] and r['value']==0 and r['evidence'] for r in rows))
+        blocked.append(incident['fact'])
+    guard=dict(promise=extra['promise'],release_status='blocked' if blocked else 'not_assessed',
+               blockers=blocked,market=extra['market']['leadership'])
+    snap=dict(model='2.0-pilot-2',cutoff=cutoff,release=release,observations=facts,gates=guard)
     out=['# HexCrawl 2.0 · Сводный расчёт на '+cutoff,'','[Протокол E](README.md) · [Аудит источников](sources.md) · [Наблюдения](aggregate.json) · [Общий снимок](../snapshot.json)','',
     '| Блок | Подтверждено | Не выполнено | Неизвестно | Вес |','|---|---:|---:|---:|---:|']
     for k,v in total.items():
         out.append('| '+('Итого' if k=='total' else k)+' | '+' | '.join(f'{a:.2f}' for a in v.values())+f' | {sum(v.values()):.0f} |')
+    labels={'unknown':'нет данных','fail':'не выполнено','pass':'выполнено в выборке'}
+    out+=['','## Независимые условия','', 'Выпуск заблокирован — '+', '.join(blocked) if blocked else 'Готовность выпуска оценивается отдельно. Открытых блокировок в реестре нет.',
+          '', 'Лидерство не подтверждено. Цифровых ответов — '+str(extra['market']['digital'])+' при минимуме 50. Для сравнения пары нужно хотя бы 30 ответов.','']
+    for game,g in guard['promise'].items():
+        out.append(f"**{game}** · обещание — "+labels[g['status']]+'. Подробности в [агрегатах](aggregate.json).')
     out+=['','## Фактические наблюдения E','','Прочерк означает отсутствие оценки. Число наблюдений относится к загруженному набору, оно не показывает полную аудиторию продукта.','','| Проверка | В выборке | Успехов | Доля | Баллы |','|---|---:|---:|---:|---:|']
     for f in facts:
         m=report[f['fact']];n=m['n'];h=m['hits'];v=m['value']
         absolute=f['id']=='E06'
         cells=[f['fact'],str(n),str(h) if n else '—',f'{h/n:.1%}' if n and not absolute else '—',f"{v*25*f['weight']:.2f}" if v is not None else '—']
         out.append('| '+' | '.join(cells)+' |')
+    if extra['market']['absolute_share'] is not None:
+        m=extra['market']
+        lo,hi=m['wilson95']
+        out.append(f"\nДоля в выборке {m['absolute_share']:.1%}. Интервал Уилсона 95% от {lo:.1%} до {hi:.1%}. Смещение отбора не учтено.")
     if not any(r['n'] for r in report.values()):
         out+=['','По E нет пригодных наблюдений. Все 200 баллов остаются неизвестными. Веса A–D сохранены.']
     out+=['','E01 указан в секундах, E05 в месяцах, E06 в мастерах. Для E08 показана доля HexCrawl среди всех участников. В формуле она сравнивается с долей ведущей цифровой альтернативы. Итоги считаются до округления.']
