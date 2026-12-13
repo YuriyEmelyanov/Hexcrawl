@@ -787,7 +787,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-13T11:23:29Z",
+  "updated_at": "2026-12-13T11:43:57Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24833,23 +24833,33 @@
   "team_last_stage": {
     "schema_version": 1,
     "task_id": "HX-BL-093",
-    "role": "business_analyst",
-    "stage": "specification",
-    "branch": "agent-operations",
+    "role": "programmer",
+    "stage": "implementation",
+    "branch": "feature/hx-bl-093-place-cards",
     "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
     "launch_started_at": "2026-12-13T11:15:59Z",
-    "acquired_at": "2026-12-13T11:20:54Z",
-    "heartbeat_at": "2026-12-13T11:20:54Z",
-    "run_id": "20261213T112054Z-business_analyst-HX-BL-093",
-    "claim_ref": "agent-work/claims/20261213T112054Z-business_analyst-HX-BL-093.json",
-    "generation": 4071,
-    "status": "integration_ready_partial_scope",
+    "acquired_at": "2026-12-13T11:23:47Z",
+    "heartbeat_at": "2026-12-13T11:23:47Z",
+    "run_id": "20261213T112347Z-programmer-HX-BL-093",
+    "claim_ref": "agent-work/claims/20261213T112347Z-programmer-HX-BL-093.json",
+    "generation": 4073,
+    "status": "integration_passed_waiting_place_q05",
     "execution_running": false,
-    "programmer_slot": false,
-    "completed_at": "2026-12-13T11:23:18Z",
+    "programmer_slot": true,
+    "head_sha": "35690f04a3226191118a73dc629dec7f1d9cd7af",
+    "tree_sha": "297c1436cd0d2578321b5d52c9980a7ca5360c2a",
+    "merge_sha": "624b9b0cdbe12ff780d4b039634260ad996af5ed",
+    "pr_number": 553,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/553",
+    "check_run_id": 49103750807,
+    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49103750807",
+    "check_browser_job_id": 151047531737,
+    "check_attempt": 1,
+    "release_authorized": false,
+    "check_status": "success",
     "queue": {
       "ready_routes": [
-        "HX-BL-093 business_analyst"
+        "HX-BL-093 programmer"
       ],
       "selected": "HX-BL-093",
       "skipped": [
@@ -24865,20 +24875,13 @@
         }
       ]
     },
-    "next_role": "programmer",
-    "next_step": "В существующем #553 объединить main 7b5569a, сохранить обе проверки и права при смене профиля, добавить проверку отсутствия привязки в гостевых данных. Доступ авторского текста ждёт PLACE-Q05. Не передавать на стенд до полного AC17.",
-    "next_handoff_ref": "agent-work/handoffs/20261213T112054Z-business_analyst-HX-BL-093-programmer.json",
-    "round_ref": "agent-work/interviews/HX-BL-093/PLACE/round-003.json",
-    "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1-draft.md",
-    "question_ids": [
-      "PLACE-Q05"
-    ],
-    "result_ref": "agent-work/results/20261213T112054Z-business_analyst-HX-BL-093.json",
-    "pr_number": 553,
-    "head_sha": "1a270b3bfdc20a8b584f6be4548816f14dbfcbce",
-    "integration_base": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
-    "tests": "34 passed, plus vtt-place-cards Classic and Crows before updating main",
-    "release_authorized": false
+    "evidence_ref": "agent-work/evidence/HX-BL-093/20261213T112347Z-programmer-HX-BL-093/integration.json",
+    "next_role": "business_analyst",
+    "next_step": "После ответа PLACE-Q05 описать разделы и безопасные исходные права. Затем передать программисту чтение базового компендиума и открытие мастерских разделов. До полного PLACE-AC17 на стенд не передавать.",
+    "completed_at": "2026-12-13T11:43:50Z",
+    "next_handoff_ref": "agent-work/handoffs/20261213T112347Z-programmer-HX-BL-093-business_analyst.json",
+    "result_ref": "agent-work/results/20261213T112347Z-programmer-HX-BL-093.json",
+    "published": false
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25239,23 +25242,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-093",
-    "role": "programmer",
-    "stage": "implementation",
-    "branch": "agent-operations",
-    "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
-    "launch_started_at": "2026-12-13T11:15:59Z",
-    "acquired_at": "2026-12-13T11:23:47Z",
-    "heartbeat_at": "2026-12-13T11:23:47Z",
-    "run_id": "20261213T112347Z-programmer-HX-BL-093",
-    "claim_ref": "agent-work/claims/20261213T112347Z-programmer-HX-BL-093.json",
-    "generation": 4073,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
