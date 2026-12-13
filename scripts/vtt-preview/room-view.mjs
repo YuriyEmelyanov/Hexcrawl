@@ -503,6 +503,7 @@ export function setupRoomView({
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
     if (!master) {
+      updateCompendium?.(next.referenceReading);
       noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? roomPath) + ':';
       if (firstView && heroAccess.onPlayer) restoreWorkspaceSelection();
       exportArchive.disabled = !connected;
@@ -788,7 +789,6 @@ export function setupRoomView({
         }
       }
       draw(next);
-      if (!master) updateCompendium?.(next.referenceReading);
       if (master) {
         const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, timedEffects, weather} = next;
         const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode,

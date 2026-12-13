@@ -909,9 +909,9 @@ function rewindTravel(room, travel, retained) {
 }
 
 export function travelFrameView(frame, current, {visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields,
-  placeDescriptionEdits, calendar, timedEffects}, revision) {
+  referenceLibrary, placeDescriptionEdits, calendar, timedEffects}, revision) {
   if (hiddenTravelHex({visibilityOverrides}, frame.state.position)) return null;
-  return {...frame, visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields, placeDescriptionEdits, calendar, timedEffects, state:{...frame.state, revision,
+  return {...frame, referenceLibrary, visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields, placeDescriptionEdits, calendar, timedEffects, state:{...frame.state, revision,
     ...(!current && {proposal:null, proposedRoute:undefined})}};
 }
 

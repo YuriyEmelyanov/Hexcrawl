@@ -651,7 +651,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
           return ok;
         }}/> : card && <section className="vtt-reference-panel" data-vtt-reference-card>
           <h3 {...cardDrag(card.id,locked)} ref={detailTitle} tabIndex={-1}>{card.title}</h3>
-          <FieldAccess reference field="body" label={t.text} ru={language==='ru'} players={players}
+          <FieldAccess reference field="body" label={t[card.type]} ru={language==='ru'} players={players}
             disabled={locked} all={!!card.readable} ids={card.readerIds ?? []}
             change={(open,id) => action({kind:'reference-save-card', expectedCard:card,
               card:{...card,...audience(card.readerIds,open,id)}})}/>
