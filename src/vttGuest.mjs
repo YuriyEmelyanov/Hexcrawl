@@ -19,6 +19,7 @@ import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
 import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS} from './vttTabs.ts';
+import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel.ts';
 
 function makePanelIcon(pathData) {
   const namespace = 'http://www.w3.org/2000/svg';
@@ -53,17 +54,63 @@ function createPlayerTabs() {
   mobileArrow.className = 'side-panel-toggle__mobile';
   mobileArrow.setAttribute('aria-hidden', 'true');
   collapse.append(desktopArrow, mobileArrow);
-  function setCollapsed(value) {
+  const labels = workspacePanelLabels[document.documentElement.lang === 'en' ? 'en' : 'ru'];
+  const grip = document.createElement('div');
+  grip.className = 'workspace-panel-grip';
+  grip.setAttribute('role','separator');
+  grip.setAttribute('aria-controls',sidebar.id);
+  grip.setAttribute('aria-label',labels.size);
+  room.prepend(grip);
+  const layout = bindWorkspacePanel(room,grip,'guest');
+  let panelSide = 'left';
+  function setCollapsed(value, persist = true) {
+    const restore = layout.anchor();
     room.classList.toggle('is-panel-collapsed', value);
+    sidebar.inert = value;
+    grip.tabIndex = value ? -1 : 0;
+    if (persist) layout.setCollapsed(value);
     collapse.setAttribute('aria-expanded', String(!value));
     const label = value ? 'Развернуть панель' : 'Свернуть панель';
     collapse.setAttribute('aria-label', label);
     collapse.title = label;
-    desktopArrow.textContent = value ? '›' : '‹';
+    desktopArrow.textContent = value === (panelSide === 'left') ? '›' : '‹';
     mobileArrow.textContent = value ? '⌃' : '⌄';
+    restore();
   }
   collapse.addEventListener('click', () => setCollapsed(!room.classList.contains('is-panel-collapsed')));
-  setCollapsed(false);
+
+  const preferences = document.createElement('details');
+  preferences.className = 'workspace-panel-settings control-block';
+  const preferencesTitle = document.createElement('summary');
+  preferencesTitle.textContent = labels.size;
+  const sideLabel = document.createElement('label');
+  sideLabel.className = 'workspace-panel-side';
+  sideLabel.textContent = labels.side;
+  const side = document.createElement('select');
+  side.append(new Option(labels.left,'left'),new Option(labels.right,'right'));
+  sideLabel.append(side);
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'secondary';
+  reset.textContent = labels.reset;
+  preferences.append(preferencesTitle,sideLabel,reset);
+  side.addEventListener('change', () => {
+    panelSide = side.value === 'right' ? 'right' : 'left';
+    layout.setSide(panelSide);
+    setCollapsed(false,false);
+  });
+  reset.addEventListener('click', () => {
+    layout.reset();
+    panelSide = 'left';
+    side.value = panelSide;
+    setCollapsed(false,false);
+  });
+  function applyPreferences(value) {
+    panelSide = value.side;
+    side.value = panelSide;
+    setCollapsed(value.collapsed,false);
+  }
+  applyPreferences(readWorkspacePanel('guest'));
 
   const diceToggle = document.createElement('button');
   diceToggle.type = 'button';
@@ -90,7 +137,7 @@ function createPlayerTabs() {
     hexcrawl: [movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
     chat: [],
     characters: [heroes],
-    settings: [controls.querySelector('#player-archive-actions')],
+    settings: [preferences,controls.querySelector('#player-archive-actions')],
   };
   header.append(collapse, list, diceToggle);
   room.prepend(header);
@@ -129,7 +176,12 @@ function createPlayerTabs() {
   list.addEventListener('keydown', event => navigateVttTabs(list, event));
   select('hexcrawl');
   heroes.open = true;
-  return controls.querySelector('#vtt-panel-chat');
+  return {
+    chat:controls.querySelector('#vtt-panel-chat'),
+    onPlayer(id) {
+      applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
+    }
+  };
 }
 
 const fragment = new URLSearchParams(location.hash.slice(1));
@@ -167,7 +219,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   };
   const chatHost = document.createElement('div');
   chatHost.className = 'vtt-chat-host';
-  createPlayerTabs().append(chatHost);
+  const workspace = createPlayerTabs();
+  workspace.chat.append(chatHost);
   const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request,
     () => guest.connected);
 
@@ -185,7 +238,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
-    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host}, catalog,
+    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer}, catalog,
     roomPath, master: false, request,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

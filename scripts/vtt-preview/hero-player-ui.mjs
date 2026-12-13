@@ -2,7 +2,7 @@ import {createInventoryPanel} from './inventory-ui.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -195,6 +195,7 @@ export function setupHeroAccess(path, headers, fragment, {
       forgetCachedAccess(attempted);
       authorized = false;
       cards = [];
+      if (player) onPlayer?.(null);
       player = undefined;
       players = [];
       assignments = {};
@@ -223,6 +224,7 @@ export function setupHeroAccess(path, headers, fragment, {
       JSON.stringify(player) !== JSON.stringify(data.player) || JSON.stringify(players) !== JSON.stringify(nextPlayers) ||
       JSON.stringify(assignments) !== JSON.stringify(nextAssignments);
     cards = data.cards;
+    if (player?.id !== data.player?.id) onPlayer?.(data.player?.id ?? null);
     player = data.player;
     players = nextPlayers;
     assignments = nextAssignments;
