@@ -1,0 +1,35 @@
+✔ reopening a stored room ignores empty place fields but applies an explicit clear (6.144122ms)
+✔ PLACE-AC13 classic: a moved place keeps its description and never reveals its destination hex note (8.04005ms)
+✔ PLACE-AC13 crows: a moved place keeps its description and never reveals its destination hex note (2.562524ms)
+✔ master restores the confirmed map and turn with either old or newer author records (2.463026ms)
+✔ stale, altered, and foreign backups leave the newer room and its pending turn intact (0.951443ms)
+✔ newer names follow surviving objects, including a point that moved since the backup (1.310221ms)
+✔ large point descriptions fit in storage and a signed backup without leaking to players (374.407644ms)
+✔ repeated restore keeps replacement point descriptions separate and private on the same hex (2.223968ms)
+✔ lost-room backup restores hero assignments without credentials and rejects incompatible packages (2.086442ms)
+✔ PLACE-AC15/16 classic: keep-newer preserves revoked access, replace-all restores old grant (1.000507ms)
+✔ PLACE-AC15/16 crows: keep-newer preserves revoked access, replace-all restores old grant (0.699256ms)
+✔ PLACE-AC02/07: a personal place grant follows verified access and a new link after recovery (70.890678ms)
+✔ local VTT stages, persists and resumes a room while keeping the master map private (953.429466ms)
+✔ ending an expedition preserves its turns and only a confirmed move opens the next one (13.303906ms)
+✔ a private route backup restores the same archived steps and starts new turn identities (29.907969ms)
+✔ a guest replay and a fresh chat omit a hex hidden before confirming the route (8.37422ms)
+✔ local VTT imports a valid legacy master backup and keeps the existing room on failure (12.043319ms)
+✔ local VTT records confirmed travel once, projects visible geography, and clears the transient feed (19.958442ms)
+✔ local VTT returns a tray roll result to its requester and keeps its private feed restricted (8.458156ms)
+✔ guest replay acknowledgement and authorized feeds use the same opaque event identity (14.703299ms)
+✔ shared-link players create and share one private sheet with recoverable access (23.57253ms)
+✔ reference rolls persist in the master room and project only permitted result labels to chat (22.415388ms)
+✔ REF-REV-02: a stale card draft conflicts even when it uses the latest room revision (12.115347ms)
+✔ reference publication retries pending delivery only, and private copies restore without chat (16.68211ms)
+✔ map table definitions initialize a new local room without its original cards or history (3.979344ms)
+✔ a guest registration does not reject a portable reference import based on the previous room revision (6.215039ms)
+✔ campaign inventories transfer immediately, protect hero balances and restore a private copy (44.710316ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1554.411115

@@ -8664,7 +8664,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T00:31:25Z",
+      "updated_at": "2026-12-13T00:47:25Z",
       "requirements": [
         "Открытое и скрытое содержание, выборочное раскрытие игрокам и сохранение состояния места.",
         "В составе карточек мест исправить HX-FB-034. Сохранить права закрытых описаний при переносе POI и частичном восстановлении JSON."
@@ -8673,8 +8673,8 @@
         "Открыть часть сведений, проверить вид игрока до и после переподключения.",
         "В Classic и Crows проверить перенос POI, оба способа восстановления JSON, повторный вход игрока и свежую гостевую выгрузку по PLACE-AC13, PLACE-AC15 и PLACE-AC16."
       ],
-      "next_role": "reviewer",
-      "next_step": "Independently accept exact PR 553 head 6ca5f08 / base c5c1bdb / merge 7913deb against HX-BL-093 F1.0, including HX-FB-034 and the Classic/Crows restore, transfer and guest-export cases at 980/390 px. Verify any insufficiently covered acceptance criteria. After a pass route to programmer for a private stand; on a failure record the reproducible defect.",
+      "next_role": "business_analyst",
+      "next_step": "Согласовать в спецификации HX-BL-093, какой действующий допуск HX-BL-086 даёт игроку право открыть связанную карточку целиком и как этот допуск отзывается. Публикация названия в чате отдельна. Если требуется новый допуск или изменение AC17, зафиксировать решение владельца. Затем передать программисту проверяемый сценарий для Classic и Crows с разрешённым переходом и его отзывом. В этой же передаче сохранить обязательное исправление имени поселения Crows (AC16).",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8691,21 +8691,21 @@
       "reserve_draft_version": "R12",
       "reserve_material_input_ref": "agent-work/evidence/HX-BL-085/20261207T152503Z-reviewer-HX-BL-085/verification.json",
       "reserve_updated_at": "2026-12-10T02:59:55Z",
-      "latest_result_ref": "agent-work/results/20261213T000941Z-programmer-HX-BL-093.json",
-      "last_result_ref": "agent-work/results/20261213T000941Z-programmer-HX-BL-093.json",
+      "latest_result_ref": "agent-work/results/20261213T003153Z-reviewer-HX-BL-093.json",
+      "last_result_ref": "agent-work/results/20261213T003153Z-reviewer-HX-BL-093.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
       "feedback_id": "HX-FB-034",
-      "next_handoff_ref": "agent-work/handoffs/20261213T000941Z-programmer-HX-BL-093-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261213T003153Z-reviewer-HX-BL-093-business_analyst.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
       "draft_spec_version": "F0.9",
       "open_question_ids": [],
       "current_interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-001.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "independent_review_ready",
+      "execution_state": "analyst_spec_resolution_ready",
       "execution_gate": {
         "status": "ready",
-        "kind": "independent_review"
+        "kind": "spec_resolution"
       },
       "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
@@ -8719,7 +8719,7 @@
       "branch": "feature/hx-bl-093-place-cards",
       "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
       "head_sha": "6ca5f08f61ccfb7519a405d4479af1d646a0b46a",
-      "review_status": "requested",
+      "review_status": "changes_requested",
       "tree_sha": "615d87b0836765a648e556c204809f6c4183ed04",
       "merge_sha": "7913debfe994ddf2d69e105fb196663d67825672",
       "pr_number": 553,
@@ -8728,7 +8728,8 @@
       "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49042906942",
       "check_attempt": 2,
-      "check_browser_job_id": 150858067674
+      "check_browser_job_id": 150858067674,
+      "private_stand_status": "blocked_by_independent_acceptance"
     },
     {
       "task_id": "HX-BL-094",
