@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4053,
+  "revision": 4054,
   "state": "active",
   "owners": [
     {
@@ -19,6 +19,27 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-158",
+      "role": "programmer",
+      "stage": "implementation_correction",
+      "run_id": "20261213T035941Z-programmer-HX-BL-158",
+      "claim_ref": "agent-work/claims/20261213T035941Z-programmer-HX-BL-158.json",
+      "branch": "feature/hx-bl-158-adjustable-panels",
+      "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "launch_started_at": "2026-12-13T03:57:12Z",
+      "acquired_at": "2026-12-13T03:59:41Z",
+      "heartbeat_at": "2026-12-13T03:59:41Z",
+      "generation": 4054,
+      "status": "active",
+      "execution_running": true,
+      "programmer_slot": true,
+      "start_remaining_ms": 3451000,
+      "input_ref": "agent-work/handoffs/20261213T034331Z-reviewer-HX-BL-158-programmer.json",
+      "backlog_status": "спецификация"
     }
   ],
   "history": [
@@ -7672,7 +7693,12 @@
     "inventory_counts_are_historical": true
   },
   "updated_at": "2026-12-12T22:09:44Z",
-  "programmer_slot": null,
+  "programmer_slot": {
+    "task_id": "HX-BL-158",
+    "run_id": "20261213T035941Z-programmer-HX-BL-158",
+    "claim_ref": "agent-work/claims/20261213T035941Z-programmer-HX-BL-158.json",
+    "generation": 4054
+  },
   "active_owners": [
     "2026-12-04-203102-islands"
   ],
