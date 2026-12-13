@@ -40,10 +40,15 @@ try {
   if (await toRussian.count()) await toRussian.click();
   const map = page.locator('.map-viewport .map-stage > svg[data-render-phase]');
   const button = name => page.getByRole('button', { name, exact: true });
+  async function importMap(target, name, data) {
+    // Click through the UI so the chooser opens after initial room recovery.
+    const [chooser] = await Promise.all([
+      target.waitForEvent('filechooser'), target.locator('.controls--transfer > button').click(),
+    ]);
+    await chooser.setFiles({name, mimeType:'application/json', buffer:Buffer.from(JSON.stringify(data))});
+  }
   async function load(data) {
-    await page.locator('input[type=file]').setInputFiles({
-      name: 'classic.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
-    });
+    await importMap(page, 'classic.json', data);
     await map.getByRole('img').first().waitFor({ state: 'attached' });
     await page.waitForFunction(() => document.querySelector('svg[data-render-phase]')?.dataset.renderPhase === 'ready'
       && !document.querySelector('.controls--transfer > button')?.disabled);
@@ -229,9 +234,7 @@ try {
     });
   });
   await recovery.goto(url);
-  await recovery.locator('input[type=file]').setInputFiles({
-    name:'recovery.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(fineSave)),
-  });
+  await importMap(recovery, 'recovery.json', fineSave);
   const recoveryScale = recovery.locator('[data-fine-step]:enabled');
   const restoredCell = recovery.locator('[data-fine-key="0,6"]');
   async function openRecoveredFine() {
