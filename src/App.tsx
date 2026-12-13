@@ -16860,6 +16860,7 @@ export function App() {
                 <button type="button" onClick={() => setCoastNotice(null)} aria-label={t.closeNotice}>×</button>
               </div>
             )}
+            {workspaceSettings}
           </div>
           </div>
 
@@ -17172,7 +17173,6 @@ export function App() {
               </div>}
 
             </section>
-            {!vttPlay && workspaceSettings}
             </div>
           </aside>
           </div>
