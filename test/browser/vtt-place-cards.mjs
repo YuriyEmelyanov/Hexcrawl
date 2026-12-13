@@ -19,6 +19,8 @@ const revisedText = 'У мельницы сохранилось колесо';
 const hexText = 'Закрытая заметка целевого гекса';
 const cardTitle = 'Закрытая запись справочника';
 const cardText = 'Описание только для мастера';
+const sectionTitle = 'Тайник за колесом';
+const sectionText = 'Содержимое отдельного закрытого раздела';
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 
 async function selectPoint(master, coordinate) {
@@ -38,6 +40,48 @@ async function exportGuest(guest) {
   if (!await details.evaluate(node => node.open)) await details.locator(':scope > summary').click();
   const [file] = await Promise.all([guest.waitForEvent('download'), guest.locator('#export-player-archive').click()]);
   return JSON.parse(await readFile(await file.path()));
+}
+
+async function checkCompendium(master, guest, other, card, linkedId, mode) {
+  const panels = [guest,other].map(page => page.locator('#vtt-panel-reference'));
+  for (const [index,page] of [guest,other].entries()) {
+    await tab(page,'reference');
+    await panels[index].getByText('Перемещение отряда',{exact:true}).click();
+    await panels[index].getByText(/Игрок предлагает направление/).waitFor();
+    assert.equal(await panels[index].getByText(cardTitle,{exact:true}).count(),0);
+    assert.equal(await panels[index].getByText(sectionTitle,{exact:true}).count(),0);
+  }
+  await card.locator('[data-vtt-reference-reading]').click();
+  for (const panel of panels) {
+    await panel.getByText(cardTitle,{exact:true}).click();
+    await panel.getByText(cardText,{exact:true}).waitFor();
+    assert.equal(await panel.getByText(sectionText,{exact:true}).count(),0);
+  }
+  await card.locator('[data-vtt-reference-section-reading]').click();
+  await Promise.all(panels.map(panel => panel.getByText(sectionText,{exact:true}).waitFor()));
+  const dir = process.env.VTT_PLACE_EVIDENCE;
+  if (dir) {
+    await mkdir(dir,{recursive:true});
+    await guest.screenshot({path:join(dir,`compendium-${mode}-guest-390.png`)});
+    await master.screenshot({path:join(dir,`compendium-${mode}-master-980.png`)});
+  }
+  await card.locator('[data-vtt-reference-reading]').click();
+  for (const panel of panels) {
+    await panel.getByText(cardTitle,{exact:true}).waitFor({state:'detached'});
+    await panel.getByText(sectionTitle,{exact:true}).click();
+    await panel.getByText(sectionText,{exact:true}).waitFor();
+  }
+  await card.locator('[data-vtt-reference-section-reading]').click();
+  await Promise.all(panels.map(panel => panel.getByText(sectionText,{exact:true}).waitFor({state:'detached'})));
+  await other.reload();
+  await tab(other,'characters');
+  await other.locator('#hero-player-name').waitFor();
+  await tab(other,'reference');
+  await panels[1].getByText('Перемещение отряда',{exact:true}).waitFor();
+  assert.equal(await panels[1].getByText(sectionTitle,{exact:true}).count(),0);
+  const payload = JSON.stringify(await exportGuest(other));
+  assert.equal(payload.includes(linkedId),false);
+  assert.equal(payload.includes(sectionText),false);
 }
 
 async function openMapEditor(master) {
@@ -107,7 +151,12 @@ try {
       await master.locator('[data-vtt-reference-new-card]').click();
       const cardForm = master.locator('[data-vtt-reference-card-form]');
       await cardForm.getByLabel(/^(Название|Title)$/).fill(cardTitle);
-      await cardForm.getByLabel(/^(Текст|Text)/).fill(cardText);
+      await cardForm.getByLabel(/^(Текст|Text)$/).fill(cardText);
+      await cardForm.getByRole('checkbox',{name:/имя карточки в чате|card name in chat/i}).check();
+      await cardForm.getByRole('button',{name:/^(Добавить раздел|Add section)$/}).click();
+      const section = cardForm.getByRole('group',{name:/^(Раздел|Section) 1$/});
+      await section.getByLabel(/^(Название|Title)$/).fill(sectionTitle);
+      await section.getByLabel(/^(Текст|Text)$/).fill(sectionText);
       await cardForm.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
       await master.locator('[data-vtt-reference-card]').getByRole('heading',{name:cardTitle}).waitFor();
       await tab(master,'hexcrawl');
@@ -117,6 +166,7 @@ try {
       await master.locator('[data-vtt-place-open-reference]').click();
       const card = master.locator('[data-vtt-reference-card]');
       await card.getByRole('heading',{name:cardTitle}).waitFor();
+      await checkCompendium(master,guest,other,card,linkedId,mode);
       await tab(master,'hexcrawl');
       await master.locator('[data-vtt-point-audience]').selectOption({label:recipient});
       const description = master.locator('[data-vtt-point-field="description"]');
@@ -211,7 +261,7 @@ try {
       await card.waitFor({state:'hidden'});
       await tab(master,'hexcrawl');
       assert.equal(await master.locator('[data-vtt-place-open-reference]').count(),0);
-      console.log(`PLACE-AC13 ${mode}: master moved point, guest reloaded and exported the same revealed record without the private hex note.`);
+      console.log(`PLACE-AC13/17 ${mode}: separate compendium access, revoke and reload, place movement and private guest export.`);
     } catch (error) {
       const dir = process.env.VTT_PLACE_EVIDENCE;
       if (dir) {
@@ -220,7 +270,7 @@ try {
       }
       throw error;
     } finally {
-      await Promise.all([masterContext.close(),guestContext.close()]);
+      await Promise.all([masterContext.close(),guestContext.close(),otherContext.close()]);
     }
   }
 } finally {

@@ -12,7 +12,8 @@ import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.t
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
-import {emptyReferenceLibrary, importReferenceTables, readReferenceLibrary, readReferenceTablesFile} from '../vtt-static/reference-library.mjs';
+import {emptyReferenceLibrary, importReferenceTables, projectReferenceReading, readReferenceLibrary,
+  readReferenceTablesFile} from '../vtt-static/reference-library.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
 const pointFields = ['name', 'description'];
@@ -456,7 +457,9 @@ export function roomView(room, master, linkOrigin, playerId) {
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
   const weather = room.weather?.enabled ? room.weather.current : null;
-  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
+  const referenceReading = projectReferenceReading(room.referenceLibrary);
+  return {...view, ...(referenceReading.length && {referenceReading}),
+    ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
 }
 
 // The private editor export contains confirmed gameplay only. The map is

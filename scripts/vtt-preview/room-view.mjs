@@ -5,7 +5,7 @@ export function setupRoomView({
   createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
   clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
   isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart, heroAccess, catalog,
-  roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus
+  roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium
 }) {
   const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
 
@@ -788,6 +788,7 @@ export function setupRoomView({
         }
       }
       draw(next);
+      if (!master) updateCompendium?.(next.referenceReading);
       if (master) {
         const {position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode, calendar, timedEffects, weather} = next;
         const snapshot = {schema: 1, position, revision, rotated, mapMode, history, cells, currentKeys, routes, marks, pois, masterLines, visibilityMode,
@@ -816,6 +817,7 @@ export function setupRoomView({
   function hidePlayerView(message) {
     connected = false;
     view = undefined;
+    updateCompendium?.();
     exportArchive.disabled = true;
     exportPng.disabled = true;
     refreshPersonalNotes();

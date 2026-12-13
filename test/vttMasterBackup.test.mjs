@@ -41,7 +41,7 @@ test('reopening a stored room ignores empty place fields but applies an explicit
 });
 
 for (const mode of ['classic', 'crows']) {
-  test('PLACE-AC17 ' + mode + ': a place binding is master-only even for a visible point and public chat label', () => {
+  test('PLACE-AC17 ' + mode + ': guest reading is independent of place visibility and its master-only binding', () => {
     const save = makeSave(initial, {}, 'Visible mill');
     save.ui.crowsEnabled = mode === 'crows';
     const room = keyedRoom(save, 'Visible mill');
@@ -57,6 +57,16 @@ for (const mode of ['classic', 'crows']) {
       assert.equal(guest.pois[0].fields.name,'Visible mill');
       assert.deepEqual(guest,roomView(open,false,undefined,participant));
       assert.equal(JSON.stringify(guest).includes(card.id),false);
+    }
+    for (const mapVisibility of ['show','hide']) {
+      const readable = {...open, visibilityOverrides:{[point.visibilityKey]:mapVisibility},
+        referenceLibrary:{...open.referenceLibrary, cards:[{...card, readable:true,
+          sections:[{id:'secret-section', title:'Secret room', text:'Private section'}]}]}};
+      const bound = {...readable, placeReferences:{[noteId]:card.id}};
+      const guest = roomView(bound,false,undefined,'first');
+      assert.deepEqual(guest,roomView(readable,false,undefined,'first'));
+      assert.deepEqual(guest.referenceReading,[{id:card.id,title:card.title,text:card.text}]);
+      assert.doesNotMatch(JSON.stringify(guest), /referenceCard|placeReferences|secret-section|Private section/);
     }
   });
 

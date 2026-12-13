@@ -58,11 +58,31 @@ function readTableLink(value) {
 
 function readCard(value) {
   assert(record(value) && idOf(value.id) && cardTypes.has(value.type) && titleOf(value.title) &&
-    typeof value.text === 'string' && (value.public === undefined || typeof value.public === 'boolean'),
+    typeof value.text === 'string' && (value.public === undefined || typeof value.public === 'boolean') &&
+    (value.readable === undefined || typeof value.readable === 'boolean') &&
+    (value.sections === undefined || Array.isArray(value.sections)),
   'invalid-card', 'Set a card type, title and text');
+  const sections = (value.sections ?? []).map(section => {
+    assert(record(section) && idOf(section.id) && titleOf(section.title) && typeof section.text === 'string' &&
+      (section.readable === undefined || typeof section.readable === 'boolean'),
+    'invalid-card', 'Set a section title and text');
+    return {id:section.id, title:normalTitle(section.title), text:section.text,
+      ...(section.readable === true && {readable:true})};
+  });
+  assertDistinct(sections, 'duplicate-section');
   const tableLink = readTableLink(value.tableLink);
   return {id: value.id, type: value.type, title: normalTitle(value.title), text: value.text, public: value.public === true,
+    ...(value.readable === true && {readable:true}), ...(sections.length && {sections}),
     ...(tableLink && {tableLink})};
+}
+
+export function projectReferenceReading(library) {
+  return (library?.cards ?? []).flatMap(card => {
+    const sections = (card.sections ?? []).filter(section => section.readable === true)
+      .map(({id, title, text}) => ({id, title, text}));
+    if (card.readable !== true) return sections;
+    return [{id:card.id, title:card.title, text:card.text, ...(sections.length && {sections})}];
+  });
 }
 
 function readRow(row, method, sides) {
@@ -271,7 +291,10 @@ export function importReferenceTables(library, file, {makeId = uuid} = {}) {
   const cardIds = newIds(incomingCards, library.cards, makeId);
   const tableHeaders = incomingTables.map(table => ({...table, id:tableIds.get(table.id), version:1}));
   const candidates = {tables:[...library.tables, ...tableHeaders]};
-  const cards = incomingCards.map(card => bindImportedLink({...card, id:cardIds.get(card.id)}, tableIds, candidates));
+  const cards = incomingCards.map(({readable, sections, ...card}) => bindImportedLink({
+    ...card, id:cardIds.get(card.id),
+    ...(sections && {sections:sections.map(({readable: _reading, ...section}) => section)})
+  }, tableIds, candidates));
   const tables = tableHeaders.map(table => ({...table, rows:table.rows.map(row => {
     const {cardId, ...rest} = row;
     const linked = cardIds.get(cardId);
