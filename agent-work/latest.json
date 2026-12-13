@@ -787,7 +787,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-13T11:47:05Z",
+  "updated_at": "2026-12-13T11:50:41Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -24832,61 +24832,45 @@
   },
   "team_last_stage": {
     "schema_version": 1,
-    "task_id": "HX-BL-159",
+    "task_id": "HX-BL-088",
     "role": "business_analyst",
     "stage": "specification",
     "branch": "agent-operations",
     "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
     "launch_started_at": "2026-12-13T11:15:59Z",
-    "acquired_at": "2026-12-13T11:44:17Z",
-    "heartbeat_at": "2026-12-13T11:44:17Z",
-    "run_id": "20261213T114417Z-business_analyst-HX-BL-159",
-    "claim_ref": "agent-work/claims/20261213T114417Z-business_analyst-HX-BL-159.json",
-    "generation": 4075,
+    "acquired_at": "2026-12-13T11:47:18Z",
+    "heartbeat_at": "2026-12-13T11:47:18Z",
+    "run_id": "20261213T114718Z-business_analyst-HX-BL-088",
+    "claim_ref": "agent-work/claims/20261213T114718Z-business_analyst-HX-BL-088.json",
+    "generation": 4077,
     "status": "specification_ready",
     "execution_running": false,
     "programmer_slot": false,
     "queue": {
-      "selected": "HX-BL-159",
-      "ready_routes": [],
-      "skipped": [
-        {
-          "task_ids": [
-            "HX-BL-088",
-            "HX-BL-089",
-            "HX-BL-093"
-          ],
-          "reason": "На момент выбора ожидались решения. После начала этапа получены ответы.",
-          "resume_when": "На ближайшем выборе вернуться к эпикy HX-BL-080."
-        },
-        {
-          "task_ids": [
-            "HX-BL-092",
-            "HX-BL-094",
-            "HX-BL-095",
-            "HX-BL-096",
-            "HX-BL-097",
-            "HX-BL-098",
-            "HX-BL-099",
-            "HX-BL-100",
-            "HX-BL-101",
-            "HX-BL-102",
-            "HX-BL-103",
-            "HX-BL-104"
-          ],
-          "reason": "Не опубликованы прямые зависимости.",
-          "resume_when": "После публикации указанных в карточках зависимостей."
-        }
-      ]
+      "ready_routes": [
+        "HX-BL-088 business_analyst",
+        "HX-BL-089 business_analyst",
+        "HX-BL-093 business_analyst",
+        "HX-BL-159 programmer"
+      ],
+      "selected": "HX-BL-088",
+      "skipped": []
     },
-    "completed_at": "2026-12-13T11:46:57Z",
+    "completed_at": "2026-12-13T11:50:28Z",
     "next_role": "programmer",
-    "next_handoff_ref": "agent-work/handoffs/20261213T114417Z-business_analyst-HX-BL-159-programmer.json",
-    "next_step": "Сверить все повторяющиеся знаки и элементы с каталогом на актуальном main, реализовать блок одним PR без увеличения числа команд.",
-    "spec_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
-    "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-    "result_ref": "agent-work/results/20261213T114417Z-business_analyst-HX-BL-159.json",
-    "release_authorized": false
+    "next_handoff_ref": "agent-work/handoffs/20261213T114718Z-business_analyst-HX-BL-088-programmer.json",
+    "next_step": "Сверить источник PT3, автоматизировать извлечение и проверку 36 предысторий по парам d6, реализовать F1.0 одним PR.",
+    "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
+    "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
+    "result_ref": "agent-work/results/20261213T114718Z-business_analyst-HX-BL-088.json",
+    "release_authorized": false,
+    "ui_preview_refs": [
+      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/begin-88-1363.png",
+      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/result-88-1363.png",
+      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/begin-88-390.png",
+      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/result-88-390.png"
+    ],
+    "owner_decision_ref": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25247,23 +25231,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-088",
-    "role": "business_analyst",
-    "stage": "specification",
-    "branch": "agent-operations",
-    "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
-    "launch_started_at": "2026-12-13T11:15:59Z",
-    "acquired_at": "2026-12-13T11:47:18Z",
-    "heartbeat_at": "2026-12-13T11:47:18Z",
-    "run_id": "20261213T114718Z-business_analyst-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261213T114718Z-business_analyst-HX-BL-088.json",
-    "generation": 4077,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
