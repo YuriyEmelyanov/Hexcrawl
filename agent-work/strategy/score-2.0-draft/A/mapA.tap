@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: import is one exact transaction; invalid and preparation failure preserve both stacks
+ok 1 - import is one exact transaction; invalid and preparation failure preserve both stacks
+  ---
+  duration_ms: 2814.709059
+  type: 'test'
+  ...
+# Subtest: pending file read serializes imports and blocks edits, generation and reset
+ok 2 - pending file read serializes imports and blocks edits, generation and reset
+  ---
+  duration_ms: 161.485571
+  type: 'test'
+  ...
+# Subtest: v5 obstacle IDs and counter survive migration, round-trip and history; invalid v5 is atomic
+ok 3 - v5 obstacle IDs and counter survive migration, round-trip and history; invalid v5 is atomic
+  ---
+  duration_ms: 5951.210147
+  type: 'test'
+  ...
+# Subtest: import replaces notes exactly and legacy imports clear them; malformed notes preserve full history
+ok 4 - import replaces notes exactly and legacy imports clear them; malformed notes preserve full history
+  ---
+  duration_ms: 296.041635
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11781.443357

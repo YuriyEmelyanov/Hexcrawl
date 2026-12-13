@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: master rolls supported dice once per request and feeds one immutable author snapshot
+ok 1 - master rolls supported dice once per request and feeds one immutable author snapshot
+  ---
+  duration_ms: 5.796445
+  type: 'test'
+  ...
+# Subtest: dice expressions apply keep decisions per group before signed modifiers
+ok 2 - dice expressions apply keep decisions per group before signed modifiers
+  ---
+  duration_ms: 0.916742
+  type: 'test'
+  ...
+# Subtest: inline rolls preserve surrounding text and skip whole invalid candidates
+ok 3 - inline rolls preserve surrounding text and skip whole invalid candidates
+  ---
+  duration_ms: 7.601153
+  type: 'test'
+  ...
+# Subtest: GM rolls replay for their author and cannot advance another player cursor or remove its public history
+ok 4 - GM rolls replay for their author and cannot advance another player cursor or remove its public history
+  ---
+  duration_ms: 17.298166
+  type: 'test'
+  ...
+# Subtest: private inline messages replay only to the same player and master after a host handover
+ok 5 - private inline messages replay only to the same player and master after a host handover
+  ---
+  duration_ms: 1.188324
+  type: 'test'
+  ...
+# Subtest: new guests get the current session history with guest-visible movement geography
+ok 6 - new guests get the current session history with guest-visible movement geography
+  ---
+  duration_ms: 0.797431
+  type: 'test'
+  ...
+# Subtest: only the last 100 events can replay while an evicted duplicate keeps its acknowledgement
+ok 7 - only the last 100 events can replay while an evicted duplicate keeps its acknowledgement
+  ---
+  duration_ms: 1.848951
+  type: 'test'
+  ...
+# Subtest: queued guest messages keep their original history deadline and receipt across handover
+ok 8 - queued guest messages keep their original history deadline and receipt across handover
+  ---
+  duration_ms: 1.270177
+  type: 'test'
+  ...
+# Subtest: an older replay cannot displace the 100 newer guest messages
+ok 9 - an older replay cannot displace the 100 newer guest messages
+  ---
+  duration_ms: 2.839399
+  type: 'test'
+  ...
+# Subtest: the idle timer expires events and receipts at the history deadline
+ok 10 - the idle timer expires events and receipts at the history deadline
+  ---
+  duration_ms: 2.70118
+  type: 'test'
+  ...
+# Subtest: only guest profiles persist across host sessions when storage is available
+ok 11 - only guest profiles persist across host sessions when storage is available
+  ---
+  duration_ms: 0.553568
+  type: 'test'
+  ...
+# Subtest: master tab handover keeps the guest cursor and recent receipts in memory
+ok 12 - master tab handover keeps the guest cursor and recent receipts in memory
+  ---
+  duration_ms: 0.631103
+  type: 'test'
+  ...
+# Subtest: master restores the confirmed map and turn with either old or newer author records
+ok 13 - master restores the confirmed map and turn with either old or newer author records
+  ---
+  duration_ms: 12.897622
+  type: 'test'
+  ...
+# Subtest: stale, altered, and foreign backups leave the newer room and its pending turn intact
+ok 14 - stale, altered, and foreign backups leave the newer room and its pending turn intact
+  ---
+  duration_ms: 1.576048
+  type: 'test'
+  ...
+# Subtest: newer names follow surviving objects, including a point that moved since the backup
+ok 15 - newer names follow surviving objects, including a point that moved since the backup
+  ---
+  duration_ms: 1.640763
+  type: 'test'
+  ...
+# Subtest: large point descriptions fit in storage and a signed backup without leaking to players
+ok 16 - large point descriptions fit in storage and a signed backup without leaking to players
+  ---
+  duration_ms: 620.362414
+  type: 'test'
+  ...
+# Subtest: repeated restore keeps replacement point descriptions separate and private on the same hex
+ok 17 - repeated restore keeps replacement point descriptions separate and private on the same hex
+  ---
+  duration_ms: 3.975183
+  type: 'test'
+  ...
+# Subtest: lost-room backup restores hero assignments without credentials and rejects incompatible packages
+ok 18 - lost-room backup restores hero assignments without credentials and rejects incompatible packages
+  ---
+  duration_ms: 3.509794
+  type: 'test'
+  ...
+# Subtest: a portable player map contains known geometry and personal text without hidden location or room authority
+ok 19 - a portable player map contains known geometry and personal text without hidden location or room authority
+  ---
+  duration_ms: 4.845891
+  type: 'test'
+  ...
+# Subtest: REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps
+ok 20 - REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps
+  ---
+  duration_ms: 3.554266
+  type: 'test'
+  ...
+# Subtest: REF-AC12/14: ordered pairs with the same sum select distinct rows and reject ambiguous files
+ok 21 - REF-AC12/14: ordered pairs with the same sum select distinct rows and reject ambiguous files
+  ---
+  duration_ms: 4.512884
+  type: 'test'
+  ...
+# Subtest: REF-AC15: weight boundaries, fractional weights, unsupported ranges and stored old version
+ok 22 - REF-AC15: weight boundaries, fractional weights, unsupported ranges and stored old version
+  ---
+  duration_ms: 5.248915
+  type: 'test'
+  ...
+# Subtest: REF-AC02/07: card rename and deletion preserve accepted labels, weights and correct new fallback
+ok 23 - REF-AC02/07: card rename and deletion preserve accepted labels, weights and correct new fallback
+  ---
+  duration_ms: 2.02757
+  type: 'test'
+  ...
+# Subtest: REF-AC03/06/09/10: publication stores one stable event, and current rights gate unshared labels
+ok 24 - REF-AC03/06/09/10: publication stores one stable event, and current rights gate unshared labels
+  ---
+  duration_ms: 1.494604
+  type: 'test'
+  ...
+# Subtest: REF-AC05/13: portability remaps only selected links and preserves same-title campaign objects
+ok 25 - REF-AC05/13: portability remaps only selected links and preserves same-title campaign objects
+  ---
+  duration_ms: 1.803229
+  type: 'test'
+  ...
+# Subtest: REF-AC05/11/13: typed table links resolve by remap or unique normalized name
+ok 26 - REF-AC05/11/13: typed table links resolve by remap or unique normalized name
+  ---
+  duration_ms: 1.620258
+  type: 'test'
+  ...
+# Subtest: a later cache can extend a saved route and archive its active expedition
+ok 27 - a later cache can extend a saved route and archive its active expedition
+  ---
+  duration_ms: 8.995892
+  type: 'test'
+  ...
+# Subtest: a higher revision cannot join different campaigns or replace saved turns or closed expeditions
+ok 28 - a higher revision cannot join different campaigns or replace saved turns or closed expeditions
+  ---
+  duration_ms: 0.437699
+  type: 'test'
+  ...
+# Subtest: a verified legacy file can recover a later cache on the same map and initial room lineage
+ok 29 - a verified legacy file can recover a later cache on the same map and initial room lineage
+  ---
+  duration_ms: 0.381037
+  type: 'test'
+  ...
+# Subtest: local VTT stages, persists and resumes a room while keeping the master map private
+ok 30 - local VTT stages, persists and resumes a room while keeping the master map private
+  ---
+  duration_ms: 1103.138837
+  type: 'test'
+  ...
+# Subtest: ending an expedition preserves its turns and only a confirmed move opens the next one
+ok 31 - ending an expedition preserves its turns and only a confirmed move opens the next one
+  ---
+  duration_ms: 24.876902
+  type: 'test'
+  ...
+# Subtest: a private route backup restores the same archived steps and starts new turn identities
+ok 32 - a private route backup restores the same archived steps and starts new turn identities
+  ---
+  duration_ms: 43.560214
+  type: 'test'
+  ...
+# Subtest: a guest replay and a fresh chat omit a hex hidden before confirming the route
+ok 33 - a guest replay and a fresh chat omit a hex hidden before confirming the route
+  ---
+  duration_ms: 15.270339
+  type: 'test'
+  ...
+# Subtest: local VTT imports a valid legacy master backup and keeps the existing room on failure
+ok 34 - local VTT imports a valid legacy master backup and keeps the existing room on failure
+  ---
+  duration_ms: 12.977285
+  type: 'test'
+  ...
+# Subtest: local VTT records confirmed travel once, projects visible geography, and clears the transient feed
+ok 35 - local VTT records confirmed travel once, projects visible geography, and clears the transient feed
+  ---
+  duration_ms: 24.861757
+  type: 'test'
+  ...
+# Subtest: local VTT returns a tray roll result to its requester and keeps its private feed restricted
+ok 36 - local VTT returns a tray roll result to its requester and keeps its private feed restricted
+  ---
+  duration_ms: 13.070726
+  type: 'test'
+  ...
+# Subtest: guest replay acknowledgement and authorized feeds use the same opaque event identity
+ok 37 - guest replay acknowledgement and authorized feeds use the same opaque event identity
+  ---
+  duration_ms: 27.149545
+  type: 'test'
+  ...
+# Subtest: shared-link players create and share one private sheet with recoverable access
+ok 38 - shared-link players create and share one private sheet with recoverable access
+  ---
+  duration_ms: 43.120926
+  type: 'test'
+  ...
+# Subtest: reference rolls persist in the master room and project only permitted result labels to chat
+ok 39 - reference rolls persist in the master room and project only permitted result labels to chat
+  ---
+  duration_ms: 39.383147
+  type: 'test'
+  ...
+# Subtest: REF-REV-02: a stale card draft conflicts even when it uses the latest room revision
+ok 40 - REF-REV-02: a stale card draft conflicts even when it uses the latest room revision
+  ---
+  duration_ms: 17.312331
+  type: 'test'
+  ...
+# Subtest: reference publication retries pending delivery only, and private copies restore without chat
+ok 41 - reference publication retries pending delivery only, and private copies restore without chat
+  ---
+  duration_ms: 29.701896
+  type: 'test'
+  ...
+# Subtest: map table definitions initialize a new local room without its original cards or history
+ok 42 - map table definitions initialize a new local room without its original cards or history
+  ---
+  duration_ms: 5.264683
+  type: 'test'
+  ...
+# Subtest: a guest registration does not reject a portable reference import based on the previous room revision
+ok 43 - a guest registration does not reject a portable reference import based on the previous room revision
+  ---
+  duration_ms: 7.635429
+  type: 'test'
+  ...
+# Subtest: campaign inventories transfer immediately, protect hero balances and restore a private copy
+ok 44 - campaign inventories transfer immediately, protect hero balances and restore a private copy
+  ---
+  duration_ms: 60.265586
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2012.292522
