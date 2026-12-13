@@ -25162,12 +25162,13 @@
   ],
   "team_last_launch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261212T230457Z-dispatch.json",
-    "started_at": "2026-12-12T23:04:57Z",
-    "closed_at": "2026-12-12T23:52:24Z",
+    "result_ref": "agent-work/results/20261212T235515Z-dispatch.json",
+    "started_at": "2026-12-12T23:55:15Z",
+    "closed_at": "2026-12-13T00:48:20Z",
     "completed_results": [
-      "agent-work/results/20261212T230609Z-programmer-HX-BL-093.json",
-      "agent-work/results/20261212T232140Z-programmer-HX-BL-093.json"
+      "agent-work/results/20261212T235536Z-programmer-HX-BL-093.json",
+      "agent-work/results/20261213T000941Z-programmer-HX-BL-093.json",
+      "agent-work/results/20261213T003153Z-reviewer-HX-BL-093.json"
     ]
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
@@ -25176,34 +25177,22 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261212T230457Z-dispatch.json",
-    "started_at": "2026-12-12T23:04:57Z",
-    "completed_at": "2026-12-12T23:52:24Z",
-    "next": {
-      "task_id": "HX-BL-093",
-      "role": "programmer",
-      "status": "deferred_by_role_time_gate",
-      "stage": "fix_reopen_unchanged_room_revision",
-      "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
-      "pr_number": 553,
-      "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
-      "step": "В том же PR #553 нормализовать пустые authorFields при сравнении в refreshPoiDetails и сохранить явную очистку описания. Добавить проверку, что открытие неизменённой комнаты после перезапуска не меняет ревизию. Прогнать vtt-room-preview, затем Check для обновлённого SHA и передать его на независимую приёмку.",
-      "checked_at": "2026-12-12T23:52:18Z",
-      "remaining_ms": 759000,
-      "threshold_ms": 1800000
-    },
+    "result_ref": "agent-work/results/20261212T235515Z-dispatch.json",
+    "started_at": "2026-12-12T23:55:15Z",
+    "completed_at": "2026-12-13T00:48:20Z",
+    "next": "Согласовать в спецификации HX-BL-093, какой действующий допуск HX-BL-086 даёт игроку право открыть связанную карточку целиком и как этот допуск отзывается. Публикация названия в чате отдельна. Если требуется новый допуск или изменение AC17, зафиксировать решение владельца. Затем передать программисту проверяемый сценарий для Classic и Crows с разрешённым переходом и его отзывом. В этой же передаче сохранить обязательное исправление имени поселения Crows (AC16).",
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
         "status": "active",
-        "observed_after": "2026-12-12T23:04:57Z",
-        "observed_before": "2026-12-12T23:06:09Z"
+        "observed_after": "2026-12-12T23:55:15Z",
+        "observed_before": "2026-12-12T23:55:36Z"
       },
       "end": {
-        "checked_at": "2026-12-12T23:52:18Z",
+        "observed_at": "2026-12-13T00:48:05Z",
         "is_enabled": true,
-        "status": "active"
+        "schedule_status": "active"
       },
       "pause_performed": false
     }
@@ -25810,34 +25799,22 @@
   },
   "latest_completed_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261212T230457Z-dispatch.json",
-    "started_at": "2026-12-12T23:04:57Z",
-    "completed_at": "2026-12-12T23:52:24Z",
-    "next": {
-      "task_id": "HX-BL-093",
-      "role": "programmer",
-      "status": "deferred_by_role_time_gate",
-      "stage": "fix_reopen_unchanged_room_revision",
-      "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
-      "pr_number": 553,
-      "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
-      "step": "В том же PR #553 нормализовать пустые authorFields при сравнении в refreshPoiDetails и сохранить явную очистку описания. Добавить проверку, что открытие неизменённой комнаты после перезапуска не меняет ревизию. Прогнать vtt-room-preview, затем Check для обновлённого SHA и передать его на независимую приёмку.",
-      "checked_at": "2026-12-12T23:52:18Z",
-      "remaining_ms": 759000,
-      "threshold_ms": 1800000
-    },
+    "result_ref": "agent-work/results/20261212T235515Z-dispatch.json",
+    "started_at": "2026-12-12T23:55:15Z",
+    "completed_at": "2026-12-13T00:48:20Z",
+    "next": "Согласовать в спецификации HX-BL-093, какой действующий допуск HX-BL-086 даёт игроку право открыть связанную карточку целиком и как этот допуск отзывается. Публикация названия в чате отдельна. Если требуется новый допуск или изменение AC17, зафиксировать решение владельца. Затем передать программисту проверяемый сценарий для Classic и Crows с разрешённым переходом и его отзывом. В этой же передаче сохранить обязательное исправление имени поселения Crows (AC16).",
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
         "status": "active",
-        "observed_after": "2026-12-12T23:04:57Z",
-        "observed_before": "2026-12-12T23:06:09Z"
+        "observed_after": "2026-12-12T23:55:15Z",
+        "observed_before": "2026-12-12T23:55:36Z"
       },
       "end": {
-        "checked_at": "2026-12-12T23:52:18Z",
+        "observed_at": "2026-12-13T00:48:05Z",
         "is_enabled": true,
-        "status": "active"
+        "schedule_status": "active"
       },
       "pause_performed": false
     },
@@ -25845,37 +25822,59 @@
       {
         "task_id": "HX-BL-093",
         "role": "programmer",
-        "stage": "separate_place_and_hex_notes_on_move",
-        "status": "implementation_checkpoint",
-        "result_ref": "agent-work/results/20261212T230609Z-programmer-HX-BL-093.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-093/20261212T230609Z-programmer-HX-BL-093/verification.json",
-        "handoff_ref": "agent-work/handoffs/20261212T230609Z-programmer-HX-BL-093-programmer.json",
-        "acquired_at": "2026-12-12T23:06:09Z",
-        "completed_at": "2026-12-12T23:21:15Z",
-        "start_remaining_ms": 3528000,
-        "head_sha": "fadcffbace260cafaa31d2ef485eaa2eb6ed768b",
+        "stage": "fix_reopen_unchanged_room_revision",
+        "run_id": "20261212T235536Z-programmer-HX-BL-093",
+        "status": "fixed_original_regression_ci_followup_required",
+        "head_sha": "6ca5f08f61ccfb7519a405d4479af1d646a0b46a",
         "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
-        "result_commit": "9baad1d0266d4e22025532ea20a554ba1054709e"
+        "pr_number": 553,
+        "check_status": "failure",
+        "check_attempt": 1,
+        "acquired_at": "2026-12-12T23:55:36Z",
+        "remaining_at_start_ms": 3579000,
+        "finished_at": "2026-12-13T00:09:05Z",
+        "result_ref": "agent-work/results/20261212T235536Z-programmer-HX-BL-093.json",
+        "result_commit": "3076f0fa12e87d236ee2eab87f0468b41eb9b244",
+        "handoff_ref": "agent-work/handoffs/20261212T235536Z-programmer-HX-BL-093-programmer.json"
       },
       {
         "task_id": "HX-BL-093",
         "role": "programmer",
-        "stage": "place_personal_disclosure_and_recovery",
-        "status": "draft_check_failed",
-        "result_ref": "agent-work/results/20261212T232140Z-programmer-HX-BL-093.json",
-        "evidence_ref": "agent-work/evidence/HX-BL-093/20261212T232140Z-programmer-HX-BL-093/verification.json",
-        "handoff_ref": "agent-work/handoffs/20261212T232140Z-programmer-HX-BL-093-programmer.json",
-        "acquired_at": "2026-12-12T23:21:40Z",
-        "completed_at": "2026-12-12T23:51:41Z",
-        "start_remaining_ms": 2597000,
-        "head_sha": "568b57ca990bdeb57e2565dcd9d47f482aa9c491",
+        "stage": "complete_required_browser_check",
+        "run_id": "20261213T000941Z-programmer-HX-BL-093",
+        "status": "check_passed_on_same_draft",
+        "head_sha": "6ca5f08f61ccfb7519a405d4479af1d646a0b46a",
         "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
         "pr_number": 553,
-        "check_run_id": 49040664510,
-        "result_commit": "78742fcba72ce54a6fe61aee9933f9ae97b5d3fa"
+        "check_status": "success",
+        "check_attempt": 2,
+        "acquired_at": "2026-12-13T00:09:41Z",
+        "remaining_at_start_ms": 2734000,
+        "finished_at": "2026-12-13T00:31:25Z",
+        "result_ref": "agent-work/results/20261213T000941Z-programmer-HX-BL-093.json",
+        "result_commit": "608fe449af8f4447c2aadd32f752874f6a9dc7eb",
+        "handoff_ref": "agent-work/handoffs/20261213T000941Z-programmer-HX-BL-093-reviewer.json"
+      },
+      {
+        "task_id": "HX-BL-093",
+        "role": "reviewer",
+        "stage": "independent_exact_pr553_acceptance",
+        "run_id": "20261213T003153Z-reviewer-HX-BL-093",
+        "status": "changes_requested_spec_resolution",
+        "head_sha": "6ca5f08f61ccfb7519a405d4479af1d646a0b46a",
+        "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+        "pr_number": 553,
+        "check_status": "success",
+        "check_attempt": 2,
+        "acquired_at": "2026-12-13T00:31:53Z",
+        "remaining_at_start_ms": 1402000,
+        "finished_at": "2026-12-13T00:47:25Z",
+        "result_ref": "agent-work/results/20261213T003153Z-reviewer-HX-BL-093.json",
+        "result_commit": "014b2bab5880d225354333b6193e4dd64c8be0ad",
+        "handoff_ref": "agent-work/handoffs/20261213T003153Z-reviewer-HX-BL-093-business_analyst.json"
       }
     ],
-    "stop_reason": "После сбоя Check до конца окна осталось 12 минут 39 секунд. Следующий этап требует строго больше 30 минут. Проверку неизменённого кандидата не повторяли. На приватном стенде нет пакета, ожидающего личной приёмки."
+    "stop_reason": "Аналитик оставлен в очереди: при повторной сверке оставалось 7 минут 10 секунд, порог начала этапа строго больше 20 минут."
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
