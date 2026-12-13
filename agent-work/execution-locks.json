@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4079,
+  "revision": 4080,
   "state": "active",
   "owners": [
     {
@@ -19,25 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "programmer",
-      "stage": "verify_source_and_implement",
-      "run_id": "20261213T120524Z-programmer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261213T120524Z-programmer-HX-BL-088.json",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
-      "launch_started_at": "2026-12-13T12:03:33Z",
-      "acquired_at": "2026-12-13T12:05:24Z",
-      "heartbeat_at": "2026-12-13T12:05:24Z",
-      "generation": 4079,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "start_remaining_ms": 3489000,
-      "input_ref": "agent-work/handoffs/20261213T114718Z-business_analyst-HX-BL-088-programmer.json"
     }
   ],
   "history": [
@@ -7951,6 +7932,28 @@
       "programmer_slot": false,
       "result_ref": "agent-work/results/20261213T114718Z-business_analyst-HX-BL-088.json",
       "released_at": "2026-12-13T11:50:41Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "verify_source_and_implement",
+      "run_id": "20261213T120524Z-programmer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261213T120524Z-programmer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
+      "launch_started_at": "2026-12-13T12:03:33Z",
+      "acquired_at": "2026-12-13T12:05:24Z",
+      "heartbeat_at": "2026-12-13T12:05:24Z",
+      "generation": 4079,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 3489000,
+      "input_ref": "agent-work/handoffs/20261213T114718Z-business_analyst-HX-BL-088-programmer.json",
+      "result_ref": "agent-work/results/20261213T120524Z-programmer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261213T120524Z-programmer-HX-BL-088-business_analyst.json",
+      "released_at": "2026-12-13T12:08:08Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -7972,13 +7975,8 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-13T12:05:24Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-088",
-    "run_id": "20261213T120524Z-programmer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261213T120524Z-programmer-HX-BL-088.json",
-    "generation": 4079
-  },
+  "updated_at": "2026-12-13T12:08:08Z",
+  "programmer_slot": null,
   "active_owners": [
     "2026-12-04-203102-islands"
   ],
