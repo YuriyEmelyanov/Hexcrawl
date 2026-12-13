@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T11:26:48Z",
+  "updated_at": "2026-12-13T11:43:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8722,7 +8722,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T11:26:48Z",
+      "updated_at": "2026-12-13T11:43:50Z",
       "requirements": [
         "Открытое и скрытое содержание, выборочное раскрытие игрокам и сохранение состояния места.",
         "В составе карточек мест исправить HX-FB-034. Сохранить права закрытых описаний при переносе POI и частичном восстановлении JSON."
@@ -8731,8 +8731,8 @@
         "Открыть часть сведений, проверить вид игрока до и после переподключения.",
         "В Classic и Crows проверить перенос POI, оба способа восстановления JSON, повторный вход игрока и свежую гостевую выгрузку по PLACE-AC13, PLACE-AC15 и PLACE-AC16."
       ],
-      "next_role": "programmer",
-      "next_step": "Проверить Check #835. Независимая от PLACE-Q05 часть включает конфликты с #554 и защиту связей. Стенд запрещён до полного AC17.",
+      "next_role": "business_analyst",
+      "next_step": "После ответа PLACE-Q05 описать разделы и безопасные исходные права. Затем передать программисту чтение базового компендиума и открытие мастерских разделов. До полного PLACE-AC17 на стенд не передавать.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8749,11 +8749,11 @@
       "reserve_draft_version": "R12",
       "reserve_material_input_ref": "agent-work/evidence/HX-BL-085/20261207T152503Z-reviewer-HX-BL-085/verification.json",
       "reserve_updated_at": "2026-12-10T02:59:55Z",
-      "latest_result_ref": "agent-work/results/20261213T112054Z-business_analyst-HX-BL-093.json",
-      "last_result_ref": "agent-work/results/20261213T112054Z-business_analyst-HX-BL-093.json",
+      "latest_result_ref": "agent-work/results/20261213T112347Z-programmer-HX-BL-093.json",
+      "last_result_ref": "agent-work/results/20261213T112347Z-programmer-HX-BL-093.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-PLACE-Q04.json",
       "feedback_id": "HX-FB-034",
-      "next_handoff_ref": "agent-work/handoffs/20261213T112054Z-business_analyst-HX-BL-093-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261213T112347Z-programmer-HX-BL-093-business_analyst.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1-draft.md",
       "draft_spec_version": "F1.1-draft",
       "open_question_ids": [
@@ -8762,11 +8762,12 @@
       "current_interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-003.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "integration_check_running",
+      "execution_state": "integration_passed_waiting_place_q05",
       "execution_gate": {
         "status": "waiting",
-        "kind": "ci",
-        "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49103750807"
+        "kind": "owner_answer",
+        "ref": "agent-work/interviews/HX-BL-093/PLACE/round-003.json",
+        "question_id": "PLACE-Q05"
       },
       "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
@@ -8780,17 +8781,17 @@
       "branch": "feature/hx-bl-093-place-cards",
       "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
       "head_sha": "35690f04a3226191118a73dc629dec7f1d9cd7af",
-      "review_status": "changes_requested",
+      "review_status": "pending_full_ac17",
       "tree_sha": "297c1436cd0d2578321b5d52c9980a7ca5360c2a",
       "merge_sha": "624b9b0cdbe12ff780d4b039634260ad996af5ed",
       "pr_number": 553,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/553",
       "check_run_id": 49103750807,
-      "check_status": "in_progress",
+      "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49103750807",
       "check_attempt": 1,
       "check_browser_job_id": 151047531737,
-      "private_stand_status": "blocked_by_independent_acceptance",
+      "private_stand_status": "not_deployed",
       "interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-002.json"
     },
     {
