@@ -68,6 +68,11 @@ try{
  await page.addInitScript(()=>{const Native=window.Worker;window.Worker=class extends Native{set onmessage(listener){super.onmessage=event=>{if(window.__holdFineScene){window.__releaseFineScene=()=>listener?.call(this,event);return;}listener?.call(this,event);};}};});
  await page.goto('http://127.0.0.1:4195/');
  const button=name=>page.getByRole('button',{name,exact:true});
+ const importOnStart=async(target,file)=>{
+  // The disabled import button covers the initial asynchronous room restore.
+  const [chooser]=await Promise.all([target.waitForEvent('filechooser'),target.locator('.controls--transfer > button').click()]);
+  await chooser.setFiles(file);
+ };
  const snap=async()=>{await page.evaluate(()=>window.__oneExport=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__oneExport!==null);return page.evaluate(()=>{const d=window.__oneExport;delete d.savedAt;return d;});};
  const shot=async(name)=>{await page.evaluate(()=>document.fonts.ready);const bytes=await page.screenshot({path:new URL(name,out).pathname,type:'jpeg',quality:75,fullPage:true});manifest.screenshots.push({name,viewport:page.viewportSize(),mode:await page.locator('[data-fine-step]').inputValue()});};
  let locale='en';
@@ -75,7 +80,7 @@ try{
  const step=page.locator('[data-fine-step]');
  // HX-BL-059 AC05/07/08: replace the old classic42 manual-activation witness
  // with the owner's automatic path, on that same saved map and real renderer.
- await page.locator('input[type=file]').setInputFiles(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url).pathname);
+ await importOnStart(page,new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url).pathname);
  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  const classicSource=await snap();assert.equal(classicSource.map.physicalGrid,undefined);await shot('classic42-6mi-before.jpg');
  const classicHistory=await Promise.all(['Undo','Redo'].map(name=>button(name).isEnabled()));
@@ -148,7 +153,7 @@ try{
  // Extend this same real-map witness with a fresh page: retained component
  // state must not be responsible for stable JSON routes or camera scale.
  const cold=await browser.newPage({viewport:{width:390,height:1000}});await cold.route(/mc\.yandex/,r=>r.abort());await cold.goto('http://127.0.0.1:4195/');
- await cold.locator('input[type=file]').setInputFiles({name:'cold-classic42.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(classicSource))});
+ await importOnStart(cold,{name:'cold-classic42.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(classicSource))});
  await cold.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  const zoom=target=>target.locator('svg[data-render-phase]').evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
  assert.equal(await zoom(cold),classicSource.ui.mapScale,'cold source view uses source camera scale');

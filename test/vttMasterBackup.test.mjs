@@ -41,6 +41,25 @@ test('reopening a stored room ignores empty place fields but applies an explicit
 });
 
 for (const mode of ['classic', 'crows']) {
+  test('PLACE-AC17 ' + mode + ': a place binding is master-only even for a visible point and public chat label', () => {
+    const save = makeSave(initial, {}, 'Visible mill');
+    save.ui.crowsEnabled = mode === 'crows';
+    const room = keyedRoom(save, 'Visible mill');
+    const noteId = room.pois.get('0,0')[0].noteId;
+    assert.ok(noteId);
+    const card = {id:'hidden-binding-id', type:'rule', title:'Mill rule', text:'Private', public:true};
+    const open = {...room, fieldPermissions:{[noteId]:['name']}, visibilityOverrides:{[point.visibilityKey]:'show'},
+      referenceLibrary:{version:1,cards:[card],tables:[],results:[]}};
+    const linked = {...open,placeReferences:{[noteId]:card.id}};
+    assert.equal(roomView(linked,true).pois[0].referenceCard.id,card.id);
+    for (const participant of [undefined,'first','second']) {
+      const guest = roomView(linked,false,undefined,participant);
+      assert.equal(guest.pois[0].fields.name,'Visible mill');
+      assert.deepEqual(guest,roomView(open,false,undefined,participant));
+      assert.equal(JSON.stringify(guest).includes(card.id),false);
+    }
+  });
+
   test('PLACE-AC13 ' + mode + ': a moved place keeps its description and never reveals its destination hex note', async () => {
     const oldHex = '0,0';
     const newHex = '0,1';

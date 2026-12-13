@@ -1,6 +1,7 @@
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {VttEffectWidget} from './VttTimeControls';
+import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel';
 import {readVttTimedEffects, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
@@ -12407,7 +12408,12 @@ export function App() {
   const renderDetails = !kingdomJob && detailedRenderReady;
   const [showHexCoordinates, setShowHexCoordinates] = useState(false);
   const [mapToolbarHeight, setMapToolbarHeight] = useState(0);
-  const [isSidePanelCollapsed, setIsSidePanelCollapsed] = useState(false);
+  const [isSidePanelCollapsed, setIsSidePanelCollapsed] = useState(() => readWorkspacePanel('author').collapsed);
+  const [workspaceSide, setWorkspaceSide] = useState(() => readWorkspacePanel('author').side);
+  const workspaceRoot = useRef<HTMLDivElement>(null);
+  const workspaceGrip = useRef<HTMLDivElement>(null);
+  const workspacePanel = useRef<ReturnType<typeof bindWorkspacePanel>>();
+  const restorePanelAnchor = useRef<() => void>();
   const [isHeaderLinksCollapsed, setIsHeaderLinksCollapsed] = useState(false);
   const headerLinksAutoCollapseTimerRef = useRef<number | null>(null);
   const displayMapWidth = busyFineView?.width ?? (isMapRotated ? positionedHexes.height : positionedHexes.width)+(fineDisplay?.viewStep===1?16:0);
@@ -12416,6 +12422,18 @@ export function App() {
   const mapCardStyle = { '--map-toolbar-height': `${mapToolbarHeight}px` } as CSSProperties;
   const sidePanelToggleLabel = isSidePanelCollapsed ? t.showPanel : t.hidePanel;
   const headerLinksToggleLabel = isHeaderLinksCollapsed ? t.showHeaderLinks : t.hideHeaderLinks;
+  const panelLabels = workspacePanelLabels[language];
+  useLayoutEffect(() => {
+    if (!workspaceRoot.current || !workspaceGrip.current) return;
+    const binding = bindWorkspacePanel(workspaceRoot.current,workspaceGrip.current,'author',setWorkspaceSide);
+    workspacePanel.current = binding;
+    return () => {binding.disconnect(); workspacePanel.current = undefined;};
+  }, []);
+  useLayoutEffect(() => {
+    workspacePanel.current?.setCollapsed(isSidePanelCollapsed);
+    restorePanelAnchor.current?.();
+    restorePanelAnchor.current = undefined;
+  }, [isSidePanelCollapsed]);
   const coarseTerrain = useMemo(() => {
     const regionBiomes = new Map(regions.map(region => [region.id, region.biomeId]));
     return new Map(positionedHexes.hexes.filter(hex => hex.kind !== 'candidate').map(hex => {
@@ -14319,6 +14337,7 @@ export function App() {
     setKnaveExitRequest(null);setTimeout(request.action,0);return true;
   };
   const poiClickGate=(event:React.MouseEvent<HTMLDivElement>)=>{
+    if ((event.target as Element).closest('[data-workspace-controls]')) return;
     if(knaveDraftRef.current){
       if((event.target as Element).closest('[data-knave-panel],[data-knave-exit-dialog],[data-poi-done],[data-poi-export],[data-poi-navigation],.side-panel-toggle'))return;
       const target=(event.target as Element).closest<HTMLElement>('button,a,input,select,polygon.hex');
@@ -14330,6 +14349,7 @@ export function App() {
     event.preventDefault();event.stopPropagation();requestPoiExit(()=>{if(target.isConnected)target.click();});
   };
   const poiSelectGate=(event:React.FormEvent<HTMLDivElement>)=>{
+    if ((event.target as Element).closest('[data-workspace-controls]')) return;
     if(knaveDraftRef.current&&!(event.target as Element).closest('[data-knave-panel],[data-knave-exit-dialog]')&&event.target instanceof HTMLSelectElement){
       const target=event.target,value=target.value;event.preventDefault();event.stopPropagation();requestKnaveExit(()=>{if(target.isConnected){target.value=value;target.dispatchEvent(new Event('change',{bubbles:true}));}});return;
     }
@@ -14838,6 +14858,7 @@ export function App() {
   // Pointer-down ends a valid field before the ensuing click reads the new render.
   // Invalid input keeps focus and prevents the action; no modal or Save workflow.
   const finishBeforePointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as Element).closest('[data-workspace-controls]')) return;
     if((event.target as Element).closest('[data-myth-material]')){guardMaterialRead(event);return;}
     if (!nameDraftRef.current || (event.target as Element).closest('[data-inline-name]')) return;
     if (!finishInlineName()) { event.preventDefault(); event.stopPropagation(); nameFocusRef.current?.focus(); }
@@ -15383,7 +15404,7 @@ export function App() {
   };
   const fineGate=(event:{target:EventTarget|null;preventDefault:()=>void;stopPropagation:()=>void;type:string;clientX?:number;clientY?:number})=>{
     const draft=fineDraftRef.current,target=event.target as HTMLElement;
-    if(!draft||target.closest('[data-fine-editor],[data-fine-exit]'))return true;
+    if(!draft||target.closest('[data-fine-editor],[data-fine-exit],[data-workspace-controls]'))return true;
     if(JSON.stringify([draft.name,draft.note,draft.biome,draft.localPlace,draft.projected])===draft.baseline){fineDraftRef.current=null;setFineDraft(null);return true;}
     event.preventDefault();event.stopPropagation();
     const element=target.closest('button,a,select,input,[role="button"]') as HTMLElement|null;
@@ -16205,13 +16226,17 @@ export function App() {
     <button
       type="button"
       className="side-panel-toggle"
-      onClick={() => {if(poiDraftRef.current||regionDraftRef.current||finishPathDrafts())setIsSidePanelCollapsed((value) => !value);}}
+      data-workspace-controls
+      onClick={() => {
+        restorePanelAnchor.current = workspacePanel.current?.anchor();
+        setIsSidePanelCollapsed(value => !value);
+      }}
       aria-expanded={!isSidePanelCollapsed}
       aria-controls="side-panel-controls side-panel-info"
       aria-label={sidePanelToggleLabel}
-      title={sidePanelToggleLabel}
+      title={isSidePanelCollapsed ? sidePanelToggleLabel : sidePanelToggleLabel + ' · ' + panelLabels.drag}
     >
-      <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed ? '›' : '‹'}</span>
+      <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed === (workspaceSide === 'left') ? '›' : '‹'}</span>
       <span className="side-panel-toggle__mobile" aria-hidden="true">{isSidePanelCollapsed ? '⌃' : '⌄'}</span>
       <span className="visually-hidden">{sidePanelToggleLabel}</span>
     </button>
@@ -16568,7 +16593,9 @@ export function App() {
       {knaveExitRequest&&<div className="poi-exit-backdrop" data-knave-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="knave-exit-title"><h2 id="knave-exit-title">{language==='ru'?'Есть несохранённые свойства':'Unsaved properties'}</h2><p>{language==='ru'?'Сохранить, отбросить или остаться здесь?':'Save, discard, or stay here?'}</p>{knaveError&&<p role="alert">{knaveError}</p>}<button type="button" onClick={()=>resolveKnaveExit('finish')}>{language==='ru'?'Сохранить':'Save'}</button><button type="button" onClick={()=>resolveKnaveExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolveKnaveExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       {poiExitRequest&&<div className="poi-exit-backdrop" data-poi-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="poi-exit-title"><h2 id="poi-exit-title">{language==='ru'?'Есть незавершённый перенос':'Point move in progress'}</h2><p>{language==='ru'?'Завершить перенос, отбросить его или остаться здесь?':'Finish the move, discard it,or stay here?'}</p><button type="button" disabled={!poiPreview?.plan} onClick={()=>resolvePoiExit('finish')}>{language==='ru'?'Завершить перенос':'Finish move'}</button><button type="button" onClick={()=>resolvePoiExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolvePoiExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       <section className="content">
-        <div className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}${showVttPanelTabs ? ' vtt-has-panel-header' : ''}`} data-vtt-panel-root={showVttPanelTabs || undefined} style={mapCardStyle}>
+        <div ref={workspaceRoot} className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}${showVttPanelTabs ? ' vtt-has-panel-header' : ''}`} data-vtt-panel-root={showVttPanelTabs || undefined} style={mapCardStyle}>
+          <div ref={workspaceGrip} className="workspace-panel-grip" data-workspace-controls role="separator" aria-controls="side-panel-controls"
+            aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
           {showVttPanelTabs ? <div className="vtt-panel-header">
             {sidePanelToggle}
             <div role="tablist" className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}
@@ -16586,6 +16613,7 @@ export function App() {
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_DICE_ICON_PATH}/></svg>
             </button>
           </div> : sidePanelToggle}
+          <div className="workspace-map-overlay">
           <div className={`header-links${isHeaderLinksCollapsed ? ' is-collapsed' : ''}`} aria-label="Social links">
             <button
               type="button"
@@ -16642,6 +16670,78 @@ export function App() {
                 </svg>
               </a>
             </div>
+          </div>
+          {vttAvailable && <div className="vtt-preview-entry">
+            <div className="vtt-preview-entry__actions">
+              {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
+                setVttRelocation(undefined);
+                clearVttStart();
+                setVttPlay(false);
+              }}>
+                {language === 'ru' ? 'Создание карты' : 'Map tools'}
+              </button> : <button type="button" disabled={(!vttKey && !firstVttHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+                onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
+                {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
+              </button>}
+              {vttCachedRoom.current && <button type="button" className="secondary"
+                disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+                onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
+            </div>
+            {vttCacheStatus === 'restored' && <p role="status">{language === 'ru'
+              ? 'Карта игры восстановлена.' : 'Game map restored.'}</p>}
+            {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
+              ? 'Не удалось восстановить карту игры из браузера.' : 'Unable to restore the game map from this browser.'}</p>}
+            {vttCacheStatus === 'write-error' && <p role="alert">{language === 'ru'
+              ? 'Не удалось сохранить карту игры в браузере.' : 'Unable to save the game map in this browser.'}</p>}
+            {vttLaunchStatus === 'different-map' && <p role="alert">{language === 'ru'
+              ? 'В тестовой комнате уже открыта другая версия карты.' : 'The preview room already contains a different version of the map.'}</p>}
+            {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
+              ? 'Комната обновляется. Нажмите «Гекскроул» ещё раз.'
+              : 'The room is updating. Click Hexcrawl again.'}</p>}
+            {vttLaunchStatus === 'room-check-unavailable' && <p role="alert">{language === 'ru'
+              ? 'Не удалось проверить комнату. Нажмите «Гекскроул», чтобы повторить подключение.'
+              : 'Unable to check the room. Click Hexcrawl to retry.'}</p>}
+            {vttLaunchStatus === 'invalid-save' && <p role="alert">{language === 'ru'
+              ? 'Сохранение не даёт доступа к комнате. Карта открыта в редакторе.'
+              : 'This save does not grant access to the room. The map is open in the editor.'}</p>}
+            {vttLaunchStatus === 'backup-not-applied' && <p role="alert">{language === 'ru'
+              ? 'Не удалось загрузить резерв игры. Текущая игра сохранена.'
+              : 'The game backup could not be loaded. Your current game is intact.'}</p>}
+            {vttLaunchStatus === 'restore-unavailable' && <p role="alert">{language === 'ru'
+              ? 'Живая комната недоступна. Карта открыта в редакторе.'
+              : 'The live room is unavailable. The map is open in the editor.'}</p>}
+            {vttPendingImport.current && vttLaunchStatus === 'restore-unavailable' && <button type="button" onClick={() => {
+              const pending = vttPendingImport.current;
+              if (!pending || importInFlight.current) return;
+              importInFlight.current = true;
+              setIsImporting(true);
+              void resumeImportedVtt().finally(() => {
+                importInFlight.current = false;
+                setIsImporting(false);
+              });
+            }}>{language === 'ru' ? 'Повторить подключение' : 'Reconnect'}</button>}
+            {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
+              ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
+            {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
+            {!vttPlay && vttReloadButton}
+          </div>}
+          {vttPlay && <div className="vtt-map-widgets">
+            {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
+              <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}
+                effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
+                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
+            {confirmedVtt && <VttCalendarWidget key={'calendar:' + vttKey} calendar={shownVttCalendar}
+            display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
+            revision={confirmedVtt.revision}
+            disabled={!vttConnected || vttCommandBusy}
+            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/>}
+            {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
+              <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
+                format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
+                language={language} disabled={weatherBusy}
+                edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
+
+          </div>}
           </div>
           <div className="side-panel">
           <div id="side-panel-controls" ref={mapToolbarRef} className="map-toolbar" aria-label={t.controlsLabel}>
@@ -17344,77 +17444,6 @@ export function App() {
 
             </div>
           </div>
-          {vttPlay && <div className="vtt-map-widgets">
-            {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
-              <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}
-                effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
-                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
-            {confirmedVtt && <VttCalendarWidget key={'calendar:' + vttKey} calendar={shownVttCalendar}
-            display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
-            revision={confirmedVtt.revision}
-            disabled={!vttConnected || vttCommandBusy}
-            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/>}
-            {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
-              <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
-                format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
-                language={language} disabled={weatherBusy}
-                edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
-
-          </div>}
-          {vttAvailable && <div className="vtt-preview-entry">
-            <div className="vtt-preview-entry__actions">
-              {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
-                setVttRelocation(undefined);
-                clearVttStart();
-                setVttPlay(false);
-              }}>
-                {language === 'ru' ? 'Создание карты' : 'Map tools'}
-              </button> : <button type="button" disabled={(!vttKey && !firstVttHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
-                onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
-                {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
-              </button>}
-              {vttCachedRoom.current && <button type="button" className="secondary"
-                disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
-                onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
-            </div>
-            {vttCacheStatus === 'restored' && <p role="status">{language === 'ru'
-              ? 'Карта игры восстановлена.' : 'Game map restored.'}</p>}
-            {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
-              ? 'Не удалось восстановить карту игры из браузера.' : 'Unable to restore the game map from this browser.'}</p>}
-            {vttCacheStatus === 'write-error' && <p role="alert">{language === 'ru'
-              ? 'Не удалось сохранить карту игры в браузере.' : 'Unable to save the game map in this browser.'}</p>}
-            {vttLaunchStatus === 'different-map' && <p role="alert">{language === 'ru'
-              ? 'В тестовой комнате уже открыта другая версия карты.' : 'The preview room already contains a different version of the map.'}</p>}
-            {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
-              ? 'Комната обновляется. Нажмите «Гекскроул» ещё раз.'
-              : 'The room is updating. Click Hexcrawl again.'}</p>}
-            {vttLaunchStatus === 'room-check-unavailable' && <p role="alert">{language === 'ru'
-              ? 'Не удалось проверить комнату. Нажмите «Гекскроул», чтобы повторить подключение.'
-              : 'Unable to check the room. Click Hexcrawl to retry.'}</p>}
-            {vttLaunchStatus === 'invalid-save' && <p role="alert">{language === 'ru'
-              ? 'Сохранение не даёт доступа к комнате. Карта открыта в редакторе.'
-              : 'This save does not grant access to the room. The map is open in the editor.'}</p>}
-            {vttLaunchStatus === 'backup-not-applied' && <p role="alert">{language === 'ru'
-              ? 'Не удалось загрузить резерв игры. Текущая игра сохранена.'
-              : 'The game backup could not be loaded. Your current game is intact.'}</p>}
-            {vttLaunchStatus === 'restore-unavailable' && <p role="alert">{language === 'ru'
-              ? 'Живая комната недоступна. Карта открыта в редакторе.'
-              : 'The live room is unavailable. The map is open in the editor.'}</p>}
-            {vttPendingImport.current && vttLaunchStatus === 'restore-unavailable' && <button type="button" onClick={() => {
-              const pending = vttPendingImport.current;
-              if (!pending || importInFlight.current) return;
-              importInFlight.current = true;
-              setIsImporting(true);
-              void resumeImportedVtt().finally(() => {
-                importInFlight.current = false;
-                setIsImporting(false);
-              });
-            }}>{language === 'ru' ? 'Повторить подключение' : 'Reconnect'}</button>}
-            {vttLaunchStatus === 'error' && <p role="alert">{language === 'ru'
-              ? 'Не удалось подключиться к тестовой комнате.' : 'Unable to connect to the preview room.'}</p>}
-            {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
-            {!vttPlay && vttReloadButton}
-          </div>}
 
         </div>
       </section>

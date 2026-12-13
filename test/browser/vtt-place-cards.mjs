@@ -112,7 +112,8 @@ try {
       await master.locator('[data-vtt-reference-card]').getByRole('heading',{name:cardTitle}).waitFor();
       await tab(master,'hexcrawl');
       await selectPoint(master,'2,0');
-      await master.locator('[data-vtt-place-reference]').selectOption({label:cardTitle});
+      const [linkedId] = await master.locator('[data-vtt-place-reference]').selectOption({label:cardTitle});
+      assert.ok(linkedId);
       await master.locator('[data-vtt-place-open-reference]').click();
       const card = master.locator('[data-vtt-reference-card]');
       await card.getByRole('heading',{name:cardTitle}).waitFor();
@@ -133,6 +134,11 @@ try {
       assert.equal(JSON.stringify(earlier).includes(cardTitle),false);
       assert.equal(JSON.stringify(earlier).includes(cardText),false);
       const otherBefore = await exportGuest(other);
+      for (const data of [earlier,otherBefore]) {
+        const payload = JSON.stringify(data);
+        assert.equal(payload.includes(linkedId),false);
+        assert.doesNotMatch(payload,/"(?:referenceCard|placeReferences)":/);
+      }
       assert.equal(otherBefore.map.pois.find(entry => entry.noteId === point.noteId)?.fields?.description,undefined);
       await tab(master,'hexcrawl');
       await master.locator('[data-vtt-place-description-edit]').click();

@@ -85,7 +85,7 @@ export function setupRoomView({
   const headers = master
     ? {authorization: 'Bearer ' + masterKey}
     : {'x-preview-room': roomPath};
-  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request});
+  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer});
   const withPersonalAccess = access => access ? {...headers, 'x-vtt-hero-access':access} : headers;
   let lastViewAccess;
   const masterCache = masterKey && crypto.subtle
@@ -108,6 +108,25 @@ export function setupRoomView({
   let masterActivated = false;
   let noteScope;
   let selectedNote;
+  let workspacePlayer;
+  const selectableNote = id => id && view?.pois?.some(point => point.noteId === id);
+  const selectionKey = () => /^[a-f0-9]{64}$/.test(view?.notesRoomId)
+    ? 'hexcrawl:workspace-point:v1:' + view.notesRoomId + ':' + (workspacePlayer ?? 'guest') : undefined;
+  function restoreWorkspaceSelection() {
+    try {
+      const key = selectionKey();
+      const saved = key && localStorage.getItem(key);
+      if (selectableNote(saved)) selectedNote = saved;
+    } catch { /* The room can still use the current selection. */ }
+  }
+  function selectWorkspacePlayer(id) {
+    heroAccess.onPlayer?.(id);
+    if (workspacePlayer === id) return;
+    workspacePlayer = id;
+    selectedNote = undefined;
+    restoreWorkspaceSelection();
+    refreshPersonalNotes({loadText:true});
+  }
   const notesCard = get('point-card');
   const noteInput = get('personal-note');
   const noteList = get('note-list');
@@ -264,6 +283,11 @@ export function setupRoomView({
 
   function openPersonalNote(id) {
     selectedNote = id;
+    if (heroAccess.onPlayer && selectableNote(id)) {
+      const key = selectionKey();
+      try { if (key) localStorage.setItem(key,id); }
+      catch { /* The note remains selected in this tab. */ }
+    }
     get('note-status').hidden = true;
     refreshPersonalNotes({loadText: true});
     if (!notesCard.hidden) noteInput.focus({preventScroll: true});
@@ -298,6 +322,7 @@ export function setupRoomView({
   });
   // An unset camera follows the party.
   let camera;
+  let followingSize;
 
   function displayPoint(point) {
     const {x, y} = toPixel(point.q, point.r);
@@ -307,7 +332,8 @@ export function setupRoomView({
   function partyFrame() {
     if (!view?.position) return view ? wholeMapFrame() : [-360, -260, 720, 520];
     const [x, y] = displayPoint(view.position);
-    return [x - 360, y - 260, 720, 520];
+    const [width,height] = followingSize ?? [720,520];
+    return [x - width / 2, y - height / 2, width, height];
   }
 
   function wholeMapFrame() {
@@ -330,6 +356,32 @@ export function setupRoomView({
 
   function drawCamera() {
     map.setAttribute('viewBox', (camera ?? partyFrame()).join(' '));
+  }
+
+  if (heroAccess.onPlayer && typeof ResizeObserver !== 'undefined') {
+    let previous;
+    new ResizeObserver(([entry]) => {
+      const {width,height} = entry.contentRect;
+      if (previous && view && width && height &&
+          (width !== previous.width || height !== previous.height)) {
+        const [x,y,oldWidth,oldHeight] = camera ?? partyFrame();
+        const scale = Math.min(previous.width / oldWidth,previous.height / oldHeight);
+        const nextWidth = width / scale, nextHeight = height / scale;
+        if (scale > 0) {
+          if (camera) {
+            const point = view.pois?.find(poi => poi.noteId === selectedNote);
+            const [px,py] = point ? displayPoint(point) : [Infinity,Infinity];
+            const seen = px >= x && px <= x + oldWidth && py >= y && py <= y + oldHeight;
+            const left = x + (oldWidth - nextWidth) / 2;
+            const top = y + (oldHeight - nextHeight) / 2;
+            camera = [seen ? Math.min(px,Math.max(left,px - nextWidth)) : left,
+              seen ? Math.min(py,Math.max(top,py - nextHeight)) : top, nextWidth, nextHeight];
+          } else followingSize = [nextWidth,nextHeight];
+          drawCamera();
+        }
+      }
+      if (width && height) previous = {width,height};
+    }).observe(map);
   }
 
   function panCamera(dx, dy) {
@@ -446,14 +498,16 @@ export function setupRoomView({
   }
 
   function draw(next) {
+    const firstView = !view;
     const resetCamera = !view || view.rotated !== next.rotated;
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
     if (!master) {
       noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? roomPath) + ':';
+      if (firstView && heroAccess.onPlayer) restoreWorkspaceSelection();
       exportArchive.disabled = !connected;
       exportPng.disabled = !connected || !next.cells.length;
-      refreshPersonalNotes();
+      refreshPersonalNotes({loadText:firstView});
     }
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';
     position.value = next.position ? key(next.position) : '—';
