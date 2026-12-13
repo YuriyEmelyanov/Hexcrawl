@@ -25161,13 +25161,13 @@
   ],
   "team_last_launch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261213T020337Z-dispatch.json",
-    "started_at": "2026-12-13T02:03:37Z",
-    "closed_at": "2026-12-13T02:46:31Z",
+    "result_ref": "agent-work/results/20261213T030442Z-dispatch.json",
+    "started_at": "2026-12-13T03:04:42Z",
+    "closed_at": "2026-12-13T03:49:01Z",
     "completed_results": [
-      "agent-work/results/20261213T020421Z-business_analyst-HX-BL-158.json",
-      "agent-work/results/20261213T020824Z-programmer-HX-BL-158.json",
-      "agent-work/results/20261213T023434Z-reviewer-HX-BL-158.json"
+      "agent-work/results/20261213T030532Z-programmer-HX-BL-158.json",
+      "agent-work/results/20261213T032431Z-programmer-HX-BL-158.json",
+      "agent-work/results/20261213T034331Z-reviewer-HX-BL-158.json"
     ]
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
@@ -25176,22 +25176,22 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261213T020337Z-dispatch.json",
-    "started_at": "2026-12-13T02:03:37Z",
-    "completed_at": "2026-12-13T02:46:31Z",
-    "next": "В существующем черновике PR #554 сохранить видимый выбранный гекс при изменении размеров окна и ориентации с переносом панели, а форму даты удержать в границах экрана при панели справа. Воспроизвести оба точных дефекта, добавить регрессионные проверки у мастера, запустить Check для нового SHA и повторить независимую приёмку.",
+    "result_ref": "agent-work/results/20261213T030442Z-dispatch.json",
+    "started_at": "2026-12-13T03:04:42Z",
+    "completed_at": "2026-12-13T03:49:01Z",
+    "next": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
         "status": "active",
-        "observed_after": "2026-12-13T02:03:37Z",
-        "observed_before": "2026-12-13T02:04:21Z"
+        "observed_after": "2026-12-13T03:04:42Z",
+        "observed_before": "2026-12-13T03:05:32Z"
       },
       "end": {
         "is_enabled": true,
         "schedule_status": "active",
-        "observed_at": "2026-12-13T02:46:22Z"
+        "observed_at": "2026-12-13T03:48:52Z"
       },
       "pause_performed": false
     }
@@ -25798,75 +25798,79 @@
   },
   "latest_completed_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261213T020337Z-dispatch.json",
-    "started_at": "2026-12-13T02:03:37Z",
-    "completed_at": "2026-12-13T02:46:31Z",
-    "next": "В существующем черновике PR #554 сохранить видимый выбранный гекс при изменении размеров окна и ориентации с переносом панели, а форму даты удержать в границах экрана при панели справа. Воспроизвести оба точных дефекта, добавить регрессионные проверки у мастера, запустить Check для нового SHA и повторить независимую приёмку.",
+    "result_ref": "agent-work/results/20261213T030442Z-dispatch.json",
+    "started_at": "2026-12-13T03:04:42Z",
+    "completed_at": "2026-12-13T03:49:01Z",
+    "next": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
         "status": "active",
-        "observed_after": "2026-12-13T02:03:37Z",
-        "observed_before": "2026-12-13T02:04:21Z"
+        "observed_after": "2026-12-13T03:04:42Z",
+        "observed_before": "2026-12-13T03:05:32Z"
       },
       "end": {
         "is_enabled": true,
         "schedule_status": "active",
-        "observed_at": "2026-12-13T02:46:22Z"
+        "observed_at": "2026-12-13T03:48:52Z"
       },
       "pause_performed": false
     },
     "stages": [
       {
         "task_id": "HX-BL-158",
-        "role": "business_analyst",
-        "stage": "specify_configurable_panels",
-        "run_id": "20261213T020421Z-business_analyst-HX-BL-158",
-        "status": "final_specification_ready",
-        "acquired_at": "2026-12-13T02:04:21Z",
-        "remaining_at_start_ms": 3556000,
-        "finished_at": "2026-12-13T02:07:51Z",
-        "result_ref": "agent-work/results/20261213T020421Z-business_analyst-HX-BL-158.json",
-        "result_commit": "57d34788da6100788ed88daa4e09f0f03018428b",
-        "handoff_ref": "agent-work/handoffs/20261213T020421Z-business_analyst-HX-BL-158-programmer.json"
+        "role": "programmer",
+        "stage": "correct_panel_camera_and_calendar",
+        "run_id": "20261213T030532Z-programmer-HX-BL-158",
+        "status": "panel_corrections_passed_local_ci_followup",
+        "head_sha": "4f87df4559e686a79b238021d4e134e75f852e04",
+        "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+        "pr_number": 554,
+        "check_status": "failure",
+        "acquired_at": "2026-12-13T03:05:32Z",
+        "remaining_at_start_ms": 3550000,
+        "finished_at": "2026-12-13T03:24:04Z",
+        "result_ref": "agent-work/results/20261213T030532Z-programmer-HX-BL-158.json",
+        "result_commit": "40a1828ba2e9f45e50b1a66a5f49259bfd2eaac1",
+        "handoff_ref": "agent-work/handoffs/20261213T030532Z-programmer-HX-BL-158-programmer.json"
       },
       {
         "task_id": "HX-BL-158",
         "role": "programmer",
-        "stage": "implement_adjustable_panels",
-        "run_id": "20261213T020824Z-programmer-HX-BL-158",
-        "status": "candidate_check_passed",
-        "head_sha": "0a2bb2238b5490ac2f5fa44a764d47f0a5a37ca8",
+        "stage": "synchronize_existing_browser_smoke_import",
+        "run_id": "20261213T032431Z-programmer-HX-BL-158",
+        "status": "corrected_draft_check_passed",
+        "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
         "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
         "pr_number": 554,
         "check_status": "success",
-        "acquired_at": "2026-12-13T02:08:24Z",
-        "remaining_at_start_ms": 3313000,
-        "finished_at": "2026-12-13T02:34:01Z",
-        "result_ref": "agent-work/results/20261213T020824Z-programmer-HX-BL-158.json",
-        "result_commit": "980b891f86bcf49f88d264808db2e2ffb501e130",
-        "handoff_ref": "agent-work/handoffs/20261213T020824Z-programmer-HX-BL-158-reviewer.json"
+        "acquired_at": "2026-12-13T03:24:31Z",
+        "remaining_at_start_ms": 2411000,
+        "finished_at": "2026-12-13T03:43:12Z",
+        "result_ref": "agent-work/results/20261213T032431Z-programmer-HX-BL-158.json",
+        "result_commit": "79443ffd174af6948c8a0c9178ac73b7ba5b489a",
+        "handoff_ref": "agent-work/handoffs/20261213T032431Z-programmer-HX-BL-158-reviewer.json"
       },
       {
         "task_id": "HX-BL-158",
         "role": "reviewer",
-        "stage": "independent_exact_pr554_acceptance",
-        "run_id": "20261213T023434Z-reviewer-HX-BL-158",
-        "status": "independent_changes_requested",
-        "head_sha": "0a2bb2238b5490ac2f5fa44a764d47f0a5a37ca8",
+        "stage": "independent_pr554_panel_correction_recheck",
+        "run_id": "20261213T034331Z-reviewer-HX-BL-158",
+        "status": "independent_changes_requested_effect_width",
+        "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
         "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
         "pr_number": 554,
         "check_status": "success",
-        "acquired_at": "2026-12-13T02:34:34Z",
-        "remaining_at_start_ms": 1743000,
-        "finished_at": "2026-12-13T02:45:32Z",
-        "result_ref": "agent-work/results/20261213T023434Z-reviewer-HX-BL-158.json",
-        "result_commit": "713eb98445e61b26a677d7785dbc81cf404d3928",
-        "handoff_ref": "agent-work/handoffs/20261213T023434Z-reviewer-HX-BL-158-programmer.json"
+        "acquired_at": "2026-12-13T03:43:31Z",
+        "remaining_at_start_ms": 1271000,
+        "finished_at": "2026-12-13T03:48:13Z",
+        "result_ref": "agent-work/results/20261213T034331Z-reviewer-HX-BL-158.json",
+        "result_commit": "c94037ad2d0aeb8060a9ff45a978d6f0c42e0f93",
+        "handoff_ref": "agent-work/handoffs/20261213T034331Z-reviewer-HX-BL-158-programmer.json"
       }
     ],
-    "stop_reason": "При повторной сверке очереди оставалось 17 минут 15 секунд. Для старта исправления в роли программиста требуется строго больше 30 минут."
+    "stop_reason": "При повторной сверке очереди оставалось 15 минут 50 секунд. Для старта исправления в роли программиста требуется строго больше 30 минут."
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
