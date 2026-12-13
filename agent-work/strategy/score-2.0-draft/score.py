@@ -6,6 +6,8 @@ from decimal import Decimal as D
 CAP = {f"{b}{i:02}.{j}": D(2 if b == "D" else 5)
        for b, count in zip("ABCD", (6, 12, 6, 20))
        for i in range(1, count+1) for j in range(1, 6)}
+A_WEIGHTS = (20, 20, 35, 30, 25, 20)
+CAP.update({f"A{i:02}.{j}": D(w)/5 for i,w in enumerate(A_WEIGHTS,1) for j in range(1,6)})
 CAP.update({f"E{i:02}": D(25) for i in range(1, 9)})
 
 
@@ -56,7 +58,7 @@ def test():
     before = [row, dict(row,id="D01.3",fact="rules",weight=0.25,value=0),
               dict(row,id="A04.4",fact="retry",value=1)]
     after = [dict(r,value=v) for r,v in zip(before,[0.8,0.5,0.5])]
-    assert score(after)["total"]["confirmed"]-score(before)["total"]["confirmed"] == D("-1.25")
+    assert score(after)["total"]["confirmed"]-score(before)["total"]["confirmed"] == D("-1.75")
     assert score([dict(row,value=None)]) == score([])
     part = score([dict(row,weight=0.8,value=0.75)])["B"]
     assert part == dict(confirmed=3, unmet=1, unknown=296)

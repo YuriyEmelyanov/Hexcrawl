@@ -5,7 +5,7 @@ import re
 import sys
 root = Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
-from score import score
+from score import score, CAP
 
 sha='7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75'
 def read(name):
@@ -44,7 +44,7 @@ tests['seeds']=('seeds.ndjson','Classic 1–200, контроль 201–1000')
 items=[]
 report=['# Пилот A · 13 декабря 2026','',
         f'[Код {sha[:8]}](https://github.com/YuriyEmelyanov/Hexcrawl/tree/{sha}) · [Методика и нумерация](README.md) · [Протоколы](reproduce.md)','',
-        'Номера после знака «№» соответствуют частям в методике. Для времени С это 10 сочетаний, для П — 5. Каждая строка имеет максимум 5. Пропуски не трактуются как нарушения.','',
+        'Номера после знака «№» соответствуют частям в методике. Для времени С это 10 сочетаний, для П — 5. Максимум строки равен пятой части веса направления. Пропуски не трактуются как нарушения.','',
         '| ID | Подтверждено | Не достигнуто | Неизвестно | Проверено, № | Осталось, № |',
         '|---|---:|---:|---:|---|---|']
 rows=re.findall(r'^\| (A\d\d\.\d) \|',read('README.md'),re.M)
@@ -62,12 +62,12 @@ for k in rows:
     part=score(items[-n:])['A']
     a=part['confirmed']
     nums=lambda x: ', '.join(map(str,x)) or '—'
-    report.append(f"| {k} | {a:g} | 0 | {5-a:g} | {nums(range(1,len(proofs)+1))} | {nums(range(len(proofs)+1,n+1))} |")
+    report.append(f"| {k} | {a:g} | 0 | {CAP[k]-a:g} | {nums(range(1,len(proofs)+1))} | {nums(range(len(proofs)+1,n+1))} |")
 tot=score(items)['A']
 require(sum(tot.values())==150 and all(k in rows for k in claims),'weights')
 a=tot['confirmed']
 report.insert(4,f'**Подтверждено {a:g} из 150. Проверенных нарушений в зачтённом наборе нет. Неизвестно {150-a:g}.** Доля покрытия {100*a/150:.1f}%. Смешанный результат браузерного восстановления описан в [протоколе](reproduce.md). Общую надёжность по этому числу оценивать рано.\n')
-report+=['', '## Локальный прогон без начисления баллов','',
+report+=['', '## Изменение весов\n\nНа тех же 184 частях рост с 39 до 46,2 (+7,2) объясняется только весами. Не включать в результат разработки. [До пересчёта](https://github.com/YuriyEmelyanov/Hexcrawl/blob/89775e53d28ffc4b9f21f7be693eb80e65c9c27b/agent-work/strategy/score-2.0-draft/A/result.md).\n\n## Локальный прогон без начисления баллов','',
          'Новый контекст Chromium, локальная сборка, ограничение через CDP. p95 — 29-й из 30. Время в миллисекундах.','',
          '| Мбит/с и latency | Открытие p95 | Максимум | Первый регион p95 | Максимум |',
          '|---|---:|---:|---:|---:|']
@@ -79,7 +79,7 @@ for speed,latency in [(50,40),(10,150)]:
     o,p=[sorted(x[k] for x in g) for k in ('open','region')]
     report.append(f"| {speed} / {latency} мс | {o[28]} | {o[-1]} | {p[28]} | {p[-1]} |")
 report+=['','Источник — [60 измерений](time.ndjson). Отдельно проверены [1000 входов](seeds.ndjson) начального региона Classic. В оценку вошло только первое семейство A06.2.','']
-snapshot=dict(model='2.0-draft-A1',release=sha,observations=items)
+snapshot=dict(model='2.0-draft-A2',release=sha,observations=items)
 for file,data in [('result.md','\n'.join(report)),('snapshot.json',json.dumps(snapshot,ensure_ascii=False,indent=2)+'\n')]:
     if '--check' in sys.argv:
         require(data==read(file),file)

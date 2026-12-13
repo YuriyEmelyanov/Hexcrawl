@@ -1,0 +1,3205 @@
+{
+  "model": "2.0-draft-B1",
+  "release": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
+  "observations": [
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-01",
+      "condition": "Связность региона",
+      "weight": 0.247826086957,
+      "value": 1,
+      "evidence": "union.json",
+      "tests": [
+        "U"
+      ]
+    },
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-02",
+      "condition": "Отсутствие замкнутых пустот",
+      "weight": 0.165217391304,
+      "value": 1,
+      "evidence": "union.json",
+      "tests": [
+        "U"
+      ]
+    },
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-03",
+      "condition": "Доступная внешняя граница суши",
+      "weight": 0.20652173913,
+      "value": 1,
+      "evidence": "union.json",
+      "tests": [
+        "U"
+      ]
+    },
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-04",
+      "condition": "Рост из выбранного места",
+      "weight": 0.206521739131,
+      "value": 1,
+      "evidence": "union.json",
+      "tests": [
+        "U"
+      ]
+    },
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-05",
+      "condition": "Старт и рост в открытом море",
+      "weight": 0.078260869565,
+      "value": null
+    },
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-06",
+      "condition": "От берега до следующего острова",
+      "weight": 0.060869565217,
+      "value": null
+    },
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-07a",
+      "condition": "Сохранность границы и различение воды — выбор озера",
+      "weight": 0.017391304348,
+      "value": null
+    },
+    {
+      "id": "B01.1",
+      "fact": "B01.1/REG-07b",
+      "condition": "Сохранность границы и различение воды — граница после чтения",
+      "weight": 0.017391304348,
+      "value": null
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-001",
+      "condition": "Полноводность",
+      "weight": 0.056818181818,
+      "value": 1,
+      "evidence": "geo.ndjson",
+      "tests": [
+        "G"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-002",
+      "condition": "Изменение по ходу реки",
+      "weight": 0.045454545455,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "RIV-EX-01 / AUD-01 no change at region or height boundary"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-003a",
+      "condition": "Рельеф и течение — спуск",
+      "weight": 0.056818181818,
+      "value": null
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-003b",
+      "condition": "Рельеф и течение — долина",
+      "weight": 0.056818181818,
+      "value": null
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-004",
+      "condition": "Притоки",
+      "weight": 0.079545454546,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "incoming river can finish in another river without changing either old channel",
+        "RIV-004/005/013 all 125 triples, symmetry and inverse share the accepted relation"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-005",
+      "condition": "Полноводность после слияния",
+      "weight": 0.045454545454,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "RIV-004/005/013 all 125 triples, symmetry and inverse share the accepted relation",
+        "RIV-EX-02 weak tributary cannot raise 3",
+        "RIV-EX-03 / EX-22 region height two selects 2, lowland selects 3"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-006",
+      "condition": "Геометрия слияния",
+      "weight": 0.045454545455,
+      "value": null
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-007",
+      "condition": "Исток на суше",
+      "weight": 0.045454545454,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "AUD-01/02 RIV-EX-07/08/15/16 real upstream clicks preserve fixed flows and validate new sources",
+        "RIV-EX-07 / AUD-02 true source always 1, independent of height"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-008",
+      "condition": "Исток из озера",
+      "weight": 0.034090909091,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "RIV-EX-08 tract lake source uses actual area and retains exact old downstream flow",
+        "RIV-EX-08/17 lake source minimum size, not equality"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-009",
+      "condition": "Проточное озеро",
+      "weight": 0.056818181818,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "RIV-EX-09/10/18/23/24 flowing lakes: exhaustive values and sizes"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-010",
+      "condition": "Бессточное озеро",
+      "weight": 0.045454545455,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "RIV-EX-11 closed lake absorbs the sum once"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-011",
+      "condition": "Соединение заданных участков",
+      "weight": 0.022727272727,
+      "value": null
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-012",
+      "condition": "Устье в море",
+      "weight": 0.068181818182,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "closed mouth is extended to reachable sea, without changing old edges",
+        "RIV-EX-12 every fullness may enter sea, never emerge from it"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-013",
+      "condition": "Достройка в обе стороны",
+      "weight": 0.045454545454,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "closed source F=1 has a valid real terminus and keeps old flow",
+        "closed mouth F=1 has a valid real terminus and keeps old flow",
+        "RIV-EX-19/20 growth downstream, reduced new upstream"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-014",
+      "condition": "Открытая граница",
+      "weight": 0.034090909091,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "RIV-EX-14 open upstream is not a source",
+        "RIV-017 real Mythic tract retains an open upper river instead of inventing an inland source"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-015",
+      "condition": "Сохранность реки",
+      "weight": 0.068181818182,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "AUD-01/02 RIV-EX-07/08/15/16 real upstream clicks preserve fixed flows and validate new sources",
+        "RIV-EX-01/12/13/15 real map expansion validates each extension in all coast modes"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-016",
+      "condition": "Целостность сети",
+      "weight": 0.090909090909,
+      "value": 1,
+      "evidence": "geo.ndjson, b.tap",
+      "tests": [
+        "G",
+        "RIV-016 refuses a new cycle through two lakes and unchanged river reaches",
+        "RIV-006 / topology: unsupported degree, duplicate ids, dangling edges and cycles"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-017",
+      "condition": "Продолжение реки после достройки соседа",
+      "weight": 0.045454545455,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "unchanged old source is checked when new land closes its frontier",
+        "unchanged old mouth is checked when new land closes its frontier",
+        "RIV-017 closed mouth prefers reachable unexplored land to a new lake",
+        "RIV-015/017 real Mythic tract joins compatible incoming and outgoing rivers before making a lake"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-018",
+      "condition": "Несколько рек у озера",
+      "weight": 0.022727272727,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "RIV-EX-21 lake shared by two regions counts unique hexes and all ports once",
+        "RIV-EX-21 multi-inlet/outlet lake uses aggregate budget"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-019a",
+      "condition": "Дельта — ручная",
+      "weight": 0.017045454546,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "D74 manual delta previews a new crossing and commits it with one undoable random transaction"
+      ]
+    },
+    {
+      "id": "B01.2",
+      "fact": "B01.2/RIV-019b",
+      "condition": "Дельта — автоматическая",
+      "weight": 0.017045454545,
+      "value": 1,
+      "evidence": "delta.json",
+      "tests": [
+        "D"
+      ]
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-01",
+      "condition": "Открытое море и внутреннее озеро различаются",
+      "weight": 0.285714285714,
+      "value": null
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-02a",
+      "condition": "Построение островов — ручной остров",
+      "weight": 0.053571428572,
+      "value": null
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-02b",
+      "condition": "Построение островов — остров в озере",
+      "weight": 0.053571428571,
+      "value": null
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-02c",
+      "condition": "Построение островов — остров у берега",
+      "weight": 0.053571428572,
+      "value": null
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-02d",
+      "condition": "Построение островов — архипелаг",
+      "weight": 0.053571428571,
+      "value": null
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-04",
+      "condition": "У озера цельный берег, соседние части соединены, внутренний остров остаётся сушей",
+      "weight": 0.214285714286,
+      "value": null
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-05",
+      "condition": "Мастер может расширить, уменьшить, объединить или разделить водоём",
+      "weight": 0.142857142857,
+      "value": 1,
+      "evidence": "b.tap, ../A/regression.tap",
+      "tests": [
+        "E6 expand/shrink keeps identity; split has an explicit primary and never reuses retired IDs",
+        "E6 merge requires selection of retained old lake; vertex contact does not join bodies",
+        "SEA App named split/merge is one explicit atomic water transaction classic"
+      ]
+    },
+    {
+      "id": "B01.3",
+      "fact": "B01.3/WAT-06",
+      "condition": "При сохранении и открытии сохраняются озёра, море, острова и проливы",
+      "weight": 0.142857142857,
+      "value": null
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-01",
+      "condition": "Генератор прокладывает дороги и тропы",
+      "weight": 0.114942528736,
+      "value": 1,
+      "evidence": "geo.ndjson",
+      "tests": [
+        "G"
+      ]
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-02",
+      "condition": "Пути ведут к значимым местам",
+      "weight": 0.114942528735,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "ROAD-AUD-01 closed exits: 103/settled/mainland",
+        "ROAD-AUD-01 closed exits: 103/wild/mainland",
+        "ROAD-AUD-01 closed exits: 42/settled/coast",
+        "ROAD-AUD-01 closed exits: 103/wild/coast",
+        "ROAD-AUD-01 closed exits: 103/settled/coast"
+      ]
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-03",
+      "condition": "Путь продолжается в соседний регион",
+      "weight": 0.149425287357,
+      "value": null
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-04",
+      "condition": "Достройка сохраняет прежние участки",
+      "weight": 0.103448275862,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "ROAD-AUD-01 closed exits: 103/settled/mainland",
+        "ROAD-AUD-01 closed exits: 103/wild/mainland",
+        "ROAD-AUD-01 closed exits: 42/settled/coast",
+        "ROAD-AUD-01 closed exits: 103/wild/coast",
+        "ROAD-AUD-01 closed exits: 103/settled/coast"
+      ]
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-05",
+      "condition": "Участки пути не дублируются",
+      "weight": 0.103448275862,
+      "value": 1,
+      "evidence": "geo.ndjson",
+      "tests": [
+        "G"
+      ]
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-06",
+      "condition": "Пересечение реки получает переход",
+      "weight": 0.149425287356,
+      "value": null
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-07",
+      "condition": "Вид перехода учитывает реку, рельеф и тип пути",
+      "weight": 0.091954022989,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "calculates bridge chance from all applicable modifiers",
+        "splits non-bridge crossings between ferry and ford with modifiers",
+        "fullness three and above selects a ferry from the non-bridge remainder"
+      ]
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-08",
+      "condition": "Мастер может править путь вручную",
+      "weight": 0.091954022988,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "manual path allocates one ID and deterministic crossings without mutating input",
+        "deletion preserves destinations and open exits; removable redundant edge keeps other IDs",
+        "crossing edit requires live intersection, rejects deep ford and preserves unrelated records"
+      ]
+    },
+    {
+      "id": "B01.4",
+      "fact": "B01.4/PATH-09",
+      "condition": "Продолжение идёт от прежнего конца без лишнего зигзага",
+      "weight": 0.080459770115,
+      "value": null
+    },
+    {
+      "id": "B01.5",
+      "fact": "B01.5/BIO-01",
+      "condition": "Генератор учитывает соседние биомы при выборе следующего",
+      "weight": 0.375,
+      "value": null
+    },
+    {
+      "id": "B01.5",
+      "fact": "B01.5/BIO-02",
+      "condition": "Биом соответствует рельефу региона.",
+      "weight": 0.25,
+      "value": null
+    },
+    {
+      "id": "B01.5",
+      "fact": "B01.5/BIO-03",
+      "condition": "Автоматический выбор биома учитывает освоенность региона.",
+      "weight": 0.1875,
+      "value": null
+    },
+    {
+      "id": "B01.5",
+      "fact": "B01.5/BIO-05",
+      "condition": "Сочетание биомов и рельефа на карте в целом правдоподобно.",
+      "weight": 0.1875,
+      "value": null
+    },
+    {
+      "id": "B02.1",
+      "fact": "B02.1/1",
+      "condition": "Продолжить Classic после загрузки",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "all manifest saves round-trip unchanged entities, names and can continue then undo"
+      ]
+    },
+    {
+      "id": "B02.1",
+      "fact": "B02.1/2",
+      "condition": "Продолжить Mythic тремя генерациями",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "production streams/continuation/undo mythic/0"
+      ]
+    },
+    {
+      "id": "B02.1",
+      "fact": "B02.1/3",
+      "condition": "Продолжить карту на детальной сетке",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ONE-MILE1 public10 Knave payload survives15 import/export literally"
+      ]
+    },
+    {
+      "id": "B02.1",
+      "fact": "B02.1/4",
+      "condition": "Расширить мир цепью из десяти регионов",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.1",
+      "fact": "B02.1/5",
+      "condition": "Вернуться к старой точке после роста в противоположную сторону",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.2",
+      "fact": "B02.2/1",
+      "condition": "Два региона получают общую границу без спорной принадлежности",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.2",
+      "fact": "B02.2/2",
+      "condition": "Замкнуть промежуток между тремя регионами",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.2",
+      "fact": "B02.2/3",
+      "condition": "Согласовать два участка общей границы с разной высотой",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.2",
+      "fact": "B02.2/4",
+      "condition": "Сшить авторский и сгенерированный фрагменты",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.2",
+      "fact": "B02.2/5",
+      "condition": "При несовместимых ограничениях назвать конфликт и сохранить исходные области",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.3",
+      "fact": "B02.3/1",
+      "condition": "Из крупной сетки открыть детальную 1 миля",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ONE-MILE1 preview/cancel/apply and public15 roundtrip use real import and exact undo"
+      ]
+    },
+    {
+      "id": "B02.3",
+      "fact": "B02.3/2",
+      "condition": "Вернуться на родительскую сетку с тем же центром",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.3",
+      "fact": "B02.3/3",
+      "condition": "Сопоставить одну клетку на двух уровнях",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.3",
+      "fact": "B02.3/4",
+      "condition": "Детализировать часть области независимо от соседей",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.3",
+      "fact": "B02.3/5",
+      "condition": "Проследить путь от 60 до 1 мили через промежуточный уровень",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.4",
+      "fact": "B02.4/1",
+      "condition": "Содержимое Knave сохраняется при переходе к детализации",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ONE-MILE1 public10 Knave payload survives15 import/export literally"
+      ]
+    },
+    {
+      "id": "B02.4",
+      "fact": "B02.4/2",
+      "condition": "Дорога соединяет те же места",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.4",
+      "fact": "B02.4/3",
+      "condition": "Переправа остаётся на той же реке",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.4",
+      "fact": "B02.4/4",
+      "condition": "Местное озеро остаётся при расширении",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ONE-MILE1 ordinary expansion retains lakes when a new river passes through one"
+      ]
+    },
+    {
+      "id": "B02.4",
+      "fact": "B02.4/5",
+      "condition": "Правка описания на одном уровне видна на другом",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.5",
+      "fact": "B02.5/1",
+      "condition": "Идентичный первый регион для 30 повторных seed",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "geo.ndjson",
+      "tests": [
+        "G"
+      ]
+    },
+    {
+      "id": "B02.5",
+      "fact": "B02.5/2",
+      "condition": "При смене seed меняется содержимое карты без учёта служебных данных",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B02.5",
+      "fact": "B02.5/3",
+      "condition": "Из загруженной карты следующий Classic совпадает с исходным",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "production streams/continuation/undo classic/0"
+      ]
+    },
+    {
+      "id": "B02.5",
+      "fact": "B02.5/4",
+      "condition": "Так же для Mythic",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "production streams/continuation/undo mythic/0"
+      ]
+    },
+    {
+      "id": "B02.5",
+      "fact": "B02.5/5",
+      "condition": "Отмена и повтор следующей генерации дают прежний вариант",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "regenerate uses current RNG and undo/repeat restores same variant"
+      ]
+    },
+    {
+      "id": "B03.1",
+      "fact": "B03.1/1",
+      "condition": "Первый регион создаётся без переданных параметров",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "contrast.ndjson",
+      "tests": [
+        "K"
+      ]
+    },
+    {
+      "id": "B03.1",
+      "fact": "B03.1/2",
+      "condition": "В нём автоматически есть точка интереса",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "contrast.ndjson",
+      "tests": [
+        "K"
+      ]
+    },
+    {
+      "id": "B03.1",
+      "fact": "B03.1/3",
+      "condition": "Имя территории возникает без ввода",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B03.1",
+      "fact": "B03.1/4",
+      "condition": "Нулевая подготовка стартовой ситуации с выбором",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B03.1",
+      "fact": "B03.1/5",
+      "condition": "Можно продолжить без ручного задания справочников",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B03.2",
+      "fact": "B03.2/1",
+      "condition": "Установить свойство всего мира",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B03.2",
+      "fact": "B03.2/2",
+      "condition": "Переопределить для континента",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B03.2",
+      "fact": "B03.2/3",
+      "condition": "Переопределить для региона",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B03.2",
+      "fact": "B03.2/4",
+      "condition": "Локально задать совместимую пару высоты и биома",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "E7 App height is one atomic explicit biome pair and retains local/underwater overrides"
+      ]
+    },
+    {
+      "id": "B03.2",
+      "fact": "B03.2/5",
+      "condition": "Снять исключение и вернуться к наследуемому значению",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-25",
+      "condition": "Закрепить выбранный POI внутри области переброса — тот же тип, адрес и имя",
+      "weight": 0.3,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-26a",
+      "condition": "Закрепить выбранный путь (0,75) или русло (0,75) — сохранить геометрию при перестроении окружения / путь",
+      "weight": 0.15,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-26b",
+      "condition": "Закрепить выбранный путь (0,75) или русло (0,75) — сохранить геометрию при перестроении окружения / русло",
+      "weight": 0.15,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-27a",
+      "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / POI",
+      "weight": 0.04,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-27b",
+      "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / пути",
+      "weight": 0.04,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-27c",
+      "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / реки",
+      "weight": 0.04,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-27d",
+      "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / местность",
+      "weight": 0.04,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-27e",
+      "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / названия",
+      "weight": 0.04,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-28",
+      "condition": "Снять защиту — объект снова участвует в перебросе",
+      "weight": 0.1,
+      "value": null
+    },
+    {
+      "id": "B03.3",
+      "fact": "B03.3/RER-29",
+      "condition": "Сохранить карту и открыть снова — заданное закрепление действует при следующем перебросе",
+      "weight": 0.1,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-01",
+      "condition": "Сменить и сбросить биом выбранного гекса, сохранив данные региона",
+      "weight": 0.039473684211,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "all existing manual families, import, reset, and 100 exact undo/redo snapshots",
+        "region biome respects stored height and canonical neighbors, keeps all overrides and exact metadata/history"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-02",
+      "condition": "Повторно открыть карту после смены и сброса биома",
+      "weight": 0.026315789473,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-03",
+      "condition": "Добавить, изменить и удалить обычную точку интереса",
+      "weight": 0.039473684211,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "all existing manual families, import, reset, and 100 exact undo/redo snapshots"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-04",
+      "condition": "Загрузить карту после каждого изменения обычной точки интереса",
+      "weight": 0.026315789473,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-05",
+      "condition": "Превратить сушу в озеро и обратно, проверить сохранение",
+      "weight": 0.026315789474,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-06",
+      "condition": "Изменить границы и объединить озёра с сохранением выбранного ID",
+      "weight": 0.026315789474,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "E6 expand/shrink keeps identity; split has an explicit primary and never reuses retired IDs",
+        "E6 merge requires selection of retained old lake; vertex contact does not join bodies"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-30",
+      "condition": "Сохранить связность речной сети при правке воды, включая объединение озёр с сохранением существующего стока",
+      "weight": 0.013157894737,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-08",
+      "condition": "Перенести пограничный гекс с его данными и проверить результат после загрузки",
+      "weight": 0.03947368421,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "E7 App transfer keeps full POI identity/history and real reload continuation classic"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/EDIT-09",
+      "condition": "Отклонить перенос, который разрывает регион или затрагивает защищённый гекс",
+      "weight": 0.026315789474,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "E7 transfer refuses invalid ownership, nonadjacency, bridge cuts and protected cells"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-01",
+      "condition": "Редактор ждёт выбора допустимой переправы. Полноводность и вид переправы меняются вместе.",
+      "weight": 0.021052631579,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "E5 real river transaction resolves deep ford once and preserves no-op, failure and exact undo redo"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-02",
+      "condition": "Редактор запрашивает разрешение конфликта порога или водопада до применения правки.",
+      "weight": 0.021052631579,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "E5 real feature and E3 crossing resolution share one accepted transaction with exact reload"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-03",
+      "condition": "Редактор заранее показывает затронутую реку. Переправа удаляется вместе с рекой и возвращается при Undo.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-04",
+      "condition": "Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-05",
+      "condition": "Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-06",
+      "condition": "Данные точки переезжают вместе с ней. Заметки гексов сохраняются на своих адресах.",
+      "weight": 0.021052631579,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "E8 real POI move is one exact transaction with full payload and literal hex notes classic"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-07",
+      "condition": "Точка сохраняет свои данные. Принадлежность точки и секции реки меняется согласованно.",
+      "weight": 0.021052631578,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-08",
+      "condition": "Учитываются затронутые данные, заметки оставшейся территории сохраняются, Undo возвращает удалённое.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-09",
+      "condition": "Правка высоты, из-за которой река пошла бы вверх, отклоняется с указанием причины.",
+      "weight": 0.021052631579,
+      "value": 1,
+      "evidence": "b.tap",
+      "tests": [
+        "E7 real hex geometry validates directed owner height contacts and preserves dry F1 paths"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-10",
+      "condition": "Правка базового гекса обновляет зависимое озеро. Undo и Redo согласованно восстанавливают оба масштаба.",
+      "weight": 0.021052631579,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "source water edit removes unsupported lakes in one action with exact undo and redo"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-11",
+      "condition": "Изменение базового русла обновляет детализацию, сохраняя данные точки и незатронутые маршруты.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-12",
+      "condition": "При ошибке подготовки оба масштаба и история редактирования сохраняются.",
+      "weight": 0.021052631579,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "G208-AUTO actual closure failure and invalid16 import preserve source, refinement and the available redo branch",
+        "G208-AUTO actual missing required river dependency rejects the source edit without changing map or redo"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-13",
+      "condition": "До переброса мастер видит затронутую реку. При отказе сохраняются карта и история.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-14",
+      "condition": "Ручной биом в соседнем регионе сохраняется при перебросе последнего региона.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/DEP-15",
+      "condition": "Сохраняются или согласованно перестраиваются межрегиональные стыки дорог и рек. При неразрешимом конфликте карта сохраняется.",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-01",
+      "condition": "Название поселения",
+      "weight": 0.012631578947,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-02",
+      "condition": "Название другого POI",
+      "weight": 0.008421052632,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-03",
+      "condition": "Название региона",
+      "weight": 0.008421052632,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-04",
+      "condition": "Название реки",
+      "weight": 0.008421052631,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-05",
+      "condition": "Название озера",
+      "weight": 0.004210526316,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-06",
+      "condition": "Наземный POI в том же гексе",
+      "weight": 0.025263157895,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-07",
+      "condition": "Водный POI в том же гексе",
+      "weight": 0.012631578947,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-08",
+      "condition": "Содержимое поселения с сохранением типа и дорог",
+      "weight": 0.016842105263,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-09",
+      "condition": "Другой путь дороги или тропы между прежними пунктами",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-10",
+      "condition": "Другое русло с прежними концами и соединениями притоков",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-11",
+      "condition": "Вид переправы в выбранном месте",
+      "weight": 0.008421052632,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-12a",
+      "condition": "Пороги и водопады одной реки, по 0,4 за вид / пороги",
+      "weight": 0.004210526315,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-12b",
+      "condition": "Пороги и водопады одной реки, по 0,4 за вид / водопады",
+      "weight": 0.004210526316,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-13",
+      "condition": "Только местность выбранного гекса",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-14",
+      "condition": "Только наполнение гекса, включая пустой результат",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-15",
+      "condition": "Гекс целиком с сохранением стыков",
+      "weight": 0.025263157895,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-16a",
+      "condition": "Последний регион, по 1,2 за новый вариант и сохранение внешних правок / новый вариант",
+      "weight": 0.012631578947,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "regenerate uses current RNG and undo/repeat restores same variant"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-16b",
+      "condition": "Последний регион, по 1,2 за новый вариант и сохранение внешних правок / внешние правки",
+      "weight": 0.012631578948,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "E6 delete restores water but Classic reroll preserves a removed exterior lake",
+        "Classic reroll uses current ownership and metadata at a manually edited region boundary"
+      ]
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-17",
+      "condition": "Любой ранее созданный регион с сохранением соседей",
+      "weight": 0.033684210526,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-18",
+      "condition": "Наполнение региона внутри прежней границы",
+      "weight": 0.025263157895,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-19",
+      "condition": "Слой POI",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-20",
+      "condition": "Слой дорог и троп",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-21",
+      "condition": "Слой рек",
+      "weight": 0.021052631579,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-22",
+      "condition": "Слой местности",
+      "weight": 0.016842105263,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-23",
+      "condition": "Слой названий",
+      "weight": 0.008421052631,
+      "value": null
+    },
+    {
+      "id": "B03.4",
+      "fact": "B03.4/RER-24",
+      "condition": "Вся карта с выбранными настройками",
+      "weight": 0.025263157895,
+      "value": null
+    },
+    {
+      "id": "B03.5",
+      "fact": "B03.5/UNDO-01",
+      "condition": "Undo и Redo точно восстанавливают проверенные правки биома, POI, речных объектов, названий и заметок.",
+      "weight": 0.307692307692,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "all existing manual families, import, reset, and 100 exact undo/redo snapshots",
+        "notes autosave coalesces a series, preserves redo on no-op, and commits before other operations",
+        "direct names change only the captured locale; exact history, validation, legacy other locale and stale fault guards"
+      ]
+    },
+    {
+      "id": "B03.5",
+      "fact": "B03.5/UNDO-02",
+      "condition": "Одна отмена восстанавливает регион и затронутые данные.",
+      "weight": 0.153846153846,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "deleting a real region removes unsupported small lakes and undo restores all of them",
+        "regeneration is immediate and checkpoint replacement losses can be undone together"
+      ]
+    },
+    {
+      "id": "B03.5",
+      "fact": "B03.5/UNDO-03",
+      "condition": "Undo возвращает предыдущую карту, Redo повторяет импорт или сброс.",
+      "weight": 0.153846153847,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "import is one exact transaction; invalid and preparation failure preserve both stacks",
+        "all existing manual families, import, reset, and 100 exact undo/redo snapshots"
+      ]
+    },
+    {
+      "id": "B03.5",
+      "fact": "B03.5/UNDO-04",
+      "condition": "Ошибка и действие без изменений сохраняют Redo. Новая успешная правка закрывает прежнюю ветку повтора.",
+      "weight": 0.153846153846,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "no-op and failed imports preserve redo; fresh edit clears it; reset on empty is a no-op"
+      ]
+    },
+    {
+      "id": "B03.5",
+      "fact": "B03.5/UNDO-05",
+      "condition": "100 смешанных операций, 100 отмен и 100 повторов с точной сверкой состояния на каждом шаге.",
+      "weight": 0.230769230769,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "all existing manual families, import, reset, and 100 exact undo/redo snapshots"
+      ]
+    },
+    {
+      "id": "B04.1",
+      "fact": "B04.1/1",
+      "condition": "Выбор побережья против материка меняет наличие моря при фиксированном seed",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "contrast.ndjson",
+      "tests": [
+        "K"
+      ]
+    },
+    {
+      "id": "B04.1",
+      "fact": "B04.1/2",
+      "condition": "Архипелаг меняет связность суши",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.1",
+      "fact": "B04.1/3",
+      "condition": "Арктика меняет набор биомов",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.1",
+      "fact": "B04.1/4",
+      "condition": "Большие озёра меняют водную сеть",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.1",
+      "fact": "B04.1/5",
+      "condition": "Запрет рек действует на всём выбранном участке",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.2",
+      "fact": "B04.2/1",
+      "condition": "Антимагическая зона блокирует магию внутри",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.2",
+      "fact": "B04.2/2",
+      "condition": "Шторм закрывает переправу",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.2",
+      "fact": "B04.2/3",
+      "condition": "Лёд открывает пеший путь",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.2",
+      "fact": "B04.2/4",
+      "condition": "Портал создаёт новый переход",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.2",
+      "fact": "B04.2/5",
+      "condition": "Закрытие портала убирает его из вариантов",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.3",
+      "fact": "B04.3/1",
+      "condition": "Туман меняет риск потеряться",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.3",
+      "fact": "B04.3/2",
+      "condition": "Зима меняет расход припасов",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.3",
+      "fact": "B04.3/3",
+      "condition": "Заражение меняет исход отдыха",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.3",
+      "fact": "B04.3/4",
+      "condition": "Встречный ветер меняет срок перехода",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.3",
+      "fact": "B04.3/5",
+      "condition": "Контроль фракции меняет цену переправы",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.4",
+      "fact": "B04.4/1",
+      "condition": "Зима и река дают переход по льду только при совместном условии",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.4",
+      "fact": "B04.4/2",
+      "condition": "Заражение и убежище меняют доступность отдыха",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.4",
+      "fact": "B04.4/3",
+      "condition": "Архипелаг и шторм изолируют остров",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.4",
+      "fact": "B04.4/4",
+      "condition": "Зона без магии и портал подавляют переход",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.4",
+      "fact": "B04.4/5",
+      "condition": "Голод и блокада меняют снабжение поселения",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.5",
+      "fact": "B04.5/1",
+      "condition": "Для маршрута меняется лучший путь",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.5",
+      "fact": "B04.5/2",
+      "condition": "Для лагеря меняется лучшее место",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.5",
+      "fact": "B04.5/3",
+      "condition": "Меняется выгодный транспорт",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.5",
+      "fact": "B04.5/4",
+      "condition": "Меняется предпочтительный ресурс при ограниченной вместимости",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B04.5",
+      "fact": "B04.5/5",
+      "condition": "Меняется лучшее время выхода",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.1",
+      "fact": "B05.1/1",
+      "condition": "Есть первое описание с подхода",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.1",
+      "fact": "B05.1/2",
+      "condition": "Есть видимая деталь для осмотра",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.1",
+      "fact": "B05.1/3",
+      "condition": "Есть признак текущего состояния",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.1",
+      "fact": "B05.1/4",
+      "condition": "Деталь согласована с окружающим биомом",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.1",
+      "fact": "B05.1/5",
+      "condition": "После действия открывается второе описание",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.2",
+      "fact": "B05.2/1",
+      "condition": "У обитателя есть цель",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.2",
+      "fact": "B05.2/2",
+      "condition": "Есть действие прямо сейчас",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.2",
+      "fact": "B05.2/3",
+      "condition": "Есть препятствие",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.2",
+      "fact": "B05.2/4",
+      "condition": "Задана реакция на предложение помощи",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.2",
+      "fact": "B05.2/5",
+      "condition": "Есть связь с другим действующим лицом",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.3",
+      "fact": "B05.3/1",
+      "condition": "Есть конкретная угроза",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.3",
+      "fact": "B05.3/2",
+      "condition": "Есть предварительный наблюдаемый признак",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.3",
+      "fact": "B05.3/3",
+      "condition": "Расследование уточняет риск",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.3",
+      "fact": "B05.3/4",
+      "condition": "Есть способ избежать опасности",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.3",
+      "fact": "B05.3/5",
+      "condition": "Последствие соответствует признаку",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.4",
+      "fact": "B05.4/1",
+      "condition": "Есть два выполнимых действия",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.4",
+      "fact": "B05.4/2",
+      "condition": "Есть понятная ставка",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.4",
+      "fact": "B05.4/3",
+      "condition": "Результаты ветвей различны",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.4",
+      "fact": "B05.4/4",
+      "condition": "Мастер может разрешить обе ветви по материалу места",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.4",
+      "fact": "B05.4/5",
+      "condition": "Отказ вмешиваться тоже определён",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.5",
+      "fact": "B05.5/1",
+      "condition": "Слух указывает на существующий объект",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.5",
+      "fact": "B05.5/2",
+      "condition": "В соседнем регионе есть другой источник",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.5",
+      "fact": "B05.5/3",
+      "condition": "Задан факт, с которым сверяется слух",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.5",
+      "fact": "B05.5/4",
+      "condition": "Есть игровая причина перейти к другому месту",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B05.5",
+      "fact": "B05.5/5",
+      "condition": "Изменение объекта отражено в связанной зацепке",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.1",
+      "fact": "B06.1/1",
+      "condition": "Строка указывает на карточку",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "reference rolls persist in the master room and project only permitted result labels to chat"
+      ]
+    },
+    {
+      "id": "B06.1",
+      "fact": "B06.1/2",
+      "condition": "Переименование целевой таблицы обновляет экспорт ссылки",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC05/11/13: typed table links resolve by remap or unique normalized name"
+      ]
+    },
+    {
+      "id": "B06.1",
+      "fact": "B06.1/3",
+      "condition": "Переименование сохраняет известный прежний результат",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC02/07: card rename and deletion preserve accepted labels, weights and correct new fallback"
+      ]
+    },
+    {
+      "id": "B06.1",
+      "fact": "B06.1/4",
+      "condition": "Удаление карточки оставляет предмет с остатком",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "campaign inventories transfer immediately, protect hero balances and restore a private copy"
+      ]
+    },
+    {
+      "id": "B06.1",
+      "fact": "B06.1/5",
+      "condition": "Циклическая ссылка не мешает использовать другие строки",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.2",
+      "fact": "B06.2/1",
+      "condition": "Обычный равновероятный бросок",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.2",
+      "fact": "B06.2/2",
+      "condition": "Значение и границы диапазона",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps"
+      ]
+    },
+    {
+      "id": "B06.2",
+      "fact": "B06.2/3",
+      "condition": "Упорядоченная пара костей",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC12/14: ordered pairs with the same sum select distinct rows and reject ambiguous files"
+      ]
+    },
+    {
+      "id": "B06.2",
+      "fact": "B06.2/4",
+      "condition": "Дробные веса",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC15: weight boundaries, fractional weights, unsupported ranges and stored old version"
+      ]
+    },
+    {
+      "id": "B06.2",
+      "fact": "B06.2/5",
+      "condition": "Пропуск в диапазоне даёт явный результат без подмены",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps"
+      ]
+    },
+    {
+      "id": "B06.3",
+      "fact": "B06.3/1",
+      "condition": "Смена биома меняет подходящие строки",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.3",
+      "fact": "B06.3/2",
+      "condition": "Переход день–ночь меняет строки",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.3",
+      "fact": "B06.3/3",
+      "condition": "Влияет соседняя территория",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.3",
+      "fact": "B06.3/4",
+      "condition": "Влияет погода",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.3",
+      "fact": "B06.3/5",
+      "condition": "Несовместимые условия дают объяснимый пустой результат",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.4",
+      "fact": "B06.4/1",
+      "condition": "Учитывается действующая фракция",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.4",
+      "fact": "B06.4/2",
+      "condition": "Учитывается отношение к отряду",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.4",
+      "fact": "B06.4/3",
+      "condition": "Учитывается прошлое решение",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.4",
+      "fact": "B06.4/4",
+      "condition": "Однократная находка не повторяется",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.4",
+      "fact": "B06.4/5",
+      "condition": "На месте устранённой угрозы доступен новый исход",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.5",
+      "fact": "B06.5/1",
+      "condition": "При создании комнаты автоматически подхватываются таблицы карты",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "map table definitions initialize a new local room without its original cards or history"
+      ]
+    },
+    {
+      "id": "B06.5",
+      "fact": "B06.5/2",
+      "condition": "Подхватываются необходимые карточки из комплекта",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.5",
+      "fact": "B06.5/3",
+      "condition": "Подключаются таблицы по выбранной игре без файла",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.5",
+      "fact": "B06.5/4",
+      "condition": "Настройки региона выбирают нужный набор",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B06.5",
+      "fact": "B06.5/5",
+      "condition": "Повторный запуск не требует ручной подготовки комплекта",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B07.1",
+      "fact": "B07.1/1",
+      "condition": "Получить у мастера ссылку для игроков",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B07.1",
+      "fact": "B07.1/2",
+      "condition": "Два разных игрока входят по приглашению",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B07.1",
+      "fact": "B07.1/3",
+      "condition": "Игрок регистрирует собственное имя",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "shared-link players create and share one private sheet with recoverable access"
+      ]
+    },
+    {
+      "id": "B07.1",
+      "fact": "B07.1/4",
+      "condition": "Мастер заменяет ссылку на работающую новую",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "local VTT stages, persists and resumes a room while keeping the master map private"
+      ]
+    },
+    {
+      "id": "B07.1",
+      "fact": "B07.1/5",
+      "condition": "Профиль возвращается с прежними назначениями",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "shared-link players create and share one private sheet with recoverable access"
+      ]
+    },
+    {
+      "id": "B07.2",
+      "fact": "B07.2/1",
+      "condition": "Игрок видит только часть карты",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "local VTT stages, persists and resumes a room while keeping the master map private"
+      ]
+    },
+    {
+      "id": "B07.2",
+      "fact": "B07.2/2",
+      "condition": "Рельеф ограничивает обзор",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "terrain blocks both sides of a sight line only within the target height range"
+      ]
+    },
+    {
+      "id": "B07.2",
+      "fact": "B07.2/3",
+      "condition": "Шаг открывает новые клетки",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "terrain sight updates on confirmed steps and keeps hidden terrain snapshots"
+      ]
+    },
+    {
+      "id": "B07.2",
+      "fact": "B07.2/4",
+      "condition": "Ранее известное остаётся в памяти",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "the room remembers only disclosed artwork through a route, map edits, and restart"
+      ]
+    },
+    {
+      "id": "B07.2",
+      "fact": "B07.2/5",
+      "condition": "Переключение между режимами обновляет всех подключённых игроков",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B07.3",
+      "fact": "B07.3/1",
+      "condition": "Игрок предлагает направление",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "local VTT stages, persists and resumes a room while keeping the master map private"
+      ]
+    },
+    {
+      "id": "B07.3",
+      "fact": "B07.3/2",
+      "condition": "Мастер подтверждает ход",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "map-export.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B07.3",
+      "fact": "B07.3/3",
+      "condition": "Многошаговое движение проходит через каждый этап",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "a confirmed route observes every stop and rejects stale or invalid routes without moving"
+      ]
+    },
+    {
+      "id": "B07.3",
+      "fact": "B07.3/4",
+      "condition": "Мастер отклоняет предложение без движения",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B07.3",
+      "fact": "B07.3/5",
+      "condition": "Мастер вручную переносит отряд",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ending an expedition preserves its turns and only a confirmed move opens the next one"
+      ]
+    },
+    {
+      "id": "B07.4",
+      "fact": "B07.4/1",
+      "condition": "Отправить сообщение в общий чат",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "local VTT returns a tray roll result to its requester and keeps its private feed restricted"
+      ]
+    },
+    {
+      "id": "B07.4",
+      "fact": "B07.4/2",
+      "condition": "Бросить кости публично",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "master rolls supported dice once per request and feeds one immutable author snapshot"
+      ]
+    },
+    {
+      "id": "B07.4",
+      "fact": "B07.4/3",
+      "condition": "Бросить только для мастера",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "GM rolls replay for their author and cannot advance another player cursor or remove its public history"
+      ]
+    },
+    {
+      "id": "B07.4",
+      "fact": "B07.4/4",
+      "condition": "Встроить выражение в текст",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "inline rolls preserve surrounding text and skip whole invalid candidates"
+      ]
+    },
+    {
+      "id": "B07.4",
+      "fact": "B07.4/5",
+      "condition": "Применить выбор костей в группах",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "dice expressions apply keep decisions per group before signed modifiers"
+      ]
+    },
+    {
+      "id": "B07.5",
+      "fact": "B07.5/1",
+      "condition": "Показать отдельное поле места",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "point fields stay private independently of visibility and do not carry over to a replacement"
+      ]
+    },
+    {
+      "id": "B07.5",
+      "fact": "B07.5/2",
+      "condition": "Открыть часть маршрута",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "legacy route overrides survive section upgrade and adjacent sections can change independently"
+      ]
+    },
+    {
+      "id": "B07.5",
+      "fact": "B07.5/3",
+      "condition": "Сделать карточку публичной",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "reference rolls persist in the master room and project only permitted result labels to chat"
+      ]
+    },
+    {
+      "id": "B07.5",
+      "fact": "B07.5/4",
+      "condition": "Показать результат таблицы в чате",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "reference rolls persist in the master room and project only permitted result labels to chat"
+      ]
+    },
+    {
+      "id": "B07.5",
+      "fact": "B07.5/5",
+      "condition": "Открыть раздел справочника целиком",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.1",
+      "fact": "B08.1/1",
+      "condition": "Выбрать состав вылазки",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.1",
+      "fact": "B08.1/2",
+      "condition": "Игрок самостоятельно занимает место",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.1",
+      "fact": "B08.1/3",
+      "condition": "Часть группы идёт пешком",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.1",
+      "fact": "B08.1/4",
+      "condition": "Учесть вместимость транспорта",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.1",
+      "fact": "B08.1/5",
+      "condition": "Груз влияет на допустимый состав",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.2",
+      "fact": "B08.2/1",
+      "condition": "Собрать путь из нескольких шагов",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "local VTT stages, persists and resumes a room while keeping the master map private"
+      ]
+    },
+    {
+      "id": "B08.2",
+      "fact": "B08.2/2",
+      "condition": "Увидеть пройденные этапы в чате",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "local VTT records confirmed travel once, projects visible geography, and clears the transient feed"
+      ]
+    },
+    {
+      "id": "B08.2",
+      "fact": "B08.2/3",
+      "condition": "Продвинуть время с переходом через границу месяца",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "calendar advancement carries whole intervals through year zero, leap days and month boundaries"
+      ]
+    },
+    {
+      "id": "B08.2",
+      "fact": "B08.2/4",
+      "condition": "Темп влияет на остаток пути",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.2",
+      "fact": "B08.2/5",
+      "condition": "Переход автоматически меняет время с учётом местности",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.3",
+      "fact": "B08.3/1",
+      "condition": "Мастер выбирает погоду",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "new VTT weather is empty until the master chooses, and off hides it from every guest"
+      ]
+    },
+    {
+      "id": "B08.3",
+      "fact": "B08.3/2",
+      "condition": "Случайная погода выбирается по таблице",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "eight weather choices occupy equal roll intervals and repeated outcomes are allowed"
+      ]
+    },
+    {
+      "id": "B08.3",
+      "fact": "B08.3/3",
+      "condition": "Задать срок эффекта",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "editing an effect keeps its identity, starting point, sharing and completed status"
+      ]
+    },
+    {
+      "id": "B08.3",
+      "fact": "B08.3/4",
+      "condition": "Бессрочный эффект остаётся активным",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "indefinite effects survive time advances, restore and sharing, and can receive a deadline"
+      ]
+    },
+    {
+      "id": "B08.3",
+      "fact": "B08.3/5",
+      "condition": "Отмотка времени возвращает закончившийся эффект",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "rewinding a hidden clock restores active effects and keeps private effects private"
+      ]
+    },
+    {
+      "id": "B08.4",
+      "fact": "B08.4/1",
+      "condition": "Назначить разведчика",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.4",
+      "fact": "B08.4/2",
+      "condition": "Определить дистанцию до встречи",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.4",
+      "fact": "B08.4/3",
+      "condition": "Получить признаки встречи до контакта",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.4",
+      "fact": "B08.4/4",
+      "condition": "Выбрать обход",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.4",
+      "fact": "B08.4/5",
+      "condition": "Передать результат в сцену",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.5",
+      "fact": "B08.5/1",
+      "condition": "Объявить место отдыха",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.5",
+      "fact": "B08.5/2",
+      "condition": "Выбрать охрану",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.5",
+      "fact": "B08.5/3",
+      "condition": "Списать припасы всей группы за привал",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.5",
+      "fact": "B08.5/4",
+      "condition": "Прервать отдых",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B08.5",
+      "fact": "B08.5/5",
+      "condition": "Перенести результат отдыха в следующий день",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.1",
+      "fact": "B09.1/1",
+      "condition": "Создать героя с одним именем",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B09.1",
+      "fact": "B09.1/2",
+      "condition": "Пользоваться его вещами без заполнения характеристик",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B09.1",
+      "fact": "B09.1/3",
+      "condition": "Изменить имя после создания",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "shared-link players create and share one private sheet with recoverable access"
+      ]
+    },
+    {
+      "id": "B09.1",
+      "fact": "B09.1/4",
+      "condition": "Внести одно пропущенное числовое поле без остальных",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.1",
+      "fact": "B09.1/5",
+      "condition": "Неопределённая скорость не мешает независимым действиям",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.2",
+      "fact": "B09.2/1",
+      "condition": "Назначить создателя",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "shared-link players create and share one private sheet with recoverable access"
+      ]
+    },
+    {
+      "id": "B09.2",
+      "fact": "B09.2/2",
+      "condition": "Дать право второму игроку",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "shared-link players create and share one private sheet with recoverable access"
+      ]
+    },
+    {
+      "id": "B09.2",
+      "fact": "B09.2/3",
+      "condition": "Оставить нескольких управляющих",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "shared-link players create and share one private sheet with recoverable access"
+      ]
+    },
+    {
+      "id": "B09.2",
+      "fact": "B09.2/4",
+      "condition": "Мастер меняет список управляющих",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "shared-link players create and share one private sheet with recoverable access"
+      ]
+    },
+    {
+      "id": "B09.2",
+      "fact": "B09.2/5",
+      "condition": "Вести несколько своих героев одним игроком",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.3",
+      "fact": "B09.3/1",
+      "condition": "Выбрать профиль генерации",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.3",
+      "fact": "B09.3/2",
+      "condition": "Одной командой получить характеристики",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.3",
+      "fact": "B09.3/3",
+      "condition": "Получить разрешённые особенности",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.3",
+      "fact": "B09.3/4",
+      "condition": "Стартовые вещи сразу в инвентаре",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.3",
+      "fact": "B09.3/5",
+      "condition": "Исправить поле без переброса остальных",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.4",
+      "fact": "B09.4/1",
+      "condition": "Добавить личную вещь",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B09.4",
+      "fact": "B09.4/2",
+      "condition": "Показать общие запасы обоим игрокам",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "campaign inventories transfer immediately, protect hero balances and restore a private copy"
+      ]
+    },
+    {
+      "id": "B09.4",
+      "fact": "B09.4/3",
+      "condition": "Связать предмет со справочником",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B09.4",
+      "fact": "B09.4/4",
+      "condition": "Изменение связанного названия видно мастеру",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "campaign inventories transfer immediately, protect hero balances and restore a private copy"
+      ]
+    },
+    {
+      "id": "B09.4",
+      "fact": "B09.4/5",
+      "condition": "Показать нулевой остаток общей вещи",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B09.5",
+      "fact": "B09.5/1",
+      "condition": "Передать часть другому герою",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "campaign inventories transfer immediately, protect hero balances and restore a private copy"
+      ]
+    },
+    {
+      "id": "B09.5",
+      "fact": "B09.5/2",
+      "condition": "Передать в общий запас",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B09.5",
+      "fact": "B09.5/3",
+      "condition": "Взять из общего запаса",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B09.5",
+      "fact": "B09.5/4",
+      "condition": "Списать из общего запаса игроком",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B09.5",
+      "fact": "B09.5/5",
+      "condition": "Израсходовать личную вещь",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.1",
+      "fact": "B10.1/1",
+      "condition": "Привязать фракцию к региону",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.1",
+      "fact": "B10.1/2",
+      "condition": "Указать цель",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.1",
+      "fact": "B10.1/3",
+      "condition": "Задать отношения",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.1",
+      "fact": "B10.1/4",
+      "condition": "Включить по контакту с героями",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.1",
+      "fact": "B10.1/5",
+      "condition": "Добавить вручную в действующие",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.2",
+      "fact": "B10.2/1",
+      "condition": "Срабатывает по игровому времени",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.2",
+      "fact": "B10.2/2",
+      "condition": "Учитывает цель",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.2",
+      "fact": "B10.2/3",
+      "condition": "Учитывает доступный ресурс",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.2",
+      "fact": "B10.2/4",
+      "condition": "Учитывает последнее действие игроков",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.2",
+      "fact": "B10.2/5",
+      "condition": "Даёт мотивированный результат при неудаче",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.3",
+      "fact": "B10.3/1",
+      "condition": "Показать общую сводку",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.3",
+      "fact": "B10.3/2",
+      "condition": "Принять всё",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.3",
+      "fact": "B10.3/3",
+      "condition": "Отменить отдельный исход",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.3",
+      "fact": "B10.3/4",
+      "condition": "Перебросить только его",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.3",
+      "fact": "B10.3/5",
+      "condition": "Отказ от предложения не меняет мир",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.4",
+      "fact": "B10.4/1",
+      "condition": "Прекратить отслеживание",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.4",
+      "fact": "B10.4/2",
+      "condition": "Пропустить три срока без изменения",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.4",
+      "fact": "B10.4/3",
+      "condition": "Другие фракции продолжают ходы",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.4",
+      "fact": "B10.4/4",
+      "condition": "Вернуть по решению мастера",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.4",
+      "fact": "B10.4/5",
+      "condition": "После возврата нет скрытого доигрывания",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.5",
+      "fact": "B10.5/1",
+      "condition": "Захват меняет владельца переправы",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.5",
+      "fact": "B10.5/2",
+      "condition": "Меняет условия проезда",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.5",
+      "fact": "B10.5/3",
+      "condition": "Меняет доступные встречи",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.5",
+      "fact": "B10.5/4",
+      "condition": "Порождает местный слух",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B10.5",
+      "fact": "B10.5/5",
+      "condition": "Даёт реакцию заинтересованной фракции",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.1",
+      "fact": "B11.1/1",
+      "condition": "Записать подтверждённое движение в журнал",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "local VTT records confirmed travel once, projects visible geography, and clears the transient feed"
+      ]
+    },
+    {
+      "id": "B11.1",
+      "fact": "B11.1/2",
+      "condition": "Показать игровой день события",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.1",
+      "fact": "B11.1/3",
+      "condition": "Показать участника события",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.1",
+      "fact": "B11.1/4",
+      "condition": "Внести решение мастера вручную",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.1",
+      "fact": "B11.1/5",
+      "condition": "Найти запись по месту",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.2",
+      "fact": "B11.2/1",
+      "condition": "Исчезнувшая угроза не возвращается",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.2",
+      "fact": "B11.2/2",
+      "condition": "Открытая дверь остаётся открытой",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.2",
+      "fact": "B11.2/3",
+      "condition": "Забранная вещь отсутствует на месте",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.2",
+      "fact": "B11.2/4",
+      "condition": "Изменённый NPC узнаёт отряд",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.2",
+      "fact": "B11.2/5",
+      "condition": "Соседнее место реагирует на произошедшее",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.3",
+      "fact": "B11.3/1",
+      "condition": "Закрыть вылазку с сохранением ходов",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ending an expedition preserves its turns and only a confirmed move opens the next one"
+      ]
+    },
+    {
+      "id": "B11.3",
+      "fact": "B11.3/2",
+      "condition": "Открыть следующую подтверждённым движением",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ending an expedition preserves its turns and only a confirmed move opens the next one"
+      ]
+    },
+    {
+      "id": "B11.3",
+      "fact": "B11.3/3",
+      "condition": "Просмотреть архив прежних вылазок",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "ending an expedition preserves its turns and only a confirmed move opens the next one"
+      ]
+    },
+    {
+      "id": "B11.3",
+      "fact": "B11.3/4",
+      "condition": "Вернуться в середину незаконченной местной сцены",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.3",
+      "fact": "B11.3/5",
+      "condition": "Продолжить с того же участника и фазы",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.4",
+      "fact": "B11.4/1",
+      "condition": "Отметить выбытие",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.4",
+      "fact": "B11.4/2",
+      "condition": "Назначить преемника",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.4",
+      "fact": "B11.4/3",
+      "condition": "Сохранить прежние достижения со старым ID",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.4",
+      "fact": "B11.4/4",
+      "condition": "Просмотреть старый лист",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.4",
+      "fact": "B11.4/5",
+      "condition": "Различить одноимённых героев в журнале",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.5",
+      "fact": "B11.5/1",
+      "condition": "Получить сводку предыдущей игры",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.5",
+      "fact": "B11.5/2",
+      "condition": "Увидеть незакрытые дела",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.5",
+      "fact": "B11.5/3",
+      "condition": "Найти последнее решение по фракции",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.5",
+      "fact": "B11.5/4",
+      "condition": "Перейти из сводки к месту",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B11.5",
+      "fact": "B11.5/5",
+      "condition": "Выдать игрокам выбранный фрагмент сводки",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.1",
+      "fact": "B12.1/1",
+      "condition": "Отдельная выгрузка до создания игры",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "mapPlus.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.1",
+      "fact": "B12.1/2",
+      "condition": "Получить географию, совпадающую с полной копией",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "map-export.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.1",
+      "fact": "B12.1/3",
+      "condition": "Не переносить состояние вылазки",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "map-export.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.1",
+      "fact": "B12.1/4",
+      "condition": "Начать отдельную игру на импортированной территории",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "mapPlus.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.1",
+      "fact": "B12.1/5",
+      "condition": "Сохранить топонимы карты при переносе",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "all manifest saves round-trip unchanged entities, names and can continue then undo"
+      ]
+    },
+    {
+      "id": "B12.2",
+      "fact": "B12.2/1",
+      "condition": "Скачать игру из редактора",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "map-export.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.2",
+      "fact": "B12.2/2",
+      "condition": "Скачать игру из комнаты",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "map-export.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.2",
+      "fact": "B12.2/3",
+      "condition": "Обе команды дают один формат",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "map-export.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.2",
+      "fact": "B12.2/4",
+      "condition": "Открыть полную копию в чистом профиле",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "vtt-inventory.txt",
+      "tests": [
+        "Inventory browser flow:"
+      ]
+    },
+    {
+      "id": "B12.2",
+      "fact": "B12.2/5",
+      "condition": "Открыть сохранённую игру с прежней позицией",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "map-export.txt",
+      "tests": [
+        "isolated imports passed"
+      ]
+    },
+    {
+      "id": "B12.3",
+      "fact": "B12.3/1",
+      "condition": "Выбрать подмножество связанных записей",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC05/13: portability remaps only selected links and preserves same-title campaign objects"
+      ]
+    },
+    {
+      "id": "B12.3",
+      "fact": "B12.3/2",
+      "condition": "Сохранить независимые одноимённые записи при переносе",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC05/13: portability remaps only selected links and preserves same-title campaign objects"
+      ]
+    },
+    {
+      "id": "B12.3",
+      "fact": "B12.3/3",
+      "condition": "Перенести имя и описание героя без прав",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.3",
+      "fact": "B12.3/4",
+      "condition": "Перенести регион в другой мир",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.3",
+      "fact": "B12.3/5",
+      "condition": "Перенести объект с выбранными зависимостями",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.4",
+      "fact": "B12.4/1",
+      "condition": "Выгрузить карту в PNG",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "png.json",
+      "tests": [
+        "PNG decoded"
+      ]
+    },
+    {
+      "id": "B12.4",
+      "fact": "B12.4/2",
+      "condition": "Выбрать границы изображения",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.4",
+      "fact": "B12.4/3",
+      "condition": "Настроить легенду",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.4",
+      "fact": "B12.4/4",
+      "condition": "Выгрузить только известную игрокам область",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.4",
+      "fact": "B12.4/5",
+      "condition": "Получить пригодный для внешней VTT масштаб сетки",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.5",
+      "fact": "B12.5/1",
+      "condition": "Импортировать набор в существующую комнату",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "a guest registration does not reject a portable reference import based on the previous room revision"
+      ]
+    },
+    {
+      "id": "B12.5",
+      "fact": "B12.5/2",
+      "condition": "Разрешить однозначную внешнюю ссылку",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC05/11/13: typed table links resolve by remap or unique normalized name"
+      ]
+    },
+    {
+      "id": "B12.5",
+      "fact": "B12.5/3",
+      "condition": "Обнаружить неоднозначную ссылку",
+      "weight": 0.2,
+      "value": 1,
+      "evidence": "../A/regression.tap",
+      "tests": [
+        "REF-AC05/11/13: typed table links resolve by remap or unique normalized name"
+      ]
+    },
+    {
+      "id": "B12.5",
+      "fact": "B12.5/4",
+      "condition": "Вывести список отсутствующих зависимостей",
+      "weight": 0.2,
+      "value": null
+    },
+    {
+      "id": "B12.5",
+      "fact": "B12.5/5",
+      "condition": "Обновить набор без потери местных правок",
+      "weight": 0.2,
+      "value": null
+    }
+  ]
+}
