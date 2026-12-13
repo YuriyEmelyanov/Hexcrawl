@@ -40,6 +40,29 @@ async function exportGuest(guest) {
   return JSON.parse(await readFile(await file.path()));
 }
 
+async function openMapEditor(master) {
+  const clear = master.getByRole('button',{name:/^(Снять выделение|Clear selection)$/});
+  if (await clear.isVisible()) await clear.click();
+  await master.locator('[data-vtt-map-edit]').click();
+  const edit = master.getByRole('button',{name:/^(Редактировать|Edit)$/});
+  if (await edit.isVisible()) await edit.click();
+}
+
+async function renamePlace(master, entry, name) {
+  await openMapEditor(master);
+  const target = master.locator('[data-name-key="poi:1:2,0"],[data-name-key="settlement:1:2,0"]')
+    .filter({has:master.locator('strong')});
+  await target.click();
+  const input = master.locator('[data-inline-name] input').first();
+  await input.fill(name);
+  await input.press('Enter');
+  await target.getByText(name,{exact:true}).waitFor();
+  await master.locator('[data-poi-done]').click();
+  await entry.click();
+  await tab(master,'hexcrawl');
+  await selectPoint(master,'2,0');
+}
+
 try {
   for (const mode of ['classic','crows']) {
     const masterContext = await browser.newContext({viewport:{width:980,height:850}});
@@ -120,10 +143,26 @@ try {
       const revised = await exportGuest(guest);
       assert.equal(revised.map.pois.find(entry => entry.noteId === point.noteId)?.fields?.description,revisedText);
       assert.equal((await exportGuest(other)).map.pois.find(entry => entry.noteId === point.noteId)?.fields?.description,undefined);
-      await master.getByRole('button',{name:/^(Снять выделение|Clear selection)$/}).click();
-      await master.locator('[data-vtt-map-edit]').click();
-      const edit = master.getByRole('button',{name:/^(Редактировать|Edit)$/});
-      if (await edit.isVisible()) await edit.click();
+      const disclosedName = 'Wheelhouse';
+      const revisedName = 'Wheelhouse at the Ford';
+      const pointNameField = master.locator('[data-vtt-point-field="name"]');
+      await renamePlace(master,entry,disclosedName);
+      await master.locator('[data-vtt-point-fields]').getByText(disclosedName,{exact:false}).waitFor();
+      assert.equal((await exportGuest(guest)).map.pois.find(entry => entry.noteId === point.noteId)?.fields?.name,undefined);
+      await master.locator('[data-vtt-point-audience]').selectOption({label:recipient});
+      await pointNameField.click();
+      await master.locator('[data-vtt-point-field="name"][aria-pressed="true"]').waitFor();
+      await tab(guest,'hexcrawl');
+      await guest.locator('[data-poi="2,0"] circle').click();
+      await guest.getByText(disclosedName,{exact:true}).and(guest.locator('#point-title')).waitFor();
+      await renamePlace(master,entry,revisedName);
+      await guest.getByText(revisedName,{exact:true}).and(guest.locator('#point-title')).waitFor();
+      const renamed = (await exportGuest(guest)).map.pois.find(entry => entry.noteId === point.noteId);
+      assert.equal(renamed?.fields?.name,revisedName);
+      assert.equal(renamed?.fields?.description,revisedText);
+      assert.equal((await exportGuest(other)).map.pois.find(entry => entry.noteId === point.noteId)?.fields?.name,undefined);
+
+      await openMapEditor(master);
       await master.locator('[data-poi-move]').click();
       await master.getByRole('textbox',{name:/^(Новый гекс q|Target hex q)$/}).fill('3');
       await master.getByRole('textbox',{name:/^(Новый гекс r|Target hex r)$/}).fill('0');
@@ -139,6 +178,7 @@ try {
       const after = await exportGuest(guest);
       const moved = after.map.pois.find(point => point.q === 3 && point.r === 0);
       assert.equal(moved?.noteId,point.noteId);
+      assert.equal(moved.fields?.name,revisedName);
       assert.equal(moved.fields?.description,revisedText);
       assert.equal(JSON.stringify(after).includes(hexText),false);
       assert.ok(after.notes.some(note => note.point === point.noteId && note.text === 'Личное наблюдение о мельнице'));

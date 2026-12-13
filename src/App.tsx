@@ -13080,6 +13080,10 @@ export function App() {
 
   const captureVttPois = () => {
     const markers = mapSvgRef.current?.querySelectorAll<SVGGElement>('.emoji-layer > [data-vtt-poi-owner]');
+    const settlementNames = new Map<string, NameTarget>();
+    for (const target of nameTargets) {
+      if (target.type === 'settlement' && target.poiLocator) settlementNames.set(target.poiLocator, target);
+    }
     return Array.from(markers ?? []).flatMap(marker => {
       const cell = marker.getAttribute('data-engraved-poi')!;
       const [q, r] = cell.split(',').map(Number);
@@ -13087,7 +13091,7 @@ export function App() {
       const fill = marker.querySelector('circle')!.getAttribute('fill');
       const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
         visibilityKey: vttPoiVisibilityKey(key, icon),
-        authorFields: {name: editorNamesRef.current[key]?.[language]},
+        authorFields: {name: (editorNamesRef.current[key] ?? settlementNames.get(key))?.[language]},
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
       const image = marker.querySelector('image')!;
       const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];
