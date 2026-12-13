@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-089",
+  "stage_id": "ROSTER",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-D1.md",
+  "draft_spec_version": "D1",
+  "trigger": "Штатная проработка после выпуска зависимостей",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+  ],
+  "questions": [
+    {
+      "question_id": "ROSTER-Q01",
+      "topic": "Кто меняет состав и посадку?",
+      "question": "Кто меняет состав и посадку?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-089-ROSTER-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Мастер. Игрок видит доступное ему назначение."
+        },
+        {
+          "id": "B",
+          "effect": "Игрок предлагает для своего героя, мастер принимает."
+        }
+      ],
+      "recommendation": "A",
+      "rationale": "Один шаг у мастера, без очереди заявок.",
+      "why_it_matters": "Один шаг у мастера, без очереди заявок.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "ROSTER-Q02",
+      "topic": "Допускать смешанное передвижение?",
+      "question": "Допускать смешанное передвижение?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-089-ROSTER-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Да, часть пешком, часть верхом или в транспорте."
+        },
+        {
+          "id": "B",
+          "effect": "Один способ для всех."
+        }
+      ],
+      "recommendation": "A",
+      "rationale": "Позволяет учесть реальную группу. Условия движения проверяются при ходе.",
+      "why_it_matters": "Позволяет учесть реальную группу. Условия движения проверяются при ходе.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "ROSTER-Q03",
+      "topic": "Как определить число мест?",
+      "question": "Как определить число мест?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-089-ROSTER-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Мастер задаёт у конкретного транспорта."
+        },
+        {
+          "id": "B",
+          "effect": "Подставить из справочника при наличии, разрешить исправить у экземпляра. При отсутствии значения ввод один раз."
+        }
+      ],
+      "recommendation": "B",
+      "rationale": "Избавляет от повторного ввода и учитывает нестандартный транспорт.",
+      "why_it_matters": "Избавляет от повторного ввода и учитывает нестандартный транспорт.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "ROSTER-Q04",
+      "topic": "Восстанавливать вылазку из приватной копии?",
+      "question": "Восстанавливать вылазку из приватной копии?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-089-ROSTER-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Выбрать заново."
+        },
+        {
+          "id": "B",
+          "effect": "Восстановить подтверждённые назначения и груз по сохранённым связям. Отсутствующие связи не угадывать."
+        }
+      ],
+      "recommendation": "B",
+      "rationale": "Согласуется с восстановлением запасов и не создаёт дубликаты.",
+      "why_it_matters": "Согласуется с восстановлением запасов и не создаёт дубликаты.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "open_question_ids": [
+    "ROSTER-Q01",
+    "ROSTER-Q02",
+    "ROSTER-Q03",
+    "ROSTER-Q04"
+  ],
+  "new_question_ids": [
+    "ROSTER-Q01",
+    "ROSTER-Q02",
+    "ROSTER-Q03",
+    "ROSTER-Q04"
+  ],
+  "owner_answers": [],
+  "interpretation": null,
+  "status": "prepared_for_work_chat",
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "presentation_ref_availability": "Постоянный ID сообщения недоступен. Контекст запуска Команды HexCrawl 2026-12-13T11:15:59Z",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/1363.png",
+    "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/390.png"
+  ],
+  "next_role": "business_analyst",
+  "next_step": "Собрать ответы на ROSTER-Q01, ROSTER-Q02, ROSTER-Q03, ROSTER-Q04, отразить решения в спецификации и приёмке, проверить открытые источники перед передачей.",
+  "recorded_at": "2026-12-13T11:20:23Z",
+  "automation_health": {
+    "is_enabled": true,
+    "status": "active"
+  }
+}
